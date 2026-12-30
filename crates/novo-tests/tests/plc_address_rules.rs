@@ -20,6 +20,7 @@ fn cabinet() -> Document {
             kind,
             count,
             node: String::new(),
+            link: None,
         })
         .collect(),
         ..PlcStation::default()

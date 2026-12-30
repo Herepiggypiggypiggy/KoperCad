@@ -46,6 +46,8 @@ impl IoValue {
             Value::Bool(b) => IoValue::Bool(b),
             Value::Int(i) | Value::Time(i) => IoValue::Int(i),
             Value::Real(r) => IoValue::Real(r),
+            // Text never reaches an I/O address; a count of characters is the closest number.
+            Value::Str(t) => IoValue::Int(t.len() as i64),
         }
     }
 
@@ -274,6 +276,11 @@ impl Condition {
             }
         }
         Err(format!("`{text}` has no comparison (=, <>, <, <=, >, >=)"))
+    }
+
+    /// Whether a value meets the condition.
+    pub fn holds(&self, value: f64) -> bool {
+        self.cmp.test(value, self.value)
     }
 
     pub fn label(&self) -> String {

@@ -4,3 +4,6 @@ ambient_max_c = 35.0
 inside_max_c = 40.0
 front_clearance_mm = 1000.0
 auto_entries = true
+# Buttons and lamps are on the door, so the box is sized for the plate alone: with its cooling
+# openings it is as cool as the next size up and keeps the wiring further apart.
+size = "Steel 600 x 800 x 250"

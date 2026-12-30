@@ -1,0 +1,87 @@
+@title Assembly window docked: a lesson's item and button come into view by themselves (AH-1)
+@area Learn
+@sizes 1366x768 1920x1080
+# By hand from walk alu-310-assembly-heat, with every manual scroll and drag taken out.
+key ctrl+k
+wait 4
+text "The heat record of an assembly: 10.10 by calculation"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Heat is a design verification"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-record
+expect "Open the assembly record"
+shot 02-open-record-card
+key ctrl+k
+wait 4
+text "assembly"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-record-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 pick-item
+expect "Choose the temperature item"
+shot 03-pick-item-card
+wait 8
+click_anchor assembly.design.temperature
+wait 10
+wait 8
+wait 8
+wait 10
+wait 12
+shot 03-pick-item-after
+expect "✓ Choose the temperature item"
+check_layout
+try click_text "Next"
+wait 12
+note step 4 keep
+expect "Calculate and keep"
+shot 04-keep-card
+click_anchor assembly.heat.keep
+wait 10
+wait 12
+shot 04-keep-after
+expect "✓ Calculate and keep"
+check_layout
+try click_text "Next"
+wait 12
+note step 5 read-verdict
+expect "Why it fails"
+shot 05-read-verdict-card
+wait 12
+wait 8
+wait 8
+shot 05-read-verdict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 data
+expect "What the calculation cannot know"
+shot 06-data-card
+wait 12
+shot 06-data-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 next
+expect "What to do with a failing result"
+shot 07-next-card
+wait 12
+shot 07-next-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
+

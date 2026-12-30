@@ -1,0 +1,20 @@
+@title A small window with the Learn card docked docks the Inspector under it (B7-318, PC2-300)
+@area Learn
+@sizes 1024x614 1366x768 1920x1080
+# Ledger B7-318, PC2-300: the Inspector docks beside a docked lesson card instead of covering the drawing.
+# In the small window the card floats until docked; at the larger sizes it is docked already.
+key ctrl+k
+wait 4
+text "Read a motor starter: pages, contacts and checks"
+wait 6
+key Enter
+wait 40
+try click_text "Dock at the right edge"
+wait 30
+try click_text "Next"
+wait 30
+try click_text "Do it for me"
+wait 40
+expect "=A1+CAB-K1"
+expect_not "Dock at the right edge"
+shot 01-inspector-docked

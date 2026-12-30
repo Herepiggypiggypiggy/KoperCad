@@ -66,6 +66,7 @@ pub fn signal_groups(list: &IoList) -> Vec<SignalGroup> {
                 kind: kind(item),
                 count: 1,
                 node: item.station.clone(),
+                link: None,
             }
         })
         .collect()

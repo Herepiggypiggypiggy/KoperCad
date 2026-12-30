@@ -13,7 +13,7 @@ rated_current_a = 40.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -57,8 +57,16 @@ poles = 1.0
 rated_current_a = 2.0
 
 [[article]]
-id = "FLOAT-NC-10M"
-description = "Float switch, 1 NC, 10 m cable"
+id = "CABLE-2X0.75"
+description = "Control cable 2x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "SWITCH-NC-1"
+description = "Switch contact, 1 NC (guard, door, stop or limit contact)"
 size = [30.0, 30.0, 60.0]
 loss_w = 0.0
 generic = true
@@ -166,46 +174,48 @@ article = "MCB-1P-C2-DC"
 tag = "=PLC+CAB-A1"
 description = "PLC CPU"
 article = "PLC-CPU-24VDC"
+[device.text_props]
+"rail.keep_order" = "yes"
 
 [[device]]
-tag = "=PLC+CAB-B1"
+tag = "=PLC+FLD-B1"
 description = "Level switch 1"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
-tag = "=PLC+CAB-B2"
+tag = "=PLC+FLD-B2"
 description = "Level switch 2"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
-tag = "=PLC+CAB-B3"
+tag = "=PLC+FLD-B3"
 description = "Level switch 3"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
-tag = "=PLC+CAB-B4"
+tag = "=PLC+FLD-B4"
 description = "Level switch 4"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
-tag = "=PLC+CAB-B5"
+tag = "=PLC+FLD-B5"
 description = "Pump running 1"
 article = "SWITCH-NO-1"
 
 [[device]]
-tag = "=PLC+CAB-B6"
+tag = "=PLC+FLD-B6"
 description = "Pump running 2"
 article = "SWITCH-NO-1"
 
 [[device]]
-tag = "=PLC+CAB-B7"
+tag = "=PLC+FLD-B7"
 description = "Pump fault 1"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
-tag = "=PLC+CAB-B8"
+tag = "=PLC+FLD-B8"
 description = "Pump fault 2"
-article = "FLOAT-NC-10M"
+article = "SWITCH-NC-1"
 
 [[device]]
 tag = "=PLC+CAB-K1"
@@ -238,22 +248,22 @@ description = "Pump relay 6"
 article = "RELAY-COIL-24V"
 
 [[device]]
-tag = "=PLC+CAB-Y1"
+tag = "=PLC+FLD-Y1"
 description = "Valve 1"
 article = "VALVE-SOLENOID-24V"
 
 [[device]]
-tag = "=PLC+CAB-Y2"
+tag = "=PLC+FLD-Y2"
 description = "Valve 2"
 article = "VALVE-SOLENOID-24V"
 
 [[device]]
-tag = "=PLC+CAB-Y3"
+tag = "=PLC+FLD-Y3"
 description = "Valve 3"
 article = "VALVE-SOLENOID-24V"
 
 [[device]]
-tag = "=PLC+CAB-Y4"
+tag = "=PLC+FLD-Y4"
 description = "Valve 4"
 article = "VALVE-SOLENOID-24V"
 
@@ -261,29 +271,37 @@ article = "VALVE-SOLENOID-24V"
 tag = "=PLC+CAB-H1"
 description = "Alarm lamp 1"
 article = "LAMP-22MM-RED-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PLC+CAB-H2"
 description = "Alarm lamp 2"
 article = "LAMP-22MM-RED-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PLC+CAB-H3"
 description = "Alarm lamp 3"
 article = "LAMP-22MM-RED-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PLC+CAB-H4"
 description = "Alarm lamp 4"
 article = "LAMP-22MM-RED-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
-tag = "=PLC+CAB-B9"
+tag = "=PLC+FLD-B9"
 description = "Tank level 1"
 article = "TRANSMITTER-420MA"
 
 [[device]]
-tag = "=PLC+CAB-B10"
+tag = "=PLC+FLD-B10"
 description = "Tank level 2"
 article = "TRANSMITTER-420MA"
 
@@ -340,3 +358,59 @@ slot = 5
 [[cable_part]]
 tag = "=PLC-W0"
 article = "CABLE-5G10"
+
+[[cable_part]]
+tag = "=PLC-W301"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W302"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W303"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W304"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W305"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W306"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W307"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W308"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W309"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W310"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W311"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W312"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W313"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PLC-W314"
+article = "CABLE-2X0.75"

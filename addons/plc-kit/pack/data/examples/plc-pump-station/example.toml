@@ -133,6 +133,7 @@ structure = "=PLC+CAB"
 [[strip]]
 tag = "=PLC+CAB-X0"
 blocks = 5
+conductor_mm2 = 10.0
 
 [[strip]]
 tag = "=PLC+CAB-X2"
@@ -140,4 +141,4 @@ blocks = 3
 
 [[strip]]
 tag = "=PLC+CAB-X1"
-blocks = 20
+blocks = 28

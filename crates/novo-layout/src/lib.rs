@@ -27,6 +27,7 @@ pub mod plate_drawing;
 pub mod railedit;
 pub mod regroup;
 pub mod reuse;
+pub mod rule_words;
 pub mod rules;
 pub mod site;
 pub mod sizing;

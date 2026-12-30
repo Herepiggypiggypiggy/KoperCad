@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 menu
 expect "Open the By menu"
 shot 03-menu-card
@@ -31,10 +33,13 @@ wait 10
 wait 12
 shot 03-menu-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 export
 expect "Export the field results"
 shot 04-export-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 04-export-after
@@ -61,6 +66,7 @@ note step 7 import
 expect "Import at the other end"
 shot 07-import-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 07-import-after

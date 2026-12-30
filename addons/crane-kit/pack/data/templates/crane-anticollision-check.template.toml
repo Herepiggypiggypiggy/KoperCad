@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-anticollision-check"
+name = "Anti-collision distance"
+description = "Do two cranes on one runway stop before they touch after the sensor trips (estimate)."
+verb = "Crane check"
+wizard = "check-crane-anticollision"
+keywords = ["crane", "anti-collision", "runway", "distance", "sensor", "two cranes"]

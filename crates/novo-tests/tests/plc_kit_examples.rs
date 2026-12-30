@@ -14,6 +14,7 @@ fn group(name: &str, kind: SignalKind, count: usize, node: &str) -> SignalGroup 
         kind,
         count,
         node: node.into(),
+        link: None,
     }
 }
 
@@ -80,13 +81,6 @@ fn maker_station(
 
 fn maker_examples(parts: &[CatalogPart]) -> Vec<PlcStation> {
     vec![
-        maker_station(
-            "siemens-s7-1500",
-            "plc-siemens-line",
-            "Siemens S7-1500 line with remote I/O",
-            "A machine line on a Siemens S7-1500 cabinet with one remote I/O node over PROFINET.",
-            parts,
-        ),
         maker_station(
             "beckhoff-ethercat",
             "plc-beckhoff-line",

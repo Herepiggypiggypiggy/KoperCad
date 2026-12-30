@@ -1,5 +1,6 @@
 @title 3D view: heat run with the wire heat of the ducts
 @area 3D
+@sizes 1366x768
 @slow
 @env KOPERCAD_MENU_NAMES=1
 # Finished Quick run of the cabinet whose power wires are sized: the Heat panel lists the wire heat in the ducts and what it rests on. Needs a release build to finish in minutes.
@@ -23,6 +24,9 @@ click_text Simulate #2
 wait_s 200
 wait_s 200
 expect "Fine. Hottest"
+# The section sits below the fold of the Heat pane now: scroll it into view, then open it.
+scroll 1190 450 -600
+wait 10
 click_text "Wire heat in the ducts"
 wait 10
 expect "Wires in ducts add"

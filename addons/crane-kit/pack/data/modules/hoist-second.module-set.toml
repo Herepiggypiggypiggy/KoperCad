@@ -105,6 +105,9 @@ id = "selector-source"
 severity = "error"
 text = "With hoist.pairing selectable the controller offers a selection (pendant selector, radio_10, radio_multi_hoist)."
 
+[[module.test]]
+text = "Each unit and the combined selection move only the selected hooks."
+
 [[module.page]]
 id = "selection"
 title = "Hoist selection"
@@ -117,7 +120,8 @@ devices = [
  {id = "KS1", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "unit 1 selection, coil from SEL_U1"},
  {id = "KS2", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.2co", note = "unit 2 selection, coil from SEL_U2"},
  {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", repeat = "2"},
- {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", repeat = "2"},
+ {id = "RS1", tag = "R", symbol = "suppressor", col = 2, guide = "switching", slot = "relay.suppressor", note = "accessory on the socket of unit 1"},
+ {id = "RS2", tag = "R", symbol = "suppressor", col = 5, guide = "switching", slot = "relay.suppressor", note = "accessory on the socket of unit 2"},
  {id = "KS1c", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "selection.KS1", note = "contact of the relay or contactor"},
  {id = "KS2c", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "selection.KS2", note = "contact of the relay or contactor"},
  {id = "SSEL", tag = "S", symbol = "selector_3pos", col = 10, guide = "switching", slot = "switch.key.3pos", when = ["!hoist.selector.controller"], note = "selector in the door: unit 1, both units, unit 2 (the controller has no selection)"},
@@ -130,6 +134,10 @@ wires = [
  {from = "SSEL.2", to = "KS2.A1", when = ["!hoist.selector.controller"]},
  ["rail:C0", "KS1.A2", ""],
  ["rail:C0", "KS2.A2", ""],
+ ["RS1.1", "KS1.A1", "suppressor across the coil"],
+ ["RS1.2", "KS1.A2", "suppressor across the coil"],
+ ["RS2.1", "KS2.A1", "suppressor across the coil"],
+ ["RS2.2", "KS2.A2", "suppressor across the coil"],
  ["rail:CO", "KS1c.1", "output rail CO~1"],
  ["KS1c.2", "rail:CO~1", "to hoist unit 1"],
  ["rail:CO", "KS2c.1", "output rail CO~2"],

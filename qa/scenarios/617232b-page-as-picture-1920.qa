@@ -1,0 +1,13 @@
+@title The page as SVG: written beside the project (1920x1080)
+@area Export
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "export this page as svg"
+wait 8
+key Enter
+wait 15
+shot 01-written
+check_layout

@@ -11,7 +11,9 @@ use novo_core::{
 use novo_wiring::edit::draw_wire;
 use novo_wiring::geometry::Target;
 
-use crate::card::{CHANNEL, CHANNELS, Card, SLOT, STATION, allocate, cards, start_key};
+use crate::card::{
+    CHANNEL, CHANNELS, Card, SLOT, STATION, allocate, cards, name_terminals, start_key,
+};
 use crate::index::{Functions, PlcIndex, channel_key};
 use crate::layout::{CardLayout, ChannelType, Space};
 
@@ -85,6 +87,14 @@ pub fn place_channel(
             what: "place channel".into(),
             reason: format!("the card has no free {kind} channel"),
         })?;
+    let layout = tx
+        .project()
+        .device(card)
+        .and_then(|d| Card::read(tx.project(), d))
+        .map(|c| c.channels())
+        .unwrap_or_default();
+    let mut pins = pins;
+    name_terminals(&layout, kind, number, &mut pins);
     let placed = tx.place_symbol(
         page,
         symbol,

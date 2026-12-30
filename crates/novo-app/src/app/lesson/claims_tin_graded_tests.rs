@@ -72,7 +72,7 @@ fn finish_the_motor_control_centre(doc: &mut Document) {
             ["-Q1", "-Q2", "-Q3"]
                 .iter()
                 .position(|t| tag.ends_with(t))
-                .map(|i| (d.id, [10.0, 6.0, 10.0][i]))
+                .map(|i| (d.id, [10.0, 5.0, 10.0][i]))
         })
         .collect();
     let thin: Vec<_> = doc

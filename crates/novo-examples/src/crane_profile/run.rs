@@ -254,10 +254,12 @@ pub fn run(
         let mut e = emit(&project, &profile, &map, &info);
         // An own choice of standard cabinet is part of the cabinet intent the project is built from.
         if let (Some(size), Some(texts)) = (own_cabinet.as_ref(), e.texts.as_mut()) {
-            texts.cabinet.push_str(&format!("size = {size:?}\n"));
+            // Ahead of any `[[section]]` table of the file.
+            let mut head = format!("size = {size:?}\n");
             if allow_small {
-                texts.cabinet.push_str("allow_small = true\n");
+                head.push_str("allow_small = true\n");
             }
+            texts.cabinet.insert_str(0, &head);
         }
         let mut undrawn = e.skipped_wires.clone();
         undrawn.extend(e.bad_pins.iter().cloned());

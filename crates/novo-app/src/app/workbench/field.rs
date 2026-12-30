@@ -3,7 +3,7 @@
 use eframe::egui;
 use novo_core::Document;
 
-use novo_workflow::palette::{AddonEntry, LessonEntry, MacroEntry, Mode, Sources};
+use novo_workflow::palette::{AddonEntry, LessonEntry, MacroEntry, Mode, Sources, Target};
 
 use crate::app::{Level, NovoApp};
 use crate::command_field::CommandField;
@@ -11,6 +11,9 @@ use crate::command_field::CommandField;
 impl NovoApp {
     /// Shows the command field when open and runs its pick.
     pub(in crate::app) fn command_field(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if let Some(target) = self.wb.pending_pick.take() {
+            self.run_target(ctx, target);
+        }
         // The search box is gone with the field, but egui keeps the keyboard
         // for it: Escape would not reach the window the command opened.
         let flag = egui::Id::new("command_field_was_open");
@@ -32,6 +35,16 @@ impl NovoApp {
             .map(|info| vec![("help.next_lesson", self.command_label(info))])
             .unwrap_or_default();
         let picked = self.with_field(|field, sources| field.show(ctx, canvas, sources));
+        // A pick closes the field: let go of its keyboard now, before the command runs, so a
+        // command that puts the cursor somewhere (Rename) keeps it (PW-C-031).
+        if picked.is_some() && !self.wb.field.is_open() {
+            ctx.memory_mut(|m| {
+                if let Some(id) = m.focused() {
+                    m.surrender_focus(id);
+                }
+            });
+            ctx.data_mut(|d| d.insert_temp(flag, false));
+        }
         if let Some(rect) = self.wb.field.rect() {
             self.anchor("palette.field", rect, "Command field");
         }
@@ -42,16 +55,22 @@ impl NovoApp {
             self.message(Level::Info, why);
         }
         if let Some(name) = self.wb.field.make_device.take() {
+            self.learn_command("device.create");
             self.open_custom_device(Some(&name));
         }
         if let Some(target) = picked {
-            self.run_target(ctx, target);
+            if may_open_file_window(&target) {
+                self.wb.pending_pick = Some(target);
+                ctx.request_repaint();
+            } else {
+                self.run_target(ctx, target);
+            }
         }
     }
 
     /// `grid`: shows or hides the grid, or `grid 2.5` sets the spacing in mm
     /// for drawing and snapping; the status bar shows what is set.
-    pub(super) fn grid_command(&mut self, argument: Option<&str>) {
+    pub(crate) fn grid_command(&mut self, argument: Option<&str>) {
         let arg = argument.map(str::trim).unwrap_or_default();
         let Some(view) = self.canvas.schematic() else {
             return;
@@ -129,6 +148,16 @@ impl NovoApp {
 
     // ------------------------------------------------------------------
     // Changes made outside the canvas
+}
+
+/// Whether running the pick can put a file window of the system on the screen,
+/// which blocks the program before it has painted the field as closed.
+fn may_open_file_window(target: &Target) -> bool {
+    let id = match target {
+        Target::Command(id) | Target::Run { command: id, .. } => id,
+        _ => return false,
+    };
+    id.starts_with("file.") || id.starts_with("export.")
 }
 
 /// What the command field searches, from the app's parts.

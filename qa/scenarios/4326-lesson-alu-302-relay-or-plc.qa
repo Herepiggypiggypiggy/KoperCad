@@ -50,8 +50,10 @@ check_layout
 try click_text "Next"
 wait 12
 note step 5 add-examples
-expect "Read the relay as a program"
+expect "Load the relay as a program"
 shot 05-add-examples-card
+click_anchor cogs.add_examples
+wait 10
 wait 12
 shot 05-add-examples-after
 check_layout

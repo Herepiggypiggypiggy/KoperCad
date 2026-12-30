@@ -36,6 +36,8 @@ wait 6
 wait 12
 shot 02-place-meter-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-ct
 expect "Place the current transformer"
 shot 03-place-ct-card
@@ -52,6 +54,8 @@ wait 6
 wait 12
 shot 03-place-ct-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 close-loop
 expect "Close the secondary loop"
 shot 04-close-loop-card
@@ -60,6 +64,8 @@ wait 8
 wait 12
 shot 04-close-loop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 guess-ratio
 expect "Predict: the secondary current"
 shot 05-guess-ratio-card

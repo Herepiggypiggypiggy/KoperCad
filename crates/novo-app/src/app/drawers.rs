@@ -45,6 +45,14 @@ pub(super) enum DrawerAction {
     Close,
 }
 
+/// The cable list, built once per revision: it reads every cable's screen,
+/// which took a quarter of a second a frame on a large project.
+pub(super) struct CableList(pub(super) Vec<novo_cables::OverviewRow>);
+
+pub(super) fn cable_list(project: &Project) -> std::sync::Arc<CableList> {
+    project.derived(|p| CableList(novo_cables::overview(p)))
+}
+
 /// One row of the Devices tab.
 struct DeviceRow {
     id: u64,
@@ -57,6 +65,9 @@ struct DeviceRow {
     selected: bool,
 }
 
+/// Below this window height the drawer's height is not one the person chose.
+const SIZED_WINDOW: f32 = 500.0;
+
 impl NovoApp {
     /// The drawer, docked under the canvas while a tab is open.
     pub(super) fn drawer(&mut self, ui: &mut egui::Ui) {
@@ -68,7 +79,15 @@ impl NovoApp {
         }
         // The rows read their triangles from the one flag store.
         self.sync_flags();
-        let height = (ui.ctx().content_rect().height() * DRAWER_SHARE).max(120.0);
+        let window = ui.ctx().content_rect().height();
+        let height = (window * DRAWER_SHARE).max(120.0);
+        let tallest = (window * 0.6).max(120.0);
+        // A window that was tiny for a while (minimized) squeezes the drawer
+        // and egui keeps that: when the window changes, give it its height back.
+        let shortest = match self.wb.drawer_sizing {
+            Some((at, chosen)) if at != window => chosen.min(tallest).max(120.0),
+            _ => 120.0,
+        };
         let selected = self.selection();
         self.sync_strip_follow();
         let strip = self.drawer_strip();
@@ -116,7 +135,7 @@ impl NovoApp {
             // The user can drag it taller (a long strip at 1366x768 showed three
             // rows); it starts at its share of the window.
             .default_size(height)
-            .size_range(120.0..=(ui.ctx().content_rect().height() * 0.6).max(120.0))
+            .size_range(shortest..=tallest)
             .resizable(true)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -125,8 +144,13 @@ impl NovoApp {
                         (Drawer::Cables, "Cables"),
                         (Drawer::Devices, "Devices"),
                     ] {
-                        let response = ui.selectable_label(tab == t, label);
                         let name = label.to_lowercase();
+                        let response = super::tips::rich(
+                            &self.wb.keymap,
+                            label,
+                            &format!("view.{name}_drawer"),
+                        )
+                        .show(ui.selectable_label(tab == t, label));
                         spots.push((
                             format!("drawer.{name}.tab"),
                             response.rect,
@@ -311,7 +335,17 @@ impl NovoApp {
                         );
                     }
                 }
+                // The panel keeps the size its content took: fill it, or a short tab
+                // shrinks the drawer to its minimum and a drag of its edge snaps back.
+                ui.set_min_height(ui.available_height());
             });
+        let shown = panel.response.rect.height();
+        match &mut self.wb.drawer_sizing {
+            // The window just changed: keep the height chosen before.
+            Some((at, _)) if *at != window => *at = window,
+            sizing if window >= SIZED_WINDOW => *sizing = Some((window, shown)),
+            _ => {}
+        }
         spots.push((
             format!("drawer.{}", drawer_name(tab)),
             panel.response.rect,
@@ -330,7 +364,10 @@ impl NovoApp {
         for action in actions {
             match action {
                 DrawerAction::Go(place) => self.jump(place, true),
-                DrawerAction::ShowCable(cable) => self.wb.drawer_cable = Some(cable),
+                DrawerAction::ShowCable(cable) => {
+                    self.wb.drawer_cable = Some(cable);
+                    self.learn_signal("cable_picked");
+                }
                 DrawerAction::NoteRow(list, text, rect) => self.learn_row(list, &text, rect),
                 DrawerAction::NoteList(id, rect, label) => self.anchor(id, rect, label),
                 DrawerAction::Cable(cable, action) => self.cable_action(cable, action),
@@ -344,6 +381,7 @@ impl NovoApp {
                     self.wb.terminal_edit.rows.clear();
                 }
                 DrawerAction::Terminal(ToolbarAction::Restore(wires)) => {
+                    self.learn_command("terminal.restore_declined");
                     self.restore_declined(&wires);
                 }
                 DrawerAction::AcceptOne(key, cable_type) => self.accept_one_cable(key, cable_type),
@@ -424,6 +462,9 @@ impl NovoApp {
     }
 }
 
+/// The room the core table of a picked cable takes, spare and swap columns included.
+const CORE_TABLE_WIDTH: f32 = 580.0;
+
 /// Every cable with its type, ends and cores in use, then the cores of the
 /// one picked (the first when none is).
 fn cables_tab(
@@ -435,7 +476,8 @@ fn cables_tab(
     flags: &novo_flags::FlagStore,
     actions: &mut Vec<DrawerAction>,
 ) {
-    let overview = novo_cables::overview(project);
+    let list = cable_list(project);
+    let overview = &list.0;
     let proposed = proposals.len();
     if overview.is_empty() {
         // Scrolls like the table below: a long list of proposals must not grow
@@ -461,97 +503,117 @@ fn cables_tab(
     let shown = picked
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
+    // The width that shows: inside the scroll area it is not limited.
+    let total = ui.available_width();
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        ui.columns(2, |cols| {
-            proposals_section(
-                &mut cols[0],
-                project,
-                proposals,
-                declined,
-                &mut edit.ui,
-                actions,
-            );
-            let list = egui::Grid::new("cables")
-                .striped(true)
-                .num_columns(5)
-                .spacing([20.0, 4.0])
-                .show(&mut cols[0], |ui| {
-                    for head in ["Cable", "Type", "From", "To", "Cores"] {
-                        ui.small(head);
-                    }
-                    ui.end_row();
-                    for row in &overview {
-                        let label = ui.selectable_label(row.cable == shown, &row.tag);
-                        actions.push(DrawerAction::NoteRow(
-                            "cable.list",
-                            row.tag.clone(),
-                            label.rect,
-                        ));
-                        if label.clicked() {
-                            actions.push(DrawerAction::ShowCable(row.cable));
-                        }
-                        ui.label(&row.type_name);
-                        ui.label(or_unnamed(&row.from));
-                        ui.label(or_unnamed(&row.to));
-                        ui.label(format!("{} of {}", row.used, row.cores));
-                        ui.end_row();
-                    }
-                });
-            actions.push(DrawerAction::NoteList(
-                "cable.list",
-                list.response.rect,
-                "Cable list",
-            ));
-            if let Some(screen) = novo_cables::cable_screen(project, shown) {
-                let ui = &mut cols[1];
-                ui.horizontal(|ui| {
-                    ui.strong(&screen.tag);
-                    ui.weak(&screen.type_name);
-                });
-                let mut changes = Vec::new();
-                header_controls(ui, project, shown, edit, &mut changes);
-                cable_controls(ui, project, shown, edit, candidates, flags, &mut changes);
-                let wires = candidate_wires(project, shown);
-                let record = project.cable(shown);
-                egui::Grid::new("cable_cores")
+        // Side by side at their real widths: two equal columns let a long type
+        // name draw the list over the picked cable (PW-C-037).
+        let half = total / 2.0;
+        // A narrow drawer (the Inspector open at 1366) closes the columns up, so that
+        // the core table's last column is not cut ("Swa", PW-C-073).
+        let (list_gap, core_gap) = if total < 1100.0 {
+            (8.0, 5.0)
+        } else {
+            (20.0, 14.0)
+        };
+        ui.horizontal_top(|ui| {
+            let list_side = ui.vertical(|ui| {
+                ui.set_max_width(half);
+                proposals_section(ui, project, proposals, declined, &mut edit.ui, actions);
+                let list = egui::Grid::new("cables")
                     .striped(true)
-                    .num_columns(7)
-                    .spacing([14.0, 4.0])
+                    .num_columns(5)
+                    .spacing([list_gap, 4.0])
                     .show(ui, |ui| {
-                        let from = side_head(&screen.from, "From");
-                        let to = side_head(&screen.to, "To");
-                        for head in ["Core", from, to, "Potential", "Wire", "Swap", "Spare"] {
+                        for head in ["Cable", "Type", "From", "To", "Cores"] {
                             ui.small(head);
                         }
                         ui.end_row();
-                        for core in &screen.rows {
-                            let end = |i: usize| {
-                                core.ends[i]
-                                    .as_ref()
-                                    .map(|e| e.target.clone())
-                                    .unwrap_or_default()
-                            };
-                            ui.label(&core.core);
-                            if core.spare {
-                                ui.weak("spare");
-                                ui.weak("");
-                            } else {
-                                ui.label(end(0));
-                                ui.label(end(1));
+                        for row in overview {
+                            let label = ui.selectable_label(row.cable == shown, &row.tag);
+                            actions.push(DrawerAction::NoteRow(
+                                "cable.list",
+                                row.tag.clone(),
+                                label.rect,
+                            ));
+                            if label.clicked() {
+                                actions.push(DrawerAction::ShowCable(row.cable));
                             }
-                            ui.weak(core.potential.clone().unwrap_or_default());
-                            if let Some(record) = record {
-                                let current = core.wire_number.clone().unwrap_or_else(|| {
-                                    core.wire
-                                        .map(|w| format!("#{}", w.raw()))
-                                        .unwrap_or_default()
-                                });
-                                core_cells(ui, record, core.index, &wires, &current, &mut changes);
-                            }
+                            ui.label(&row.type_name);
+                            ui.label(or_unnamed(&row.from));
+                            ui.label(or_unnamed(&row.to));
+                            ui.label(format!("{} of {}", row.used, row.cores));
                             ui.end_row();
                         }
                     });
-                actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
+                actions.push(DrawerAction::NoteList(
+                    "cable.list",
+                    list.response.rect,
+                    "Cable list",
+                ));
+            });
+            let used = list_side.response.rect.width();
+            // The picked cable starts at the half when its core table fits beside it,
+            // and moves left when it would be cut ("Swa", PW-C-073).
+            ui.add_space((half - used).min(total - used - CORE_TABLE_WIDTH).max(24.0));
+            if let Some(screen) = novo_cables::cable_screen(project, shown) {
+                ui.vertical(|ui| {
+                    ui.horizontal(|ui| {
+                        ui.strong(&screen.tag);
+                        ui.weak(&screen.type_name);
+                    });
+                    let mut changes = Vec::new();
+                    header_controls(ui, project, shown, edit, &mut changes);
+                    cable_controls(ui, project, shown, edit, candidates, flags, &mut changes);
+                    let wires = candidate_wires(project, shown);
+                    let record = project.cable(shown);
+                    egui::Grid::new("cable_cores")
+                        .striped(true)
+                        .num_columns(7)
+                        .spacing([core_gap, 4.0])
+                        .show(ui, |ui| {
+                            let from = side_head(&screen.from, "From");
+                            let to = side_head(&screen.to, "To");
+                            for head in ["Core", from, to, "Potential", "Wire", "Swap", "Spare"] {
+                                ui.small(head);
+                            }
+                            ui.end_row();
+                            for core in &screen.rows {
+                                let end = |i: usize| {
+                                    core.ends[i]
+                                        .as_ref()
+                                        .map(|e| e.target.clone())
+                                        .unwrap_or_default()
+                                };
+                                ui.label(&core.core);
+                                if core.spare {
+                                    ui.weak("spare");
+                                    ui.weak("");
+                                } else {
+                                    ui.label(end(0));
+                                    ui.label(end(1));
+                                }
+                                ui.weak(core.potential.clone().unwrap_or_default());
+                                if let Some(record) = record {
+                                    let current = core.wire_number.clone().unwrap_or_else(|| {
+                                        core.wire
+                                            .map(|w| format!("#{}", w.raw()))
+                                            .unwrap_or_default()
+                                    });
+                                    core_cells(
+                                        ui,
+                                        record,
+                                        core.index,
+                                        &wires,
+                                        &current,
+                                        &mut changes,
+                                    );
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
+                });
             }
         });
     });
@@ -701,7 +763,11 @@ fn devices_tab(
                             }
                         }
                         None => {
-                            ui.label(&row.tag).on_hover_text("Not drawn yet");
+                            // In line with the drawn rows, whose tags are buttons (PW-C-052).
+                            ui.horizontal(|ui| {
+                                ui.add_space(ui.spacing().button_padding.x);
+                                ui.label(&row.tag).on_hover_text("Not drawn yet");
+                            });
                         }
                     }
                     ui.label(&row.description);
@@ -755,5 +821,103 @@ mod tests {
         let cab = rows.iter().find(|r| r.tag == "+CAB-K1").unwrap();
         assert_eq!(cab.location, "+CAB");
         assert!(rows.iter().all(|r| r.place.is_none()), "nothing drawn");
+    }
+}
+
+#[cfg(test)]
+mod cable_list_tests {
+    use super::cable_list;
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn the_cable_list_is_built_once_and_again_after_an_edit() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.open_example();
+        d.frame();
+        let doc = d.app.backend.document_mut().unwrap();
+        let first = cable_list(doc.project());
+        assert!(std::sync::Arc::ptr_eq(&first, &cable_list(doc.project())));
+        assert_eq!(first.0, novo_cables::overview(doc.project()));
+        doc.transact("Note", |tx| {
+            tx.add_structure(novo_core::DeviceTag::parse("+NEW")?, "New", true)?;
+            Ok(())
+        })
+        .unwrap();
+        assert!(!std::sync::Arc::ptr_eq(&first, &cable_list(doc.project())));
+    }
+}
+
+#[cfg(test)]
+mod tab_tip_tests {
+    #[test]
+    fn every_drawer_tab_names_a_command_with_a_key() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        for tab in [
+            crate::app::workbench::Drawer::Terminals,
+            crate::app::workbench::Drawer::Cables,
+            crate::app::workbench::Drawer::Devices,
+        ] {
+            let id = format!("view.{}_drawer", super::drawer_name(tab));
+            assert!(novo_workflow::commands::is_known(&id), "{id}");
+            assert!(keymap.shortcut_text(&id).is_some(), "{id}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use crate::app::gate1_tests::Drive;
+    use crate::app::workbench::Drawer;
+    use eframe::egui;
+
+    fn drawer_height(d: &Drive) -> f32 {
+        d.app.learn_anchor_rect("drawer.cables").height()
+    }
+
+    /// PC2-87: a window that was tiny for a while (minimized) left the drawer
+    /// at its smallest height once the window was large again.
+    #[test]
+    fn an_open_drawer_does_not_move_the_remembered_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "file.example_emc", None);
+        let path = dir.path().join("emc.kopercad");
+        d.app.project_path = Some(path.clone());
+        for _ in 0..4 {
+            d.frame();
+        }
+        let before = d.app.settings.saved_view(&path).map(|v| v.view);
+        assert!(before.is_some());
+        d.app.wb.drawer = Some(Drawer::Cables);
+        for _ in 0..4 {
+            d.frame();
+        }
+        assert_eq!(d.app.settings.saved_view(&path).map(|v| v.view), before);
+    }
+
+    #[test]
+    fn a_small_window_does_not_leave_the_drawer_short() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "file.example_emc", None);
+        d.app.wb.drawer = Some(Drawer::Cables);
+        let large = egui::vec2(1920.0, 1080.0);
+        for _ in 0..4 {
+            d.frame_sized(large, Vec::new());
+        }
+        let before = drawer_height(&d);
+        eprintln!("before {before}");
+        for _ in 0..4 {
+            d.frame_sized(egui::vec2(160.0, 100.0), Vec::new());
+        }
+        for _ in 0..4 {
+            d.frame_sized(large, Vec::new());
+        }
+        let after = drawer_height(&d);
+        eprintln!("after {after}");
+        assert!(after >= before - 1.0, "{before} -> {after}");
     }
 }

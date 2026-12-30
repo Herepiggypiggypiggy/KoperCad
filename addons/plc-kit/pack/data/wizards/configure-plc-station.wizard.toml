@@ -15,7 +15,7 @@ param = "signals"
 min_rows = 1
 max_rows = 60
 section = "Signals"
-help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet."
+help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet. One station takes at most 256 signals in at most 60 rows: draw a larger plant as several stations."
 columns = [
   { id = "name", label = "Name", kind = "text" },
   { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [
@@ -93,14 +93,9 @@ section = "Cards"
 help = "A maker family draws its real CPU, I/O modules and interface module, with their order numbers, losses and 24 V draw. A card size the family lacks becomes the next one it has."
 options = [
   { value = "generic", label = "Planning values" },
-  { value = "siemens-s7-1200", label = "Siemens S7-1200" },
-  { value = "siemens-s7-1500", label = "Siemens S7-1500" },
-  { value = "schneider-m241", label = "Schneider Modicon M241" },
-  { value = "schneider-m262", label = "Schneider Modicon M262" },
   { value = "beckhoff-ethercat", label = "Beckhoff EtherCAT" },
   { value = "wago-750", label = "WAGO 750" },
   { value = "omron-nx", label = "Omron NX" },
-  { value = "rockwell-compact-5000", label = "Rockwell Compact 5000" },
   { value = "mitsubishi-iq-r", label = "Mitsubishi iQ-R" },
 ]
 

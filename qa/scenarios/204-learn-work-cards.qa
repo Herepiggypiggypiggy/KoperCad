@@ -1,4 +1,5 @@
 @title Lesson walk: work-cards (print one step, all cards, what is exact)
+@auto_next
 @area Learn
 # The lesson from the palette. Do it for me only carries out commands, so the strip buttons are really clicked. On an action step the lesson card has no Next, so "Next" is the strip's. On a reading step both the strip and the card have a Next button: the card's is the second.
 key ctrl+k
@@ -25,13 +26,13 @@ click_text "Next"
 wait 30
 shot 05-print-step
 check_layout
-answer_dialog "~/Documents/KoperCAD/lesson work card R1.pdf"
+answer_dialog "~/Documents/KoperCAD/lesson work card Rail 1.pdf"
 click_text "Print this step"
 wait 40
 shot 06-printed-one
 check_layout
-expect_file "~/Documents/KoperCAD/lesson work card R1.pdf" 1500
-keep_file "~/Documents/KoperCAD/lesson work card R1.pdf"
+expect_file "~/Documents/KoperCAD/lesson work card Rail 1.pdf" 1500
+keep_file "~/Documents/KoperCAD/lesson work card Rail 1.pdf"
 shot 07-whole-pack
 check_layout
 answer_dialog "~/Documents/KoperCAD/lesson work cards.pdf"

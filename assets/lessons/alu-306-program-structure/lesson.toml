@@ -46,7 +46,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = ["Yes, the e-stop is fine again so the run condition is true again.", "No: the fault is still set, and the run needs it to be clear.", "Only if the start button is held."], options_nl = ["Ja, de noodstop is weer goed dus de bedrijfsvoorwaarde is weer waar.", "Nee: de storing staat nog en de bedrijfsvoorwaarde vraagt dat hij gewist is.", "Alleen als de startknop wordt vastgehouden."], answer = 1, why = "The fault is kept in its own variable, so it outlives the signal that caused it. Releasing the e-stop never restarts the machine by itself: a person must reset it.", why_nl = "De storing zit in een eigen variabele en leeft dus langer dan het signaal dat hem veroorzaakte. Het loslaten van de noodstop herstart de machine nooit uit zichzelf: iemand moet resetten." }
+predict = { options = ["Yes, the e-stop is fine again so the run condition is true again.", "No: the fault is still set, and the run needs it to be clear.", "Only if the start button is held."], options_nl = ["Ja, de noodstop is weer goed dus de bedrijfsvoorwaarde is weer waar.", "Nee: de storing staat nog en moet eerst gewist zijn.", "Alleen als de startknop wordt vastgehouden."], answer = 1, why = "The fault is kept in its own variable, so it outlives the signal that caused it. Releasing the e-stop never restarts the machine by itself: a person must reset it.", why_nl = "De storing zit in een eigen variabele en leeft dus langer dan het signaal dat hem veroorzaakte. Het loslaten van de noodstop herstart de machine nooit uit zichzelf: iemand moet resetten." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
@@ -62,15 +62,15 @@ De kast heeft een programma geschreven voor zijn I/O-lijst. Open het PLC-program
 """
 how = [
   "Press {key:view.command_palette}, type plc program and choose {ui:cmd.sim.plc_program}.",
-  "Press the button Example in the window to load the cabinet's program.",
+  "Press {ui:plc.mixing} in the window to load the cabinet's program.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ plc program en kies {ui:cmd.sim.plc_program}.",
-  "Druk op de knop Example in het venster om het programma van de kast te laden.",
+  "Druk in het venster op {ui:plc.mixing} om het programma van de kast te laden.",
 ]
 point = { ui = "cmd.sim.plc_program" }
-expect = { command = "sim.plc_program" }
-solve = [ { command = "sim.plc_program" } ]
+expect = { clicked = "plc.mixing" }
+solve = [ { command = "sim.plc_program" }, { ui_click = "plc.mixing" } ]
 
 [[step]]
 id = "read-names"
@@ -88,10 +88,10 @@ id = "one-writer"
 title = "One writer per output"
 title_nl = "Een schrijver per uitgang"
 text = """
-Each output is set in exactly one place, at the bottom. If two parts of a program wrote the same output, the last one would win and the first would seem to do nothing. That is the commonest cause of "it worked yesterday".
+Each output is set in exactly one place. Most are at the bottom. The inlet valve is set higher up, because the no-flow timer watches it, so this program has a second fault check after the run decision. If two parts of a program wrote the same output, the last one would win and the first would seem to do nothing. That is the commonest cause of "it worked yesterday".
 """
 text_nl = """
-Elke uitgang wordt op precies een plek gezet, onderaan. Als twee delen van een programma dezelfde uitgang schreven, wint de laatste en lijkt de eerste niets te doen. Dat is de gewoonste oorzaak van "gisteren werkte het".
+Elke uitgang wordt op precies een plek gezet. De meeste staan onderaan. De inlaatklep wordt hoger gezet, omdat de timer voor geen stroming hem bewaakt, dus dit programma heeft na het draaibesluit een tweede storingscontrole. Als twee delen van een programma dezelfde uitgang schreven, wint de laatste en lijkt de eerste niets te doen. Dat is de gewoonste oorzaak van "gisteren werkte het".
 """
 
 [[step]]

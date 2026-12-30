@@ -7,38 +7,64 @@
     {
       "t": 0.0,
       "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.1,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.3,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
       "device": "=PS+CAB-S112",
       "operated": true,
       "note": "selector 1 on automatic"
     },
     {
-      "t": 0.0,
+      "t": 1.0,
       "do": "operate",
       "device": "=PS+CAB-S122",
       "operated": true,
       "note": "selector 2 on automatic"
     },
     {
-      "t": 0.0,
+      "t": 1.0,
       "do": "operate",
       "device": "=PS+CAB-S132",
       "operated": true,
       "note": "selector 3 on automatic"
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": true
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true
     },
     {
-      "t": 0.6,
+      "t": 1.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -48,13 +74,13 @@
       "note": "above stop level only: nothing runs"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -64,7 +90,7 @@
       "note": "start level: pump 1 leads"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -74,13 +100,13 @@
       "note": "pump 2 waits"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": false
     },
     {
-      "t": 2.2,
+      "t": 3.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -90,13 +116,13 @@
       "note": "the latch holds below the start level"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": false
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -106,19 +132,19 @@
       "note": "stop level: off"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true
     },
     {
-      "t": 3.8,
+      "t": 4.8,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true
     },
     {
-      "t": 4.2,
+      "t": 5.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -128,7 +154,7 @@
       "note": "next start: pump 2 leads"
     },
     {
-      "t": 4.2,
+      "t": 5.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -138,13 +164,13 @@
       "note": "pump 1 rests"
     },
     {
-      "t": 4.6,
+      "t": 5.6,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": false
     },
     {
-      "t": 5.0,
+      "t": 6.0,
       "do": "expect",
       "check": {
         "what": "coil",

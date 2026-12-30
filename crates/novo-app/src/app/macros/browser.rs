@@ -664,7 +664,7 @@ impl NovoApp {
                             {
                                 edit = Some(e.path.clone());
                             }
-                            if !read_only && ui.button("Place").clicked() {
+                            if !read_only && ui.button("Place…").clicked() {
                                 place = Some(e.name.clone());
                             }
                             if ui
@@ -741,12 +741,15 @@ impl NovoApp {
             self.learn_file(crate::app::learn::files::FileWork::Written, "");
         }
         if import {
+            self.learn_command("macro.import");
             self.macro_import();
         }
         if export_pack {
+            self.learn_command("macro.export_pack");
             self.macro_export_pack();
         }
         if let Some(name) = edit {
+            self.learn_command("macro.edit");
             self.open_macro_editor(Some(&name));
         }
         if let Some(name) = place {

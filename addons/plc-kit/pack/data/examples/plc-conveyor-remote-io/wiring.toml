@@ -136,12 +136,14 @@ page = "5"
 from = "t29:2"
 to = "s30:13"
 mm2 = 0.75
+cable = "=PLC-W301"
 
 [[wire]]
 page = "5"
 from = "s30:14"
 to = "t31:1"
 mm2 = 0.75
+cable = "=PLC-W301"
 
 [[wire]]
 page = "5"
@@ -160,12 +162,14 @@ page = "5"
 from = "t34:2"
 to = "s35:13"
 mm2 = 0.75
+cable = "=PLC-W302"
 
 [[wire]]
 page = "5"
 from = "s35:14"
 to = "t36:1"
 mm2 = 0.75
+cable = "=PLC-W302"
 
 [[wire]]
 page = "5"
@@ -184,12 +188,14 @@ page = "5"
 from = "t39:2"
 to = "s40:13"
 mm2 = 0.75
+cable = "=PLC-W303"
 
 [[wire]]
 page = "5"
 from = "s40:14"
 to = "t41:1"
 mm2 = 0.75
+cable = "=PLC-W303"
 
 [[wire]]
 page = "5"
@@ -208,12 +214,14 @@ page = "5"
 from = "t44:2"
 to = "s45:13"
 mm2 = 0.75
+cable = "=PLC-W304"
 
 [[wire]]
 page = "5"
 from = "s45:14"
 to = "t46:1"
 mm2 = 0.75
+cable = "=PLC-W304"
 
 [[wire]]
 page = "5"
@@ -232,12 +240,14 @@ page = "5"
 from = "t49:2"
 to = "s50:13"
 mm2 = 0.75
+cable = "=PLC-W305"
 
 [[wire]]
 page = "5"
 from = "s50:14"
 to = "t51:1"
 mm2 = 0.75
+cable = "=PLC-W305"
 
 [[wire]]
 page = "5"
@@ -469,12 +479,14 @@ page = "11"
 from = "t103:2"
 to = "s104:13"
 mm2 = 0.75
+cable = "=PLC-W306"
 
 [[wire]]
 page = "11"
 from = "s104:14"
 to = "t105:1"
 mm2 = 0.75
+cable = "=PLC-W306"
 
 [[wire]]
 page = "11"
@@ -493,12 +505,14 @@ page = "11"
 from = "t108:2"
 to = "s109:13"
 mm2 = 0.75
+cable = "=PLC-W307"
 
 [[wire]]
 page = "11"
 from = "s109:14"
 to = "t110:1"
 mm2 = 0.75
+cable = "=PLC-W307"
 
 [[wire]]
 page = "11"
@@ -517,12 +531,14 @@ page = "11"
 from = "t113:2"
 to = "s114:13"
 mm2 = 0.75
+cable = "=PLC-W308"
 
 [[wire]]
 page = "11"
 from = "s114:14"
 to = "t115:1"
 mm2 = 0.75
+cable = "=PLC-W308"
 
 [[wire]]
 page = "11"
@@ -541,12 +557,14 @@ page = "11"
 from = "t118:2"
 to = "s119:13"
 mm2 = 0.75
+cable = "=PLC-W309"
 
 [[wire]]
 page = "11"
 from = "s119:14"
 to = "t120:1"
 mm2 = 0.75
+cable = "=PLC-W309"
 
 [[wire]]
 page = "11"
@@ -565,12 +583,14 @@ page = "11"
 from = "t123:2"
 to = "s124:21"
 mm2 = 0.75
+cable = "=PLC-W310"
 
 [[wire]]
 page = "11"
 from = "s124:22"
 to = "t125:1"
 mm2 = 0.75
+cable = "=PLC-W310"
 
 [[wire]]
 page = "11"
@@ -589,12 +609,14 @@ page = "11"
 from = "t128:2"
 to = "s129:21"
 mm2 = 0.75
+cable = "=PLC-W311"
 
 [[wire]]
 page = "11"
 from = "s129:22"
 to = "t130:1"
 mm2 = 0.75
+cable = "=PLC-W311"
 
 [[wire]]
 page = "11"
@@ -604,26 +626,54 @@ mm2 = 0.75
 
 [[wire]]
 page = "12"
-from = "s133:A1"
-to = "s132:1"
+from = "s132:1"
+to = "t133:1"
 mm2 = 0.75
 
 [[wire]]
 page = "12"
-from = "s133:A2"
-to = "f134:1"
+from = "t133:2"
+to = "s134:A1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "12"
+from = "s134:A2"
+to = "t135:1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "12"
+from = "t135:2"
+to = "f136:1"
 mm2 = 0.75
 
 [[wire]]
 page = "12"
-from = "s136:A1"
-to = "s135:1"
+from = "s137:1"
+to = "t138:1"
 mm2 = 0.75
 
 [[wire]]
 page = "12"
-from = "s136:A2"
-to = "f137:1"
+from = "t138:2"
+to = "s139:A1"
+mm2 = 0.75
+cable = "=PLC-W313"
+
+[[wire]]
+page = "12"
+from = "s139:A2"
+to = "t140:1"
+mm2 = 0.75
+cable = "=PLC-W313"
+
+[[wire]]
+page = "12"
+from = "t140:2"
+to = "f141:1"
 mm2 = 0.75
 
 [[cable]]
@@ -634,8 +684,99 @@ length_m = 35.0
 description = "PROFINET cable to Discharge"
 
 [[cable]]
+tag = "=PLC-W301"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Push button 1"
+
+[[cable]]
+tag = "=PLC-W302"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Push button 2"
+
+[[cable]]
+tag = "=PLC-W303"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Push button 3"
+
+[[cable]]
+tag = "=PLC-W304"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Belt running 1"
+
+[[cable]]
+tag = "=PLC-W305"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Belt running 2"
+
+[[cable]]
 tag = "=PLC-W101"
 cores = ["1", "2", "PE"]
 mm2 = 1.5
 length_m = 35.0
 description = "24 V supply cable to remote node Discharge"
+
+[[cable]]
+tag = "=PLC-W306"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Part sensor 1"
+
+[[cable]]
+tag = "=PLC-W307"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Part sensor 2"
+
+[[cable]]
+tag = "=PLC-W308"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Part sensor 3"
+
+[[cable]]
+tag = "=PLC-W309"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Part sensor 4"
+
+[[cable]]
+tag = "=PLC-W310"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Guard switch 1"
+
+[[cable]]
+tag = "=PLC-W311"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Guard switch 2"
+
+[[cable]]
+tag = "=PLC-W312"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Diverter valve 1"
+
+[[cable]]
+tag = "=PLC-W313"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Diverter valve 2"

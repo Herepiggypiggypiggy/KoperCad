@@ -46,6 +46,8 @@ wait 6
 wait 12
 shot 03-place-reactor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 place-drive
 expect "Place the drive below it"
 shot 04-place-drive-card
@@ -62,6 +64,8 @@ wait 6
 wait 12
 shot 04-place-drive-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 guess-ladder
 expect "Predict: the drive without a reactor"
 shot 05-guess-ladder-card

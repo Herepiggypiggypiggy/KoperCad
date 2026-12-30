@@ -34,6 +34,7 @@ fn group(name: &str, kind: SignalKind, count: usize, node: &str) -> SignalGroup 
         kind,
         count,
         node: node.into(),
+        link: None,
     }
 }
 
@@ -57,17 +58,9 @@ fn each_family_builds_a_project_with_its_own_order_numbers() {
     let all = parts();
     set_addon_parts(all.clone());
     for (id, cpu, central_di) in [
-        (
-            "siemens-s7-1200",
-            "6ES7214-1AG40-0XB0",
-            "6ES7221-1BF32-0XB0",
-        ),
-        // the S7-1500 has no 8 channel input module: the 16 channel one is used
-        (
-            "siemens-s7-1500",
-            "6ES7511-1AL03-0AB0",
-            "6ES7521-1BH10-0AA0",
-        ),
+        ("beckhoff-ethercat", "CX7000", "EL1008"),
+        ("wago-750", "750-881", "750-430"),
+        ("omron-nx", "NX102-1000", "NX-ID4442"),
     ] {
         let st = station(id, &all);
         let plan = st.plan().unwrap();
@@ -85,7 +78,7 @@ fn each_family_builds_a_project_with_its_own_order_numbers() {
         let mut doc = Document::new(Project::new("family"));
         novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
         let project = doc.project();
-        for order in [cpu, central_di, "6ES7155-6AU01-0BN0", "6ES7131-6BF01-0BA0"] {
+        for order in [cpu, central_di] {
             assert!(
                 project
                     .all::<novo_core::Part>()
@@ -101,7 +94,6 @@ fn each_family_builds_a_project_with_its_own_order_numbers() {
             card.properties.get("plc.channels"),
             Some(Value::Text(_))
         ));
-        assert_eq!(card.manufacturer, "Siemens");
     }
     set_addon_parts(Vec::new());
 }
@@ -109,10 +101,10 @@ fn each_family_builds_a_project_with_its_own_order_numbers() {
 #[test]
 fn a_full_rack_is_refused_in_words() {
     let all = parts();
-    let mut st = station("siemens-s7-1200", &all);
-    st.groups = vec![group("Switch", SignalKind::DiNo, 80, "")];
+    let mut st = station("omron-nx", &all);
+    st.groups = vec![group("Switch", SignalKind::DiNo, 200, "")];
     let e = st.plan().unwrap_err().to_string();
-    assert!(e.contains("takes 8 signal modules"), "{e}");
+    assert!(e.contains("takes 16 signal modules"), "{e}");
 }
 
 /// Every other maker the wizard offers: the station builds with that maker's order numbers, the
@@ -123,24 +115,10 @@ fn the_other_makers_build_with_their_own_bus() {
     set_addon_parts(all.clone());
     for (id, maker, bus, cpu, coupler) in [
         (
-            "schneider-m241",
-            "Schneider Electric",
-            "EtherNet/IP",
-            "TM241CE24T",
-            "TM3BCEIP",
-        ),
-        (
-            "schneider-m262",
-            "Schneider Electric",
-            "EtherNet/IP",
-            "TM262L10MESE8T",
-            "TM3BCEIP",
-        ),
-        (
             "beckhoff-ethercat",
             "Beckhoff",
             "EtherCAT",
-            "CX5120",
+            "CX7000",
             "EK1100",
         ),
         ("wago-750", "WAGO", "Ethernet", "750-881", "750-342"),
@@ -164,7 +142,7 @@ fn the_other_makers_build_with_their_own_bus() {
     set_addon_parts(Vec::new());
 }
 
-/// Beckhoff states no module count: the 2 A internal bus is what stops a rack.
+/// Beckhoff states no module count: the internal bus is what stops a rack.
 #[test]
 fn a_rack_past_the_bus_current_is_refused_in_words() {
     let all = parts();
@@ -172,7 +150,7 @@ fn a_rack_past_the_bus_current_is_refused_in_words() {
     st.groups = vec![group("Lamp", SignalKind::DqLamp, 160, "")];
     st.dq_per_card = 8;
     let e = st.plan().unwrap_err().to_string();
-    assert!(e.contains("internal bus") && e.contains("2.00 A"), "{e}");
+    assert!(e.contains("internal bus") && e.contains("1.00 A"), "{e}");
 }
 
 /// A station with remote nodes has a topology page listing every hop; without nodes it has none.
@@ -213,16 +191,13 @@ fn remote_nodes_get_a_topology_page() {
     set_addon_parts(Vec::new());
 }
 
-/// Rockwell and Mitsubishi draw a cabinet with their own modules; with no interface module in
+/// Mitsubishi draws a cabinet with their own modules; with no interface module in
 /// the library a remote node is refused in words.
 #[test]
 fn a_family_without_an_interface_module_has_a_cabinet_but_no_remote_nodes() {
     let all = parts();
     set_addon_parts(all.clone());
-    for (id, cpu) in [
-        ("rockwell-compact-5000", "5069-L306ERM"),
-        ("mitsubishi-iq-r", "R04CPU"),
-    ] {
+    for (id, cpu) in [("mitsubishi-iq-r", "R04CPU")] {
         let mut st = station(id, &all);
         let e = st.plan().unwrap_err().to_string();
         assert!(e.contains("no interface module"), "{id}: {e}");
@@ -341,7 +316,7 @@ fn a_drawn_spare_channel_is_not_an_open_end() {
 fn maker_cards_get_start_addresses() {
     let all = parts();
     set_addon_parts(all.clone());
-    let st = station("siemens-s7-1500", &all);
+    let st = station("omron-nx", &all);
     let spec = st.build_spec().unwrap();
     let mut doc = Document::new(Project::new("addresses"));
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();

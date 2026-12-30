@@ -134,7 +134,7 @@ pub(super) fn rail_card(cx: &CardCx, step: &crate::assembly::Step) -> Option<Car
     let rail = rails.iter().find(|r| Some(r.id) == step.subject)?;
     let i = rail_index[&rail.id];
     let holes = rail_holes(rail);
-    let source = format!("Rail {i}");
+    let source = crate::marks::rail_name(i);
     let tmpl_holes: Vec<TemplateHole> = holes
         .iter()
         .map(|&(x, y)| TemplateHole {
@@ -386,7 +386,7 @@ pub(super) fn device_card(cx: &CardCx, step: &crate::assembly::Step) -> Option<C
         on_rail,
     ) {
         notes.push(format!(
-            "R{i} starts at its {}, seen from the front: measure the distance from that end.",
+            "Rail {i} starts at its {}, seen from the front: measure the distance from that end.",
             if r.vertical {
                 "top end (the rail stands upright)"
             } else {

@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "rebalance-mcc-lineup"
+title = "Rebalance the lineup"
+generator = "generate.mcc_lineup_rebalance"
+submit = "Propose a balance"
+help = "Spreads the feeders of the open lineup evenly over its sections by connected kW and shows before and after. Writes a feeder schedule workbook; create the rebalanced lineup from it with the schedule import. The open project is not changed."

@@ -14,6 +14,7 @@ use std::sync::Arc;
 use eframe::egui;
 use glam::Vec3;
 use novo_core::{Device, DeviceId, Project, StructureId, WireId};
+use novo_theme::space;
 use novo_view3d::Overlay;
 use novo_view3d::emc::{self, Class, EmcLayers, Hotspot, Level, Picture, Provenance, Style};
 use novo_view3d::scene::{ItemKind, Scene};
@@ -42,9 +43,15 @@ pub(crate) struct WhatIfView {
 /// What the person asked for on the what-if banner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum WhatIfAction {
-    Show { after: bool },
+    Show {
+        after: bool,
+    },
     Apply,
     Cancel,
+    /// Bring the cancelled preview back.
+    Restore,
+    /// Forget the cancelled preview.
+    Dismiss,
 }
 
 /// What the 3D view keeps of the EMC view between frames.
@@ -66,6 +73,8 @@ pub(crate) struct EmcState {
     ranked: Option<(Key, Arc<[usize]>)>,
     /// The fix being previewed (set by the app each frame).
     pub(in crate::app) whatif: Option<WhatIfView>,
+    /// The hint of a preview that was cancelled and can still be brought back.
+    pub(in crate::app) cancelled: Option<String>,
     /// What the banner asked for; the app takes it.
     pub(in crate::app) whatif_action: Option<WhatIfAction>,
     /// Controls the lessons point at, set by the panel and read by the
@@ -786,11 +795,24 @@ pub(in crate::app) fn panel(
                 // Only the rows in view are laid out: a hall has thousands.
                 let row_h = (ui.spacing().interact_size.y + 2.0).ceil();
                 let mut worst_rect = None;
-                let rows_area = egui::ScrollArea::vertical()
+                // A lesson step asks for the worst row: the list goes back to its top once, or
+                // a place kept from before leaves that row out of view and not even drawn
+                // (PC2-272).
+                let seen = egui::Id::new("emc_worst_revealed");
+                let wanted = state.reveal == Some("emc.hotspot.worst");
+                let first_look = wanted
+                    && !ui
+                        .ctx()
+                        .data(|d| d.get_temp::<bool>(seen).unwrap_or(false));
+                ui.ctx().data_mut(|d| d.insert_temp(seen, wanted));
+                let mut rows = egui::ScrollArea::vertical()
                     .id_salt("emc_rows")
                     .max_height(28.0 * LIST_ROWS as f32)
-                    .auto_shrink([false, true])
-                    .show_rows(ui, row_h, ranked.len(), |ui, range| {
+                    .auto_shrink([false, true]);
+                if first_look {
+                    rows = rows.vertical_scroll_offset(0.0);
+                }
+                rows.show_rows(ui, row_h, ranked.len(), |ui, range| {
                         for &at in &ranked[range] {
                             let h = &pic.hotspots[at];
                             let on = state.selected == Some(h.id);
@@ -807,25 +829,26 @@ pub(in crate::app) fn panel(
                             if ranked.first() == Some(&at) {
                                 state.marks.push(("emc.hotspot.worst", resp.rect, "Worst hot spot", resp.clicked()));
                                 // A short panel beside the lesson card scrolls to it once per step.
-                                let seen = egui::Id::new("emc_worst_revealed");
-                                if state.reveal == Some("emc.hotspot.worst") && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false)) {
+                                if first_look {
                                     worst_rect = Some(resp.rect);
                                 }
-                                ui.ctx().data_mut(|d| d.insert_temp(seen, state.reveal == Some("emc.hotspot.worst")));
                             }
                             if resp.clicked() {
                                 state.selected = if on { None } else { Some(h.id) };
                             }
                         }
                     });
-                let _ = rows_area;
                 if let Some(r) = worst_rect {
                     ui.scroll_to_rect(r.expand(24.0), Some(egui::Align::Center));
                 }
             }
             ui.separator();
-            if ui.button("Close EMC view").clicked() {
+            let button = ui.button("Close EMC view");
+            if button.clicked() {
                 close = true;
+                // Closing it here is the same act as the EMC button: a lesson step that asks
+                // to switch the view off hears it (PC2-278).
+                state.marks.push(("cabinet.emc", button.rect, "EMC", true));
             }
                 });
         });
@@ -837,6 +860,7 @@ pub(in crate::app) fn panel(
 /// The before/after switch of a previewed fix, with Apply and Cancel.
 fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     let Some(w) = state.whatif.as_ref() else {
+        cancelled_row(ui, state);
         return;
     };
     let pal = crate::theme::ui_palette();
@@ -892,6 +916,8 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
             if apply.clicked() {
                 action = Some(WhatIfAction::Apply);
             }
+            // Room between the two: a slip must not throw the preview away.
+            ui.add_space(space::XL);
             if ui.button("Cancel").clicked() {
                 action = Some(WhatIfAction::Cancel);
             }
@@ -908,6 +934,27 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     }
     ui.ctx().data_mut(|d| d.insert_temp(seen, want));
     state.marks.extend(marks);
+    if action.is_some() {
+        state.whatif_action = action;
+    }
+}
+
+/// After Cancel: the preview is one click from coming back. A plain row of
+/// controls, not a problem notice.
+fn cancelled_row(ui: &mut egui::Ui, state: &mut EmcState) {
+    let Some(hint) = state.cancelled.clone() else {
+        return;
+    };
+    let mut action = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new("Preview cancelled").small());
+        if ui.button("Show it again").on_hover_text(hint).clicked() {
+            action = Some(WhatIfAction::Restore);
+        }
+        if ui.button("Close").clicked() {
+            action = Some(WhatIfAction::Dismiss);
+        }
+    });
     if action.is_some() {
         state.whatif_action = action;
     }
@@ -989,8 +1036,13 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
             Level::Estimate => "Estimate",
             Level::Field => "Field model",
         };
-        ui.label(egui::RichText::new(lvl).small().strong().color(pal.accent))
-            .on_hover_text(tip);
+        ui.label(
+            egui::RichText::new(format!("Level: {lvl}"))
+                .small()
+                .strong()
+                .color(pal.accent),
+        )
+        .on_hover_text(tip);
         ui.label(
             egui::RichText::new(if h.rule.is_empty() {
                 h.kind.name().to_string()
@@ -1016,12 +1068,15 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
         );
     }
     ui.label(&h.why);
+    // A long value wraps inside the card; it ran past the edge and gave the
+    // panel a sideways scroll bar (B7-519).
     egui::Grid::new(("emc_numbers", h.id))
         .num_columns(2)
+        .max_col_width(ui.available_width() * 0.55)
         .show(ui, |ui| {
             for (name, value) in &h.numbers {
                 ui.label(egui::RichText::new(name).color(pal.text_secondary));
-                ui.label(value);
+                ui.add(egui::Label::new(value).wrap());
                 ui.end_row();
             }
         });

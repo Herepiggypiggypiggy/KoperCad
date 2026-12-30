@@ -1,0 +1,71 @@
+format = 1
+
+[wizard]
+id = "check-crane-runway"
+title = "Runway end clearance"
+generator = "generate.crane_runway_clearance"
+submit = "Run the check"
+help = "Works out whether a travel stops in front of its end stop once the limit switch has acted. An estimate and a calculation aid, not a design approval."
+
+[[field]]
+id = "speed"
+label = "Speed at the limit switch"
+kind = "number"
+param = "speed_m_s"
+unit = "m/s"
+min = 0.01
+max = 5
+step = 0.01
+default = 0.5
+section = "Travel"
+
+[[field]]
+id = "delay"
+label = "Reaction delay"
+kind = "number"
+param = "delay_s"
+unit = "s"
+min = 0
+max = 5
+step = 0.05
+default = 0.2
+section = "Travel"
+help = "Switch opening to brake or drive acting."
+
+[[field]]
+id = "decel"
+label = "Deceleration"
+kind = "number"
+param = "deceleration_m_s2"
+unit = "m/s2"
+min = 0.01
+max = 10
+step = 0.05
+default = 0.5
+section = "Travel"
+help = "From the stopping check."
+
+[[field]]
+id = "gap"
+label = "Limit switch to end stop"
+kind = "number"
+param = "limit_to_stop_m"
+unit = "m"
+min = 0
+max = 50
+step = 0.05
+default = 1.0
+section = "Runway"
+
+[[field]]
+id = "buffer"
+label = "Usable buffer stroke"
+kind = "number"
+param = "buffer_stroke_m"
+unit = "m"
+min = 0
+max = 2
+step = 0.01
+default = 0
+section = "Runway"
+help = "0: the buffer is not counted."

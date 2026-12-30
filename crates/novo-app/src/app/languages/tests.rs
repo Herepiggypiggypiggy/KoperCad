@@ -231,3 +231,47 @@ fn the_decimal_sign_is_set_per_language_and_undone_in_one_step() {
     d.app.backend.document_mut().unwrap().undo().unwrap();
     assert_eq!(d.app.report_translator().decimal(), ',');
 }
+
+#[test]
+fn a_drawing_text_is_translated_in_the_window_and_the_drawing_shows_it() {
+    use super::drawings::{Ask, texts};
+    let (_dir, mut d) = open();
+    let project = |d: &Drive| d.app.backend.document().unwrap().project().clone();
+    let all = novo_canvas::model::drawing_texts(&project(&d));
+    let typed = all.first().expect("the pages have titles").clone();
+    d.app
+        .drawing_language_ask(Ask::Show(Some("nl".into())), &ProjectTable::default());
+    let p = project(&d);
+    assert!(
+        texts(&p, &ProjectTable::of_project(&p), "nl")
+            .iter()
+            .all(|(_, t)| t.is_empty())
+    );
+    let why = d.app.drawing_language_ask(
+        Ask::Translate(typed.clone(), "Vertaald".into()),
+        &ProjectTable::default(),
+    );
+    assert_eq!(why, None);
+    let p = project(&d);
+    let language = novo_canvas::model::DrawingLanguage::of_project(&p).unwrap();
+    assert_eq!(language.shown(&typed, " / "), "Vertaald");
+    d.app
+        .drawing_language_ask(Ask::Both(true), &ProjectTable::default());
+    let p = project(&d);
+    let language = novo_canvas::model::DrawingLanguage::of_project(&p).unwrap();
+    assert_eq!(language.shown(&typed, " / "), format!("{typed} / Vertaald"));
+    // The reports keep their own language.
+    assert_eq!(i18n::language_of(&p), "en");
+    d.app
+        .drawing_language_ask(Ask::Show(None), &ProjectTable::default());
+    assert_eq!(
+        novo_canvas::model::DrawingLanguage::of_project(&project(&d)),
+        None
+    );
+    // The window draws both halves.
+    d.app.wb.queued.push("project.languages");
+    d.frame();
+    d.app.wb.project.languages.as_mut().unwrap().half = 1;
+    d.frame();
+    assert!(d.app.wb.project.languages.is_some());
+}

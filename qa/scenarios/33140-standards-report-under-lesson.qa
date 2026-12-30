@@ -1,6 +1,6 @@
 @title A standards report opened during a lesson gets room to be read
 @area Learn
-# RW-24. Three panes share the right side with the lesson card; the report folds the older ones.
+# RW-24. Four panes share the right side with the lesson card; the report folds the older ones.
 wait 30
 key ctrl+k
 wait 6
@@ -9,6 +9,12 @@ wait 10
 key Enter
 wait 70
 key shift+l
+wait 30
+key ctrl+k
+wait 6
+text "Defects and walk-throughs"
+wait 6
+key Enter
 wait 30
 key ctrl+k
 wait 6

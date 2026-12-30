@@ -117,6 +117,36 @@ id = "hst-feed-only-no-ptc"
 severity = "info"
 text = "A self-controlled hoist has no temperature relay page."
 
+[[module.test]]
+text = "Direction of hoist and lower matches the controller marking."
+
+[[module.test]]
+text = "Upper and lower limit switches stop the motion; the opposite direction stays available."
+
+[[module.test]]
+text = "The brake holds the load at standstill and closes on emergency stop and supply loss."
+
+[[module.test]]
+text = "Temperature monitoring stops hoisting when its sensor circuit is opened."
+
+[[module.test]]
+text = "Overload cut-out stops lifting above its setting and still allows lowering."
+
+[[module.test]]
+text = "Load test is done at the factors of the rule that applies (typical: 125 % static, 110 % dynamic)."
+
+[[module.test]]
+text = "Drive parameters are entered from the motor nameplate and the brake release is checked at low speed."
+variants = ["drive_open", "drive_closed"]
+
+[[module.test]]
+text = "Encoder direction and pulse count are checked before the load test."
+variants = ["drive_closed"]
+
+[[module.test]]
+text = "Both speeds run in both directions and the fine speed is slower than the main speed."
+variants = ["pole_changing", "main_fine"]
+
 [[module.page]]
 id = "unit_feed"
 title = "Hoist unit arrival: feed and signals"
@@ -128,7 +158,7 @@ repeat = "per_unit"
 explain = "In the crab cabinet the feeder and the interface cable end on their arrival terminals. From here the unit restarts its own power and control rails. Vcc becomes the coil control CC, E-stop becomes CO, 0V becomes C0."
 devices = [
  {id = "Xa", tag = "X", symbol = "terminal_strip", col = 2, guide = "terminals", slot = "terminal.std", note = "strip -T1 arrival block: L1, L2, L3, PE"},
- {id = "Xi", tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "terminal.std", note = "strip -T6 arrival block: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast"},
+ {id = "Xi", tag = "X", symbol = "terminal_strip", col = 6, guide = "terminals", slot = "terminal.std", note = "strip -T6 arrival block: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast, moving, tripped"},
 ]
 wires = [
  ["Xa.L1:f", "rail:{feed}1", ""],
@@ -145,8 +175,13 @@ wires = [
  ["Xi.up:f", "rail:SIG_HST_UP", ""],
  ["Xi.down:f", "rail:SIG_HST_DWN", ""],
  ["Xi.hoist fast:f", "rail:SIG_HST_FST", ""],
+ ["ip:BUS_MOVING", "Xi.moving:f", "a motion is commanded in this cabinet, back to the main cabinet"],
+ ["ip:BUS_TRIPPED", "Xi.tripped:f", "a motor protection in this cabinet has tripped"],
 ]
-ips = []
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 terminals = [
  {strip = "-T1", fn = "L1"},
  {strip = "-T1", fn = "L2"},
@@ -162,6 +197,8 @@ terminals = [
  {strip = "-T6", fn = "up"},
  {strip = "-T6", fn = "down"},
  {strip = "-T6", fn = "hoist fast"},
+ {strip = "-T6", fn = "moving"},
+ {strip = "-T6", fn = "tripped"},
 ]
 cables = []
 
@@ -261,6 +298,33 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_2speed"
+title = "Hoist, power, two speeds: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == '2speed'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kum", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed.Ku"},
+ {id = "Kdm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed.Kd"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_2speed.Q1"},
+]
+wires = [
+ ["rail:CO", "Kum.13", ""],
+ ["Kum.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kdm.13", ""],
+ ["Kdm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "motor"
 title = "Hoist, motor {n}, brake and temperature"
 function = "V{unit}HST"
@@ -338,6 +402,26 @@ terminals = []
 cables = []
 
 [[module.page]]
+id = "sense_ptc_relay"
+title = "Hoist, temperature monitoring: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind != 'feed_only'", "drive.hoist.kind != 'vfd'", "hoist.monitoring == 'relay'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "ptc_relay_vfd"
 title = "Hoist, temperature monitoring"
 function = "V{unit}HST"
@@ -361,6 +445,26 @@ wires = [
 ips = []
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ptc_relay_vfd"
+title = "Hoist, temperature monitoring: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'", "hoist.monitoring == 'relay'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay_vfd.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 
 [[module.page]]
 id = "ctl_2speed"
@@ -628,6 +732,42 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_main_fine"
+title = "Hoist, power, main and fine-lift motor: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'main_fine'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kum", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_main_fine.Ku"},
+ {id = "Kdm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_main_fine.Kd"},
+ {id = "Kufm", tag = "Q", symbol = "contact_no", col = 4, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_main_fine.Kuf"},
+ {id = "Kdfm", tag = "Q", symbol = "contact_no", col = 5, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_main_fine.Kdf"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 6, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_main_fine.Q1"},
+ {id = "Q2t", tag = "Q", symbol = "breaker_trip_no", col = 7, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_main_fine.Q2"},
+]
+wires = [
+ ["rail:CO", "Kum.13", ""],
+ ["Kum.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kdm.13", ""],
+ ["Kdm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kufm.13", ""],
+ ["Kufm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kdfm.13", ""],
+ ["Kdfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+ ["rail:CO", "Q2t.97", ""],
+ ["Q2t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "ctl_main_fine"
 title = "Hoist, control, main and fine-lift motor"
 function = "V{unit}HST"
@@ -856,6 +996,26 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_vfd_power"
+title = "Hoist, frequency drive, power: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qdt", tag = "Q", symbol = "breaker_trip_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "vfd_power.Qd"},
+]
+wires = [
+ ["rail:CO", "Qdt.97", ""],
+ ["Qdt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "vfd_control"
 title = "Hoist, frequency drive, control"
 function = "V{unit}HST"
@@ -1006,6 +1166,29 @@ terminals = []
 cables = []
 
 [[module.page]]
+id = "sense_vfd_control"
+title = "Hoist, frequency drive, control: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'vfd'"]
+repeat = "per_unit,per_drive:hoist"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kd1m", tag = "K", symbol = "relay_contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "vfd_control.Kd1"},
+ {id = "Kd2m", tag = "K", symbol = "relay_contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "vfd_control.Kd2"},
+]
+wires = [
+ ["rail:CO", "Kd1m.1", ""],
+ ["Kd1m.2", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kd2m.1", ""],
+ ["Kd2m.2", "ip:BUS_MOVING", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+]
+
+[[module.page]]
 id = "vfd_encoder"
 title = "Hoist, frequency drive, encoder (closed loop)"
 function = "V{unit}HST"
@@ -1090,3 +1273,23 @@ cables = [
  {class = "X", cores = "7G", from = "Xp", to = "Eh", note = "signal cable to the hoist, index = unit"},
 ]
 
+
+[[module.page]]
+id = "sense_feed_only"
+title = "Hoist with own controller, feed and signals: motion and trip contacts"
+function = "V{unit}HST"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.hoist.kind == 'feed_only'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qht", tag = "Q", symbol = "breaker_trip_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "feed_only.Qh"},
+]
+wires = [
+ ["rail:CO", "Qht.97", ""],
+ ["Qht.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]

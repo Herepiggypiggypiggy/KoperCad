@@ -72,17 +72,49 @@ fn rows(doc: &Document, who: &str) -> (String, Option<Option<f64>>) {
 #[test]
 fn the_cable_drop_lesson_quotes_the_drop_and_the_smallest_section() {
     let mut doc = station();
-    dev(&mut doc, "-Q1", "rated_current_a", Value::Float(10.0));
+    dev(&mut doc, "-Q1", "rated_current_a", Value::Float(5.0));
     wire(&mut doc, "17", "length_m", 40.0);
     wire(&mut doc, "17", "load_current_a", 5.0);
     let (text, _) = rows(&doc, "-Q1");
     println!("{text}");
     assert!(text.contains("0.71") && text.contains("100 kA"), "{text}");
+    assert!(
+        text.contains("Ib 5 A \u{2264} In 5 A \u{2264} Iz 16.8 A"),
+        "{text}"
+    );
+    // The lesson's explanation of 16.8 A: 24 A alone, 0.70 for three circuits in one duct.
+    let id = doc
+        .project()
+        .all::<Wire>()
+        .find(|w| w.number.as_deref() == Some("17"))
+        .unwrap()
+        .id;
+    let ducts = novo_checks::wire_size::duct_grouping(
+        doc.project(),
+        &doc.project().netlist(),
+        &TableSet::builtin(),
+    );
+    assert_eq!(ducts.get(&id), Some(&3));
+    wire(&mut doc, "17", "grouped_circuits", 1.0);
+    let (alone, _) = rows(&doc, "-Q1");
+    assert!(alone.contains("Iz 24 A"), "{alone}");
     wire(&mut doc, "17", "length_m", 400.0);
     let (text, smallest) = rows(&doc, "-Q1");
     println!("{text}");
     assert!(text.contains("7.15"), "{text}");
     assert_eq!(smallest, Some(Some(4.0)));
+    let id = doc
+        .project()
+        .all::<Wire>()
+        .find(|w| w.number.as_deref() == Some("17"))
+        .unwrap()
+        .id;
+    doc.transact("s", |tx| {
+        tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(4.0))
+    })
+    .unwrap();
+    let (text, _) = rows(&doc, "-Q1");
+    assert!(text.contains("4.47"), "{text}");
 }
 
 #[test]
@@ -121,15 +153,25 @@ fn the_protection_lesson_quotes_the_cable_damage_verdicts() {
             .collect::<Vec<_>>()
             .join("\n")
     };
-    for (a, want) in [
-        (10.0, "not guaranteed"),
-        (16.0, "too slow at 77 A: the cable is damaged after 5.0 s"),
-        (6.0, "clears before the cable is damaged from 77 A to 545 A"),
+    dev(&mut doc, "-Q1", "rated_current_a", Value::Float(5.0));
+    let id = doc
+        .project()
+        .all::<Wire>()
+        .find(|w| w.number.as_deref() == Some("19"))
+        .unwrap()
+        .id;
+    for (mm2, want) in [
+        (1.5, "clears before the cable is damaged from 77 A to 545 A"),
+        (0.75, "At 39 A the slowest trip"),
+        (0.5, "too slow at 26 A: the cable is damaged after 5.0 s"),
     ] {
-        dev(&mut doc, "-Q1", "rated_current_a", Value::Float(a));
+        doc.transact("s", |tx| {
+            tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))
+        })
+        .unwrap();
         let t = verdicts(&doc);
-        println!("{a}: {t}");
-        assert!(t.contains(want), "{a} A: {t}");
+        println!("{mm2}: {t}");
+        assert!(t.contains(want), "{mm2} mm2: {t}");
     }
 }
 
@@ -155,6 +197,25 @@ fn the_single_line_lesson_quotes_the_fault_levels_after_one_length() {
         q1.ik_ka.value.unwrap() > 9.9 && !q1.ik_exact,
         "-Q1 keeps its ceiling"
     );
+}
+
+/// Steps "marks" and "fall": the motors sit behind a cable with a length, so their figure is
+/// lower than the rest of their branch.
+#[test]
+fn the_single_line_lesson_quotes_what_each_motor_and_pump_two_show() {
+    let mut doc = station();
+    wire(&mut doc, "17", "length_m", 30.0);
+    let line = novo_reports::single_line::build(doc.project());
+    let ik = |who: &str| {
+        let n = line.nodes.iter().find(|n| n.tag.ends_with(who)).unwrap();
+        assert!(!n.ik_exact, "{who} is quoted as a ceiling");
+        n.ik_ka.value.unwrap()
+    };
+    for who in ["-Q2", "-K2", "-U2"] {
+        assert!(ik(who) > 9.9, "{who}: {}", ik(who));
+    }
+    assert!((ik("-M1") - 0.52).abs() < 0.01, "-M1: {}", ik("-M1"));
+    assert!((ik("-M2") - 0.75).abs() < 0.01, "-M2: {}", ik("-M2"));
 }
 
 #[test]

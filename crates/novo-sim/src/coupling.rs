@@ -16,13 +16,14 @@
 //! by its coil alone.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use novo_core::{
     DeviceId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId, SymbolInstance,
     Value,
 };
 
-use crate::{Defects, PoleState, Solution, output_drives, solve_with};
+use crate::{Defects, PoleState, Solution, Wiring, output_drives, solve_wired};
 
 /// Most rounds before a circuit that never settles (a buzzer) is given up
 /// on; the last round stands.
@@ -62,6 +63,9 @@ pub struct Clock {
     now: f64,
     /// Per coil: whether it was on at its last change, and when that was.
     coils: BTreeMap<SymbolId, (bool, f64)>,
+    /// The drawing's [`Wiring`], kept between settles by a run whose drawing does not change.
+    /// Only such a run sets it, and clears it when its drawing does change.
+    pub(crate) wiring: Option<Arc<Wiring>>,
 }
 
 impl Clock {
@@ -91,6 +95,51 @@ impl Clock {
         self.coils.clear();
     }
 }
+
+/// What an on-delay timer does with its delayed contacts: its device's `timer` property.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TimerMode {
+    /// As drawn: the contacts wait for the delay (on-delay or off-delay).
+    #[default]
+    Delay,
+    /// Interval relay: the contacts operate at once when the coil is energised and fall back
+    /// after the set time, though the coil stays on.
+    Interval,
+    /// Flasher: while the coil is on the contacts rest for the set time, operate for the set
+    /// time, and so on.
+    Flasher,
+}
+
+impl TimerMode {
+    pub const ALL: [TimerMode; 3] = [TimerMode::Delay, TimerMode::Interval, TimerMode::Flasher];
+
+    /// The text of the `timer` property; `None` for the plain delay.
+    pub fn property(self) -> Option<&'static str> {
+        match self {
+            TimerMode::Delay => None,
+            TimerMode::Interval => Some("interval"),
+            TimerMode::Flasher => Some("flasher"),
+        }
+    }
+}
+
+/// How a timer device works, from its `timer` property.
+pub fn timer_mode(project: &Project, device: DeviceId) -> TimerMode {
+    let text = match project
+        .device(device)
+        .and_then(|d| d.properties.get("timer"))
+    {
+        Some(Value::Text(t)) => t.trim().to_lowercase(),
+        _ => return TimerMode::Delay,
+    };
+    TimerMode::ALL
+        .into_iter()
+        .find(|m| m.property() == Some(text.as_str()))
+        .unwrap_or_default()
+}
+
+/// The shortest half period a flasher runs at, so a time of zero cannot spin the simulation.
+pub(crate) const FLASHER_MIN: f64 = 0.05;
 
 /// The set time of a timer device in seconds: its `delay` property (what the
 /// Inspector writes), else `delay_s` (what the starter macros write), a number
@@ -138,7 +187,13 @@ pub fn is_coil(symbol: &SymbolInstance) -> bool {
     symbol.device().is_some()
         && symbol.pass_through.is_empty()
         && symbol.pins.len() >= 2
-        && symbol.symbol.0.contains("coil")
+        && (symbol.symbol.0.contains("coil")
+            // The crane's monitoring relays are drawn as module boxes with their winding
+            // on A1-A2: energised means healthy.
+            || symbol.symbol.0.ends_with("/modules/ptc_relay")
+            || symbol.symbol.0.ends_with("/modules/load_cell_relay"))
+        // A transformer drawn as coils is no relay: it never "pulls in".
+        && !symbol.symbol.0.contains("/transformers/")
 }
 
 /// The rest state of a contact: normally closed ones are named `nc` or
@@ -171,6 +226,8 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
         || name.ends_with("_nc")
         || name == "emergency_stop"
         || name.starts_with("emergency_stop_")
+        // The crane's limit switch module: its two drawn break contacts.
+        || name == "limit_switch_2c"
     {
         Rest::Closed
     } else {
@@ -206,6 +263,26 @@ fn designed_off(project: &Project, symbol: &SymbolInstance) -> bool {
     }
 }
 
+/// A group of a distribution block that hands one feed on to several pins. A switch drawn in a
+/// box joins two pins per contact, so a group of three or more has nothing in it that can open.
+fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
+    let path = &symbol.symbol.0;
+    (path.contains("/modules/module_box") || path.contains("/modules/junction_col"))
+        && group.len() > 2
+}
+
+/// A converter that only switches its phases (a soft starter): each output takes the potential
+/// of the input beside it, so its poles are closed in a powered plant.
+fn passes_phases(symbol: &SymbolInstance) -> bool {
+    use novo_symbols::{Library, Pack};
+    Pack::of(&symbol.symbol.0)
+        .and_then(|pack| Library::shared(pack).get(&symbol.symbol.0))
+        .is_some_and(|def| {
+            def.behavior.kind == "converter"
+                && def.behavior.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        })
+}
+
 /// The poles of a plant at rest: normally closed contacts and
 /// pushbuttons closed, a changeover on its first path, fuses, breakers and
 /// disconnectors on unless their device's `state` property says it is off.
@@ -213,7 +290,7 @@ fn designed_off(project: &Project, symbol: &SymbolInstance) -> bool {
 pub fn rest_state(project: &Project) -> PoleState {
     let mut poles = PoleState::all_open();
     for symbol in project.symbols() {
-        if conducts_when_on(symbol) {
+        if conducts_when_on(symbol) || passes_phases(symbol) {
             if !designed_off(project, symbol) {
                 poles.set_all(project, symbol.id, true);
             }
@@ -224,10 +301,31 @@ pub fn rest_state(project: &Project) -> PoleState {
             Some((Rest::Changeover, _)) => poles.set(symbol.id, 0, true),
             _ => {}
         }
+        for (g, group) in symbol.pass_through.iter().enumerate() {
+            if feed_group(symbol, group) {
+                poles.set(symbol.id, g, true);
+            }
+        }
     }
     let followers = handle_followers(project);
     follow_handles(project, &followers, &mut poles);
     poles
+}
+
+/// Whether a person works this symbol's contacts: a button, selector or switch of a control
+/// circuit. Not a contact a coil or a breaker handle moves, and not a protective or isolating
+/// device.
+pub(crate) fn is_hand_operated(project: &Project, symbol: &SymbolInstance) -> bool {
+    if conducts_when_on(symbol) || rest_of(symbol).is_none() {
+        return false;
+    }
+    let Some(device) = symbol.device() else {
+        return true;
+    };
+    !project
+        .symbols_of_device(device)
+        .iter()
+        .any(|m| is_coil(m) || has_handle(m))
 }
 
 /// Whether a symbol is a device with a handle that moves its auxiliary contacts: a breaker,
@@ -336,6 +434,8 @@ pub struct Settled {
     pub timing: bool,
     /// Seconds until the last running timer is done; 0 when none runs.
     pub remaining: f64,
+    /// Motors whose direction is reversed by crossed cores ([`Faults::phases_swapped`]).
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 /// Solves `manual` poles with the coils coupled to their contacts, with
@@ -402,6 +502,10 @@ pub fn unpowered_poles(project: &Project, manual: &PoleState, faults: &Faults) -
         &BTreeSet::new(),
         &Clock::default(),
     );
+    // Unpowered, a soft starter's thyristors block: no continuity to measure through it.
+    for symbol in project.symbols().filter(|s| passes_phases(s)) {
+        poles.set_all(project, symbol.id, false);
+    }
     for &(symbol, group) in &faults.stuck_open {
         poles.set(symbol, group, false);
     }
@@ -441,6 +545,8 @@ pub struct Faults {
     pub earth_paths: Vec<(Endpoint, f64)>,
     /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
     pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
+    /// Motors with two supply cores crossed at their terminals: they turn the other way.
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 impl Faults {
@@ -480,6 +586,30 @@ pub fn settle_faulted(
     clock: &mut Clock,
     faults: &Faults,
 ) -> Settled {
+    settle_observed(
+        project,
+        netlist,
+        manual,
+        forced,
+        held,
+        clock,
+        faults,
+        &mut |_, _| {},
+    )
+}
+
+/// [`settle_faulted`], telling `observe` the contacts and the coils after every round.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn settle_observed(
+    project: &Project,
+    netlist: &Netlist,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &mut Clock,
+    faults: &Faults,
+    observe: &mut dyn FnMut(&PoleState, &BTreeSet<SymbolId>),
+) -> Settled {
     let coils: Vec<&SymbolInstance> = project.symbols().filter(|s| is_coil(s)).collect();
     let coil_devices: BTreeSet<DeviceId> = coils.iter().filter_map(|c| c.device()).collect();
     let driven: BTreeSet<SymbolId> = project
@@ -504,6 +634,10 @@ pub fn settle_faulted(
     // Outputs switched on by hand put their supply on their pin.
     let mut drives = output_drives(project, &faults.drive_outputs(forced));
     drives.extend(faults.drives.iter().copied());
+    let wiring = match &clock.wiring {
+        Some(kept) => kept.clone(),
+        None => Arc::new(Wiring::of(project, netlist)),
+    };
     let mut last = None;
     for _ in 0..ROUNDS {
         let (mut poles, _) = poles_for(project, manual, &driven, &coils, &energized, clock);
@@ -514,7 +648,7 @@ pub fn settle_faulted(
             poles.set(symbol, group, true);
         }
         follow_handles(project, &followers, &mut poles);
-        let solution = solve_with(project, netlist, &poles, &drives, &faults.defects);
+        let solution = solve_wired(project, netlist, &poles, &drives, &faults.defects, &wiring);
         let next: BTreeSet<SymbolId> = coils
             .iter()
             .filter(|c| !faults.coil_open.contains(&c.id))
@@ -526,6 +660,7 @@ pub fn settle_faulted(
             .map(|c| c.id)
             .collect();
         record(clock, &coils, &next);
+        observe(&poles, &next);
         let settled = next == energized;
         energized = next;
         last = Some((poles, solution));
@@ -542,6 +677,7 @@ pub fn settle_faulted(
         driven,
         timing: remaining > 0.0,
         remaining,
+        phases_swapped: faults.phases_swapped.clone(),
     }
 }
 
@@ -603,11 +739,32 @@ fn poles_for(
             Delay::On => {
                 let wait = delay_of(project, symbol.device());
                 let elapsed = seen.filter(|&(was, _)| was).map(|(_, at)| clock.now - at);
-                let done = on && elapsed.is_some_and(|e| e >= wait);
-                if on && !done {
-                    remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                let mode = symbol
+                    .device()
+                    .map_or(TimerMode::Delay, |d| timer_mode(project, d));
+                match mode {
+                    TimerMode::Delay => {
+                        let done = on && elapsed.is_some_and(|e| e >= wait);
+                        if on && !done {
+                            remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                        }
+                        done
+                    }
+                    TimerMode::Interval => {
+                        let running = on && elapsed.unwrap_or(0.0) < wait;
+                        if running {
+                            remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                        }
+                        running
+                    }
+                    TimerMode::Flasher => {
+                        let (operated, left) = flash(wait, elapsed.unwrap_or(0.0));
+                        if on {
+                            remaining = remaining.max(left);
+                        }
+                        on && operated
+                    }
                 }
-                done
             }
             Delay::Off => {
                 let wait = delay_of(project, symbol.device());
@@ -630,4 +787,15 @@ fn poles_for(
         }
     }
     (poles, remaining)
+}
+
+/// Where a flasher is `elapsed` seconds after its coil came on: whether its contacts are
+/// operated, and the seconds to the next change.
+pub(crate) fn flash(wait: f64, elapsed: f64) -> (bool, f64) {
+    let wait = wait.max(FLASHER_MIN);
+    // A hair past the boundary counts as past it: the clock is advanced by exactly the time
+    // that was left, which floating point may put a few millionths short.
+    let phase = ((elapsed + 1e-9) / wait).floor();
+    let left = (phase + 1.0) * wait - elapsed;
+    (phase % 2.0 >= 1.0, left.max(1e-6))
 }

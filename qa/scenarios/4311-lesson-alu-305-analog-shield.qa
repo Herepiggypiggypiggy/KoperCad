@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 findings
 expect "Three kinds of finding on one cable"
 shot 03-findings-card
@@ -53,6 +55,8 @@ wait 6
 wait 12
 shot 05-open-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 add-shield
 expect "Add the shield core"
 shot 06-add-shield-card
@@ -63,6 +67,8 @@ wait 10
 wait 12
 shot 06-add-shield-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 connect
 expect "Connect it at the cabinet end"
 shot 07-connect-card
@@ -93,6 +99,8 @@ wait 6
 wait 12
 shot 09-check-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 limits
 expect "What a shield does not do"
 shot 10-limits-card

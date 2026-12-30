@@ -1,0 +1,21 @@
+@title Lessons: a wrong prediction says what is wrong with that answer
+@area Learn
+@sizes 1366x768 1920x1080
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 20
+text benchmark
+wait 15
+shot 00-search
+click_text "Start" #2
+wait_s 8
+shot 01-intro
+click_text "Next"
+wait 40
+shot 02-question
+click_text "Your cabinet's temperatures are right within that same 1 percent, since one solver computes both"
+wait 20
+expect "does not carry over to your cabinet"
+shot 03-wrong
+check_layout

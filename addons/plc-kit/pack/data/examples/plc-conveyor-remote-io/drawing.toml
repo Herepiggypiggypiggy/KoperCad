@@ -229,7 +229,7 @@ kind = "symbol"
 page = "5"
 id = "s30"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+CAB-B1"
+tag = "=PLC+FLD-B1"
 at = [40.0, 72.0]
 
 [[element]]
@@ -246,6 +246,8 @@ page = "5"
 id = "s32"
 card = "=PLC+CAB-A2"
 channel = "DI 0"
+signal = "Push button 1"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [40.0, 132.0]
 rotation = 0
@@ -270,7 +272,7 @@ kind = "symbol"
 page = "5"
 id = "s35"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+CAB-B2"
+tag = "=PLC+FLD-B2"
 at = [76.0, 72.0]
 
 [[element]]
@@ -287,6 +289,8 @@ page = "5"
 id = "s37"
 card = "=PLC+CAB-A2"
 channel = "DI 1"
+signal = "Push button 2"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [76.0, 132.0]
 rotation = 0
@@ -311,7 +315,7 @@ kind = "symbol"
 page = "5"
 id = "s40"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+CAB-B3"
+tag = "=PLC+FLD-B3"
 at = [112.0, 72.0]
 
 [[element]]
@@ -328,6 +332,8 @@ page = "5"
 id = "s42"
 card = "=PLC+CAB-A2"
 channel = "DI 2"
+signal = "Push button 3"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [112.0, 132.0]
 rotation = 0
@@ -352,7 +358,7 @@ kind = "symbol"
 page = "5"
 id = "s45"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+CAB-B4"
+tag = "=PLC+FLD-B4"
 at = [148.0, 72.0]
 
 [[element]]
@@ -369,6 +375,8 @@ page = "5"
 id = "s47"
 card = "=PLC+CAB-A2"
 channel = "DI 3"
+signal = "Belt running 1"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [148.0, 132.0]
 rotation = 0
@@ -393,7 +401,7 @@ kind = "symbol"
 page = "5"
 id = "s50"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+CAB-B5"
+tag = "=PLC+FLD-B5"
 at = [184.0, 72.0]
 
 [[element]]
@@ -410,6 +418,8 @@ page = "5"
 id = "s52"
 card = "=PLC+CAB-A2"
 channel = "DI 4"
+signal = "Belt running 2"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [184.0, 132.0]
 rotation = 0
@@ -420,6 +430,8 @@ page = "6"
 id = "s53"
 card = "=PLC+CAB-A3"
 channel = "DQ 0"
+signal = "Belt motor relay 1"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [40.0, 40.0]
 rotation = 0
@@ -446,6 +458,8 @@ page = "6"
 id = "s56"
 card = "=PLC+CAB-A3"
 channel = "DQ 1"
+signal = "Belt motor relay 2"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [76.0, 40.0]
 rotation = 0
@@ -472,6 +486,8 @@ page = "6"
 id = "s59"
 card = "=PLC+CAB-A3"
 channel = "DQ 2"
+signal = "Stack lamp 1"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [112.0, 40.0]
 rotation = 0
@@ -498,6 +514,8 @@ page = "6"
 id = "s62"
 card = "=PLC+CAB-A3"
 channel = "DQ 3"
+signal = "Stack lamp 2"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [148.0, 40.0]
 rotation = 0
@@ -524,6 +542,8 @@ page = "6"
 id = "s65"
 card = "=PLC+CAB-A3"
 channel = "DQ 4"
+signal = "Stack lamp 3"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [184.0, 40.0]
 rotation = 0
@@ -827,7 +847,7 @@ kind = "symbol"
 page = "11"
 id = "s104"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+RIO1-B6"
+tag = "=PLC+FLD-B6"
 at = [40.0, 72.0]
 
 [[element]]
@@ -844,6 +864,8 @@ page = "11"
 id = "s106"
 card = "=PLC+RIO1-A2"
 channel = "DI 0"
+signal = "Part sensor 1"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [40.0, 132.0]
 rotation = 0
@@ -868,7 +890,7 @@ kind = "symbol"
 page = "11"
 id = "s109"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+RIO1-B7"
+tag = "=PLC+FLD-B7"
 at = [76.0, 72.0]
 
 [[element]]
@@ -885,6 +907,8 @@ page = "11"
 id = "s111"
 card = "=PLC+RIO1-A2"
 channel = "DI 1"
+signal = "Part sensor 2"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [76.0, 132.0]
 rotation = 0
@@ -909,7 +933,7 @@ kind = "symbol"
 page = "11"
 id = "s114"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+RIO1-B8"
+tag = "=PLC+FLD-B8"
 at = [112.0, 72.0]
 
 [[element]]
@@ -926,6 +950,8 @@ page = "11"
 id = "s116"
 card = "=PLC+RIO1-A2"
 channel = "DI 2"
+signal = "Part sensor 3"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [112.0, 132.0]
 rotation = 0
@@ -950,7 +976,7 @@ kind = "symbol"
 page = "11"
 id = "s119"
 symbol = "iec/sensors/proximity_no"
-tag = "=PLC+RIO1-B9"
+tag = "=PLC+FLD-B9"
 at = [148.0, 72.0]
 
 [[element]]
@@ -967,6 +993,8 @@ page = "11"
 id = "s121"
 card = "=PLC+RIO1-A2"
 channel = "DI 3"
+signal = "Part sensor 4"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [148.0, 132.0]
 rotation = 0
@@ -990,8 +1018,8 @@ at = [184.0, 44.0]
 kind = "symbol"
 page = "11"
 id = "s124"
-symbol = "iec/sensors/float_nc"
-tag = "=PLC+RIO1-B10"
+symbol = "iec/sensors/proximity_nc"
+tag = "=PLC+FLD-B10"
 at = [184.0, 72.0]
 
 [[element]]
@@ -1008,6 +1036,8 @@ page = "11"
 id = "s126"
 card = "=PLC+RIO1-A2"
 channel = "DI 4"
+signal = "Guard switch 1"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [184.0, 132.0]
 rotation = 0
@@ -1031,8 +1061,8 @@ at = [220.0, 44.0]
 kind = "symbol"
 page = "11"
 id = "s129"
-symbol = "iec/sensors/float_nc"
-tag = "=PLC+RIO1-B11"
+symbol = "iec/sensors/proximity_nc"
+tag = "=PLC+FLD-B11"
 at = [220.0, 72.0]
 
 [[element]]
@@ -1049,6 +1079,8 @@ page = "11"
 id = "s131"
 card = "=PLC+RIO1-A2"
 channel = "DI 5"
+signal = "Guard switch 2"
+labelled = true
 symbol = "iec/plc/digital_input"
 at = [220.0, 132.0]
 rotation = 0
@@ -1059,50 +1091,86 @@ page = "12"
 id = "s132"
 card = "=PLC+RIO1-A3"
 channel = "DQ 0"
+signal = "Diverter valve 1"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [40.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "12"
+id = "t133"
+strip = "=PLC+RIO1-X1"
+name = "Y1.1"
+at = [40.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "12"
-id = "s133"
+id = "s134"
 symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+RIO1-Y1"
-at = [40.0, 64.0]
+tag = "=PLC+FLD-Y1"
+at = [40.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "t135"
+strip = "=PLC+RIO1-X1"
+name = "Y1.2"
+at = [40.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "12"
-id = "f134"
+id = "f136"
 potential = "0V"
-at = [40.0, 100.0]
+at = [40.0, 124.0]
 down = true
 
 [[element]]
 kind = "channel"
 page = "12"
-id = "s135"
+id = "s137"
 card = "=PLC+RIO1-A3"
 channel = "DQ 1"
+signal = "Diverter valve 2"
+labelled = true
 symbol = "iec/plc/digital_output"
 at = [76.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "12"
+id = "t138"
+strip = "=PLC+RIO1-X1"
+name = "Y2.1"
+at = [76.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "12"
-id = "s136"
+id = "s139"
 symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+RIO1-Y2"
-at = [76.0, 64.0]
+tag = "=PLC+FLD-Y2"
+at = [76.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "t140"
+strip = "=PLC+RIO1-X1"
+name = "Y2.2"
+at = [76.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "12"
-id = "f137"
+id = "f141"
 potential = "0V"
-at = [76.0, 100.0]
+at = [76.0, 124.0]
 down = true
 
 [[element]]

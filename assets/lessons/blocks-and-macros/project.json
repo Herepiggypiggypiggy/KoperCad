@@ -80,7 +80,7 @@
     {
       "id": 4,
       "page": 1,
-      "symbol": "iec/protection/fuse_3p",
+      "symbol": "iec/protection/motor_protection_breaker",
       "placement": {
         "origin": {
           "x": 40.0,

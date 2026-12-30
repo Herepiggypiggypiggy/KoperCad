@@ -12,6 +12,7 @@ fn every_signal_is_on_the_sheet_and_the_spares_add_up() {
         kind,
         count,
         node: String::new(),
+        link: None,
     };
     let station = PlcStation {
         groups: vec![
