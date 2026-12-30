@@ -11,6 +11,40 @@ macro_rules! shipped {
     };
 }
 
+/// The incoming-supply problem is marked on the main switch (-Q0), not on the 6 A control supply
+/// breaker (-Q10), in a lineup of sections and in a one-enclosure lineup (PW-B-279).
+#[test]
+fn the_incoming_problem_is_marked_on_the_main_switch() {
+    use novo_core::Value;
+    for rows in [
+        vec![row("Pump", 24, 7.5, "dol")],
+        vec![row("Fan", 3, 2.2, "dol")],
+    ] {
+        let built = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+        let tag = built
+            .config
+            .incoming_pairs()
+            .into_iter()
+            .find_map(|(k, v)| match (k.as_str(), v) {
+                ("incoming.device", Value::Text(t)) => Some(t),
+                _ => None,
+            })
+            .unwrap();
+        let spec = built.lineup.build_spec().unwrap();
+        let device = spec
+            .devices
+            .devices
+            .iter()
+            .find(|d| d.tag.ends_with(&format!("-{tag}")))
+            .unwrap_or_else(|| panic!("no device -{tag}"));
+        assert!(
+            device.description.starts_with("Main switch"),
+            "-{tag} is {}",
+            device.description
+        );
+    }
+}
+
 #[test]
 fn the_hall_preset_reproduces_the_shipped_spec_byte_for_byte() {
     let t = lineup::hall().generate().unwrap();

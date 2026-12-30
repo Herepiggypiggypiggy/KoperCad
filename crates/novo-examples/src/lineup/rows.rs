@@ -207,7 +207,7 @@ impl LineupConfig {
                 "incoming.demand_a".to_owned(),
                 Value::Float((self.demand_a() * 10.0).round() / 10.0),
             ),
-            ("incoming.device".to_owned(), Value::Text("Q10".into())),
+            ("incoming.device".to_owned(), Value::Text("Q0".into())),
         ];
         if let Some(r) = self.incomer_reference() {
             v.push(("incoming.rating_ka".to_owned(), Value::Float(r.rating_ka)));
