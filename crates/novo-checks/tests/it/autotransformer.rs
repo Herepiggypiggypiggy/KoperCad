@@ -276,3 +276,37 @@ fn the_suggestions_for_a_loaded_contactor_carry_its_current() {
         assert_eq!(first, Some(25.0), "{}", hits[0].part.order_number);
     }
 }
+
+/// No fuse for the overload relay and no isolation transformer for the
+/// autotransformer: where nothing of the right kind fits, nothing is proposed.
+#[test]
+fn nothing_of_another_kind_stands_in_for_a_part_that_does_not_fit() {
+    let (mut doc, [motor, t1, ..]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    let f2 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-F2"))
+        .unwrap()
+        .id;
+    let relay =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), f2, "", 8, &loads);
+    assert!(
+        relay
+            .iter()
+            .all(|h| !h.part.description.to_lowercase().contains("fuse")),
+        "{:?}",
+        relay
+            .iter()
+            .map(|h| &h.part.order_number)
+            .collect::<Vec<_>>()
+    );
+    let transformer =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), t1, "", 8, &loads);
+    assert!(transformer.is_empty(), "{}", transformer.len());
+}

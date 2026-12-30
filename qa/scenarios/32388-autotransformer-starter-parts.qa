@@ -32,3 +32,12 @@ wait 10
 click_text "Choose parts"
 wait 20
 shot 02-choose-parts
+try click_text "Accept all (9)"
+try click_text "Accept all (10)"
+try click_text "Accept all (11)"
+wait 20
+click_text "Close"
+wait 10
+click 1315 28
+wait 15
+shot 03-issues
