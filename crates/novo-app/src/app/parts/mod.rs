@@ -2005,9 +2005,34 @@ fn parts_ui(
         }
     }
     if win.import.is_some() || dragging {
-        egui::Panel::bottom("parts_status")
-            .resizable(false)
-            .show(ui, |ui| status_ui(ui, win, dragging, actions));
+        if crate::app::panel::is_docked(ui.ctx(), "Parts") {
+            // Docked, the pane scrolls as a whole: a bottom panel would be laid over the pane's
+            // own contents (and the lesson card above it), so the status goes in the flow.
+            ui.separator();
+            let shown = ui.scope(|ui| status_ui(ui, win, dragging, actions));
+            ui.separator();
+            // A new status (the import started, finished or failed) is brought into view once:
+            // the pane may be scrolled down to a part's detail while the status sits above it.
+            let key = win.import.as_ref().map(|i| {
+                use std::hash::{Hash, Hasher};
+                let mut h = std::collections::hash_map::DefaultHasher::new();
+                std::mem::discriminant(&i.phase).hash(&mut h);
+                i.label.hash(&mut h);
+                dragging.hash(&mut h);
+                h.finish()
+            });
+            let id = egui::Id::new("parts_status_seen");
+            if ui.data(|d| d.get_temp::<Option<u64>>(id)) != Some(key) {
+                ui.data_mut(|d| d.insert_temp(id, key));
+                if key.is_some() {
+                    ui.scroll_to_rect(shown.response.rect, Some(egui::Align::TOP));
+                }
+            }
+        } else {
+            egui::Panel::bottom("parts_status")
+                .resizable(false)
+                .show(ui, |ui| status_ui(ui, win, dragging, actions));
+        }
     }
     if ui.available_width() < NARROW_WIDTH {
         // Docked at the side the table and a detail pane would not both fit: the detail goes
