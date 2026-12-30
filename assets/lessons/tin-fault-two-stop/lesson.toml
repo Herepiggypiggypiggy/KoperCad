@@ -2,7 +2,7 @@
 # contact 13-14 of -K1 is welded (the pump restarts after stop). The first hides the second. Base: the motor starter.
 format = 1
 id = "tin-fault-two-stop"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Two faults: stop does nothing, then it starts again"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked faul
 needs = ["live-view"]
 
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -84,8 +85,8 @@ solve = [ { measure = { kind = "resistance", between = ["-S1:14", "-F3:1"] } } ]
 id = "repair-first"
 title = "Repair the first fault"
 title_nl = "Herstel de eerste fout"
-text = "**Goal:** a closed path from **-S1:14** to L, so the meter reads close to 0 Ω. Repair it on the Defects card by naming **-S1**. The card will say how many hidden faults remain."
-text_nl = "**Doel:** een gesloten pad van **-S1:14** naar L, dus de meter geeft bijna 0 Ω. Herstel het op de Defects-kaart door **-S1** te noemen. De kaart zegt hoeveel verborgen fouten er nog zijn."
+text = "**Goal:** repair the first hidden fault. A healthy circuit would have read OL there, but the meter found a closed path from **-S1:14** to L, so the fault sits on **-S1**. Name **-S1** on the Defects card; it will say how many hidden faults remain."
+text_nl = "**Doel:** herstel de eerste verborgen fout. Een gezond schema zou daar OL hebben gelezen, maar de meter vond een gesloten pad van **-S1:14** naar L, dus de fout zit op **-S1**. Noem **-S1** op de Defects-kaart; die zegt hoeveel verborgen fouten er nog zijn."
 how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-S1** and press Repair this device under it. Float the card first if it is cut off." ]
 how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-S1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
 hints = [ "The device is the one your readings pointed at." ]
@@ -106,7 +107,7 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [ "It drops out and stays out after you let go of it", "It never drops out, even while stop is held", "It drops out while held, then pulls in again" ]
-options_nl = [ "Hij valt af en blijft uit als je stop loslaat", "Hij valt nooit af, ook niet met stop ingedrukt", "Hij valt af zolang ingedrukt en trekt dan weer aan" ]
+options_nl = [ "Hij valt af en blijft uit als je stop loslaat", "Hij valt nooit af, ook niet met de stop ingedrukt", "Hij valt af bij indrukken en trekt daarna weer aan" ]
 answer = 2
 why = "Stop now breaks the feed, so the coil drops. When you let go the feed returns and something keeps the coil fed without start."
 why_nl = "Stop onderbreekt nu de voeding, dus de spoel valt af. Als je loslaat keert de voeding terug en iets houdt de spoel gevoed zonder start."
@@ -128,8 +129,8 @@ solve = [ { measure = { kind = "resistance", between = ["-K1:13", "-K1:14"] } } 
 id = "repair-second"
 title = "Repair the second fault"
 title_nl = "Herstel de tweede fout"
-text = "**Goal:** the holding contact reads closed with the coil released: it is welded. Repair it by naming **-K1**."
-text_nl = "**Doel:** het houdcontact leest gesloten met de spoel afgevallen: het is vastgelast. Herstel het door **-K1** te noemen."
+text = "**Goal:** repair the second hidden fault. The holding contact read closed with the coil released, so it is welded. Name **-K1** on the Defects card."
+text_nl = "**Doel:** herstel de tweede verborgen fout. Het houdcontact las gesloten met de spoel afgevallen, dus het is vastgelast. Noem **-K1** op de Defects-kaart."
 how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-K1** and press Repair this device under it. Float the card first if it is cut off." ]
 how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-K1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
 hints = [ "The device is the one your readings pointed at." ]
@@ -165,7 +166,7 @@ solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { li
 
 [[step]]
 id = "report-back"
-title = "Write the report"
-title_nl = "Schrijf het rapport"
-text = "Note two faults: -S1:14 touched L, then the holding contact of -K1 was welded; both repaired, start and stop both work. You now know that stop is part of every retest."
-text_nl = "Noteer twee fouten: -S1:14 raakte L, daarna was het houdcontact van -K1 vastgelast; beide hersteld, start en stop werken. Je weet nu dat stop bij elke hertest hoort."
+title = "The fault report"
+title_nl = "Het storingsrapport"
+text = "Note two faults: -S1:14 touched L, then the holding contact of -K1 was welded; both repaired, start and stop both work. You now know that stop is part of every retest. Put it on paper or in your own notes: the program has no box for it, and Next finishes the lesson."
+text_nl = "Noteer twee fouten: -S1:14 raakte L, daarna was het houdcontact van -K1 vastgelast; beide hersteld, start en stop werken. Je weet nu dat stop bij elke hertest hoort. Zet het op papier of in je eigen aantekeningen: het programma heeft er geen vak voor en met Volgende sluit je de les af."

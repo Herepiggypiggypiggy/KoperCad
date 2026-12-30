@@ -541,6 +541,8 @@ fn tile_label(name: &str) -> String {
     match name.rsplit_once(", ") {
         Some((stem, "transmitter")) => format!("Transmitter: {stem}"),
         Some((stem, "receiver")) => format!("Receiver: {stem}"),
+        // "Miniature circuit breaker, 3-pole" would be cut before the count (PC2-301).
+        Some((stem, poles)) if poles.contains("-pole") => format!("{poles} {stem}"),
         _ => name.to_owned(),
     }
 }
@@ -1301,6 +1303,15 @@ mod tests {
             w.max(h) * scale.min(fit_scale(s, cell, 4.0))
         };
         assert!(drawn(no) < drawn(motor));
+    }
+
+    #[test]
+    fn a_tile_says_the_pole_count_first() {
+        assert_eq!(
+            tile_label("Miniature circuit breaker, 1-pole"),
+            "1-pole Miniature circuit breaker"
+        );
+        assert_eq!(tile_label("Fuse"), "Fuse");
     }
 
     #[test]

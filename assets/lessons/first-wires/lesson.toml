@@ -53,7 +53,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 60, y = 48 } }
 note = [ { at = { page = "1", x = 60, y = 48 }, text = "Breaker", text_nl = "Automaat" } ]
-expect = { device = { symbol = "iec/protection/mcb_1p" } }
+expect = { all = [ { device = { symbol = "iec/protection/mcb_1p" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 60, y = 48 } } ]
 
 [[step]]
@@ -61,10 +61,10 @@ id = "place-button"
 title = "Place the first push button"
 title_nl = "Plaats de eerste drukknop"
 text = """
-The first ring is the first push button, the stop or start of a circuit you will draw later.
+The first ring is the first push button, a start button of a circuit you will draw later: pressing it closes its contact (a stop button is the opposite, a contact that opens).
 """
 text_nl = """
-De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
+De eerste ring is de eerste drukknop, een startknop van een circuit dat je later tekent: indrukken sluit zijn contact (een stopknop is het omgekeerde, een contact dat opent).
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -74,7 +74,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 96, y = 72 } }
 note = [ { at = { page = "1", x = 96, y = 72 }, text = "Push button", text_nl = "Drukknop" } ]
-expect = { device = { symbol = "iec/operators/pushbutton_no" } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_no" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 96, y = 72 } } ]
 
 [[step]]
@@ -95,7 +95,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 132, y = 96 } }
 note = [ { at = { page = "1", x = 132, y = 96 }, text = "Second button", text_nl = "Tweede knop" } ]
-expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 132, y = 96 } } ]
 
 [[step]]
@@ -116,7 +116,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 168, y = 152 } }
 note = [ { at = { page = "1", x = 168, y = 152 }, text = "Coil", text_nl = "Spoel" } ]
-expect = { device = { symbol = "iec/coils/relay" } }
+expect = { all = [ { device = { symbol = "iec/coils/relay" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 168, y = 152 } } ]
 
 [[step]]

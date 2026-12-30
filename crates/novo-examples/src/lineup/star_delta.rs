@@ -184,7 +184,7 @@ pub(super) fn power(
 /// Stop, start, seal-in and emergency stop of the mains contactor, plus the changeover: an
 /// on-delay timer and the star and delta contactor coils with their mutual interlocks.
 pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, pot: &str) {
-    super::control_column(s, page, x0, n, true, zone, ("11", "12"), pot);
+    super::control_column(s, page, x0, n, true, zone, ("11", "12"), pot, false);
 
     let coil_return = |s: &mut Draft, x: f64, ycoil: f64, coil: &str| {
         let f0 = s.feed_dir(page, "0V", (x, ycoil + 20.0), false, true);

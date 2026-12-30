@@ -338,11 +338,27 @@ impl NovoApp {
                         "Every number here is a model: copper at its working temperature, built-in ampacity tables and planning reactances. Numbers tagged (planning value) are not read from the licensed standards; load your licensed tables (Load licensed tables...) to replace them for this window; the Issues list still uses the built-in ones. The Electrical inputs button sets the supply, limits and loads these rows use.",
                     );
                     header(ui, &sheet, &mut to_inputs, &mut copy);
-                    tables_action = tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
+                    let docked = super::panel::is_docked(ui.ctx(), "Calculations");
+                    if docked {
+                        // Short pane under a card: the table loader folds away (the planning-value
+                        // warning stays), W29630-a.
+                        egui::CollapsingHeader::new("Table sources")
+                            .id_salt("calc_table_sources")
+                            .show(ui, |ui| {
+                                tables_action = tables_row(
+                                    ui,
+                                    win.tables.is_some(),
+                                    win.table_error.as_deref(),
+                                );
+                            });
+                    } else {
+                        tables_action =
+                            tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
+                    }
                     ui.separator();
                     tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
                     ui.add_space(4.0);
-                    egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
+                    let mut tab_body = |ui: &mut egui::Ui| match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
                         1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
@@ -370,7 +386,18 @@ impl NovoApp {
                             &mut win.busbar_cache,
                             &mut copy,
                         ),
-                    });
+                    };
+                    // Docked, the pane scrolls the whole window. A scroll area of its own inside that
+                    // one was left a strip a few rows high in a small window.
+                    if docked {
+                        // A tab just chosen starts at its rows, not at the header above them.
+                        if win.tab != tab_before {
+                            ui.scroll_to_cursor(Some(egui::Align::TOP));
+                        }
+                        tab_body(ui);
+                    } else {
+                        egui::ScrollArea::vertical().show(ui, tab_body);
+                    }
                 });
         }
         for (i, (rect, (id, label))) in tab_rects
@@ -769,7 +796,7 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry, simulate: &mut Option<novo_core:
                 None => {}
             }
             for n in &s.notes {
-                ui.weak(format!("- {n}"));
+                ui.weak(format!("- {}", crate::app::inspector::with_field_names(n)));
             }
             for m in &s.missing {
                 ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
@@ -970,7 +997,7 @@ fn starting(
         start.limits.max_dip_pct, start.limits.min_bus_pct
     ));
     for n in &start.notes {
-        ui.weak(format!("- {n}"));
+        ui.weak(format!("- {}", crate::app::inspector::with_field_names(n)));
     }
 }
 

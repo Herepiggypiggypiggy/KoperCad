@@ -33,6 +33,9 @@ expect "Devices over limit"
 expect "Tightest margin"
 expect "Hottest air"
 expect "Model estimate"
+# A fix that clears every limit by under 5 K says so, on its card and in the headline (B7-1103).
+expect "to spare"
+expect "check in 3D"
 shot ranked-and-previewed
 check_blank ranked-and-previewed
 check_layout

@@ -109,10 +109,10 @@ id = "honest"
 title = "What the sheet is and is not"
 title_nl = "Wat het blad wel en niet is"
 text = """
-The window prints test values and says they are the program's own copy. Before you sign, what do you do with them?
+The window prints test values, and its **?** button says they are the program's own copy. Before you sign, what do you do with them?
 """
 text_nl = """
-Het venster toont testwaarden en zegt dat ze de eigen kopie van het programma zijn. Wat doe je ermee voordat je tekent?
+Het venster toont testwaarden en de knop **?** zegt dat ze de eigen kopie van het programma zijn. Wat doe je ermee voordat je tekent?
 """
 how = ["Pick the right answer."]
 how_nl = ["Kies het juiste antwoord."]
