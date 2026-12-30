@@ -315,7 +315,7 @@ page = "4"
 id = "s40"
 symbol = "iec/contacts/no"
 tag = "=CNV+CAB-K8"
-at = [46.0, 168.0]
+at = [46.0, 144.0]
 
 [[element]]
 kind = "junction"

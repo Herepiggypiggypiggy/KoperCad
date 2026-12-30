@@ -902,7 +902,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let (s2n1, s2n2) = pins.nc("S2");
         let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 144.0), s.tag("S2"));
         let (r1, r2) = pins.no("K8");
-        let rhold = s.sym(p, "iec/contacts/no", (46.0, 168.0), s.tag("K8"));
+        let rhold = s.sym(p, "iec/contacts/no", (46.0, 144.0), s.tag("K8"));
         let j2 = s.junction(p, (30.0, 168.0));
         let rcoil = s.sym(p, "iec/coils/relay", (30.0, 184.0), s.tag("K8"));
         let rf0 = s.feed_dir(p, "0V", (30.0, 204.0), false, true);
@@ -952,7 +952,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         w(s, j1.clone(), format!("{s2nc}:{s2n1}"), &[]);
         w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 136.0)]);
         w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
-        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 144.0)]);
+        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 168.0)]);
         w(s, j2, format!("{rcoil}:A1"), &[]);
         w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
         w(s, format!("{f24b}:1"), format!("{rrun}:{r3}"), &[]);
