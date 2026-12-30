@@ -1549,6 +1549,8 @@ fn upstream_of_motors<'a>(
 
     // Tap-side net -> line-side nets, so the walk goes on through an autotransformer.
     let mut through: HashMap<NetId, Vec<NetId>> = HashMap::new();
+    // Line-side net -> nets of the winding ends, where a star-point contactor sits.
+    let mut star_ends: HashMap<NetId, Vec<NetId>> = HashMap::new();
     for symbol in project
         .symbols()
         .filter(|s| s.symbol.0.contains("/transformers/autotransformer"))
@@ -1566,6 +1568,9 @@ fn upstream_of_motors<'a>(
         };
         for tap in side('2') {
             through.entry(tap).or_default().extend(side('1'));
+        }
+        for line in side('1') {
+            star_ends.entry(line).or_default().extend(side('3'));
         }
     }
 
@@ -1597,6 +1602,25 @@ fn upstream_of_motors<'a>(
                 .copied()
                 .collect();
             transformed |= !line_side.is_empty();
+            // The star-point contactor is outside the motor's path but switches the same
+            // start: sized as the others, which is above what it carries.
+            let ends: BTreeSet<NetId> = line_side
+                .iter()
+                .filter_map(|n| star_ends.get(n))
+                .flatten()
+                .copied()
+                .collect();
+            if !ends.is_empty() {
+                for symbol in project.symbols() {
+                    if let (Some(Role::Contactor), &SymbolRole::Device { device, .. }) =
+                        (role_of(symbol), &symbol.role)
+                        && !contactors.contains(&device)
+                        && nets_of(symbol, None).iter().any(|n| ends.contains(n))
+                    {
+                        contactors.push(device);
+                    }
+                }
+            }
             frontier.extend(line_side);
             for net in &frontier {
                 for symbol in feeders.get(net).into_iter().flatten() {

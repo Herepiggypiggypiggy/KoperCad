@@ -13,7 +13,7 @@ fn number(v: &novo_core::Value) -> Option<f64> {
 }
 
 /// The library starter placed on one page, with its motor, transformer and contactors.
-fn starter() -> (Document, [novo_core::DeviceId; 5]) {
+fn starter() -> (Document, [novo_core::DeviceId; 6]) {
     let (_, file) = starter_macros()
         .into_iter()
         .find(|(_, f)| f.name == "Autotransformer starter")
@@ -35,23 +35,23 @@ fn starter() -> (Document, [novo_core::DeviceId; 5]) {
         .map(|d| (d.tag.letter_code().to_owned() + &d.tag.to_string(), d.id))
         .collect();
     let find = |end: &str| ids.iter().find(|(t, _)| t.ends_with(end)).unwrap().1;
-    let found = ["-M1", "-T1", "-K1", "-K2", "-K3"].map(find);
+    let found = ["-M1", "-T1", "-K1", "-K2", "-K3", "-K5"].map(find);
     (doc, found)
 }
 
 #[test]
 fn every_contactor_of_an_autotransformer_starter_is_sized_and_checked() {
-    let (mut doc, [motor, t1, k1, k2, k3]) = starter();
+    let (mut doc, [motor, t1, k1, k2, k3, k5]) = starter();
     doc.transact("Ratings", |tx| {
         tx.set_property(motor, "power_kw", Some(37.0.into()))?;
-        for k in [k1, k2, k3] {
+        for k in [k1, k2, k3, k5] {
             tx.set_property(k, "ac3_current_a", Some(9.0.into()))?;
         }
         Ok(())
     })
     .unwrap();
     let loads = novo_checks::motor_loads(doc.project());
-    for k in [k1, k2, k3] {
+    for k in [k1, k2, k3, k5] {
         assert!(loads.get(&k).is_some_and(|a| *a > 60.0), "{loads:?}");
     }
     let said: Vec<String> = novo_checks::check(doc.project())
@@ -62,14 +62,14 @@ fn every_contactor_of_an_autotransformer_starter_is_sized_and_checked() {
     // No isolation or control transformer is offered for the autotransformer.
     let catalog = novo_parts::Catalog::starter();
     assert!(novo_parts::propose_parts(&catalog, doc.project(), Some(&[t1])).is_empty());
-    for tag in ["-K1", "-K2", "-K3"] {
+    for tag in ["-K1", "-K2", "-K3", "-K5"] {
         assert!(said.iter().any(|m| m.contains(tag)), "{tag}: {said:#?}");
     }
 }
 
 #[test]
 fn assigning_parts_to_a_starter_leaves_no_contactor_finding() {
-    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    let (mut doc, [motor, _, k1, k2, k3, k5]) = starter();
     doc.transact("Motor", |tx| {
         tx.set_property(motor, "power_kw", Some(11.0.into()))?;
         tx.set_property(motor, "rated_current_a", Some(22.0.into()))?;
@@ -77,11 +77,11 @@ fn assigning_parts_to_a_starter_leaves_no_contactor_finding() {
     })
     .unwrap();
     let catalog = novo_parts::Catalog::starter();
-    let contactors = [k1, k2, k3];
+    let contactors = [k1, k2, k3, k5];
     let loads = novo_checks::motor_loads(doc.project());
     let proposals =
         novo_parts::propose_parts_for(&catalog, doc.project(), Some(&contactors), &loads);
-    assert_eq!(proposals.len(), 3);
+    assert_eq!(proposals.len(), 4);
     for p in proposals {
         let best = p.candidates[0].part;
         let assign = novo_parts::assign_part(
@@ -119,7 +119,7 @@ fn assigning_parts_to_a_starter_leaves_no_contactor_finding() {
 /// than a contactor that is too small.
 #[test]
 fn a_37_kw_starter_is_offered_no_undersized_contactor() {
-    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    let (mut doc, [motor, _, k1, k2, k3, k5]) = starter();
     doc.transact("Motor", |tx| {
         tx.set_property(motor, "power_kw", Some(37.0.into()))?;
         tx.set_property(motor, "rated_current_a", Some(70.0.into()))
@@ -128,6 +128,6 @@ fn a_37_kw_starter_is_offered_no_undersized_contactor() {
     let loads = novo_checks::motor_loads(doc.project());
     let catalog = novo_parts::Catalog::starter();
     let proposals =
-        novo_parts::propose_parts_for(&catalog, doc.project(), Some(&[k1, k2, k3]), &loads);
+        novo_parts::propose_parts_for(&catalog, doc.project(), Some(&[k1, k2, k3, k5]), &loads);
     assert!(proposals.is_empty(), "{proposals:?}");
 }

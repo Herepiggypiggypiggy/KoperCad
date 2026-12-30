@@ -408,7 +408,7 @@ fn drive_with_bypass() -> Result<MacroFile> {
 fn autotransformer_starter() -> Result<MacroFile> {
     capture(
         "Autotransformer starter",
-        "Autotransformer starter: line contactor, autotransformer contactor, run contactor, overload relay, on-delay timer and the interlock between start and run",
+        "Autotransformer starter: line contactor, autotransformer contactor, star-point contactor, run contactor, overload relay, on-delay timer and the interlock between start and run",
         vec![
             parameter("power", Value::Float(37.0), "Motor power in kW"),
             parameter("time", Value::Float(8.0), "Start time in seconds"),
@@ -429,6 +429,7 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let k1 = s.device("-K1", "Run contactor")?;
             let f2 = s.device("-F2", "Overload relay")?;
             let k4 = s.device("-K4", "Start time relay {time} s")?;
+            let k5 = s.device("-K5", "Star-point contactor")?;
             let m1 = s.device("-M1", "Motor {power} kW")?;
             let f3 = s.device("-F3", "Control circuit breaker")?;
             let s0 = s.device("-S0", "Stop")?;
@@ -441,7 +442,7 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let k3m = s.put("iec/contactors/main_3p", 40.0, 72.0, k3, false)?;
             let k2m = s.put("iec/contactors/main_3p", 40.0, 104.0, k2, false)?;
             let t1s = s.put(
-                "iec/transformers/autotransformer_3ph",
+                "iec/transformers/autotransformer_3ph_star",
                 40.0,
                 136.0,
                 t1,
@@ -450,6 +451,7 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let k1m = s.put("iec/contactors/main_3p", 88.0, 136.0, k1, false)?;
             let f2s = s.put("iec/protection/overload_relay", 40.0, 208.0, f2, true)?;
             let m1s = s.put("iec/motors/motor_3ph", 40.0, 248.0, m1, true)?;
+            let k5m = s.put("iec/contactors/main_3p", 112.0, 184.0, k5, false)?;
             s.pe_entry(64.0, 40.0, (m1s, 3))?;
             let x = |p: u16| 40.0 + 8.0 * f64::from(p);
             for p in 0..3u16 {
@@ -475,9 +477,21 @@ fn autotransformer_starter() -> Result<MacroFile> {
                     &[(88.0 + 8.0 * f64::from(p), [200.0, 196.0, 192.0][i])],
                 )?;
                 s.wire((f2s, 2 * p + 1), (m1s, p))?;
+                // The winding ends, joined into a star only while starting.
+                let row = [182.0, 180.0, 178.0][i];
+                s.wire_via(
+                    Endpoint::pin(t1s, 6 + p),
+                    Endpoint::pin(k5m, 2 * p),
+                    &[
+                        (64.0 + 8.0 * f64::from(p), row),
+                        (112.0 + 8.0 * f64::from(p), row),
+                    ],
+                )?;
             }
+            s.bus(204.0, &[(k5m, 1), (k5m, 3), (k5m, 5)])?;
             // Control as for the star-delta starter: the line contactor and the timer start
-            // together, the transformer contactor first, the run contactor after the delay.
+            // together, the transformer and star contactors first, the run contactor after the
+            // delay, once both have dropped out.
             let thermal = start_stop(s, 140.0, [f3, s0, s1, k3, f2])?;
             let k3c = s.put("iec/coils/contactor", 140.0, 168.0, k3, true)?;
             let k4c = s.put("iec/coils/timer_on_delay", 164.0, 168.0, k4, true)?;
@@ -485,8 +499,10 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let k4o = s.put("iec/contacts/no_delay_on", 212.0, 168.0, k4, false)?;
             let k1i = s.put("iec/contacts/nc", 188.0, 192.0, k1, false)?;
             let k2i = s.put("iec/contacts/nc", 212.0, 192.0, k2, false)?;
-            let k2c = s.put("iec/coils/contactor", 188.0, 216.0, k2, true)?;
-            let k1c = s.put("iec/coils/contactor", 212.0, 216.0, k1, true)?;
+            let k5i = s.put("iec/contacts/nc", 212.0, 216.0, k5, false)?;
+            let k2c = s.put("iec/coils/contactor", 188.0, 240.0, k2, true)?;
+            let k5c = s.put("iec/coils/contactor", 236.0, 240.0, k5, true)?;
+            let k1c = s.put("iec/coils/contactor", 212.0, 240.0, k1, true)?;
             s.bus(
                 160.0,
                 &[(thermal, 1), (k3c, 0), (k4c, 0), (k4n, 0), (k4o, 0)],
@@ -494,8 +510,10 @@ fn autotransformer_starter() -> Result<MacroFile> {
             s.wire((k4n, 1), (k1i, 0))?;
             s.wire((k1i, 1), (k2c, 0))?;
             s.wire((k4o, 1), (k2i, 0))?;
-            s.wire((k2i, 1), (k1c, 0))?;
-            s.bus(248.0, &[(k3c, 1), (k4c, 1), (k2c, 1), (k1c, 1)])?;
+            s.wire((k2c, 0), (k5c, 0))?;
+            s.wire((k2i, 1), (k5i, 0))?;
+            s.wire((k5i, 1), (k1c, 0))?;
+            s.bus(272.0, &[(k3c, 1), (k4c, 1), (k2c, 1), (k1c, 1), (k5c, 1)])?;
             Ok(())
         },
     )
