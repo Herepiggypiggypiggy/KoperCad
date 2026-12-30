@@ -2,6 +2,7 @@ Info check.ambiguous_interruption: Interruption point AREA1.24V joins 17 points 
 Info check.ambiguous_interruption: Interruption point AREA2.24V joins 17 points (pages 11, 12, 13, 54) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.ambiguous_interruption: Interruption point AREA3.24V joins 17 points (pages 16, 17, 20, 21, 55) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.ambiguous_interruption: Interruption point AREA4.24V joins 64 points (pages 25, 26, 27, 31, 32, 33, 37, 38, 39, 43, 44, 45, 56) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.missing_part: =PRS+CAB1-X0: the cable lands directly on its device, so no terminals are ordered; our planning terminal ladder ends at 35 mm2, a high-current block (for example the Phoenix Contact UKH 150) would hold it
 Info check.not_checked: 14 devices not checked for breaking capacity: not stated
 Info check.not_checked: 51 devices not checked for earth fault: wires without length or cross-section
 Info check.not_checked: 55 devices not checked for cable rating: no installation method on the wires

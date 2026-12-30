@@ -1,7 +1,7 @@
 # Maker parts add-on
 
 Cables, cable glands, circuit breakers, residual current breakers, climate control, sensors, signal towers,
-power supplies and terminals, with values from the makers' public data. Optional and never bundled: build it with
+power supplies and terminals (also for large supply cables), with values from the makers' public data. Optional and never bundled: build it with
 `scripts/build-maker-parts-addon.sh`, then install the `.kcaddon` file (File > Add-ons). The parts
 then show in the parts catalogue and in a device's part list.
 
