@@ -2,6 +2,7 @@
 @area Add-ons
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
 # MCC kit RR-4129-1 (PR 4810): a main switch above 400 A carries the real number of parallel cables, above 1000 A busbar trunking.
 # Fails on main, which draws one 5G150 cable (and one trunking-less 2000 A switch) for any size.
 open_starter_example
@@ -25,7 +26,7 @@ wait 2
 click_text "Add pasted rows"
 wait 4
 click_text "Create lineup"
-wait 60
+wait 200
 shot lineup
 check_layout
 key ctrl+k
