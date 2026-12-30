@@ -347,10 +347,12 @@ impl Palette {
         if let Some(project) = sources.project {
             child_rows(project, sources, query, wants_next, &mut rows);
         }
+        // Rows that keep their own place even where another row has the same target.
+        let mut own = Vec::new();
         if mode == Mode::All {
             if let Some(project) = sources.project {
                 project_rows(project, query, &mut rows);
-                part_rows(project, query, &mut rows);
+                part_rows(project, query, &mut own);
                 // `page 2`, `pagina 2`: the page named after the word.
                 if let Some(name) = page_query(query) {
                     let mut pages = Vec::new();
@@ -401,7 +403,7 @@ impl Palette {
             }
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
             addon_rows(query, sources.addons, &mut rows);
-            setting_rows(query, &mut rows);
+            setting_rows(query, &mut own);
         }
         if let Some(library) = sources.library {
             for hit in self
@@ -596,14 +598,21 @@ impl Palette {
         };
         let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
         let leads = |r: &Row| !ready_named && r.disabled.is_some() && named(r);
-        // One row per target, keeping the best.
+        // One row per target, keeping the best. A part or a setting is a thing of its
+        // own that only shares where Enter goes, so each keeps its row.
+        let own_labels: Vec<String> = own.iter().map(|r| r.label.clone()).collect();
+        rows.append(&mut own);
         rows.sort_by_key(|r| std::cmp::Reverse((leads(r), r.score)));
         let mut seen = Vec::new();
         rows.retain(|r| {
-            if seen.contains(&r.target) {
+            let key = (
+                r.target.clone(),
+                own_labels.contains(&r.label).then(|| r.label.clone()),
+            );
+            if seen.contains(&key) {
                 false
             } else {
-                seen.push(r.target.clone());
+                seen.push(key);
                 true
             }
         });

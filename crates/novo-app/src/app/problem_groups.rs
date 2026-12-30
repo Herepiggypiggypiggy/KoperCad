@@ -37,8 +37,13 @@ pub(in crate::app) fn matches(problem: &Problem, query: &str) -> bool {
         problem.detail.as_deref().unwrap_or(""),
         problem.kind.label(),
     ]
-    .join(" ")
-    .to_lowercase();
+    .join(" ");
+    has_words(&text, query)
+}
+
+/// Whether every word of `query` is in `text`, whatever the case.
+pub(in crate::app) fn has_words(text: &str, query: &str) -> bool {
+    let text = text.to_lowercase();
     query
         .to_lowercase()
         .split_whitespace()
@@ -60,10 +65,19 @@ fn rank(severity: Severity) -> usize {
 
 /// What a page is called in a heading.
 pub(in crate::app) fn page_heading(project: &Project, page: Option<PageId>) -> String {
-    match page.and_then(|id| project.page(id)) {
-        Some(p) if p.title.is_empty() => format!("Page {}", p.name),
-        Some(p) => format!("Page {} · {}", p.name, p.title),
-        None => "Not on a page".to_owned(),
+    let Some(p) = page.and_then(|id| project.page(id)) else {
+        return "Not on a page".to_owned();
+    };
+    // Two structures may each have a page 1: the heading says which, as references do.
+    let name = if p.structure.is_empty() {
+        p.name.clone()
+    } else {
+        format!("{}/{}", p.structure, p.name)
+    };
+    if p.title.is_empty() {
+        format!("Page {name}")
+    } else {
+        format!("Page {name} · {}", p.title)
     }
 }
 
@@ -82,6 +96,30 @@ pub(in crate::app) fn as_table<'a>(
         ));
     }
     out
+}
+
+/// The height of the rows from `from` on, which are out of view and drawn as one blank
+/// block: folded rows take none, and each later heading takes its own.
+pub(in crate::app) fn rest_height(
+    headings: &[String],
+    from: usize,
+    folded: impl Fn(&str) -> bool,
+    row: impl Fn(usize) -> f32,
+    heading_height: f32,
+) -> f32 {
+    let mut sum = 0.0;
+    for (n, heading) in headings.iter().enumerate().skip(from) {
+        if !heading.is_empty() {
+            if n > from && headings[n - 1] != *heading {
+                sum += heading_height;
+            }
+            if folded(heading) {
+                continue;
+            }
+        }
+        sum += row(n);
+    }
+    sum
 }
 
 /// The rows (already in severity order) put together by group, each with its heading. Kinds
@@ -129,6 +167,7 @@ pub(in crate::app) fn arrange(
 mod tests {
     use super::*;
     use novo_checks::ProblemKind;
+    use novo_core::DeviceTag;
 
     fn problem(kind: ProblemKind, severity: Severity, page: u64, message: &str) -> Problem {
         let mut p = Problem::new(kind, Vec::new(), message.to_owned());
@@ -195,5 +234,41 @@ mod tests {
             super::as_table(rows.into_iter()),
             "Severity\tProblem\tPage\nError\ta b c\tPage 1\n"
         );
+    }
+
+    #[test]
+    fn pages_with_one_name_in_two_structures_have_their_own_heading() {
+        let mut project = Project::default();
+        let (mut a, mut b) = (None, None);
+        project
+            .transact("pages", |tx| {
+                for (slot, name) in [(&mut a, "1"), (&mut b, "2")] {
+                    let id = tx.add_page(name)?;
+                    tx.update::<novo_core::Page>(id, |p| {
+                        p.name = "1".to_owned();
+                        p.title = "Motor".to_owned();
+                    })?;
+                    *slot = Some(id);
+                }
+                for (id, f) in [(a.unwrap(), "A1"), (b.unwrap(), "A2")] {
+                    tx.update::<novo_core::Page>(id, |p| {
+                        p.structure = DeviceTag::parse(&format!("={f}")).unwrap()
+                    })?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(page_heading(&project, a), "Page =A1/1 · Motor");
+        assert_eq!(page_heading(&project, b), "Page =A2/1 · Motor");
+    }
+
+    #[test]
+    fn the_unbuilt_rest_counts_headings_once_and_no_folded_rows() {
+        let headings = ["A", "A", "B", "B", "C"].map(str::to_owned);
+        // From row 1 (inside A): row 1, heading B, B is folded, heading C, row 4.
+        let folded = |h: &str| h == "B";
+        assert_eq!(rest_height(&headings, 1, folded, |_| 10.0, 3.0), 26.0);
+        let flat = vec![String::new(); 3];
+        assert_eq!(rest_height(&flat, 1, folded, |_| 10.0, 3.0), 20.0);
     }
 }

@@ -25,10 +25,17 @@ fn pages(n: usize) -> String {
     format!("{n} page{}", if n == 1 { "" } else { "s" })
 }
 
-/// The summary of `project`, given the problems found and how many were waived.
-pub(in crate::app) fn health(project: &Project, problems: &[Problem], waived: usize) -> Vec<Line> {
+/// The summary of `project`, given the problems found, how many were waived and the
+/// Cabinet's (errors, warnings), which the chips above count too.
+pub(in crate::app) fn health(
+    project: &Project,
+    problems: &[Problem],
+    waived: usize,
+    cabinet: (usize, usize),
+) -> Vec<Line> {
     let count = |severity| problems.iter().filter(|p| p.severity == severity).count();
-    let (errors, warnings) = (count(Severity::Error), count(Severity::Warning));
+    let errors = count(Severity::Error) + cabinet.0;
+    let warnings = count(Severity::Warning) + cabinet.1;
     let state = match (errors, warnings) {
         (0, 0) => "No errors or warnings".to_owned(),
         (e, w) => format!("{e} to fix first, {w} to look at"),
@@ -79,16 +86,22 @@ mod tests {
                 tx.assign_part(k1, part)
             })
             .unwrap();
-        let lines = health(&project, &[], 2);
+        let lines = health(&project, &[], 2, (0, 0));
         assert_eq!(lines[0].text, "No errors or warnings");
         assert_eq!(lines[1].text, "1 of 2 devices have a part");
         assert_eq!(lines[1].search, None);
         assert!(lines.last().unwrap().text.starts_with("2 waived"));
         let missing = Problem::new(ProblemKind::MissingPart, Vec::new(), "x".into());
-        let lines = health(&project, &[missing], 0);
+        let lines = health(&project, &[missing], 0, (0, 0));
         assert_eq!(
             lines[1].search.as_deref(),
             Some(ProblemKind::MissingPart.label())
         );
+    }
+
+    #[test]
+    fn cabinet_problems_count_in_the_state_line() {
+        let lines = health(&Project::default(), &[], 0, (2, 1));
+        assert_eq!(lines[0].text, "2 to fix first, 1 to look at");
     }
 }

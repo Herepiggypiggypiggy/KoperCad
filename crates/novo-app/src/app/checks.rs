@@ -419,78 +419,42 @@ impl NovoApp {
             });
         }
         let plate_only = self.wb.issue_ui.plate_only.clone();
-        // Errors first, then warnings, then infos, each in check order.
-        let mut problems: Vec<(usize, Problem)> = self
-            .shown_problems()
-            .iter()
-            .cloned()
-            .enumerate()
-            .filter(|(_, p)| filter[severity_rank(p.severity)] && plate_only.is_none())
-            .collect();
-        problems.sort_by_key(|(_, p)| severity_rank(p.severity));
-        let all = problems.len();
-        if all >= problem_groups::TOOLS_FROM
-            || !self.wb.issue_ui.search.is_empty()
-            || self.wb.issue_ui.this_page
-        {
+        let (all, mut grouped) = self.listed_problems();
+        if plate_only.is_some() {
+            grouped.clear();
+        }
+        let all = if plate_only.is_some() { 0 } else { all };
+        // The Cabinet's own flags, in the same list: errors first.
+        let layout_rows = self.listed_flags();
+        if self.list_has_tools(all + self.cabinet_rows_behind_the_chips()) {
             self.problem_tools(ui);
         }
         if all >= problem_groups::TOOLS_FROM {
             self.health_section(ui);
         }
         let search = self.wb.issue_ui.search.clone();
-        problems.retain(|(_, p)| problem_groups::matches(p, &search));
         let this_page = self.wb.issue_ui.this_page;
-        if this_page {
-            let page = self.current_page();
-            problems.retain(|(_, p)| problem_groups::on_page(p, page));
-        }
-        let grouped = self.group_problems(problems);
         let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
         let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
-        if std::mem::take(&mut self.wb.issue_ui.copy_asked)
-            && let Some(project) = self.backend.document().map(|d| d.project())
-        {
-            let rows = problems.iter().map(|(_, p)| {
-                (
-                    severity_word(p.severity),
-                    p.message.as_str(),
-                    problem_groups::page_heading(project, p.page),
-                )
-            });
-            let text = problem_groups::as_table(rows);
+        if std::mem::take(&mut self.wb.issue_ui.copy_asked) {
+            let text = self.problem_table();
+            let n = text.lines().count().saturating_sub(1);
             ui.ctx().copy_text(text);
             self.wb.issue_ui.copied_at = Some(std::time::Instant::now());
             ui.ctx().request_repaint();
-            let n = problems.len();
-            self.message(Level::Info, format!("Copied {n} rows of the Problems list"));
+            let rows = if n == 1 { "row" } else { "rows" };
+            self.message(
+                Level::Info,
+                format!("Copied {n} {rows} of the Problems list"),
+            );
         }
         let mut go = None;
         let mut fix_now = None;
-        // The Cabinet's own flags, in the same list: errors first.
-        let mut layout_rows: Vec<novo_flags::Flag> = self
-            .wb
-            .flags
-            .store
-            .list_where(false, |f| {
-                (match &plate_only {
-                    Some(ids) => ids.contains(&f.id),
-                    None => f.source == novo_flags::Source::Layout,
-                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
-            })
-            .into_iter()
-            .cloned()
-            .collect();
-        layout_rows.sort_by_key(|f| f.severity.rank());
-        // The plate's flags are on no drawing page.
-        if this_page {
-            layout_rows.clear();
-        }
         let mut locate = None;
         self.waive_form(ui);
         let mut toggle = None;
         if problems.is_empty() && layout_rows.is_empty() {
-            ui.weak(if all > 0 {
+            ui.weak(if all + self.cabinet_rows_behind_the_chips() > 0 {
                 if this_page && search.is_empty() {
                     "None on this page."
                 } else {
@@ -572,18 +536,22 @@ impl NovoApp {
                     let below = cull && y > clip.max.y + ISSUE_ROW_MARGIN;
                     if below && flash_at.is_none_or(|f| f < n) {
                         // Everything from here down is out of view: one block.
-                        let rest: f32 = problems[n..]
-                            .iter()
-                            .map(|(_, p)| {
-                                self.wb
-                                    .issue_ui
-                                    .row_heights
-                                    .get(&p.message)
+                        let folded = &self.wb.issue_ui.folded;
+                        let heights = &self.wb.issue_ui.row_heights;
+                        let by = self.wb.issue_ui.group.label();
+                        let rest = problem_groups::rest_height(
+                            &headings,
+                            n,
+                            |heading| folded.contains(&format!("{by}:{heading}")),
+                            |m| {
+                                heights
+                                    .get(&problems[m].1.message)
                                     .copied()
                                     .unwrap_or(ISSUE_ROW_GUESS)
                                     + gap
-                            })
-                            .sum();
+                            },
+                            ui.spacing().interact_size.y + gap,
+                        );
                         ui.allocate_space(egui::vec2(width, (rest - gap).max(0.0)));
                         break;
                     }
@@ -774,7 +742,7 @@ impl NovoApp {
                     });
                 }
                 for f in &layout_rows {
-                    let text = format!("{}: {}", f.title, f.detail.0.join(" "));
+                    let text = flag_text(f);
                     let row = ui
                         .horizontal_top(|ui| {
                             let (slot, _) = ui
@@ -830,11 +798,15 @@ impl NovoApp {
                     }
                     ui.separator();
                     if ui
-                        .add_enabled(!problems.is_empty(), egui::Button::new("Copy all shown"))
+                        .add_enabled(
+                            !problems.is_empty() || !layout_rows.is_empty(),
+                            egui::Button::new("Copy all shown"),
+                        )
                         .clicked()
                     {
-                        let all: Vec<&str> =
-                            problems.iter().map(|(_, p)| p.message.as_str()).collect();
+                        let mut all: Vec<String> =
+                            problems.iter().map(|(_, p)| p.message.clone()).collect();
+                        all.extend(layout_rows.iter().map(flag_text));
                         ui.ctx().copy_text(all.join("\n"));
                         ui.close();
                     }
@@ -860,15 +832,16 @@ impl NovoApp {
         go.is_some() || located
     }
 
-    /// How complete the project is, folded under the list. A line that has problems behind it
+    /// How complete the project is, folded above the list. A line that has problems behind it
     /// puts them in the search when clicked.
     fn health_section(&mut self, ui: &mut egui::Ui) {
         let waived = self.waived().len();
         let problems = self.shown_problems().to_vec();
+        let cabinet = self.layout_counts();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
-        let lines = project_health::health(project, &problems, waived);
+        let lines = project_health::health(project, &problems, waived, cabinet);
         let mut search = None;
         egui::CollapsingHeader::new("Project health")
             .id_salt("project_health")
@@ -947,9 +920,117 @@ impl NovoApp {
         }
     }
 
+    /// Whether the list shows its search and grouping: a long one does, and so does one
+    /// that is already narrowed.
+    fn list_has_tools(&self, rows: usize) -> bool {
+        rows >= problem_groups::TOOLS_FROM
+            || !self.wb.issue_ui.search.is_empty()
+            || self.wb.issue_ui.this_page
+    }
+
+    /// The problems as the list shows them (chips, search, This page, grouping and its
+    /// order), each with its heading, and how many the chips let through. F8 walks these.
+    pub(super) fn listed_problems(&mut self) -> (usize, Vec<(String, usize, Problem)>) {
+        let filter = self.wb.issue_ui.filter;
+        let mut rows = by_severity(self.shown_problems());
+        rows.retain(|(_, p)| filter[severity_rank(p.severity)]);
+        let all = rows.len();
+        let search = self.wb.issue_ui.search.clone();
+        rows.retain(|(_, p)| problem_groups::matches(p, &search));
+        if self.wb.issue_ui.this_page {
+            let page = self.current_page();
+            rows.retain(|(_, p)| problem_groups::on_page(p, page));
+        }
+        // With no grouping box there are no groups.
+        let grouped = self.list_has_tools(all + self.cabinet_rows_behind_the_chips());
+        (all, self.group_problems(rows, grouped))
+    }
+
+    /// The Cabinet's flags the chips (or the Cabinet's own count) ask for.
+    fn flags_behind_the_chips(&self) -> Vec<novo_flags::Flag> {
+        let filter = self.wb.issue_ui.filter;
+        let plate_only = self.wb.issue_ui.plate_only.as_ref();
+        let mut flags: Vec<novo_flags::Flag> = self
+            .wb
+            .flags
+            .store
+            .list_where(false, |f| {
+                (match plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
+            })
+            .into_iter()
+            .cloned()
+            .collect();
+        flags.sort_by_key(|f| f.severity.rank());
+        flags
+    }
+
+    fn cabinet_rows_behind_the_chips(&self) -> usize {
+        self.flags_behind_the_chips().len()
+    }
+
+    /// The Cabinet's flags the list shows. A plate is on no drawing page, so This page
+    /// hides them, except when the Cabinet's count asked for exactly them.
+    pub(super) fn listed_flags(&self) -> Vec<novo_flags::Flag> {
+        if self.wb.issue_ui.this_page && self.wb.issue_ui.plate_only.is_none() {
+            return Vec::new();
+        }
+        let mut flags = self.flags_behind_the_chips();
+        flags.retain(|f| {
+            problem_groups::has_words(
+                &format!("{} cabinet", flag_text(f)),
+                &self.wb.issue_ui.search,
+            )
+        });
+        flags
+    }
+
+    /// The rows shown, as the table "Copy list" puts on the clipboard.
+    pub(super) fn problem_table(&mut self) -> String {
+        let mut rows = self.listed_problems().1;
+        if self.wb.issue_ui.plate_only.is_some() {
+            rows.clear();
+        }
+        let flags: Vec<(&str, String)> = self
+            .listed_flags()
+            .iter()
+            .map(|f| {
+                let word = match f.severity {
+                    novo_flags::Severity::Red => "Error",
+                    novo_flags::Severity::Yellow => "Warning",
+                };
+                (word, flag_text(f))
+            })
+            .collect();
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return String::new();
+        };
+        let drawing = rows.iter().map(|(_, _, p)| {
+            (
+                severity_word(p.severity),
+                p.message.as_str(),
+                problem_groups::page_heading(project, p.page),
+            )
+        });
+        let cabinet = flags
+            .iter()
+            .map(|(word, text)| (*word, text.as_str(), "Cabinet".to_owned()));
+        problem_groups::as_table(drawing.chain(cabinet))
+    }
+
     /// The rows under their headings, per the chosen grouping.
-    fn group_problems(&mut self, rows: Vec<(usize, Problem)>) -> Vec<(String, usize, Problem)> {
-        let by = self.wb.issue_ui.group;
+    fn group_problems(
+        &mut self,
+        rows: Vec<(usize, Problem)>,
+        grouped: bool,
+    ) -> Vec<(String, usize, Problem)> {
+        let by = if grouped {
+            self.wb.issue_ui.group
+        } else {
+            problem_groups::GroupBy::Severity
+        };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return rows
                 .into_iter()
@@ -1185,8 +1266,14 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
-            Some(Ok(_)) => self.message(Level::Info, format!("{}. Undo takes it back.", fix.label)),
-            Some(Err(e)) => self.message(Level::Error, format!("Could not {}: {e}", fix.label)),
+            Some(Ok(_)) => self.message(
+                Level::Info,
+                format!("Repaired with \"{}\". Undo takes it back.", fix.label),
+            ),
+            Some(Err(e)) => self.message(
+                Level::Error,
+                format!("The repair \"{}\" failed: {e}", fix.label),
+            ),
             None => {}
         }
     }
@@ -1295,20 +1382,17 @@ impl NovoApp {
 
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
-        let mut order = jump_order(self.shown_problems());
-        // A search or "This page" narrows the list: F8 walks what it shows.
-        let narrowed = self.wb.issue_ui.this_page || !self.wb.issue_ui.search.trim().is_empty();
-        if narrowed {
-            let page = self.current_page().filter(|_| self.wb.issue_ui.this_page);
-            let search = self.wb.issue_ui.search.clone();
-            let this_page = self.wb.issue_ui.this_page;
-            let problems = self.shown_problems();
-            order.retain(|i| {
-                let p = &problems[*i];
-                problem_groups::matches(p, &search)
-                    && (!this_page || problem_groups::on_page(p, page))
-            });
-        }
+        // F8 walks what the list shows, in its order.
+        let narrowed = self.wb.issue_ui.this_page
+            || !self.wb.issue_ui.search.trim().is_empty()
+            || self.wb.issue_ui.filter != [true; 3];
+        let order: Vec<usize> = self
+            .listed_problems()
+            .1
+            .into_iter()
+            .filter(|(_, _, p)| jumpable(p))
+            .map(|(_, i, _)| i)
+            .collect();
         let n = order.len();
         if n == 0 {
             self.message(
@@ -1461,15 +1545,18 @@ fn flash_age(elapsed: f64, chosen_revision: u64, revision: u64) -> Option<f64> {
     (chosen_revision == revision && elapsed < super::motion::FLASH_SECS).then_some(elapsed)
 }
 
-/// The problems F8 steps through, as indexes: errors first, then warnings, then infos, as the
-/// list shows them. In check order F8 after adding a breaker stopped on an info about a cable
-/// instead of the breaker's warning.
-fn jump_order(problems: &[Problem]) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..problems.len())
-        .filter(|&i| jumpable(&problems[i]))
-        .collect();
-    order.sort_by_key(|&i| severity_rank(problems[i].severity));
-    order
+/// The problems with their indexes: errors first, then warnings, then infos, each in check
+/// order. In check order F8 after adding a breaker stopped on an info about a cable instead
+/// of the breaker's warning.
+fn by_severity(problems: &[Problem]) -> Vec<(usize, Problem)> {
+    let mut rows: Vec<(usize, Problem)> = problems.iter().cloned().enumerate().collect();
+    rows.sort_by_key(|(_, p)| severity_rank(p.severity));
+    rows
+}
+
+/// A Cabinet flag as its row says it.
+fn flag_text(f: &novo_flags::Flag) -> String {
+    format!("{}: {}", f.title, f.detail.0.join(" "))
 }
 
 fn severity_word(severity: Severity) -> &'static str {
@@ -1562,7 +1649,7 @@ fn issues_cleared(before: Option<usize>, now: usize) -> bool {
 
 #[cfg(test)]
 mod jump_order_tests {
-    use super::jump_order;
+    use super::{by_severity, jumpable};
     use novo_checks::{Problem, ProblemKind, Severity};
 
     #[test]
@@ -1580,7 +1667,12 @@ mod jump_order_tests {
             problem(Severity::Error, true),
             problem(Severity::Warning, true),
         ];
-        assert_eq!(jump_order(&problems), [3, 1, 4, 0]);
+        let order: Vec<usize> = by_severity(&problems)
+            .into_iter()
+            .filter(|(_, p)| jumpable(p))
+            .map(|(i, _)| i)
+            .collect();
+        assert_eq!(order, [3, 1, 4, 0]);
     }
 }
 

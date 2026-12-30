@@ -1105,3 +1105,42 @@ fn a_setting_is_found_by_its_name() {
     let rows = palette.search_in(Mode::All, "au", &src);
     assert!(!rows.iter().any(|r| r.label.starts_with("Preferences: ")));
 }
+
+#[test]
+fn settings_and_parts_that_share_a_place_each_keep_their_row() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    doc.transact("parts", |tx| {
+        for order in ["XQ-7781-9", "XQ-7781-10"] {
+            let part = tx.add_part("Acme", order)?;
+            tx.assign_part(gate.k1, part)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    let labels = |query: &str| -> Vec<String> {
+        palette
+            .search(query, &src)
+            .into_iter()
+            .map(|r| r.label)
+            .collect()
+    };
+    let found = labels("numbers");
+    for label in [
+        "Preferences: Part numbers on the drawing",
+        "Preferences: Pin numbers on symbols",
+    ] {
+        assert!(found.iter().any(|l| l == label), "{found:?}");
+    }
+    let found = labels("acme xq");
+    for label in ["Acme XQ-7781-9", "Acme XQ-7781-10"] {
+        assert!(found.iter().any(|l| l == label), "{found:?}");
+    }
+    // A part found by the device's own tag words must not hide behind the device.
+    let found = labels("K1");
+    assert!(found.iter().any(|l| l.ends_with("K1")), "{found:?}");
+}

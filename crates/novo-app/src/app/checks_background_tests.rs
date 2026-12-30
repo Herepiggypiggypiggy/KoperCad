@@ -371,3 +371,99 @@ fn f8_opens_the_folded_group_it_lands_in() {
         "the row F8 went to is shown"
     );
 }
+
+fn cabinet_flag(d: &mut Drive, severity: novo_flags::Severity, title: &str) {
+    d.app.wb.flags.store.replace_source(
+        &novo_flags::Source::Layout,
+        vec![novo_flags::FlagDraft {
+            severity,
+            unchecked: false,
+            source: novo_flags::Source::Layout,
+            rule: title.to_owned(),
+            anchors: vec![novo_flags::Anchor::Project],
+            title: title.to_owned(),
+            detail: novo_flags::Detail::new(["too hot".to_owned()]),
+            actions: Vec::new(),
+            waiver_key: None,
+            life: novo_flags::Life::Live,
+        }],
+    );
+}
+
+fn list_with(n: usize) -> (tempfile::TempDir, Drive) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_symbols(&mut d, n);
+    d.app.run_command(&ctx, "check.problems", None);
+    for _ in 0..3 {
+        d.frame();
+    }
+    (dir, d)
+}
+
+#[test]
+fn cabinet_problems_follow_the_search_and_are_in_the_copied_list() {
+    let (_dir, mut d) = list_with(6);
+    cabinet_flag(&mut d, novo_flags::Severity::Red, "Door hits");
+    d.app.wb.issue_ui.search = "door".into();
+    assert_eq!(d.app.listed_flags().len(), 1);
+    assert!(
+        d.app
+            .problem_table()
+            .contains("Error\tDoor hits: too hot\tCabinet\n")
+    );
+    d.app.wb.issue_ui.search = "nothing like it".into();
+    assert!(d.app.listed_flags().is_empty());
+    d.app.wb.issue_ui.search.clear();
+    d.app.wb.issue_ui.this_page = true;
+    assert!(d.app.listed_flags().is_empty(), "a plate is on no page");
+    // The Cabinet's own count asks for them: a ticked "This page" must not empty it.
+    let id = d
+        .app
+        .wb
+        .flags
+        .store
+        .list(false)
+        .iter()
+        .find(|f| f.title == "Door hits")
+        .unwrap()
+        .id;
+    d.app.wb.issue_ui.plate_only = Some(vec![id]);
+    assert_eq!(d.app.listed_flags().len(), 1);
+}
+
+#[test]
+fn f8_follows_the_severity_chips_and_the_grouping() {
+    let (_dir, mut d) = list_with(6);
+    let ctx = d.ctx.clone();
+    d.app.wb.issue_ui.filter = [true, false, true];
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    assert!(
+        d.app.wb.issue_ui.flash.is_none(),
+        "warnings are hidden, and there is nothing else"
+    );
+    d.app.wb.issue_ui.filter = [true; 3];
+    d.app.wb.issue_ui.group = super::problem_groups::GroupBy::Kind;
+    d.app.wb.issue_ui.at = None;
+    assert!(!d.app.listed_problems().1.is_empty());
+    let first = d.app.listed_problems().1[0].1;
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.flash.expect("went").0, first);
+}
+
+#[test]
+fn a_short_list_has_no_grouping_box_and_no_groups() {
+    let (_dir, mut d) = list_with(1);
+    d.app.wb.issue_ui.group = super::problem_groups::GroupBy::Kind;
+    let (all, rows) = d.app.listed_problems();
+    assert!(
+        (1..super::problem_groups::TOOLS_FROM).contains(&all),
+        "{all}"
+    );
+    assert!(rows.iter().all(|r| r.0.is_empty()));
+}
