@@ -68,14 +68,14 @@ impl Drive {
             ..Default::default()
         };
         let app = &mut self.app;
-        app.hand_input(&self.ctx, &mut input);
+        app.shape_input(&self.ctx, &mut input);
         let mut output = self.ctx.run_ui(input, |ui| app.show(ui));
         output.textures_delta.clear();
     }
 
     /// A frame with these keys held down.
     pub(super) fn frame_held(&mut self, modifiers: egui::Modifiers, events: Vec<egui::Event>) {
-        let input = egui::RawInput {
+        let mut input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
                 egui::vec2(1600.0, 900.0),
@@ -86,6 +86,7 @@ impl Drive {
             ..Default::default()
         };
         let app = &mut self.app;
+        app.shape_input(&self.ctx, &mut input);
         let mut output = self.ctx.run_ui(input, |ui| app.show(ui));
         output.textures_delta.clear();
     }

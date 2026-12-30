@@ -1,6 +1,7 @@
 //! The frame: `show`, the canvas, read-only enforcement and the title.
 
 use super::*;
+use novo_workflow::keymap::{Focus, Keymap};
 
 impl NovoApp {
     /// Lays out one frame of the whole window.
@@ -21,7 +22,7 @@ impl NovoApp {
             self.start();
         }
         hold_typing_behind_a_click(&ctx);
-        leave_the_box_before_a_press_elsewhere(&ctx);
+        leave_the_box_input_waits_for(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
@@ -851,37 +852,128 @@ impl NovoApp {
     }
 }
 
-/// A press outside the box being typed in takes the focus from it before anything is drawn.
+/// The text or number box that has the keyboard, if one has.
+fn box_typed_in(ctx: &egui::Context) -> Option<egui::Id> {
+    let id = ctx.memory(|m| m.focused())?;
+    egui::TextEdit::load_state(ctx, id).map(|_| id)
+}
+
+/// Where input waits, and the box it waits for, while that box is left.
+const HELD: &str = "input_held_until_the_box_is_left";
+const TO_LEAVE: &str = "the_box_to_leave";
+const CLOSE_AGAIN: &str = "close_once_the_box_is_left";
+
+/// Keys a text box handles itself, or that end the typing in it.
+fn edits_text(key: egui::Key) -> bool {
+    use egui::Key as K;
+    matches!(
+        key,
+        K::A | K::C | K::V | K::X | K::Y | K::Z | K::Enter | K::Escape | K::Tab | K::Backspace
+    ) || matches!(
+        key,
+        K::Delete | K::Home | K::End | K::ArrowLeft | K::ArrowRight | K::ArrowUp | K::ArrowDown
+    )
+}
+
+/// Holds back the input that would take away the box being typed in, until the box has
+/// been left: a press outside it, or the key of a command.
 ///
-/// A click on the drawing changes the selection as the button goes down, so the panel that
-/// held the box was gone before the box heard it had been left, and what was typed was thrown
-/// away without a word: a wire length typed and then a click on the sheet (CHW-89). With the
-/// focus taken first the box is drawn once more, still on the old selection, and commits.
+/// A box commits when it is drawn again after losing the keyboard. A press on the drawing
+/// changes the selection as the button goes down, a press on a window's close button closes
+/// it, and a command key can switch pages or save: each could come before the box was drawn,
+/// and what was typed was thrown away without a word (CHW-89, PW-C-094). So the box is left
+/// first and drawn once on the unchanged project, and the input arrives one frame later.
 /// A press on a popup (a list of suggestions under a box) keeps the focus.
-pub(super) fn leave_the_box_before_a_press_elsewhere(ctx: &egui::Context) {
-    let Some(id) = ctx.memory(|m| m.focused()) else {
-        return;
-    };
-    let pressed = ctx.input(|i| {
-        i.events.iter().find_map(|e| match e {
-            egui::Event::PointerButton {
-                pos, pressed: true, ..
-            } => Some(*pos),
-            _ => None,
-        })
-    });
-    let Some(pos) = pressed else { return };
-    if egui::TextEdit::load_state(ctx, id).is_none() {
+///
+/// This works on the raw input, before egui reads it, so no window or panel needs its own
+/// rule, whatever order they are drawn in.
+pub(super) fn hold_what_would_take_the_box_away(
+    ctx: &egui::Context,
+    keymap: &Keymap,
+    raw: &mut egui::RawInput,
+) {
+    let store = egui::Id::new(HELD);
+    if let Some(mut held) = ctx.data_mut(|d| d.remove_temp::<Vec<egui::Event>>(store)) {
+        held.append(&mut raw.events);
+        raw.events = held;
         return;
     }
-    let inside = ctx
-        .read_response(id)
-        .is_some_and(|r| r.interact_rect.contains(pos));
-    let on_popup = ctx
-        .layer_id_at(pos)
-        .is_some_and(|l| !matches!(l.order, egui::Order::Background | egui::Order::Middle));
-    if !inside && !on_popup {
+    let Some(id) = box_typed_in(ctx) else { return };
+    let rect = ctx.read_response(id).map(|r| r.interact_rect);
+    let takes_the_box = |event: &egui::Event| match event {
+        egui::Event::PointerButton {
+            pos, pressed: true, ..
+        } => {
+            let inside = rect.is_some_and(|r| r.contains(*pos));
+            let on_popup = ctx
+                .layer_id_at(*pos)
+                .is_some_and(|l| !matches!(l.order, egui::Order::Background | egui::Order::Middle));
+            !inside && !on_popup
+        }
+        egui::Event::Key {
+            key,
+            pressed: true,
+            modifiers,
+            ..
+        } => {
+            // Ctrl with Alt is AltGr, which types characters.
+            !edits_text(*key)
+                && !(modifiers.ctrl && modifiers.alt)
+                && crate::keys::chord_of(*key, *modifiers)
+                    .is_some_and(|chord| keymap.resolve(chord, Focus::TextField).is_some())
+        }
+        _ => false,
+    };
+    let Some(at) = raw.events.iter().position(takes_the_box) else {
+        return;
+    };
+    let held = raw.events.split_off(at);
+    ctx.data_mut(|d| {
+        d.insert_temp(store, held);
+        d.insert_temp(egui::Id::new(TO_LEAVE), id);
+    });
+    ctx.request_repaint();
+}
+
+/// Takes the keyboard from the box that input is waiting for, before anything is drawn.
+fn leave_the_box_input_waits_for(ctx: &egui::Context) {
+    let waiting = egui::Id::new(TO_LEAVE);
+    if let Some(id) = ctx.data_mut(|d| {
+        let id = d.get_temp::<egui::Id>(waiting);
+        d.remove::<egui::Id>(waiting);
+        id
+    }) {
         ctx.memory_mut(|m| m.surrender_focus(id));
+    }
+}
+
+impl NovoApp {
+    /// What is done to a frame's input before egui reads it.
+    pub(super) fn shape_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.hand_input(ctx, raw);
+        hold_what_would_take_the_box_away(ctx, &self.wb.keymap, raw);
+    }
+
+    /// The window's close button asks like File > Quit does, once a value still being
+    /// typed has been taken in: it counts as an unsaved change.
+    pub(super) fn answer_the_close_button(&mut self, ctx: &egui::Context) {
+        let again = egui::Id::new(CLOSE_AGAIN);
+        if ctx.data_mut(|d| d.remove_temp::<bool>(again)).is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        if self.quitting || !ctx.input(|i| i.viewport().close_requested()) {
+            return;
+        }
+        if let Some(id) = box_typed_in(ctx) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            ctx.memory_mut(|m| m.surrender_focus(id));
+            ctx.data_mut(|d| d.insert_temp(again, true));
+            ctx.request_repaint();
+        } else if self.is_open() && self.is_dirty() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.leave_then(ctx, Leaving::Quit);
+        }
     }
 }
 
