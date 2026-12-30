@@ -27,7 +27,10 @@ fn time<T>(label: &str, runs: u32, mut f: impl FnMut() -> T) -> Duration {
 fn best(label: &str, runs: &[Duration]) -> Duration {
     let fastest = runs.iter().min().copied().unwrap_or_default();
     let slowest = runs.iter().max().copied().unwrap_or_default();
-    eprintln!("{label} (of {}): best {fastest:?}, worst {slowest:?}", runs.len());
+    eprintln!(
+        "{label} (of {}): best {fastest:?}, worst {slowest:?}",
+        runs.len()
+    );
     fastest
 }
 
