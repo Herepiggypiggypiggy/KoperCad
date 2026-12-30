@@ -157,9 +157,19 @@ fn infer(project: &Project, netlist: &Netlist, feed: SymbolId) -> Option<Pick> {
         return None;
     }
     // What the net already carries: the feed takes it. Several (a short, a
-    // switched net) say nothing.
+    // switched net) say nothing. A line that only reaches the net through a
+    // contact, breaker or fuse is not this conductor's name: taking it would
+    // rename one phase of a reversing starter after another.
     match net.potentials.as_slice() {
-        [single] => return Some(Pick::Existing(*single)),
+        [single]
+            if net.defined.contains(single)
+                || project
+                    .potential(*single)
+                    .is_some_and(|p| p.kind != PotentialKind::Line) =>
+        {
+            return Some(Pick::Existing(*single));
+        }
+        [_] => return None,
         [] => {}
         _ => return None,
     }

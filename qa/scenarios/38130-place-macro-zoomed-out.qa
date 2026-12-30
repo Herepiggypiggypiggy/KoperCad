@@ -1,0 +1,18 @@
+@title Placing a circuit from a view too far out zooms to it
+@area Schematic
+fresh
+wait 30
+click_text "New project"
+wait 30
+key ctrl+k
+wait 6
+text Motor starter DOL
+wait 10
+key Enter
+wait 14
+shot 01-zoomed-out
+click_sheet 200 60
+wait 60
+shot 02-placed
+expect_shots_differ 01-zoomed-out 02-placed
+check_layout

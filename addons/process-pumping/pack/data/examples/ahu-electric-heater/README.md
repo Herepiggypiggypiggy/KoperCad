@@ -7,3 +7,6 @@ B8 cuts both, and the fans run on for two minutes after the unit is switched off
 Run it live as the walk-through under `walkthroughs/` does: service switches S111 and S121, B1, B2, S90, then
 the reset S91 and the damper switches B3 and B4. B5 proves the airflow. All sizes and ratings are planning
 values, not a verified design.
+
+Or let the air do it: Simulate > Site > Air unit works the dampers' end switches, the airflow and filter
+switches and the thermostats. S111, S121, S90 and the reset S91 stay yours.

@@ -1,5 +1,6 @@
 @title Motor starter lesson to step 10: the callouts keep clear of pin numbers (R2B71-4)
 @area Learn
+@auto_next
 # Cut from `kopercad-cli lesson qa motor-starter`: steps 8 to 10 are placed by "Do it for me".
 key ctrl+k
 wait 4

@@ -6,16 +6,17 @@
 //! is the built-in planning value, and every note says so with the numbers it
 //! used.
 
-use novo_core::{DeviceId, Project};
+use novo_core::{Project, SymbolId};
 
-use super::{cable, circuits, route};
+use super::{cable, circuits, route, switching};
 use crate::calc::Insulation;
 use crate::calc::cable::{Loaded, Method, ampacity};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Note {
-    pub circuit: DeviceId,
-    /// Starts with the breaker's tag, `F2: ...`.
+    /// The points it is about, to select.
+    pub points: Vec<SymbolId>,
+    /// Reads on its own: `F1: has lights but no switch`.
     pub text: String,
 }
 
@@ -31,7 +32,7 @@ pub fn notes(project: &Project) -> Vec<Note> {
         let tag = c.tag.trim_start_matches('-');
         let mut note = |text: String| {
             out.push(Note {
-                circuit: c.device,
+                points: c.points.clone(),
                 text: format!("{tag}: {text}"),
             });
         };
@@ -66,5 +67,10 @@ pub fn notes(project: &Project) -> Vec<Note> {
             note("has a switch but nothing for it to switch".into());
         }
     }
+    out.extend(
+        switching::problems(project)
+            .into_iter()
+            .map(|(text, points)| Note { points, text }),
+    );
     out
 }

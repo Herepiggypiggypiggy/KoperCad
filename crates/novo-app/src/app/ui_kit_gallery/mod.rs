@@ -253,6 +253,25 @@ fn buttons_tab(ui: &mut egui::Ui) {
         danger_button(ui, "Delete");
     });
     ui.weak("One primary button per window.");
+    rule(ui, "TOOLTIPS");
+    ui.horizontal(|ui| {
+        use kit::pictures;
+        for (name, line, picture) in [
+            (
+                "Connect",
+                "Click a pin, then another",
+                pictures::connect as kit::Picture,
+            ),
+            ("Place", "The device follows the pointer", pictures::place),
+            ("Cable", "Runs between two locations", pictures::cable),
+            ("Box select", "Drag over what to mark", pictures::box_select),
+        ] {
+            kit::Tooltip::new(name)
+                .line(line)
+                .picture(Some(picture))
+                .show(ui.button(name));
+        }
+    });
 }
 
 #[cfg(test)]

@@ -7,3 +7,6 @@ reset, airflow proof, filter alarms and a water coil valve, with a laid-out cabi
 Run it live: close the service switches S111 and S121, operate B1 (fire damper open) and B2 (no frost), turn
 on S90 and press the reset S91. The fans start once B3 and B4 say the dampers are open. The walk-through
 under `walkthroughs/` does the same. All sizes and ratings are planning values, not a verified design.
+
+Or let the air do it: Simulate > Site > Air unit works the dampers' end switches, the airflow and filter
+switches and the thermostats. S111, S121, S90 and the reset S91 stay yours.

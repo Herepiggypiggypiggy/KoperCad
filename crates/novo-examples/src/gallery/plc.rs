@@ -64,7 +64,16 @@ pub fn place_card_channel(
 ) -> ModelResult<SymbolId> {
     let library = Library::shared(Pack::Iec);
     let symbol = library.get(key).expect("the channel symbol");
-    let pins = novo_editor::catalog::model_pins(symbol);
+    let mut pins = novo_editor::catalog::model_pins(symbol);
+    if let Some((kind, number)) = novo_plc::index::parse_channel(channel) {
+        let layout = tx
+            .project()
+            .device(card)
+            .and_then(|d| novo_plc::Card::read(tx.project(), d))
+            .map(|c| c.channels())
+            .unwrap_or_default();
+        novo_plc::card::name_terminals(&layout, kind, number, &mut pins);
+    }
     let rotation = match rotation {
         90 => Rotation::R90,
         180 => Rotation::R180,

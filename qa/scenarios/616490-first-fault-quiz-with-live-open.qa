@@ -1,0 +1,24 @@
+@title Your first fault, the quiz step with Live potentials open: answers, feedback and Next stay reachable (1366x768)
+@area Learn
+# HIGH from the build 8 walk: with Live open the answers were cut under the card, a wrong answer greyed the buttons and the feedback was cut.
+key ctrl+k
+wait 4
+text "Your first fault"
+wait 6
+key Enter
+wait 40
+key shift+l
+wait 90
+try click_text "Next"
+wait 90
+try click_text "Next"
+wait 90
+try click_text "Next"
+wait 90
+expect "Follow the voltage"
+shot 01-quiz
+check_layout
+click_text "At the start button -S1, the first thing you press"
+wait 90
+shot 02-wrong-answer
+check_layout

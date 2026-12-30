@@ -93,7 +93,7 @@ fn ducts_that_cross_are_an_issue_and_a_t_is_not() {
     assert!(
         novo_checks::check(&crossing)
             .iter()
-            .any(|p| p.kind == ProblemKind::DuctOverlap && p.message.contains("crosses duct"))
+            .any(|p| p.kind == ProblemKind::DuctOverlap && p.message.contains(" crosses Duct "))
     );
     // Ending against the trunk's side (x 115): a T junction, clear.
     let tee = build(115.0);

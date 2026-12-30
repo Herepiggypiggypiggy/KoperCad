@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 plan
 expect "Open the validation plan"
 shot 03-plan-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 pretests
 expect "Run the pre-tests first"
 shot 04-pretests-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-pretests-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 record
 expect "Export the validation record"
 shot 05-record-card
@@ -51,6 +57,8 @@ wait 10
 wait 12
 shot 05-record-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 pack
 expect "Export the documentation pack"
 shot 06-pack-card
@@ -59,6 +67,8 @@ wait 10
 wait 12
 shot 06-pack-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 sheets
 expect "Export one sheet per function"
 shot 07-sheets-card
@@ -71,6 +81,8 @@ wait 6
 wait 12
 shot 07-sheets-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 signing
 expect "What stays with the people who sign"
 shot 08-signing-card

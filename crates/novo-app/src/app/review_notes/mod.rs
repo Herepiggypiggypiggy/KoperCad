@@ -618,6 +618,7 @@ impl NovoApp {
                     self.wb.notes.show = Show::Open;
                 }
                 self.wb.notes.focus = Some(id);
+                self.learn_signal("note_added");
             }
             None => self.wb.notes.compose = Some(compose),
         }
@@ -640,6 +641,7 @@ impl NovoApp {
                 Act::ResolveShown => self.resolve_shown(),
                 Act::NewNote => {
                     notes_reset_inline(&mut self.wb.notes);
+                    self.learn_command("notes.add");
                     self.begin_note();
                 }
                 Act::Compose => self.send_compose(),
@@ -759,8 +761,9 @@ fn notes_body(
                     ui.ctx().request_repaint();
                 }
             }
+            // Read from the key event itself: a scripted key press carries Ctrl there only.
             if edit.has_focus()
-                && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter))
+                && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Enter))
             {
                 send = true;
             }

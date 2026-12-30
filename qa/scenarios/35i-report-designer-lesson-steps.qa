@@ -1,0 +1,103 @@
+@title The report designer lesson's do-steps tick on the action (PC2-165)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Your own reports"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+wait_s 2
+try click_text "Next"
+wait 12
+note step 2 open My reports
+key ctrl+k
+wait 4
+text "my reports"
+wait 6
+key Enter
+wait 12
+try click_text "Next"
+wait 12
+note step 3 save a report
+expect "Write the question and save it"
+shot 03-card
+click_text "Start from example"
+wait 5
+click_text "Devices without a part"
+wait 6
+click_text "Save report" Button
+wait 12
+shot 03-ticked
+check_layout
+try click_text "Next"
+wait 12
+note step 4 a report with a total
+expect "Add a second report with a total"
+click_text "+ New report"
+wait 5
+click_text "Start from example"
+wait 5
+click_text "Terminals per strip"
+wait 6
+click_text "Save report" Button
+wait 12
+shot 04-ticked
+check_layout
+try click_text "Next"
+wait 12
+note step 5 open the designer
+expect "Open the Report designer"
+key ctrl+k
+wait 4
+text "designer"
+wait 6
+key Enter
+wait 20
+try click_text "Next"
+wait 12
+note step 6 duplicate
+expect "Duplicate a built-in template"
+click_text "Duplicate" Button
+wait 12
+shot 06-ticked
+check_layout
+try click_text "Next"
+wait 12
+note step 7 leave a column out
+expect "Leave out the columns you do not need"
+scroll_text "Template" -500
+wait 8
+click_text "Choose columns" Button
+wait 8
+scroll_text "Columns" -200
+wait 8
+# The x next to the description column.
+click 1219 563
+wait 12
+wait 12
+shot 07-ticked
+check_layout
+try click_text "Next"
+wait 12
+note step 8 save in the project
+scroll_text "Add text" 2000
+wait 8
+expect "Keep the template in the project"
+click_text "Save in project" Button
+wait 12
+shot 08-ticked
+check_layout
+try click_text "Next"
+wait 12
+note step 9 export
+expect "Print the template"
+click_text "Export PDF" Button
+wait 25
+shot 09-ticked
+check_layout
+try click_text "Next"
+wait 12
+expect "What you can do now"
+shot 10-done

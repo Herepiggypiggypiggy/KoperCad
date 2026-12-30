@@ -241,6 +241,45 @@ fn body(
     meter(ui, state.ready);
     ui.add_space(6.0);
     let total = state.plan.proposals.len();
+    // The accept buttons come first, so a short window (a lesson card above it)
+    // still shows them.
+    if total > 0 {
+        ui.add_space(6.0);
+        // Wraps: in a dock 300 points wide the buttons go on a second line
+        // instead of running off the edge.
+        ui.horizontal_wrapped(|ui| {
+            let ticked = state.ticked.len();
+            let sure = default_ticked(&state.plan);
+            let label = if sure.len() < total {
+                format!("Accept all except assumed ({})", sure.len())
+            } else {
+                format!("Accept all ({total})")
+            };
+            let accept = ui.add_enabled_ui(!sure.is_empty(), |ui| {
+                novo_theme::widgets::primary_button(ui, &label).clicked()
+            });
+            state.accept_rect = Some(accept.response.rect);
+            let go = accept.inner;
+            if go {
+                *apply = Some((sure, true));
+            }
+            if ui
+                .add_enabled(
+                    ticked > 0,
+                    egui::Button::new(format!("Accept ticked ({ticked})")),
+                )
+                .clicked()
+            {
+                *apply = Some((state.ticked.clone(), false));
+            }
+            if ui.small_button("Tick none").clicked() {
+                state.ticked.clear();
+            }
+            if ui.small_button("Tick all").clicked() {
+                state.ticked = state.plan.proposals.iter().map(|p| p.id).collect();
+            }
+        });
+    }
     if total == 0 {
         novo_theme::widgets::banner(
             ui,
@@ -314,41 +353,6 @@ fn body(
         }
     }
     if total > 0 {
-        ui.add_space(6.0);
-        // Wraps: in a dock 300 points wide the buttons go on a second line
-        // instead of running off the edge.
-        ui.horizontal_wrapped(|ui| {
-            let ticked = state.ticked.len();
-            let sure = default_ticked(&state.plan);
-            let label = if sure.len() < total {
-                format!("Accept all except assumed ({})", sure.len())
-            } else {
-                format!("Accept all ({total})")
-            };
-            let accept = ui.add_enabled_ui(!sure.is_empty(), |ui| {
-                novo_theme::widgets::primary_button(ui, &label).clicked()
-            });
-            state.accept_rect = Some(accept.response.rect);
-            let go = accept.inner;
-            if go {
-                *apply = Some((sure, true));
-            }
-            if ui
-                .add_enabled(
-                    ticked > 0,
-                    egui::Button::new(format!("Accept ticked ({ticked})")),
-                )
-                .clicked()
-            {
-                *apply = Some((state.ticked.clone(), false));
-            }
-            if ui.small_button("Tick none").clicked() {
-                state.ticked.clear();
-            }
-            if ui.small_button("Tick all").clicked() {
-                state.ticked = state.plan.proposals.iter().map(|p| p.id).collect();
-            }
-        });
         ui.add_space(6.0);
         // The list takes the height the window has left and scrolls inside it.
         egui::ScrollArea::vertical()

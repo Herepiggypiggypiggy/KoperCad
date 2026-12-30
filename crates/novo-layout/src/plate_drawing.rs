@@ -584,15 +584,19 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
         layout, u, w, h, t, ..
     } = *cx;
     let glyph = 0.6 * t;
+    let features = cx.features;
     let boxes: Vec<(f64, f64, f64, f64)> = layout
-        .placements
+        .on_plate()
         .iter()
+        .filter(|p| !goes_on_door(features, p.id))
         .map(|p| {
             let f = p.footprint();
             (f.x, f.y, f.right(), f.bottom())
         })
         .collect();
     let mut bar_marks: Vec<(String, (f64, f64, f64, f64))> = Vec::new();
+    // Vertical ducts carry their name upright inside: "Duct 1" is wider than a trunk.
+    let mut upright: Vec<(String, (f64, f64))> = Vec::new();
     let rail_marks = crate::marks::rail_marks(&layout.rails);
     for r in &layout.rails {
         let Some(text) = rail_marks.get(&r.id) else {
@@ -624,6 +628,13 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
             continue;
         };
         let f = d.footprint();
+        if d.vertical {
+            let (cx, cy) = (f.x + f.w / 2.0, f.y + f.h / 2.0);
+            let half = glyph * text.chars().count() as f64 / 2.0;
+            taken.push((cx - t / 2.0, cy - half, cx + t / 2.0, cy + half));
+            upright.push((text.clone(), (cx, cy)));
+            continue;
+        }
         let cands: [(f64, f64, HAlign, VAlign); 3] = [
             (f.x + u, f.y + f.h / 2.0, HAlign::Left, VAlign::Middle),
             (f.x, f.y - 0.8 * u, HAlign::Left, VAlign::Bottom),
@@ -633,6 +644,10 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
         if let Some((_, b)) = bar_marks.last() {
             taken.push(*b);
         }
+    }
+    for (text, at) in upright {
+        let middle = (HAlign::Center, VAlign::Middle);
+        m.text(Layer::Text, at, t, 90.0, middle, text, true);
     }
     for (text, b) in &bar_marks {
         let (hx, vy) = ((b.0 + b.2) / 2.0, (b.1 + b.3) / 2.0);
@@ -646,6 +661,13 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
             true,
         );
     }
+}
+
+/// Whether the part of this device mounts in the door (`mounting = door_cutout`).
+fn goes_on_door(features: &[DeviceFeatures], id: u64) -> bool {
+    features
+        .iter()
+        .any(|f| f.id == id && f.surface == Surface::Door)
 }
 
 /// Every device outline with its tag.
@@ -673,7 +695,14 @@ fn device_tags(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>
             .iter()
             .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
     };
-    for p in &layout.placements {
+    // A device on the door or another surface is not on this sheet: its
+    // position is measured on that surface, not on the plate. Nor is a part that
+    // mounts in a door cut-out, even while it still stands on a rail.
+    for p in layout
+        .on_plate()
+        .iter()
+        .filter(|p| !goes_on_door(features, p.id))
+    {
         let f = p.footprint();
         m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
         // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so

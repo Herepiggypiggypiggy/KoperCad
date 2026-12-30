@@ -238,17 +238,28 @@ fn pin_names_on_either_side_of_the_lead_share_the_symbol_colour() {
     let art = LibraryArt::new(&library, style.symbol);
     let ink = novo_canvas::Label::new(novo_canvas::Vec2::new(0.0, 0.0), String::new(), 1.0).color;
     let mut names = 0;
-    for spec in novo_examples::registry::registry() {
-        let project = build(spec.id);
+    // Building the examples is the slow part, so they are built side by side.
+    let specs = novo_examples::registry::registry();
+    let built: Vec<_> = std::thread::scope(|scope| {
+        let running: Vec<_> = specs
+            .iter()
+            .map(|spec| scope.spawn(move || (spec.id, build(spec.id))))
+            .collect();
+        running
+            .into_iter()
+            .map(|t| t.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+            .collect()
+    });
+    for (id, project) in &built {
         for page in project.pages() {
-            let scene = PageScene::new(&project, page.id, &art);
+            let scene = PageScene::new(project, page.id, &art);
             for sym in project.symbols().filter(|s| s.page == page.id) {
                 let Some(item) = scene.scene().get(item_id(AnyId::Symbol(sym.id))) else {
                     continue;
                 };
                 for l in item.labels.iter().filter(|l| l.alt.is_some()) {
                     names += 1;
-                    assert_ne!(l.color, ink, "{}: pin name {} is dark", spec.id, l.text);
+                    assert_ne!(l.color, ink, "{id}: pin name {} is dark", l.text);
                 }
             }
         }
@@ -412,5 +423,35 @@ fn a_cable_tag_keeps_clear_of_the_wire_numbers_beside_it() {
                 "cable tag {a} {ab:?} stands level with wire number {b} {bb:?}"
             );
         }
+    }
+}
+
+/// PW-C-003: the cable tag ran into the terminal name at the end of its wire.
+#[test]
+fn a_cable_tag_stops_short_of_the_terminal_name_at_the_wire_end() {
+    let mut doc = Document::new(Project::new("t"));
+    novo_examples::gallery::build_example(&mut doc).unwrap();
+    let project = doc.project();
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle::default();
+    let art = LibraryArt::new(&library, style.symbol);
+    let page = project.pages().next().expect("main page").id;
+    let scene = PageScene::new(project, page, &art);
+    let labels: Vec<_> = scene
+        .scene()
+        .iter()
+        .flat_map(|(_, item)| item.labels.iter().map(|l| (l.text.clone(), l.bounds())))
+        .collect();
+    let (_, tag) = labels
+        .iter()
+        .find(|(t, _)| t == "=A1-W0")
+        .expect("cable tag");
+    for (name, b) in labels.iter().filter(|(t, _)| t == "L1") {
+        let level = tag.min.x < b.max.x && b.min.x < tag.max.x;
+        let gap = (b.min.y - tag.max.y).max(tag.min.y - b.max.y);
+        assert!(
+            !level || gap > 1.5,
+            "{name} {b:?} is {gap} mm from the tag {tag:?}"
+        );
     }
 }

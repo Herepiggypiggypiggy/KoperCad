@@ -10,8 +10,11 @@ text emc check
 wait 8
 key Enter
 wait 30
+# The motor cable findings name the cable, so two cables of one drive read apart.
+expect "The motor cable ="
 scroll 360 400 -450
 wait 10
+shot 00-findings
 click_text "Preview: Shorten the pigtail" #1
 wait 10
 expect "Clears EMC-05"
@@ -30,4 +33,11 @@ click_text "Cancel" #1
 wait 15
 expect_not "Previewing a fix"
 shot 03-cancelled
+check_layout
+# Cancel puts the preview aside; one click brings it back.
+expect "Preview cancelled"
+click_text "Show it again"
+wait 15
+expect "Previewing a fix"
+shot 04-shown-again
 check_layout

@@ -11,6 +11,14 @@ use crate::settings::{XrefFade, XrefView};
 
 impl NovoApp {
     pub(super) fn preferences_dialog(&mut self, ctx: &egui::Context) {
+        let status_bar_help = self.with_key(
+            "The line at the bottom with the hint, selection, cursor and saved state. Focus mode hides it for a moment",
+            "view.focus",
+        );
+        let references_help = self.with_key(
+            "Overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. The key steps through the four",
+            "view.toggle_references",
+        );
         if !self.wb.shell.preferences {
             return;
         }
@@ -33,9 +41,11 @@ impl NovoApp {
         let mut dock_labels = self.settings.dock_labels();
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
+        let mut text_floor = self.settings.text_floor_px() as u32;
+        let mut light_animation = self.settings.light_animation;
+        let mut tooltip_wait = self.settings.tooltip_delay().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
-        let mut large_buttons = self.settings.large_buttons;
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
@@ -105,7 +115,7 @@ impl NovoApp {
                     choice(
                         ui,
                         "Density",
-                        "Compact fits more on a small screen; Touch has large controls for a tablet.",
+                        "Compact fits more on a small screen; Touch has large controls for a tablet (the same as View > Touch layout).",
                         &mut ui_density,
                         &densities,
                     );
@@ -137,16 +147,9 @@ impl NovoApp {
                     choice(
                         ui,
                         "Status bar",
-                        "The line at the bottom with the hint, selection, cursor and saved state. Focus mode (Ctrl+Shift+F) hides it for a moment.",
+                        &status_bar_help,
                         &mut status_bar,
                         &[(true, "Shown"), (false, "Hidden")],
-                    );
-                    choice(
-                        ui,
-                        "Buttons in Commissioning and Build mode",
-                        "Large makes them bigger for a tablet or a gloved hand. A tablet-sized window uses them anyway.",
-                        &mut large_buttons,
-                        &[(false, "Normal"), (true, "Large")],
                     );
                     choice(
                         ui,
@@ -154,10 +157,36 @@ impl NovoApp {
                         "On top of Windows scaling. Raise it if text is small on a high resolution screen; lower it on a small laptop screen.",
                         &mut ui_scale,
                         &[
+                            (0.9_f32.to_bits(), "90%"),
                             (1.0_f32.to_bits(), "100%"),
                             (1.25_f32.to_bits(), "125%"),
                             (1.5_f32.to_bits(), "150%"),
                             (2.0_f32.to_bits(), "200%"),
+                        ],
+                    );
+                    choice(
+                        ui,
+                        "Smallest text on the drawing",
+                        "On screen only, not in the PDF. Smaller tags and numbers are enlarged to this, or left out when there is no room.",
+                        &mut text_floor,
+                        &[(9, "Standard"), (11, "Larger"), (13, "Largest")],
+                    );
+                    choice(
+                        ui,
+                        "Animations",
+                        "Light draws fans, live flow and the 3D spin half as often, which is easier on a slow computer or on battery. Reduce motion stops them.",
+                        &mut light_animation,
+                        &[(false, "Smooth"), (true, "Light")],
+                    );
+                    choice(
+                        ui,
+                        "Tooltips open",
+                        "How long the pointer rests on a control before its name, key and help line show.",
+                        &mut tooltip_wait,
+                        &[
+                            (0.15_f32.to_bits(), "Quickly"),
+                            (0.5_f32.to_bits(), "Normally"),
+                            (1.5_f32.to_bits(), "Slowly"),
                         ],
                     );
                     section(ui, "Saving", false);
@@ -209,7 +238,7 @@ impl NovoApp {
                     choice(
                         ui,
                         "Cross references on screen",
-                        "Overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. Shift+X steps through the four.",
+                        &references_help,
                         &mut xref_view,
                         &[
                             (XrefView::Full, "Full"),
@@ -356,8 +385,15 @@ impl NovoApp {
         }
         self.settings.hide_status_bar = !status_bar;
         self.settings.tools_left = tools_left;
-        self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
+        self.settings.text_floor = if text_floor > 9 { text_floor } else { 0 };
+        self.settings.light_animation = light_animation;
+        self.settings.tooltip_wait = match f32::from_bits(tooltip_wait) {
+            w if w < 0.5 => "quick",
+            w if w > 0.5 => "slow",
+            _ => "",
+        }
+        .into();
         self.settings.xref_hide_spare = !show_spare;
         self.settings.part_numbers_off = !part_numbers;
         self.settings.hide_pin_numbers = !show_pins;

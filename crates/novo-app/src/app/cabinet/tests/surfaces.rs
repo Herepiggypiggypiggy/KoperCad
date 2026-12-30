@@ -163,6 +163,38 @@ fn the_surface_command_explains_a_plate_only_cabinet() {
 }
 
 #[test]
+fn the_surface_command_finds_the_cabinet_before_the_cabinet_view_chose_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    let _ = cabinet(&mut d, true);
+    d.app.cabinet.location = None;
+    d.app.run_command(&ctx, "cabinet.surface", None);
+    assert!(d.app.cabinet.surface_open);
+    d.frame();
+    d.frame();
+    let popup = d.app.cabinet.surface_popup.expect("a picker");
+    assert!(egui::Popup::is_id_open(&ctx, popup), "the list is open");
+}
+
+#[test]
+fn previous_page_on_the_first_page_says_so() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    let _ = cabinet(&mut d, false);
+    d.app.run_command(&ctx, "view.schematic", None);
+    d.frame();
+    d.app.run_command(&ctx, "nav.previous_page", None);
+    d.frame();
+    let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(
+        said.iter().any(|t| t == "This is the first page"),
+        "{said:?}"
+    );
+}
+
+#[test]
 fn a_picked_surface_is_drawn_from_its_own_layout_and_cannot_be_edited_yet() {
     use crate::app::cabinet::Ask;
     use crate::app::cabinet::surfaces::surface_layout;

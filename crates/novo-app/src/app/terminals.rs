@@ -49,6 +49,7 @@ impl NovoApp {
         let proposals = self.page_proposals();
         let index = self.wb.jump.proposal.min(proposals.len().saturating_sub(1));
         let Some(s) = proposals.get(index) else {
+            self.message(Level::Info, "No proposal on this page to accept");
             return;
         };
         // Off screen: the first press shows it, the second takes it (the
@@ -287,7 +288,8 @@ pub(super) fn strip_table(
     let mut go = None;
     ui.horizontal(|ui| {
         ui.strong(&view.tag);
-        ui.weak(format!("{} terminals", view.rows.len()));
+        let n = view.rows.len();
+        ui.weak(format!("{n} terminal{}", if n == 1 { "" } else { "s" }));
     });
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         egui::Grid::new("strip")
@@ -680,6 +682,36 @@ impl NovoApp {
         if terminals.is_empty()
             || (id.starts_with("terminal.strip_") && !self.only_terminals_selected())
         {
+            return;
+        }
+        // With no bridge on any of them there is nothing to take apart: say so, and
+        // leave the project as it was.
+        if id == "terminal.disconnect"
+            && self.backend.document().is_some_and(|d| {
+                terminals
+                    .iter()
+                    .all(|&t| d.project().terminal(t).is_some_and(|t| t.jumper.is_none()))
+            })
+        {
+            self.message(
+                Level::Info,
+                "Nothing to disconnect: the picked terminals have no bridge",
+            );
+            return;
+        }
+        if id == "terminal.reset_pe"
+            && self.backend.document().is_some_and(|d| {
+                terminals.iter().all(|&t| {
+                    d.project()
+                        .terminal(t)
+                        .is_some_and(|t| t.pe_override == novo_core::PeOverride::Auto)
+                })
+            })
+        {
+            self.message(
+                Level::Info,
+                "Nothing to reset: the picked terminals have no PE override",
+            );
             return;
         }
         let Some(doc) = self.backend.document_mut() else {

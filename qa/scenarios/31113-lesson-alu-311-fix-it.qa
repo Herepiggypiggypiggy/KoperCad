@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 shield-one
 expect "Shield the first motor cable"
 shot 03-shield-one-card
@@ -37,6 +39,8 @@ wait 10
 wait 12
 shot 03-shield-one-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 shield-two
 expect "Shield the second motor cable"
 shot 04-shield-two-card
@@ -47,6 +51,8 @@ wait 10
 wait 12
 shot 04-shield-two-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 what-it-brought
 expect "What the shields brought"
 shot 05-what-it-brought-card
@@ -65,6 +71,8 @@ wait 10
 wait 12
 shot 06-analog-cable-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 left-for-you
 expect "What is left for you"
 shot 07-left-for-you-card

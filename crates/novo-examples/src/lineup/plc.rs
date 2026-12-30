@@ -224,6 +224,7 @@ pub(super) fn plc_section(s: &mut Draft, feedback: &[String]) {
             part_description: pdesc,
             loss_w: *loss,
             slot: i + 1,
+            start: [None; 2],
         });
     }
     s.device(

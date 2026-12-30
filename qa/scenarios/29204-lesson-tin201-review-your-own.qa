@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-make-mistake-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-problems
 expect "Open the problem list"
 shot 03-open-problems-card
@@ -43,6 +45,8 @@ wait 6
 wait 12
 shot 03-open-problems-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 severity
 expect "Read the severity first"
 shot 04-severity-card
@@ -59,6 +63,8 @@ wait 6
 wait 12
 shot 05-next-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 decide
 expect "Fix it, or explain it"
 shot 06-decide-card

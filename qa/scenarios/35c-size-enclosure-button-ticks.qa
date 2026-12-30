@@ -1,0 +1,25 @@
+@title The Cabinet bar's Size enclosure button ticks the lesson step that asks for it (PC2-27)
+@area Learn
+key ctrl+k
+wait 4
+text "Margin against availability: the hottest day"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 20
+expect "Open the cabinet"
+key ctrl+2
+wait 40
+try click_text "Next"
+wait 20
+expect "Open Size enclosure"
+try click_text "More"
+wait 10
+click_text "Size enclosure"
+wait 40
+try click_text "Next"
+wait 20
+expect "Open your enclosure list"
+shot size-ticked
+check_layout

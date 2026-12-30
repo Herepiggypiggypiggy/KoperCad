@@ -1,0 +1,24 @@
+@title PLC program window: the Run row wraps, the scans counter is never cut off
+@area Simulation
+# Walk row B7-255: at a narrow window the Run row lost its scans counter. Run the example and look.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Example"
+wait 10
+click_anchor plc.run
+wait 40
+expect "scans"
+shot 01-run-row
+check_layout
