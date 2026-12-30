@@ -2,10 +2,10 @@ schema = 1
 
 [module]
 id = "building.board-1ph"
-version = "0.1.0"
+version = "0.3.0"
 name = "Distribution board, one phase"
 kit = "building-kit"
-kit_version = "0.1.0"
+kit_version = "0.3.0"
 domain = "building"
 generator = "generate.board_from_room_list"
 

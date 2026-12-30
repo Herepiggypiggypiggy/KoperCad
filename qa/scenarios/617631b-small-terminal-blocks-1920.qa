@@ -1,0 +1,19 @@
+@title Problems: a cable too large for its terminal block is named and repaired
+@area Check
+@sizes 1920x1080
+# A saved pump station whose 10 mm² supply lands on 2.5 mm² blocks: the problem names the wire, the terminal and the block, and the row's menu puts larger blocks on every such terminal.
+open qa/fixtures/pump-supply-small-blocks.kopercad
+wait 20
+key ctrl+k
+text Problems
+key enter
+wait 10
+expect "does not fit"
+shot small-block-problem
+click_text "does not fit" right
+wait 10
+click_text "Use larger terminal blocks"
+wait 20
+expect_not "does not fit"
+shot small-block-fixed
+check_layout

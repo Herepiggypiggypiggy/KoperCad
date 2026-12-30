@@ -180,11 +180,11 @@ fn three_feeder_cabinets_need_more_than_one_plate_together() {
     assert_eq!(plate_seven, plate_five, "one plate size");
     assert_eq!(
         (five, six, seven),
-        (1408.0, 1559.0, 1529.0),
+        (1408.0, 1580.0, 1568.0),
         "Plate needed, cm2"
     );
     let one_plate = 450.0 * 550.0 / 100.0;
     assert!(five + six > one_plate, "not even two of them fit one plate");
-    assert_eq!(five + six + seven, 4496.0);
+    assert_eq!(five + six + seven, 4556.0);
     assert!(five + six + seven > one_plate, "three do not");
 }
