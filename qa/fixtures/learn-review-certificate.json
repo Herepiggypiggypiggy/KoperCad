@@ -22,5 +22,8 @@
    "due": "2020-01-01"
   }
  ],
- "certificate_name": "Test Learner"
+ "certificate_name": "Test Learner",
+ "programmes": {
+  "lead": "2026-12-20"
+ }
 }

@@ -88,7 +88,7 @@ impl NovoApp {
             ui.label(
                 egui::RichText::new(format!("{}  ·  {left}", q.lesson_title))
                     .small()
-                    .color(m.dim),
+                    .color(m.text),
             );
             ui.add_space(10.0);
             ui.label(egui::RichText::new(&q.step_title).strong().color(m.text));
