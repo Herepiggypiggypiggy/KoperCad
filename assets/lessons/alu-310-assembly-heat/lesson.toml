@@ -100,10 +100,10 @@ id = "data"
 title = "What the calculation cannot know"
 title_nl = "Wat de berekening niet kan weten"
 text = """
-The route needs the makers' loss data, and these figures are planning estimates, so the program does not call that condition met. The other conditions, such as even heat distribution and free air circulation, are marked as not stated until a person states them.
+The route needs the makers' loss data, and these figures are planning estimates, so the program does not call that condition met. The other conditions, such as even heat distribution and free air circulation, are marked as not stated until a person states them. They are listed in Check > Calculations, tab Assembly heat.
 """
 text_nl = """
-De route vraagt de verliesgegevens van de fabrikanten, en deze cijfers zijn planningsschattingen, dus het programma noemt die voorwaarde niet vervuld. De andere voorwaarden, zoals gelijkmatige warmteverdeling en vrije luchtcirculatie, staan op niet vastgelegd tot een persoon ze vastlegt.
+De route vraagt de verliesgegevens van de fabrikanten, en deze cijfers zijn planningsschattingen, dus het programma noemt die voorwaarde niet vervuld. De andere voorwaarden, zoals gelijkmatige warmteverdeling en vrije luchtcirculatie, staan op niet vastgelegd tot een persoon ze vastlegt. Ze staan in Check > Calculations, tabblad Assembly heat.
 """
 
 [[step]]
