@@ -27,6 +27,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  KOPERCAD_BUILD_ID: d41ea611b658
 
 jobs:
   installer:
@@ -299,8 +300,17 @@ jobs:
             Get-ChildItem "$dest\data" -Recurse -Filter *.log -ErrorAction SilentlyContinue | Remove-Item -Force
             $cmd = Start-Process cmd.exe -ArgumentList "/c", "`"$dest\$cmdFile`"" -WorkingDirectory $dest -PassThru
             $app = $null
-            for ($i = 0; $i -lt 30 -and -not $app; $i++) { Start-Sleep -Seconds 1; $app = Get-Process kopercad -ErrorAction SilentlyContinue | Select-Object -First 1 }
+            # The program starts a second kopercad.exe (--splash) for the loading screen, which closes itself
+            # when the main window is up. Follow the program, not the loading screen.
+            for ($i = 0; $i -lt 30 -and -not $app; $i++) {
+              Start-Sleep -Seconds 1
+              $all = @(Get-CimInstance Win32_Process -Filter "Name='kopercad.exe'")
+              $main = $all | Where-Object { $_.CommandLine -notmatch '--splash' } | Select-Object -First 1
+              if ($main) { $app = Get-Process -Id $main.ProcessId -ErrorAction SilentlyContinue }
+            }
             if (-not $app) { throw "$label did not start kopercad.exe" }
+            $null = $app.Handle  # keeps the exit code readable after the process ends
+            $all | ForEach-Object { Write-Host "[$label] process $($_.ProcessId): $($_.CommandLine)" }
             Start-Sleep -Seconds 10
             if ($app.HasExited) { throw "${label}: kopercad.exe exited at startup with code $($app.ExitCode)" }
             Stop-Process -Id $app.Id -Force
