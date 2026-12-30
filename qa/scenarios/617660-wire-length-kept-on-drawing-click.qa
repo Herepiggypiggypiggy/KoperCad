@@ -1,0 +1,23 @@
+@title A wire length typed in the Inspector is kept when the drawing is clicked (CHW-89)
+@area Schematic
+# Select a wire, type its length and click an empty part of the sheet, then pick the wire again.
+click_text "Open example"
+wait 20
+click_text "Open motor starter example"
+wait 5
+try click_text "Open" Button
+wait 40
+click_wire -F1:2 -K1:1
+wait 20
+click_anchor wire.length
+wait 6
+key ctrl+a
+text "37"
+wait 6
+click_sheet 250 100
+wait 20
+click_wire -F1:2 -K1:1
+wait 20
+expect "37"
+shot 01-length-kept
+check_layout

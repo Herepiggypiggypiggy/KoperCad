@@ -246,12 +246,20 @@ pub(in crate::app) fn section(
         .show(ui, |ui| {
             crate::app::dialog_ui::explained(ui, "Pre-test is a rehearsal", PRE_TEST_NOTE);
             let mut changed = false;
-            let mut start_text = state
-                .list
-                .iter()
-                .find(|v| v.function == function.name)
-                .and_then(|v| v.start.as_ref())
-                .map_or_else(String::new, |s| s.join(", "));
+            // Kept as typed while the box is being typed in: rebuilt from the stored list on
+            // each frame it lost the comma, and "S1, S2" came out as "S1S2".
+            let start_id = egui::Id::new(("safety_pretest_start", &function.name));
+            let mut start_text = ui
+                .data(|d| d.get_temp::<String>(start_id))
+                .filter(|_| crate::app::inspector::still_typing(ui.ctx(), start_id))
+                .unwrap_or_else(|| {
+                    state
+                        .list
+                        .iter()
+                        .find(|v| v.function == function.name)
+                        .and_then(|v| v.start.as_ref())
+                        .map_or_else(String::new, |s| s.join(", "))
+                });
             ui.horizontal(|ui| {
                 crate::app::dialog_ui::setting(
                     ui,
@@ -261,6 +269,7 @@ pub(in crate::app) fn section(
                 if ui
                     .add(
                         egui::TextEdit::singleline(&mut start_text)
+                            .id(start_id)
                             .hint_text("automatic")
                             .desired_width(200.0),
                     )
@@ -272,6 +281,7 @@ pub(in crate::app) fn section(
                         .filter(|s| !s.is_empty())
                         .collect();
                     state.entry(&function.name).start = (!list.is_empty()).then_some(list);
+                    ui.data_mut(|d| d.insert_temp(start_id, start_text.clone()));
                     changed = true;
                 }
                 let run = ui

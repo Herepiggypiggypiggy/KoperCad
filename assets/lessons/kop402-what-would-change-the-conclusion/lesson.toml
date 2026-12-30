@@ -105,7 +105,7 @@ options = [
   "The overload relay has tripped",
 ]
 options_nl = [
-  "De spoelwikkeling is onderbroken",
+  "De wikkeling van de spoel is onderbroken",
   "Een klem zit los bij de spoel",
   "Het overstroomrelais is uitgeschakeld",
 ]
@@ -136,7 +136,7 @@ options = [
 ]
 options_nl = [
   "Bij het overstroomrelais -F2: zijn contact 95-96 en uitschakelindicator",
-  "Bij de spoel -K1: de weerstand van zijn wikkeling, spanningsloos",
+  "Bij de spoel -K1: de weerstand van zijn wikkeling, met de spanning eraf",
   "Bij de stopknop -S0: of hij na een druk terugveert",
 ]
 answer = 0
