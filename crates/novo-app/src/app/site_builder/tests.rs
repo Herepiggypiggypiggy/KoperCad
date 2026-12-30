@@ -364,6 +364,60 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
     assert!(doc.project().pages().count() > site.instances.len());
 }
 
+/// A board drawn at 6 kA keeps its drawing and its mark when the supply later turns out too
+/// strong for it: Generate is refused, nothing is left behind unmarked.
+#[test]
+fn a_drawn_board_that_becomes_too_weak_refuses_the_next_generate() {
+    use novo_site::model::regen::Accept;
+    use novo_site::model::store;
+    let text =
+        include_str!("../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml");
+    let module = novo_site::interface::ModuleDescriptor::from_toml(text).unwrap();
+    let mut site = Site::new("T");
+    let entry = super::logic::entry_of(&module);
+    let id = place(&mut site, &entry, 20_000.0, 1000.0, 100.0).unwrap();
+    site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
+    let mut doc = novo_core::Document::default();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (want, pages) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let projects = build_projects(&site, &plan).unwrap();
+    let accept = Accept::all(&plan);
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
+    store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+    let mut site = store::load(doc.project()).unwrap().unwrap();
+    assert!(
+        super::board_feed::findings(&site, &Default::default()).is_empty(),
+        "drawn at 6 kA"
+    );
+
+    site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+    let found = super::board_feed::findings(&site, &Default::default());
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].severity, novo_site::model::Severity::Error);
+    assert!(
+        found[0].message.contains("drawing in the project"),
+        "{}",
+        found[0].message
+    );
+    assert!(!super::board_feed::undrawn(&site, &site.instances[&id]));
+    let (want, _) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    assert!(
+        !plan
+            .entries
+            .iter()
+            .any(|e| matches!(e.action, novo_site::model::regen::Action::Remove)),
+        "{:?}",
+        plan.counts()
+    );
+}
+
 #[test]
 fn generate_draws_the_machines_and_links_on_the_pages() {
     use novo_core::{Document, TextContent};

@@ -9,12 +9,15 @@ use novo_checks::calc::cable::Loaded;
 use novo_checks::calc::cable::{Method, smallest_section};
 use novo_checks::calc::short_circuit::{Source, cable_impedance, ik3_max};
 use novo_examples::board::{PLANNING_ICU_KA, presets};
+use novo_site::model::regen::Owner;
 use novo_site::model::{Finding, Instance, InstanceId, LinkKind, Severity, Site};
 use novo_site::plan::PlanData;
 use novo_site::plan::route::route_all;
 
 /// The name of the site's fault current field, as it is shown and as refusals point to it.
 pub(super) const SUPPLY_FIELD: &str = "Fault current at the main switchboard";
+/// The field is only on screen in Design; the refusal also shows in Check and Deliver.
+const SUPPLY_WHERE: &str = "(step Design, right panel)";
 
 /// The user's answers, kept with the machine.
 pub(super) const LENGTH: &str = "feeder_m";
@@ -159,7 +162,17 @@ pub(super) fn undrawn(site: &Site, inst: &Instance) -> bool {
         return false;
     }
     let f = feed(site, &inst.wizard);
-    f.length_from == From::Unknown && f.refused()
+    f.length_from == From::Unknown && f.refused() && !drawn_before(site, inst)
+}
+
+/// A drawing of this machine is in the project, as far as the site's marks say. It is never
+/// taken for granted again: Generate is refused instead of leaving it behind unmarked.
+fn drawn_before(site: &Site, inst: &Instance) -> bool {
+    let key = (
+        Owner::Instance(inst.id),
+        super::logic::PROJECT_KEY.to_owned(),
+    );
+    site.ownership.get(&key).is_some()
 }
 
 /// What a board's summary page says of the fault current.
@@ -191,20 +204,37 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
             if !f.refused() {
                 return None;
             }
-            if f.length_from == From::Unknown {
+            // Only an assumed supply figure can be replaced by the real one.
+            let assumed = site.supply.short_circuit_ka.basis.is_assumed();
+            if undrawn(&site, i) {
+                let or_supply = if assumed {
+                    format!(" or your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}")
+                } else {
+                    String::new()
+                };
                 return Some(Finding {
                     code: "SB-07",
                     severity: Severity::Warning,
                     message: format!(
-                        "{}: its circuits are not drawn. The feeder length is not entered, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. Enter the feeder length (select the board) or your supply's real value in {SUPPLY_FIELD}",
+                        "{}: its circuits are not drawn. The feeder length is not entered, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. Enter the feeder length (select the board in step Design){or_supply}",
                         i.name, f.ik_ka
                     ),
                     basis: "NEN 1010 434.5.1; nothing is assumed about the feeder",
                 });
             }
-            // Only an assumed supply figure can be replaced by the real one.
-            let supply = if site.supply.short_circuit_ka.basis.is_assumed() {
-                format!("Put your supply's real value in {SUPPLY_FIELD} (right panel).")
+            if f.length_from == From::Unknown {
+                return Some(Finding {
+                    code: "SB-07",
+                    severity: Severity::Error,
+                    message: format!(
+                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and with no feeder length entered they could have to break {:.1} kA. Nothing is generated until you enter the feeder length (select the board in step Design)",
+                        i.name, f.ik_ka
+                    ),
+                    basis: "NEN 1010 434.5.1; nothing is assumed about the feeder",
+                });
+            }
+            let supply = if assumed {
+                format!("Put your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}.")
             } else {
                 "Its breakers are too weak for the supply you entered.".to_owned()
             };
@@ -212,7 +242,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board). Otherwise use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board in step Design). Otherwise use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)",
                     i.name,
                     f.basis()
                 ),
@@ -367,6 +397,11 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert!(
             found[0].message.contains(SUPPLY_FIELD),
+            "{}",
+            found[0].message
+        );
+        assert!(
+            found[0].message.contains("step Design, right panel"),
             "{}",
             found[0].message
         );

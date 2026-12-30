@@ -38,6 +38,16 @@ expect "Put your supply's real value in Fault current at the main switchboard"
 shot refused
 click_text "Cancel"
 wait 10
+click_text "Deliver"
+wait 10
+click_text "Generate…"
+wait 10
+expect "step Design, right panel"
+shot refused_in_deliver
+click_text "Cancel"
+wait 10
+click_text "Design"
+wait 10
 click 825 229
 click 825 229
 wait 5
