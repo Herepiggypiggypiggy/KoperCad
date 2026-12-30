@@ -511,6 +511,15 @@ impl Drive {
                 self.app.learn_skip(&ctx);
                 self.frame();
                 self.frame();
+                // The pointer's steps take a while.
+                for _ in 0..600 {
+                    if !self.app.learn_hand_busy() {
+                        break;
+                    }
+                    self.frame();
+                }
+                self.frame();
+                self.frame();
                 let done = self
                     .app
                     .learn
@@ -1093,6 +1102,87 @@ do_it_for_me_shards! {
     do_it_for_me_does_every_step_it_is_offered_on_shard_5 = 5,
     do_it_for_me_does_every_step_it_is_offered_on_shard_6 = 6,
     do_it_for_me_does_every_step_it_is_offered_on_shard_7 = 7,
+}
+
+/// A lesson must not leave a protective device set to a current its part cannot be set to: the
+/// learner would be taught a setting that does not exist. Every lesson that states a rated current
+/// or changes a part is played to its end and the project is checked.
+#[test]
+fn no_lesson_leaves_a_setting_outside_the_part_range() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let mut ids: Vec<String> = std::fs::read_dir(root)
+        .unwrap()
+        .filter_map(|entry| {
+            let dir = entry.unwrap().path();
+            let text = std::fs::read_to_string(dir.join("lesson.toml")).ok()?;
+            (text.contains("rated_current_a") || text.contains("assign_part"))
+                .then(|| dir.file_name().unwrap().to_string_lossy().into_owned())
+        })
+        .collect();
+    ids.sort();
+    assert!(!ids.is_empty());
+    let mut outside = Vec::new();
+    for id in ids {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        // The values the learner is told to type and the replay does not: set them on a copy of
+        // the finished project, the way the Inspector would.
+        let typed: Vec<(String, f64)> = d
+            .app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .find(|e| e.lesson.id == id)
+            .into_iter()
+            .flat_map(|e| &e.lesson.steps)
+            .filter(|s| s.solve.is_empty())
+            .filter_map(|s| match &s.expect {
+                Some(novo_learn::Check::Field(f)) if f.name == "rated_current_a" => {
+                    Some((f.device.clone(), f.equals.as_ref()?.parse().ok()?))
+                }
+                _ => None,
+            })
+            .collect();
+        d.replay_lesson(&id);
+        let mut project = d.doc().project().clone();
+        let mut judge = |project: &novo_core::Project| {
+            outside.extend(
+                novo_checks::check(project)
+                    .into_iter()
+                    .filter(|p| p.kind == novo_checks::ProblemKind::SettingOutsideRange)
+                    .map(|p| format!("{id}: {}", p.message)),
+            );
+        };
+        judge(&project);
+        for (tag, value) in typed {
+            let Some(device) = project
+                .devices()
+                .find(|d| d.tag.to_string().ends_with(&tag))
+                .map(|d| d.id)
+            else {
+                continue;
+            };
+            project
+                .transact("typed", |tx| {
+                    tx.set_property(
+                        device,
+                        "rated_current_a",
+                        Some(novo_core::Value::Float(value)),
+                    )
+                })
+                .unwrap();
+            judge(&project);
+        }
+    }
+    assert!(
+        outside.is_empty(),
+        "settings outside the part's range:\n{}",
+        outside.join("\n")
+    );
 }
 
 /// The macro folders of two drives, and of two replays by one drive, are different folders that

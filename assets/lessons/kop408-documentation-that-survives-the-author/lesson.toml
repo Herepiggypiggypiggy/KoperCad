@@ -114,10 +114,10 @@ id = "handover"
 title = "Hand over with the open problems listed"
 title_nl = "Draag over met de open problemen erbij"
 text = """
-The handover command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished. If you hand over anyway, the contents page lists the open problems, so the stranger starts from what is known to be wrong.
+The handover command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished. If you hand over anyway, the contents page counts them and points to the Design checks page where they are listed, so the stranger starts from what is known to be wrong.
 """
 text_nl = """
-De overdrachtsopdracht controleert eerst het ontwerp. Staan er problemen open, dan vraagt ze het, in plaats van een map te schrijven die de klant als af leest. Draag je toch over, dan noemt de inhoudspagina de open problemen, zodat de vreemde begint bij wat bekend mis is.
+De overdrachtsopdracht controleert eerst het ontwerp. Staan er problemen open, dan vraagt ze het, in plaats van een map te schrijven die de klant als af leest. Draag je toch over, dan telt de inhoudspagina ze en wijst naar de pagina Design checks waar ze staan, zodat de vreemde begint bij wat bekend mis is.
 """
 how = [
   "Press {key:view.command_palette}, type handover and press Enter.",
@@ -160,8 +160,8 @@ options_nl = [
   "De draadlijst: die heeft de meeste rijen en toont dus elk deel van de opdracht dat echt geleverd is",
 ]
 answer = 0
-why = "The contents file is written last, so it describes what really happened, including the files that were left out and the open problems. It is the map to the rest."
-why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en de open problemen. Het is de plattegrond van de rest."
+why = "The contents file is written last, so it describes what really happened, including the files that were left out and how many problems were open. It is the map to the rest."
+why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en hoeveel problemen er open stonden. Het is de plattegrond van de rest."
 
 [[step]]
 id = "done"

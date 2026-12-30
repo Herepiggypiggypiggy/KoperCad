@@ -21,6 +21,7 @@ impl NovoApp {
             self.start();
         }
         hold_typing_behind_a_click(&ctx);
+        leave_the_box_before_a_press_elsewhere(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
@@ -31,6 +32,8 @@ impl NovoApp {
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
+        // Esc with the finished lesson's panel up closes the panel and nothing else.
+        self.learn_cheer_escape(&ctx);
         self.escape_popups(&ctx);
         self.space_pan(&ctx);
         self.space_released(&ctx);
@@ -847,6 +850,40 @@ impl NovoApp {
         } else {
             "Saved"
         }
+    }
+}
+
+/// A press outside the box being typed in takes the focus from it before anything is drawn.
+///
+/// A click on the drawing changes the selection as the button goes down, so the panel that
+/// held the box was gone before the box heard it had been left, and what was typed was thrown
+/// away without a word: a wire length typed and then a click on the sheet (CHW-89). With the
+/// focus taken first the box is drawn once more, still on the old selection, and commits.
+/// A press on a popup (a list of suggestions under a box) keeps the focus.
+pub(super) fn leave_the_box_before_a_press_elsewhere(ctx: &egui::Context) {
+    let Some(id) = ctx.memory(|m| m.focused()) else {
+        return;
+    };
+    let pressed = ctx.input(|i| {
+        i.events.iter().find_map(|e| match e {
+            egui::Event::PointerButton {
+                pos, pressed: true, ..
+            } => Some(*pos),
+            _ => None,
+        })
+    });
+    let Some(pos) = pressed else { return };
+    if egui::TextEdit::load_state(ctx, id).is_none() {
+        return;
+    }
+    let inside = ctx
+        .read_response(id)
+        .is_some_and(|r| r.interact_rect.contains(pos));
+    let on_popup = ctx
+        .layer_id_at(pos)
+        .is_some_and(|l| !matches!(l.order, egui::Order::Background | egui::Order::Middle));
+    if !inside && !on_popup {
+        ctx.memory_mut(|m| m.surrender_focus(id));
     }
 }
 
