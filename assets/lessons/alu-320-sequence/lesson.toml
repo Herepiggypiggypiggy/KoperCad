@@ -117,7 +117,7 @@ One big button, made for gloves and a tablet. Space or Enter ticks it too. The t
 text_nl = """
 Eén grote knop, gemaakt voor handschoenen en een tablet. Spatie of Enter vinkt ook af. Het vinkje wordt bewaard met je naam en de tijd, naast de inbedrijfstellingsresultaten.
 """
-how = ["Click the {ui:build.done}, or press Space."]
+how = ["Click {ui:build.done}, or press Space."]
 how_nl = ["Klik op {ui:build.done}, of druk op Spatie."]
 point = { ui = "build.done" }
 expect = { signal = "build_step_done" }
@@ -133,7 +133,7 @@ A hole does not line up, a wire is too short. Press Problem and say what is wron
 text_nl = """
 Een gat valt niet op zijn plek, een draad is te kort. Druk op Problem en zeg wat er mis is. Raise problem zet het op de puntenlijst in Commissioning, gekoppeld aan het component of de draad, en de stap houdt zijn rode lichtje tot iemand het oplost.
 """
-how = ["Click the {ui:build.problem}.", "Type what is wrong and click the {ui:build.raise}."]
+how = ["Click {ui:build.problem}.", "Type what is wrong and click {ui:build.raise}."]
 how_nl = ["Klik op {ui:build.problem}.", "Typ wat er mis is en klik op {ui:build.raise}."]
 point = { ui = "build.problem" }
 expect = { signal = "build_problem_raised" }

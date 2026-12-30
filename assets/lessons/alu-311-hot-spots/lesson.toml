@@ -61,7 +61,7 @@ Each hot spot is a numbered badge where a rule fired or an index is high. Badges
 text_nl = """
 Elke hotspot is een genummerde badge waar een regel aansloeg of een index hoog is. Badges die elkaar zouden bedekken worden uit elkaar geschoven, en alleen de ergste in beeld worden getekend, hooguit 60. Zoom in om er meer te zien.
 """
-how = ["Click the {ui:emc.plate.hotspots} in the panel."]
+how = ["Click {ui:emc.plate.hotspots} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.hotspots} in het paneel."]
 point = { ui = "emc.plate.hotspots" }
 expect = { showing = "emc.plate.hotspots" }

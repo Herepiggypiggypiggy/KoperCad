@@ -94,7 +94,7 @@ title_nl = "Geef het de getallen die het vraagt"
 text = "Many rules are open because a machine fact is missing: supply short-circuit current, panel SCCR, whether an e-stop is required. They live in one place, **Electrical inputs**, and the example already states some of them."
 text_nl = "Veel regels zijn open omdat een machinegegeven ontbreekt: kortsluitstroom van de voeding, SCCR van het paneel, of een noodstop verplicht is. Ze staan op een plek, **Electrical inputs**, en het voorbeeld geeft er al een paar."
 how = [
-  "Press the {ui:standards.inputs}. The Electrical inputs window opens.",
+  "Press {ui:standards.inputs}. The Electrical inputs window opens.",
   "The supply values are in the window. A value you type here is one undo step and updates the report at once.",
   "Close the window again with its x when you have looked, so it does not cover the Standards check window.",
 ]
@@ -122,7 +122,7 @@ title_nl = "Volg een oordeel terug naar zijn getal"
 text = "A verdict you doubt can be traced. The Calculations pane shows the number behind it, with the clause, per circuit: cable rating, voltage drop, breaking capacity, short circuit, disconnection."
 text_nl = "Een oordeel waaraan je twijfelt is na te trekken. Het paneel Calculations toont het getal erachter, met de clausule, per groep: kabelbelasting, spanningsval, schakelvermogen, kortsluiting, uitschakeling."
 how = [
-  "Press the {ui:standards.calculations}.",
+  "Press {ui:standards.calculations}.",
   "Pick a circuit and compare its numbers with the verdict in the report.",
 ]
 how_nl = [

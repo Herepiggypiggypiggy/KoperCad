@@ -42,7 +42,7 @@ text_nl = """
 De paginalijst groepeert de fabriek per locatie: +CAB1 neemt de binnenkomende voeding en +CAB2 tot +CAB7 nemen elk een procesdeel. Open de pagina Raw water pumps 1 onder +CAB2.
 """
 how = [
-  "If the Pages list is not open yet, press the {ui:outline.toggle} to open it.",
+  "If the Pages list is not open yet, press {ui:outline.toggle} to open it.",
   "Click the page Raw water pumps 1 under +CAB2.",
 ]
 how_nl = [

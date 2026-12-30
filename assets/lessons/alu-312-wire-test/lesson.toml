@@ -58,7 +58,7 @@ Test is the last of the four tabs: Checks, Punch, Redlines, Test.
 text_nl = """
 Test is het laatste van de vier tabbladen: Checks, Punch, Redlines, Test.
 """
-how = ["Click the {ui:commissioning.test} in the tab row."]
+how = ["Click {ui:commissioning.test} in the tab row."]
 how_nl = ["Klik op {ui:commissioning.test} in de tabbladenrij."]
 point = { ui = "commissioning.test" }
 expect = { clicked = "commissioning.test" }
@@ -98,7 +98,7 @@ One wire is selected with its two ends and the continuity to expect. Zero the te
 text_nl = """
 Eén draad is geselecteerd met zijn twee uiteinden en de verwachte doorgang. Nul de meetsnoeren, meet, typ de ohm in het eerste vak en druk op Record. De volgende draad die niemand mat wordt voor je geselecteerd.
 """
-how = ["Type a reading in the ohm box.", "Click the {ui:commissioning.test_record}."]
+how = ["Type a reading in the ohm box.", "Click {ui:commissioning.test_record}."]
 how_nl = ["Typ een meting in het vak ohm.", "Klik op {ui:commissioning.test_record}."]
 point = { ui = "commissioning.test_ohm" }
 expect = { clicked = "commissioning.test_record" }
@@ -130,7 +130,7 @@ Power and control wires also show an insulation box in megohm. Before an insulat
 text_nl = """
 Vermogens- en stuurdraden tonen ook een isolatievak in megohm. Ontkoppel vóór een isolatietest elektronica en overspanningsafleiders: het tabblad zegt dat onder het vak. Een meting onder de laagste isolatie opent een punt met ernst Blocking.
 """
-how = ["Type a reading in the Mohm box.", "Click the {ui:commissioning.test_record}."]
+how = ["Type a reading in the Mohm box.", "Click {ui:commissioning.test_record}."]
 how_nl = ["Typ een meting in het vak Mohm.", "Klik op {ui:commissioning.test_record}."]
 point = { ui = "commissioning.test_mohm" }
 expect = { clicked = "commissioning.test_record" }

@@ -144,7 +144,7 @@ Druk in de rij Shield van **=PLC-W4** op de {ui:cable.add_shield}. De kabel krij
 """
 how = [
   "Click **=PLC-W4** in the {ui:cable.list}.",
-  "In the cable controls above the cores, press the {ui:cable.add_shield} in the Shield row.",
+  "In the cable controls above the cores, press {ui:cable.add_shield} in the Shield row.",
   "The core list now ends with **SH**.",
 ]
 how_nl = [

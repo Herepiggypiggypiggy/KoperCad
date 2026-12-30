@@ -86,7 +86,7 @@ text_nl = """
 Sectie +F4 krijgt een tweede starter. Zijn pagina is het doel, geen nieuw project.
 """
 how = [
-  "Open the Navigator with the {ui:outline.toggle}, or use it if it is already open and click Feeder 4.",
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open and click Feeder 4.",
 ]
 how_nl = [
   "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat en klik op Feeder 4.",

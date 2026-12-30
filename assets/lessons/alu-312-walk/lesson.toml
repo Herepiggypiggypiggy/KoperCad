@@ -87,7 +87,7 @@ Next open selects the first wire with an undecided check and shows it in the dra
 text_nl = """
 Next open selecteert de eerste draad met een onbeslist controlepunt en toont hem in de tekening. De kaart toont het nummer, de uiteinden FROM en TO met hun adereindhulzen, de snijlengte en de doorsnede.
 """
-how = ["Click the {ui:commissioning.next_open}."]
+how = ["Click {ui:commissioning.next_open}."]
 how_nl = ["Klik op {ui:commissioning.next_open}."]
 point = { ui = "commissioning.next_open" }
 expect = { clicked = "commissioning.next_open" }
@@ -126,7 +126,7 @@ Measure the wire, type the reading in the Value box, and press Pass beside Conti
 text_nl = """
 Meet de draad, typ de meting in het veld Value en druk op Pass naast Continuity. De regel krijgt een vinkje, je naam en de tijd, en de waarde blijft erbij. N/A zegt dat de controle niet geldt; met Reset neem je een beslissing terug.
 """
-how = ["Type a reading in the Value box.", "Click the {ui:commissioning.pass} beside Continuity."]
+how = ["Type a reading in the Value box.", "Click {ui:commissioning.pass} beside Continuity."]
 how_nl = ["Typ een meting in het veld Value.", "Klik op {ui:commissioning.pass} naast Continuity."]
 point = { ui = "commissioning.pass" }
 expect = { clicked = "commissioning.pass" }
@@ -142,7 +142,7 @@ Press Next open, then Fail beside Continuity. It may show wire 1 again: a wire i
 text_nl = """
 Druk op Next open en dan op Fail naast Continuity. Draad 1 kan opnieuw verschijnen: een draad in twee stukken staat er per stuk in. De controle is nog niet afgekeurd: het veld Note opent met de twee uiteinden er al in, en wacht op de reden.
 """
-how = ["Click the {ui:commissioning.next_open}.", "Click the {ui:commissioning.fail} beside Continuity."]
+how = ["Click {ui:commissioning.next_open}.", "Click {ui:commissioning.fail} beside Continuity."]
 how_nl = ["Klik op {ui:commissioning.next_open}.", "Klik op {ui:commissioning.fail} naast Continuity."]
 point = { ui = "commissioning.fail" }
 expect = { clicked = "commissioning.fail" }
@@ -158,7 +158,7 @@ Type what you saw after the ends in the Note box, for example loose at the strip
 text_nl = """
 Typ wat je zag achter de uiteinden in het veld Note, bijvoorbeeld los op de rij, en druk nogmaals op Fail of op Enter. De controle wordt afgekeurd en KoperCAD maakt zelf een punt aan, zodat een afkeuring niet vergeten kan worden.
 """
-how = ["Type the reason in the Note box.", "Click the {ui:commissioning.fail} again, or press Enter."]
+how = ["Type the reason in the Note box.", "Click {ui:commissioning.fail} again, or press Enter."]
 how_nl = ["Typ de reden in het veld Note.", "Klik nogmaals op {ui:commissioning.fail}, of druk op Enter."]
 point = { ui = "commissioning.fail" }
 expect = { signal = "commissioning_failed" }

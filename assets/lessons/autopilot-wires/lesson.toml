@@ -96,7 +96,7 @@ text_nl = """
 In beide gevallen is het **één undo-stap**.
 """
 how = [
-  "Press the {ui:autopilot.accept_all}.",
+  "Press {ui:autopilot.accept_all}.",
   "A toast tells you what was filled in and how to take it back.",
 ]
 how_nl = [

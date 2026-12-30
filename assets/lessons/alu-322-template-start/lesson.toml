@@ -83,7 +83,7 @@ text_nl = """
 Het venster Nieuw project vraagt hoeveel groepen, een tot acht, en of ze omkeren. Deze kopie heeft er vier, dus vijf schemapagina's plus de voorpagina.
 """
 how = [
-  "Open the Navigator with the {ui:outline.toggle}, or use it if it is already open.",
+  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open.",
   "Count the feeder pages: four, **Feeder 1** to **Feeder 4**.",
 ]
 how_nl = [
@@ -105,7 +105,7 @@ text_nl = """
 **Front matter** wordt door KoperCAD geschreven: titelblok, inhoud en de cijfers van het project. Hij volgt het project, dus je typt hem nooit opnieuw.
 """
 how = [
-  "Open the Navigator again with the {ui:outline.toggle} if it closed, scroll it to the end and find Front matter, then press {ui:build_order.next}.",
+  "Open the Navigator again with {ui:outline.toggle} if it closed, scroll it to the end and find Front matter, then press {ui:build_order.next}.",
 ]
 how_nl = [
   "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is, scroll naar het einde, zoek Front matter en druk dan op {ui:build_order.next}.",

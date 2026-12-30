@@ -46,7 +46,7 @@ The Heat panel holds Simulate and, below it, the list of **Vents and fans** of t
 text_nl = """
 Het Heat-paneel bevat Simulate en daaronder de lijst **Vents and fans** van deze kast.
 """
-how = ["Click the {ui:view3d.heat} in the bar of the 3D view."]
+how = ["Click {ui:view3d.heat} in the bar of the 3D view."]
 how_nl = ["Klik op {ui:view3d.heat} in de balk van de 3D-weergave."]
 point = { ui = "view3d.heat" }
 expect = { clicked = "view3d.heat" }
