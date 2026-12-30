@@ -47,6 +47,11 @@ pub struct Pack {
 /// What a pack added, for the Learn window and the add-on's Details.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PackReport {
+    /// The add-on that carries the pack.
+    pub addon_id: String,
+    /// The learning path that is the add-on's course: the first one its `paths.toml` names.
+    /// None while the pack has no path, so Learn says the course is in preparation.
+    pub course: Option<String>,
     pub pack_id: String,
     pub title: String,
     pub summary: String,
@@ -85,6 +90,8 @@ pub fn merge(files: &mut Files, packs: &[Pack]) -> (Vec<PackReport>, Vec<String>
             continue;
         }
         let mut report = PackReport {
+            addon_id: pack.addon_id.clone(),
+            course: None,
             pack_id: header.id.clone(),
             title: header.title,
             summary: header.summary,
@@ -129,7 +136,7 @@ pub fn merge(files: &mut Files, packs: &[Pack]) -> (Vec<PackReport>, Vec<String>
             }
         }
         append_tracks(files, pack, &mut notes);
-        append_paths(files, pack, &mut notes);
+        report.course = append_paths(files, pack, &mut notes);
         append_glossary(files, pack, &mut notes);
         reports.push(report);
     }
@@ -168,14 +175,15 @@ fn append_tracks(files: &mut Files, pack: &Pack, notes: &mut Vec<String>) {
     append(files, "tracks.toml", text);
 }
 
-fn append_paths(files: &mut Files, pack: &Pack, notes: &mut Vec<String>) {
-    let Some(text) = pack.files.get("paths.toml") else {
-        return;
-    };
+fn append_paths(files: &mut Files, pack: &Pack, notes: &mut Vec<String>) -> Option<String> {
+    let text = pack.files.get("paths.toml")?;
     let who = &pack.addon_id;
     let own = match toml::from_str::<PathsFile>(text) {
         Ok(t) => t.path,
-        Err(e) => return notes.push(format!("{who}: paths.toml: {e}")),
+        Err(e) => {
+            notes.push(format!("{who}: paths.toml: {e}"));
+            return None;
+        }
     };
     let have: BTreeSet<String> = files
         .get("paths.toml")
@@ -183,12 +191,16 @@ fn append_paths(files: &mut Files, pack: &Pack, notes: &mut Vec<String>) {
         .map(|t| t.path.into_iter().map(|t| t.id).collect())
         .unwrap_or_default();
     if let Some(t) = own.iter().find(|t| have.contains(&t.id)) {
-        return notes.push(format!(
+        notes.push(format!(
             "{who}: paths.toml: path `{}` already exists, the file is left out",
             t.id
         ));
+        return None;
     }
     append(files, "paths.toml", text);
+    own.into_iter()
+        .find(|p| !p.lessons.is_empty())
+        .map(|p| p.id)
 }
 
 fn append_glossary(files: &mut Files, pack: &Pack, notes: &mut Vec<String>) {
@@ -265,6 +277,24 @@ mod tests {
         assert!(catalog.get("hoist").is_some());
         assert_eq!(catalog.tracks.len(), 2);
         assert!(catalog.glossary.contains_key("fem") && catalog.glossary.contains_key("a"));
+    }
+
+    #[test]
+    fn the_first_path_of_a_pack_is_its_course() {
+        let header = (PACK_FILE, HEADER.to_owned());
+        let hoist = ("hoist/lesson.toml", lesson("hoist", "machines"));
+        let paths = (
+            "paths.toml",
+            "[[path]]\nid = \"crane-course\"\ntitle = \"Cranes\"\nlessons = [\"hoist\"]\n".into(),
+        );
+        let with = pack("crane-kit", &[header.clone(), hoist.clone(), paths]);
+        let (reports, notes) = merge(&mut Files::new(), &[with]);
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(reports[0].addon_id, "crane-kit");
+        assert_eq!(reports[0].course.as_deref(), Some("crane-course"));
+        let without = pack("crane-kit", &[header, hoist]);
+        let (reports, _) = merge(&mut Files::new(), &[without]);
+        assert_eq!(reports[0].course, None);
     }
 
     #[test]

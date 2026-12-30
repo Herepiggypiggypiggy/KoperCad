@@ -1,0 +1,16 @@
+@title Learn home: the wheel over the add-on courses brings the next row, and back
+@area Learn
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text Learn
+wait 20
+expect "Cranes: Not installed yet"
+scroll 683 615 -600
+wait 20
+expect "Controllers: Not installed yet"
+shot wheel-second-row
+scroll 683 615 600
+wait 20
+expect "Cranes: Not installed yet"
+shot wheel-back

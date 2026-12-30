@@ -7,6 +7,7 @@
 //!
 //! See `docs/design/design-system.md` for the spec and how screens use it.
 
+pub mod addon_art;
 pub mod brand;
 pub mod canvas;
 pub mod data;
