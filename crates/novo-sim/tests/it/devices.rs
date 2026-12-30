@@ -314,6 +314,15 @@ fn a_soft_starter_is_powered_by_two_phases_and_ramps_to_mains() {
 
 #[test]
 fn a_dc_supply_says_what_its_loads_take() {
+    let one = loads_of_dc_supplies(1);
+    assert!(one[0].current.is_some_and(|i| i > 0.0), "{one:?}");
+    // Two on one rail share it.
+    let two = loads_of_dc_supplies(2);
+    assert_eq!(two[0].current, one[0].current.map(|i| i / 2.0));
+    assert_eq!(two[1].current, two[0].current);
+}
+
+fn loads_of_dc_supplies(count: usize) -> Vec<novo_sim::psu::SupplyLoad> {
     let mut doc = Document::default();
     let (psu, _) = doc
         .transact("Draw", |tx| {
@@ -331,6 +340,16 @@ fn a_dc_supply_says_what_its_loads_take() {
                 })?;
                 let f = feed(tx, page, 80.0 + i as f64 * 8.0, p);
                 tx.connect(Endpoint::pin(f, 1), Endpoint::pin(psu, i as u16))?;
+                for n in 1..count {
+                    let more = put(
+                        tx,
+                        page,
+                        "iec/supplies/power_supply_dc",
+                        120.0 * n as f64 + i as f64 * 8.0,
+                        &["L+", "L-"],
+                    );
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(more, i as u16))?;
+                }
                 tx.connect(Endpoint::pin(psu, i as u16), Endpoint::pin(lamp, i as u16))?;
             }
             Ok(psu)
@@ -343,7 +362,61 @@ fn a_dc_supply_says_what_its_loads_take() {
     let settled = settle(project, &netlist, &poles, &none, &none);
     let analysis = novo_sim::network::analyse(project, &netlist, &poles);
     let loads = novo_sim::psu::loading(project, &netlist, &settled, &analysis);
-    assert_eq!(loads.len(), 1);
-    assert_eq!(loads[0].symbol, psu);
-    assert!(loads[0].current.is_some_and(|i| i > 0.0), "{loads:?}");
+    assert_eq!(loads.len(), count);
+    assert!(loads.iter().any(|l| l.symbol == psu));
+    loads
+}
+
+/// A drive whose drawn run input is not fed stands, whatever its mains does.
+#[test]
+fn a_drive_without_its_run_command_stands() {
+    let standing = |run: bool| {
+        let mut doc = Document::default();
+        let (drive, q) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+                let pins = ["L1", "L2", "L3", "DI1", "U", "V", "W"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect();
+                let drive = tx.place_symbol(
+                    page,
+                    "iec/drives/frequency_converter",
+                    Placement::at(Point::new(0.0, 0.0)),
+                    pins,
+                    SymbolRole::Device { device, main: true },
+                )?;
+                for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                    let p = tx.add_potential(*name, Line)?;
+                    let f = feed(tx, page, i as f64 * 8.0, p);
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, i as u16))?;
+                }
+                let supply = tx.add_potential("24V", DcPositive)?;
+                let f = feed(tx, page, 100.0, supply);
+                let q = put(tx, page, "iec/contacts/no", 110.0, &["1", "2"]);
+                tx.update::<novo_core::SymbolInstance>(q, |s| s.pass_through = vec![vec![0, 1]])?;
+                let di = tx.add_potential("U1:DI1", novo_core::PotentialKind::Signal)?;
+                let input = feed(tx, page, 120.0, di);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(q, 0))?;
+                tx.connect(Endpoint::pin(q, 1), Endpoint::pin(input, 0))?;
+                Ok((drive, q))
+            })
+            .unwrap()
+            .0;
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let mut poles = PoleState::all_open();
+        poles.set(q, 0, run);
+        let settled = settle(project, &netlist, &poles, &none, &none);
+        assert_eq!(
+            novo_sim::softstart::drives_powered(project, &netlist, &settled),
+            [drive]
+        );
+        !novo_sim::softstart::drives_standing(project, &netlist, &settled).is_empty()
+    };
+    assert!(standing(false));
+    assert!(!standing(true));
 }

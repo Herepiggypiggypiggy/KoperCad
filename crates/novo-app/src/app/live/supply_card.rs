@@ -16,7 +16,7 @@ pub(super) fn ui(ui: &mut egui::Ui, project: &Project, loads: &[SupplyLoad]) {
             egui::RichText::new(text)
         };
         ui.add(egui::Label::new(shown).wrap()).on_hover_text(
-            "An estimate from the drawn loads. The rating is the supply's output_current_a property.",
+            "An estimate from the drawn loads. The rating is the supply's rated output current.",
         );
     }
 }

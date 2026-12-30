@@ -1,6 +1,6 @@
 //! What each DC power supply delivers against what it is rated for.
 
-use novo_core::{Endpoint, Netlist, Project, SymbolId};
+use novo_core::{Endpoint, Netlist, PotentialId, Project, SymbolId};
 
 use crate::Settled;
 use crate::network::{Analysis, number};
@@ -31,7 +31,7 @@ pub fn loading(
     settled: &Settled,
     analysis: &Analysis,
 ) -> Vec<SupplyLoad> {
-    project
+    let mut loads: Vec<(PotentialId, SupplyLoad)> = project
         .symbols()
         .filter(|s| s.symbol.0.contains("/supplies/power_supply"))
         .filter_map(|s| {
@@ -45,12 +45,21 @@ pub fn loading(
                 .iter()
                 .find(|f| f.potential == potential)
                 .map(|f| f.current);
-            Some(SupplyLoad {
-                symbol: s.id,
-                current,
-                rating: number(project, s, &["output_current_a", "rated_current_a"])
-                    .filter(|r| *r > 0.0),
-            })
+            Some((
+                potential,
+                SupplyLoad {
+                    symbol: s.id,
+                    current,
+                    rating: number(project, s, &["output_current_a", "rated_current_a"])
+                        .filter(|r| *r > 0.0),
+                },
+            ))
         })
-        .collect()
+        .collect();
+    // Supplies in parallel on one potential share its current, evenly as far as anyone can tell.
+    for i in 0..loads.len() {
+        let beside = loads.iter().filter(|(p, _)| *p == loads[i].0).count();
+        loads[i].1.current = loads[i].1.current.map(|c| c / beside as f64);
+    }
+    loads.into_iter().map(|(_, load)| load).collect()
 }

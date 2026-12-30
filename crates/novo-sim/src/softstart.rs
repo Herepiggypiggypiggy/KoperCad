@@ -62,6 +62,15 @@ pub fn drives_powered(project: &Project, netlist: &Netlist, settled: &Settled) -
     )
 }
 
+/// Those of [`drives_powered`] that give no output: no run command, or every motor braked.
+pub fn drives_standing(project: &Project, netlist: &Netlist, settled: &Settled) -> Vec<SymbolId> {
+    let standing = crate::drives_standing(project, netlist, settled);
+    drives_powered(project, netlist, settled)
+        .into_iter()
+        .filter(|d| standing.contains(d))
+        .collect()
+}
+
 /// Output frequency of a drive with no `rated_frequency_hz` property.
 pub const RATED_HZ: f64 = 50.0;
 

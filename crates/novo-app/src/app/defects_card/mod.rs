@@ -253,7 +253,7 @@ impl DefectsLive {
             self.prepared = Some((
                 project.revision(),
                 self.generation,
-                self.set.prepare(project),
+                self.loose.now(&self.set).prepare(project),
             ));
         }
         self.prepared.as_ref().map(|(_, _, p)| p)
@@ -394,6 +394,13 @@ impl DefectsLive {
         }
     }
 
+    #[cfg(test)]
+    pub(in crate::app) fn inject_loose(&mut self, defect: Defect) {
+        self.set.inject(defect.clone());
+        self.loose.add(defect);
+        self.bump();
+    }
+
     /// Something in the plant comes and goes, so the bench has to keep running.
     pub(super) fn flickering(&self) -> bool {
         self.loose.any()
@@ -404,6 +411,10 @@ impl DefectsLive {
         if self.set.clear(defect) {
             self.repaired.push(defect.clone());
             self.loose.remove(defect);
+            // The hints were about the fault just repaired, not the next one.
+            if let Some(x) = self.exercise.as_mut() {
+                x.hints = 0;
+            }
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
                 self.repaired_devices.insert(device_key(defect));
@@ -824,6 +835,7 @@ impl NovoApp {
                     if let Some(doc) = self.backend.document() {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
+                            defects.all_reports.clear();
                             defects.ran.insert(w.name.clone());
                             defects.report = Some(run_walkthrough(doc.project(), w));
                             defects.show_report = true;
@@ -855,11 +867,15 @@ impl NovoApp {
                     }
                 }
                 CardAction::Record => {
+                    self.wb.live.defects.all_reports.clear();
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
                     self.learn_signal("walkthrough_recording");
                 }
-                CardAction::Import => self.walkthrough_import(),
+                CardAction::Import => {
+                    self.wb.live.defects.all_reports.clear();
+                    self.walkthrough_import();
+                }
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
                 CardAction::SaveReport => self.walkthrough_save_report(),
@@ -1661,7 +1677,7 @@ fn walkthroughs(
                 format!("{}: {} failed", report.name, report.failed),
             );
         }
-        if failed == 0 {
+        if failed == 0 && !d.all_reports.iter().any(unchecked) {
             ui.weak("Every walk-through ran without a failed check.");
         }
         if ui.small_button("Save all reports…").clicked() {
@@ -1682,14 +1698,24 @@ fn walkthroughs(
     }
 }
 
+/// Whether a walk-through ran clean but checked nothing, so it neither passed nor failed.
+fn unchecked(report: &Report) -> bool {
+    report.ok() && report.passed + report.failed == 0
+}
+
 /// "3 walk-throughs: 2 passed, 1 with failures".
 fn summary_line(reports: &[Report]) -> String {
     let failed = reports.iter().filter(|r| !r.ok()).count();
-    format!(
+    let empty = reports.iter().filter(|r| unchecked(r)).count();
+    let mut line = format!(
         "{} walk-throughs: {} passed, {failed} with failures",
         reports.len(),
-        reports.len() - failed
-    )
+        reports.len() - failed - empty
+    );
+    if empty > 0 {
+        line.push_str(&format!(", {empty} with nothing to check"));
+    }
+    line
 }
 
 fn combined_report(reports: &[Report]) -> String {
@@ -1704,7 +1730,13 @@ fn combined_report(reports: &[Report]) -> String {
             r.name.replace('|', "/"),
             r.passed,
             r.failed,
-            if r.ok() { "pass" } else { "FAIL" }
+            if unchecked(r) {
+                "no checks"
+            } else if r.ok() {
+                "pass"
+            } else {
+                "FAIL"
+            }
         ));
     }
     for r in reports {
@@ -1872,5 +1904,22 @@ mod run_all_tests {
         assert!(text.contains("2 walk-throughs: 1 passed, 1 with failures"));
         assert!(text.contains("| E-stop | 1 | 2 | FAIL |"));
         assert!(text.contains("# Walk-through: Start and stop"));
+    }
+
+    #[test]
+    fn a_walk_without_checks_neither_passed_nor_failed() {
+        let empty = Report {
+            passed: 0,
+            ..report("Recording 1", 0)
+        };
+        let text = combined_report(&[report("Start", 0), empty]);
+        assert!(
+            text.contains("2 walk-throughs: 1 passed, 0 with failures, 1 with nothing to check"),
+            "{text}"
+        );
+        assert!(
+            text.contains("| Recording 1 | 0 | 0 | no checks |"),
+            "{text}"
+        );
     }
 }

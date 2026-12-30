@@ -187,6 +187,7 @@ pub(super) fn pick(project: &Project, level: Level, seed: u64) -> Option<Exercis
         name: format!("Practice, {}", level.label().to_lowercase()),
         brief: "Operate the circuit, measure, and name what is faulty.".to_owned(),
         defects: chosen,
+        loose: Vec::new(),
     })
 }
 

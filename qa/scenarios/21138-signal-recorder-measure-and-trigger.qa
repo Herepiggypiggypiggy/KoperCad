@@ -12,7 +12,7 @@ click_text "Recorder"
 wait 60
 click_text "Hold to press" "Button" "#2"
 wait 420
-click_text "Pause"
+click_text "Pause" #2
 wait 10
 click_text "Rows"
 wait 10

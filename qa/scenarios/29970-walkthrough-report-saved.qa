@@ -19,7 +19,7 @@ text Defects and walk
 wait 6
 key Enter
 wait 40
-scroll 1200 600 -600
+scroll_text "Defects and walk-throughs" -600
 wait 10
 click_text "● Record"
 wait 20
@@ -27,15 +27,15 @@ hold_text "Hold to press" #2
 wait 30
 release
 wait 30
-scroll 1200 600 -600
+scroll_text "Defects and walk-throughs" -600
 wait 5
 click_text "Stop and keep"
 wait 30
-scroll 1200 600 -600
+scroll_text "Defects and walk-throughs" -600
 wait 5
 click_text "▶ Run"
 wait 40
-scroll 1200 600 -600
+scroll_text "Defects and walk-throughs" -600
 wait 5
 answer_dialog "~/Documents/KoperCAD/qa walk report.md"
 click_text "Save report…"

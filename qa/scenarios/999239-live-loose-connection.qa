@@ -31,6 +31,8 @@ wait 5
 click_text "Comes and goes"
 wait 5
 click_text "Inject defect"
+wait 5
+click_text "Pause"
 wait 20
 expect "(comes and goes)"
 shot 01-good-part
@@ -38,6 +40,9 @@ hold_text "Hold to press" #2
 wait 30
 release
 wait 30
+expect "Nothing differs yet"
 shot 02-running
+click_text "×1"
 wait 300
+expect_not "Nothing differs yet"
 shot 03-dropped-out

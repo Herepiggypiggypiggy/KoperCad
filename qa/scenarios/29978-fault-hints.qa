@@ -33,7 +33,7 @@ click_text "Open…"
 wait 40
 expect "Exercise: qa hints"
 shot 01-opened
-scroll 1200 600 -200
+scroll_text "Defects and walk-throughs" -200
 wait 10
 click_text "Hint"
 wait 15

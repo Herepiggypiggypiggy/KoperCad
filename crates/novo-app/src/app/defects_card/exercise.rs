@@ -24,6 +24,9 @@ pub(in crate::app) struct Exercise {
     #[serde(default)]
     pub brief: String,
     pub defects: Vec<Defect>,
+    /// Those of `defects` that come and go.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub loose: Vec<Defect>,
 }
 
 /// The exercise being solved.
@@ -86,7 +89,14 @@ pub(super) fn hint(project: &Project, defect: &Defect, which: u8) -> String {
             Defect::ConductorOpen { .. } => "a broken connection at a pin",
             Defect::PhaseLost { .. } => "a supply",
             Defect::Tripped { .. } => "a protective device",
-            _ => "something that leaks or shorts",
+            Defect::PhasesSwapped { .. } => "two swapped phases",
+            Defect::Overload { .. } => "a load that draws too much",
+            Defect::PlcOutputDead { .. }
+            | Defect::PlcOutputStuckOn { .. }
+            | Defect::PlcInputDead { .. }
+            | Defect::PlcInputStuckOn { .. } => "a PLC channel",
+            Defect::EarthFault { .. } | Defect::EarthLeak { .. } => "a leak to earth",
+            Defect::ShortTo { .. } => "a short circuit",
         };
         return format!("Hint: it is {what}.");
     }
@@ -98,7 +108,26 @@ pub(super) fn hint(project: &Project, defect: &Defect, which: u8) -> String {
         _ => defect
             .sits_on_device()
             .and_then(|text| novo_sim::inject::device_by_text(project, text).ok())
-            .and_then(|id| project.symbols().find(|s| s.device() == Some(id)))
+            .and_then(|id| {
+                let of_device = || project.symbols().filter(move |s| s.device() == Some(id));
+                // A coil fault is looked for at the coil and a contact fault at the contact,
+                // which are often on other pages than the device's first symbol.
+                of_device()
+                    .find(|s| match defect {
+                        Defect::CoilOpen { .. } | Defect::CoilStuckOn { .. } => {
+                            novo_sim::is_coil(s)
+                        }
+                        Defect::ContactWelded { pin, .. }
+                        | Defect::ContactStuckOpen { pin, .. } => {
+                            !novo_sim::is_coil(s)
+                                && pin
+                                    .as_ref()
+                                    .is_none_or(|pin| s.pins.iter().any(|p| &p.name == pin))
+                        }
+                        _ => true,
+                    })
+                    .or_else(|| of_device().next())
+            })
             .map(|s| s.page),
     };
     match page.and_then(|p| project.page(p)) {
@@ -116,6 +145,13 @@ impl DefectsLive {
             name: name.to_owned(),
             brief: brief.to_owned(),
             defects: self.set.defects().to_vec(),
+            loose: self
+                .set
+                .defects()
+                .iter()
+                .filter(|d| self.loose.has(d))
+                .cloned()
+                .collect(),
         })
     }
 
@@ -143,6 +179,9 @@ impl DefectsLive {
         self.revealed.clear();
         self.missed = None;
         self.guess.clear();
+        for defect in exercise.loose {
+            self.loose.add(defect);
+        }
         for defect in exercise.defects {
             if !self.masked.contains(&defect) {
                 self.masked.push(defect.clone());
@@ -186,6 +225,7 @@ mod tests {
             defects: vec![Defect::CoilOpen {
                 device: at.to_owned(),
             }],
+            loose: Vec::new(),
         }
     }
 
@@ -238,6 +278,29 @@ mod tests {
             device: "-K1".to_owned(),
         };
         assert_eq!(hint(&project, &coil, 1), "Hint: it is a coil.");
-        assert!(hint(&project, &coil, 2).starts_with("Hint: look on page "));
+        // The coil's page, not that of the contactor's first symbol.
+        assert!(
+            hint(&project, &coil, 2).starts_with("Hint: look on page 2 "),
+            "{}",
+            hint(&project, &coil, 2)
+        );
+        let overload = Defect::Overload {
+            device: "-M1".to_owned(),
+            percent: 200,
+        };
+        assert_eq!(
+            hint(&project, &overload, 1),
+            "Hint: it is a load that draws too much."
+        );
+
+        // What comes and goes still does so after being saved and opened.
+        let defects = &mut d.app.wb.live.defects;
+        defects.repair_all();
+        defects.set.inject(coil.clone());
+        defects.loose.add(coil.clone());
+        let saved = defects.as_exercise("loose", "").unwrap();
+        assert_eq!(saved.loose, std::slice::from_ref(&coil));
+        defects.open_exercise(&project, saved).unwrap();
+        assert!(defects.loose.has(&coil));
     }
 }

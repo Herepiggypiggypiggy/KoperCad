@@ -724,7 +724,7 @@ pub(super) fn device_info(
                 .symbol
                 .0
                 .ends_with("/drives/soft_starter")
-                .then_some(set.start * 100.0);
+                .then_some((set.start * 1000.0).round() / 10.0);
             (set.ramp_s, start)
         });
     Some(DeviceInfo {
@@ -1432,7 +1432,12 @@ to see where it is drawn, its part and its properties.",
         let Some(old) = doc.project().device(device) else {
             return;
         };
-        let label = format!("Set the ramp of {}", old.tag);
+        let what = if key == "start_percent" {
+            "start voltage"
+        } else {
+            "ramp time"
+        };
+        let label = format!("Set the {what} of {}", old.tag);
         match doc.transact(label, |tx| {
             tx.set_property(device, key, Some(Value::Float(value)))
         }) {
@@ -1746,7 +1751,9 @@ fn behaviour_fields(
             });
             if committed(ui, &edit)
                 && let Ok(v) = text.trim().replace(',', ".").parse::<f64>()
+                && v.is_finite()
                 && v >= 0.0
+                && (key != "start_percent" || v <= 100.0)
                 && v != now
             {
                 actions.push(InspectorAction::SetSoft(key, v));

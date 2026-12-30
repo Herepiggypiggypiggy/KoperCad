@@ -22,4 +22,5 @@ wait 30
 answer_dialog "~/Documents/KoperCAD/qa timeline.txt"
 click_text "Save timeline…"
 wait 30
+expect "Saved the switching timeline"
 shot 01-saved

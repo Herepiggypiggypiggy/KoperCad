@@ -433,6 +433,8 @@ impl LiveView {
         // circuit is solved: left out, their contacts would read open for one solve, and every
         // contactor behind them would drop out and lose its seal-in.
         let models = self.cogs.sync(project);
+        // Before the scan: with a program running it returns early.
+        self.defects.tick_loose(dt);
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
@@ -493,7 +495,6 @@ impl LiveView {
                 return self.solved.as_ref().expect("set above");
             }
         }
-        self.defects.tick_loose(dt);
         let defects_on = self.defects.active();
         let changed = self.solved.as_ref().is_none_or(|s| {
             s.revision != project.revision()
@@ -1715,6 +1716,7 @@ struct Snap {
     names: BTreeMap<SymbolId, String>,
     soft: Vec<SymbolId>,
     drives: Vec<SymbolId>,
+    standing: Vec<SymbolId>,
     psu: Vec<novo_sim::psu::SupplyLoad>,
 }
 
@@ -2322,6 +2324,11 @@ impl NovoApp {
             psu: novo_sim::psu::loading(project, &solved.netlist, &solved.settled, &analysis),
             soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
             drives: novo_sim::softstart::drives_powered(project, &solved.netlist, &solved.settled),
+            standing: novo_sim::softstart::drives_standing(
+                project,
+                &solved.netlist,
+                &solved.settled,
+            ),
             wires,
             legend,
             badges,
@@ -2885,7 +2892,10 @@ impl NovoApp {
             return;
         };
         match std::fs::write(&path, self.wb.live.order.timeline()) {
-            Ok(()) => self.job_ok("live.timeline"),
+            Ok(()) => {
+                self.job_ok("live.timeline");
+                self.message(Level::Info, "Saved the switching timeline".to_owned());
+            }
             Err(e) => self.job_flag(
                 "live.timeline",
                 true,
@@ -2962,7 +2972,10 @@ impl NovoApp {
         let hide_flow = self.wb.live.hide_flow;
         let mut ramps = std::mem::take(&mut self.wb.live.ramps);
         let mut pace = self.wb.live.pace;
-        let counts_seconds = project.symbols().any(novo_sim::is_timer_contact);
+        let counts_seconds = self.wb.live.defects.flickering()
+            || project.symbols().any(novo_sim::is_timer_contact)
+            || !snap.soft.is_empty()
+            || !snap.drives.is_empty();
         // A lesson step that points at "Current paths" (inside Details) opens Details, so the
         // learner can reach the box.
         let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
@@ -3230,7 +3243,14 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
-            ramps.ui(ui, project, &snap.soft, &snap.drives, pace.now());
+            ramps.ui(
+                    ui,
+                    project,
+                    &snap.soft,
+                    &snap.drives,
+                    &snap.standing,
+                    pace.now(),
+                );
             supply_card::ui(ui, project, &snap.psu);
             if has_plc && !plc_running {
                 // PW-B-166: a drawn PLC (a safety PLC on a crane too) has no model until a program

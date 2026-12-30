@@ -364,7 +364,7 @@ fn body(
         let t = chart.time_at(p.x);
         let text = if p.x < chart.plot_left {
             format!(
-                "{}: came on {} time(s) since the recording began. Click to select it on the drawing",
+                "{}: came on {} time(s) in what is recorded (at most the last 10 minutes). Click to select it on the drawing",
                 diagram.channels[i].name,
                 diagram.channels[i].operations()
             )

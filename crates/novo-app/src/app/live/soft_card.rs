@@ -26,18 +26,25 @@ impl Ramps {
         project: &Project,
         powered: &[SymbolId],
         drives: &[SymbolId],
+        standing: &[SymbolId],
         now: f64,
     ) {
+        // A drive that stops starts its ramp again.
         self.since
-            .retain(|s, _| powered.contains(s) || drives.contains(s));
+            .retain(|s, _| powered.contains(s) || (drives.contains(s) && !standing.contains(s)));
         for &symbol in drives {
+            if standing.contains(&symbol) {
+                let name = symbol_name(project, symbol);
+                ui.add(egui::Label::new(standing_line(&name)).wrap());
+                continue;
+            }
             let elapsed = now - *self.since.entry(symbol).or_insert(now);
             let ramp = SoftStart::of(project, symbol).ramp_s;
             let hz = rated_hz(project, symbol);
             let name = symbol_name(project, symbol);
             ui.add(egui::Label::new(drive_line(&name, hz, ramp, elapsed)).wrap())
                 .on_hover_text(
-                    "An estimate: a straight frequency ramp with the voltage following it (V/f). Set the ramp time in the Inspector.",
+                    "An estimate: a straight frequency ramp with the voltage following it (V/f). Set the ramp time in the Inspector. With no run input drawn, the start command is taken as given.",
                 );
             if elapsed < ramp {
                 // Every frame, so the bench clock gets real frame times.
@@ -72,6 +79,10 @@ fn line(name: &str, settings: SoftStart, elapsed: f64) -> String {
         voltage * 100.0,
         voltage * voltage * 100.0
     )
+}
+
+fn standing_line(name: &str) -> String {
+    format!("{name} stands: no run command, or the motor brake is shut")
 }
 
 fn drive_line(name: &str, rated_hz: f64, ramp_s: f64, elapsed: f64) -> String {

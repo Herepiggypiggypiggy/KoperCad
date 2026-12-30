@@ -297,7 +297,19 @@ pub(super) fn reason(
             Verdict::Cut(route) if !fed => route,
             _ => continue,
         };
-        for hop in route.steps.iter().filter(|hop| hop.closed == fed) {
+        // For a drop out, a contact that is open at rest anyway (the start button) is not why.
+        let rest = novo_sim::rest_state(project);
+        let culprits: Vec<_> = route.steps.iter().filter(|hop| hop.closed == fed).collect();
+        let changed: Vec<_> = culprits
+            .iter()
+            .copied()
+            .filter(|hop| fed || rest.is_closed(hop.pole.symbol, hop.pole.group))
+            .collect();
+        for hop in if changed.is_empty() {
+            culprits
+        } else {
+            changed
+        } {
             let name = short(project, hop.pole.symbol);
             if !names.contains(&name) {
                 names.push(name);
