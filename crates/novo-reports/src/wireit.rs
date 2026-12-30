@@ -108,6 +108,8 @@ pub struct WireItStep {
     /// drawn wires and several steps.
     pub wires: Vec<WireId>,
     pub wire_number: String,
+    /// Equal wires cut for this step: the `parallel` count of a run of cables in parallel, else 1.
+    pub pieces: u32,
     pub class: WireClass,
     pub colour: String,
     pub cross_section_mm2: Option<f64>,
@@ -153,7 +155,11 @@ impl WireItStep {
     /// Millimetres of hookup wire to cut for this step: none for a core,
     /// which is run with its cable and never cut from wire stock.
     pub fn cut_to_do_mm(&self) -> f64 {
-        if self.cable_core { 0.0 } else { self.cut_mm }
+        if self.cable_core {
+            0.0
+        } else {
+            self.cut_mm * f64::from(self.pieces.max(1))
+        }
     }
 
     /// What the bench does: `cut 1250 mm` for a wire, `run cable =A1-W1,
@@ -168,8 +174,13 @@ impl WireItStep {
             };
             format!("run cable {cable}, {mm} mm")
         } else {
+            let each = if self.pieces > 1 {
+                format!("{} × ", self.pieces)
+            } else {
+                String::new()
+            };
             format!(
-                "cut {}{mm} mm",
+                "cut {}{each}{mm} mm",
                 if self.estimated() { "about " } else { "" }
             )
         }
@@ -546,6 +557,7 @@ fn build(project: &Project) -> WireItPlan {
             key: step_key(j),
             wires: j.wires.clone(),
             wire_number: j.number.clone(),
+            pieces: j.pieces.max(1),
             class: classes[i],
             colour: j.colour.clone(),
             cross_section_mm2: j.cross_section_mm2,

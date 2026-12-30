@@ -596,7 +596,9 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
             missing.push("a current or power");
         }
         let drop_percent = section.zip(current).and_then(|(s, (a, _))| {
-            let mut run = Run::new(distance, s, a, supply, volts);
+            // Cables in parallel share the current.
+            let parallel = wire.map_or(1, |w| novo_core::parallel_count(&w.properties));
+            let mut run = Run::new(distance, s, a / f64::from(parallel), supply, volts);
             if let Some(w) = wire {
                 run.temperature_c = wire_insulation(project, w).max_temperature();
             }

@@ -241,7 +241,7 @@ pub fn crimp_list(jobs: &[WireCutJob], standard: &FerruleStandard) -> Vec<CrimpL
                 j.cross_section_mm2.map_or(u64::MAX, f64::to_bits),
             );
             let e = others.entry(key).or_insert((0, j.cross_section_mm2));
-            e.0 += 1;
+            e.0 += j.pieces.max(1) as usize;
         }
     }
     for ((kind, size, _), (ends, mm2)) in others {
@@ -270,7 +270,12 @@ pub fn crimp_list(jobs: &[WireCutJob], standard: &FerruleStandard) -> Vec<CrimpL
 /// Ends that are bare (stripped only), for the note under the crimp list.
 pub fn bare_ends(jobs: &[WireCutJob]) -> usize {
     jobs.iter()
-        .flat_map(|j| [&j.end_a, &j.end_b])
-        .filter(|e| e.termination.kind == TerminationKind::Bare)
-        .count()
+        .flat_map(|j| {
+            [&j.end_a, &j.end_b]
+                .into_iter()
+                .map(move |e| (e, j.pieces.max(1) as usize))
+        })
+        .filter(|(e, _)| e.termination.kind == TerminationKind::Bare)
+        .map(|(_, n)| n)
+        .sum()
 }

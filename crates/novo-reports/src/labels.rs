@@ -146,14 +146,17 @@ impl Report for Labels {
                 .flatten()
                 .collect::<Vec<_>>();
             let sleeve = |e: &crate::WireEnd| e.sleeve_text().unwrap_or_else(|| "-".to_owned());
-            cuts.push(
-                lines(&[
-                    job.sleeve.clone(),
-                    first.join("  "),
-                    format!("{} > {}", sleeve(&job.end_a), sleeve(&job.end_b)),
-                ]),
-                job.wires.iter().map(|w| (*w).into()).collect(),
-            );
+            // A run in parallel is cut as several wires: a label for each piece.
+            for _ in 0..job.pieces.max(1) {
+                cuts.push(
+                    lines(&[
+                        job.sleeve.clone(),
+                        first.join("  "),
+                        format!("{} > {}", sleeve(&job.end_a), sleeve(&job.end_b)),
+                    ]),
+                    job.wires.iter().map(|w| (*w).into()).collect(),
+                );
+            }
         }
         cuts.title = format!(
             "Cut piece labels · {} (one per wire to cut, in production order)",

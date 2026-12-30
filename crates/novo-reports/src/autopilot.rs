@@ -1232,7 +1232,7 @@ pub fn ready(jobs: &[WireCutJob], has_plate: bool) -> Ready {
     let mut r = Ready {
         done: usize::from(has_plate),
         total: 1,
-        wires: jobs.len(),
+        wires: crate::wire_pieces(jobs),
     };
     for job in jobs {
         r.total += 4;

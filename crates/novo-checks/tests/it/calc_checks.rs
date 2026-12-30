@@ -521,3 +521,83 @@ fn rows_for_the_poles_of_one_device_name_their_wire() {
     messages.dedup();
     assert_eq!(messages.len(), found.len(), "{found:#?}");
 }
+
+#[test]
+fn cables_in_parallel_share_the_current_in_the_voltage_drop() {
+    let (mut doc, ms) = starter();
+    doc.transact("Numbers", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        tx.set_property(ms.motor_wires[0], "length_m", Some(100.0.into()))?;
+        tx.set_property(ms.motor_wires[0], "load_current_a", Some(32.0.into()))
+    })
+    .unwrap();
+    // One cable carrying 32 A over 100 m drops twice the 16 A of the test above.
+    assert_eq!(of_kind(&doc, ProblemKind::VoltageDrop).len(), 1);
+    // Two cables carry 16 A each: the drop of one 16 A cable, which is the finding of that test.
+    doc.transact("Two cables", |tx| {
+        tx.set_property(ms.motor_wires[0], "parallel", Some(Value::Int(2)))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::VoltageDrop);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].message.contains("9.5"), "{}", found[0].message);
+    assert!(
+        found[0].message.contains("2 cables in parallel"),
+        "{}",
+        found[0].message
+    );
+    // Four cables carry 8 A each: quiet.
+    doc.transact("Four cables", |tx| {
+        tx.set_property(ms.motor_wires[0], "parallel", Some(Value::Int(4)))
+    })
+    .unwrap();
+    assert!(of_kind(&doc, ProblemKind::VoltageDrop).is_empty());
+}
+
+#[test]
+fn cables_in_parallel_share_the_current_and_derate_each_other() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f1_sym, 1))
+        .next()
+        .expect("wire on the fuse's load side");
+    doc.transact("Numbers", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(wire, "install_method", Some("C".into()))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(30.0.into()))
+    })
+    .unwrap();
+    let on_wire = |doc: &Document| {
+        of_kind(doc, ProblemKind::CableRating)
+            .into_iter()
+            .filter(|p| p.at.contains(&AnyId::Wire(wire)))
+            .collect::<Vec<_>>()
+    };
+    // 1.5 mm² method C carries 17.5 A: far below a 30 A fuse.
+    assert_eq!(on_wire(&doc).len(), 1);
+    // Two cables take 15 A each of the fuse, which one would carry (17.5 A) alone; but lying together
+    // each is rated 0.8 times that, 14 A: the check says so and says why.
+    doc.transact("Two cables", |tx| {
+        tx.set_property(wire, "parallel", Some(Value::Int(2)))
+    })
+    .unwrap();
+    let found = on_wire(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].message.contains("2 cables in parallel"),
+        "{}",
+        found[0].message
+    );
+    // Three cables take 10 A each, and 17.5 A x 0.7 = 12.25 A is enough.
+    doc.transact("Three cables", |tx| {
+        tx.set_property(wire, "parallel", Some(Value::Int(3)))
+    })
+    .unwrap();
+    assert!(on_wire(&doc).is_empty(), "{:#?}", on_wire(&doc));
+}

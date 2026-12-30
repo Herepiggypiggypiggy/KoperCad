@@ -493,8 +493,13 @@ pub fn size_from(
             // protection (IEC 60364-4-43 §433.1, §433.2.2), so the breaker or
             // fuse above it does not have to be covered by the cable.
             let (relay, share) = behind.get(&wire_id).copied().unwrap_or((None, 1.0));
-            let load = load * share;
-            let above = protector.as_ref().map(|(_, n)| n * share);
+            // Cables in parallel share the current and the rating of the device above them
+            // equally; each one is judged for its part, lying together with the others.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
+            let load = load * share / each;
+            let above = protector.as_ref().map(|(_, n)| n * share / each);
+            let relay = relay.map(|r| r / each);
             let guard = match (above, relay) {
                 (Some(a), Some(r)) => Some(a.min(r)),
                 (a, r) => a.or(r),
@@ -534,7 +539,8 @@ pub fn size_from(
                         1
                     }
                 },
-            };
+            }
+            .saturating_mul(parallel);
             let at = |section: f64| Circuit {
                 design_current: load,
                 device_rating: design,
@@ -623,9 +629,9 @@ pub fn size_from(
                                         crate::single_line::fmt(design)
                                     )
                                 }
-                                Some((tag, n)) if *n * share > load => format!(
+                                Some((tag, n)) if *n * share / each > load => format!(
                                     ", {} A {} {tag}",
-                                    crate::single_line::fmt(*n * share),
+                                    crate::single_line::fmt(*n * share / each),
                                     if set.is_some() {
                                         "set on"
                                     } else {
@@ -653,6 +659,14 @@ pub fn size_from(
                 }
                 (Some(_), _) => Verdict::Adequate,
             };
+            if parallel > 1
+                && let Some(first) = reasons.first_mut()
+            {
+                first.push_str(&format!(
+                    " ({parallel} cables in parallel: each carries 1/{parallel} of the current and is \
+                     derated as one of {parallel} lying together)"
+                ));
+            }
             let candidate = WireSize {
                 wire: wire_id,
                 load_a: load,

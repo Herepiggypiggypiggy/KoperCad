@@ -253,11 +253,16 @@ pub fn cable_runs(project: &Project, jobs: &[WireCutJob]) -> Vec<CableRun> {
     out
 }
 
+/// How many wires the jobs cut: a run of cables in parallel is cut as `pieces` equal wires.
+pub fn wire_pieces(jobs: &[WireCutJob]) -> usize {
+    jobs.iter().map(|j| j.pieces.max(1) as usize).sum()
+}
+
 /// Metres of hookup wire to pull: the jobs that are not cable cores.
 pub fn hookup_cut_mm(jobs: &[WireCutJob]) -> f64 {
     jobs.iter()
         .filter(|j| j.cable.is_none())
-        .map(|j| j.cut_mm)
+        .map(|j| j.cut_mm * f64::from(j.pieces.max(1)))
         .sum()
 }
 
@@ -920,7 +925,14 @@ impl Report for WireCut {
             Column::new("to", "To", 25.0),
             Column::new("basis", "Length basis", 14.0),
         ];
-        let mut title = WIRE_CUT_COUNT_TITLE.replace("{n}", &jobs.len().to_string());
+        let mut title = WIRE_CUT_COUNT_TITLE.replace(
+            "{n}",
+            &jobs
+                .iter()
+                .map(|j| j.pieces.max(1) as usize)
+                .sum::<usize>()
+                .to_string(),
+        );
         if jobs.iter().any(|j| j.basis.starts_with('~')) {
             title = format!("{title}. {}", novo_layout::spec::ESTIMATE_NOTICE);
         }

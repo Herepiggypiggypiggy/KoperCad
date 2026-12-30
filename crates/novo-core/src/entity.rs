@@ -1519,3 +1519,37 @@ pub struct Part {
     #[serde(default)]
     pub properties: Properties,
 }
+
+#[cfg(test)]
+mod parallel_count_tests {
+    use super::*;
+
+    fn with(v: Option<Value>) -> Properties {
+        let mut p = Properties::new();
+        if let Some(v) = v {
+            p.insert("parallel".into(), v);
+        }
+        p
+    }
+
+    #[test]
+    fn the_parallel_count_is_a_whole_number_of_at_least_one() {
+        assert_eq!(parallel_count(&with(None)), 1);
+        for (v, n) in [
+            (Value::Int(1), 1),
+            (Value::Int(3), 3),
+            (Value::Int(12), 12),
+            (Value::Int(0), 1),
+            (Value::Int(-2), 1),
+            (Value::Float(0.4), 1),
+            (Value::Float(1.0), 1),
+            (Value::Float(2.0), 2),
+            (Value::Float(2.6), 3),
+            (Value::Float(3.4), 3),
+            (Value::Text("3".into()), 1),
+            (Value::Bool(true), 1),
+        ] {
+            assert_eq!(parallel_count(&with(Some(v.clone()))), n, "{v:?}");
+        }
+    }
+}

@@ -980,7 +980,7 @@ fn cut_tab(
         + 1;
     ui.label(format!(
         "{} in {groups} groups, {metres:.1} m of hookup wire to pull",
-        super::count_words::wires(jobs.len())
+        super::count_words::wires(jobs.iter().map(|j| j.pieces.max(1) as usize).sum())
     ));
     for run in &cache.cables {
         ui.label(format!(
@@ -1229,8 +1229,13 @@ pub(super) fn cut_row_texts(j: &WireCutJob) -> [String; 9] {
             s.to_owned()
         }
     };
+    let number = if j.pieces > 1 {
+        format!("{} × {}", j.pieces, or_dash(&j.number))
+    } else {
+        or_dash(&j.number)
+    };
     [
-        or_dash(&j.number),
+        number,
         j.cross_section_mm2
             .map_or_else(|| "?".to_owned(), |v| format!("{v}")),
         or_dash(&j.colour),

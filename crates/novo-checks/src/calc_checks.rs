@@ -551,7 +551,15 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .min_by(f64::total_cmp)
             });
         let Some(current) = current else { continue };
-        let mut run = Run::new(length, section, current, supply, voltage);
+        // Cables in parallel share the current: one of them carries its part.
+        let parallel = novo_core::parallel_count(&wire.properties);
+        let mut run = Run::new(
+            length,
+            section,
+            current / f64::from(parallel),
+            supply,
+            voltage,
+        );
         run.temperature_c = wire_insulation(project, wire).max_temperature();
         // A limit the user stated is used as it is; unstated, a 24 V DC
         // control wire gets the tighter control limit.
@@ -562,7 +570,12 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             None if dc_control => crate::calc::drop::DC_CONTROL_LIMIT_PERCENT,
             _ => limit,
         };
-        if let Some(finding) = check_drop(&run, limit) {
+        if let Some(mut finding) = check_drop(&run, limit) {
+            if parallel > 1 {
+                finding.message.push_str(&format!(
+                    " ({parallel} cables in parallel: each carries 1/{parallel} of the current)"
+                ));
+            }
             out.push(problem(
                 ProblemKind::VoltageDrop,
                 finding,
@@ -1044,9 +1057,13 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 conductor.load_a.map(|a| a / conductor.share),
             );
             let limit = set.unwrap_or(rated) * conductor.share;
+            // Cables in parallel share the current and the device rating equally; they lie
+            // together, so each one counts as a circuit in the group and is derated for it.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
             let circuit = |method| Circuit {
-                design_current: conductor.load_a.unwrap_or(0.0),
-                device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
+                design_current: conductor.load_a.unwrap_or(0.0) / each,
+                device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)) / each,
                 section_mm2: section,
                 insulation: wire_insulation(project, wire),
                 method,
@@ -1055,7 +1072,8 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
                     .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
-                    .map_or(1, |n| n as u32),
+                    .map_or(1, |n| n as u32)
+                    .saturating_mul(parallel),
             };
             let smallest = crate::calc::tables::TableSet::builtin().sections()[0];
             let mut suffix = "";
@@ -1112,6 +1130,12 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .get(&wire.id)
                     .filter(|_| wire_number(project, wire, GROUPED_CIRCUITS).is_none());
                 finding.message = format!("{tag}: {}{suffix}", finding.message);
+                if parallel > 1 {
+                    finding.message.push_str(&format!(
+                        " ({parallel} cables in parallel: each carries 1/{parallel} of the current \
+                         and is derated for lying in a bundle of {parallel})"
+                    ));
+                }
                 if let Some(a) = set {
                     finding
                         .message
@@ -1191,10 +1215,14 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                 conductor.load_a.map(|a| a / conductor.share),
             );
             let limit = set.unwrap_or(rated) * conductor.share;
+            // The same reading as the check: cables in parallel share the current and the device
+            // rating and count as circuits of one group.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
             let fits = |s: f64| {
                 check_overload(&Circuit {
-                    design_current: conductor.load_a.unwrap_or(0.0),
-                    device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
+                    design_current: conductor.load_a.unwrap_or(0.0) / each,
+                    device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)) / each,
                     section_mm2: s,
                     insulation: wire_insulation(project, wire),
                     method: installation_method_text(project, wire)
@@ -1207,7 +1235,8 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                     grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
                         .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
                         .filter(|n| *n >= 1.0)
-                        .map_or(1, |n| n as u32),
+                        .map_or(1, |n| n as u32)
+                        .saturating_mul(parallel),
                 })
                 .is_empty()
             };

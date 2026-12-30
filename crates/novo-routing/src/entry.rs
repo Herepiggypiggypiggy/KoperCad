@@ -374,6 +374,30 @@ pub fn assignment(
 mod tests {
     use super::*;
 
+    /// The packing factors are the diameters of the circle round 1..7 equal bodies (and 60 % area packing
+    /// beyond), so a cable of three parallel runs is judged as the bundle it is.
+    #[test]
+    fn the_bundle_factor_is_the_packing_circle_of_the_bodies() {
+        for (n, f) in [
+            (0, 1.0),
+            (1, 1.0),
+            (2, 2.0),
+            (3, 2.155),
+            (4, 2.414),
+            (5, 2.701),
+            (6, 3.0),
+            (7, 3.0),
+        ] {
+            assert_eq!(bundle_factor(n), f, "{n} bodies");
+        }
+        assert!((bundle_factor(8) - (8.0f64 / 0.6).sqrt()).abs() < 1e-12);
+        assert!((bundle_factor(12) - (12.0f64 / 0.6).sqrt()).abs() < 1e-12);
+        // Never a smaller circle for more bodies.
+        for n in 1..40 {
+            assert!(bundle_factor(n + 1) >= bundle_factor(n), "{n}");
+        }
+    }
+
     /// Datasheet outside diameters (H05VV-F, Oelflex Classic 110) against the estimate.
     #[test]
     fn estimated_od_follows_datasheets() {

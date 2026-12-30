@@ -11,6 +11,7 @@ fn step(n: usize, class: WireClass, duct_fill: f64) -> WireItStep {
         key: format!("{n}.0>{n}.1"),
         wires: vec![WireId::from(n as u64)],
         wire_number: format!("W{n}"),
+        pieces: 1,
         class,
         colour: "black".into(),
         cross_section_mm2: Some(1.5),
