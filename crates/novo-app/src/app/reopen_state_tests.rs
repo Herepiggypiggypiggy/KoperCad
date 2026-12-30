@@ -108,3 +108,64 @@ fn unsaved_projects_from_a_crash_are_listed_when_a_named_project_opens_first() {
         kept[0].0
     );
 }
+
+/// Sizes of every wire and cable core, in the project's own order.
+fn sizes(d: &Drive) -> Vec<Option<f64>> {
+    let p = d.app.backend.document().unwrap().project();
+    p.wires()
+        .map(|w| w.cross_section_mm2)
+        .chain(
+            p.cables()
+                .flat_map(|c| c.cores.iter().map(|core| core.cross_section_mm2)),
+        )
+        .collect()
+}
+
+/// A size a person set stays as set, however thin: opening a project file never sizes it again.
+#[test]
+fn a_reopened_project_keeps_the_sizes_it_was_saved_with() {
+    let (dir, mut d) = drive();
+    let path = dir.path().join("thin.kopercad");
+    let ctx = d.ctx.clone();
+    let spec = novo_examples::registry()
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .unwrap();
+    assert!(d.app.open_built(
+        "Pump",
+        move |doc| {
+            (spec.build)(doc).unwrap();
+            Ok(novo_core::ChangeSet::default())
+        },
+        "",
+        false,
+    ));
+    let doc = d.app.backend.document_mut().unwrap();
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    let cables: Vec<_> = doc.project().cables().map(|c| c.id).collect();
+    assert!(!wires.is_empty() && !cables.is_empty());
+    doc.transact("Thin every conductor", |tx| {
+        for id in &wires {
+            tx.update::<novo_core::Wire>(*id, |w| w.cross_section_mm2 = Some(0.5))?;
+        }
+        for id in &cables {
+            tx.update::<novo_core::Cable>(*id, |c| {
+                for core in &mut c.cores {
+                    core.cross_section_mm2 = Some(0.5);
+                }
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let saved = sizes(&d);
+    assert!(saved.iter().all(|s| *s == Some(0.5)), "{saved:?}");
+    assert!(d.app.save_to(&path));
+    d.app.run(&ctx, Action::CloseProject);
+    d.frame();
+    d.app.open_path(&path);
+    for _ in 0..5 {
+        d.frame();
+    }
+    assert_eq!(sizes(&d), saved);
+}

@@ -49,7 +49,7 @@ The operator says: the conveyor does not start. The program switches the output,
 text_nl = """
 De bediener zegt: de transportband start niet. Het programma schakelt de uitgang, maar de contactor **-K21** van de band blijft stil. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "plc_output_dead", at = "-A3:1" } ]
+plant = [ { defect = "plc_output_dead", at = "-A3" } ]
 
 [[step]]
 id = "command"

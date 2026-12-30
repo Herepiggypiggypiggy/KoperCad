@@ -598,7 +598,7 @@ mod tests {
                     id: 3,
                     text: "Wrong colour".into(),
                     severity: PunchSeverity::Blocking,
-                    raised_by: "TV".into(),
+                    raised_by: "AB".into(),
                     raised_at: "2026-10-15".into(),
                     ..PunchRow::default()
                 },
@@ -671,7 +671,7 @@ mod tests {
         let punch = report.section("punch").unwrap().text_rows();
         let ids: Vec<_> = punch.iter().map(|r| r[0].as_str()).collect();
         assert_eq!(ids, ["3", "2", "1"]);
-        assert_eq!(punch[0][7], "TV, 2026-10-15");
+        assert_eq!(punch[0][7], "AB, 2026-10-15");
     }
 
     #[test]
@@ -684,8 +684,8 @@ mod tests {
 
     #[test]
     fn default_sign_offs_name_the_engineer_only() {
-        let lines = default_sign_offs("TV");
-        assert_eq!(lines[0].name, "TV");
+        let lines = default_sign_offs("AB");
+        assert_eq!(lines[0].name, "AB");
         assert_eq!(lines[1].role, "Customer");
         assert!(lines[1].name.is_empty() && lines[1].date.is_empty());
     }

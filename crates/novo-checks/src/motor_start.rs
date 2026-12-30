@@ -182,8 +182,7 @@ pub(crate) fn motor_start(
     ];
 
     let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
-    let plate = project
-        .rated_current_a(device)
+    let plate = crate::calc_checks::rating_a(project, device)
         .or_else(|| device_number(project, device, "rated_current_a"))
         .filter(|a| *a > 0.0);
     let (rated_a, power_kw) = match (plate, power) {

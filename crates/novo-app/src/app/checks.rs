@@ -538,6 +538,16 @@ impl NovoApp {
                         0.0,
                         egui::TextFormat::simple(font.clone(), ui.visuals().text_color()),
                     );
+                    // A "not checked" line lists its devices under it.
+                    if p.kind == novo_checks::ProblemKind::NotChecked
+                        && let Some(devices) = p.detail.as_deref().and_then(|d| d.lines().next())
+                    {
+                        text.append(
+                            &format!("\n{devices}"),
+                            0.0,
+                            egui::TextFormat::simple(font.clone(), pal.text_secondary),
+                        );
+                    }
                     // A finding of a selected standard says which one, so an
                     // IEC and an NFPA row for one wire do not read as twins.
                     if let Some(label) = standard_label(p) {
@@ -605,11 +615,13 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if matches!(
+                            p.kind,
+                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
+                        ) && let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -963,6 +975,9 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
+            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
+                self.message(Level::Info, "Each channel is on its own terminal");
+            }
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}

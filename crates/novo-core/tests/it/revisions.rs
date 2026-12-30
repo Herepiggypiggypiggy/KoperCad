@@ -7,7 +7,7 @@ fn issue(doc: &mut Document, index: &str, date: &str) -> Result<RevisionId> {
         .execute(Command::IssueRevision {
             index: index.into(),
             date: date.into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: "Issue".into(),
             note: String::new(),
         })?
@@ -39,7 +39,7 @@ fn issuing_a_revision_freezes_the_drawn_pages() {
     let a = issue(&mut doc, "A", "2026-10-15").unwrap();
     let project = doc.project();
     assert_eq!(project.latest_revision().map(|r| r.id), Some(a));
-    assert_eq!(project.revision_by_index("A").unwrap().author, "TV");
+    assert_eq!(project.revision_by_index("A").unwrap().author, "AB");
     for page in &pages[..2] {
         let frozen = project.page(*page).unwrap().frozen.as_ref().unwrap();
         assert_eq!(frozen.revision, "A");
@@ -116,7 +116,7 @@ fn a_longer_note_is_kept_with_the_revision() {
             .execute(Command::IssueRevision {
                 index: index.into(),
                 date: "2026-10-15".into(),
-                author: "TV".into(),
+                author: "AB".into(),
                 description: "Issue".into(),
                 note: note.into(),
             })

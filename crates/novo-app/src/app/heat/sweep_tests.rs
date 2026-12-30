@@ -184,6 +184,20 @@ fn the_window_names_the_model_and_the_numbers() {
 }
 
 #[test]
+fn a_thin_margin_says_to_check_it_in_3d() {
+    // -14.6 K before, so a gain of 17.2 leaves +2.6 K (ledger CHW-65).
+    let text = render(&mut open(17.2), 7);
+    assert!(text.contains("Only +2.6 K to spare"), "{text}");
+    assert!(
+        text.contains("leaving only +2.6 K: check it in 3D."),
+        "{text}"
+    );
+    let text = render(&mut open(24.6), 7);
+    assert!(!text.contains("to spare"), "{text}");
+    assert!(!text.contains("leaving only"), "{text}");
+}
+
+#[test]
 fn a_changed_cabinet_makes_the_result_stale() {
     let text = render(&mut open(16.6), 8);
     assert!(text.contains("cabinet changed"), "{text}");
