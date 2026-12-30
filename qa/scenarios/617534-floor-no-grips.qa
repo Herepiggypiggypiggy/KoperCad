@@ -1,0 +1,15 @@
+@title The floor surface shows no rail grips or glands of the mounting plate (1366x768)
+@area Cabinet
+@sizes 1366x768
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text "Cabinet"
+wait 30
+shot plate-with-grips
+click 225 85
+wait 12
+click_text "floor"
+wait 24
+expect "no devices placed"
+shot floor
+check_layout

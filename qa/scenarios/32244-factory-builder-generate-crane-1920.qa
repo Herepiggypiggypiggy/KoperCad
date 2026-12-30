@@ -12,6 +12,8 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
+click_text "Design"
+wait 10
 click_text "Jib crane"
 wait 5
 click 600 480
@@ -23,7 +25,7 @@ shot placed
 click_text "Generate…"
 wait 10
 shot preview
-click_text "Generate the project"
+click_text "Add to this project"
 wait 60
 expect "Generated:"
 shot generated

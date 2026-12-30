@@ -340,7 +340,7 @@ impl TableSet {
                 .filter(|k| !self.licensed_ampacity.contains(k))
                 .count();
             format!(
-                "Tables: {} ({}). {} ampacity columns are planning values not checked against the standard; load your licensed copy (Calculations > Load licensed tables, or `kopercad-cli calc --tables`) before quoting these numbers.",
+                "Tables: {} ({}). {} ampacity columns are planning values not checked against the standard; load your licensed copy (Calculations > Load licensed tables) before quoting these numbers.",
                 self.name, self.edition, unverified
             )
         }

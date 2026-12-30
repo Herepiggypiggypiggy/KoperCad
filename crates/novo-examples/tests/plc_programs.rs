@@ -224,3 +224,137 @@ fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
     r.run(0.5);
     assert!(!r.out("%QX0.0"), "Q1 off stops the line");
 }
+
+/// The contactors of `tags` that are energised: what really runs, whatever the program says.
+fn contactors(r: &Rig, tags: &[&str]) -> Vec<String> {
+    let settled = r.sim.settled().expect("stepped");
+    tags.iter()
+        .filter(|t| {
+            r.symbols_of(t)
+                .iter()
+                .any(|s| settled.energized.contains(s))
+        })
+        .map(|t| t.to_string())
+        .collect()
+}
+
+fn press(r: &mut Rig, tag: &str) {
+    r.hold(tag, true);
+    r.run(0.3);
+    r.hold(tag, false);
+    r.run(0.5);
+}
+
+/// After an emergency stop, a tripped breaker or overload, or a lost supply, putting things back
+/// must not start anything; only a reset (where the program latches) and a new Start do.
+#[test]
+fn nothing_restarts_by_itself_on_the_plc_cabinet() {
+    const LINE: [&str; 2] = ["=PLC+CAB-K21", "=PLC+CAB-K22"];
+    // Incoming breaker, input and output supply branches, mixer thermistor.
+    for trip in ["=PLC+CAB-Q1", "=PLC+CAB-Q12", "=PLC+CAB-Q13", "=PLC+FLD-B8"] {
+        let mut r = Rig::new("plc-cabinet");
+        r.run(0.5);
+        press(&mut r, "=PLC+OP-S1");
+        assert_eq!(contactors(&r, &LINE), LINE, "{trip}: the line runs");
+        r.hold(trip, true);
+        r.run(1.0);
+        r.hold(trip, false);
+        r.run(1.0);
+        assert!(
+            contactors(&r, &LINE).is_empty(),
+            "{trip}: restarted by itself"
+        );
+        press(&mut r, "=PLC+OP-S1");
+        assert!(
+            contactors(&r, &LINE).is_empty(),
+            "{trip}: ran without a reset"
+        );
+        press(&mut r, "=PLC+OP-S3");
+        assert!(
+            contactors(&r, &LINE).is_empty(),
+            "{trip}: the reset started it"
+        );
+        press(&mut r, "=PLC+OP-S1");
+        assert_eq!(
+            contactors(&r, &LINE),
+            LINE,
+            "{trip}: reset and Start run it"
+        );
+    }
+}
+
+#[test]
+fn nothing_restarts_by_itself_on_the_filling_line() {
+    const LINE: [&str; 5] = [
+        "=FIL+CAB-K1",
+        "=FIL+CAB-K2",
+        "=FIL+CAB-K3",
+        "=FIL+CAB-K4",
+        "=FIL+CAB-K5",
+    ];
+    // Emergency stop, main and control breakers, input and output supply branches, and the motor
+    // protection of each drive.
+    for trip in [
+        "=FIL+OP-S0",
+        "=FIL+CAB-Q0",
+        "=FIL+CAB-Q10",
+        "=FIL+CAB-Q22",
+        "=FIL+CAB-Q23",
+        "=FIL+CAB-Q1",
+        "=FIL+CAB-Q2",
+        "=FIL+CAB-Q3",
+        "=FIL+CAB-Q4",
+        "=FIL+CAB-Q5",
+    ] {
+        let mut r = Rig::new("bottle-filling-line");
+        r.hold("=FIL+OP-S4", true);
+        r.run(0.5);
+        press(&mut r, "=FIL+OP-S1");
+        assert_eq!(contactors(&r, &LINE), LINE, "{trip}: the line runs");
+        r.hold(trip, true);
+        r.run(1.0);
+        r.hold(trip, false);
+        r.run(1.0);
+        assert!(
+            contactors(&r, &LINE).is_empty(),
+            "{trip}: restarted by itself"
+        );
+        press(&mut r, "=FIL+OP-S1");
+        assert_eq!(contactors(&r, &LINE), LINE, "{trip}: a new Start runs it");
+    }
+}
+
+/// Only a new press of Start runs a line: a button held, or stuck, while the fault is reset or the
+/// emergency stop released starts nothing.
+#[test]
+fn a_held_start_does_not_run_either_line() {
+    let mut r = Rig::new("plc-cabinet");
+    r.run(0.5);
+    r.hold("=PLC+FLD-B8", true);
+    r.run(0.5);
+    r.hold("=PLC+FLD-B8", false);
+    r.hold("=PLC+OP-S1", true);
+    r.run(0.5);
+    press(&mut r, "=PLC+OP-S3");
+    r.run(1.0);
+    assert!(contactors(&r, &["=PLC+CAB-K21", "=PLC+CAB-K22"]).is_empty());
+    r.hold("=PLC+OP-S1", false);
+    r.run(0.5);
+    press(&mut r, "=PLC+OP-S1");
+    assert!(!contactors(&r, &["=PLC+CAB-K21"]).is_empty());
+
+    let mut r = Rig::new("bottle-filling-line");
+    r.hold("=FIL+OP-S4", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S0", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S1", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S0", false);
+    r.run(1.0);
+    assert!(contactors(&r, &["=FIL+CAB-K1", "=FIL+CAB-K5"]).is_empty());
+    r.hold("=FIL+OP-S1", false);
+    r.run(0.5);
+    press(&mut r, "=FIL+OP-S1");
+    assert!(!contactors(&r, &["=FIL+CAB-K1"]).is_empty());
+}

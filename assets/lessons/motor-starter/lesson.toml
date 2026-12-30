@@ -116,10 +116,10 @@ text_nl = """
 De spoel van de contactor staat op een eigen pagina, zoals een echte tekening hoofd- en stuurstroom scheidt.
 """
 how = [
-  "Press {key:nav.next_page} (Page Down). The page **Control circuit** opens, with an L1 feed at the top and an N feed at the bottom.",
+  "Press {key:nav.next_page}. The page **Control circuit** opens, with an L1 feed at the top and an N feed at the bottom.",
 ]
 how_nl = [
-  "Druk op {key:nav.next_page} (Page Down). De pagina **Control circuit** opent, met een L1-feed bovenaan en een N-feed onderaan.",
+  "Druk op {key:nav.next_page}. De pagina **Control circuit** opent, met een L1-feed bovenaan en een N-feed onderaan.",
 ]
 demo = [
   { press = "nav.next_page" },

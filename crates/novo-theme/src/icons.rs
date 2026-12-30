@@ -73,6 +73,7 @@ pub mod canvas {
     pub const REPORTS: &str = p::FILE_TEXT;
     pub const COMMISSIONING: &str = p::CLIPBOARD_TEXT;
     pub const VIEW_3D: &str = p::CUBE;
+    pub const PLC: &str = p::CPU;
 }
 
 /// The outline and its modes, the inspector and the drawer tabs.

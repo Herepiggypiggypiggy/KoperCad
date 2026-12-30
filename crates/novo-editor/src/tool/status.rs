@@ -19,8 +19,9 @@ impl Editor {
         };
         let last = w.corners.last().copied().unwrap_or(start.position());
         let points = match self.target {
-            Some(_) => {
-                let mut v = exact_bends(last, &[], cursor);
+            Some(end) => {
+                let other = wires::clear_elbow(doc.project(), page, start, &w.corners, end);
+                let mut v = exact_bends(last, other.as_slice(), cursor);
                 v.push(cursor);
                 v
             }
@@ -66,7 +67,7 @@ impl Editor {
             Tool::Place(_) if self.row.is_some() => {
                 match self.row_plan(doc, page) {
                     Some((at, stopped, pitch)) => format!(
-                        "Row ×{} · pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
+                        "Row ×{}, pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
                         at.len(),
                         if stopped.is_some() {
                             " · stops before another device"
@@ -87,13 +88,25 @@ impl Editor {
                         .parent
                     {
                         Some(t) => naming::complete_tag(doc.project(), page, t).to_string(),
-                        None => naming::new_device_tag(
-                            doc.project(),
-                            page,
-                            crate::catalog::letter_for(s, doc.project(), letter),
-                            self.numbering,
-                        )
-                        .to_string(),
+                        None => {
+                            let letter = crate::catalog::letter_for(s, doc.project(), letter);
+                            match (classify(s), self.cursor) {
+                                (SymbolClass::Main { .. }, Some(at)) => naming::new_device_tag_at(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    at,
+                                    self.numbering,
+                                ),
+                                _ => naming::new_device_tag(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    self.numbering,
+                                ),
+                            }
+                            .to_string()
+                        }
                     }),
                     _ => None,
                 });
@@ -114,7 +127,10 @@ impl Editor {
                         .1
                         .is_some()
                 });
-                if blocked {
+                if blocked && w.corners.is_empty() {
+                    // Nothing to take back yet: Backspace would drop the whole wire.
+                    "Overlaps another wire · click empty space to go round · Esc cancels".into()
+                } else if blocked {
                     "Overlaps another wire · Backspace takes back the last line".into()
                 } else {
                     "Lines: click a pin to finish, empty space for a line · Backspace undo · Esc or right-click cancels"
@@ -127,6 +143,9 @@ impl Editor {
             }
             Tool::Cable(c) if c.kind == LineKind::Wall && c.points.is_empty() => {
                 "Wall: click its corners, Enter".into()
+            }
+            Tool::Cable(c) if c.kind == LineKind::Room && c.points.is_empty() => {
+                "Room: click its corners, Enter; the outline closes by itself".into()
             }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
@@ -144,6 +163,13 @@ impl Editor {
             Tool::Cable(_) => {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"
                     .into()
+            }
+            Tool::Text if self.shape.is_some() => {
+                let from = self.shape.as_ref().and_then(|s| s.from);
+                match from {
+                    None => "Click the first corner or end \u{b7} Esc cancels".into(),
+                    Some(_) => "Click the opposite corner or the other end \u{b7} Esc takes the first back".into(),
+                }
             }
             Tool::Text => "Text: click where it goes, then type · Esc cancels".into(),
             Tool::Paste(_) => {
@@ -233,12 +259,33 @@ impl Editor {
         };
         let project = doc.project();
         match &self.tool {
-            Tool::Select | Tool::Text => {}
+            Tool::Select => {}
+            Tool::Text => {
+                if let Some(ShapeInHand {
+                    look,
+                    from: Some(from),
+                }) = &self.shape
+                {
+                    let to = cursor - *from;
+                    let drawn = novo_symbols::page_shape::PageShape {
+                        to: [to.x, to.y],
+                        ..look.clone()
+                    };
+                    preview.paths = drawn
+                        .strokes()
+                        .into_iter()
+                        .map(|line| {
+                            line.into_iter()
+                                .map(|[x, y]| *from + Point::new(x, y))
+                                .collect()
+                        })
+                        .collect();
+                }
+            }
             Tool::Place(p) => {
                 let pole_plan = self.pole_plan();
                 let shown = pole_plan.as_ref().map_or(p.symbol.as_str(), |r| r.symbol);
                 if let Some(symbol) = self.catalog.get(shown) {
-                    let (bridges, pass_through) = model_groups(symbol);
                     preview.names = self.row_feed_names(doc, page);
                     let origins = match pole_plan.as_ref() {
                         Some(r) => vec![r.origin],
@@ -260,16 +307,15 @@ impl Editor {
                         },
                     };
                     for origin in origins {
-                        let placement = edit::feed_onto_pin(
-                            project,
-                            page,
-                            symbol,
-                            Placement {
-                                origin,
-                                rotation: p.rotation,
-                                mirrored: p.mirrored,
-                            },
-                        );
+                        let dropped = Placement {
+                            origin,
+                            rotation: p.rotation,
+                            mirrored: p.mirrored,
+                        };
+                        let symbol =
+                            edit::through_form(project, &self.catalog, page, symbol, dropped);
+                        let (bridges, pass_through) = model_groups(symbol);
+                        let placement = edit::feed_onto_pin(project, page, symbol, dropped);
                         preview.symbols.push(SymbolInstance {
                             id: SymbolId::from(PREVIEW_ID),
                             page,
@@ -277,8 +323,8 @@ impl Editor {
                             placement,
                             role: SymbolRole::Unassigned,
                             pins: model_pins(symbol),
-                            bridges: bridges.clone(),
-                            pass_through: pass_through.clone(),
+                            bridges,
+                            pass_through,
                             feeds: Vec::new(),
                             properties: Default::default(),
                         });

@@ -1,0 +1,29 @@
+@title A defect you injected is still shown in the status bar with the live view off
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 60
+key shift+l
+wait 30
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+click_text "choose..."
+wait 10
+click_text "=A1+CAB-K1"
+wait 10
+click_text "Inject defect"
+wait 30
+key shift+l
+wait 30
+expect "DEFECT INJECTED"
+shot 01-live-off

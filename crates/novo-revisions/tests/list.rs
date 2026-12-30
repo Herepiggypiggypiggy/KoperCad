@@ -59,3 +59,52 @@ fn the_change_list_names_each_change_in_page_order() {
         ]
     );
 }
+
+/// Records without a name of their own are still told apart in the list,
+/// never a bare "Object".
+#[test]
+fn a_structure_rail_placement_and_block_row_each_say_what_they_are() {
+    let mut doc = Document::default();
+    let page = doc.transact("Page", |tx| tx.add_page("1")).unwrap().0;
+    let before = doc.project().clone();
+    doc.transact("Draw", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 400.0,
+                height: 600.0,
+                margin: 0.0,
+            }),
+        )?;
+        tx.add_rail(cab, 0.0, 0.0, 300.0, RailKind::default())?;
+        let k1 = tx.add_device(DeviceTag::parse("-K1").unwrap(), "Relay")?;
+        tx.place_device(k1, cab, Point::new(10.0, 10.0), false, None)?;
+        let lamp = tx.place_symbol(
+            page,
+            "lamp",
+            Placement::default(),
+            pins(),
+            SymbolRole::Unassigned,
+        )?;
+        let block = tx.define_block("dol", &[lamp.into()], Point::new(0.0, 0.0), Vec::new())?;
+        tx.place_block(block, page, Point::new(40.0, 0.0), Vec::new())?;
+        Ok(())
+    })
+    .unwrap();
+
+    let labels: Vec<String> = change_list(&before, doc.project())
+        .into_iter()
+        .map(|row| row.label)
+        .collect();
+    for wanted in [
+        "Location or function +CAB1",
+        "Rail or duct on the plate",
+        "Device position in the cabinet",
+        "Block definition",
+        "Placed block",
+    ] {
+        assert!(labels.iter().any(|l| l == wanted), "{wanted}: {labels:?}");
+    }
+    assert!(!labels.iter().any(|l| l == "Object"), "{labels:?}");
+}

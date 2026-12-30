@@ -14,7 +14,7 @@ pub enum Rtd {
 }
 
 impl Rtd {
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             Rtd::Pt100 => "Pt100",
             Rtd::Pt1000 => "Pt1000",
@@ -40,7 +40,7 @@ pub enum Tc {
 }
 
 impl Tc {
-    fn name(self) -> &'static str {
+    pub(super) fn name(self) -> &'static str {
         match self {
             Tc::J => "J",
             Tc::K => "K",

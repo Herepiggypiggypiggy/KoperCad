@@ -68,7 +68,7 @@ pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
         s.potential(&sp, "signal");
         let x = 104.0 + 8.0 * i as f64;
         let tt = s.term(page, &strip, &format!("{a}{side}"), (x, 148.0), false);
-        let fd = s.feed_dir(page, &sp, (x, 176.0), false, true);
+        let fd = s.feed_dir(page, &sp, (x, 168.0), false, true);
         w(s, format!("{kr}:{pin}"), format!("{tt}:1"));
         w(s, format!("{tt}:2"), format!("{fd}:1"));
     }

@@ -67,15 +67,15 @@ symbol = [
   # Slow rung: either direction contactor in, K4 lock, K3 coil
   { id = "k1a", key = "iec/contacts/no", at = [288, 104], device = "k1", main = false },
   { id = "k2a", key = "iec/contacts/no", at = [304, 104], device = "k2", main = false },
-  { id = "k4i", key = "iec/contacts/nc", at = [288, 192], device = "k4", main = false },
-  { id = "k3c", key = "iec/coils/contactor", at = [288, 216], device = "k3", main = true },
+  { id = "k4i", key = "iec/contacts/nc", at = [288, 172], device = "k4", main = false },
+  { id = "k3c", key = "iec/coils/contactor", at = [288, 196], device = "k3", main = true },
   # Fast rung: S2 with the slow-down limit, or S4; K3 lock, K4 coil
   { id = "s2s", key = "iec/operators/pushbutton_no", at = [336, 104], device = "s2" },
   { id = "b4s", key = "iec/contacts/position_nc", at = [336, 128], device = "b4" },
   { id = "s4s", key = "iec/operators/pushbutton_no", at = [352, 104], device = "s4" },
   { id = "b5s", key = "iec/contacts/position_nc", at = [352, 128], device = "b5" },
-  { id = "s2b", key = "iec/operators/pushbutton_nc", at = [288, 144], device = "s2", main = false },
-  { id = "s4b", key = "iec/operators/pushbutton_nc", at = [288, 168], device = "s4", main = false },
+  { id = "s2b", key = "iec/operators/pushbutton_nc", at = [288, 132], device = "s2", main = false },
+  { id = "s4b", key = "iec/operators/pushbutton_nc", at = [288, 152], device = "s4", main = false },
   { id = "k3i", key = "iec/contacts/nc", at = [336, 168], device = "k3", main = false },
   { id = "k4c", key = "iec/coils/contactor", at = [336, 192], device = "k4", main = true },
 ]
@@ -88,7 +88,7 @@ junction = [
   { id = "a1", at = [48, 104] }, { id = "b1", at = [80, 104] }, { id = "c1", at = [112, 104] }, { id = "d1", at = [144, 104] }, { id = "e1", at = [184, 104] },
   { id = "a2", at = [56, 108] }, { id = "b2", at = [88, 108] }, { id = "c2", at = [120, 108] }, { id = "d2", at = [152, 108] },
   # Merge of the two parallel contacts in the slow and fast rungs
-  { id = "jc0", at = [288, 136] }, { id = "jc1", at = [304, 136] },
+  { id = "jc0", at = [288, 124] }, { id = "jc1", at = [304, 124] },
   { id = "jd0", at = [336, 160] }, { id = "jd1", at = [352, 160] },
 ]
 
@@ -127,7 +127,7 @@ wire = [
 # Top control rail (after F1 and the thermal contact) and the 0 V return rail
 bus = [
   { y = 96, taps = ["b1s.22", "s1s.13", "s3s.13", "k1a.13", "k2a.13", "s2s.13", "s4s.13"] },
-  { y = 248, taps = ["n1.2", "k1c.A2", "k2c.A2", "k3c.A2", "k4c.A2"] },
+  { y = 224, taps = ["n1.2", "k1c.A2", "k2c.A2", "k3c.A2", "k4c.A2"] },
 ]
 
 [plate]

@@ -1,0 +1,33 @@
+@title Examples: enlarged text on a small screen keeps off lines, frame and sheet edge (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# The motor starter with the whole sheet in view: part numbers stand beside their symbols, inside the frame.
+key ctrl+k
+wait 6
+text Open example: motor starter
+wait 8
+key Enter
+wait 40
+expect "Main circuit"
+shot main
+key PageDown
+wait 6
+expect "Control circuit"
+shot control
+check_layout
+# The parts list: every cell can be read, a long one is cut with an ellipsis until the page is zoomed in.
+key PageDown
+wait 8
+expect "Bill of materials"
+shot parts-list
+check_layout
+# The machine with an emergency stop has its symbols close together.
+key ctrl+k
+wait 6
+text Open example: safety machine
+wait 8
+key Enter
+wait 40
+expect "Machine with emergency stop"
+shot close-together
+check_layout

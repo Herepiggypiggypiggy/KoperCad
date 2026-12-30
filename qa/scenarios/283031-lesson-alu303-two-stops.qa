@@ -39,6 +39,8 @@ wait 12
 wait 12
 shot 03-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 tab
 expect "Go to the stop tab"
 shot 04-tab-card

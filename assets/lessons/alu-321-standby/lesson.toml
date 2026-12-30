@@ -24,7 +24,7 @@ id = "why"
 title = "Idle is not free"
 title_nl = "Stilstand is niet gratis"
 text = """
-A machine that stands still still has its 24 V supply on, drives with live electronics, coils held in and perhaps a cabinet heater. Each loses a little. Added over 8 760 hours a year, a little is a lot.
+A stopped machine still has its 24 V supply on, drives with live electronics, coils held in and perhaps a cabinet heater. Each loses a little. Added over 8 760 hours a year, a little is a lot.
 Here you find where that power goes in this cabinet and count one year of it.
 """
 text_nl = """
@@ -82,10 +82,10 @@ solve = [ { select = "-U1" }, { set_property = { device = "-U1", name = "standby
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open Calculations"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in Calculations, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]

@@ -7,7 +7,7 @@ use crate::{PinFix, Problem, ProblemKind, pin_fix};
 /// The repair of `problem`, or `None` when choosing it takes a person. One undo step.
 pub fn quick_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
     match problem.kind {
-        ProblemKind::PinNames => pin_fix(project, problem),
+        ProblemKind::PinNames | ProblemKind::Plc => pin_fix(project, problem),
         ProblemKind::ZeroLengthWire => remove(&problem.at, "Delete the empty wire"),
         // Two wires between the same pins: the second goes. One wire across a device: it goes.
         ProblemKind::RedundantWire => remove(

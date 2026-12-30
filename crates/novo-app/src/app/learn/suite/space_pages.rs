@@ -42,11 +42,11 @@ pub(in crate::app) fn map_drawn_line() -> String {
 fn map_count(slot: usize, by: usize) {
     MAP_DRAWN[slot].fetch_add(by, std::sync::atomic::Ordering::Relaxed);
 }
-const NODE_R: f32 = 15.0;
+pub(in crate::app::learn) const NODE_R: f32 = 15.0;
 
 /// A circle of the path in one of its states.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Dot {
+pub(in crate::app::learn) enum Dot {
     Done,
     Current,
     Todo,
@@ -83,7 +83,13 @@ fn clipped(
     painter.galley(rect.min, galley, color);
 }
 
-fn paint_dot(painter: &egui::Painter, c: egui::Pos2, m: &Metal, dot: Dot, selected: bool) {
+pub(in crate::app::learn) fn paint_dot(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    m: &Metal,
+    dot: Dot,
+    selected: bool,
+) {
     match dot {
         Dot::Done => {
             painter.circle_filled(c, NODE_R, m.accent);
@@ -1174,6 +1180,25 @@ impl NovoApp {
                         ui.weak(line);
                         if ui.button(self.learn.say("level_all")).clicked() {
                             self.learn.all_level = None;
+                        }
+                        return;
+                    }
+                    // Drafts are hidden, so their words found nothing (walk B7-69).
+                    let drafts = if words.is_empty() || self.learn.show_drafts {
+                        0
+                    } else {
+                        self.learn.show_drafts = true;
+                        let n = self.suite_matches(&Section::Home, &words).len();
+                        self.learn.show_drafts = false;
+                        n
+                    };
+                    if drafts > 0 {
+                        let line = self
+                            .learn
+                            .say_with("no_match_drafts", &[("n", &drafts.to_string())]);
+                        ui.weak(line);
+                        if ui.button(self.learn.say("show_drafts")).clicked() {
+                            self.learn.show_drafts = true;
                         }
                         return;
                     }

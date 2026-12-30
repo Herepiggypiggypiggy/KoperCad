@@ -296,6 +296,7 @@ fn build_sheets(reports: &[&ReportOutput], options: &ReportPdfOptions) -> Vec<Sh
                         section: 0,
                         rows: 0..k,
                         continued: false,
+                        also: Vec::new(),
                     };
                     let layout = layout_page(&single, &first, &setup);
                     let layout = translate_layout(&layout, &options.language);
@@ -325,6 +326,7 @@ fn build_sheets(reports: &[&ReportOutput], options: &ReportPdfOptions) -> Vec<Sh
                             section: 0,
                             rows: start..end,
                             continued: true,
+                            also: Vec::new(),
                         });
                         start = end;
                     }

@@ -172,9 +172,15 @@ struct Rig<'a> {
 
 impl<'a> Rig<'a> {
     fn new(plant: &'a Plant) -> Rig<'a> {
+        Rig::with(
+            plant,
+            Cog::from_texts("pnoz-x3p.cog.toml", TOML, ST).unwrap(),
+        )
+    }
+
+    fn with(plant: &'a Plant, cog: Cog) -> Rig<'a> {
         let project = plant.doc.project();
         let mut bench = CogBench::new();
-        let cog = Cog::from_texts("pnoz-x3p.cog.toml", TOML, ST).unwrap();
         bench.sync(project, &|_| Ok(cog.clone()));
         let mut hand = PoleState::all_open();
         hand.set_all(project, plant.estop1, true);
@@ -191,7 +197,11 @@ impl<'a> Rig<'a> {
     }
 
     fn run(&mut self, seconds: f64) {
-        for _ in 0..(seconds / 0.02).round() as usize {
+        self.run_in_steps(seconds, 0.02);
+    }
+
+    fn run_in_steps(&mut self, seconds: f64, step: f64) {
+        for _ in 0..(seconds / step).round() as usize {
             let s = self.bench.run(
                 self.plant.doc.project(),
                 &self.netlist,
@@ -200,7 +210,7 @@ impl<'a> Rig<'a> {
                 &self.held,
                 &mut self.clock,
                 &Faults::default(),
-                0.02,
+                step,
             );
             self.held = s.energized.clone();
             self.last = Some(s);
@@ -295,4 +305,23 @@ fn a_block_symbol_without_drawn_contacts_still_switches() {
     rig.run(0.2);
     assert!(!rig.lit(plant.lamp_main));
     assert!(rig.lit(plant.lamp_aux));
+}
+
+/// A live view that runs faster than the clock steps up to a second at a time: the program's timers
+/// keep up.
+#[test]
+fn a_long_step_counts_in_full_for_the_programs_timers() {
+    let toml = "[behavior]\nkind = \"plc_program\"\nprogram = \"late.st\"\n\n[behavior.inputs]\n\
+                \"%IX0.0\" = { sense = \"powered\", terminals = [\"A1\", \"A2\"] }\n\n[behavior.outputs]\n\
+                \"%QX0.0\" = { action = \"switch_contacts\", pairs = [[\"13\", \"14\"]], rest = \"open\" }\n";
+    let st = "PROGRAM Late\nVAR\n on AT %IX0.0 : BOOL;\n out AT %QX0.0 : BOOL;\n t : TON;\nEND_VAR\n\
+              t(IN := on, PT := T#4500ms);\nout := t.Q;\nEND_PROGRAM\n";
+    let plant = plant();
+    for step in [0.02, 0.1, 0.25, 1.0] {
+        let mut rig = Rig::with(&plant, Cog::from_texts("late.cog.toml", toml, st).unwrap());
+        rig.run_in_steps(4.0, step);
+        assert!(!rig.lit(plant.lamp_main), "steps of {step} s: too early");
+        rig.run_in_steps(1.0, step);
+        assert!(rig.lit(plant.lamp_main), "steps of {step} s: late");
+    }
 }

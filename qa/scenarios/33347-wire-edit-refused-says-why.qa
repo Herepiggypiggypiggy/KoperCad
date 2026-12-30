@@ -1,0 +1,52 @@
+@title A refused wire edit says why under its field
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "cable behind the breaker"
+wait 10
+click_text "Does the cable behind the breaker hold up?"
+wait 40
+note step 1 why
+expect "Three jobs for one cable"
+shot 01-why
+click_text "Next"
+wait 5
+note step 2 pick-q1
+expect "Pick the pump 1 breaker"
+click_device -Q1
+wait 8
+shot 02-pick-q1
+note step 3 rated: scroll the Inspector, type 10
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 03-inspector-scrolled
+click_text "Calculation inputs"
+wait 4
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+shot 03-inputs-open
+click 1233 571
+text "10"
+key Enter
+wait 14
+shot 03-rated-typed
+note step 4 pick wire 17
+click 185 380
+wait 120
+shot 04-wire-picked
+scroll 1180 600 1000 line
+wait 4
+scroll 1180 600 -300 line
+wait 6
+click 1155 605
+text "abc"
+key Enter
+wait 20
+expect "Not changed:"
+expect_not "invalid project data"
+shot 05-refused

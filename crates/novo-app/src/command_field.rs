@@ -552,7 +552,11 @@ impl CommandField {
             _ => None,
         };
         self.rect = Some(area.response.rect);
-        if self.open.is_some() && area.response.clicked_elsewhere() {
+        // Next on the lesson card goes on with what is open here.
+        let on_card = ctx
+            .pointer_interact_pos()
+            .is_some_and(|p| crate::card_press::on_card(ctx, p));
+        if self.open.is_some() && area.response.clicked_elsewhere() && !on_card {
             self.close();
         }
         picked
@@ -618,7 +622,14 @@ fn place_body(
                 |ui| {
                     ui.set_width(dims.detail);
                     ui.set_height(dims.height);
-                    pp::detail_pane(ui, rows.get(selected), library, catalog);
+                    // The card is taller than its box for a symbol with a long description and
+                    // several parts: scroll instead of drawing over the lines below (PC2-146).
+                    egui::ScrollArea::vertical()
+                        .id_salt("place_detail")
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            pp::detail_pane(ui, rows.get(selected), library, catalog);
+                        });
                 },
             );
         }

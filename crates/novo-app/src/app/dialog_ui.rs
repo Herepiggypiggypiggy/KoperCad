@@ -139,9 +139,10 @@ mod wrap_tests {
                     visible = ui.clip_rect();
                     // A row wider than the window, as the name and the number fields are.
                     ui.allocate_space(egui::vec2(700.0, 10.0));
+                    let colour = ui.visuals().warn_fg_color;
                     line = wrapped_line(
                         ui,
-                        egui::Color32::YELLOW,
+                        colour,
                         "Limited by: the category of the logic block allows only PL c here",
                     )
                     .rect;

@@ -1,0 +1,53 @@
+@title An emergency stop on the radio also lets go of the joystick beside it: the hoist waits for a new press (PW-B-162)
+@area Live
+@sizes 1920x1080
+open qa/fixtures/radio-hoist.novo
+wait 20
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+click_text "+ Add"
+wait 10
+click_text "Joystick, 2 axes, 3 positions each"
+wait 20
+move 1700 900
+scroll 1700 900 -500
+wait 8
+click 1757 809
+wait 8
+click 1575 860
+wait 30
+shot bound
+move 1700 600
+scroll 1700 600 900
+wait 60
+click 1677 340
+wait 20
+click 1627 592
+wait 120
+click 1825 367
+wait 30
+shot jtab
+click 1695 734
+wait 10
+click 1677 584
+wait 120
+expect "-M1 runs"
+shot up
+click 1677 367
+wait 40
+shot radiotab
+click 1630 569
+wait 120
+shot estop
+click 1694 584
+wait 60
+shot estop-reset
+click 1628 592
+wait 180
+expect_not "-M1 runs"
+shot restarted
+click 1825 340
+wait 40
+shot restarted-stick

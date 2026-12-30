@@ -1,6 +1,7 @@
 # The lesson's rings and notes on the drawing lie under an open window, and so do badge tooltips.
 @title Lesson rings stay under the Safety functions window
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "What a safety function is"

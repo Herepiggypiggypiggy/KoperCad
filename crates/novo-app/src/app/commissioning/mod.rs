@@ -159,6 +159,8 @@ impl CommissioningMode {
     fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
+            // Empty until the person types it: the login name of the machine is not theirs to
+            // put into an exported test sheet.
             who,
             tab: Tab::Checks,
             selected: None,
@@ -776,7 +778,7 @@ impl NovoApp {
             };
             let project: &Project = choice.as_deref().unwrap_or(doc.project());
             mode.generation = generation;
-            mode.large = self.settings.large_buttons || tablet;
+            mode.large = self.settings.touch_layout() || tablet;
             mode.viewer.dir = photos_dir;
             touch_density(ui, mode.large);
             let mut tab = match mode.tab {
@@ -787,42 +789,21 @@ impl NovoApp {
             };
             let mut large = mode.large;
             ui.horizontal(|ui| {
-                let row = ui.scope(|ui| {
-                    widgets::tabs(ui, &mut tab, &["Checks", "Punch", "Redlines", "Test"])
-                });
-                if row.inner {
+                let (changed, rects) = widgets::tabs_with_rects(
+                    ui,
+                    &mut tab,
+                    &["Checks", "Punch", "Redlines", "Test"],
+                );
+                if changed {
                     mode.tab = [Tab::Checks, Tab::Punch, Tab::Redlines, Tab::Test][tab];
                 }
-                // The tabs are one widget of equal quarters.
-                let r = row.response.rect;
-                let third = r.width() / 4.0;
-                let part = |i: f32| {
-                    egui::Rect::from_min_max(
-                        egui::pos2(r.left() + third * i, r.top()),
-                        egui::pos2(r.left() + third * (i + 1.0), r.bottom()),
-                    )
-                };
-                note_rect_in(
-                    ui,
-                    "commissioning.punch",
-                    "Punch tab",
-                    part(1.0),
-                    row.inner && tab == 1,
-                );
-                note_rect_in(
-                    ui,
-                    "commissioning.redlines",
-                    "Redlines tab",
-                    part(2.0),
-                    row.inner && tab == 2,
-                );
-                note_rect_in(
-                    ui,
-                    "commissioning.test",
-                    "Test tab",
-                    part(3.0),
-                    row.inner && tab == 3,
-                );
+                for (i, key, label) in [
+                    (1, "commissioning.punch", "Punch tab"),
+                    (2, "commissioning.redlines", "Redlines tab"),
+                    (3, "commissioning.test", "Test tab"),
+                ] {
+                    note_rect_in(ui, key, label, rects[i], changed && tab == i);
+                }
             });
             // The menu sits on its own row: beside the tabs it took their
             // room and cut the third one off in the narrow side panel.
@@ -838,7 +819,7 @@ impl NovoApp {
             }
             if large != mode.large {
                 mode.large = large;
-                self.settings.large_buttons = large;
+                self.settings.set_touch_layout(large);
             }
             ui.add_space(space::M);
             // The Test tab counts its own wires in words; the bars count every
@@ -947,16 +928,21 @@ impl NovoApp {
         let Some(path) = dialog.save_file() else {
             return;
         };
+        self.write_field_results(&package, &path);
+    }
+
+    /// Writes `package` to `path` and says so.
+    pub(in crate::app) fn write_field_results(&mut self, package: &FieldPackage, path: &Path) {
         let json = package.to_json();
         let size = if json.len() >= 5_000_000 {
             format!(" ({} MB with photos)", json.len() / 1_000_000)
         } else {
             String::new()
         };
-        match write_replacing(&path, json.as_bytes()) {
+        match write_replacing(path, json.as_bytes()) {
             Ok(()) => {
                 self.job_ok(job::FIELD_EXPORT);
-                self.message(Level::Info, format!("Exported {}{size}", path.display()));
+                self.message_file(format!("Exported {}{size}", file_name(path)), path);
             }
             Err(e) => self.job_error(job::FIELD_EXPORT, "Field results not exported", &e, true),
         }
@@ -1217,7 +1203,7 @@ impl NovoApp {
         match result {
             Ok(()) => {
                 self.job_ok(job::PUNCH_PDF);
-                self.message_file(format!("Exported {}", path.display()), &path);
+                self.message_file(format!("Exported {}", file_name(&path)), &path);
                 self.wb.exports.last = Some(path);
             }
             Err(e) => self.job_error(job::PUNCH_PDF, "Punch list not exported", &e, true),
@@ -1287,7 +1273,7 @@ impl NovoApp {
         match result {
             Ok(()) => {
                 self.job_ok(job::REPORT);
-                self.message_file(format!("Exported {}", path.display()), path);
+                self.message_file(format!("Exported {}", file_name(path)), path);
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
@@ -1367,14 +1353,13 @@ fn header_menu(
     } else {
         format!("By {}", mode.who.trim())
     };
-    // Only a click outside closes it: the default closes on any click that is
-    // not held, so clicking into the name box shut the menu.
+    // Stays open while the name is typed: a plain click in the box used to close it.
     let button = egui::containers::menu::MenuButton::new(format!("{name}  {}", icons::DOTS_THREE))
         .config(
             egui::containers::menu::MenuConfig::new()
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
         );
-    let (menu, inner) = button.ui(ui, |ui| {
+    let (response, inner) = button.ui(ui, |ui| {
         ui.set_width(220.0);
         widgets::section_label(ui, "By");
         let who = ui.add(egui::TextEdit::singleline(&mut mode.who).desired_width(f32::INFINITY));
@@ -1448,29 +1433,30 @@ fn header_menu(
         }
         ui.add_space(space::S);
         // The tablet layout always has them on.
-        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
+        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"))
+            .on_hover_text("Bigger targets everywhere; the same as View > Touch layout.");
     });
     // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
     // inside has its own anchor). The PDF item stands in until the menu is open.
-    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu);
+    note_ctx(ui.ctx(), "commissioning.who", "By menu", &response);
     if inner.is_none() {
         note_ctx(
             ui.ctx(),
             "commissioning.report",
             "Write PDF report item",
-            &menu,
+            &response,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_export",
             "Export field results item",
-            &menu,
+            &response,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_import",
             "Import field results item",
-            &menu,
+            &response,
         );
     }
     (export, field)
@@ -1557,12 +1543,15 @@ fn checks_tab(
         // The card keeps to part of the panel and scrolls inside itself, so
         // the list below always has room (on a tablet it filled the column).
         let card_height = (ui.available_height() - 70.0).max(200.0);
+        // The note box and its hint open above the check rows and push them out of the card.
+        let reveal_fail = mode.focus_note;
         egui::ScrollArea::vertical()
             .id_salt("walk_card")
             .max_height(card_height)
             .auto_shrink([false, true])
             .show(ui, |ui| {
-                walk_card(ui, mode, project, info, step, current, go);
+                walk_card(ui, mode, project, info, step);
+                walk_buttons(ui, mode, project, info, current, go);
                 ui.add_space(space::S);
                 ui.horizontal(|ui| {
                     ui.add(
@@ -1623,6 +1612,9 @@ fn checks_tab(
                         ui.label(check.label());
                         let pass = ui.button("Pass");
                         let fail = ui.button("Fail");
+                        if reveal_fail && mode.fail_pending.is_some_and(|(_, c)| c == check) {
+                            fail.scroll_to_me(None);
+                        }
                         if first {
                             note_ctx(ui.ctx(), "commissioning.pass", "Pass button", &pass);
                             note_ctx(ui.ctx(), "commissioning.fail", "Fail button", &fail);
@@ -1665,16 +1657,20 @@ fn checks_tab(
                             });
                         }
                     }
-                    if let Some(r) = mode.store.record(info.target, check)
-                        && !r.by.is_empty()
-                    {
+                    if let Some(r) = mode.store.record(info.target, check) {
                         let detail = [r.value.as_str(), r.note.as_str()]
                             .iter()
                             .filter(|t| !t.is_empty())
                             .copied()
                             .collect::<Vec<_>>()
                             .join(" · ");
-                        ui.weak(format!("{}, {} {detail}", r.by, shown_time(&r.at)));
+                        // Without a name the time and what was measured still belong to the tick.
+                        let by = if r.by.is_empty() {
+                            "No name"
+                        } else {
+                            r.by.as_str()
+                        };
+                        ui.weak(format!("{by}, {} {detail}", shown_time(&r.at)));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -1725,7 +1721,8 @@ fn checks_tab(
                             })
                             .color(p.text_tertiary),
                         );
-                        widgets::section_label(ui, &name);
+                        // The count takes its room first; a long page name is
+                        // cut short instead of running under it.
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let color = if done.failed > 0 {
                                 p.error
@@ -1736,6 +1733,13 @@ fn checks_tab(
                                 egui::RichText::new(format!("{}/{}", done.done(), done.total))
                                     .monospace()
                                     .color(color),
+                            );
+                            ui.with_layout(
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                                    widgets::section_label(ui, &name);
+                                },
                             );
                         });
                     });
@@ -1902,20 +1906,12 @@ fn walk_card(
     project: &Project,
     info: &TargetInfo,
     step: Option<&WireStep>,
-    current: Option<PageId>,
-    go: &mut Option<Place>,
 ) {
     let p = Palette::of(ui);
-    let open = info
-        .target
-        .checks()
-        .iter()
-        .filter(|&&c| mode.store.state(info.target, c) == CheckState::Pending)
-        .count();
     let order = mode.walk_order(project);
     if let Some(at) = order.iter().position(|i| i.target == info.target) {
         ui.label(
-            egui::RichText::new(format!("{} of {}", at + 1, order.len()))
+            egui::RichText::new(format!("{} of {} in walking order", at + 1, order.len()))
                 .small()
                 .color(p.text_tertiary),
         );
@@ -1970,8 +1966,9 @@ fn walk_card(
         end(ui, "FROM", &step.from, &step.ferrule_from);
         end(ui, "TO  ", &step.to, &step.ferrule_to);
         let mut facts = Vec::new();
-        if let Some(mm) = step.length_mm {
-            facts.push(format!("cut length {mm:.0} mm"));
+        if let Some(mm) = step.cut_mm {
+            let tilde = if step.cut_estimated { "~" } else { "" };
+            facts.push(format!("cut length {tilde}{mm:.0} mm"));
         }
         if let Some(s) = step.cross_section_mm2 {
             facts.push(format!("{s} mm\u{b2}"));
@@ -1997,6 +1994,30 @@ fn walk_card(
             ui.label(egui::RichText::new(format!("Page {pages}")).color(p.text_secondary));
         }
     }
+}
+
+/// The big tick and the walk's Back, Skip and 3D. Compact unless Large buttons is on, so Pass
+/// and Fail of each check below stay in view on a low screen.
+fn walk_buttons(
+    ui: &mut egui::Ui,
+    mode: &mut CommissioningMode,
+    project: &Project,
+    info: &TargetInfo,
+    current: Option<PageId>,
+    go: &mut Option<Place>,
+) {
+    let p = Palette::of(ui);
+    let (tick_height, step_height) = if mode.large {
+        (52.0, 40.0)
+    } else {
+        (36.0, 24.0)
+    };
+    let open = info
+        .target
+        .checks()
+        .iter()
+        .filter(|&&c| mode.store.state(info.target, c) == CheckState::Pending)
+        .count();
     ui.add_space(space::S);
     let label = if open == 0 {
         "All decided".to_owned()
@@ -2020,7 +2041,7 @@ fn walk_card(
         )
         .fill(p.accent)
         .stroke(egui::Stroke::NONE)
-        .min_size(egui::vec2(ui.available_width(), 52.0)),
+        .min_size(egui::vec2(ui.available_width(), tick_height)),
     );
     let vouch = info
         .target
@@ -2032,7 +2053,7 @@ fn walk_card(
         .join(" and ");
     if tick
         .on_hover_text(format!(
-            "Records {vouch} as passed by {} and goes to the next one",
+            "Records {vouch} as passed by {} and goes to the next one\nF fail, N not applicable, Backspace back",
             if mode.who.trim().is_empty() {
                 "you"
             } else {
@@ -2048,7 +2069,7 @@ fn walk_card(
         if ui
             .add_enabled(
                 !mode.walked.is_empty(),
-                egui::Button::new("Back").min_size(egui::vec2(0.0, 40.0)),
+                egui::Button::new("Back").min_size(egui::vec2(0.0, step_height)),
             )
             .on_hover_text("Take back the last pass")
             .clicked()
@@ -2056,7 +2077,7 @@ fn walk_card(
             mode.back(project, current, go);
         }
         if ui
-            .add(egui::Button::new("Skip").min_size(egui::vec2(0.0, 40.0)))
+            .add(egui::Button::new("Skip").min_size(egui::vec2(0.0, step_height)))
             .on_hover_text("Go to the next one without deciding this one")
             .clicked()
             && let Some(next) = mode.next(project, mode.selected, current)
@@ -2067,7 +2088,7 @@ fn walk_card(
             && ui
                 .add(
                     egui::Button::new(format!("{} 3D", icons::canvas::VIEW_3D))
-                        .min_size(egui::vec2(0.0, 40.0)),
+                        .min_size(egui::vec2(0.0, step_height)),
                 )
                 .on_hover_text("Show this wire in the 3D view")
                 .clicked()
@@ -2075,7 +2096,6 @@ fn walk_card(
             mode.show_3d = Some(w);
         }
     });
-    ui.weak("F fail · N n/a · Backspace back");
 }
 
 /// F fails, N marks not applicable (the first open check of the target in
@@ -2269,6 +2289,12 @@ fn punch_tab(
                     mode.selected = Some(info.target);
                     *go = place_of(project, info, current);
                 }
+                // What the person typed: engineering reads it here. The row above cuts a long
+                // title off, so it is written out with the text.
+                if !item.note.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&item.title).weak()).wrap());
+                    ui.add(egui::Label::new(&item.note).wrap());
+                }
                 ui.horizontal_wrapped(|ui| {
                     let moves: &[(&str, PunchState)] = match item.state {
                         PunchState::Open => &[("Fixed", PunchState::Fixed)],
@@ -2428,4 +2454,11 @@ mod tests {
     mod signature;
     mod viewer;
     mod walk;
+}
+
+/// The file's own name, for a message: the folder is a button away, and the full path carries
+/// the account name.
+pub(super) fn file_name(path: &std::path::Path) -> std::borrow::Cow<'_, str> {
+    path.file_name()
+        .map_or_else(|| path.to_string_lossy(), |n| n.to_string_lossy())
 }

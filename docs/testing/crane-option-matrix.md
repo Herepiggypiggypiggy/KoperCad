@@ -7,7 +7,7 @@ with `build_spec` and runs the gate on it.
 
 | Test | What it runs |
 | --- | --- |
-| `exhaustive_pairs_...` | per project kind a covering array: every pair of answers of two fields appears in one combination. A pull request runs one kind (rotating with `CRANE_MATRIX_SEED`), the nightly run all eight. |
+| `exhaustive_pairs_part_1..4_...` | per project kind a covering array: every pair of answers of two fields appears in one combination. A pull request runs one kind (rotating with `CRANE_MATRIX_SEED`), the nightly run all eight. The set is dealt over four tests so that none runs long. |
 | `random_combinations_...` | seeded random combinations over the whole space (12 on a pull request, 300 nightly). |
 | `golden_design_reports_...` | five named combinations, design report and page list compared with `tests/crane_golden/*.md`. `UPDATE_GOLDEN=1` rewrites them; the diff is the review. |
 | `the_pair_set_covers_...`, `the_option_space_...` | the enumeration itself: it must keep covering the wizard. |

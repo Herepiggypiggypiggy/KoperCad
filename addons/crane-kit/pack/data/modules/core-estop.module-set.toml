@@ -81,6 +81,15 @@ id = "estop-stop-cat-open"
 severity = "info"
 text = "Stop category 1 selected: timing and drive reaction are to confirm."
 
+[[module.test]]
+text = "Each emergency stop button opens both channels and drops the main contactor."
+
+[[module.test]]
+text = "After an emergency stop nothing moves until the reset button is pressed and a new command is given."
+
+[[module.test]]
+text = "A welded main contactor feedback contact prevents the reset."
+
 [[module.page]]
 id = "main_contactor"
 title = "Main contactor and feeders"
@@ -136,7 +145,7 @@ title = "E-stop chain, safety relay and main contactor"
 function = "WCTL"
 location = "+A{crane}P1"
 kind = "circuit"
-explain = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed the safety relay closes the main contactor and releases the control voltage after the E-stop. Any E-stop contact opening drops both at once."
+explain = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed the safety relay releases the control voltage after the E-stop and passes the supply for the main contactor. The main contactor itself needs a separate press of Control on. Any E-stop contact opening drops both at once."
 devices = [
  {id = "Ks", tag = "K", symbol = "safety_relay_2ch", col = 5, guide = "plc-or-relay-out", slot = "relay.safety.2ch", note = "supply from CE, outputs 13-14 and 23-24 in series to the main contactor, 33-34 releases rail CO, 41-42 NC reports the stop state"},
  {id = "Qc", tag = "Q", symbol = "contactor_coil", col = 8, guide = "switching", slot = "", note = "coil of the main contactor, same tag as the power poles on the main contactor page", parent = "main_contactor.Qc"},
@@ -174,7 +183,8 @@ wires = [
  {from = "Kr.A2", to = "rail:C0", note = "", when = ["estop.reset_remote"]},
  ["rail:CC", "Ks.13", "coil supply through two safety outputs"],
  ["Ks.14", "Ks.23", ""],
- ["Ks.24", "Qc.A1", ""],
+ ["Ks.24", "ip:QC_SAFETY", "to the Control on circuit"],
+ ["ip:QC_ON", "Qc.A1", "from the Control on circuit"],
  ["Qc.A2", "rail:C0", ""],
  ["rail:CC", "Ks.33", ""],
  ["Ks.34", "rail:CO", "control voltage after the E-stop"],
@@ -189,6 +199,8 @@ ips = [
  {name = "ES_B_FROM_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile == 'radio_4x1'", "crane.kind == 'safety_plc'"]},
  {name = "ES_B_TO_SAFETY", partner = "ext:controller", when = ["controller.kind != 'none'", "radio.profile == 'radio_4x1'", "crane.kind == 'safety_plc'"]},
  {name = "RESET_REQ", partner = "ext:controller.radio", when = ["estop.reset_remote"]},
+ {name = "QC_SAFETY", partner = "control_on"},
+ {name = "QC_ON", partner = "control_on"},
  {name = "MAIN_CONTACTOR_FB", partner = "ext:tandem.interface", when = ["tandem.active"]},
 ]
 terminals = [
@@ -198,6 +210,58 @@ terminals = [
  {strip = "-T4", fn = "E-stop B2"},
 ]
 cables = []
+
+[[module.page]]
+id = "control_on"
+title = "Control on: nothing moves until commanded again"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "After any stop the main contactor stays out until Control on is pressed, and the press is refused while a motion is commanded. Control on counts only after it has been seen released since the control voltage came back, so a stuck button does nothing. With remote reset, the first press resets the emergency stop and a second, new press switches the control on. A tripped motor protection drops the main contactor. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Son", tag = "S", symbol = "pushbutton_no", col = 1, guide = "relay-or-plc-in", slot = "pushbutton", note = "Control on button, in the door next to the reset button"},
+ {id = "Kra", tag = "K", symbol = "relay_contact_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "remote reset signal also asks for Control on", when = ["estop.reset_remote"], parent = "estop.Kr"},
+ {id = "Kon", tag = "K", symbol = "relay_coil", col = 5, guide = "switching", slot = "relay.aux.2co", note = "Control on asked, fed before the safety relay"},
+ {id = "Kar", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "armed: Control on was seen released"},
+ {id = "Konb", tag = "K", symbol = "relay_contact_nc", col = 3, guide = "relay-or-plc-in", slot = "", note = "arms only while Control on is released", parent = "control_on.Kon"},
+ {id = "Karh", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "keeps itself armed", parent = "control_on.Kar"},
+ {id = "Kmv", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.2co", note = "a motion is commanded"},
+ {id = "Ktr", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.aux.2co", note = "a motor protection has tripped"},
+ {id = "Ktrn", tag = "K", symbol = "relay_contact_nc", col = 11, guide = "protection", slot = "", note = "drops the main contactor on a trip", parent = "control_on.Ktr"},
+ {id = "Kono", tag = "K", symbol = "relay_contact_no", col = 10, guide = "protection", slot = "", note = "Control on pressed", parent = "control_on.Kon"},
+ {id = "Karo", tag = "K", symbol = "relay_contact_no", col = 9, guide = "protection", slot = "", note = "armed", parent = "control_on.Kar"},
+ {id = "Kmvn", tag = "K", symbol = "relay_contact_nc", col = 7, guide = "protection", slot = "", note = "no motion commanded", parent = "control_on.Kmv"},
+ {id = "Qh", tag = "Q", symbol = "contact_no", col = 8, guide = "protection", slot = "", note = "main contactor holds itself in", parent = "estop.Qc"},
+]
+wires = [
+ ["rail:CC", "Son.13", ""],
+ ["Son.14", "Kon.A1", ""],
+ ["Kon.A2", "rail:C0", ""],
+ {from = "rail:CC", to = "Kra.1", note = "", when = ["estop.reset_remote"]},
+ {from = "Kra.2", to = "Kon.A1", note = "", when = ["estop.reset_remote"]},
+ ["rail:CO", "Konb.1", ""],
+ ["Konb.2", "Kar.A1", ""],
+ ["rail:CO", "Karh.1", ""],
+ ["Karh.2", "Kar.A1", ""],
+ ["Kar.A2", "rail:C0", ""],
+ ["ip:BUS_MOVING", "Kmv.A1", ""],
+ ["Kmv.A2", "rail:C0", ""],
+ ["ip:BUS_TRIPPED", "Ktr.A1", ""],
+ ["Ktr.A2", "rail:C0", ""],
+ ["ip:QC_SAFETY", "Ktrn.1", ""],
+ ["Ktrn.2", "Kono.1", ""],
+ ["Kono.2", "Karo.1", ""],
+ ["Karo.2", "Kmvn.1", ""],
+ ["Kmvn.2", "ip:QC_ON", ""],
+ ["Ktrn.2", "Qh.13", ""],
+ ["Qh.14", "ip:QC_ON", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+ {name = "QC_SAFETY", partner = "estop"},
+ {name = "QC_ON", partner = "estop"},
+]
 
 [[module.page]]
 id = "feedback"

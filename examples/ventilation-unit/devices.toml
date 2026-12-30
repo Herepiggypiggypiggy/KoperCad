@@ -26,7 +26,7 @@ rated_current_a = 63.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -171,6 +171,7 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 [[device]]
 tag = "=VNT+FLD-M11"
 description = "Supply fan"
+props = { "power_kw" = 2.2 }
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
@@ -201,6 +202,7 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 [[device]]
 tag = "=VNT+FLD-M12"
 description = "Extract fan"
+props = { "power_kw" = 2.2 }
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]

@@ -20,8 +20,8 @@ project = "@example:pump-station"
 
 [[step]]
 id = "intro"
-title = "A drive changes the speed, not the torque"
-title_nl = "Een aandrijving verandert de snelheid, niet het koppel"
+title = "A drive changes the speed, and above 50 Hz the torque"
+title_nl = "Een regelaar verandert het toerental, en boven 50 Hz het koppel"
 text = """
 A frequency drive sets the speed of a motor by setting the frequency it feeds. The voltage has to follow the frequency, or the motor flux collapses. What torque is left at each speed? The pump motor of the pump station shows it.
 """
@@ -68,19 +68,19 @@ text_nl = """
 Onder de venstertitel beschrijft een regel de motor: 4 polen, 400 V, 50 Hz, nominaal 14,8 N·m bij 1419 rpm, nominale stroom 4,6 A. Dit zijn typische waarden voor een motor van 2,2 kW, geen typeplaatje, en het venster zegt dat het een schatting is.
 """
 how = [
-  "Read the line above the chart: poles, volts, hertz, rated torque, rated current.",
+  "Read the line above the table: poles, volts, hertz, rated torque, rated current.",
   "Press Next when you have read it.",
 ]
 how_nl = [
-  "Lees de regel boven de grafiek: polen, volt, hertz, nominaal koppel, nominale stroom.",
+  "Lees de regel boven de tabel: polen, volt, hertz, nominaal koppel, nominale stroom.",
   "Druk op Next als je hem gelezen hebt.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The line sits just under the Motor box, above the chart.",
+  "The line sits just under the Motor box, above the table.",
 ]
 hints_nl = [
-  "De regel staat net onder het vak Motor, boven de grafiek.",
+  "De regel staat net onder het vak Motor, boven de tabel.",
 ]
 
 [[step]]
@@ -122,19 +122,21 @@ text_nl = """
 Zoek de rij van 50 Hz: 400 V, nominaal koppel bij 1419 rpm en 4,6 A, gebied constant flux, Breakdown 63 N·m. Nu de rij van 60 Hz: nog steeds 400 V, Breakdown 50 N·m, flux 0,80, gebied field weakening. De rij van 87 Hz toont een waarschuwingsdriehoek waar het nominale punt zou staan.
 """
 how = [
-  "Scroll the window down to the table under the chart.",
+  "Scroll the window down to the table under Result.",
+  "If Region is cut off on the right, press the expand button at the top right of the window.",
   "Compare the columns Volts, Breakdown N·m, Flux and Region in the rows 50 Hz and 60 Hz.",
 ]
 how_nl = [
-  "Scroll het venster omlaag naar de tabel onder de grafiek.",
+  "Scroll het venster omlaag naar de tabel onder Result.",
+  "Is Region rechts afgesneden, druk op de uitbreidknop rechtsboven in het venster.",
   "Vergelijk de kolommen Volts, Breakdown N·m, Flux en Region in de rijen 50 Hz en 60 Hz.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The table is below the chart. Press Run if the window says Out of date. If the right edge of the table is cut off, press the expand button at the top right of the window.",
+  "The table is under Result, above the chart. Press Run if the window says Out of date. If the right edge of the table is cut off, press the expand button at the top right of the window.",
 ]
 hints_nl = [
-  "De tabel staat onder de grafiek. Druk op Run als het venster Out of date zegt. Is de rechterkant van de tabel afgesneden, druk dan op de uitbreidknop rechtsboven in het venster.",
+  "De tabel staat onder Result, boven de grafiek. Druk op Run als het venster Out of date zegt. Is de rechterkant van de tabel afgesneden, druk dan op de uitbreidknop rechtsboven in het venster.",
 ]
 
 [[step]]
@@ -142,8 +144,8 @@ id = "done"
 title = "What you can say now"
 title_nl = "Wat je nu kunt zeggen"
 text = """
-Up to the rated frequency a drive keeps the flux, and so the torque, constant by raising the voltage with the frequency. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
+Up to the rated frequency a drive raises the voltage with the frequency to hold the flux, and so the torque, up; at very low speed the flux still falls short, as the table shows. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
 """
 text_nl = """
-Tot de nominale frequentie houdt een regelaar de flux, en dus het koppel, constant door de spanning met de frequentie te laten stijgen. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
+Tot de nominale frequentie verhoogt een regelaar de spanning met de frequentie om de flux, en dus het koppel, op peil te houden; heel langzaam schiet de flux toch tekort, zoals de tabel toont. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
 """

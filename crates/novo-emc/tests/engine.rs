@@ -94,7 +94,7 @@ fn motor_and_analog_in_one_duct_are_a_rule_finding_with_a_worked_score() {
         .iter()
         .find(|m| m.label.starts_with("Induced"))
         .unwrap();
-    assert!(v.value.contains("10 A/us"), "{}", v.value);
+    assert!(v.value.contains("10 A/µs"), "{}", v.value);
     // The reasons of a score add up to the score.
     let s = report.score_of(Subject::Run(2)).unwrap();
     assert_eq!(s.reasons.iter().map(|r| r.points).sum::<u32>(), s.points);
@@ -855,6 +855,7 @@ fn motor_cable_input(len_m: Option<f64>, maker: Option<f64>) -> Input {
     let mut i = input(runs, vec![]);
     i.cables.push(CableData {
         id: 100,
+        tag: "-W1".into(),
         length_m: len_m,
         core_shield_pf_per_m: maker,
     });
