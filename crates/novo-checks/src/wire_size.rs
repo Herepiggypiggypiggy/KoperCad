@@ -351,6 +351,15 @@ fn owner(project: &Project, symbol: SymbolId) -> (u8, u64) {
     }
 }
 
+/// A wire that ends on the analog input of a drive (a 4-20 mA loop).
+fn on_analog_input(project: &Project, wire: &Wire) -> bool {
+    [wire.from, wire.to].iter().any(|end| {
+        end.as_pin()
+            .and_then(|p| project.symbol(p.symbol))
+            .is_some_and(|s| s.symbol.0.ends_with("/drives/analog_input"))
+    })
+}
+
 /// The two devices a wire joins, smaller first: the phases of one run lie
 /// between the same two devices even when each ends on its own terminal.
 pub(crate) fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
@@ -488,6 +497,10 @@ pub fn size_from(
             let Some(wire) = project.wire(wire_id) else {
                 continue;
             };
+            // A signal loop carries milliamps: the drive's breaker is not what sizes it.
+            if on_analog_input(project, wire) {
+                continue;
+            }
             // A lead of a star-delta motor carries its share of the current.
             // An overload relay on the way to every load gives the overload
             // protection (IEC 60364-4-43 §433.1, §433.2.2), so the breaker or

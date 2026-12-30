@@ -28,6 +28,7 @@ fn set() -> (tempfile::TempDir, Drive) {
     d.frame();
     assert!(d.app.wb.live.on, "the live view starts with it");
     d.app.wb.live.cogs.allow_pending_for_test();
+    d.reset_and_start();
     for n in 1..=3 {
         let project = d.app.backend.document().unwrap().project();
         let tag = format!("=PS+CAB-S1{n}2");

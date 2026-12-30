@@ -129,6 +129,9 @@ fn an_empty_tank_a_wet_bund_and_no_flow_stop_the_dosing() {
             coil(4.5, PUMP_1, false, "also by hand"),
             op(5.0, TANK, true),
             op(5.0, FLOW, false),
+            // The empty tank dropped the hand latch, so hand needs Start again.
+            op(5.1, "=DS+CAB-S61", true),
+            op(5.2, "=DS+CAB-S61", false),
             coil(
                 5.5,
                 PUMP_1,

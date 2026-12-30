@@ -15,6 +15,7 @@ fn station() -> (tempfile::TempDir, Drive) {
     d.app.toggle_dosing_tank();
     d.frame();
     assert!(d.app.wb.live.on, "the live view starts with it");
+    d.reset_and_start();
     for tag in ["=DS+CAB-S112", "=DS+CAB-S122"] {
         operate(&mut d, tag, "selector_no");
     }

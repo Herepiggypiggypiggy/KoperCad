@@ -27,7 +27,19 @@ fn a_pit_that_fills_up_is_in_the_alarm_log() {
     d.app.toggle_pump_pit();
     d.app.toggle_alarms();
     d.frame();
-    assert!(d.app.wb.live.alarms.log.entries().is_empty());
+    d.reset_and_start();
+    // The emergency stop waiting for its reset stood until the buttons were pressed.
+    assert!(
+        d.app
+            .wb
+            .live
+            .alarms
+            .log
+            .entries()
+            .iter()
+            .all(|e| e.went_s.is_some()),
+        "an alarm stands after Reset and Start"
+    );
     let app = &mut d.app;
     let project = app.backend.document().unwrap().project();
     for _ in 0..3600 {
@@ -56,5 +68,15 @@ fn a_pit_that_fills_up_is_in_the_alarm_log() {
     // The window shows it, and a reset of the plant forgets it.
     d.frame();
     d.app.wb.live.alarms.reset();
-    assert!(d.app.wb.live.alarms.log.entries().is_empty());
+    let entries: Vec<String> = d
+        .app
+        .wb
+        .live
+        .alarms
+        .log
+        .entries()
+        .iter()
+        .map(|e| format!("{e:?}"))
+        .collect();
+    assert!(entries.is_empty(), "{entries:#?}");
 }

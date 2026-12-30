@@ -1,6 +1,6 @@
 format = 1
 id = "booster-pressure-control"
-version = 1
+version = 2
 status = "ready"
 title = "A booster set keeps the pressure"
 title_nl = "Een drukverhogingsset houdt de druk vast"
@@ -91,13 +91,93 @@ text_nl = """
 Het venster **Booster set** bevat het water van deze tekening. De leidingen zijn leeg, dus de druk ligt ver onder de startdruk en er draaien meteen twee pompen.
 """
 how = [
-  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The contactors **-K11** and **-K12** pull in.",
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The relay **-K90** pulls in. No pump runs yet.",
 ]
 how_nl = [
-  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. Het venster opent en het water loopt. De contactoren **-K11** en **-K12** trekken aan.",
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. Het venster opent en het water loopt. Het relais **-K90** trekt aan. Er draait nog geen pomp.",
 ]
-expect = { all = [ { coil_on = "-K11" }, { coil_on = "-K12" } ] }
-solve = [ { command = "sim.booster" }, { live_process = 5 } ]
+expect = { coil_on = "-K90" }
+solve = [ { command = "sim.booster" }, { live_process = 1 } ]
+
+[[step]]
+id = "estop-page"
+title = "Go to the emergency stop"
+title_nl = "Ga naar de noodstop"
+text = """
+Nothing runs by itself after the supply comes on. First the emergency stop is reset, then the start is given. Both buttons are one page back.
+"""
+text_nl = """
+Na het inschakelen van de spanning start niets vanzelf. Eerst wordt de noodstop gereset, daarna volgt de start. Beide knoppen staan één pagina terug.
+"""
+how = [
+  "Press {key:nav.previous_page} (Page Up). The page **Emergency stop, reset and start** opens.",
+]
+how_nl = [
+  "Druk op {key:nav.previous_page} (Page Up). De pagina **Emergency stop, reset and start** opent.",
+]
+expect = { page = "Emergency stop, reset and start" }
+solve = [ { page = "Emergency stop, reset and start" } ]
+
+[[step]]
+id = "reset-estop"
+title = "Reset the emergency stop"
+title_nl = "Reset de noodstop"
+text = """
+The button **-S60** resets the safety relay. The reset only makes a start possible: nothing runs yet.
+"""
+text_nl = """
+De knop **-S60** reset het veiligheidsrelais. De reset maakt een start alleen mogelijk: er draait nog niets.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of **-S60**, then let go. The relays **-K61** and **-K62** pull in. If a window covers the button, drag it aside.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van **-S60** en laat los. De relais **-K61** en **-K62** trekken aan. Ligt er een venster over de knop, sleep het dan opzij.",
+]
+point = { at = { device = "-S60" } }
+expect = { coil_on = "-K61" }
+solve = [ { live_pole = { device = "-S60" } } ]
+
+[[step]]
+id = "start"
+title = "Give the start"
+title_nl = "Geef de start"
+text = """
+The button **-S61** switches the control supply on. After an emergency stop or a power failure it has to be given again.
+"""
+text_nl = """
+De knop **-S61** zet de stuurspanning aan. Na een noodstop of een stroomstoring moet die opnieuw gegeven worden.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of **-S61**, then let go. The relay **-K65** stays on.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van **-S61** en laat los. Het relais **-K65** blijft aan.",
+]
+point = { at = { device = "-S61" } }
+expect = { coil_on = "-K65" }
+solve = [ { live_pole = { device = "-S61" } } ]
+
+[[step]]
+id = "back"
+title = "Back to the pumps"
+title_nl = "Terug naar de pompen"
+text = """
+The control supply is on. Go back to the contactors and watch the pumps being called.
+"""
+text_nl = """
+De stuurspanning staat aan. Ga terug naar de contactoren en zie de pompen aangeroepen worden.
+"""
+how = [
+  "Press {key:nav.next_page} (Page Down). The page **Control: pumps 1 to 3** opens.",
+  "The contactors **-K11** and **-K12** pull in.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} (Page Down). De pagina **Control: pumps 1 to 3** opent.",
+  "De contactoren **-K11** en **-K12** trekken aan.",
+]
+expect = { all = [ { page = "Control: pumps 1 to 3" }, { all = [ { coil_on = "-K11" }, { coil_on = "-K12" } ] } ] }
+solve = [ { page = "Control: pumps 1 to 3" }, { live_process = 5 } ]
 
 [[step]]
 id = "stop"

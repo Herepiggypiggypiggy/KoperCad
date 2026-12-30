@@ -15,6 +15,8 @@ use novo_sim::walkthrough::{self, Action, Check, MotorIs, Verdict, Walkthrough};
 use super::pit::{FLOAT_KEY, PUMP_KEY, PUMP_WATCH_KEY};
 use super::{booster, cooling};
 
+/// How long a button is held, and let go before the next one, s.
+const PRESS_S: f64 = 0.5;
 /// Time the relays, the controller and the starters get after each move, s.
 const SETTLE_S: f64 = 0.6;
 
@@ -148,6 +150,8 @@ pub struct Station {
     pumps: Vec<Pump>,
     alarm: Option<String>,
     stop: Option<String>,
+    /// The reset and Start buttons of the emergency stop circuit, where the drawing has one.
+    start: Vec<String>,
 }
 
 /// One test, with what to do on site.
@@ -239,6 +243,10 @@ impl Station {
             pumps,
             alarm: by("H90", "Alarm"),
             stop: by("S01", "Emergency stop"),
+            start: [("S60", "Emergency stop reset"), ("S61", "Start")]
+                .iter()
+                .filter_map(|(level, words)| by(level, words))
+                .collect(),
         })
     }
 
@@ -398,6 +406,8 @@ impl<'a> Script<'a> {
         // Every test begins with a station that has done its work: a booster set without pressure
         // would call all its pumps.
         script.place(Water::Enough);
+        // Start last: the release has to be in when the button is pressed.
+        script.start();
         script
     }
 
@@ -420,6 +430,23 @@ impl<'a> Script<'a> {
             pin: None,
             operated,
         });
+    }
+
+    /// Presses the reset and Start buttons, as after every loss of the supply.
+    fn start(&mut self) {
+        let station = self.station;
+        for tag in &station.start {
+            self.operate(tag, true);
+            self.t += PRESS_S;
+            self.operate(tag, false);
+            self.t += PRESS_S;
+        }
+        if !station.start.is_empty() {
+            self.test.steps.push(format!(
+                "Press the emergency stop reset, then Start ({})",
+                station.start.join(", ")
+            ));
+        }
     }
 
     fn water(&mut self, water: Water) {
