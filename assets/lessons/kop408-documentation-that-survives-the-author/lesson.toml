@@ -35,10 +35,10 @@ id = "devices"
 title = "Open the device list"
 title_nl = "Open de apparatenlijst"
 text = """
-This is what a stranger reads first. Each device has a tag, a description and an order number. A blank description is a question that nobody is left to answer.
+This is what a stranger reads first. Each device has a tag, a description and an order number. A blank description is a question that nobody is left to answer. In this example -X0 and -X1 have none: in real work you would fill them in before handover.
 """
 text_nl = """
-Dit leest een vreemde als eerste. Elk apparaat heeft een tag, een omschrijving en een bestelnummer. Een lege omschrijving is een vraag die niemand meer kan beantwoorden.
+Dit leest een vreemde als eerste. Elk apparaat heeft een tag, een omschrijving en een bestelnummer. Een lege omschrijving is een vraag die niemand meer kan beantwoorden. In dit voorbeeld hebben -X0 en -X1 er geen: in echt werk vul je ze in vóór de overdracht.
 """
 how = [
   "Press {key:view.command_palette}, type device list and press Enter.",

@@ -51,8 +51,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat-on"
 title = "Turn on Heat"
 title_nl = "Zet Heat aan"
-text = "The Heat panel opens beside the plate and starts a run by itself, because the automatic-run tick box is on. A run takes a short while; the plate fills with colour as it goes."
-text_nl = "Het Heat-paneel opent naast de plaat en start zelf een run, omdat het vinkje voor automatisch rekenen aanstaat. Een run duurt even; de plaat kleurt terwijl hij loopt."
+text = "The Heat panel opens beside the plate and starts a run by itself, because the automatic-run tick box is on. A run takes minutes (much longer at Thorough); the plate fills with colour as it goes. A line that reads Not converged, not final means it hit its time limit: read it as provisional."
+text_nl = "Het Heat-paneel opent naast de plaat en start zelf een run, omdat het vinkje voor automatisch rekenen aanstaat. Een run duurt minuten (bij Thorough veel langer); de plaat kleurt terwijl hij loopt. Een regel Not converged, not final betekent dat de tijdslimiet is bereikt: lees hem als voorlopig."
 how = [
   "Click {ui:cabinet.heat} in the Cabinet bar (under More in a narrow window), or press {key:heat.toggle}.",
 ]
@@ -92,10 +92,10 @@ title_nl = "Waar de warmte van elk component heen gaat"
 text = "Under **Result**, one row per device says how many watts it loses and how that heat leaves it: into the air round it, into the plate it stands on, or as radiation."
 text_nl = "Onder **Result** zegt één rij per component hoeveel watt het verliest en hoe die warmte het verlaat: naar de lucht eromheen, naar de plaat waarop het staat, of als straling."
 how = [
-  "Scroll the heat panel to the section **Where each device's heat goes**, under Result.",
+  "Scroll the heat panel to the section **Where each device's heat goes**, under Result. If it is folded, click its heading to open it.",
 ]
 how_nl = [
-  "Scrol het warmtepaneel naar het deel **Where each device's heat goes**, onder Result.",
+  "Scrol het warmtepaneel naar het deel **Where each device's heat goes**, onder Result. Is het ingeklapt, klik dan op de kop om het te openen.",
 ]
 
 [[step]]

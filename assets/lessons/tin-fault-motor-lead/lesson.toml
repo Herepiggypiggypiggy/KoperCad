@@ -258,8 +258,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-You can now find a missing phase by working from the motor back towards the supply. Write four lines: what the operator saw, the readings, the open conductor at -M1:V1, and what was done. Note that a humming motor must be switched off at once, not left to run while you think.
+You can now find a missing phase by working from the motor back towards the supply. Write four lines: what the operator saw, the readings, the open conductor at -M1:V1, and what was done. On a real installation a humming motor is switched off at once; it ran here only so you could take the readings.
 """
 text_nl = """
-Je kunt nu een ontbrekende fase vinden door van de motor terug naar de voeding te werken. Schrijf vier regels: wat de bediener zag, de metingen, de onderbroken geleider bij -M1:V1 en wat er is gedaan. Noteer dat je een brommende motor meteen uitschakelt en niet laat doorlopen terwijl je nadenkt.
+Je kunt nu een ontbrekende fase vinden door van de motor terug naar de voeding te werken. Schrijf vier regels: wat de bediener zag, de metingen, de onderbroken geleider bij -M1:V1 en wat er is gedaan. In een echte installatie schakel je een brommende motor meteen uit; hij liep hier alleen zodat je de metingen kon doen.
 """
