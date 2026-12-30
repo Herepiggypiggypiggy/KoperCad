@@ -772,6 +772,7 @@ mod tests {
                     version: 1,
                     done: vec!["a".into()],
                     completed: Some("2026-10-16".into()),
+                    unskipped: None,
                     ..Default::default()
                 },
             );
@@ -830,6 +831,7 @@ mod tests {
             LessonProgress {
                 version: 1,
                 completed: Some("2026-10-19".into()),
+                unskipped: None,
                 ..Default::default()
             },
         );
@@ -873,6 +875,7 @@ mod tests {
                 version: e.lesson.version,
                 done: e.lesson.steps.iter().map(|s| s.id.clone()).collect(),
                 completed: Some("2026-12-25".into()),
+                unskipped: None,
                 ..Default::default()
             },
         );

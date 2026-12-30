@@ -303,3 +303,17 @@ fn the_level_rows_of_the_progress_page_add_up_to_the_lessons() {
         assert_eq!(shown, outside, "drafts: {drafts}");
     }
 }
+
+#[test]
+fn a_level_certificate_asks_for_the_capstone_and_self_checks_and_no_drafts() {
+    let (catalog, _) = catalog();
+    for p in &catalog.programmes {
+        let lessons = catalog.level_lessons(p);
+        for id in p.capstone.iter().chain(&p.selfcheck) {
+            let draft = catalog.visible(false).all(|e| &e.lesson.id != id);
+            assert!(draft || lessons.iter().any(|e| &e.lesson.id == id), "{id}");
+        }
+        let ids: std::collections::BTreeSet<_> = lessons.iter().map(|e| &e.lesson.id).collect();
+        assert_eq!(ids.len(), lessons.len(), "{}: a lesson twice", p.id);
+    }
+}

@@ -646,6 +646,18 @@ text_nl = "Sluiten"
 text = "Review {n} questions you got wrong"
 text_nl = "Herhaal {n} vragen die je fout had"
 
+[review_due_one]
+text = "Review {n} question you got wrong"
+text_nl = "Herhaal {n} vraag die je fout had"
+
+[review_left]
+text = "{n} left"
+text_nl = "nog {n}"
+
+[review_open_lesson]
+text = "Open this lesson to see its drawing"
+text_nl = "Open deze les om de tekening te zien"
+
 [review_title]
 text = "Review"
 text_nl = "Herhalen"
@@ -715,8 +727,8 @@ text = "Certificates"
 text_nl = "Certificaten"
 
 [certificate_none]
-text = "Complete every lesson of a course to get its certificate."
-text_nl = "Rond elke les van een cursus af om het certificaat te krijgen."
+text = "Complete every lesson of a course, without skipping a step, to get its certificate."
+text_nl = "Rond elke les van een cursus af, zonder een stap over te slaan, om het certificaat te krijgen."
 
 [certificate_name]
 text = "Name on certificate"
@@ -736,7 +748,7 @@ text_nl = "Certificaat niet opgeslagen: {why}"
 
 [certificate_heading]
 text = "Certificate of completion"
-text_nl = "Bewijs van deelname"
+text_nl = "Certificaat van afronding"
 
 [certificate_certifies]
 text = "This certifies that"

@@ -41,6 +41,9 @@ pub struct LessonProgress {
     pub current: Option<String>,
     /// `YYYY-MM-DD` of the last time every step was behind the person.
     pub completed: Option<String>,
+    /// Whether it was ever completed, in this version, without a skipped step. A record from
+    /// before this was kept has none.
+    pub unskipped: Option<bool>,
 }
 
 /// What the Learn window shows for a lesson.
@@ -185,9 +188,20 @@ impl Progress {
                 .filter(|p| p.version == lesson.version)
                 .and_then(|p| p.completed.clone())
         };
+        let same = previous.filter(|p| p.version == lesson.version);
+        let was = same.and_then(|p| p.unskipped);
+        let unskipped = if run.phase() == Phase::Finished {
+            Some(was == Some(true) || run.skipped().is_empty())
+        } else {
+            was.or_else(|| {
+                same.filter(|p| p.completed.is_some())
+                    .map(|p| p.skipped.is_empty())
+            })
+        };
         self.lessons.insert(
             lesson.id.clone(),
             LessonProgress {
+                unskipped,
                 version: lesson.version,
                 done: run.done().to_vec(),
                 skipped: run.skipped().to_vec(),
@@ -224,6 +238,15 @@ impl Progress {
                 self.notes.remove(lesson);
             }
         }
+    }
+
+    /// Completed, and at least once without a skipped step: what a certificate counts.
+    pub fn completed_unskipped(&self, lesson: &crate::lesson::Lesson) -> bool {
+        self.standing(lesson) == Standing::Completed
+            && self
+                .lessons
+                .get(&lesson.id)
+                .is_some_and(|p| p.unskipped.unwrap_or(p.skipped.is_empty()))
     }
 
     /// Keeps the grading of a capstone or self-check.

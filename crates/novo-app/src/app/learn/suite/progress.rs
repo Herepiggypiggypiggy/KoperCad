@@ -2,11 +2,13 @@
 //! skills of the completed lessons. Read from the progress file only.
 
 use eframe::egui;
+use novo_learn::Entry;
 use novo_theme::metals::Metal;
 
 use super::Section;
 use super::certificate::Certificate;
 use crate::app::NovoApp;
+use crate::app::learn::today;
 
 /// The skills shown: the most practised ones.
 const SKILLS: usize = 40;
@@ -42,11 +44,27 @@ impl NovoApp {
                     );
                 };
                 let bar = |ui: &mut egui::Ui, done: usize, total: usize| {
+                    let fill = if done == 0 {
+                        egui::Color32::TRANSPARENT
+                    } else {
+                        m.accent
+                    };
                     ui.add(
                         egui::ProgressBar::new(done as f32 / total.max(1) as f32)
                             .desired_width(width * 0.4)
                             .desired_height(8.0)
-                            .fill(m.accent),
+                            .fill(fill),
+                    );
+                };
+                // The titles share one width, so the bars start under each other.
+                let named = |ui: &mut egui::Ui, add: &mut dyn FnMut(&mut egui::Ui)| {
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(width * 0.42, ui.spacing().interact_size.y),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.set_min_width(width * 0.42);
+                            add(ui);
+                        },
                     );
                 };
                 ui.heading(
@@ -64,7 +82,9 @@ impl NovoApp {
                 let row = |ui: &mut egui::Ui, title: &str, lessons: &[bool], date: Option<&str>| {
                     let done = lessons.iter().filter(|d| **d).count();
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(title).color(m.text));
+                        named(ui, &mut |ui| {
+                            ui.label(egui::RichText::new(title).color(m.text));
+                        });
                         bar(ui, done, lessons.len());
                         ui.weak(format!("{done}/{}", lessons.len()));
                         if let Some(date) = date {
@@ -90,41 +110,36 @@ impl NovoApp {
                 }
 
                 heading(ui, "progress_certificates");
-                let titles = |path: &str| -> Vec<String> {
-                    catalog
-                        .paths
-                        .iter()
-                        .find(|p| p.id == path)
-                        .map(|p| {
-                            catalog
-                                .path_lessons(p, drafts)
-                                .map(|e| e.lesson.title(lang).to_owned())
-                                .collect()
-                        })
-                        .unwrap_or_default()
+                // A certificate says "completed all of them", so it counts what is shipped (no
+                // drafts) and only lessons done without a skipped step.
+                let certificate = |title: String, lessons: Vec<&Entry>| {
+                    let all = !lessons.is_empty()
+                        && lessons
+                            .iter()
+                            .all(|e| progress.completed_unskipped(&e.lesson));
+                    all.then(|| Certificate {
+                        title,
+                        lessons: lessons
+                            .iter()
+                            .map(|e| e.lesson.title(lang).to_owned())
+                            .collect(),
+                    })
                 };
                 // Courses and levels with every lesson completed.
                 let mut earned: Vec<Certificate> = Vec::new();
                 for programme in &catalog.programmes {
                     for course in &programme.courses {
-                        let sum = catalog.course_summary(progress, course, drafts);
-                        if sum.total > 0 && sum.done == sum.total {
-                            earned.push(Certificate {
-                                title: format!("{} {}", course.code, course.title(lang)),
-                                lessons: titles(course.path.as_deref().unwrap_or_default()),
-                            });
-                        }
+                        let lessons = course
+                            .path
+                            .as_deref()
+                            .and_then(|id| catalog.paths.iter().find(|p| p.id == id))
+                            .map(|p| catalog.path_lessons(p, false).collect())
+                            .unwrap_or_default();
+                        let title = format!("{} {}", course.code, course.title(lang));
+                        earned.extend(certificate(title, lessons));
                     }
-                    if progress.programmes.contains_key(&programme.id) {
-                        earned.push(Certificate {
-                            title: programme.title(lang).to_owned(),
-                            lessons: programme
-                                .courses
-                                .iter()
-                                .flat_map(|c| titles(c.path.as_deref().unwrap_or_default()))
-                                .collect(),
-                        });
-                    }
+                    let title = programme.title(lang).to_owned();
+                    earned.extend(certificate(title, catalog.level_lessons(programme)));
                 }
                 if earned.is_empty() {
                     ui.weak(self.learn.say("certificate_none"));
@@ -133,7 +148,7 @@ impl NovoApp {
                         ui.label(self.learn.say("certificate_name"));
                         ui.add(
                             egui::TextEdit::singleline(&mut name)
-                                .char_limit(80)
+                                .char_limit(50)
                                 .desired_width(width * 0.4),
                         );
                     });
@@ -153,9 +168,11 @@ impl NovoApp {
                 heading(ui, "progress_topics");
                 for (track, s) in &tracks {
                     ui.horizontal(|ui| {
-                        if ui.link(track.title(lang)).clicked() {
-                            open = Some(track.id.clone());
-                        }
+                        named(ui, &mut |ui| {
+                            if ui.link(track.title(lang)).clicked() {
+                                open = Some(track.id.clone());
+                            }
+                        });
                         bar(ui, s.done, s.total);
                         ui.weak(format!("{}/{}", s.done, s.total));
                     });
@@ -200,11 +217,27 @@ impl NovoApp {
                         }
                     }
                 }
-                if let Some(next) = progress.missed.iter().map(|q| q.due.as_str()).min() {
+                // Questions not due yet, of lessons that are still there.
+                let today = today();
+                let waiting: Vec<&str> = progress
+                    .missed
+                    .iter()
+                    .filter(|q| q.due.as_str() > today.as_str())
+                    .filter(|q| {
+                        catalog.get(&q.lesson).is_some_and(|e| {
+                            e.lesson
+                                .steps
+                                .iter()
+                                .any(|s| s.id == q.step && s.predict.is_some())
+                        })
+                    })
+                    .map(|q| q.due.as_str())
+                    .collect();
+                if let Some(next) = waiting.iter().min() {
                     ui.add_space(14.0);
                     ui.weak(self.learn.say_with(
                         "progress_waiting",
-                        &[("n", &progress.missed.len().to_string()), ("date", next)],
+                        &[("n", &waiting.len().to_string()), ("date", next)],
                     ));
                 }
             });
