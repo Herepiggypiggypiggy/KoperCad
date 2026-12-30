@@ -451,7 +451,8 @@ impl Catalog {
             .visible(show_drafts)
             .filter(|e| progress.standing(&e.lesson) == Standing::Completed)
         {
-            for topic in &e.lesson.topics {
+            // Level names and course codes are how lessons are filed, not skills.
+            for topic in e.lesson.topics.iter().filter(|t| !self.is_filing(t)) {
                 seen.entry(topic.to_lowercase())
                     .or_insert_with(|| (topic.clone(), 0))
                     .1 += 1;
@@ -463,6 +464,18 @@ impl Catalog {
                 .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
         });
         out
+    }
+
+    /// Whether a topic only says where a lesson is filed: a level or a course code.
+    fn is_filing(&self, topic: &str) -> bool {
+        let t = topic.to_lowercase();
+        let code = ["lea", "tin", "alu", "kop"].iter().any(|level| {
+            t.strip_prefix(level).is_some_and(|rest| {
+                let n = rest.strip_prefix('-').unwrap_or(rest);
+                !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())
+            })
+        });
+        code || self.programmes.iter().any(|p| p.id == t)
     }
 
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
