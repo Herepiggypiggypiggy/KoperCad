@@ -416,21 +416,21 @@ tag = "=CRN+CAB1-S0"
 description = "Emergency stop (cabinet)"
 article = "ESTOP-22MM-2NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "door"
 
 [[device]]
 tag = "=CRN+CAB1-S11"
 description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=CRN+CAB1-S12"
 description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=CRN+CAB1-K24"
@@ -738,21 +738,21 @@ tag = "=CRN+CAB2-S0"
 description = "Emergency stop (cabinet)"
 article = "ESTOP-22MM-2NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "door"
 
 [[device]]
 tag = "=CRN+CAB2-S11"
 description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=CRN+CAB2-S12"
 description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=CRN+CAB2-K24"

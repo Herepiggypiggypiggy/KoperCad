@@ -482,7 +482,7 @@ article = "ESTOP-22MM-2NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "door"
 
 [[device]]
 tag = "=GNT+CAB-S11"
@@ -491,7 +491,7 @@ article = "LIMIT-ROT-1NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=GNT+CAB-S12"
@@ -500,7 +500,7 @@ article = "LIMIT-ROT-1NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=GNT+CAB-K24"
