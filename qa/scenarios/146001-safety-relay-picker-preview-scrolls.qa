@@ -1,0 +1,19 @@
+@title Place palette: the two safety relay symbols have different names and the preview card scrolls to its parts (PC2-146)
+@area Schematic
+# The preview card of "Safety relay, 2-channel" is taller than its box. It used to draw PARTS over the first part
+# and cut off the rest; it now scrolls. The generated-schematic module box no longer shares the name.
+click_text "New project"
+wait 20
+key q
+wait 15
+text safety relay
+wait 15
+expect "Safety relay, module box"
+shot picker-list
+check_layout
+scroll 1000 600 -3000
+wait 6
+expect "PARTS"
+shot preview-parts
+key Escape
+wait 6

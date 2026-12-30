@@ -76,6 +76,10 @@ fn set(
 
 /// (status, text) of the row with this title for -Q1, and the smallest passing section if named.
 fn row(doc: &Document, title: &str) -> (String, String, Option<f64>) {
+    row_of(doc, "-Q1", title)
+}
+
+fn row_of(doc: &Document, tag: &str, title: &str) -> (String, String, Option<f64>) {
     let p = doc.project();
     let sheet = calc_sheet(
         p,
@@ -86,8 +90,8 @@ fn row(doc: &Document, title: &str) -> (String, String, Option<f64>) {
     let c = sheet
         .circuits
         .iter()
-        .find(|c| c.tag.ends_with("-Q1"))
-        .expect("-Q1 circuit");
+        .find(|c| c.tag.ends_with(tag))
+        .unwrap_or_else(|| panic!("{tag} circuit"));
     let r = c
         .report
         .as_ref()
@@ -120,9 +124,7 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
     assert_eq!(row(&doc, "Overload").0, "Fail");
     // The fitted part stops at 5 A, so typing 10 on it does not make the check pass.
     set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
-    let (status, text, _) = row(&doc, "Overload");
-    assert_eq!(status, "Fail");
-    assert!(text.contains("can only be set from 3.5 to 5 A"), "{text}");
+    assert_eq!(row(&doc, "Overload").0, "Fail");
     // Steps "choose", "part" and "fit": the 7 to 10 A part, set to 10 A.
     fit(&mut doc, q1, "3RV2011-1JA10");
     set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
@@ -136,35 +138,76 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
     assert_eq!(row(&doc, "Overload").0, "Fail");
 }
 
+/// The ventilation unit's extract fan, which runs direct on line: -Q12, its contactor and the motor
+/// cable W12 whose three wires to -M12 the lesson `calc-long-run` gives a length.
+fn extract_fan() -> (Document, novo_core::DeviceId, Vec<novo_core::WireId>) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = novo_examples::all_examples(&root)
+        .into_iter()
+        .find(|s| s.id == "ventilation-unit")
+        .expect("the ventilation unit example");
+    let mut doc = Document::default();
+    (spec.build)(&mut doc).unwrap();
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
+    let p = doc.project();
+    let q12 = p
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-Q12"))
+        .unwrap()
+        .id;
+    let wires: Vec<_> = p
+        .symbols()
+        .flat_map(|s| (0..s.pins.len()).map(move |i| novo_core::PinRef::new(s.id, i as u16)))
+        .filter(|r| {
+            p.pin_designation(*r).is_some_and(|d| {
+                ["-M12:U1", "-M12:V1", "-M12:W1"]
+                    .iter()
+                    .any(|pin| d.ends_with(pin))
+            })
+        })
+        .flat_map(|r| p.wires_at(r))
+        .collect();
+    assert_eq!(
+        wires.len(),
+        3,
+        "one wire ends at each of U1, V1 and W1 of -M12"
+    );
+    (doc, q12, wires)
+}
+
 #[test]
 fn calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names() {
-    let (mut doc, q1, wires) = pump_station();
+    let (mut doc, q1, wires) = extract_fan();
     // Step "predict-drop": the drop at 25 m is 0.7 %.
     set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 4.7);
-    let (status, text, _) = row(&doc, "Voltage drop");
+    let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
     assert!(text.starts_with("0.7 %"), "{text}");
     // Steps "wire" and "read": 200 m fails at 5.6 % of the 5 % limit, Overload passes, 2.50 mm² named.
     set(&mut doc, q1, &wires, 5.0, 200.0, 1.5, 4.7);
-    let (status, text, smallest) = row(&doc, "Voltage drop");
+    let (status, text, smallest) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
     assert!(
         text.starts_with("5.6 %") && text.contains("limit 5 %"),
         "{text}"
     );
-    assert_eq!(row(&doc, "Overload").0, "Pass");
+    assert_eq!(row12(&doc, "Overload").0, "Pass");
     assert_eq!(smallest, Some(2.5));
     // Steps "bigger-part" and "try": a 12.5 A breaker leaves the drop at 5.6 %.
     fit(&mut doc, q1, "3RV2011-1KA10");
     set(&mut doc, q1, &wires, 12.5, 200.0, 1.5, 4.7);
-    let (status, text, _) = row(&doc, "Voltage drop");
+    let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
     assert!(text.starts_with("5.6 %"), "{text}");
     // Steps "fix" and "done": the first part at 5 A and 2.5 mm² pass the drop at 3.36 %.
     fit(&mut doc, q1, "3RV2011-1FA10");
     set(&mut doc, q1, &wires, 5.0, 200.0, 2.5, 4.7);
-    let (status, text, _) = row(&doc, "Voltage drop");
+    let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
     assert!(text.starts_with("3.36 %"), "{text}");
-    assert_eq!(row(&doc, "Overload").0, "Pass");
+    assert_eq!(row12(&doc, "Overload").0, "Pass");
+}
+
+fn row12(doc: &Document, title: &str) -> (String, String, Option<f64>) {
+    row_of(doc, "-Q12", title)
 }

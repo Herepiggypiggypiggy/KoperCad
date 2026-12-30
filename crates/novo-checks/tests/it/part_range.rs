@@ -69,16 +69,37 @@ const ADJUSTABLE: &[(&str, f64)] = &[("setting_min_a", 3.5), ("setting_max_a", 5
 fn a_current_outside_the_setting_range_of_the_part_is_an_error_and_does_not_pass() {
     for stated in [16.0, 3.0] {
         let (doc, ms) = case(ADJUSTABLE, stated);
-        let found = findings(&doc);
-        assert_eq!(found.len(), 1, "{stated}: {found:?}");
-        assert_eq!(found[0].severity, Severity::Error);
-        for text in ["-F1", "Maker P-1", "3.5", "5 A"] {
-            assert!(found[0].message.contains(text), "{}", found[0].message);
-        }
+        // A rated current outside the range is `SettingOutsideRange`'s finding, said once.
+        assert_eq!(findings(&doc), Vec::new(), "{stated}");
+        let setting: Vec<Problem> = check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == ProblemKind::SettingOutsideRange)
+            .collect();
+        assert_eq!(setting.len(), 1, "{stated}: {setting:?}");
+        assert_eq!(setting[0].severity, Severity::Error);
         let (status, text, _) = overload(&doc, &ms);
         assert_eq!(status, Status::Fail, "{stated}: {text}");
-        assert!(text.contains("Maker P-1"), "{text}");
+        assert!(text.contains("3.5 to 5 A"), "{text}");
     }
+}
+
+/// The setting of the dial, which `SettingOutsideRange` does not look at.
+#[test]
+fn a_setting_outside_the_range_of_the_part_is_an_error_and_does_not_pass() {
+    let (mut doc, ms) = case(ADJUSTABLE, 5.0);
+    doc.transact("Setting", |tx| {
+        tx.set_property(ms.f1, "setting_a", Some(16.0.into()))
+    })
+    .unwrap();
+    let found = findings(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].severity, Severity::Error);
+    for text in ["-F1", "Maker P-1", "3.5", "5 A"] {
+        assert!(found[0].message.contains(text), "{}", found[0].message);
+    }
+    let (status, text, _) = overload(&doc, &ms);
+    assert_eq!(status, Status::Fail, "{text}");
+    assert!(text.contains("Maker P-1"), "{text}");
 }
 
 #[test]

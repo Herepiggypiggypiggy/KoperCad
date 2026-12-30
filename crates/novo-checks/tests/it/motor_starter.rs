@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use novo_checks::{ProblemKind, Severity, Summary, check};
+use novo_checks::{Problem, ProblemKind, Severity, Summary};
 use novo_core::*;
 use novo_tests::{MotorStarter, motor_starter, stress_page};
 
@@ -15,14 +15,45 @@ fn starter() -> (Document, MotorStarter) {
     (doc, handles)
 }
 
+/// The findings without the "not checked" lines: the fixture states no supply,
+/// cable lengths or installation method, so the calculated checks say so.
+fn check(project: &Project) -> Vec<Problem> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind != ProblemKind::NotChecked)
+        .collect()
+}
+
 #[test]
 fn clean_motor_starter_has_no_problems() {
     let (doc, _) = starter();
     let problems = check(doc.project());
     // Every device and the cable carry a part in the fixture, so not even
-    // an info is expected.
+    // another info is expected.
     assert!(problems.is_empty(), "{problems:#?}");
     assert_eq!(Summary::of(&problems).pill_text(), "No issues");
+    // What it cannot judge is named, only as an info, and the project is not
+    // said to be free of issues.
+    let all = novo_checks::check(doc.project());
+    assert_eq!(
+        Summary::of(&all).pill_text(),
+        "No issues found, not all checked"
+    );
+    let open: Vec<(&str, &str)> = all
+        .iter()
+        .inspect(|p| assert_eq!(p.severity, Severity::Info, "{p:#?}"))
+        .map(|p| {
+            let devices = p.detail.as_deref().and_then(|d| d.lines().next());
+            (p.message.as_str(), devices.unwrap_or_default())
+        })
+        .collect();
+    assert_eq!(
+        open,
+        [(
+            "3 devices not checked for earth fault, cable rating and selectivity: rated current missing",
+            "=A1+CAB-F1, =A1+CAB-F2, =A1+CAB-F3"
+        )]
+    );
 }
 
 /// The objects each deliberate error should mark.
@@ -314,6 +345,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::SettingOutsideRange,
         // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
         ProblemKind::SizingMismatch,
+        // Left out by `check` here; asserted above and in tests/earth_fault.
+        ProblemKind::NotChecked,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()

@@ -1,6 +1,6 @@
 format = 1
 id = "interruption-points"
-version = 2
+version = 3
 status = "early"   # GAP: check kinds and anchors are missing, see NOTES.md
 title = "Signals across pages"
 title_nl = "Signalen over pagina's"

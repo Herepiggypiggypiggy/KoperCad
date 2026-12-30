@@ -466,13 +466,15 @@ fn rows(
                 .and_then(|w| w.number.clone())
                 .unwrap_or_else(|| format!("#{}", r.job));
             let ends = wire
-                .and_then(|w| Some((w.from.as_pin()?, w.to.as_pin()?)))
-                .map(|(a, b)| {
-                    format!(
-                        "{} > {}",
-                        project.pin_designation(a).unwrap_or_default(),
-                        project.pin_designation(b).unwrap_or_default()
-                    )
+                .map(|w| {
+                    let end = |e: novo_core::Endpoint| match e.as_pin() {
+                        Some(pin) => project.pin_designation(pin).unwrap_or_default(),
+                        // A branch point is an end too: a row with no names at all read as
+                        // a broken one (PC2-266).
+                        None if e.is_free() => "open end".to_owned(),
+                        None => "junction".to_owned(),
+                    };
+                    format!("{} > {}", end(w.from), end(w.to))
                 })
                 .unwrap_or_default();
             let door_leg = routed

@@ -24,7 +24,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -38,7 +38,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let b = d
         .app
         .backend
-        .issue_revision(None, "2026-10-16", "TV", "Second")
+        .issue_revision(None, "2026-10-16", "AB", "Second")
         .unwrap();
     d.app.changed_outside_canvas(&b.changes);
     d.frame();
@@ -94,7 +94,7 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -150,7 +150,7 @@ fn another_project_closes_the_compare_window() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app.run_command(&ctx, "revision.compare", None);

@@ -66,7 +66,7 @@ pub(crate) const ROWS: [Row; 12] = [
         model: Model::Pfhd,
         number: "PFHd, performance level",
         label: "model, not exact",
-        text: "PFHd for categories 2 to 4 is a closed-form estimate; the ISO 13849-1 Table K.1 values are not used. Check functions that matter with SISTEMA or the standard.",
+        text: "PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent). Check functions that matter with SISTEMA or the standard.",
         shown: "Safety calculation, Safety functions, safety report PDF",
     },
     Row {

@@ -154,6 +154,12 @@ impl NovoApp {
     }
 }
 
+/// Whether a drawing's left edge and top (y up) are those of one drawn on a
+/// sheet of `size`: a plate drawing runs down from y = 0, off the sheet.
+fn on_sheet((left, top): (f64, f64), (width, height): (f64, f64)) -> bool {
+    (-1.0..width).contains(&left) && (1.0..=height + 1.0).contains(&top)
+}
+
 impl NovoApp {
     /// Asks for a DXF and shows it under the current page.
     pub(super) fn import_dxf_background(&mut self) {
@@ -195,9 +201,26 @@ impl NovoApp {
                 return false;
             }
         };
+        // A page KoperCAD exported goes back where it was drawn, at full size. Its
+        // other drawings (a plate) have their own origin and go to the corner.
+        let own = import.own_edges.and_then(|(left, top)| {
+            let size = self
+                .backend
+                .document()?
+                .project()
+                .page(page)?
+                .format
+                .size_mm();
+            on_sheet((left, top), size).then_some((left, size.1 - top))
+        });
         let summary = format!(
-            "{}. Placed at the page corner; View > Layers moves and scales it",
-            import.summary(&name)
+            "{}. {}; View > Layers moves and scales it",
+            import.summary(&name),
+            if own.is_some() {
+                "Placed where it was drawn"
+            } else {
+                "Placed at the page corner"
+            }
         );
         let report =
             (!import.skipped.is_empty() || !import.warnings.is_empty()).then(|| DxfReport {
@@ -214,10 +237,16 @@ impl NovoApp {
             .backend
             .document()
             .and_then(|d| d.project().page(page))
-            .and_then(novo_checks::plan::scale_of);
+            .and_then(novo_checks::plan::scale_of)
+            .filter(|_| own.is_none());
         let mut commands: Vec<Command> = import
             .properties
             .into_iter()
+            .map(|(key, value)| match own {
+                Some((x, _)) if key == bg::KEY_DX => (key, Value::Float(x)),
+                Some((_, y)) if key == bg::KEY_DY => (key, Value::Float(y)),
+                _ => (key, value),
+            })
             .map(|(key, value)| Command::SetProperty {
                 target: page.into(),
                 key: key.to_string(),
@@ -452,6 +481,17 @@ mod tests {
             dir.path().join("Plant - 1 2.dxf"),
             "the user's own file stays"
         );
+    }
+
+    #[test]
+    fn only_a_drawing_from_a_sheet_goes_back_where_it_was() {
+        let a3 = (420.0, 297.0);
+        assert!(on_sheet((20.0, 267.0), a3));
+        // A plate drawing: origin at its top-left corner, everything below it.
+        assert!(!on_sheet((0.0, 0.0), a3));
+        assert!(!on_sheet((-40.0, 0.0), a3));
+        // From a bigger sheet than this one.
+        assert!(!on_sheet((20.0, 500.0), a3));
     }
 
     #[test]

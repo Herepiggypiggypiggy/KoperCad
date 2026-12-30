@@ -224,6 +224,9 @@ impl NovoApp {
             d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
             d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
         });
+        if self.learn.window {
+            self.learn.cheer = None;
+        }
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -232,6 +235,7 @@ impl NovoApp {
         self.pointer(ctx, canvas);
         self.learn_demo_overlay(ctx, canvas);
         self.lesson_log_pane(ctx, canvas);
+        self.learn_draw_cheer(ctx, canvas);
         let Some(mut card) = self.card() else {
             return;
         };
@@ -1100,6 +1104,9 @@ impl NovoApp {
                     return None;
                 }
                 let rect = self.target_rect(&t, canvas)?;
+                if !sheet && self.learn.scrolled_away.contains(&rect) {
+                    return None;
+                }
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
                 let end =
@@ -1513,6 +1520,20 @@ pub(in crate::app) fn chip_button(
 
 /// The right-click menu or the search field, while one is open over the sheet.
 fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    // An open menu (the app menu, a menu of the bar) lies over the sheet as well (B7-381).
+    let menus: Vec<egui::Rect> = if egui::Popup::is_any_open(ctx) {
+        ctx.memory(|m| {
+            m.areas()
+                .visible_layer_ids()
+                .into_iter()
+                .filter(|layer| layer.order == egui::Order::Foreground)
+                .filter_map(|layer| m.area_rect(layer.id))
+                .filter(|r| r.width() >= 150.0 && r.height() >= 100.0)
+                .collect()
+        })
+    } else {
+        Vec::new()
+    };
     ["novo-editor-context", "command_field"]
         .into_iter()
         .map(egui::Id::new)
@@ -1526,6 +1547,7 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
                     .flatten()
             })
         })
+        .chain(menus)
         .collect()
 }
 
@@ -1553,7 +1575,16 @@ fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
 /// One chip of a step's text with what is written against it, as one label, so a full stop or a
 /// comma never starts a line on its own (B7-470). `whole` keeps the chip on one line.
 fn piece(ui: &mut egui::Ui, chip: egui::RichText, tail: &str, whole: bool) -> egui::Response {
-    let wrap = if whole || !tail.is_empty() {
+    // A name longer than the card's line wraps, or it is cut off at the edge (walk FW-4).
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let text = format!("{}{tail}", chip.text());
+    let width = ui
+        .painter()
+        .layout_no_wrap(text, font, ui.visuals().text_color())
+        .size()
+        .x;
+    let too_long = width > ui.max_rect().width();
+    let wrap = if !too_long && (whole || !tail.is_empty()) {
         egui::TextWrapMode::Extend
     } else {
         egui::TextWrapMode::Wrap

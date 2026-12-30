@@ -92,8 +92,8 @@ solve = [ { command = "check.safety" } ]
 id = "safety-read"
 title = "Find the safety limit"
 title_nl = "Zoek de grens van de veiligheidsfunctie"
-text = "Find the orange line at the top and the small label under the function name. Both say that the figure is a calculation aid, not exact. Close the window with its x, then press Next."
-text_nl = "Zoek de oranje regel bovenaan en het kleine label onder de functienaam. Beide zeggen dat het getal een rekenhulp is, niet exact. Sluit het venster met het kruisje en druk op Next."
+text = "Find the orange line at the top and the small label \"(model, not exact)\" at the very top of the window, above the Achieved line. Both say that the figure is a calculation aid, not exact. Close the window with its x, then press Next."
+text_nl = "Zoek de oranje regel bovenaan en het kleine label \"(model, not exact)\" helemaal bovenaan het venster, boven de regel Achieved. Beide zeggen dat het getal een rekenhulp is, niet exact. Sluit het venster met het kruisje en druk op Next."
 
 [[step]]
 id = "emc"

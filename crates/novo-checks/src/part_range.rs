@@ -82,7 +82,14 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
         if !done.insert(device) {
             continue;
         }
-        let (message, severity) = match judge(project, device) {
+        let found = judge(project, device);
+        // A rated current outside the adjustable range is `SettingOutsideRange`'s finding.
+        if matches!(found, Some(PartFit::Outside(_)))
+            && crate::checks::outside_setting_range(project, device).is_some()
+        {
+            continue;
+        }
+        let (message, severity) = match found {
             Some(PartFit::Outside(m)) => (m, Severity::Error),
             Some(PartFit::Unknown(m)) => (m, Severity::Info),
             None => continue,
