@@ -60,7 +60,7 @@ const ABOUT_NOTICES_URL: &str =
 
 impl eframe::App for NovoApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
-        self.shape_input(ctx, raw_input);
+        self.hand_input(ctx, raw_input);
         if let Some(fps) = crate::control::fixed_clock_fps() {
             self.fixed_clock_frames += 1;
             raw_input.time = Some(self.fixed_clock_frames as f64 / fps);

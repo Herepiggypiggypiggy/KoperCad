@@ -443,26 +443,26 @@ fn the_close_button_takes_the_value_in_first() {
 #[test]
 fn a_command_key_waits_until_the_box_is_left() {
     let (_dir, mut d) = on_a_motor();
+    let id = d.app.wb.inspector.device.expect("a device");
     let rect = rect_of(&d, egui::Id::new("inspector_description"));
     click(&mut d, rect.center());
     d.frame_sized(SIZE, vec![egui::Event::Text("Feed pump".into())]);
     settle(&mut d);
-    let save = egui::Event::Key {
-        key: egui::Key::S,
-        physical_key: None,
-        pressed: true,
-        repeat: false,
-        modifiers: egui::Modifiers::COMMAND,
-    };
-    let mut raw = egui::RawInput {
-        events: vec![save.clone()],
-        ..Default::default()
-    };
-    d.app.shape_input(&d.ctx.clone(), &mut raw);
-    assert!(raw.events.is_empty(), "held: {:?}", raw.events);
-    let mut raw = egui::RawInput::default();
-    d.app.shape_input(&d.ctx.clone(), &mut raw);
-    assert_eq!(raw.events, vec![save]);
+    d.frame_sized(
+        SIZE,
+        vec![egui::Event::Key {
+            key: egui::Key::S,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    // The frame the key arrives in takes the value in; the key runs the frame after.
+    let device = d.doc().project().device(id).expect("the device");
+    assert!(format!("{device:?}").contains("Feed pump"), "{device:?}");
+    let left = d.ctx.memory(|m| m.focused());
+    assert_ne!(left, Some(egui::Id::new("inspector_description")));
 }
 
 /// Every place where a box hears that it was left, which is where a typed value is taken or
@@ -471,60 +471,50 @@ fn a_command_key_waits_until_the_box_is_left() {
 /// All of them are covered by one rule, `hold_what_would_take_the_box_away`: whatever would
 /// take a box away (a press outside it, a command key, the close button) waits until the box
 /// has been drawn once more. So a box that takes its value when it is left cannot lose it.
-/// A new box adds itself here, and says which of the two it is.
-const BOXES: &[(&str, usize, Takes)] = {
-    use Takes::{OnAButton as B, OnLeaving as L};
-    &[
-        ("app/assembly_doc/mod.rs", 1, L),
-        ("app/cabinet/busbar_card.rs", 1, L),
-        ("app/cabinet/door.rs", 1, L),
-        ("app/cabinet/panel.rs", 2, L),
-        ("app/cabinet/rails.rs", 3, L),
-        ("app/cabinet/routes.rs", 7, L),
-        ("app/cabinet/rules_panel.rs", 2, L),
-        ("app/cable/controls.rs", 1, L),
-        ("app/cable/cores.rs", 1, L),
-        ("app/calculations/energy.rs", 1, L),
-        ("app/centre/mod.rs", 1, B),
-        ("app/commissioning/mod.rs", 1, B),
-        ("app/controller/card.rs", 2, L),
-        ("app/custom_device/mod.rs", 1, B),
-        ("app/design_review/mod.rs", 1, B),
-        ("app/drawers.rs", 1, B),
-        ("app/electrical.rs", 1, L),
-        ("app/electrical_plant.rs", 3, L),
-        ("app/eplan/import.rs", 1, L),
-        ("app/eplan/parts.rs", 1, L),
-        ("app/floor_plan/mod.rs", 1, L),
-        ("app/inspector.rs", 2, L),
-        ("app/languages/drawings.rs", 1, L),
-        ("app/languages/mod.rs", 1, L),
-        ("app/learn/suite/space_pages.rs", 1, B),
-        ("app/macros/actions.rs", 1, B),
-        ("app/macros/browser.rs", 1, B),
-        ("app/numbering/mod.rs", 2, L),
-        ("app/outline/mod.rs", 2, L),
-        ("app/potentials.rs", 1, L),
-        ("app/project_settings.rs", 1, L),
-        ("app/protection/mod.rs", 1, L),
-        ("app/revisions.rs", 2, B),
-        ("app/shapes.rs", 1, L),
-        ("app/sizing.rs", 1, L),
-        ("app/terminal_edit.rs", 1, B),
-        ("app/title_block.rs", 1, L),
-        ("app/variants/mod.rs", 2, L),
-        ("app/view3d/nudge.rs", 1, L),
-        ("app/wire/panel.rs", 3, L),
-    ]
-};
-
-#[derive(Clone, Copy)]
-enum Takes {
-    /// When the box is left (Tab, Enter, a click elsewhere).
-    OnLeaving,
-    /// By a button or Enter; the text stays in the box until then.
-    OnAButton,
-}
+/// A box takes its value when it is left (Tab, Enter, a click elsewhere) unless marked: those
+/// marked keep the text in the box until a button or Enter. A new box adds itself here.
+const BOXES: &[(&str, usize)] = &[
+    ("app/assembly_doc/mod.rs", 1),
+    ("app/cabinet/busbar_card.rs", 1),
+    ("app/cabinet/door.rs", 1),
+    ("app/cabinet/panel.rs", 2),
+    ("app/cabinet/rails.rs", 3),
+    ("app/cabinet/routes.rs", 7),
+    ("app/cabinet/rules_panel.rs", 2),
+    ("app/cable/controls.rs", 1),
+    ("app/cable/cores.rs", 1),
+    ("app/calculations/energy.rs", 1),
+    ("app/centre/mod.rs", 1),        // by a button or Enter
+    ("app/commissioning/mod.rs", 1), // by a button or Enter
+    ("app/controller/card.rs", 2),
+    ("app/custom_device/mod.rs", 1), // by a button or Enter
+    ("app/design_review/mod.rs", 1), // by a button or Enter
+    ("app/drawers.rs", 1),           // by a button or Enter
+    ("app/electrical.rs", 1),
+    ("app/electrical_plant.rs", 3),
+    ("app/eplan/import.rs", 1),
+    ("app/eplan/parts.rs", 1),
+    ("app/floor_plan/mod.rs", 1),
+    ("app/inspector.rs", 2),
+    ("app/languages/drawings.rs", 1),
+    ("app/languages/mod.rs", 1),
+    ("app/learn/suite/space_pages.rs", 1), // by a button or Enter
+    ("app/macros/actions.rs", 1),          // by a button or Enter
+    ("app/macros/browser.rs", 1),          // by a button or Enter
+    ("app/numbering/mod.rs", 2),
+    ("app/outline/mod.rs", 2),
+    ("app/potentials.rs", 1),
+    ("app/project_settings.rs", 1),
+    ("app/protection/mod.rs", 1),
+    ("app/revisions.rs", 2), // by a button or Enter
+    ("app/shapes.rs", 1),
+    ("app/sizing.rs", 1),
+    ("app/terminal_edit.rs", 1), // by a button or Enter
+    ("app/title_block.rs", 1),
+    ("app/variants/mod.rs", 2),
+    ("app/view3d/nudge.rs", 1),
+    ("app/wire/panel.rs", 3),
+];
 
 fn boxes_found(dir: &std::path::Path, root: &std::path::Path, found: &mut Vec<(String, usize)>) {
     for entry in std::fs::read_dir(dir).expect("the source folder") {
@@ -554,5 +544,4 @@ fn every_box_that_takes_a_value_is_listed() {
     found.sort();
     let listed: Vec<(String, usize)> = BOXES.iter().map(|b| (b.0.to_owned(), b.1)).collect();
     assert_eq!(found, listed, "add the new box to BOXES");
-    let _ = BOXES.iter().map(|b| b.2 as u8).count();
 }

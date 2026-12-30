@@ -22,7 +22,7 @@ impl NovoApp {
             self.start();
         }
         hold_typing_behind_a_click(&ctx);
-        leave_the_box_input_waits_for(&ctx);
+        self.keep_typed_values(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
@@ -862,6 +862,7 @@ fn box_typed_in(ctx: &egui::Context) -> Option<egui::Id> {
 const HELD: &str = "input_held_until_the_box_is_left";
 const TO_LEAVE: &str = "the_box_to_leave";
 const CLOSE_AGAIN: &str = "close_once_the_box_is_left";
+const KEYMAP: &str = "keymap_for_the_box_typed_in";
 
 /// Keys a text box handles itself, or that end the typing in it.
 fn edits_text(key: egui::Key) -> bool {
@@ -886,12 +887,21 @@ fn edits_text(key: egui::Key) -> bool {
 /// A press on a popup (a list of suggestions under a box) keeps the focus.
 ///
 /// This works on the raw input, before egui reads it, so no window or panel needs its own
-/// rule, whatever order they are drawn in.
-pub(super) fn hold_what_would_take_the_box_away(
-    ctx: &egui::Context,
-    keymap: &Keymap,
-    raw: &mut egui::RawInput,
-) {
+/// rule, whatever order they are drawn in. It is an egui plugin so that it also sees the
+/// input of the QA runner, which arrives after the window system's.
+struct LeaveTheBoxFirst;
+
+impl egui::Plugin for LeaveTheBoxFirst {
+    fn debug_name(&self) -> &'static str {
+        "kopercad-leave-the-box-first"
+    }
+
+    fn input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
+        hold_what_would_take_the_box_away(ctx, input);
+    }
+}
+
+fn hold_what_would_take_the_box_away(ctx: &egui::Context, raw: &mut egui::RawInput) {
     let store = egui::Id::new(HELD);
     if let Some(mut held) = ctx.data_mut(|d| d.remove_temp::<Vec<egui::Event>>(store)) {
         held.append(&mut raw.events);
@@ -900,6 +910,7 @@ pub(super) fn hold_what_would_take_the_box_away(
     }
     let Some(id) = box_typed_in(ctx) else { return };
     let rect = ctx.read_response(id).map(|r| r.interact_rect);
+    let keymap = ctx.data(|d| d.get_temp::<Keymap>(egui::Id::new(KEYMAP)));
     let takes_the_box = |event: &egui::Event| match event {
         egui::Event::PointerButton {
             pos, pressed: true, ..
@@ -920,7 +931,8 @@ pub(super) fn hold_what_would_take_the_box_away(
             !edits_text(*key)
                 && !(modifiers.ctrl && modifiers.alt)
                 && crate::keys::chord_of(*key, *modifiers)
-                    .is_some_and(|chord| keymap.resolve(chord, Focus::TextField).is_some())
+                    .zip(keymap.as_ref())
+                    .is_some_and(|(chord, keys)| keys.resolve(chord, Focus::TextField).is_some())
         }
         _ => false,
     };
@@ -948,10 +960,14 @@ fn leave_the_box_input_waits_for(ctx: &egui::Context) {
 }
 
 impl NovoApp {
-    /// What is done to a frame's input before egui reads it.
-    pub(super) fn shape_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        self.hand_input(ctx, raw);
-        hold_what_would_take_the_box_away(ctx, &self.wb.keymap, raw);
+    /// Sets up the rule that a box is left before anything can take it away.
+    fn keep_typed_values(&self, ctx: &egui::Context) {
+        // Added once; egui ignores the later calls.
+        ctx.add_plugin(LeaveTheBoxFirst);
+        if ctx.text_edit_focused() {
+            ctx.data_mut(|d| d.insert_temp(egui::Id::new(KEYMAP), self.wb.keymap.clone()));
+        }
+        leave_the_box_input_waits_for(ctx);
     }
 
     /// The window's close button asks like File > Quit does, once a value still being
