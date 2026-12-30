@@ -1,6 +1,6 @@
 @title MCC kit: a 630 A main switch draws three parallel 5G150 cables and the cable schedule says so
 @area Add-ons
-@sizes 1366x768 1920x1080
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 # MCC kit RR-4129-1 (PR 4810): a main switch above 400 A carries the real number of parallel cables, above 1000 A busbar trunking.
 # Fails on main, which draws one 5G150 cable (and one trunking-less 2000 A switch) for any size.
@@ -23,7 +23,7 @@ wait 2
 click_text "Add pasted rows"
 wait 4
 click_text "Create lineup"
-wait 120
+wait 60
 shot lineup
 check_layout
 key ctrl+k

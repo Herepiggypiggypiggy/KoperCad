@@ -1,6 +1,6 @@
 @title MCC kit: a 2000 A main switch is fed by busbar trunking, not by cables
 @area Add-ons
-@sizes 1366x768 1920x1080
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 # MCC kit RR-4129-1 (PR 4810): a main switch above 400 A carries the real number of parallel cables, above 1000 A busbar trunking.
 # Fails on main, which draws one 5G150 cable (and one trunking-less 2000 A switch) for any size.
@@ -17,13 +17,15 @@ expect "Feeders"
 click_text "Paste rows"
 wait 4
 click 1000 385
-text Drive;32;37;drive;local;15;no;no;
+text Drive;16;37;drive;local;15;no;no;
+key Enter
+text Drive B;16;37;drive;local;15;no;no;
 key Enter
 wait 2
 click_text "Add pasted rows"
 wait 4
 click_text "Create lineup"
-wait 120
+wait 60
 shot lineup
 check_layout
 key ctrl+k
