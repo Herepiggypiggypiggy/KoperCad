@@ -494,6 +494,32 @@ fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
     assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
 }
 
+/// A menu the person opens some time after the tick is them looking at it: the card
+/// does not move on under it (CHW-171).
+#[test]
+fn a_menu_opened_after_the_tick_does_not_move_the_step_on() {
+    let mut lv = Lv::start("motor-wont-hold");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    let step = lv.step();
+    let solve = lv.d.app.learn.run.as_ref().and_then(|r| r.step());
+    for op in &solve.expect("a step").solve.clone() {
+        lv.d.replay_op(op).expect("the step's own action");
+        lv.frames(3);
+    }
+    lv.ticked(&step);
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    let menu = lv
+        .widgets()
+        .into_iter()
+        .find(|(l, _)| l.starts_with("KoperCAD"))
+        .expect("the program menu");
+    lv.click_screen(menu.1.center());
+    assert!(egui::Popup::is_any_open(&lv.d.ctx), "no menu");
+    std::thread::sleep(std::time::Duration::from_millis(1700));
+    lv.frames(3);
+    assert_eq!(lv.step(), step);
+}
+
 /// What typing in the Length m box of the wire at `pin` stores.
 fn set_length(lv: &mut Lv, pin: &str, metres: f64) {
     let doc = lv.d.app.backend.document_mut().unwrap();
