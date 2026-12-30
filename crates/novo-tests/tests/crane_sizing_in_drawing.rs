@@ -455,3 +455,40 @@ fn every_wire_of_a_sized_crane_has_a_section_that_carries_it() {
         assert!(thin.is_empty(), "{capacity_kg} kg: {thin:?}");
     }
 }
+
+#[test]
+fn the_largest_cranes_get_wires_and_a_transformer_that_hold() {
+    for (capacity_kg, falls, units, hoist_drive) in [
+        (20_000.0, 4, 2u8, Drive::TwoSpeed),
+        (50_000.0, 8, 4, Drive::Frequency),
+        (50_000.0, 8, 4, Drive::TwoSpeed),
+        (50_000.0, 4, 3, Drive::Frequency),
+    ] {
+        let inputs = CraneInputs {
+            capacity_kg,
+            falls,
+            ..CraneInputs::default()
+        };
+        let options = CraneOptions {
+            hoist_units: units,
+            hoist_drive,
+            travel_drive: Drive::Frequency,
+        };
+        let (doc, _) = sized(&inputs, options);
+        let wrong: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| {
+                use novo_checks::ProblemKind as K;
+                matches!(
+                    p.kind,
+                    K::CableRating | K::UndersizedWire | K::TransformerRegulation
+                )
+            })
+            .map(|p| p.message)
+            .collect();
+        assert!(
+            wrong.is_empty(),
+            "{capacity_kg} kg, {falls} falls, {units} units, {hoist_drive:?}: {wrong:#?}"
+        );
+    }
+}
