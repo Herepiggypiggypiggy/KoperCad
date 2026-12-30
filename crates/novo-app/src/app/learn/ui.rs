@@ -6,7 +6,7 @@
 //! lesson files and `ui.toml`; nothing a person reads is typed here.
 
 use eframe::egui;
-use novo_learn::{Demo, Phase, Span, Target, parse_markup};
+use novo_learn::{Demo, Phase, Span, Target, glue, parse_markup};
 use novo_theme::icons;
 use novo_theme::widgets::{icon_button, section_label};
 
@@ -92,6 +92,8 @@ pub(in crate::app) struct Card {
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
+    /// "Do it for me" could not do this step and it is not done yet.
+    stuck: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
     /// The finished version is on the page and the learner's own drawing is kept.
@@ -120,6 +122,12 @@ impl PredictView {
     fn shows_why(&self) -> bool {
         !self.must_be_right || self.chosen == Some(self.answer)
     }
+
+    /// The answer that stands: the one chosen now, or the first while choosing again. A right
+    /// answer after a wrong one is right (PC2-361).
+    fn looks_wrong(&self) -> bool {
+        self.chosen.or(self.first).is_some_and(|c| c != self.answer)
+    }
 }
 
 #[derive(Default)]
@@ -132,6 +140,7 @@ struct Words {
     stop: String,
     skip: String,
     do_it: String,
+    stuck: String,
     next: String,
     restart: String,
     restart_confirm: String,
@@ -418,6 +427,7 @@ impl NovoApp {
             stop: say("demo_stop"),
             skip: say("skip_step"),
             do_it: say("do_it_for_me"),
+            stuck: say("do_it_stuck"),
             next: say("next"),
             restart: say("restart_lesson"),
             restart_confirm: say("restart_confirm"),
@@ -494,6 +504,8 @@ impl NovoApp {
             Vec::new()
         };
         let step = run.step();
+        let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
+        let stuck = stuck && self.learn.stuck_on.is_some();
         Some(Card {
             header,
             counter,
@@ -564,7 +576,8 @@ impl NovoApp {
             course_done,
             next_course,
             skipped,
-            skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            skip_does_it: !stuck && step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            stuck,
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
                     .learn
@@ -715,10 +728,7 @@ impl NovoApp {
             ui.add_space(2.0);
             // A wrong answer ticks the step too (the question is asked once), but it must not
             // look right: no green check over "Not quite".
-            let wrong = card
-                .predict
-                .as_ref()
-                .is_some_and(|p| p.first.is_some_and(|c| c != p.answer));
+            let wrong = card.predict.as_ref().is_some_and(PredictView::looks_wrong);
             let right = card.ticked && !wrong;
             let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -934,39 +944,32 @@ impl NovoApp {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.horizontal_wrapped(|ui| {
-                for span in &spans {
+                for (span, tail) in &glue(spans) {
                     match span {
                         Span::Text(t) => {
                             ui.label(t);
                         }
                         Span::Bold(t) => {
-                            ui.label(egui::RichText::new(t).strong());
+                            piece(ui, egui::RichText::new(t).strong(), tail, false);
                         }
                         Span::Code(t) => {
-                            ui.label(egui::RichText::new(t).monospace());
+                            piece(ui, egui::RichText::new(t).monospace(), tail, false);
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
                             // the non-breaking spaces keep its box in front of the text.
-                            ui.add(
-                                egui::Label::new(
-                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
-                                        .monospace()
-                                        .color(crate::theme::ui_palette().accent_hover)
-                                        .background_color(crate::theme::ui_palette().accent_wash),
-                                )
-                                .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            let key = egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                .monospace()
+                                .color(crate::theme::ui_palette().accent_hover)
+                                .background_color(crate::theme::ui_palette().accent_wash);
+                            piece(ui, key, tail, true);
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.add(
-                                egui::Label::new(egui::RichText::new(name).strong())
-                                    .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            piece(ui, egui::RichText::new(name).strong(), tail, true);
                         }
                         Span::Tip(term) => {
                             let tip = self
@@ -975,8 +978,8 @@ impl NovoApp {
                                 .glossary
                                 .get(term)
                                 .map(|t| t.text(self.learn.lang).to_owned());
-                            let label = egui::RichText::new(term).underline();
-                            let response = ui.label(label);
+                            let label = egui::RichText::new(term_words(term)).underline();
+                            let response = piece(ui, label, tail, false);
                             if let Some(tip) = tip {
                                 response.on_hover_text(tip);
                             }
@@ -1093,7 +1096,13 @@ impl NovoApp {
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
+                if n.is_some() && !self.note_has_its_control(&t) {
+                    return None;
+                }
                 let rect = self.target_rect(&t, canvas)?;
+                if !sheet && self.learn.scrolled_away.contains(&rect) {
+                    return None;
+                }
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
                 let end =
@@ -1360,6 +1369,17 @@ impl NovoApp {
         }
     }
 
+    /// A note on a field of the Inspector stands on that field or nowhere. Before the part is
+    /// picked, the pointer shows the part; "Type it here" on the search button sent people to
+    /// type in Search (B7-738).
+    pub(in crate::app) fn note_has_its_control(&self, target: &Target) -> bool {
+        target.ui.as_ref().is_none_or(|ui| {
+            ui.ids()
+                .iter()
+                .all(|id| !id.starts_with("inspector.") || self.learn_drawn(id).is_some())
+        })
+    }
+
     /// the page shown.
     pub(in crate::app) fn target_rect(
         &self,
@@ -1448,6 +1468,9 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
     // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
     let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
     if !card.can_next && !asking {
+        if card.stuck {
+            ui.label(&card.words.stuck);
+        }
         ui.horizontal(|ui| {
             if ui
                 .button(if card.skip_does_it {
@@ -1493,6 +1516,20 @@ pub(in crate::app) fn chip_button(
 
 /// The right-click menu or the search field, while one is open over the sheet.
 fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    // An open menu (the app menu, a menu of the bar) lies over the sheet as well (B7-381).
+    let menus: Vec<egui::Rect> = if egui::Popup::is_any_open(ctx) {
+        ctx.memory(|m| {
+            m.areas()
+                .visible_layer_ids()
+                .into_iter()
+                .filter(|layer| layer.order == egui::Order::Foreground)
+                .filter_map(|layer| m.area_rect(layer.id))
+                .filter(|r| r.width() >= 150.0 && r.height() >= 100.0)
+                .collect()
+        })
+    } else {
+        Vec::new()
+    };
     ["novo-editor-context", "command_field"]
         .into_iter()
         .map(egui::Id::new)
@@ -1506,6 +1543,7 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
                     .flatten()
             })
         })
+        .chain(menus)
         .collect()
 }
 
@@ -1528,6 +1566,50 @@ fn open_popups(ctx: &egui::Context) -> Vec<egui::Rect> {
 /// inside the ring is not crossed, and a ringed entry of a list keeps its ring.
 fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
     list.intersects(ringed) && !ringed.contains_rect(list) && !list.contains_rect(ringed)
+}
+
+/// One chip of a step's text with what is written against it, as one label, so a full stop or a
+/// comma never starts a line on its own (B7-470). `whole` keeps the chip on one line.
+fn piece(ui: &mut egui::Ui, chip: egui::RichText, tail: &str, whole: bool) -> egui::Response {
+    // A name longer than the card's line wraps, or it is cut off at the edge (walk FW-4).
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let text = format!("{}{tail}", chip.text());
+    let width = ui
+        .painter()
+        .layout_no_wrap(text, font, ui.visuals().text_color())
+        .size()
+        .x;
+    let too_long = width > ui.max_rect().width();
+    let wrap = if !too_long && (whole || !tail.is_empty()) {
+        egui::TextWrapMode::Extend
+    } else {
+        egui::TextWrapMode::Wrap
+    };
+    if tail.is_empty() {
+        return ui.add(egui::Label::new(chip).wrap_mode(wrap));
+    }
+    let mut job = egui::text::LayoutJob::default();
+    for text in [chip, egui::RichText::new(tail)] {
+        text.append_to(
+            &mut job,
+            ui.style(),
+            egui::FontSelection::Default,
+            egui::Align::Center,
+        );
+    }
+    ui.add(egui::Label::new(job).wrap_mode(wrap))
+}
+
+/// The words of a glossary id: `{tip:wiring-duct}` reads "wiring duct" (B7-477).
+fn term_words(id: &str) -> String {
+    id.split('-')
+        .map(|word| match word {
+            "din" => "DIN",
+            "pe" => "PE",
+            word => word,
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
@@ -2098,6 +2180,24 @@ mod reveal_tests {
 #[cfg(test)]
 mod predict_view_tests {
     use super::PredictView;
+
+    #[test]
+    fn a_right_answer_after_a_wrong_one_looks_right() {
+        let view = |chosen, first| PredictView {
+            options: Vec::new(),
+            chosen,
+            answer: 1,
+            why: String::new(),
+            must_be_right: false,
+            wrong: None,
+            first,
+            first_line: None,
+        };
+        assert!(view(Some(0), Some(0)).looks_wrong());
+        assert!(view(None, Some(0)).looks_wrong());
+        assert!(!view(Some(1), Some(0)).looks_wrong());
+        assert!(!view(None, None).looks_wrong());
+    }
 
     #[test]
     fn a_step_that_waits_for_the_right_answer_does_not_explain_a_wrong_one() {

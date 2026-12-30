@@ -152,5 +152,5 @@ solve = [ { issue_revision = { description = "Larger pump motor" } } ]
 id = "done"
 title = "A trail you can trust"
 title_nl = "Een spoor dat je kunt vertrouwen"
-text = "Issue at every hand-over, compare before you send. Next: settings that save time."
-text_nl = "Geef uit bij elke overdracht, vergelijk voor je verstuurt. Hierna: instellingen die tijd besparen."
+text = "Issue at every hand-over, compare before you send. Next: issue the drawings and export a PDF."
+text_nl = "Geef uit bij elke overdracht, vergelijk voor je verstuurt. Hierna: de tekening uitgeven en als PDF exporteren."

@@ -12,6 +12,7 @@ use novo_core::{
 };
 
 use crate::contacts::{ContactKind, contact_limit_property};
+use crate::standards::symbols::{Class, class_of};
 use crate::{Context, Problem, ProblemKind};
 
 /// Tolerance (mm) for "a line ends on something": the findings' 0.2 mm.
@@ -541,6 +542,85 @@ pub(crate) fn conductor_continuity(cx: &Context<'_>, netlist: &Netlist, out: &mu
                 ProblemKind::ConductorContinuity,
                 at,
                 format!("Terminal {name} is a {what} terminal but is not connected to the {what} conductor"),
+            ));
+        }
+    }
+}
+
+/// C11 for motors: a wired PE pin must reach the protective earth
+/// conductor, or a protective-earth pin of another device (a drive), without
+/// going over a cable screen: a screen is not a protective conductor. Only in
+/// a project that defines PE.
+pub(crate) fn motor_earth(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    let is_earth =
+        |k: PotentialKind| matches!(k, PotentialKind::ProtectiveEarth | PotentialKind::Pen);
+    if !project.potentials().any(|p| is_earth(p.kind)) {
+        return;
+    }
+    let motors: Vec<(&SymbolInstance, u16)> = project
+        .symbols()
+        .filter(|s| class_of(s) == Class::Motor)
+        .filter_map(|s| {
+            let pin = ["PE", "PEN", "E"]
+                .into_iter()
+                .find_map(|n| s.pin_index(n))?;
+            Some((s, pin))
+        })
+        .filter(|&(s, pin)| project.wires_at(Endpoint::pin(s.id, pin)).next().is_some())
+        .collect();
+    if motors.is_empty() {
+        return;
+    }
+    // The netlist as it would be without the screens.
+    let screens: Vec<_> = project
+        .cables()
+        .flat_map(|c| c.cores.iter())
+        .filter(|core| core.shield)
+        .filter_map(|core| core.wire)
+        .collect();
+    let unscreened = (!screens.is_empty())
+        .then(|| {
+            let mut copy = project.clone();
+            copy.transact("", |tx| screens.iter().try_for_each(|&w| tx.remove(w)))
+                .ok()
+                .map(|_| copy)
+        })
+        .flatten();
+    let (bare, bare_netlist) = match &unscreened {
+        Some(copy) => (copy, copy.netlist()),
+        None => (project, std::sync::Arc::new(netlist.clone())),
+    };
+    for (motor, pin) in motors {
+        let end = Endpoint::pin(motor.id, pin);
+        let earthed = bare_netlist.net_of(end).is_some_and(|net| {
+            let net = bare_netlist.net(net);
+            net.potentials
+                .iter()
+                .chain(&net.reachable)
+                .filter_map(|&p| bare.potential(p))
+                .any(|p| is_earth(p.kind))
+                || net.endpoints.iter().any(|e| {
+                    let Endpoint::Pin { symbol, pin } = e else {
+                        return false;
+                    };
+                    bare.symbol(*symbol).is_some_and(|s| {
+                        class_of(s) != Class::Motor
+                            && s.pins.get(usize::from(*pin)).is_some_and(|p| {
+                                let name = p.name.to_ascii_uppercase();
+                                name.starts_with("PE") || name == "EARTH"
+                            })
+                    })
+                })
+        });
+        if !earthed {
+            out.push(Problem::new(
+                ProblemKind::ConductorContinuity,
+                vec![motor.id.into()],
+                format!(
+                    "{}: its PE connection does not reach protective earth (a cable screen does not count)",
+                    cx.symbol_label(motor)
+                ),
             ));
         }
     }

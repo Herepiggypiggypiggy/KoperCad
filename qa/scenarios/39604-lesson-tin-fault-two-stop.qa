@@ -173,7 +173,7 @@ wait 12
 shot 10-stop-after
 check_layout
 note step 11 report-back
-expect "Write the report"
+expect "The fault report"
 shot 11-report-back-card
 wait 12
 shot 11-report-back-after

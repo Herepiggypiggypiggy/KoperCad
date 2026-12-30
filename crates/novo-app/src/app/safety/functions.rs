@@ -62,7 +62,11 @@ impl BoundFunctions {
                     self.reveal_tries = 60;
                 } else {
                     self.reveal_tries += 1;
-                    ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+                    // Vertical only: centring on the sideways axis too left the window
+                    // scrolled to the right with its left labels and checkboxes off screen.
+                    let clip = ui.clip_rect();
+                    let target = egui::Rect::from_x_y_ranges(clip.x_range(), rect.y_range());
+                    ui.scroll_to_rect(target, Some(egui::Align::Center));
                     ui.ctx().request_repaint();
                 }
             }
@@ -1020,7 +1024,7 @@ fn part_numbers(
     p: &mut PartRef,
     i: usize,
     value_anchor: &mut Option<(&'static str, &mut Anchors)>,
-    remove: &mut Option<usize>,
+    remove: Option<&mut Option<usize>>,
 ) -> bool {
     let mut changed = false;
     let mut own = p.value.is_some();
@@ -1069,7 +1073,9 @@ fn part_numbers(
     if p.response_ms.is_none() {
         crate::app::dialog_ui::hint(ui, "response from device");
     }
-    if ui.button("Remove").clicked() {
+    if let Some(remove) = remove
+        && ui.button("Remove").clicked()
+    {
         *remove = Some(i);
     }
     changed
@@ -1125,13 +1131,19 @@ fn parts_ui(
                     };
                     changed = true;
                 }
-                if !narrow {
-                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
+                if narrow {
+                    // Remove stays on the first line: with the numbers it made the second one
+                    // wider than a docked pane (about 480 px) and the window scrolled sideways.
+                    if ui.button("Remove").clicked() {
+                        remove = Some(i);
+                    }
+                } else {
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, Some(&mut remove));
                 }
             });
             if narrow {
                 ui.horizontal(|ui| {
-                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, None);
                 });
             }
         });

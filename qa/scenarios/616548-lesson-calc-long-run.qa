@@ -8,12 +8,13 @@ wait 6
 key Enter
 wait 40
 note step 1 story
-expect "Move the pump to a well"
+expect "Move the extract fan far away"
 shot 01-story-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 01-story-after
 check_layout
 note step 2 wire
@@ -23,6 +24,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 02-wire-after
 check_layout
 note step 3 predict-drop
@@ -74,6 +76,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 07-bigger-part-after
 check_layout
 note step 8 try
@@ -83,6 +86,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 08-try-after
 check_layout
 note step 9 fix
@@ -92,6 +96,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 09-fix-after
 check_layout
 note step 10 done

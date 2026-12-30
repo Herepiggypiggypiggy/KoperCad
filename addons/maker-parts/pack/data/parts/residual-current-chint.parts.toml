@@ -1,0 +1,770 @@
+# Chint NXL-63 residual current circuit breakers (10 kA conditional). Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280843"
+type_number = "NXL-63 2P 16A 10mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 10 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 10, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280844"
+type_number = "NXL-63 2P 25A 10mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 10 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 10, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280847"
+type_number = "NXL-63 2P 16A 30mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280848"
+type_number = "NXL-63 2P 25A 30mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280849"
+type_number = "NXL-63 2P 32A 30mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280850"
+type_number = "NXL-63 2P 40A 30mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280851"
+type_number = "NXL-63 2P 63A 30mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280857"
+type_number = "NXL-63 2P 16A 300mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280858"
+type_number = "NXL-63 2P 25A 300mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280859"
+type_number = "NXL-63 2P 32A 300mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280860"
+type_number = "NXL-63 2P 40A 300mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280861"
+type_number = "NXL-63 2P 63A 300mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280915"
+type_number = "NXL-63 4P 16A 30mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280916"
+type_number = "NXL-63 4P 25A 30mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280917"
+type_number = "NXL-63 4P 32A 30mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280918"
+type_number = "NXL-63 4P 40A 30mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280919"
+type_number = "NXL-63 4P 63A 30mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 30 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 30, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280925"
+type_number = "NXL-63 4P 16A 300mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280926"
+type_number = "NXL-63 4P 25A 300mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280927"
+type_number = "NXL-63 4P 32A 300mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280928"
+type_number = "NXL-63 4P 40A 300mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280929"
+type_number = "NXL-63 4P 63A 300mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 300 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 300, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328311"
+type_number = "NXL-63 2P 16A 100mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328312"
+type_number = "NXL-63 2P 25A 100mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328313"
+type_number = "NXL-63 2P 32A 100mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328314"
+type_number = "NXL-63 2P 40A 100mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328315"
+type_number = "NXL-63 2P 63A 100mA A"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328340"
+type_number = "NXL-63 4P 16A 100mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328342"
+type_number = "NXL-63 4P 25A 100mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328343"
+type_number = "NXL-63 4P 32A 100mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328344"
+type_number = "NXL-63 4P 63A 100mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328345"
+type_number = "NXL-63 4P 40A 100mA A"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 100 mA, type A (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 100, rcd_type = "A", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280845"
+type_number = "NXL-63 2P 16A 10mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 10 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 10, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280846"
+type_number = "NXL-63 2P 25A 10mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 10 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 10, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280852"
+type_number = "NXL-63 2P 16A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280853"
+type_number = "NXL-63 2P 25A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280854"
+type_number = "NXL-63 2P 32A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280855"
+type_number = "NXL-63 2P 40A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280856"
+type_number = "NXL-63 2P 63A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280862"
+type_number = "NXL-63 2P 16A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280863"
+type_number = "NXL-63 2P 25A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280864"
+type_number = "NXL-63 2P 32A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280865"
+type_number = "NXL-63 2P 40A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280866"
+type_number = "NXL-63 2P 63A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280920"
+type_number = "NXL-63 4P 16A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280921"
+type_number = "NXL-63 4P 25A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280922"
+type_number = "NXL-63 4P 32A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280923"
+type_number = "NXL-63 4P 40A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280924"
+type_number = "NXL-63 4P 63A 30mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 30 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 30, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280930"
+type_number = "NXL-63 4P 16A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280931"
+type_number = "NXL-63 4P 25A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280932"
+type_number = "NXL-63 4P 32A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280933"
+type_number = "NXL-63 4P 40A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "280934"
+type_number = "NXL-63 4P 63A 300mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 300 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 300, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328316"
+type_number = "NXL-63 2P 16A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 16 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 2, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328317"
+type_number = "NXL-63 2P 25A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 25 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 2, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328318"
+type_number = "NXL-63 2P 32A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 32 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 2, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328319"
+type_number = "NXL-63 2P 40A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 40 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 2, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328321"
+type_number = "NXL-63 2P 63A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 2 pole, 63 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 2, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "230 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328346"
+type_number = "NXL-63 4P 16A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 16 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 16, poles = 4, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328347"
+type_number = "NXL-63 4P 25A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 25 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 25, poles = 4, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328348"
+type_number = "NXL-63 4P 32A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 32 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 32, poles = 4, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328349"
+type_number = "NXL-63 4P 63A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 63 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 63, poles = 4, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Chint"
+order_number = "328350"
+type_number = "NXL-63 4P 40A 100mA AC"
+description = "Residual current circuit breaker NXL-63, 4 pole, 40 A, 100 mA, type AC (no overcurrent protection)"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "rccb", "residual current", "chint", "nxl-63"]
+data = { rated_current_a = 40, poles = 4, rcd_ma = 100, rcd_type = "AC", sccr_ka = 10, rated_voltage = "400 V AC", standard = "IEC/EN 61008-1" }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", sccr_ka = "maker_datasheet", rated_voltage = "maker_datasheet", standard = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, rating, sensitivity, leakage type, IEC/EN 61008-1 and the 10 kA conditional short-circuit current (with a protective device ahead of it) read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rccb/nxl-63/catalog/NXL-63-RCCB-Catalog.pdf . No second reader has checked these values: not confirmed." }
