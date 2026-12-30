@@ -112,5 +112,5 @@ text = """
 Labels come from the same wire list, terminal list and device list as the drawing, so a sleeve cannot disagree with the schematic.
 """
 text_nl = """
-Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken. Straks: het werkplaatspakket.
+Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken.
 """

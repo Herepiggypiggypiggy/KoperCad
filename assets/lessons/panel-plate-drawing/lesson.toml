@@ -177,5 +177,4 @@ The drawing comes from the same placements as the cabinet and the wire list, so 
 """
 text_nl = """
 De tekening komt uit dezelfde plaatsingen als de kast en de draadlijst, dus ze kunnen elkaar niet tegenspreken.
-Straks: labels voor de draden en componenten.
 """
