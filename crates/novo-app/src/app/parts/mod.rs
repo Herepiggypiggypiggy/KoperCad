@@ -2021,14 +2021,10 @@ fn parts_ui(
                     std::mem::discriminant(&i.phase).hash(&mut h);
                     i.label.hash(&mut h);
                 }
-                (dragging || win.import.is_some()).then(|| h.finish())
+                Some(h.finish())
             };
-            let id = egui::Id::new("parts_status_seen");
-            if ui.data(|d| d.get_temp::<Option<u64>>(id)) != Some(key) {
-                ui.data_mut(|d| d.insert_temp(id, key));
-                if key.is_some() {
-                    ui.scroll_to_rect(shown.response.rect, Some(egui::Align::TOP));
-                }
+            if status_is_new(ui.ctx(), key) {
+                ui.scroll_to_rect(shown.response.rect, Some(egui::Align::TOP));
             }
             // For the QA scene dump: is the status inside the part of the pane that is in view?
             let place = if ui.clip_rect().contains_rect(shown.response.rect) {
@@ -2042,6 +2038,9 @@ fn parts_ui(
                 .resizable(false)
                 .show(ui, |ui| status_ui(ui, win, dragging, actions));
         }
+    } else {
+        // No status: the next one, even an identical one (a second drag), is new again.
+        status_is_new(ui.ctx(), None);
     }
     if ui.available_width() < NARROW_WIDTH {
         // Docked at the side the table and a detail pane would not both fit: the detail goes
@@ -2261,6 +2260,17 @@ fn suppliers_strip(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<P
 }
 
 /// The strip under the list: what the import is waiting for, or its result.
+/// Whether the status shown now differs from the one shown last frame (nothing counts as a
+/// status of its own), so the pane scrolls to it once per appearance.
+fn status_is_new(ctx: &egui::Context, key: Option<u64>) -> bool {
+    let id = egui::Id::new("parts_status_seen");
+    let new = ctx.data(|d| d.get_temp::<Option<u64>>(id)) != Some(key);
+    if new {
+        ctx.data_mut(|d| d.insert_temp(id, key));
+    }
+    new && key.is_some()
+}
+
 fn status_ui(ui: &mut egui::Ui, win: &PartsWindow, dragging: bool, actions: &mut Vec<PartsAction>) {
     if dragging {
         let who = win.target().map_or_else(
@@ -2680,6 +2690,21 @@ mod table_tests;
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn status_scrolls_again_on_a_second_identical_status() {
+        let ctx = egui::Context::default();
+        assert!(super::status_is_new(&ctx, Some(7)), "first drag scrolls");
+        assert!(
+            !super::status_is_new(&ctx, Some(7)),
+            "same frame state does not"
+        );
+        assert!(!super::status_is_new(&ctx, None));
+        assert!(
+            super::status_is_new(&ctx, Some(7)),
+            "second drag scrolls again"
+        );
+    }
+
     use super::*;
     use novo_core::Properties;
     use novo_parts::Dimensions;
