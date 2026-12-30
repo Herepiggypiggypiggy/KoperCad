@@ -515,6 +515,15 @@ impl Drive {
                 self.app.learn_skip(&ctx);
                 self.frame();
                 self.frame();
+                // The pointer's steps take a while.
+                for _ in 0..600 {
+                    if !self.app.learn_hand_busy() {
+                        break;
+                    }
+                    self.frame();
+                }
+                self.frame();
+                self.frame();
                 let done = self
                     .app
                     .learn
