@@ -257,3 +257,29 @@ fn the_sizes_of_a_plant_come_along_with_its_place() {
         ]
     );
 }
+
+#[test]
+fn a_project_gets_one_set_of_front_matter() {
+    let mut source = generated();
+    source
+        .transact("Front", |tx| {
+            let page = tx.add_page("00")?;
+            tx.update::<Page>(page, |p| {
+                p.kind = PageKind::Generated {
+                    generator: FRONT_GENERATOR.into(),
+                };
+            })
+        })
+        .unwrap();
+    let mut site = Document::default();
+    append(&mut site, &source, "=C1");
+    append(&mut site, &source, "=C2");
+
+    let front: Vec<&Page> = site
+        .project()
+        .pages()
+        .filter(|p| matches!(p.kind, PageKind::Generated { .. }))
+        .collect();
+    assert_eq!(front.len(), 1);
+    assert_eq!(front[0].structure, DeviceTag::default());
+}
