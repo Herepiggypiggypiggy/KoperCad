@@ -926,3 +926,19 @@ fn the_three_phases_of_a_feeder_count_the_same_circuits() {
     assert_eq!(at("-Q11:4"), first);
     assert_eq!(at("-Q11:6"), first);
 }
+
+/// PW-B-041: the control supply breaker's rating never follows the supply.
+#[test]
+fn a_supply_above_the_generic_breaker_states_no_invented_rating() {
+    let spec = lineup::process_site().generate().unwrap();
+    let text = spec.devices;
+    assert!(text.contains("MCB-2P-C6-HBC"), "no high breaking article");
+    for block in text
+        .split("[[article]]")
+        .filter(|b| b.contains("MCB-2P-C6"))
+    {
+        let article = block.split("[[device]]").next().unwrap_or(block);
+        assert!(!article.contains(" kA"), "{article}");
+        assert!(!article.contains("breaking_capacity_ka"), "{article}");
+    }
+}

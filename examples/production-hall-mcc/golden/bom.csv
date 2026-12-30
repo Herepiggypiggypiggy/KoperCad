@@ -13,7 +13,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 11,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=PHM+CAB1-G1"""
 12,6,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=PHM+CAB4-U26, =PHM+CAB4-U27, =PHM+CAB4-U28, =PHM+CAB4-U29, =PHM+CAB4-U30, =PHM+CAB4-U31"""
 13,4,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=PHM+CAB3-U18, =PHM+CAB3-U19, =PHM+CAB3-U20, =PHM+CAB3-U21"""
-14,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 25 kA",,"=""=PHM+CAB1-Q10"""
+14,1,Generic,MCB-2P-C6-HBC,MCB-2P-C6-HBC,"Miniature circuit breaker 2 pole, C 6 A, high breaking capacity type to be chosen",,"=""=PHM+CAB1-Q10"""
 15,4,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=PHM+CAB3-Q18, =PHM+CAB3-Q19, =PHM+CAB3-Q20, =PHM+CAB3-Q21"""
 16,21,Generic,RELAY-4CO-24VDC,RELAY-4CO-24VDC,"Interface relay 4 changeover, 24 V DC coil",,"'=PHM+CAB2-K118, =PHM+CAB2-K128, =PHM+CAB2-K138, =PHM+CAB2-K148, =PHM+CAB2-K158, =PHM+CAB2-K168, =PHM+CAB2-K178, =PHM+CAB3-K188, =PHM+CAB3-K198, =PHM+CAB3-K208, =PHM+CAB3-K218, =PHM+CAB3-K228, =PHM+CAB3-K238, =PHM+CAB3-K248, =PHM+CAB3-K258, =PHM+CAB4-K268, =PHM+CAB4-K278, =PHM+CAB4-K288, =PHM+CAB4-K298, =PHM+CAB4-K308, =PHM+CAB4-K318"
 17,1,Generic,SD-3P-125A,SD-3P-125A,"Switch-disconnector 3 pole, 125 A, lockable handle",,"=""=PHM+CAB1-Q0"""
