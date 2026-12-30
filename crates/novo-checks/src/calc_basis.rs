@@ -99,6 +99,11 @@ pub fn supply_voltage_v(project: &Project) -> f64 {
 
 /// The facts for every wire of the project.
 pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, WireBasis> {
+    let grouping = crate::wire_size::duct_grouping(
+        project,
+        netlist,
+        &crate::calc::tables::TableSet::builtin(),
+    );
     let cx = Context::new(project);
     let mut protecting: BTreeMap<WireId, Protecting> = BTreeMap::new();
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
@@ -198,6 +203,7 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
                     .and_then(Method::parse),
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                    .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
                 kind,
@@ -231,8 +237,7 @@ fn device_current(
     supply: f64,
 ) -> Option<(f64, &'static str)> {
     if key.contains("/motors/") {
-        if let Some(a) = project
-            .rated_current_a(device)
+        if let Some(a) = crate::calc_checks::rating_a(project, device)
             .or_else(|| device_number(project, device, keys::FLC_A))
             .filter(|a| *a > 0.0)
         {
@@ -245,7 +250,7 @@ fn device_current(
         // standard motor, so the current is on the high side.
         return full_load_current(kw, supply, 0.8, 0.8).map(|a| (a, "motor, estimated from kW"));
     }
-    if let Some(a) = project.rated_current_a(device).filter(|a| *a > 0.0) {
+    if let Some(a) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) {
         return Some((a, "rated"));
     }
     device_number(project, device, SETTING_MAX_A)

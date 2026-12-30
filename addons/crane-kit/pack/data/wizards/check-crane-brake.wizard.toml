@@ -1,0 +1,121 @@
+format = 1
+
+[wizard]
+id = "check-crane-brake"
+title = "Brake heat check"
+generator = "generate.crane_brake_cycle"
+submit = "Run the check"
+help = "Works out the heat a hoist brake takes per stop and per hour over a working cycle. An estimate and a calculation aid, not a design approval."
+
+[[field]]
+id = "load"
+label = "Load on the hook"
+kind = "number"
+param = "load_kg"
+unit = "kg"
+min = 1
+max = 200000
+step = 10
+default = 5000
+section = "Load"
+help = "Rated load plus the hook block."
+
+[[field]]
+id = "speed"
+label = "Speed when the brake acts"
+kind = "number"
+param = "speed_m_s"
+unit = "m/s"
+min = 0.01
+max = 2
+step = 0.01
+default = 0.13
+section = "Load"
+
+[[field]]
+id = "distance"
+label = "Stopping distance"
+kind = "number"
+param = "stop_distance_m"
+unit = "m"
+min = 0
+max = 2
+step = 0.005
+default = 0.05
+section = "Load"
+help = "From the stopping check. 0: not given."
+
+[[field]]
+id = "lowering"
+label = "Share of stops while lowering"
+kind = "number"
+param = "lowering_share"
+min = 0
+max = 1
+step = 0.05
+default = 0.5
+section = "Load"
+help = "0 to 1."
+
+[[field]]
+id = "inertia"
+label = "Inertia on the brake shaft"
+kind = "number"
+param = "rotor_inertia_kg_m2"
+unit = "kg m2"
+min = 0
+max = 50
+step = 0.001
+default = 0.02
+section = "Brake shaft"
+help = "Motor, coupling and brake disc."
+
+[[field]]
+id = "rpm"
+label = "Brake shaft speed"
+kind = "number"
+param = "shaft_rpm"
+unit = "rpm"
+min = 0
+max = 6000
+step = 10
+default = 1500
+section = "Brake shaft"
+
+[[field]]
+id = "stops"
+label = "Stops per hour"
+kind = "number"
+param = "stops_per_hour"
+min = 0
+max = 3600
+step = 1
+default = 60
+section = "Cycle"
+help = "Real stops, not holds at standstill."
+
+[[field]]
+id = "mass"
+label = "Brake body mass"
+kind = "number"
+param = "brake_mass_kg"
+unit = "kg"
+min = 0
+max = 100
+step = 0.1
+default = 0
+section = "Brake"
+help = "0: not given, the rise is not judged."
+
+[[field]]
+id = "rating"
+label = "Continuous heat rating"
+kind = "number"
+param = "rating_w"
+unit = "W"
+min = 0
+max = 50000
+step = 10
+default = 0
+section = "Brake"
+help = "From the maker data sheet. 0: not given, not judged."

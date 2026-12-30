@@ -1,0 +1,32 @@
+@title Compare revisions: the two drawings laid over each other (1366x768)
+@area Revisions
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "issue revision"
+wait 8
+key Enter
+wait 15
+click_text "No description"
+wait 4
+click_text "Lock the released pages"
+wait 4
+click_text "Issue A" Button
+wait 15
+click_device -K1
+wait 6
+key Delete
+wait 8
+key ctrl+k
+wait 6
+text "compare revisions"
+wait 8
+key Enter
+wait 15
+expect "Show drawing"
+click_text "Show drawing"
+wait 12
+shot 01-compare
+check_layout

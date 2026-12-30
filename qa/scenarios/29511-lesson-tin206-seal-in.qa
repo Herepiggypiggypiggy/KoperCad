@@ -38,6 +38,9 @@ text "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run 
 wait 10
 shot 03-write-jog-after
 check_layout
+# Five typing lines: the card waits for Next, as it does for a person.
+click_text "Next"
+wait 12
 note step 4 run-jog
 expect "Run it"
 shot 04-run-jog-card
@@ -59,7 +62,10 @@ wait 12
 note step 6 try-jog
 expect "Try it"
 shot 06-try-jog-card
-wait 12
+hold_text "Hold to press" Button #1
+wait 20
+release
+wait 30
 shot 06-try-jog-after
 check_layout
 try click_text "Next"

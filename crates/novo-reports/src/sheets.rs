@@ -210,12 +210,17 @@ pub fn fingerprint(output: &ReportOutput, page: &ReportPage) -> u64 {
         }
     };
     put(&output.title);
-    if let Some(section) = output.sections.get(page.section) {
+    let shared = page.also.iter().map(|&i| (i, 0..usize::MAX));
+    for (section, rows) in std::iter::once((page.section, page.rows.clone())).chain(shared) {
+        let Some(section) = output.sections.get(section) else {
+            continue;
+        };
+        let rows = rows.start..rows.end.min(section.rows.len());
         put(&section.title);
         for column in &section.columns {
             put(&column.header);
         }
-        for row in section.rows.get(page.rows.clone()).unwrap_or_default() {
+        for row in section.rows.get(rows).unwrap_or_default() {
             for cell in &row.cells {
                 put(&cell.to_string());
             }

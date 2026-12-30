@@ -55,6 +55,7 @@ impl NovoApp {
                     .selection
                     .apply(items.iter().copied(), SelectOp::Replace);
             }
+            self.share_schematic_selection(&schematic);
             self.split.sync.schematic = schematic;
             self.share_cabinet_selection();
         } else if self.cabinet.view.selection.revision() != self.split.sync.cabinet {
@@ -63,9 +64,35 @@ impl NovoApp {
                 self.light_in_schematic(&devices);
             }
             self.split.sync.schematic = self.schematic_devices();
+            let now = self.split.sync.schematic.clone();
+            self.share_schematic_selection(&now);
             self.share_cabinet_selection();
         }
         self.split.sync.cabinet = self.cabinet.view.selection.revision();
+    }
+
+    /// The other drawings pick the same devices, on the pages they show.
+    fn share_schematic_selection(&mut self, devices: &[DeviceId]) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        for pane in &mut self.split.panes {
+            let Some(ViewState::Schematic { canvas, page }) = &mut pane.own else {
+                continue;
+            };
+            let items: Vec<_> = project
+                .symbols()
+                .filter(|s| Some(s.page) == *page)
+                .filter(|s| s.device().is_some_and(|d| devices.contains(&d)))
+                .map(|s| item_id(AnyId::Symbol(s.id)))
+                .collect();
+            if let Some(view) = canvas.schematic() {
+                view.canvas.selection.clear();
+                view.canvas
+                    .selection
+                    .apply(items.iter().copied(), SelectOp::Replace);
+            }
+        }
     }
 
     /// The other Cabinet panes pick the same devices.

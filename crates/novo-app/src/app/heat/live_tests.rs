@@ -332,3 +332,110 @@ fn with_auto_off_no_first_run_starts() {
     frame(&mut state, &ctx, &p, cab, 5.0);
     assert!(!state.running());
 }
+
+/// A saved summary as a reopened project hands it over, for the given cabinet key.
+fn saved_for(key: u64) -> crate::app::heat::saved::SavedHeat {
+    let json = format!(
+        r#"{{"version":1,"scenario_key":{key},"level":"Coarse","converged":true,"ambient_c":35.0,"verdict":"Saved verdict","devices":[],"hot_spots":[],"heat_up":false}}"#
+    );
+    crate::app::heat::saved::SavedHeat::from_json(&json).expect("a valid summary")
+}
+
+#[test]
+fn a_reopened_cabinet_with_a_saved_result_starts_no_run_by_itself() {
+    let (p, cab, _) = fixture();
+    let ctx = egui::Context::default();
+    let mut state = HeatState::new();
+    frame(&mut state, &ctx, &p, cab, 0.0);
+    let key = state.live.current_scenario_key().expect("a scenario");
+    state.saved = Some(saved_for(key));
+    frame(&mut state, &ctx, &p, cab, 1.0);
+    frame(&mut state, &ctx, &p, cab, 5.0);
+    assert!(
+        !state.running(),
+        "the saved result is of this cabinet: nothing to redo"
+    );
+    assert!(state.saved.is_some(), "and it stays on screen");
+}
+
+#[test]
+fn a_saved_result_of_a_changed_cabinet_stays_while_the_new_run_goes_and_is_out_of_date() {
+    let (p, cab, _) = fixture();
+    let ctx = egui::Context::default();
+    let mut state = HeatState::new();
+    frame(&mut state, &ctx, &p, cab, 0.0);
+    let key = state.live.current_scenario_key().expect("a scenario");
+    // The summary was made for another cabinet.
+    state.saved = Some(saved_for(key ^ 1));
+    frame(&mut state, &ctx, &p, cab, 1.0);
+    assert!(
+        state.running(),
+        "the cabinet differs: auto starts a new run"
+    );
+    assert!(state.solution().is_none());
+    assert!(
+        state.saved.is_some(),
+        "the saved result stays on screen while the run goes"
+    );
+    assert!(
+        state
+            .live
+            .current_scenario_key()
+            .is_some_and(|k| k != state.saved.as_ref().unwrap().scenario_key),
+        "and it is shown as out of date"
+    );
+    // When the run ends the new result stands and no out of date label stays.
+    settle(&mut state, &ctx, &p, cab, 1.0);
+    let sol = state.solution().expect("the new result");
+    assert_eq!(Some(sol.scenario_key), state.live.current_scenario_key());
+    assert!(
+        !state.live.is_stale(),
+        "nothing is out of date after the rerun"
+    );
+}
+
+/// The hottest device of a result: its id and surface temperature.
+fn hottest_device(s: &novo_cfd::CfdSnapshot) -> (u64, f64) {
+    s.devices
+        .iter()
+        .max_by(|a, b| a.surface_c.total_cmp(&b.surface_c))
+        .map(|d| (d.id, d.surface_c))
+        .expect("a device")
+}
+
+#[test]
+fn the_same_cabinet_gives_the_same_hottest_device_on_every_run_and_thread_count() {
+    use novo_cfd::cabinet::Tuning;
+    use novo_cfd::sched::{Threads, install};
+    let (p, cab, _) = fixture();
+    let scenario = scenario(&p, cab);
+    // No wall-clock budget: only the iteration budget ends a level, so a
+    // slower machine cannot stop the same run at another iterate.
+    let mut tuning = Tuning::default().with_cells(3_000);
+    for l in [&mut tuning.coarse, &mut tuning.medium, &mut tuning.fine] {
+        l.max_wall = None;
+    }
+    let solve = |threads: Threads| {
+        let tuning = tuning.clone();
+        let scenario = scenario.clone();
+        install(threads, move || {
+            CabinetSolver::new(tuning)
+                .solve(&scenario, Fidelity::Coarse, &Control::new(), &mut |_| {})
+                .unwrap()
+        })
+    };
+    let one = solve(Threads::Fixed(1));
+    let again = solve(Threads::Fixed(1));
+    let three = solve(Threads::Fixed(3));
+    assert_eq!(
+        hottest_device(&one),
+        hottest_device(&again),
+        "two runs, one thread"
+    );
+    assert_eq!(
+        hottest_device(&one),
+        hottest_device(&three),
+        "one thread and three"
+    );
+    assert_eq!(one.progress.converged, three.progress.converged);
+}

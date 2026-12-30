@@ -21,6 +21,16 @@ pub struct AnalogProject {
     pub short_circuit_ka: f64,
     pub setup: Setup,
     pub loops: Vec<LoopSpec>,
+    /// Pages of text drawn before the schematic pages (instrument list, data sheets).
+    pub sheets: Vec<TextPage>,
+}
+
+/// A page that holds only text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextPage {
+    pub title: String,
+    /// Where each text starts, in millimetres, and what it says.
+    pub texts: Vec<(f64, f64, String)>,
 }
 
 impl Default for AnalogProject {
@@ -32,6 +42,7 @@ impl Default for AnalogProject {
             short_circuit_ka: 10.0,
             setup: Setup::default(),
             loops: Vec::new(),
+            sheets: Vec::new(),
         }
     }
 }
@@ -104,15 +115,16 @@ impl Out {
 
     /// A terminal of strip X1; `:1` is the cabinet side, `:2` the field side.
     /// An input channel with both of its terminals.
-    fn pair(&mut self, page: &str, card: &str, ch: usize, at: (f64, f64)) -> String {
+    fn pair(&mut self, page: &str, card: &str, ch: usize, signal: &str, at: (f64, f64)) -> String {
         self.element(
             "channel",
             page,
             at,
             &format!(
-                "card = {}\nchannel = {}\nsymbol = \"iec/plc/analog_input_pair\"\nrotation = 0\n",
+                "card = {}\nchannel = {}\nsymbol = \"iec/plc/analog_input_pair\"\nrotation = 0\nsignal = {}\n",
                 q(card),
-                q(&format!("AI {ch}"))
+                q(&format!("AI {ch}")),
+                q(signal)
             ),
         )
     }
@@ -130,15 +142,23 @@ impl Out {
         )
     }
 
-    fn channel(&mut self, page: &str, card: &str, ch: usize, at: (f64, f64)) -> String {
+    fn channel(
+        &mut self,
+        page: &str,
+        card: &str,
+        ch: usize,
+        signal: &str,
+        at: (f64, f64),
+    ) -> String {
         let id = self.element(
             "channel",
             page,
             at,
             &format!(
-                "card = {}\nchannel = {}\nsymbol = \"iec/plc/analog_input\"\nrotation = 0\n",
+                "card = {}\nchannel = {}\nsymbol = \"iec/plc/analog_input\"\nrotation = 0\nsignal = {}\n",
                 q(card),
-                q(&format!("AI {ch}"))
+                q(&format!("AI {ch}")),
+                q(signal)
             ),
         );
         format!("{id}:1")
@@ -266,7 +286,7 @@ fn width(l: &LoopSpec) -> usize {
 }
 
 /// (card, first channel) of every loop, a pair starting on an even channel.
-fn channels(loops: &[LoopSpec], per_card: usize) -> Vec<(usize, usize)> {
+pub(super) fn channels(loops: &[LoopSpec], per_card: usize) -> Vec<(usize, usize)> {
     let mut used: Vec<Vec<bool>> = Vec::new();
     loops
         .iter()
@@ -300,6 +320,19 @@ impl AnalogProject {
                 "one cabinet takes {MAX_LOOPS} loops; split the plant"
             )));
         }
+        let mut twice: Vec<&str> = Vec::new();
+        for (i, l) in self.loops.iter().enumerate() {
+            if self.loops[..i].iter().any(|o| o.name == l.name) && !twice.contains(&l.name.as_str())
+            {
+                twice.push(&l.name);
+            }
+        }
+        if !twice.is_empty() {
+            return Err(LineupError(format!(
+                "each loop needs its own name; used twice or more: {}",
+                twice.join(", ")
+            )));
+        }
         let s = &self.setup;
         if !(12.0..=30.0).contains(&s.supply_v) || !(0.0..=30.0).contains(&s.tolerance_pct) {
             return Err(LineupError(
@@ -319,7 +352,19 @@ impl AnalogProject {
         if ohm_per_km(s.panel_mm2).is_none() {
             return Err(LineupError("no such panel wire cross section".into()));
         }
-        self.loops.iter().map(|l| evaluate(l, s)).collect()
+        let mut results = Vec::new();
+        let mut bad = Vec::new();
+        for l in &self.loops {
+            match evaluate(l, s) {
+                Ok(r) => results.push(r),
+                Err(e) => bad.push(e.0),
+            }
+        }
+        if bad.is_empty() {
+            Ok(results)
+        } else {
+            Err(LineupError(bad.join("; ")))
+        }
     }
 
     /// The whole budget as text: every loop, then where the figures come from.
@@ -396,6 +441,13 @@ impl AnalogProject {
         };
         let card = s.card.data();
         self.articles(&mut o);
+
+        for sheet in &self.sheets {
+            let page = o.page(&sheet.title);
+            for (x, y, text) in &sheet.texts {
+                o.element("text", &page, (*x, *y), &format!("text = {}\n", q(text)));
+            }
+        }
 
         // incoming supply and the 24 V power supply
         let page = o.page("Incoming supply and 24 V");
@@ -548,7 +600,7 @@ impl AnalogProject {
         );
         o.article(
             "MCB-2P-C6",
-            "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+            "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
             (36.0, 90.0, 70.0),
             3.0,
             &breaker(6.0, 2.0),
@@ -688,7 +740,7 @@ impl AnalogProject {
             }
             let z = o.feed(page, "0V", (ix + 8.0, 36.0));
             o.wire(page, &z, &format!("{iso}:OUT-"), 0.75, &[], "");
-            let ch = o.channel(page, c.card, c.channel, (chan_x, 56.0));
+            let ch = o.channel(page, c.card, c.channel, &l.name, (chan_x, 56.0));
             o.wire(
                 page,
                 &format!("{iso}:OUT+"),
@@ -698,7 +750,7 @@ impl AnalogProject {
                 "",
             );
         } else {
-            let ch = o.channel(page, c.card, c.channel, (chan_x, 56.0));
+            let ch = o.channel(page, c.card, c.channel, &l.name, (chan_x, 56.0));
             let sx = x + 8.0 * out as f64;
             o.wire(
                 page,
@@ -765,19 +817,29 @@ impl AnalogProject {
         };
         o.part(&field, &format!("{} ({element} {kind})", l.name), article);
 
-        // Each channel takes two leads; the second channel of a pair takes the rest.
+        // Each channel takes two leads; the second channel of a pair takes the rest. A channel
+        // that takes one lead is drawn with one terminal, so no pin is left open.
         for (p, leads) in (0..pins.len()).collect::<Vec<_>>().chunks(2).enumerate() {
             let cx = x + 88.0 + 24.0 * p as f64;
-            let ch = o.pair(page, c.card, c.channel + p, (cx, 56.0));
+            let signal = match p {
+                0 => l.name.clone(),
+                _ => format!("{}, second channel", l.name),
+            };
+            let ch = if leads.len() == 2 {
+                let ch = o.pair(page, c.card, c.channel + p, &signal, (cx, 56.0));
+                [format!("{ch}:1"), format!("{ch}:2")]
+            } else {
+                let ch = o.channel(page, c.card, c.channel + p, &signal, (cx, 56.0));
+                [ch.clone(), ch]
+            };
             for (n, &k) in leads.iter().enumerate() {
                 let sx = x + 8.0 * k as f64;
                 let y = 24.0 + 8.0 * k as f64;
-                let to = format!("{ch}:{}", n + 1);
                 let px = cx + 8.0 * n as f64;
                 o.wire(
                     page,
                     &format!("{}:1", t[k]),
-                    &to,
+                    &ch[n],
                     l.mm2,
                     &[(sx, y), (px, y)],
                     "",

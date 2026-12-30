@@ -1,0 +1,129 @@
+@title Lesson walk by real input: Signals across pages (interruption-points)
+@area Learn
+@auto_next
+# Hand-finished from `kopercad-cli lesson qa interruption-points` (at 1366x768 the sheet is scrolled to the spot below -S1:14 before the click; the runner also presses Next after a tick (@auto_next)). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Signals across pages"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will have"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 first-point
+expect "Place the first interruption point"
+shot 02-first-point-card
+# At 1366x768 the spot below -S1:14 lies under the tool bar: scroll to it first, as a learner would.
+scroll 640 400 -120
+wait 10
+key q
+wait 4
+text "ip"
+wait 6
+key Enter
+wait 6
+click_sheet 40 120
+wait 8
+key Escape
+wait 6
+wait 12
+shot 02-first-point-after
+check_layout
+note step 3 next-page
+expect "Go to the next page"
+shot 03-next-page-card
+key PageDown
+wait 6
+wait 12
+shot 03-next-page-after
+check_layout
+note step 4 pick-second
+expect "Pick the interruption point again"
+shot 04-pick-second-card
+key q
+wait 4
+text "ip"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-pick-second-after
+check_layout
+note step 5 second-point
+expect "Turn it and drop it above the coil"
+shot 05-second-point-card
+key r
+wait 4
+key r
+wait 4
+click_sheet 40 40
+wait 8
+key Escape
+wait 6
+wait 12
+shot 05-second-point-after
+check_layout
+note step 6 same-name
+expect "Give both points the same name"
+shot 06-same-name-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 06-same-name-after
+check_layout
+note step 7 jump
+expect "Jump to the other end"
+shot 07-jump-card
+key g
+wait 6
+wait 12
+shot 07-jump-after
+check_layout
+note step 8 renumber
+expect "Number them automatically"
+shot 08-renumber-card
+key ctrl+k
+wait 4
+text "Number interruption points automatically"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 08-renumber-after
+check_layout
+note step 9 back
+expect "Jump back"
+shot 09-back-card
+key g
+wait 6
+wait 12
+shot 09-back-after
+check_layout
+note step 10 contact-image
+expect "List every place the coil is drawn"
+shot 10-contact-image-card
+click_device -K1
+wait 6
+key shift+g
+wait 6
+wait 12
+shot 10-contact-image-after
+check_layout
+note step 11 done
+expect "Signals across pages"
+shot 11-done-card
+wait 12
+shot 11-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

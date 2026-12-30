@@ -1,6 +1,9 @@
 //! I/O list: every PLC channel, spares included (plc.md §6).
 
+use std::collections::HashMap;
+
 use novo_core::{AnyId, EntityKind, Project};
+use novo_plc::link::{TagOptions, tag_set};
 
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
@@ -11,7 +14,8 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 /// recognised by the built-in keys ([`novo_plc::FromKey`]).
 ///
 /// Columns: address in the project's style, channel type (`DI`, `DQ`,
-/// `AI`, ...), card, channel number, the channel symbol's pin, signal, the
+/// `AI`, ...), card, channel number, the channel symbol's pin, signal, tag
+/// (the name the PLC tool gets, as the PLC export writes it), the
 /// terminals and devices on the channel's net, and where the channel is
 /// drawn (`page.column`). A spare channel reads "Spare" and has no pin,
 /// net or drawing.
@@ -45,24 +49,45 @@ impl Report for IoList {
 
     fn generate(&self, project: &Project) -> ReportOutput {
         let index = novo_plc::PlcIndex::build(project, &novo_plc::FromKey);
+        let netlist = novo_core::Netlist::build(project);
+        let loose = index.loose_rows_with(project, &netlist);
+        let all = index.io_rows_with(project, &netlist);
+        // Only projects with a safety card carry the column, so others read as before.
+        let safety = all.iter().any(|r| r.safe);
+        // The same names the PLC export writes (`novo_plc::link`), so the two lists agree.
+        let tags: HashMap<_, _> = tag_set(
+            project,
+            &index,
+            index.style,
+            &TagOptions {
+                require_address: false,
+                ..TagOptions::default()
+            },
+        )
+        .tags
+        .into_iter()
+        .map(|t| ((t.station, t.card_tag, t.kind.code(), t.channel), t.name))
+        .collect();
         let columns = || {
-            vec![
+            let mut list = vec![
                 Column::new("address", "Address", 14.0),
                 Column::new("type", "Type", 8.0),
                 Column::new("card", "Card", 18.0),
                 Column::new("channel", "Ch.", 6.0).right(),
                 Column::new("pin", "Pin", 8.0),
                 Column::new("signal", "Signal", 30.0),
+                Column::new("tag", "Tag", 22.0),
                 Column::new("terminal", "Terminal", 16.0),
                 Column::new("connected", "Connected to", 24.0),
                 Column::new("drawn", "Drawn at", 10.0),
-            ]
+            ];
+            if safety {
+                list.insert(3, Column::new("safety", "Safety", 8.0));
+            }
+            list
         };
         let mut sections: Vec<Section> = Vec::new();
-        let netlist = novo_core::Netlist::build(project);
-        let loose = index.loose_rows_with(project, &netlist);
-        let rows = index
-            .io_rows_with(project, &netlist)
+        let rows = all
             .into_iter()
             .map(|r| (false, r))
             .chain(loose.into_iter().map(|r| (true, r)));
@@ -97,24 +122,36 @@ impl Report for IoList {
             } else {
                 row.signal.clone()
             };
-            section.push(
-                vec![
-                    Cell::from(row.address.clone()),
-                    Cell::text(row.kind.to_string()),
-                    Cell::text(row.card_tag.clone()),
-                    if is_loose {
-                        Cell::text("")
-                    } else {
-                        Cell::Int(i64::from(row.channel))
-                    },
-                    Cell::text(row.pin.clone()),
-                    Cell::text(signal),
-                    Cell::text(names(&row.terminals)),
-                    Cell::text(names(&row.connected)),
-                    Cell::from(row.drawn_at.as_ref().map(|(at, _)| at.clone())),
-                ],
-                sources,
-            );
+            let tag = if is_loose {
+                None
+            } else {
+                tags.get(&(
+                    row.station.clone(),
+                    row.card_tag.clone(),
+                    row.kind.code(),
+                    row.channel,
+                ))
+            };
+            let mut cells = vec![
+                Cell::from(row.address.clone()),
+                Cell::text(row.kind.to_string()),
+                Cell::text(row.card_tag.clone()),
+                if is_loose {
+                    Cell::text("")
+                } else {
+                    Cell::Int(i64::from(row.channel))
+                },
+                Cell::text(row.pin.clone()),
+                Cell::text(signal),
+                Cell::text(tag.cloned().unwrap_or_default()),
+                Cell::text(names(&row.terminals)),
+                Cell::text(names(&row.connected)),
+                Cell::from(row.drawn_at.as_ref().map(|(at, _)| at.clone())),
+            ];
+            if safety {
+                cells.insert(3, Cell::text(if row.safe { "safety" } else { "" }));
+            }
+            section.push(cells, sources);
         }
         ReportOutput {
             report: Self::ID.into(),

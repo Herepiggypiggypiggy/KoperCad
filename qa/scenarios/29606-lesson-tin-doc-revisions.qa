@@ -19,8 +19,10 @@ note step 2 issue-a
 expect "Issue revision A"
 shot 02-issue-a-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 02-issue-a-after
 check_layout
 note step 3 issue-a-fill
@@ -103,8 +105,10 @@ note step 9 issue-b
 expect "Issue revision B"
 shot 09-issue-b-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 09-issue-b-after
 check_layout
 note step 10 issue-b-fill

@@ -56,14 +56,14 @@ page = "1"
 from = "tb1:2"
 to = "q0:3"
 mm2 = 10.0
-via = [[56.0, 50.0], [48.0, 50.0]]
+via = [[56.0, 62.0], [48.0, 62.0]]
 
 [[wire]]
 page = "1"
 from = "tb2:2"
 to = "q0:5"
 mm2 = 10.0
-via = [[72.0, 54.0], [56.0, 54.0]]
+via = [[72.0, 66.0], [56.0, 66.0]]
 
 [[wire]]
 page = "1"
@@ -489,3 +489,28 @@ cores = ["BN", "BU"]
 mm2 = 0.75
 length_m = 10.0
 description = "Float switch cable 2x0.75"
+
+[[wire]]
+page = "6"
+from = "fen:1"
+to = "s0b:#0"
+
+[[wire]]
+page = "6"
+from = "s0b:#1"
+to = "k0b:#0"
+
+[[wire]]
+page = "6"
+from = "k0b:#1"
+to = "jen"
+
+[[wire]]
+page = "6"
+from = "jen"
+to = "en1:1"
+
+[[wire]]
+page = "6"
+from = "jen"
+to = "en2:1"

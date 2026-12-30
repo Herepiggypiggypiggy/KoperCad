@@ -282,7 +282,7 @@ fn wires_in_the_same_ducts_are_one_bundle_laid_longest_first() {
     let routed: Vec<_> = jobs.iter().filter(|j| !j.ducts.is_empty()).collect();
     assert!(!routed.is_empty());
     for j in &routed {
-        assert_eq!(j.track, "D1", "{j:?}");
+        assert_eq!(j.track, "Duct 1", "{j:?}");
         assert_eq!(j.bundle, Some(1));
         assert_eq!(j.direction, "A>B along track");
     }
@@ -395,8 +395,8 @@ fn the_job_file_and_report_carry_the_production_columns() {
 fn track_names_are_explained_in_the_duct_fill_and_on_the_bench_cut_list() {
     let (doc, _) = cabinet();
     let jobs = wire_cut_jobs(doc.project());
-    let routed = jobs.iter().find(|j| j.track == "D1").expect("routed");
-    assert_eq!(routed.track_ducts[0].0, "D1");
+    let routed = jobs.iter().find(|j| j.track == "Duct 1").expect("routed");
+    assert_eq!(routed.track_ducts[0].0, "Duct 1");
     assert!(
         routed.track_ducts[0].1.contains("duct at 50, 250"),
         "{routed:?}"
@@ -410,7 +410,7 @@ fn track_names_are_explained_in_the_duct_fill_and_on_the_bench_cut_list() {
     assert!(
         fill.text_rows()
             .iter()
-            .any(|r| r.iter().any(|c| c.starts_with("D1 = "))),
+            .any(|r| r.iter().any(|c| c.starts_with("Duct 1 = "))),
         "{:?}",
         fill.text_rows()
     );
@@ -423,18 +423,30 @@ fn track_names_are_explained_in_the_duct_fill_and_on_the_bench_cut_list() {
     assert!(
         note.text_rows().iter().any(|r| r
             .iter()
-            .any(|c| c.contains("D1 = ") && c.contains("longest first"))),
+            .any(|c| c.contains("Duct 1 = ") && c.contains("longest first"))),
         "{:?}",
         note.text_rows()
     );
 }
 
 #[test]
-fn duct_names_follow_the_order_the_ducts_were_added_and_not_the_routing() {
-    let (doc, _) = cabinet();
+fn duct_names_follow_the_place_on_the_plate_and_not_the_order_added() {
+    let (mut doc, _) = cabinet();
+    let cab = doc.project().structures().next().expect("cabinet").id;
+    let lower = *novo_reports::duct_names(doc.project())
+        .keys()
+        .next()
+        .expect("duct");
+    // A duct added later, above the first one, is now "Duct 1" (B7-44).
+    let upper = doc
+        .transact("duct", |tx| {
+            tx.add_rail(cab, 50.0, 20.0, 700.0, RailKind::Duct)
+        })
+        .expect("duct")
+        .0;
     let names = novo_reports::duct_names(doc.project());
-    assert_eq!(names.len(), 1);
-    assert_eq!(names.values().next().unwrap(), "D1");
+    assert_eq!(names[&upper.raw()], "Duct 1");
+    assert_eq!(names[&lower], "Duct 2");
 }
 
 #[test]

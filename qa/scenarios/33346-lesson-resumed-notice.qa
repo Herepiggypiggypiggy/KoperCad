@@ -1,0 +1,26 @@
+@title A lesson picked up again says the drawing is the learner's own
+@area Learn
+key ctrl+k
+wait 4
+text "Retrofit: remove a device, compare and restore"
+wait 6
+key Enter
+wait 40
+click_text "Do it for me"
+wait 100
+shot 01-first-lesson-under-way
+key ctrl+k
+wait 4
+text "Slow is harder than fast"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text "Retrofit: remove a device, compare and restore"
+wait 6
+key Enter
+wait 30
+expect "Your drawing from last time is open"
+shot 02-resumed
+check_layout

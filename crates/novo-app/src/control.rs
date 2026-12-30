@@ -86,7 +86,12 @@ pub fn publish_scene(scene: Value) {
 
 /// Whether `--control` was given, and on which port (0 picks a free one).
 pub fn requested_port() -> Option<u16> {
-    std::env::args().find_map(|a| {
+    port_in(std::env::args())
+}
+
+/// The port `--control` asks for among these arguments.
+pub(crate) fn port_in(mut args: impl Iterator<Item = String>) -> Option<u16> {
+    args.find_map(|a| {
         if a == "--control" {
             Some(0)
         } else {
@@ -521,14 +526,14 @@ impl egui::Plugin for Control {
                     return;
                 }
                 Step::CardTick => {
+                    if let Some(at) = ctx.pointer_latest_pos() {
+                        active.result["from_x"] = json!(at.x);
+                        active.result["from_y"] = json!(at.y);
+                    }
                     if let Some(tick) = CardTick::read(ctx) {
                         active.result["tick_ms"] = json!(tick.since.elapsed().as_millis() as u64);
                         active.result["x"] = json!(tick.next.x);
                         active.result["y"] = json!(tick.next.y);
-                        if let Some(at) = ctx.pointer_latest_pos() {
-                            active.result["from_x"] = json!(at.x);
-                            active.result["from_y"] = json!(at.y);
-                        }
                     }
                 }
                 Step::Measure(mut m) => {

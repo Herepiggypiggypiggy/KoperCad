@@ -1,5 +1,4 @@
-# Siemens S7-1200 (family profile, docs/parts/plc-modules.md). The limits are those of the CPU 1214C;
-# smaller CPUs take fewer modules.
+# Siemens S7-1200 (family profile, docs/parts/plc-modules.md).
 format = 1
 
 [family]
@@ -10,12 +9,13 @@ address_style = "siemens"
 tag_format = "tia"
 bus = "profinet"
 
+# Our own planning limits (estimated); check the maker's manual for the real ones.
 [limits]
-max_modules_per_rack = 12
-backplane_current_a = 1.6
-max_bus_nodes = 16
+max_modules_per_rack = 8
+backplane_current_a = 1.0
+max_bus_nodes = 8
 
 [sources]
-max_modules_per_rack = "Siemens data sheet 6ES7214-1AG40-0XB0 (CPU 1214C): CPU with 8 signal modules and 3 communication modules"
-backplane_current_a = "Siemens data sheet 6ES7214-1AG40-0XB0: 1600 mA of 5 V DC for signal and communication modules"
-max_bus_nodes = "Siemens data sheet 6ES7214-1AG40-0XB0: 16 PROFINET IO devices"
+max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"
+backplane_current_a = "KoperCAD planning value (estimated), not read from a maker document"
+max_bus_nodes = "KoperCAD planning value (estimated), not read from a maker document"

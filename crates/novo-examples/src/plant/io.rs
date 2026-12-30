@@ -6,6 +6,13 @@
 
 use std::collections::BTreeMap;
 
+use novo_sim::program::Address;
+
+/// `%I0.0`, `I0.0` and `%IX0.0` are the same channel: keys are stored the way the PLC names them.
+fn norm(address: &str) -> String {
+    Address::parse(address).map_or_else(|| address.trim().to_string(), |a| a.to_string())
+}
+
 /// One channel value. Analog values are engineering units inside a plant; the card scaling
 /// ([`super::sensor::counts_from_ma`]) turns them into raw counts where a test needs them.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -21,6 +28,22 @@ impl IoValue {
             IoValue::Bool(b) => b,
             IoValue::Int(i) => i != 0,
             IoValue::Real(r) => r != 0.0,
+        }
+    }
+
+    fn into_sim(self) -> novo_sim::program::IoValue {
+        match self {
+            IoValue::Bool(b) => novo_sim::program::IoValue::Bool(b),
+            IoValue::Int(i) => novo_sim::program::IoValue::Int(i),
+            IoValue::Real(r) => novo_sim::program::IoValue::Real(r),
+        }
+    }
+
+    fn from_sim(v: novo_sim::program::IoValue) -> Self {
+        match v {
+            novo_sim::program::IoValue::Bool(b) => IoValue::Bool(b),
+            novo_sim::program::IoValue::Int(i) => IoValue::Int(i),
+            novo_sim::program::IoValue::Real(r) => IoValue::Real(r),
         }
     }
 
@@ -43,7 +66,7 @@ impl IoImage {
     }
 
     pub fn set(&mut self, address: &str, value: IoValue) {
-        self.0.insert(address.to_string(), value);
+        self.0.insert(norm(address), value);
     }
 
     pub fn set_bool(&mut self, address: &str, value: bool) {
@@ -55,7 +78,7 @@ impl IoImage {
     }
 
     pub fn get(&self, address: &str) -> Option<IoValue> {
-        self.0.get(address).copied()
+        self.0.get(&norm(address)).copied()
     }
 
     /// An address nobody wrote reads as `false`, like an unwired PLC output.
@@ -69,6 +92,29 @@ impl IoImage {
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, IoValue)> {
         self.0.iter().map(|(k, v)| (k.as_str(), *v))
+    }
+
+    /// The image as the scan engine takes it.
+    pub fn to_sim(&self) -> novo_sim::program::IoImage {
+        self.0
+            .iter()
+            .map(|(k, v)| (k.clone(), (*v).into_sim()))
+            .collect()
+    }
+
+    pub fn from_sim(image: &novo_sim::program::IoImage) -> Self {
+        let mut out = Self::new();
+        for (k, v) in image {
+            out.set(k, IoValue::from_sim(*v));
+        }
+        out
+    }
+
+    /// Everything in `other` on top of this image.
+    pub fn merge(&mut self, other: &IoImage) {
+        for (k, v) in &other.0 {
+            self.0.insert(k.clone(), *v);
+        }
     }
 
     pub fn len(&self) -> usize {

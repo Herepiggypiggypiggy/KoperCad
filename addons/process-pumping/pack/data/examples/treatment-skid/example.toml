@@ -68,11 +68,16 @@ structure = "=WT+CAB"
 
 [[page]]
 name = "7"
-title = "Control: backwash and dosing pumps"
+title = "Emergency stop, reset and start"
 structure = "=WT+CAB"
 
 [[page]]
 name = "8"
+title = "Control: backwash and dosing pumps"
+structure = "=WT+CAB"
+
+[[page]]
+name = "9"
 title = "Control: UV reactor"
 structure = "=WT+CAB"
 
@@ -89,6 +94,49 @@ tag = "=WT+CAB-X2"
 blocks = 16
 
 [properties]
+"cog:safety-relay-2ch.cog.toml" = '''# For the built-in "Safety relay, 2-channel" symbol: two input channels, a monitored start on S34.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S21", "S22"]] }
+"%IX0.3" = { sense = "powered", terminals = ["S34", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"], ["33", "34"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["41", "42"]], rest = "closed" }
+'''
+"cog:safety-relay-2ch.cog.toml:st" = '''(* Two-channel safety relay with monitored start on S34. Simulation aid, not a safety function. *)
+PROGRAM SafetyRelay2ch
+VAR
+    supply_ok   AT %IX0.0 : BOOL;
+    channel_1   AT %IX0.1 : BOOL;
+    channel_2   AT %IX0.2 : BOOL;
+    start_input AT %IX0.3 : BOOL;
+    safety_on   AT %QX0.0 : BOOL;
+    monitor_on  AT %QX0.1 : BOOL;
+    ready       : BOOL;
+    armed       : BOOL := FALSE;
+    active      : BOOL := FALSE;
+END_VAR
+
+ready := supply_ok AND channel_1 AND channel_2;
+
+IF NOT ready THEN
+    active := FALSE;
+ELSIF armed AND start_input THEN
+    active := TRUE;
+END_IF;
+
+armed := ready AND NOT start_input;
+
+safety_on := active;
+monitor_on := NOT active;
+END_PROGRAM
+'''
 "cog:filter-backwash.cog.toml" = '''# Filter sequence controller: service, settling, backwash and rinse. Simulation aid.
 [behavior]
 kind = "plc_program"
@@ -148,6 +196,10 @@ IF reset THEN
     wash_fault := FALSE;
     pump_fault := FALSE;
 END_IF;
+(* A tripped backwash pump is reported whenever it trips, not only during a wash. *)
+IF pump_trip THEN
+    pump_fault := TRUE;
+END_IF;
 
 t_uv(IN := state = 1 AND NOT uv_ready, PT := T#120s);
 t_dirty(IN := state = 2 AND filter_dirty, PT := T#5s);
@@ -197,4 +249,16 @@ dosing := state = 2 AND tank_ok;
 uv_lamp := state > 0;
 fault := uv_fault OR wash_fault OR pump_fault OR (state = 2 AND NOT tank_ok);
 END_PROGRAM
+'''
+"process.filter" = '''flow_m3h = 20.0
+area_m2 = 2.0
+bed_m = 1.0
+grain_mm = 0.9
+dirty_kpa = 50.0
+capacity_kg_m2 = 2.0
+backwash_m3h = 80.0
+dosing_lph = [4.0, 4.0]
+solution_g_l = [10.0, 10.0]
+tank_l = 192.0
+uv = true
 '''

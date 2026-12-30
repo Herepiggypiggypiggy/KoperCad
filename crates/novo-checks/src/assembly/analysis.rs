@@ -27,6 +27,8 @@ pub struct Analysis {
     pub design: Vec<Row>,
     /// Total power loss of the devices that state one, W.
     pub loss_w: f64,
+    /// Devices in that total whose figure no second reader has checked.
+    pub loss_unconfirmed: usize,
     pub ratings_problems: Vec<String>,
 }
 
@@ -37,6 +39,14 @@ pub fn device_loss_w(project: &Project) -> f64 {
         .filter_map(|d| model::lookup(project, d.id, |p| model::number(p, "power_loss_w")))
         .filter(|w| w.is_finite() && *w > 0.0)
         .sum()
+}
+
+/// Devices whose loss comes from a part no second reader has checked.
+pub fn unconfirmed_loss_devices(project: &Project) -> usize {
+    project
+        .devices()
+        .filter(|d| novo_parts::loss_unconfirmed(project, d))
+        .count()
 }
 
 /// Studies the project.
@@ -199,6 +209,7 @@ pub fn analyse(project: &Project, heat_now: Option<&str>) -> Analysis {
         breaker_findings,
         design,
         loss_w,
+        loss_unconfirmed: unconfirmed_loss_devices(project),
         ratings_problems: problems,
     }
 }

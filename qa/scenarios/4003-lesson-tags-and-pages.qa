@@ -45,19 +45,29 @@ shot 04-duplicate-after
 check_layout
 try click_text "Next"
 wait 12
-note step 5 undo
-expect "Take the copy back"
-shot 05-undo-card
-key ctrl+z
-wait 6
+note step 5 copy-tags
+expect "Read the copy's tags"
+shot 05-copy-tags-card
+click_text "-K2, the next free tag" Button
+wait 8
 wait 12
-shot 05-undo-after
+shot 05-copy-tags-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 renumber
+note step 6 undo
+expect "Take the copy back"
+shot 06-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 06-undo-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 renumber
 expect "Renumber without breaking anything"
-shot 06-renumber-card
+shot 07-renumber-card
 key ctrl+k
 wait 4
 text "Renumber devices"
@@ -65,15 +75,15 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-renumber-after
+shot 07-renumber-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 done
+note step 8 done
 expect "Names you can trust"
-shot 07-done-card
+shot 08-done-card
 wait 12
-shot 07-done-after
+shot 08-done-after
 check_layout
 try click_text "Next"
 wait 12

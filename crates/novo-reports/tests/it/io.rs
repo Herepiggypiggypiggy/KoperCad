@@ -71,6 +71,13 @@ fn every_channel_is_listed_with_spares_in_address_order() {
     assert!(!di1[col("address")].is_empty());
     let spares = rows.iter().filter(|r| r[col("signal")] == "Spare").count();
     assert_eq!(spares, 15);
+    // The drawn channel carries the tag the PLC export writes; a spare has none.
+    assert!(!di1[col("tag")].is_empty(), "{di1:?}");
+    assert!(
+        rows.iter()
+            .all(|r| (r[col("signal")] == "Spare") == r[col("tag")].is_empty()),
+        "{rows:#?}"
+    );
     // The row of the drawn channel links to its symbol first.
     let row = section
         .rows
@@ -130,4 +137,25 @@ fn channel_symbols_without_a_card_are_listed() {
     assert!(rows.iter().all(|r| r[1] == "AI"));
     let problems = novo_plc::PlcIndex::build(doc.project(), &novo_plc::FromKey);
     assert_eq!(problems.issues().len(), 3);
+}
+
+#[test]
+fn a_safety_card_marks_its_channels_and_only_then_is_there_a_safety_column() {
+    let mut doc = project();
+    let plain = IoList.generate(doc.project());
+    assert!(plain.sections[0].column("safety").is_none());
+    let card = doc
+        .project()
+        .devices()
+        .find(|d| d.kind == DeviceKind::Plc)
+        .unwrap()
+        .id;
+    doc.transact("safe", |tx| {
+        tx.set_property(card, novo_plc::card::SAFE, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    let output = IoList.generate(doc.project());
+    let section = &output.sections[0];
+    let at = section.column("safety").expect("safety column");
+    assert!(section.text_rows().iter().all(|r| r[at] == "safety"));
 }

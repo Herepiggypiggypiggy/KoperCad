@@ -13,6 +13,7 @@ level = "beginner"
 minutes = 8
 topics = ["crane", "drive", "hoist"]
 project = "@example:crane-cabinet-vfd-hoist"
+show_problems = true
 
 [[step]]
 id = "overview"
@@ -32,24 +33,42 @@ id = "power"
 title = "From the supply to the motor"
 title_nl = "Van voeding naar motor"
 text = """
-On the hoist page the supply passes the motor protection breaker Q11 and the line contactor K15 into the drive U11. The drive feeds the hoist motor M11 through a screened cable, W11, whose screen is tied to earth at both ends.
+On page 2 the supply passes the motor protection breaker Q11 and the line contactor K15 into the drive U11. The drive feeds the hoist motor M11 through a screened cable, W11, whose screen is tied to earth at both ends.
 There are no direction contactors on the motor side: the drive reverses the motor itself.
 """
 text_nl = """
-Op de hijspagina passeert de voeding de motorbeveiliging Q11 en de lijncontactor K15 naar de omvormer U11. De omvormer voedt de hijsmotor M11 via een afgeschermde kabel, W11, waarvan het scherm aan beide kanten aan aarde ligt.
+Op pagina 2 passeert de voeding de motorbeveiliging Q11 en de lijncontactor K15 naar de omvormer U11. De omvormer voedt de hijsmotor M11 via een afgeschermde kabel, W11, waarvan het scherm aan beide kanten aan aarde ligt.
 Aan de motorzijde zitten geen richtingcontactors: de omvormer keert de motor zelf om.
 """
+how = [
+  "Click the row **2** in the page list. If only {ui:outline.pages} shows in the top bar, click it first.",
+]
+how_nl = [
+  "Klik op de rij **2** in de paginalijst. Als alleen {ui:outline.pages} in de bovenbalk staat, klik die dan eerst aan.",
+]
+point = { ui = "page.switcher" }
+expect = { page = "2" }
+solve = [ { page = "2" } ]
 
 [[step]]
 id = "brake"
 title = "The drive opens the brake"
 title_nl = "De omvormer opent de rem"
 text = """
-The spring brake Y11 sits on a rectifier and a brake contactor, K16. K16 is fed through the brake relay output of the drive U11, which you see as a contact on the brake rung. The drive closes it only once the motor carries current at the release frequency, and opens it again at the engage frequency, so the brake lets go only when the motor can hold the load and closes when the hoist stops.
+The spring brake Y11 sits on a rectifier and a brake contactor, K16. K16 is fed through the brake relay output of the drive U11, which you see as a contact on the brake rung on page 4. The drive closes it only once the motor carries current at the release frequency, and opens it again at the engage frequency, so the brake lets go only when the motor can hold the load and closes when the hoist stops.
 """
 text_nl = """
-De veerrem Y11 hangt aan een gelijkrichter en een remcontactor, K16. K16 wordt gevoed via de remrelais-uitgang van de omvormer U11, die je ziet als contact in de remstroomkring. De omvormer sluit hem pas als de motor bij de losmaakfrequentie stroom voert en opent hem weer bij de insteekfrequentie, zodat de rem pas loslaat als de motor de last kan houden en sluit als de hijs stopt.
+De veerrem Y11 hangt aan een gelijkrichter en een remcontactor, K16. K16 wordt gevoed via de remrelais-uitgang van de omvormer U11, die je ziet als contact in de remstroomkring op pagina 4. De omvormer sluit hem pas als de motor bij de losmaakfrequentie stroom voert en opent hem weer bij de insteekfrequentie, zodat de rem pas loslaat als de motor de last kan houden en sluit als de hijs stopt.
 """
+how = [
+  "Click the row **4** in the page list. If only {ui:outline.pages} shows in the top bar, click it first.",
+]
+how_nl = [
+  "Klik op de rij **4** in de paginalijst. Als alleen {ui:outline.pages} in de bovenbalk staat, klik die dan eerst aan.",
+]
+point = { ui = "page.switcher" }
+expect = { page = "4" }
+solve = [ { page = "4" } ]
 
 [[step]]
 id = "checks"
@@ -72,13 +91,22 @@ id = "commands"
 title = "Where the drive gets its start signals"
 title_nl = "Waar de omvormer zijn startsignalen krijgt"
 text = """
-On the last page the contacts of the up, down and fast relays close the drive inputs, one set per drive, through terminal strip X3. That is the whole control link between the radio and the drives.
+On page 6 the contacts of the up, down and fast relays close the drive inputs, one set per drive, through terminal strip X3. That is the whole control link between the radio and the drives.
 The hoist drive is modelled: open Simulate > Drive run, press Main and the reset, and hold Hoist Up on the radio. The drive ramps to its first speed step, its brake relay lets the brake open and the hook rises. It is a model with generic values, not a measurement.
 """
 text_nl = """
-Op de laatste pagina sluiten de contacten van de op-, neer- en snelrelais de omvormeringangen, per omvormer één set, via klemmenstrook X3. Dat is de hele besturingsverbinding tussen radio en omvormers.
+Op pagina 6 sluiten de contacten van de op-, neer- en snelrelais de omvormeringangen, per omvormer één set, via klemmenstrook X3. Dat is de hele besturingsverbinding tussen radio en omvormers.
 De hijsomvormer is gemodelleerd: open Simulate > Drive run, druk op Main en de reset en houd Hoist Up op de radio ingedrukt. De omvormer loopt op naar de eerste snelheidsstap, het remrelais laat de rem openen en de haak stijgt. Het is een model met generieke waarden, geen meting.
 """
+how = [
+  "Click the row **6** in the page list. If only {ui:outline.pages} shows in the top bar, click it first.",
+]
+how_nl = [
+  "Klik op de rij **6** in de paginalijst. Als alleen {ui:outline.pages} in de bovenbalk staat, klik die dan eerst aan.",
+]
+point = { ui = "page.switcher" }
+expect = { page = "6" }
+solve = [ { page = "6" } ]
 
 [[step]]
 id = "now"

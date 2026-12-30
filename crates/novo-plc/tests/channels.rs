@@ -153,6 +153,7 @@ fn kinds(index: &PlcIndex) -> Vec<&'static str> {
             Issue::Unconnected { .. } => "unconnected",
             Issue::NoCard { .. } => "no_card",
             Issue::SharedSlot { .. } => "shared_slot",
+            Issue::SharedTerminal { .. } => "shared_terminal",
         })
         .collect()
 }

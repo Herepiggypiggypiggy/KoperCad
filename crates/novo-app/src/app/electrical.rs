@@ -243,7 +243,14 @@ pub(super) struct ElectricalWindow {
 impl NovoApp {
     pub(super) fn toggle_electrical(&mut self) {
         if self.wb.engineering.electrical.take().is_none() && self.is_open() {
-            self.wb.engineering.electrical = Some(ElectricalWindow::default());
+            // The earth-fault lesson sends the learner to a row below the fold (R2B48-6).
+            let reveal = self
+                .learn_step_is("alu-323-earth-fault", "method")
+                .then_some("electrical.control_method");
+            self.wb.engineering.electrical = Some(ElectricalWindow {
+                reveal,
+                ..ElectricalWindow::default()
+            });
         }
     }
 
@@ -309,7 +316,7 @@ unknown and is never guessed; results that need it say so.",
                 super::dialog_ui::explained(ui, "Diversity factor", "Used by the single-line diagram: the sum of the branch currents at the supply times this factor. Blank means no diversity. A device can state its own in its property diversity_factor.");
                 widgets::section_label(ui, "Machine");
                 grid(ui, "electrical_machine", &MACHINE, &project, &mut win, &mut commits);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Emergency stop required");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -318,7 +325,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_estop", &mut estop, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Wrong phase sequence is a risk");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -327,7 +334,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_phase_risk", &mut phase_risk, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Earth-fault protection wanted");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -336,7 +343,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_earth_fault", &mut earth_fault, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Control circuit insulation fault method");
                     let choices = [
                         (Method::Unknown, "not stated"),
@@ -345,7 +352,19 @@ unknown and is never guessed; results that need it say so.",
                         (Method::C, "c) earthed centre tap"),
                         (Method::D, "d) no transformer"),
                     ];
-                    novo_theme::kit::dropdown_of_sized(ui, "electrical_insulation_method", &mut method, &choices, 220.0);
+                    // The same list as `dropdown_of_sized`, keeping its response for the anchor.
+                    let labels: Vec<&str> = choices.iter().map(|c| c.1).collect();
+                    let mut index = choices.iter().position(|c| c.0 == method).unwrap_or(0);
+                    let (response, changed) = novo_theme::kit::dropdown_sized(ui, "electrical_insulation_method", &mut index, &labels, 220.0);
+                    if changed && let Some(c) = choices.get(index) {
+                        method = c.0;
+                    }
+                    // A lesson step that reads this row gets it scrolled into view (R2B48-6).
+                    if win.reveal == Some("electrical.control_method") {
+                        super::electrical_plant::scroll_to_row(ui, &response);
+                        win.reveal = None;
+                    }
+                    anchors.push(("electrical.control_method", response.rect, "Control circuit insulation fault method"));
                 });
                 ui.separator();
                 ui.horizontal_wrapped(|ui| {
@@ -399,6 +418,7 @@ unknown and is never guessed; results that need it say so.",
             });
         }
         if to_calc {
+            self.learn_command("check.calculations");
             self.toggle_calculations();
         }
         if open {
@@ -438,9 +458,9 @@ fn grid(
         for f in fields {
             let shown = shown_text(project, f.key);
             let edit_id = egui::Id::new(("electrical_input", f.key));
-            let focused = ui.memory(|m| m.has_focus(edit_id));
+            let typing = crate::app::inspector::still_typing(ui.ctx(), edit_id);
             let buffer = win.buffers.entry(f.key).or_default();
-            if !focused {
+            if !typing {
                 buffer.clone_from(&shown);
             }
             ui.label(f.label);
@@ -451,7 +471,7 @@ fn grid(
                         .hint_text(f.hint)
                         .desired_width(90.0),
                 )
-                .on_hover_text(f.key);
+                .on_hover_text(f.label);
             ui.weak(f.unit);
             if response.lost_focus() && buffer.trim() != shown.trim() {
                 commits.push((*f, buffer.clone()));

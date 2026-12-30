@@ -52,6 +52,9 @@ wait 12
 note step 6 waive
 expect "Answer a note on purpose"
 shot 06-waive-card
+# The first jump went to the warning, in the Cabinet, so the list is opened again from the count.
+click_anchor issue.pill
+wait 10
 shot 06-list-open
 click 120 240 right
 wait 8

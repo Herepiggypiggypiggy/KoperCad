@@ -35,7 +35,7 @@ shot 03-add-option-card
 click_text "Add an option" #2
 wait 10
 shot 03-add-option-form
-click 1086 478
+click 1086 555
 wait 4
 text "Cooling fan"
 wait 4
@@ -116,6 +116,11 @@ expect "Save the choice Without fan"
 shot 08-save-without-card
 click 340 640
 wait 10
+# The window is docked under the card: bring the Variants part into view.
+click_text "Add an option"
+wait 6
+scroll 1150 620 -10 line
+wait 8
 click_anchor variants.name
 wait 4
 text "Without fan"
@@ -133,6 +138,10 @@ text "option cooling fan on"
 wait 6
 key Enter
 wait 10
+scroll 1150 620 1000 line
+wait 10
+scroll 1150 620 -10 line
+wait 8
 click_anchor variants.name
 wait 4
 text "With fan"

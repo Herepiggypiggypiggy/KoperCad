@@ -59,12 +59,12 @@ De woorden vinden de macro, 4kW gaat naar het vermogen en x3 is het aantal exemp
 """
 how = [
   "Press {key:view.command_palette} and type **dol 4kW x3**.",
-  "Pick the row **Motor starter DOL ×3, 4kw** and press Enter.",
+  "Click the row **Motor starter DOL ×3, 4kw**. It is not the first row: the Motor feeder above it is another macro.",
   "Click on the page where the first starter should land.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 4kW x3**.",
-  "Kies de rij **Motor starter DOL ×3, 4kw** en druk op Enter.",
+  "Klik op de rij **Motor starter DOL ×3, 4kw**. Het is niet de eerste rij: de Motor feeder erboven is een andere macro.",
   "Klik op de pagina waar de eerste starter moet komen.",
 ]
 point = { ui = "palette.button" }
@@ -76,10 +76,10 @@ id = "read-current"
 title = "Read the rated current on a motor"
 title_nl = "Lees de nominale stroom op een motor"
 text = """
-Select a motor. The box under its tag in the Inspector reads **Motor 4 kW, 7.2 A**: the macro wrote the rated current it calculated into the description, and the overload relay is set to the same value.
+Select a motor. Its Description reads Motor 4 kW, 7.2 A, the current the macro calculated, and the overload relay is set to the same value.
 """
 text_nl = """
-Selecteer een motor. In het vak onder zijn tag in de Inspector staat **Motor 4 kW, 7.2 A**: de macro schreef de berekende nominale stroom in de omschrijving, en de motorbeveiliging staat op dezelfde waarde.
+Selecteer een motor. Zijn Description luidt Motor 4 kW, 7.2 A, de stroom die de macro uitrekende, en de motorbeveiliging staat op dezelfde waarde.
 """
 how = [
   "Click a motor symbol on the page.",
@@ -122,11 +122,11 @@ Een getypte waarde gaat naar de parameter met die eenheid: kW naar het vermogen,
 """
 how = [
   "Press {key:view.command_palette} and type **dol 15kW 480V**.",
-  "Pick the row **Motor starter DOL, 15kw, 480v**, press Enter and click on the page.",
+  "Click the row **Motor starter DOL, 15kw, 480v** (not the Motor feeder above it), then click on the page.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 15kW 480V**.",
-  "Kies de rij **Motor starter DOL, 15kw, 480v**, druk op Enter en klik op de pagina.",
+  "Klik op de rij **Motor starter DOL, 15kw, 480v** (niet de Motor feeder erboven) en klik dan op de pagina.",
 ]
 point = { ui = "palette.button" }
 expect = { field = { device = "-M1", name = "description", equals = "Motor 15 kW, 22.6 A" } }
@@ -137,10 +137,10 @@ id = "open-editor"
 title = "Open the macro editor"
 title_nl = "Open de macro-editor"
 text = """
-The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power and voltage.
+The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power. This shipped starter stores only power in its file: the app adds the voltage list and the calculated current when it places it.
 """
 text_nl = """
-De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power en voltage.
+De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power. Deze meegeleverde starter bewaart alleen power in zijn bestand: de app voegt bij het plaatsen de spanningslijst en de berekende stroom toe.
 """
 how = [
   "Press {key:view.command_palette} and type **edit macro**.",

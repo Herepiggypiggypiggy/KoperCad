@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_reports::kitting::cutting::Source;
-use novo_reports::kitting::{KitPlan, KitSettings, Kitting, Phase, SawBar, ShopLine, kit_plan};
+use novo_reports::kitting::{
+    KitPlan, KitSettings, Kitting, OnHand, Phase, SawBar, ShopLine, kit_plan,
+};
 
 use super::{Level, NovoApp};
 
@@ -377,16 +379,22 @@ pub(super) fn kit_tab(
             .on_hover_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40");
         ui.add(
             egui::TextEdit::multiline(&mut s.on_hand)
+                .id_salt("kitting_on_hand")
                 .desired_rows(3)
                 .desired_width(f32::INFINITY)
                 .hint_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40"),
         );
+        // Said under the box too: the plan's own warnings are far above it (PC2-352).
+        for problem in OnHand::parse(&s.on_hand).1 {
+            ui.colored_label(crate::theme::ui_palette().warning, problem);
+        }
         ui.label("Order numbers of stock items (Item = order number)")
             .on_hover_text(
                 "Merges the stock line into the bill of materials line with that order number",
             );
         ui.add(
             egui::TextEdit::multiline(&mut s.articles)
+                .id_salt("kitting_articles")
                 .desired_rows(2)
                 .desired_width(f32::INFINITY)
                 .hint_text("DIN rail 2000 mm bar = 1201578"),
@@ -440,7 +448,7 @@ impl NovoApp {
             );
             return None;
         }
-        let report = Kitting::build(&plan, project.revision());
+        let report = Kitting::build(&plan, project.edit_count());
         let options = super::bench::pdf_options(
             format!("{name}  Kitting and shopping list"),
             report.sections.iter().map(|s| s.key.clone()),

@@ -19,7 +19,7 @@ fn def(name: &str) -> BlockDefinition {
 
 fn file(name: &str) -> MacroFile {
     MacroFile::new(def(name))
-        .with_author("TV")
+        .with_author("AB")
         .with_tags(&["motor", "starter"])
 }
 

@@ -1,6 +1,7 @@
 //! Renaming, potentials by name, and finding what is under a point.
 
 use super::*;
+use crate::potential_menu::{chips, new_spec};
 
 /// Renames what a symbol's label names when it is not a device: its
 /// terminal (and the others of the symbol that share the name), the
@@ -66,6 +67,19 @@ pub fn rename_label(
                 .potential(potential)
                 .map(|p| (p.kind, p.voltage))
                 .ok_or("The potential no longer exists")?;
+            // A usual name says its kind: a feed renamed N is a neutral, not a
+            // second line.
+            let named = new_spec(name).filter(|s| s.kind != PotentialKind::Signal);
+            let (kind, voltage) = match named {
+                Some(s) if s.kind != kind => (
+                    s.kind,
+                    chips()
+                        .into_iter()
+                        .find(|c| c.name == name)
+                        .and_then(|c| c.voltage),
+                ),
+                _ => (kind, voltage),
+            };
             let id = find_or_add_potential(tx, name, kind, voltage).map_err(fail)?;
             tx.set_role(symbol, SymbolRole::PotentialFeed { potential: id })
                 .map_err(fail)

@@ -30,6 +30,8 @@ expect "Try the circuit"
 shot 03-try-card
 click_text "Coil off; voltage on pin 95, none on pin 96, stops there" Button
 wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 03-try-after
 check_layout
@@ -66,7 +68,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8

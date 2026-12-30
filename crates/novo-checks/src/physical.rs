@@ -375,6 +375,13 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+        let pieces = novo_layout::marks::structure_names(project, structure.id);
+        let piece = |id: u64| {
+            pieces
+                .get(&id)
+                .cloned()
+                .unwrap_or_else(|| "A duct".to_owned())
+        };
         for o in report.duct_overlaps {
             let (at, what) = match o.hit {
                 DuctHit::Device { id, across, along } => (
@@ -391,10 +398,10 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     // Ducts have no tag: the plate's enclosure stands for them.
                     vec![AnyId::Structure(structure.id)],
                     format!(
-                        "Duct {} crosses duct {} on the plate of {} ({} x {} mm): ducts cannot \
+                        "{} crosses {} on the plate of {} ({} x {} mm): ducts cannot \
                          pass through each other, so move one or end one against the side of the other",
-                        o.duct,
-                        other,
+                        piece(o.duct),
+                        piece(other),
                         structure.tag,
                         w.round(),
                         h.round()

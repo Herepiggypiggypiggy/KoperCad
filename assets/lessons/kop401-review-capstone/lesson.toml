@@ -43,16 +43,16 @@ text_nl = """
 De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+  "Press {key:view.command_palette}, type design review and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+  "Druk op {key:view.command_palette}, typ design review en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, under the lesson list.",
+  "Without a lesson open, the same button sits under All lessons.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+  "Zonder open les staat dezelfde knop onder All lessons.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]
@@ -89,10 +89,12 @@ text_nl = """
 Dien je bevindingen in en beoordeel. Vijf van zes zonder valse bevinding haalt het. De tips zeggen waar je kijkt, niet wat er zit.
 """
 how = [
-  "Press {ui:review.grade} and read the score.",
+  "For each fault: type its tag (or click the device and press {ui:review.use_selection}), pick a kind, type a few words in What is wrong and press {ui:review.add}.",
+  "Then press {ui:review.grade}.",
 ]
 how_nl = [
-  "Druk op {ui:review.grade} en lees de score.",
+  "Per fout: typ de tag (of klik op het apparaat en druk op {ui:review.use_selection}), kies een soort, typ een paar woorden in What is wrong en druk op {ui:review.add}.",
+  "Druk daarna op {ui:review.grade}.",
 ]
 hints = [
   "Work in order: number, safety, name, place, document, bonding.",
@@ -112,10 +114,10 @@ id = "writeup"
 title = "Write it up"
 title_nl = "Schrijf het op"
 text = """
-A review is read by the person who drew the project. For each finding write four things: where, what kind, why it matters, what to change. Press {ui:review.copy} to take your list with you.
+A review is read by the person who drew the project. For each finding, write down in your own notes four things: where, what kind, why it matters, what to change. Press {ui:review.copy} to take your list with you.
 """
 text_nl = """
-Een review wordt gelezen door degene die het project tekende. Schrijf bij elke bevinding vier dingen: waar, welke soort, waarom het ertoe doet, wat te veranderen. Druk op {ui:review.copy} om je lijst mee te nemen.
+Een review wordt gelezen door degene die het project tekende. Schrijf per bevinding in je eigen aantekeningen vier dingen op: waar, welke soort, waarom het ertoe doet, wat te veranderen. Druk op {ui:review.copy} om je lijst mee te nemen.
 """
 
 [[step]]

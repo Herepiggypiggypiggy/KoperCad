@@ -161,11 +161,11 @@ title_nl = "Controleer de bladwijzers"
 # latest revision. If design checks still have problems a "Design checks"
 # page is appended (pdf.rs checks_appendix).
 text = """
-In the PDF viewer the bookmark panel lists every page: **1  Main circuit**, **2  Control circuit**, then the written sheets such as **50b  Cable diagram**.
+In the PDF viewer the bookmark panel lists every page: **1  Main circuit**, **2  Control circuit**, then the written sheets such as **50  Cable diagram**.
 A dot in front of a page means it changed since the last issue. If the drawing still has problems, a **Design checks** page follows at the end.
 """
 text_nl = """
-In de PDF-lezer toont het bladwijzerpaneel elke pagina: **1  Main circuit**, **2  Control circuit**, daarna de geschreven bladen zoals **50b  Cable diagram**.
+In de PDF-lezer toont het bladwijzerpaneel elke pagina: **1  Main circuit**, **2  Control circuit**, daarna de geschreven bladen zoals **50  Cable diagram**.
 Een stip voor een pagina betekent: gewijzigd sinds de laatste uitgifte. Zijn er nog problemen in de tekening, dan volgt achteraan een pagina **Design checks**.
 """
 
@@ -196,12 +196,12 @@ title_nl = "Wat de uitgifte heeft vastgezet"
 # are not added and the app says so (reports.rs add_generated_pages), so
 # issue after the generated pages you want exist.
 text = """
-The drawn pages are locked as they were. A cross reference like **2.1** (page 2, column 1) keeps meaning that place when you move things later.
-Generated lists are rewritten every time, so they are never locked. A plain export locks nothing.
+The drawn pages are frozen as they were. A cross reference like **2.1** (page 2, column 1) keeps meaning that place when you move things later.
+The contents shows every sheet, the written lists too, as Locked A. A list is still rewritten from the drawing every time you export, so it never goes out of date. A plain export locks nothing.
 """
 text_nl = """
 De getekende pagina's zijn vastgezet zoals ze waren. Een verwijzing als **2.1** (pagina 2, kolom 1) blijft die plek betekenen als je later iets verplaatst.
-Gegenereerde lijsten worden steeds opnieuw geschreven en worden dus nooit vastgezet. Een gewone export zet niets vast.
+De inhoudsopgave toont elk blad, ook de geschreven lijsten, als Locked A. Een lijst wordt bij elke export opnieuw uit de tekening geschreven en loopt dus nooit achter. Een gewone export zet niets vast.
 """
 
 [[step]]

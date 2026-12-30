@@ -24,7 +24,7 @@ wait 8
 click_text "Next"
 wait 12
 shot 02-rows-step
-scroll 1650 850 -430
+scroll 1650 850 -200
 wait 8
 shot 03-low-rows
 check_layout
@@ -33,14 +33,14 @@ wait 12
 shot 04-boost-step
 scroll 1650 850 900
 wait 8
-click 1838 685
+click_text "V boost"
 wait 4
 key ctrl+a
 text 20
 wait 4
 key Enter
 wait 12
-scroll 1650 850 -430
+scroll 1650 850 -200
 wait 8
 shot 05-boosted-rows
 check_layout

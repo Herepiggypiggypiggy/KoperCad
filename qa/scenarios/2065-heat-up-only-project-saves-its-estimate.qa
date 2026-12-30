@@ -18,6 +18,8 @@ click_text Auto #1
 wait 10
 try click_text Cancel
 wait 30
+scroll 1190 450 -600
+wait 10
 click_text Heat-up
 wait_s 60
 shot heat-up-only

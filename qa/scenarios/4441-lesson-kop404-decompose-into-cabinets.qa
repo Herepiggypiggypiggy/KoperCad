@@ -50,7 +50,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 5 three-d
-expect "Open the 3D view of the row"
+expect "Open the 3D view of a cabinet"
 shot 05-three-d-card
 key ctrl+6
 wait 6

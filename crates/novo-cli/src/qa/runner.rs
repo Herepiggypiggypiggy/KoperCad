@@ -184,6 +184,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                     note: ctx.notes.pop().filter(|_| st.words[0] == "frame_stats"),
                 });
             }
+            // A lesson walk that stopped part way must not pass, whatever its steps said.
+            if !aborted && sc.must_finish_its_lesson() {
+                ctx.expect_lesson_finished();
+            }
             // The app's own log: panics and GPU validation errors count.
             let log_path = ctx.srv.app_log();
             let _ = ctx.srv.send(json!({"cmd": "quit"}));

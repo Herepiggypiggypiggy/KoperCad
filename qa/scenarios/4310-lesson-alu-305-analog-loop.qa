@@ -67,8 +67,10 @@ note step 6 repair
 expect "Repair the loop"
 shot 06-repair-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 06-repair-after
 check_layout
 note step 7 live-off
@@ -113,8 +115,10 @@ note step 11 state-loop
 expect "Let the program add it up"
 shot 11-state-loop-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 11-state-loop-after
 check_layout
 note step 12 done

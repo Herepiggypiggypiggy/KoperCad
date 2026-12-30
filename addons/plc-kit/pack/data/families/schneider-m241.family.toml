@@ -9,8 +9,9 @@ address_style = "iec"
 tag_format = "plcopen"
 bus = "ethernet-ip"
 
+# Our own planning limits (estimated); check the maker's manual for the real ones.
 [limits]
-max_modules_per_rack = 7
+max_modules_per_rack = 6
 
 [sources]
-max_modules_per_rack = "M241 Hardware Guide EIO0000003083, maximum number of modules: 7 TM3 or TM2 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
+max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"

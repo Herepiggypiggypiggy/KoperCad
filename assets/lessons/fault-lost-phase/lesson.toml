@@ -9,8 +9,8 @@ kind = "challenge"
 title = "Fault: the motor hums on two phases"
 title_nl = "Fout: de motor bromt op twee fasen"
 
-explain = "A fuse in the main circuit (**-F1**, the pole in line with **L2**) had blown. Contactor and coil were healthy and the motor got two phases only, so it hummed and drew too much current. A lost phase is found by reading the voltage at the motor terminals **U1**, **V1** and **W1** and walking back until the phase reappears."
-explain_nl = "Een smeltveiligheid in het hoofdcircuit (**-F1**, de pool in lijn met **L2**) was doorgebrand. Contactor en spoel waren gezond en de motor kreeg maar twee fasen, dus hij bromde en trok te veel stroom. Een verloren fase vind je door de spanning op de motorklemmen **U1**, **V1** en **W1** te lezen en terug te lopen tot de fase weer verschijnt."
+explain = "The conductor of the main-circuit fuse **-F1** (the pole in line with **L2**) was open, as it is after a blown fuse; the Defects card names it \"Conductor open at -F1:4\". Contactor and coil were healthy and the motor got two phases only, so it hummed and drew too much current. A lost phase is found by reading the voltage at the motor terminals **U1**, **V1** and **W1** and walking back until the phase reappears."
+explain_nl = "De geleider van de smeltveiligheid in het hoofdcircuit (**-F1**, de pool in lijn met **L2**) was onderbroken, zoals na een doorgebrande zekering; de Defects-kaart noemt hem \"Conductor open at -F1:4\". Contactor en spoel waren gezond en de motor kreeg maar twee fasen, dus hij bromde en trok te veel stroom. Een verloren fase vind je door de spanning op de motorklemmen **U1**, **V1** en **W1** te lezen en terug te lopen tot de fase weer verschijnt."
 
 summary = "The motor starts badly and hums. One phase of the supply does not reach it. Find where the phase is lost, name the fault and repair it."
 summary_nl = "De motor start slecht en bromt. Een fase van de voeding bereikt hem niet. Zoek waar de fase verloren gaat, benoem de fout en herstel hem."
@@ -68,11 +68,11 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**). The coil pulls in. Now look at the motor **-M1**: which of **U1**, **V1** and **W1** carry voltage?
+Press start (**-S1**). The coil pulls in. Now look at the motor **-M1** (printed **=A1+FLD-M1**): which of **U1**, **V1** and **W1** carry voltage?
 If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
-Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1**: welke van **U1**, **V1** en **W1** voeren spanning?
+Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1** (afgedrukt als **=A1+FLD-M1**): welke van **U1**, **V1** en **W1** voeren spanning?
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
@@ -130,7 +130,7 @@ hints_nl = [
 ]
 how = ["Pick the device from the list."]
 how_nl = ["Kies het apparaat uit de lijst."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]

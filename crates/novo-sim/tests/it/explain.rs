@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use novo_core::{
     DeviceTag, Document, Endpoint, Pin, Placement, Point, PotentialKind, SymbolId, SymbolRole, Tx,
 };
-use novo_sim::explain::{HandKind, OpenWhy, Verdict, explain_coil, explain_symbol};
+use novo_sim::explain::{HandKind, OpenWhy, Verdict, answer_symbol, explain_coil, explain_symbol};
 use novo_sim::{PoleState, Settled, rest_state, settle};
 
 fn put(tx: &mut Tx<'_>, page: novo_core::PageId, key: &str, y: f64, role: SymbolRole) -> SymbolId {
@@ -194,6 +194,32 @@ fn stop_breaks_the_latch_and_the_break_is_the_stop_button() {
     let b: Vec<_> = route.breaks().collect();
     assert_eq!(b[0].pole.symbol, l.s0);
     assert_eq!(b[0].why, Some(OpenWhy::Hand(HandKind::Pushbutton)));
+    // A stop button is closed unless pressed: holding it can never close it (PC2-224).
+    let lines = |lines: Vec<novo_sim::explain::Line>| {
+        lines
+            .into_iter()
+            .map(|l| l.text)
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let tag = |id: SymbolId| {
+        if id == l.s0 {
+            "-S0".to_owned()
+        } else {
+            "-S1".to_owned()
+        }
+    };
+    let about_path = lines(why.pins[0].explanation.lines(project, &tag));
+    let about_button =
+        lines(answer_symbol(project, &netlist, &off, &BTreeSet::new(), l.s0, &tag).lines);
+    for text in [about_path, about_button] {
+        let stop = text
+            .lines()
+            .find(|l| l.starts_with("-S0 is a"))
+            .expect(&text);
+        assert!(stop.contains("closed unless pressed"), "{text}");
+        assert!(!stop.contains("Hold it"), "{text}");
+    }
 }
 
 /// Reversing starter control: forward K1 and reverse K2 coils, each behind the
@@ -595,4 +621,73 @@ fn a_hidden_fault_gives_no_cause_in_the_story_and_an_open_one_does() {
         !hidden.contains("phase") && !hidden.contains("hums"),
         "{hidden}"
     );
+}
+
+/// Walk row LS-WHY: asking about the holding contact answered "it is open because its coil is
+/// off" and stopped there. The answer goes on to the start button, never to the contact itself.
+#[test]
+fn an_open_holding_contact_says_why_its_coil_is_off() {
+    use novo_sim::explain::answer_symbol;
+    let l = latch();
+    let project = l.doc.project();
+    let netlist = project.netlist();
+    let rest = settled(&l, &rest_state(project), &BTreeSet::new());
+    let none = BTreeSet::new();
+    let a = answer_symbol(project, &netlist, &rest, &none, l.seal, &names);
+    assert!(
+        a.lines.iter().any(|x| x.text.contains("push button")),
+        "{:?}",
+        a.lines
+    );
+    assert_eq!(a.breaks, [l.s1]);
+    let c = answer_symbol(project, &netlist, &rest, &none, l.coil, &names);
+    assert_eq!(c.breaks, [l.s1], "a holding contact is never the cause");
+}
+
+/// Relay and timer coils, valves and lamps: each names the open button in front of it.
+#[test]
+fn every_kind_of_load_names_the_open_button_in_its_circuit() {
+    use novo_sim::explain::answer_symbol;
+    for key in [
+        COIL,
+        "iec/coils/timer_on_delay",
+        "iec/coils/timer_off_delay",
+        "iec/coils/solenoid",
+        "iec/coils/solenoid_valve",
+        "iec/signalling/lamp",
+    ] {
+        let mut doc = Document::default();
+        let ((button, load), _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+                let n = tx.add_potential("N", PotentialKind::Neutral)?;
+                let s1 = tx.add_device(DeviceTag::product("S1"), "")?;
+                let k1 = tx.add_device(DeviceTag::product("K1"), "")?;
+                let feed = |potential| SymbolRole::PotentialFeed { potential };
+                let fl = put(tx, page, "t/feed", 0.0, feed(l1));
+                let fnn = put(tx, page, "t/feed", 10.0, feed(n));
+                let button = put(tx, page, NO, 20.0, dev(s1, true));
+                let load = put(tx, page, key, 30.0, dev(k1, true));
+                // `put` makes anything but a coil switch through; a load does not.
+                tx.update::<novo_core::SymbolInstance>(load, |s| s.pass_through.clear())?;
+                tx.connect(Endpoint::pin(fl, 1), Endpoint::pin(button, 0))?;
+                tx.connect(Endpoint::pin(button, 1), Endpoint::pin(load, 0))?;
+                tx.connect(Endpoint::pin(load, 1), Endpoint::pin(fnn, 1))?;
+                Ok((button, load))
+            })
+            .unwrap();
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let settled = settle(project, &netlist, &rest_state(project), &none, &none);
+        let a = answer_symbol(project, &netlist, &settled, &none, load, &names);
+        assert!(a.dead, "{key}");
+        assert_eq!(a.breaks, [button], "{key}");
+        assert!(
+            a.lines.iter().any(|x| x.text.contains("push button")),
+            "{key}: {:?}",
+            a.lines
+        );
+    }
 }

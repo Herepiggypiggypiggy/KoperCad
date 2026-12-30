@@ -1,4 +1,5 @@
 @title Lesson walk by real clicks: Will the door close? (Apply, already applied, ring inside the Inspector)
+@auto_next
 @area Learn
 # Every step is done as a learner does it, with clicks. The ring around Inside and door must stay inside the Inspector, and Apply must never leave the learner stuck: going Back to the Apply step after applying ticks it from the state.
 key ctrl+k
@@ -24,6 +25,10 @@ shot 04-read-form-ring
 check_layout
 click_text "Next"
 wait 10
+shot 04b-read-form-door
+check_layout
+click_text "Next"
+wait 10
 shot 05-apply-step-ring
 check_layout
 click_text "Apply" Button
@@ -33,8 +38,9 @@ check_layout
 expect "Every placed device fits behind the door"
 wait 30
 shot 07b-next-step-after-apply
+expect "Try a shallow cabinet"
 click_text "Back"
 wait 20
 shot 08-back-on-apply-step-already-applied
 check_layout
-expect "Try a shallow cabinet"
+expect "Apply the starting values"

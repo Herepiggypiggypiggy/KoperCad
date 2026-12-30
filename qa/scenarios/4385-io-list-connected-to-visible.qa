@@ -1,0 +1,86 @@
+@title The PLC I/O list shows Connected to without sideways scrolling with a lesson open
+@area Learn
+@sizes 1366x768 1920x1080
+# B7-245: with the lesson card open at 1366 the column was cut off at the right edge; it now sits next to the signal.
+key ctrl+k
+wait 4
+text "PLC Cards and I/O"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will have"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 add-card
+expect "Add a PLC card"
+shot 02-add-card-card
+key ctrl+k
+wait 4
+text "add card DI16 DQ8"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-add-card-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 select-button
+expect "Select the start button"
+shot 03-select-button-card
+click_device -S1
+wait 6
+wait 12
+shot 03-select-button-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 button-to-plc
+expect "Send the button to the PLC"
+shot 04-button-to-plc-card
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-button-to-plc-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 lamp-to-plc
+expect "Send the lamp to the PLC"
+shot 05-lamp-to-plc-card
+click_device -H1
+wait 6
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-lamp-to-plc-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 io-list
+expect "Read the addresses in the I/O list"
+shot 06-io-list-card
+key ctrl+k
+wait 4
+text "I/O list"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 06-io-list-after
+check_layout
+try click_text "Next"
+wait 12

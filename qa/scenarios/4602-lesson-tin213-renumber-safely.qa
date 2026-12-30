@@ -36,12 +36,15 @@ click_text "Sequential"
 wait 8
 click_text "By page"
 wait 8
+# The Wires row is below the fold of the docked window.
+try scroll_text "Scheme and mode" -260
+wait 8
 click_text "This page"
 wait 8
 wait 12
 shot 03-choose-scope-after
 check_layout
-try click_text "Next"
+# The tick is followed by the runner's own Next (@auto_next); a second one would skip step 4.
 wait 12
 note step 4 read-preview
 expect "Only six nets would change"
