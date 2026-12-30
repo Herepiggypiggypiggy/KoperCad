@@ -215,7 +215,7 @@ fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
     let clash = clash_between(project, pin(0), pin(4)).expect("L1.1 to L3.1 is refused");
     let mut names = [clash.a.name.clone(), clash.b.name.clone()];
     names.sort();
-    assert_eq!(names, ["L1", "L3"]);
+    assert_eq!(names, ["L1.IN", "L3.IN"]);
 }
 
 /// The control transformer takes its supply from behind the main switch -Q0. A supply arrow drawn

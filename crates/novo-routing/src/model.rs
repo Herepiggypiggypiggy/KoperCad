@@ -469,9 +469,20 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
     out
 }
 
-/// Whether a pin is on a power supply or a transformer (tag letter G or T): a device that makes
-/// the potential it is wired to, not only takes it.
+/// Whether a pin is on a power supply or a transformer (tag letter G or T), or on the load side
+/// (even pin number) of a switch disconnector: a device that makes the potential it is wired to,
+/// not only takes it.
 fn supplies(project: &Project, pin: novo_core::PinRef) -> bool {
+    let load_side = project.symbol(pin.symbol).is_some_and(|s| {
+        s.symbol.0.contains("switch_disconnector")
+            && s.pins
+                .get(usize::from(pin.pin))
+                .and_then(|p| p.name.parse::<u32>().ok())
+                .is_some_and(|n| n % 2 == 0)
+    });
+    if load_side {
+        return true;
+    }
     device_of_pin(project, pin)
         .and_then(|d| project.device(d))
         .is_some_and(|d| matches!(d.tag.letter_code().to_ascii_uppercase().as_str(), "G" | "T"))
