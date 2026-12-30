@@ -378,7 +378,12 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
                 state.tab = tab;
             }
         }
-        ui.add_space(16.0);
+        if ui.available_width() < 330.0 {
+            // Narrow pane: the box gets its own line, not one word beside the tabs.
+            ui.end_row();
+        } else {
+            ui.add_space(16.0);
+        }
         ui.label("Fault current at the supply");
         let mut k = state.supply_override.or(study.supply_ka).unwrap_or(0.0);
         let before = k;
@@ -467,13 +472,14 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
     // Taken out so the lists can change `state` while the data is read.
     let results = state.results.take();
     let data = results.as_ref().map(|r| &r.plot);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(230.0);
-            novo_theme::widgets::section_label(ui, "DEVICES");
-            egui::ScrollArea::vertical()
+    // Beside the chart the list takes 230 px. In a docked pane that leaves the
+    // chart a strip about 100 px wide, so there the list goes above it.
+    let narrow = ui.available_width() < 560.0;
+    let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: f32| {
+        novo_theme::widgets::section_label(ui, "DEVICES");
+        egui::ScrollArea::vertical()
                 .id_salt("protection_devices")
-                .max_height(ui.available_height() - 4.0)
+                .max_height(list_height)
                 .show(ui, |ui| {
                     for (i, d) in study.devices.iter().enumerate() {
                         let mut on = state.shown.contains(&d.id);
@@ -533,8 +539,8 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                     ui.add_space(6.0);
                     ui.weak("* assumed, hover");
                 });
-        });
-        ui.separator();
+    };
+    let chart = |ui: &mut egui::Ui, state: &mut ProtectionState| {
         let ik_a = study.supply_ka.map(|k| k * 1000.0);
         let series: Vec<(&ProjectDevice, Color32)> = study
             .devices
@@ -578,7 +584,22 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
             },
         );
         plot(ui, &series, &overlay, ik_a);
-    });
+    };
+    if narrow {
+        list(ui, state, 150.0);
+        ui.separator();
+        chart(ui, state);
+    } else {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(230.0);
+                let h = ui.available_height() - 4.0;
+                list(ui, state, h);
+            });
+            ui.separator();
+            chart(ui, state);
+        });
+    }
     state.results = results;
 }
 
