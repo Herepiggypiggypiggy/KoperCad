@@ -208,7 +208,7 @@ fn two_defined_potentials_are_refused_with_both_sources_named_and_merge_fixes_it
         (pin_of(p, "-Q0", "1"), pin_of(p, "-Q0", "3"))
     };
     let err = redraw(&mut doc, l1, l2).unwrap_err().to_string();
-    assert!(err.contains("L1 (") && err.contains("L2 ("), "{err}");
+    assert!(err.contains("L1.IN (") && err.contains("L2.IN ("), "{err}");
     assert!(
         err.contains("feed") && err.contains("page"),
         "names where each comes from: {err}"
@@ -233,5 +233,23 @@ fn two_defined_potentials_are_refused_with_both_sources_named_and_merge_fixes_it
     })
     .unwrap();
     assert!(doc.project().potential(from).is_none());
-    redraw(&mut doc, l1, l2).expect("one potential left: the wire is fine");
+    // The incoming lines are one now, but behind the main switch L1 and L2 are
+    // still two: the wire would join them when it closes, and says so.
+    let err = redraw(&mut doc, l1, l2).unwrap_err().to_string();
+    assert!(err.contains("L1 (") && err.contains("L2 ("), "{err}");
+    let p = doc.project();
+    let pos = |e| p.endpoint_position(e).unwrap();
+    let clash = novo_editor::clash::clash_between(
+        p,
+        novo_editor::geometry::Target::Endpoint(l1, pos(l1)),
+        novo_editor::geometry::Target::Endpoint(l2, pos(l2)),
+    )
+    .expect("the clash behind the switch");
+    let (from, into) = clash.merge_direction().expect("a side that may be merged");
+    let (from, into) = (from.potential, into.potential);
+    doc.transact("Merge", |tx| {
+        novo_editor::clash::merge_potential(tx, from, into)
+    })
+    .unwrap();
+    redraw(&mut doc, l1, l2).expect("one potential left on both sides: the wire is fine");
 }
