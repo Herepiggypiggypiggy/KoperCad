@@ -239,7 +239,7 @@ title = "Switch a terminal to PE by hand"
 title_nl = "Zet een klem met de hand op PE"
 text = """
 KoperCAD sets the kind automatically, but you may overrule it, for example for a terminal that is protective earth in your plant while its wire is not marked PE.
-Here you switch the **PE** {tip:pe-terminal} to a plain feed-through; the drawer then shows that kind.
+Here you switch the {tip:pe-terminal} to a plain feed-through; the drawer then shows that kind.
 """
 text_nl = """
 KoperCAD stelt het soort automatisch in, maar je mag het overrulen, bijvoorbeeld voor een klem die in jouw installatie beschermingsaarde is terwijl de draad niet als PE is gemarkeerd.
