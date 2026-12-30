@@ -24,6 +24,9 @@ const MAX_FRAME_S: f64 = 0.2;
 
 const SPEEDS: [(f64, &str); 4] = [(1.0, "1×"), (2.0, "2×"), (5.0, "5×"), (10.0, "10×")];
 
+/// The program a plant from the I/O list starts with: the plant is only the field side, the program is the learner's.
+const IO_STARTER_PROGRAM: &str = "(* The buttons and lamps are the channels of this project's I/O list. Write the program here. *)\n";
+
 /// What the Training plant window remembers.
 pub(in crate::app) struct PlantRun {
     pub(in crate::app) open: bool,
@@ -42,6 +45,10 @@ pub(in crate::app) struct PlantRun {
     bound: bool,
     /// The size the picture had when it was last fitted, to fit again when the window is resized.
     fitted_for: egui::Vec2,
+    /// "Plant from this project's I/O list" was pressed; the window fills it in after drawing.
+    io_request: bool,
+    /// What the last plant from the I/O list left out, one line per channel, or the reason it failed.
+    io_notes: Vec<String>,
 }
 
 impl Default for PlantRun {
@@ -61,6 +68,8 @@ impl Default for PlantRun {
             fit: true,
             bound: false,
             fitted_for: egui::Vec2::ZERO,
+            io_request: false,
+            io_notes: Vec::new(),
         }
     }
 }
@@ -97,6 +106,40 @@ impl PlantRun {
     #[cfg(test)]
     pub(in crate::app) fn sim_for_test(&mut self) -> &mut CoSim {
         self.sim.as_mut().expect("a plant is running")
+    }
+
+    /// Makes "Your own plant" out of the rows of the project's I/O list: inputs become buttons and outputs
+    /// lamps on the channel's own address. What cannot be taken over is listed in `io_notes`.
+    pub(in crate::app) fn use_io_rows(&mut self, rows: &[novo_plc::IoRow]) {
+        use novo_examples::plant::from_io::{Gap, from_io_list};
+        let line = |g: &Gap| {
+            let place = [g.station.as_str(), g.card_tag.as_str(), g.signal.as_str()]
+                .iter()
+                .filter(|t| !t.is_empty())
+                .copied()
+                .collect::<Vec<_>>()
+                .join(" ");
+            match &g.address {
+                Some(a) => format!("{place} ({a}): {}", g.reason),
+                None => format!("{place}: {}", g.reason),
+            }
+        };
+        match from_io_list(rows) {
+            Ok(built) => {
+                self.pick(DemoKind::Custom);
+                self.blocks = built.text;
+                self.text = IO_STARTER_PROGRAM.to_owned();
+                self.io_notes = built.gaps.iter().map(line).collect();
+                self.start();
+            }
+            Err(gaps) => {
+                self.io_notes = if gaps.is_empty() {
+                    vec!["The project's I/O list has no channel with a name and an address.".into()]
+                } else {
+                    gaps.iter().map(line).collect()
+                };
+            }
+        }
     }
 
     fn pick(&mut self, kind: DemoKind) {
@@ -316,6 +359,24 @@ impl NovoApp {
                         p.pick(kind);
                     }
                 });
+                ui.horizontal_wrapped(|ui| {
+                    if ui
+                        .button("Plant from this project's I/O list")
+                        .on_hover_text("Builds Your own plant from the cards of the drawing: every input channel becomes a button and every output channel a lamp, on its own address")
+                        .clicked()
+                    {
+                        p.io_request = true;
+                    }
+                    if !p.io_notes.is_empty() {
+                        egui::CollapsingHeader::new(format!("{} channel(s) left out", p.io_notes.len()))
+                            .id_salt("plant-io-notes")
+                            .show(ui, |ui| {
+                                for n in &p.io_notes {
+                                    ui.weak(n);
+                                }
+                            });
+                    }
+                });
                 {
                     let (summary, difficulty) = novo_examples::plant::gallery::describe(p.kind);
                     ui.weak(format!("{}: {summary}", difficulty.label()));
@@ -512,6 +573,23 @@ impl NovoApp {
                         );
                     });
             });
+        if self.wb.live.plc.plant.io_request {
+            self.wb.live.plc.plant.io_request = false;
+            let rows = self.backend.document().map(|doc| {
+                let functions: &dyn novo_plc::index::Functions = match self.library() {
+                    Some(library) => library,
+                    None => &novo_plc::FromKey,
+                };
+                novo_plc::PlcIndex::build(doc.project(), functions).io_rows(doc.project())
+            });
+            match rows {
+                Some(rows) if !rows.is_empty() => self.wb.live.plc.plant.use_io_rows(&rows),
+                _ => {
+                    self.wb.live.plc.plant.io_notes =
+                        vec!["The project has no PLC cards. Add one first: press Ctrl+K and run Add PLC card".into()];
+                }
+            }
+        }
         if !open {
             self.wb.live.plc.plant.open = false;
         }
@@ -549,6 +627,40 @@ mod tests {
         p.start();
         assert!(p.running && p.error.is_none());
         assert_eq!(p.sim.as_ref().unwrap().demo.status()[0].1, "2");
+    }
+
+    #[test]
+    fn the_plc_cabinet_io_list_becomes_a_plant_with_buttons_lamps_and_a_list_of_gaps() {
+        let mut doc = crate::backend::new_document("PLC cabinet").unwrap();
+        novo_examples::gallery::plc::build_plc_example(&mut doc).unwrap();
+        let project = doc.into_project();
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
+        let mut p = PlantRun::default();
+        p.use_io_rows(&rows);
+        assert_eq!(p.kind, DemoKind::Custom);
+        assert!(p.error.is_none(), "{:?}", p.error);
+        assert!(p.running, "the plant runs at once");
+        let sim = p.sim.as_ref().unwrap();
+        assert!(!sim.demo.operators().is_empty(), "inputs became buttons");
+        assert!(p.blocks.contains("lamp "), "{}", p.blocks);
+        // Analog channels and spares cannot be taken over, and the window says so.
+        assert!(p.io_notes.iter().all(|n| !n.is_empty()));
+        assert!(
+            novo_examples::plant::demo::CoSim::with_demo(
+                Box::new(novo_examples::plant::custom::Custom::parse(&p.blocks).unwrap()),
+                &p.text
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn a_project_without_channels_leaves_a_reason_and_keeps_the_plant() {
+        let mut p = PlantRun::default();
+        p.use_io_rows(&[]);
+        assert_eq!(p.kind, DemoKind::SortingConveyor);
+        assert_eq!(p.io_notes.len(), 1);
     }
 
     #[test]

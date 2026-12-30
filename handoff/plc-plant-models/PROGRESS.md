@@ -21,3 +21,6 @@ Lesson facts for the lesson writer: handoff/plc-plant-models/lesson-facts/ (six 
 
 - 2026-12-25: plant trend (plant/trend.rs, window section, scenario 29952), analog blocks lag and servo for the custom plant, block text editor in the window (scenario 29953), shared signal row never splits a dot from its label. Open: nothing from the unbuilt list.
 - Next step after the coordinator wakes me: PR 4080 (head after this push) has plant trend, analog blocks, block editor; still to do: look at 29953 findings at full size, update 4080 body with the blocks editor, evidence folders when a PR leaves draft, then more plants.
+
+## 2026-12-30 follow-up (local branch plant-from-io-entry, PR after 4080 merges)
+Menu entry for the plant from the I/O list: button "Plant from this project's I/O list" in the Training plants window (Simulate > PLC program > Training plants…). Builds Your own plant from the cards' channels (inputs buttons, outputs lamps), lists what was left out, starts a comment-only program. Scenario 29955. Known limit: only signals named with (NC) rest TRUE; the PLC cabinet's stop and emergency-stop-ok rest FALSE.
