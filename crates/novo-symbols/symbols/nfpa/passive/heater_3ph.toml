@@ -11,7 +11,7 @@ connections = [
   { id = "1", at = [0, 0], dir = "up" },
   { id = "2", at = [8, 0], dir = "up" },
   { id = "3", at = [16, 0], dir = "up" },
-  { id = "PE", at = [24, 0], dir = "up", role = "pe" },
+  { id = "PE", at = [24, 8], dir = "right", role = "pe" },
 ]
 
 anchors = [
@@ -29,11 +29,12 @@ graphics = [
   { kind = "polyline", points = [[16, 4], [14, 5], [18, 7], [14, 9], [18, 11], [16, 12]] },
   { kind = "line", from = [16, 12], to = [16, 16] },
   { kind = "line", from = [0, 16], to = [16, 16] },
-  # The earth lead ends on the earth sign, clear of the star point.
-  { kind = "line", from = [24, 0], to = [24, 12] },
-  { kind = "line", from = [21, 12], to = [27, 12] },
-  { kind = "line", from = [22, 13.5], to = [26, 13.5] },
-  { kind = "line", from = [23, 15], to = [25, 15] },
+  # The earth lead comes in from the side, below the other pins, and ends on the earth sign.
+  { kind = "line", from = [24, 8], to = [21, 8] },
+  { kind = "line", from = [21, 8], to = [21, 11] },
+  { kind = "line", from = [19, 11], to = [23, 11] },
+  { kind = "line", from = [19.8, 12.5], to = [22.2, 12.5] },
+  { kind = "line", from = [20.5, 14], to = [21.5, 14] },
 ]
 
 [behavior]
