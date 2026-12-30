@@ -21,7 +21,7 @@ click_text "Water treatment and bottling"
 wait 30
 click_text "Use this"
 wait 30
-expect "13 machines"
+expect "14 machines"
 shot loaded
 expect "Step 1 of 6"
 click_text "Next step"
