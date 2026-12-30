@@ -301,8 +301,13 @@ pub fn report_text(i: &SeparationInput) -> String {
     let _ = writeln!(out, "Form {}: {}", i.form.code(), i.form.meaning());
     let _ = writeln!(
         out,
-        "{} sections, {} units per section, units {}",
+        "{} {}, {} units per section, units {}",
         i.sections,
+        if i.sections == 1 {
+            "section"
+        } else {
+            "sections"
+        },
         i.units,
         match i.mounting {
             Mounting::Fixed => "fixed",
@@ -409,6 +414,21 @@ mod tests {
             ..SeparationInput::default()
         });
         assert!(f.iter().all(|x| !x.attention), "{f:?}");
+    }
+
+    #[test]
+    fn one_section_is_not_called_sections() {
+        let one = report_text(&SeparationInput {
+            sections: 1,
+            ..SeparationInput::default()
+        });
+        assert!(one.contains("1 section,"), "{one}");
+        assert!(!one.contains("1 sections"), "{one}");
+        let two = report_text(&SeparationInput {
+            sections: 2,
+            ..SeparationInput::default()
+        });
+        assert!(two.contains("2 sections,"), "{two}");
     }
 
     #[test]

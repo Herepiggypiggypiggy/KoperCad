@@ -11,6 +11,7 @@
 use std::fmt::Write as _;
 
 use super::LineupError;
+use super::starting::StartKind;
 
 /// A feeder as the check needs it.
 #[derive(Debug, Clone, PartialEq)]
@@ -21,6 +22,10 @@ pub struct FeederFault {
     pub cable_m: f64,
     /// Largest setting of the motor protection, A; `None` when the part gives none.
     pub setting_max_a: Option<f64>,
+    /// How the motor is started. Behind a frequency drive the inverter limits the motor-end current
+    /// and the motor does not feed the bus; a soft starter is bypassed when running, so it counts
+    /// like a direct start.
+    pub start: StartKind,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -46,6 +51,9 @@ pub const RELEASE_X: f64 = 13.0;
 /// Contribution of running motors to the bus current in the first cycles, times the rated current
 /// of the motors that run (planning value).
 pub const MOTOR_X: f64 = 4.5;
+/// What an inverter lets through to the motor in a fault at the motor end, times the rated current
+/// of the motor (planning value: the inverter limits or switches off).
+pub const DRIVE_LIMIT_X: f64 = 1.5;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FeederResult {
@@ -56,15 +64,20 @@ pub struct FeederResult {
     /// Smallest current at the motor end, kA: an earth fault through the phase conductor and a
     /// protective conductor of the section `pe_mm2` gives, at the supply minimum.
     pub ik_min_ka: f64,
+    /// The highest current the report gives (the bus with the running motors) is within the breaking
+    /// capacity.
     pub breaking_ok: bool,
-    /// Smallest current against what the release needs; `None` without a setting.
+    /// Smallest current against what the release needs; `None` without a setting, and behind a
+    /// frequency drive, where the breaker at the bus does not see a fault at the motor.
     pub release_ok: Option<bool>,
+    /// The motor hangs on a frequency drive: the currents above are what the inverter lets through.
+    pub behind_drive: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FaultResult {
     pub feeders: Vec<FeederResult>,
-    /// What the protection at the bus sees: the supply plus the motors (running share `running`), kA.
+    /// What the protection at the bus sees: the supply plus the running motors that are not behind a frequency drive, kA.
     pub bus_with_motors_ka: f64,
     pub notes: Vec<String>,
 }
@@ -115,6 +128,15 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
     // Supply as a reactance, at the maximum and at the minimum.
     let xs_max = i.volts / (3f64.sqrt() * i.ik_bus_ka * 1000.0);
     let xs_min = xs_max / i.min_supply;
+    // What the protection at the bus sees: the supply plus the running motors. Motors behind a
+    // frequency drive do not feed the bus (the rectifier blocks it).
+    let running_a: f64 = i
+        .feeders
+        .iter()
+        .filter(|f| f.start != StartKind::Drive)
+        .map(|f| f.kw * super::starting::amps_per_kw(i.volts))
+        .sum();
+    let bus_with_motors = i.ik_bus_ka + MOTOR_X * running_a / 1000.0;
     let mut out = Vec::new();
     for f in &i.feeders {
         let r_cold = RHO_COLD * f.cable_m / f.cable_mm2;
@@ -128,33 +150,42 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
         // (planning); the voltage is phase to earth.
         let r_pe = RHO_HOT * f.cable_m / pe_mm2(f.cable_mm2);
         let ik_min = i.volts / 3f64.sqrt() / (r_hot + r_pe).hypot(xs_min + 2.0 * xc) / 1000.0;
+        let behind_drive = f.start == StartKind::Drive;
+        let drive_ka = DRIVE_LIMIT_X * f.kw * super::starting::amps_per_kw(i.volts) / 1000.0;
         out.push(FeederResult {
             name: f.name.clone(),
-            ik_max_ka: ik_max,
-            ik_min_ka: ik_min,
-            // The breaker clears a fault at its own terminals, where the bus current is.
-            breaking_ok: i.ik_bus_ka <= i.breaking_ka,
-            release_ok: f
-                .setting_max_a
-                .map(|a| ik_min * 1000.0 >= RELEASE_X * a * 1.25),
+            ik_max_ka: if behind_drive {
+                drive_ka.min(ik_max)
+            } else {
+                ik_max
+            },
+            ik_min_ka: if behind_drive {
+                drive_ka.min(ik_min)
+            } else {
+                ik_min
+            },
+            // The breaker clears a fault at its own terminals, where the bus current is with the
+            // running motors; the report states that figure, so the check judges it.
+            breaking_ok: bus_with_motors <= i.breaking_ka,
+            release_ok: if behind_drive {
+                None
+            } else {
+                f.setting_max_a
+                    .map(|a| ik_min * 1000.0 >= RELEASE_X * a * 1.25)
+            },
+            behind_drive,
         });
     }
-    let running_a: f64 = i
-        .feeders
-        .iter()
-        .map(|f| f.kw * super::starting::amps_per_kw(i.volts))
-        .sum();
-    let bus_with_motors = i.ik_bus_ka + MOTOR_X * running_a / 1000.0;
     let mut notes = Vec::new();
     if out.iter().any(|f| !f.breaking_ok) {
         notes.push(format!(
-            "The bus current is above the {:.0} kA breaking capacity of the motor protection, which has to clear a fault at its own terminals: back-up protection or a breaker with a higher breaking capacity (a longer cable does not help)",
-            i.breaking_ka
+            "The bus current with the running motors, {:.1} kA, is above the {:.0} kA breaking capacity of the motor protection, which has to clear a fault at its own terminals: back-up protection or a breaker with a higher breaking capacity (a longer cable does not help)",
+            bus_with_motors, i.breaking_ka
         ));
     }
     if out.iter().any(|f| f.release_ok == Some(false)) {
         notes.push(
-            "At least one feeder is too long for its magnetic release to trip at the smallest fault current (an earth fault at the motor): a larger cable or a lower setting".into(),
+            "At least one feeder is too long for its magnetic release to trip at the smallest fault current (an earth fault at the motor): a larger cable, or a breaker whose setting range ends lower (the release is judged at 13 times the largest setting of the range, so turning the setting down changes nothing)".into(),
         );
     }
     Ok(FaultResult {
@@ -178,7 +209,7 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     );
     let _ = writeln!(
         out,
-        "With the running motors adding {:.1} times their rated current, the bus sees about {:.1} kA in the first cycles\n",
+        "With the running motors adding {:.1} times their rated current (not those behind a frequency drive), the bus sees about {:.1} kA in the first cycles\n",
         MOTOR_X, r.bus_with_motors_ka
     );
     for (f, c) in r.feeders.iter().zip(&i.feeders) {
@@ -187,26 +218,29 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
             Some(false) => "RELEASE MAY NOT TRIP".to_owned(),
             None => "no release value".to_owned(),
         };
+        let breaking = if f.breaking_ok {
+            "bus current with the motors within breaking capacity"
+        } else {
+            "bus current with the motors ABOVE breaking capacity"
+        };
+        if f.behind_drive {
+            let _ = writeln!(
+                out,
+                "{}: {:.0} m of {:.1} mm2, behind a frequency drive: the inverter limits a fault at the motor end to about {:.2} kA ({:.1} times the rated current), the breaker at the bus does not see it and the motor does not feed the bus; {}",
+                f.name, c.cable_m, c.cable_mm2, f.ik_max_ka, DRIVE_LIMIT_X, breaking
+            );
+            continue;
+        }
         let _ = writeln!(
             out,
             "{}: {:.0} m of {:.1} mm2, three-phase {:.2} kA at the motor end ({}), earth fault {:.2} kA ({})",
-            f.name,
-            c.cable_m,
-            c.cable_mm2,
-            f.ik_max_ka,
-            if f.breaking_ok {
-                "bus current within breaking capacity"
-            } else {
-                "bus current ABOVE breaking capacity"
-            },
-            f.ik_min_ka,
-            release
+            f.name, c.cable_m, c.cable_mm2, f.ik_max_ka, breaking, f.ik_min_ka, release
         );
     }
     for n in &r.notes {
         let _ = writeln!(out, "\nAttention: {n}");
     }
-    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current: all planning values. A network calculation and the maker's breaker data decide.\n");
+    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current (motors behind a frequency drive add nothing, and the inverter limits the current at the motor end to 1.5 times the rated current; soft starters are bypassed when running and count like direct starts): all planning values. A network calculation and the maker's breaker data decide.\n");
     out
 }
 
@@ -252,6 +286,14 @@ mod tests {
             cable_mm2: mm2,
             cable_m: m,
             setting_max_a: Some(16.0),
+            start: StartKind::DirectOnLine,
+        }
+    }
+
+    fn drive(name: &str, mm2: f64, m: f64) -> FeederFault {
+        FeederFault {
+            start: StartKind::Drive,
+            ..feeder(name, mm2, m)
         }
     }
 
@@ -295,8 +337,9 @@ mod tests {
 
     #[test]
     fn a_long_cable_by_hand() {
-        // 50 m of 2.5 mm2 cold: R = 0.0172*50/2.5 = 0.344 ohm; X = 0.0092 + supply 0.009238.
-        // Ik = 400 / (sqrt(3) * hypot(0.344, 0.018438)) = 0.671 kA.
+        // 50 m of 2.5 mm2 cold: R = 0.0172*50/2.5 = 0.344 ohm; X = cable 50*0.00008 = 0.004 + supply
+        // 400/(sqrt(3)*25000) = 0.009238, so 0.013238. Ik = 400 / (sqrt(3) * hypot(0.344, 0.013238))
+        // = 0.671 kA.
         let r = check_faults(&input(vec![feeder("Far", 2.5, 50.0)])).unwrap();
         assert!(
             (r.feeders[0].ik_max_ka - 0.671).abs() < 0.005,
@@ -338,8 +381,8 @@ mod tests {
             "{:?}",
             r.notes
         );
-        // The same bus current within a 50 kA breaker is fine.
-        i.breaking_ka = 50.0;
+        // The same bus current within a 63 kA breaker is fine, with the motors' share on top.
+        i.breaking_ka = 63.0;
         assert!(check_faults(&i).unwrap().feeders[0].breaking_ok);
     }
 
@@ -395,5 +438,49 @@ mod tests {
         assert!((r.bus_with_motors_ka - 25.1215).abs() < 1e-6);
         assert!(check_faults(&input(vec![])).is_err());
         assert!(check_faults(&input(vec![feeder("Z", 0.0, 5.0)])).is_err());
+    }
+
+    #[test]
+    fn the_breaking_capacity_is_judged_with_the_motors_the_report_names() {
+        // 25 kA bus and a 25 kA breaker: two 7.5 kW motors run, 2 x 7.5 x 1.8 = 27 A, times 4.5 = 121.5 A,
+        // so the bus sees 25.1215 kA, above the breaker's 25 kA.
+        let i = input(vec![feeder("A", 2.5, 10.0), feeder("B", 2.5, 10.0)]);
+        let r = check_faults(&i).unwrap();
+        assert!((r.bus_with_motors_ka - 25.1215).abs() < 1e-6);
+        assert!(r.feeders.iter().all(|f| !f.breaking_ok));
+        assert!(r.notes[0].contains("25.1 kA"), "{:?}", r.notes);
+        assert!(report_text(&i, &r).contains("ABOVE breaking capacity"));
+        // A 36 kA breaker holds with and without the motors.
+        let mut ok = i.clone();
+        ok.breaking_ka = 36.0;
+        assert!(
+            check_faults(&ok)
+                .unwrap()
+                .feeders
+                .iter()
+                .all(|f| f.breaking_ok)
+        );
+    }
+
+    #[test]
+    fn a_motor_behind_a_drive_neither_feeds_the_bus_nor_counts_for_the_release() {
+        // Two 7.5 kW motors on drives add nothing to the bus: 25 kA stays 25 kA, within a 25 kA breaker.
+        let i = input(vec![drive("A", 2.5, 100.0), drive("B", 2.5, 100.0)]);
+        let r = check_faults(&i).unwrap();
+        assert!((r.bus_with_motors_ka - 25.0).abs() < 1e-9);
+        assert!(r.feeders.iter().all(|f| f.breaking_ok && f.behind_drive));
+        // The inverter lets through 1.5 times the rated current: 1.5 x 7.5 x 1.8 = 20.25 A.
+        assert!((r.feeders[0].ik_max_ka - 0.02025).abs() < 1e-9);
+        assert!((r.feeders[0].ik_min_ka - 0.02025).abs() < 1e-9);
+        // The breaker at the bus does not see a fault behind the drive: no release verdict.
+        assert_eq!(r.feeders[0].release_ok, None);
+        assert!(r.notes.is_empty(), "{:?}", r.notes);
+        let text = report_text(&i, &r);
+        assert!(text.contains("behind a frequency drive"), "{text}");
+        assert!(!text.contains("RELEASE MAY NOT TRIP"), "{text}");
+        // One drive and one direct motor: only the direct one (13.5 A x 4.5) adds to the bus.
+        let mixed =
+            check_faults(&input(vec![drive("A", 2.5, 10.0), feeder("B", 2.5, 10.0)])).unwrap();
+        assert!((mixed.bus_with_motors_ka - 25.06075).abs() < 1e-9);
     }
 }

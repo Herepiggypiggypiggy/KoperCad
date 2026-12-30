@@ -273,7 +273,8 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
                         w.text()
                     ),
                 });
-                if w == Load::OnSource1 && i.second == Second::Generator {
+                if w == Load::OnSource1 && i.second == Second::Generator && gen_started_at.is_some()
+                {
                     gen_stop_at = Some(t + i.gen_cooldown_s);
                     log.push(Entry {
                         t,
@@ -305,7 +306,7 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
     if gen_running_since.is_some_and(|t0| t0 > i.horizon_s) {
         log.push(Entry {
             t: i.horizon_s,
-            text: "The simulated time ends before the generator takes over: lengthen it".into(),
+            text: "The simulated time ends before the generator takes over: shorten the delays or move the events earlier".into(),
         });
     }
     Ok(TransferResult {
@@ -387,7 +388,7 @@ pub fn report_text(i: &TransferInput, r: &TransferResult) -> String {
     if let Some(need) = need.filter(|n| *n > i.horizon_s) {
         let _ = writeln!(
             out,
-            "Attention: the simulated time ({:.0} s) ends before the changeover after the last event can finish (about {need:.0} s: the event, the loss or return delay, the generator start and the dead time); lengthen it.",
+            "Attention: the simulated time ({:.0} s) ends before the changeover after the last event can finish (about {need:.0} s: the event, the loss or return delay, the generator start and the dead time); shorten the delays or move the events earlier.",
             i.horizon_s
         );
     }
@@ -486,6 +487,22 @@ mod tests {
             "{:?}",
             r.log
         );
+    }
+
+    #[test]
+    fn a_short_blip_with_a_generator_never_starts_it() {
+        // The loss delay is 3 s and the supply is back after 2 s: nothing starts, nothing is stopped.
+        let r = simulate(&TransferInput {
+            second: Second::Generator,
+            loss_delay_s: 3.0,
+            events: vec![(10.0, 1, false), (12.0, 1, true)],
+            ..TransferInput::default()
+        })
+        .unwrap();
+        let said = |w: &str| r.log.iter().any(|e| e.text.contains(w));
+        assert!(!said("start command"), "{:?}", r.log);
+        assert!(!said("Generator runs"), "{:?}", r.log);
+        assert!(!said("Generator stopped"), "{:?}", r.log);
     }
 
     #[test]

@@ -81,7 +81,8 @@ pub struct BusbarInput {
     pub thickness_mm: f64,
     /// Bars side by side per phase (1 to 4).
     pub bars_per_phase: usize,
-    /// Bars stand on their edge (the force acts on the thin side) instead of lying flat.
+    /// Bars stand on their edge, the broad side facing the next phase, so the force bends them about
+    /// the weak axis (the cautious reading); flat, the thin edge faces the next phase.
     pub on_edge: bool,
     /// Centre distance of two phases, mm.
     pub phase_spacing_mm: f64,
@@ -222,6 +223,21 @@ fn end_temperature(m: Material, j_a_mm2: f64, t: f64, start: f64) -> f64 {
 }
 
 /// Checks one bar arrangement.
+/// The largest rms current (kA) whose peak, with the peak factor of that current, is `ip_a` amperes.
+fn mechanical_limit_ka(ip_a: f64) -> f64 {
+    let peak = |ka: f64| peak_factor(ka) * ka * 1000.0;
+    let (mut lo, mut hi) = (0.0, 1000.0);
+    for _ in 0..80 {
+        let mid = 0.5 * (lo + hi);
+        if peak(mid) <= ip_a {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
 pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
     check_input(i)?;
     let m = i.material;
@@ -236,8 +252,11 @@ pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
     let z = section_modulus_mm3(i);
     let bending = moment / z;
     let limit = m.yield_mpa();
-    // The largest rms current for the stress limit: stress scales with the square of ip.
-    let mech_limit = i.ik_ka * (limit / bending).sqrt();
+    // The largest rms current for the stress limit: stress scales with the square of the peak, and
+    // the peak factor itself steps up with the current, so the limit is found for the peak that
+    // gives the stress limit, not by scaling the typed current.
+    let ip_limit = ip * (limit / bending).sqrt();
+    let mech_limit = mechanical_limit_ka(ip_limit);
     let j = i.ik_ka * 1000.0 / area;
     let end = end_temperature(m, j, i.duration_s, i.start_c);
     // The largest rms current for the end temperature: invert the heating law.
@@ -342,12 +361,34 @@ pub fn propose(i: &BusbarInput) -> Option<(BusbarInput, BusbarReport)> {
     best.map(|(_, c, r)| (c, r))
 }
 
+/// What to tell when [`propose`] finds no bar: the rated current alone can be more than the largest
+/// standard arrangement carries (then spacing and supports do not help), else the fault is the
+/// problem.
+pub fn no_bar_advice(i: &BusbarInput) -> String {
+    let (w, t) = BAR_SIZES
+        .iter()
+        .copied()
+        .max_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)))
+        .unwrap_or((120.0, 10.0));
+    let area = w * t * 4.0;
+    let holds = area * i.material.planning_density();
+    if i.rated_a > holds {
+        format!(
+            "No bar of the standard sizes carries {:.0} A at the planning density: the largest, 4 x {w:.0} x {t:.0} mm of {}, holds about {holds:.0} A. A busbar system from the maker's data is needed; spacing and supports do not change that.",
+            i.rated_a,
+            i.material.name()
+        )
+    } else {
+        "No bar of the standard sizes (one to four per phase) holds all three at this spacing; widen the phase spacing or shorten the support spacing.".to_owned()
+    }
+}
+
 /// The report as plain text.
 pub fn report_text(i: &BusbarInput, r: &BusbarReport) -> String {
     let mut out = String::new();
     out.push_str("Busbar check (estimate, planning values, not a verified design)\n");
     out.push_str(&format!(
-        "{} bars {:.0} x {:.0} mm, {} per phase, {}, {:.0} A, phases {:.0} mm apart, supports {:.0} mm apart\n",
+        "Bars of {}: {:.0} x {:.0} mm, {} per phase, {}, {:.0} A, phases {:.0} mm apart, supports {:.0} mm apart\n",
         i.material.name(),
         i.width_mm,
         i.thickness_mm,
@@ -377,7 +418,7 @@ pub fn report_text(i: &BusbarInput, r: &BusbarReport) -> String {
         out.push_str(&format!("{}: {text}\n", if *ok { "OK" } else { "ABOVE" }));
     }
     out.push_str(
-        "\nThe force is the force between parallel conductors with a planning factor of 0.866 for the middle phase, the stress is that of a bar on two supports. The force between the bars of one phase is not counted. The supports, the bolts and the busbar system as a whole are verified with the maker's data.\n",
+        "\nThe force is the force between parallel conductors with a planning factor of 0.866 for the middle phase, the stress is that of a bar on two supports. The force between the bars of one phase is not counted. The current is taken as typed: if running motors feed the bus, type the figure with their share (the fault check of a lineup gives it). The supports, the bolts and the busbar system as a whole are verified with the maker's data.\n",
     );
     out
 }
@@ -427,6 +468,58 @@ mod tests {
         assert!((r.bending_mpa / flat.bending_mpa - 6.0).abs() < 1e-9);
         // The middle support takes a whole span of the force.
         assert!((r.support_n - r.force_n).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_mechanical_limit_does_not_depend_on_the_current_typed() {
+        // The same bars hold the same current whether 5 kA or 25 kA is typed: the limit is where the
+        // peak, with the peak factor of that current, reaches the stress limit.
+        let at = |ka: f64| {
+            check(&BusbarInput {
+                ik_ka: ka,
+                ..BusbarInput::default()
+            })
+            .unwrap()
+        };
+        let (a, b) = (at(5.0), at(25.0));
+        assert!(
+            (a.mech_limit_ka - b.mech_limit_ka).abs() < 1e-6,
+            "{} {}",
+            a.mech_limit_ka,
+            b.mech_limit_ka
+        );
+        // At the limit the bending stress is the planning limit: the stress at the typed current scales
+        // with the square of the peak currents.
+        let limit_peak = peak_factor(b.mech_limit_ka) * b.mech_limit_ka;
+        let typed_peak = b.peak_ka;
+        let expect = b.bending_mpa * (limit_peak / typed_peak).powi(2);
+        assert!(
+            (expect - b.bending_limit_mpa).abs() / b.bending_limit_mpa < 1e-3,
+            "{expect}"
+        );
+    }
+
+    #[test]
+    fn a_current_no_bar_carries_is_not_blamed_on_the_spacing() {
+        let big = BusbarInput {
+            rated_a: 6300.0,
+            material: Material::Aluminium,
+            ..BusbarInput::default()
+        };
+        assert!(propose(&big).is_none());
+        let text = no_bar_advice(&big);
+        assert!(text.contains("carries 6300 A"), "{text}");
+        assert!(!text.contains("widen the phase spacing"), "{text}");
+        // A current the bars carry but a fault they do not hold is the spacing's business.
+        let weak = BusbarInput {
+            ik_ka: 150.0,
+            phase_spacing_mm: 40.0,
+            support_spacing_mm: 2000.0,
+            ..BusbarInput::default()
+        };
+        if propose(&weak).is_none() {
+            assert!(no_bar_advice(&weak).contains("widen the phase spacing"));
+        }
     }
 
     #[test]

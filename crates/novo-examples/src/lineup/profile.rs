@@ -131,19 +131,19 @@ pub fn profile(i: &ProfileInput) -> Result<ProfileResult, LineupError> {
     let implied = peak * i.efficiency / i.connected_kw;
     let verdict = if implied > i.design_diversity * 1.1 {
         format!(
-            "this profile peaks at {:.0} % of the connected load, above the diversity of {:.0} % the lineup was sized with: the incomer and the busbar may be too small",
+            "This profile peaks at {:.0} % of the connected load, above the diversity of {:.0} % the lineup was sized with: the incomer and the busbar may be too small",
             implied * 100.0,
             i.design_diversity * 100.0
         )
     } else if implied < i.design_diversity * 0.6 {
         format!(
-            "this profile peaks at {:.0} % of the connected load, well under the diversity of {:.0} % the lineup was sized with: a smaller incomer would do, or the profile is too optimistic",
+            "This profile peaks at {:.0} % of the connected load, well under the diversity of {:.0} % the lineup was sized with: a smaller incomer would do, or the profile is too optimistic",
             implied * 100.0,
             i.design_diversity * 100.0
         )
     } else {
         format!(
-            "this profile peaks at {:.0} % of the connected load, in line with the diversity of {:.0} % the lineup was sized with",
+            "This profile peaks at {:.0} % of the connected load, in line with the diversity of {:.0} % the lineup was sized with",
             implied * 100.0,
             i.design_diversity * 100.0
         )

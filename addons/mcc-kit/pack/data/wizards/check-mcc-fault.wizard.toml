@@ -5,7 +5,7 @@ id = "check-mcc-fault"
 title = "Fault check"
 generator = "generate.mcc_fault_check"
 submit = "Check the faults"
-help = "Short-circuit current at the motor end of every feeder of the open lineup from the bus current and the motor cable, against the breaking capacity and the magnetic release of the motor protection. Estimate with planning values."
+help = "Short-circuit currents of the open lineup: the bus current with the running motors against the breaking capacity of the motor protection, and the earth-fault current at the motor end against its magnetic release. Motors on frequency drives are treated apart. Estimate with planning values."
 
 [[field]]
 id = "short_circuit_ka"

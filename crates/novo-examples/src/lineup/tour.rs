@@ -101,7 +101,7 @@ pub fn report_text(stops: &[Stop], name: &str) -> String {
         }
         out.push('\n');
     }
-    out.push_str("The camera positions are computed from the section sizes of the 3D scene; the 3D view does not play them by itself yet: set the camera to each position in turn.\n");
+    out.push_str("The camera positions are computed from the section sizes of the 3D scene; the 3D view does not play them by itself yet, so this is a list of positions and views to plan the walkthrough with.\n");
     out
 }
 

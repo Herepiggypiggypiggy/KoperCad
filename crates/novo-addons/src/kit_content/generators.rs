@@ -2684,7 +2684,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.mcc_fault_check",
-        makes: "A report on the short-circuit current at the motor end of every feeder of the open lineup against the breaking capacity and the magnetic release of the motor protection (estimate, no new project)",
+        makes: "A report on the short-circuit currents of the open lineup: the bus current with the running motors against the breaking capacity, and the fault at the motor end against the magnetic release of the motor protection (estimate, no new project)",
         opens_project: false,
         into_site: false,
         params: &[

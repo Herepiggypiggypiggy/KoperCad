@@ -246,7 +246,7 @@ pub fn report_text(i: &MdbInput, r: &MdbResult) -> String {
     for n in &r.notes {
         let _ = writeln!(out, "- {n}");
     }
-    out.push_str("Design aid with planning frames; the maker's selectivity and short-circuit tables decide, this is no compliance statement.\n");
+    out.push_str("The fault level is the transformer's alone: motors on the board add to it in the first cycles (about 4.5 times their rated current, the fault check of a lineup counts them), so compare the breaking capacities with a little more. Design aid with planning frames; the maker's selectivity and short-circuit tables decide, this is no compliance statement.\n");
     out
 }
 

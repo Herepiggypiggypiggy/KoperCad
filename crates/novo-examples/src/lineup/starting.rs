@@ -179,18 +179,24 @@ pub fn plan(i: &StartInput) -> Result<StartPlan, LineupError> {
     })
 }
 
+/// A number with up to two decimals and no trailing zeros: 2.5 stays 2.5, 25 stays 25.
+fn trimmed(v: f64) -> String {
+    let t = format!("{v:.2}");
+    t.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
 /// The report as plain text.
 pub fn report_text(i: &StartInput, p: &StartPlan) -> String {
     let mut out = String::new();
     out.push_str("Starting the motors one after the other (estimate, planning values)\n");
     let _ = writeln!(
         out,
-        "{} motors, {:.0} V, short circuit {:.0} kA = {:.1} MVA at the bus, dip limit {:.0} %",
+        "{} motors, {:.0} V, short circuit {} kA = {:.1} MVA at the bus, dip limit {} %",
         i.motors.len(),
         i.volts,
-        i.ik_ka,
+        trimmed(i.ik_ka),
         p.ssc_mva,
-        i.limit_pct
+        trimmed(i.limit_pct)
     );
     let _ = writeln!(
         out,
@@ -253,6 +259,21 @@ mod tests {
             kw,
             start: StartKind::DirectOnLine,
         }
+    }
+
+    #[test]
+    fn the_report_keeps_the_decimals_of_the_current_and_the_limit() {
+        let mut i = input(vec![dol("Pump", 5.5)]);
+        i.ik_ka = 2.5;
+        i.limit_pct = 2.5;
+        let text = report_text(&i, &plan(&i).unwrap());
+        assert!(text.contains("short circuit 2.5 kA"), "{text}");
+        assert!(text.contains("dip limit 2.5 %"), "{text}");
+        i.ik_ka = 25.0;
+        i.limit_pct = 10.0;
+        let text = report_text(&i, &plan(&i).unwrap());
+        assert!(text.contains("short circuit 25 kA"), "{text}");
+        assert!(text.contains("dip limit 10 %"), "{text}");
     }
 
     #[test]

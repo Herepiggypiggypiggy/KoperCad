@@ -1077,7 +1077,14 @@ Create the board with the board wizard of the Building kit first.",
                 |ui| {
                     super::super::panel::fill_above(ui, 0.0, |ui| {
                         for line in report.lines() {
-                            ui.label(line);
+                            // The hourly bars of the load profile line up only in a fixed-width font.
+                            let hourly = line.get(2..5) == Some(":00")
+                                && line[..2].chars().all(|c| c.is_ascii_digit());
+                            if hourly {
+                                ui.label(egui::RichText::new(line).monospace());
+                            } else {
+                                ui.label(line);
+                            }
                         }
                     });
                 },
@@ -1554,6 +1561,21 @@ fn table_cell(
     }
 }
 
+/// How a feeder's motor is started, for the checks that treat drives, soft starters and direct
+/// starts differently.
+fn start_kind(
+    starter: novo_reports::lineup_docs::Starter,
+) -> novo_examples::lineup::starting::StartKind {
+    use novo_examples::lineup::starting::StartKind;
+    use novo_reports::lineup_docs::Starter;
+    match starter {
+        Starter::DirectOnLine | Starter::Reversing => StartKind::DirectOnLine,
+        Starter::StarDelta => StartKind::StarDelta,
+        Starter::SoftStarter => StartKind::SoftStarter,
+        Starter::Drive => StartKind::Drive,
+    }
+}
+
 /// The handle of a table row (a grip and the row number): drag it onto the handle of another row of the
 /// same table to move the row there (and, when the table has sections, into that row's section).
 /// Records the move in `dropped`. A handle of another table is not a target.
@@ -1567,7 +1589,18 @@ fn row_handle(
 ) {
     let payload = (field.to_owned(), n);
     let out = ui.dnd_drag_source(egui::Id::new(("wizard_row", field, n)), payload, |ui| {
-        ui.label(egui::RichText::new(format!("\u{2261} {label}")).strong());
+        ui.horizontal(|ui| {
+            // The grip is drawn: the font has no character for it.
+            let (grip, _) = ui.allocate_exact_size(egui::vec2(10.0, 14.0), egui::Sense::hover());
+            let colour = ui.visuals().weak_text_color();
+            for row in 0..3 {
+                for col in 0..2 {
+                    let at = grip.min + egui::vec2(2.5 + 5.0 * col as f32, 2.5 + 4.5 * row as f32);
+                    ui.painter().circle_filled(at, 1.1, colour);
+                }
+            }
+            ui.label(egui::RichText::new(label).strong());
+        });
     });
     let hint = if has_section {
         "Drag onto the number of another row to move this row there; the row joins that row's section"
@@ -1869,8 +1902,12 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             dead_time_s: num("dead_time_s", 1.0),
             gen_start_s: num("gen_start_s", 10.0),
             gen_cooldown_s: num("gen_cooldown_s", 120.0),
+            // Long enough for the changeover after the last event to finish: the loss delay and the
+            // generator start (or the return delay), the dead time, the cool-down and a minute.
             horizon_s: (back.max(loss)
-                + num("return_delay_s", 60.0)
+                + (num("loss_delay_s", 3.0) + num("gen_start_s", 10.0))
+                    .max(num("return_delay_s", 60.0))
+                + num("dead_time_s", 1.0)
                 + num("gen_cooldown_s", 120.0)
                 + 60.0)
                 .min(7200.0),
@@ -1941,8 +1978,8 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
 
     /// Starting the motors of the open lineup: dip all at once and staggered.
     fn run_mcc_start_check(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::lineup::starting::{Motor, StartInput, StartKind, plan, report_text};
-        use novo_reports::lineup_docs::{self, Starter};
+        use novo_examples::lineup::starting::{Motor, StartInput, plan, report_text};
+        use novo_reports::lineup_docs;
         let Some(doc) = self.backend.document() else {
             self.message(Level::Info, "The start check needs an open lineup project.");
             return;
@@ -1960,12 +1997,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 Some(Motor {
                     name: format!("{} ({})", f.name, f.breaker_tag),
                     kw: f.motor_kw?,
-                    start: match f.starter {
-                        Starter::DirectOnLine | Starter::Reversing => StartKind::DirectOnLine,
-                        Starter::StarDelta => StartKind::StarDelta,
-                        Starter::SoftStarter => StartKind::SoftStarter,
-                        Starter::Drive => StartKind::Drive,
-                    },
+                    start: start_kind(f.starter),
                 })
             })
             .collect();
@@ -2093,6 +2125,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                     cable_mm2: f.cable_mm2.or_else(|| mm2_of_article(&f.cable_article))?,
                     cable_m: f.cable_m?,
                     setting_max_a: setting_max_a(&f.setting),
+                    start: start_kind(f.starter),
                 })
             })
             .collect();
@@ -2195,7 +2228,10 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                     best.bars_per_phase, best.width_mm, best.thickness_mm, r.area_mm2
                 ));
             }
-            None => text.push_str("\nNo bar of the standard sizes (one to four per phase) holds all three at this spacing; widen the phase spacing or shorten the support spacing.\n"),
+            None => text.push_str(&format!(
+                "\n{}\n",
+                novo_examples::lineup::busbar::no_bar_advice(&input)
+            )),
             _ => {}
         }
         self.wb.addons.sizing_title = Some("Busbar check");
