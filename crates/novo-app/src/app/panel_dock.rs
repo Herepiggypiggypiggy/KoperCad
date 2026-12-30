@@ -2086,7 +2086,15 @@ pub(super) fn show_docked<R>(
                                 ui.set_max_width(wrap_at);
                                 add(ui)
                             });
-                            used = Some(out.content_size);
+                            // The solid bar beside a scrolling body takes its width from the content:
+                            // a pane that asks for room for content this wide must ask for the bar too,
+                            // or the content overshoots by the bar and scrolls sideways for nothing.
+                            let bar = if out.content_size.y > out.inner_rect.height() + 0.5 {
+                                ui.spacing().scroll.allocated_width()
+                            } else {
+                                0.0
+                            };
+                            used = Some(egui::vec2(out.content_size.x + bar, out.content_size.y));
                             Some(out.inner)
                         } else {
                             ui.set_clip_rect(body);

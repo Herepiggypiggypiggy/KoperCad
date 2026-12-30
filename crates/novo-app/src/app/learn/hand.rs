@@ -8,6 +8,7 @@ use eframe::egui;
 use novo_learn::lesson::SolveOp;
 
 use crate::app::NovoApp;
+use crate::app::learn::labels::anchor_fallback;
 
 /// Frames a button is held, so a push button's effect is seen while it is down.
 const HOLD: u32 = 8;
@@ -24,42 +25,32 @@ pub(in crate::app) struct Hand {
     frames: u32,
     stage: Stage,
     settle: u32,
-    /// Where the control was last frame: it is pressed once it holds still.
-    seen: Option<egui::Pos2>,
+    /// Controls pressed to unfold the current operation's target, each only once.
+    opened: Vec<String>,
     /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
     /// picks it.
     again: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Stage {
     Aim,
-    /// Where, with which keys held, and whether this press finishes the operation
-    /// (or only opens what the control is folded under).
-    Press(egui::Pos2, egui::Modifiers, bool),
-    Release(egui::Pos2, egui::Modifiers, bool),
+    /// Where to press, and the opener's name when this press only unfolds.
+    Press(egui::Pos2, egui::Modifiers, Option<String>),
+    Release(egui::Pos2, egui::Modifiers, Option<String>),
 }
-
-/// The controls "Do it for me" presses: the ones a step's check waits to see pressed.
-const PRESSED: [&str; 4] = [
-    "cabinet.placement",
-    "languages.other",
-    "occurrences.row",
-    "rules.page_kind",
-];
 
 /// Whether this operation needs the pointer.
 fn pointed(op: &SolveOp) -> bool {
-    match op {
-        SolveOp::UiClick(u) => PRESSED.contains(&u.ui_click.as_str()),
-        _ => matches!(op, SolveOp::LivePole(_) | SolveOp::LiveCoil(_)),
-    }
+    matches!(
+        op,
+        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) | SolveOp::UiClick(_)
+    )
 }
 
 /// Whether "Do it for me" has a way to do this operation.
 fn can_do(op: &SolveOp) -> bool {
     match op {
-        SolveOp::UiClick(_) => pointed(op),
         SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
         SolveOp::Key(k) => (k.key == "Enter" || k.key == "Escape") && k.hold.is_none(),
         _ => true,
@@ -75,7 +66,7 @@ impl Hand {
             frames: 0,
             stage: Stage::Aim,
             settle: 0,
-            seen: None,
+            opened: Vec::new(),
             again: false,
         })
     }
@@ -90,19 +81,31 @@ fn button(pos: egui::Pos2, pressed: bool, modifiers: egui::Modifiers) -> egui::E
     }
 }
 
-impl NovoApp {
-    /// Where to press for this operation, and whether that press finishes it: a
-    /// control folded away is reached through the one that opens it, as a learner does.
-    fn hand_target(&self, ctx: &egui::Context, op: &SolveOp) -> Option<(egui::Pos2, bool)> {
-        if let SolveOp::UiClick(u) = op {
-            let mut id = u.ui_click.clone();
-            loop {
-                if let Some(rect) = self.learn_drawn(&id) {
-                    return Some((rect.center(), id == u.ui_click));
-                }
-                id = crate::app::learn::labels::anchor_fallback(&id)?;
-            }
+/// Where to press next for the control `id`: itself when it is drawn, or else the
+/// control that unfolds it, with that control's name.
+fn control_target(
+    app: &NovoApp,
+    id: &str,
+    opened: &[String],
+) -> Option<(egui::Pos2, Option<String>)> {
+    if let Some(rect) = app.learn_drawn(id) {
+        return Some((rect.center(), None));
+    }
+    let mut id = id.to_owned();
+    // The longest chain of openers: a format, its row, its menu, the menu button.
+    for _ in 0..4 {
+        id = anchor_fallback(&id)?;
+        if let Some(rect) = app.learn_drawn(&id) {
+            // A second press would fold it again.
+            return (!opened.contains(&id)).then(|| (rect.center(), Some(id)));
         }
+    }
+    None
+}
+
+impl NovoApp {
+    /// Where the live view drew the button this operation works.
+    fn hand_target(&self, ctx: &egui::Context, op: &SolveOp) -> Option<egui::Pos2> {
         if !self.wb.live.on {
             return None;
         }
@@ -125,7 +128,7 @@ impl NovoApp {
             }
             _ => return None,
         };
-        ctx.memory(|m| m.area_rect(id)).map(|r| (r.center(), true))
+        ctx.memory(|m| m.area_rect(id)).map(|r| r.center())
     }
 
     /// Whether the live view works this pole only on a double-click.
@@ -165,7 +168,7 @@ impl NovoApp {
             self.learn.hand = Some(hand);
             return;
         };
-        match hand.stage {
+        match hand.stage.clone() {
             Stage::Aim => {
                 if let SolveOp::UiClick(u) = op {
                     let wanted = u.ui_click.clone();
@@ -173,15 +176,15 @@ impl NovoApp {
                 }
                 // Nothing is pressed while a list is still scrolling to the control.
                 let moving = crate::app::cabinet::bar::hand_wants().with("moving");
-                let frame = ctx.cumulative_frame_nr();
-                let target = self.hand_target(ctx, op).filter(|_| {
-                    ctx.data(|d| d.get_temp::<u64>(moving))
-                        .is_none_or(|at| frame.saturating_sub(at) > 1)
-                });
-                // A card that scrolls into view moves for a few frames.
-                let still = target.is_some_and(|(pos, _)| hand.seen == Some(pos));
-                hand.seen = target.map(|(pos, _)| pos);
-                if let Some((pos, last)) = target.filter(|_| still) {
+                let scrolling = ctx
+                    .data(|d| d.get_temp::<u64>(moving))
+                    .is_some_and(|at| ctx.cumulative_frame_nr().saturating_sub(at) <= 1);
+                let target = match op {
+                    _ if scrolling => None,
+                    SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
+                    _ => self.hand_target(ctx, op).map(|pos| (pos, None)),
+                };
+                if let Some((pos, opener)) = target {
                     let shift = matches!(op, SolveOp::LivePole(l) if l.live_pole.shift);
                     let modifiers = if shift {
                         egui::Modifiers::SHIFT
@@ -189,8 +192,8 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
-                    hand.again = self.hand_needs_two_clicks(op);
-                    hand.stage = Stage::Press(pos, modifiers, last);
+                    hand.again = opener.is_none() && self.hand_needs_two_clicks(op);
+                    hand.stage = Stage::Press(pos, modifiers, opener);
                     hand.frames = 0;
                 } else {
                     hand.frames += 1;
@@ -200,20 +203,18 @@ impl NovoApp {
                     }
                 }
             }
-            Stage::Press(pos, modifiers, last) => {
+            Stage::Press(pos, modifiers, opener) => {
                 raw.events.push(egui::Event::ModifiersChanged(modifiers));
                 raw.events.push(button(pos, true, modifiers));
-                hand.stage = Stage::Release(pos, modifiers, last);
+                hand.stage = Stage::Release(pos, modifiers, opener);
                 hand.frames = 0;
             }
-            Stage::Release(pos, modifiers, last) => {
+            Stage::Release(pos, modifiers, ref opener) => {
                 hand.frames += 1;
-                // A push button is held; an ordinary control is clicked, not long-pressed, and
-                // both clicks of a double-click are short, or egui does not pair them.
-                let short = matches!(op, SolveOp::UiClick(_))
-                    || hand.again
-                    || self.hand_needs_two_clicks(op);
-                if hand.frames >= if short { 1 } else { HOLD } {
+                // Both clicks of a double-click are short, or egui does not pair them.
+                let two = hand.again || (opener.is_none() && self.hand_needs_two_clicks(op));
+                let held = if two { 1 } else { HOLD };
+                if hand.frames >= held {
                     raw.events.push(button(pos, false, modifiers));
                     ctx.data_mut(|d| d.remove::<String>(crate::app::cabinet::bar::hand_wants()));
                     raw.events
@@ -221,12 +222,15 @@ impl NovoApp {
                     hand.frames = 0;
                     if hand.again {
                         hand.again = false;
-                        hand.stage = Stage::Press(pos, modifiers, last);
+                        hand.stage = Stage::Press(pos, modifiers, None);
                     } else {
-                        if last {
-                            hand.ops.pop_front();
+                        match opener {
+                            Some(id) => hand.opened.push(id.clone()),
+                            None => {
+                                hand.ops.pop_front();
+                                hand.opened.clear();
+                            }
                         }
-                        hand.seen = None;
                         hand.stage = Stage::Aim;
                         hand.settle = SETTLE;
                     }
