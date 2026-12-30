@@ -11,6 +11,15 @@ fn complete_calc_inputs(doc: &mut Document) {
     let _ = novo_examples::calc_inputs::complete(doc);
 }
 
+/// The hand-written builders draw some terminals with the supply or the field cable on the
+/// cabinet side. Every built project passes here, so its terminal plans read cabinet inside.
+/// A failure leaves the project as drawn.
+fn face_terminals_to_cabinet(doc: &mut Document) -> Option<novo_core::ChangeSet> {
+    doc.transact("Open example", novo_terminals::face_cabinet)
+        .ok()
+        .map(|(_, changes)| changes)
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -66,6 +75,9 @@ thread_local! {
     pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// What a caller does once the project it asked for is open.
+type Then = Box<dyn FnOnce(&mut NovoApp)>;
+
 /// An example or a generated project being built on a worker thread.
 pub(in crate::app) struct ExampleJob {
     rx: std::sync::mpsc::Receiver<Result<Document, String>>,
@@ -79,6 +91,10 @@ pub(in crate::app) struct ExampleJob {
     /// The lesson whose project this is, and the notice about the project it replaced: the
     /// lesson starts when the build lands (not before, or the landing would end it).
     pub(in crate::app) lesson: Option<(String, Option<String>)>,
+    /// What the caller still has to do once its project is open (say a note, show a result).
+    then: Option<Then>,
+    /// The project belongs to what a running lesson asked for: landing must not end the lesson.
+    keep_lesson: bool,
 }
 
 impl NovoApp {
@@ -250,6 +266,7 @@ impl NovoApp {
         }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let height = inputs.hoist_height_m;
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
@@ -268,6 +285,14 @@ impl NovoApp {
                     set(tx, "crane3d.span_m", Some(span.into()))?;
                     set(tx, "crane3d.runway_m", Some(runway.into()))?;
                     set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    // The project information pages print these.
+                    use novo_reports::front_keys as front;
+                    let tonnes = (capacity / 1000.0).to_string();
+                    set(tx, front::CRANE_SWL_T, Some(tonnes.into()))?;
+                    set(tx, front::CRANE_SPAN_M, Some(span.to_string().into()))?;
+                    set(tx, front::CRANE_LIFT_M, Some(height.to_string().into()))?;
+                    let duty = format!("A{group} (estimate)");
+                    set(tx, front::CRANE_DUTY, Some(duty.into()))?;
                     for (key, value) in answers {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }
@@ -337,6 +362,7 @@ impl NovoApp {
         got.config.mounting = mounting;
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
+        let incoming = got.config.incoming_pairs();
         let mut notes = vec![format!(
             "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
             got.demand_a_estimate
@@ -359,6 +385,11 @@ impl NovoApp {
                             &format!("mcc.config.{key}"),
                             Some(value.into()),
                         )?;
+                    }
+                    // What the Issues list compares: the incoming switch with the demand and the
+                    // supply (`novo_checks::ProblemKind::IncomingSupply`).
+                    for (key, value) in incoming {
+                        novo_checks::standards::set_info_property(tx, &key, Some(value))?;
                     }
                     // The front matter of the reports reads the control voltage from here; the
                     // lineup's control supply is 24 V DC (PW-A-028).
@@ -403,7 +434,12 @@ impl NovoApp {
         let plan = built.plan;
         let spec = built.spec;
         let name = input.name.clone();
-        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        let mut kept: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        kept.extend(novo_examples::board::kept::to_pairs(input, rows));
         self.open_built(
             &name,
             |doc| {
@@ -418,7 +454,7 @@ impl NovoApp {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("board.config.{key}"),
+                            &format!("board.{key}"),
                             Some(value.into()),
                         )?;
                     }
@@ -430,6 +466,21 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // What is drawn now (after the generated pages are in), so a later circuit wizard can tell
+        // a hand edit from none, also after save and reopen. Not an undo step.
+        if let Some(doc) = self.backend.document_mut() {
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(doc.project());
+            let done = doc.transact("Board fingerprint", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.drawing_fingerprint",
+                    Some(fingerprint.into()),
+                )
+            });
+            if done.is_ok() {
+                doc.clear_history();
+            }
+        }
         // The notes first and the summary last: the status line shows the last message, and the
         // summary is what the person asked for.
         for note in &plan.notes {
@@ -649,6 +700,7 @@ impl NovoApp {
     ) {
         self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             complete_calc_inputs(doc);
             Ok(())
         });
@@ -674,6 +726,7 @@ impl NovoApp {
         }
         self.start_build_job(name, welcome.to_owned(), notes, false, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             // As `open_built`: a failure leaves the project as built.
             let _ = novo_examples::calc_inputs::complete_tracked(doc);
             Ok(())
@@ -689,16 +742,46 @@ impl NovoApp {
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
         welcome: &str,
     ) {
+        self.open_built_then(name, build, welcome, true, |_| {});
+    }
+
+    /// As [`Self::open_built`], on a worker in the real app, with `then` run once the project is
+    /// open. For projects that size and heat-check cabinets as they are drawn (tens of seconds).
+    /// False when nothing will open.
+    pub(in crate::app) fn open_built_then(
+        &mut self,
+        name: &str,
+        build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
+        welcome: &str,
+        saved: bool,
+        then: impl FnOnce(&mut NovoApp) + 'static,
+    ) -> bool {
         if !background_wanted() {
-            self.open_built(name, build, welcome, true);
-            return;
+            let opened = self.open_built(name, build, welcome, saved);
+            if opened {
+                then(self);
+            }
+            return opened;
         }
-        self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
-            build(doc).map_err(|e| e.to_string())?;
-            // As `open_built`: a failure leaves the project as built.
-            let _ = novo_examples::calc_inputs::complete_tracked(doc);
-            Ok(())
-        });
+        let started =
+            self.start_build_job(name, welcome.to_owned(), Vec::new(), saved, move |doc| {
+                build(doc).map_err(|e| e.to_string())?;
+                face_terminals_to_cabinet(doc);
+                // As `open_built`: a failure leaves the project as built.
+                let _ = novo_examples::calc_inputs::complete_tracked(doc);
+                Ok(())
+            });
+        if started && let Some(job) = self.example_job.as_mut() {
+            job.then = Some(Box::new(then));
+        }
+        started
+    }
+
+    /// A lesson asked for the project that is now building.
+    pub(in crate::app) fn keep_lesson_through_build(&mut self) {
+        if let Some(job) = self.example_job.as_mut() {
+            job.keep_lesson = true;
+        }
     }
 
     fn start_build_job(
@@ -708,7 +791,7 @@ impl NovoApp {
         notes: Vec<String>,
         saved: bool,
         build: impl FnOnce(&mut Document) -> Result<(), String> + Send + 'static,
-    ) {
+    ) -> bool {
         let (tx, rx) = std::sync::mpsc::channel();
         let title = name.to_owned();
         let spawned = std::thread::Builder::new()
@@ -725,7 +808,7 @@ impl NovoApp {
             });
         if let Err(e) = spawned {
             self.message(Level::Error, format!("Could not build the project: {e}"));
-            return;
+            return false;
         }
         // A newer request replaces an older one still running: its answer is dropped.
         self.example_job = Some(ExampleJob {
@@ -736,7 +819,10 @@ impl NovoApp {
             saved,
             started: std::time::Instant::now(),
             lesson: None,
+            then: None,
+            keep_lesson: false,
         });
+        true
     }
 
     /// Picks up a finished example build, once per frame.
@@ -764,7 +850,7 @@ impl NovoApp {
                 self.project_path = None;
                 self.current_page = None;
                 // A lesson's own example replaces the project without ending the lesson.
-                self.learn_keep_through_open(job.lesson.is_some());
+                self.learn_keep_through_open(job.lesson.is_some() || job.keep_lesson);
                 self.document_replaced();
                 self.learn_keep_through_open(false);
                 self.fix_current_page();
@@ -780,6 +866,9 @@ impl NovoApp {
                 }
                 if let Some((id, left)) = job.lesson {
                     self.finish_lesson_start(&id, left);
+                }
+                if let Some(then) = job.then {
+                    then(self);
                 }
             }
             Err(e) => self.message(Level::Error, format!("Could not draw {}: {e}", job.name)),
@@ -810,10 +899,10 @@ impl NovoApp {
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,
         welcome: &str,
         saved: bool,
-    ) {
+    ) -> bool {
         if let Err(e) = self.backend.new_project(name) {
             self.message(Level::Error, format!("Could not open the project: {e}"));
-            return;
+            return false;
         }
         self.project_path = None;
         self.current_page = None;
@@ -821,6 +910,9 @@ impl NovoApp {
         // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
         let built = self.backend.document_mut().map(|doc| {
             build(doc).map(|mut changes| {
+                if let Some(more) = face_terminals_to_cabinet(doc) {
+                    changes.merge(&more);
+                }
                 // A failure leaves the project as built; the sheet then lists what is open.
                 if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
                     changes.merge(&more);
@@ -828,6 +920,7 @@ impl NovoApp {
                 changes
             })
         });
+        let opened = matches!(built, Some(Ok(_)));
         match built {
             Some(Ok(changes)) => self.backend.record(&changes),
             Some(Err(e)) => {
@@ -848,6 +941,7 @@ impl NovoApp {
             doc.clear_history();
         }
         self.message(Level::Info, welcome);
+        opened
     }
 }
 

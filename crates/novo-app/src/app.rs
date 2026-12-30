@@ -59,7 +59,8 @@ const ABOUT_NOTICES_URL: &str =
     "https://github.com/Herepiggypiggypiggy/kopercad/blob/main/THIRD_PARTY_NOTICES.txt";
 
 impl eframe::App for NovoApp {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        self.hand_input(ctx, raw_input);
         if let Some(fps) = crate::control::fixed_clock_fps() {
             self.fixed_clock_frames += 1;
             raw_input.time = Some(self.fixed_clock_frames as f64 / fps);
@@ -78,16 +79,8 @@ impl eframe::App for NovoApp {
         }
         crate::display::track(ui.ctx());
         self.wb.live.popup_at_start = egui::Popup::is_any_open(ui.ctx());
-        // The window's close button asks like File > Quit does.
         let ctx = ui.ctx().clone();
-        if !self.quitting
-            && ctx.input(|i| i.viewport().close_requested())
-            && self.is_open()
-            && self.is_dirty()
-        {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.leave_then(&ctx, Leaving::Quit);
-        }
+        self.answer_the_close_button(&ctx);
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
         let pass = std::time::Instant::now();
         self.show(ui);

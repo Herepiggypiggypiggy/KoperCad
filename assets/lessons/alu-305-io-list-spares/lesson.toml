@@ -136,10 +136,10 @@ id = "place-button"
 title = "Place a new push button in the next column"
 title_nl = "Plaats een nieuwe drukknop in de volgende kolom"
 text = """
-A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring.
+A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring. The program may tag it -S1 in the cabinet location +CAB: that is another device than the -S1 on the operator panel +OP.
 """
 text_nl = """
-Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring.
+Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring. Het programma kan hem -S1 noemen op de kastlocatie +CAB: dat is een ander apparaat dan de -S1 op het bedieningspaneel +OP.
 """
 how = [
   "Tap {key:tool.place}, type **pb** and press Enter.",
@@ -163,10 +163,10 @@ id = "to-plc"
 title = "Send the button to the PLC"
 title_nl = "Stuur de knop naar de PLC"
 text = """
-With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it. That channel was a spare.
+With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it straight to the card. That channel was a spare. The other buttons come in through terminals; on a real panel this one would too, and you would add them.
 """
 text_nl = """
-Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het. Dat kanaal was een reserve.
+Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het rechtstreeks met de kaart. Dat kanaal was een reserve. De andere knoppen komen via klemmen binnen; op een echt paneel deze ook, en die voeg je dan toe.
 """
 how = [
   "The new button is still selected. If not, click it.",
@@ -283,8 +283,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: move a section to a remote station.
+You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: the PROFINET network.
 """
 text_nl = """
-Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: verplaats een deel naar een decentraal station.
+Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: het PROFINET-netwerk.
 """

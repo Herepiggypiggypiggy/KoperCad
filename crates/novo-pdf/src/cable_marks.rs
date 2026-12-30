@@ -5,7 +5,7 @@
 //! usual mark instead, near one end of the cores, where it leaves the wire
 //! numbers and the cable tag (both mid-wire) clear.
 
-use novo_canvas::{Color, Primitive, Shape, Stroke, Vec2};
+use novo_canvas::{Aabb, Color, Primitive, Shape, Stroke, Vec2};
 
 /// How far the line reaches past its outer cores, in mm.
 const OVERHANG: f32 = 1.5;
@@ -46,10 +46,12 @@ fn runs(points: &[Vec2]) -> impl Iterator<Item = Run> + '_ {
 }
 
 /// The mark lines of a page. `cores` are the wires that belong to a cable,
-/// keyed by it; `others` every other wire, which a line never crosses.
+/// keyed by it; `others` every other wire, which a line never crosses;
+/// `texts` the boxes of the page's texts, which a line moves along to miss.
 pub(crate) fn cable_marks(
     cores: &[(u64, Vec<Vec2>)],
     others: &[Vec<Vec2>],
+    texts: &[Aabb],
     color: Color,
 ) -> Vec<Primitive> {
     let mut longest: Vec<(u64, Run)> = cores
@@ -95,13 +97,27 @@ pub(crate) fn cable_marks(
     groups
         .into_iter()
         .map(|(_, vertical, first, last, lo, hi)| {
-            let at = lo + ((hi - lo) * 0.2).min(INSET);
             let (a, b) = (first - OVERHANG, last + OVERHANG);
-            let points = if vertical {
-                vec![Vec2::new(a, at), Vec2::new(b, at)]
-            } else {
-                vec![Vec2::new(at, a), Vec2::new(at, b)]
+            let line = |at: f32| {
+                if vertical {
+                    [Vec2::new(a, at), Vec2::new(b, at)]
+                } else {
+                    [Vec2::new(at, a), Vec2::new(at, b)]
+                }
             };
+            let usual = lo + ((hi - lo) * 0.2).min(INSET);
+            // A line through a part number reads as a dash in it: nearer the start of the run
+            // or farther on, never past its middle where the wire numbers stand.
+            let at = (0..=8)
+                .flat_map(|n| [usual - n as f32, usual + n as f32])
+                .filter(|at| *at > lo && *at < (lo + hi) / 2.0)
+                .find(|at| {
+                    let [p, q] = line(*at);
+                    let drawn = Aabb::from_corners(p, q);
+                    !texts.iter().any(|t| t.intersects(&drawn))
+                })
+                .unwrap_or(usual);
+            let points = line(at).to_vec();
             Primitive::stroked(Shape::polyline(points, false), Stroke::world(0.25, color))
         })
         .collect()
@@ -116,7 +132,7 @@ mod tests {
     }
 
     fn lines(cores: &[(u64, Vec<Vec2>)], others: &[Vec<Vec2>]) -> Vec<(Vec2, Vec2)> {
-        cable_marks(cores, others, Color::BLACK)
+        cable_marks(cores, others, &[], Color::BLACK)
             .into_iter()
             .map(|p| match p.shape {
                 Shape::Polyline { points, .. } => (points[0], points[1]),
@@ -141,5 +157,17 @@ mod tests {
         // Two cables side by side keep their own lines.
         let cores = [(1, wire(10.0)), (2, wire(18.0))];
         assert_eq!(lines(&cores, &[]).len(), 2);
+    }
+
+    #[test]
+    fn the_line_moves_along_the_run_to_miss_a_text() {
+        let cores = [(1, wire(10.0))];
+        let text = Aabb::from_corners(Vec2::new(5.0, 5.0), Vec2::new(20.0, 7.5));
+        let marks = cable_marks(&cores, &[], &[text], Color::BLACK);
+        let y = marks[0].shape.bounds().min.y;
+        assert!(
+            !(5.0..=7.5).contains(&y),
+            "the line at {y} crosses the text"
+        );
     }
 }

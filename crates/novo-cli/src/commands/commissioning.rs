@@ -3,9 +3,8 @@ use std::io::Write;
 use std::path::Path;
 
 use novo_reports::CsvOptions;
-use novo_storage::ProjectFile;
 
-use crate::commands::{read_failure, write_output};
+use crate::commands::{open_reading, read_failure, write_output};
 use crate::{Failure, exit};
 
 /// The commissioning report of `file`: its ticked checks from the
@@ -18,7 +17,7 @@ pub(crate) fn commissioning_report(
     language: Option<&str>,
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
-    let handle = ProjectFile::read_only(file).map_err(|e| read_failure(file, &e))?;
+    let handle = open_reading(file)?;
     let project = handle.load().map_err(|e| read_failure(file, &e))?;
     let json = handle
         .sidecar("commissioning")

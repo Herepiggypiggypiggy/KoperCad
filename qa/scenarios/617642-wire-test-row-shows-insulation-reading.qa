@@ -1,0 +1,19 @@
+@title A wiring order row with only an insulation reading shows it
+@area Commissioning
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# B7-457: the row stayed bare when only the insulation was read.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+click_text Commissioning
+wait 20
+click_text Test
+wait 15
+wait 8
+click_anchor commissioning.test_mohm
+wait 4
+text "0.4"
+key Enter
+wait 15
+expect "insulation 0.4 Mohm, too low"
+shot row

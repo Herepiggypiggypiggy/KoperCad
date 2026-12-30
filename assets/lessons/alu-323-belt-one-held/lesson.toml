@@ -70,7 +70,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["Only while the relay -K13, belt 1 full, is pulled in", "Only while the line has not yet been started even once", "Only while the emergency stop -S0 is being pressed in", "Only while the discharge belt is still busy running"]
-options_nl = ["Alleen als het relais -K13, band 1 vol, is aangetrokken", "Alleen zolang de lijn nog niet een keer is gestart", "Alleen zolang de noodstop -S0 is ingedrukt", "Alleen zolang de afvoerband nog draait"]
+options_nl = ["Alleen als -K13 (band 1 vol) is aangetrokken", "Alleen zolang de lijn nog niet een keer is gestart", "Alleen zolang de noodstop -S0 is ingedrukt", "Alleen zolang de afvoerband nog draait"]
 answer = 0
 why = "A break contact is closed while its relay is at rest. -K13 is the belt-full relay, so the contact may only be open while -K13 is pulled in."
 why_nl = "Een verbreekcontact is gesloten zolang zijn relais in rust is. -K13 is het relais band vol, dus het contact mag alleen open zijn als -K13 aangetrokken is."

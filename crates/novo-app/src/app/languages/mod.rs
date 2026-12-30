@@ -400,10 +400,11 @@ impl NovoApp {
                                         }
                                         ui.add(egui::Label::new(&r.english).truncate());
                                         let id = egui::Id::new(("language_row", &r.english));
-                                        let focused = ui.memory(|m| m.has_focus(id));
+                                        let typing =
+                                            crate::app::inspector::still_typing(ui.ctx(), id);
                                         let buffer =
                                             win.buffers.entry(r.english.clone()).or_default();
-                                        if !focused {
+                                        if !typing {
                                             buffer.clone_from(&r.text);
                                         }
                                         let response = ui.add(

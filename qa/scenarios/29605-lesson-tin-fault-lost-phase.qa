@@ -30,6 +30,8 @@ expect "Try the circuit"
 shot 03-try-card
 click_text "V1 dead: phase present on the -K1 input, none on its output side" Button
 wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 03-try-after
 check_layout

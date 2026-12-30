@@ -1817,7 +1817,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_from_room_list",
         makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "phases",
@@ -1847,6 +1847,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 25.0,
                     default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "ze_ohm",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 5.0,
+                    default: 0.35,
+                },
+            },
+            ParamSpec {
+                name: "electrode_ohm",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
                 },
             },
             ParamSpec {
@@ -2235,6 +2251,35 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 default: 25.0,
             },
         }],
+    },
+    GeneratorSpec {
+        id: "generate.board_add_circuit",
+        makes: "Circuits added to the open board (a board from the board wizard) in place, as one undo step: a new sheet, the least loaded phase, an own residual current device or a group device with room, a place in the cabinet; everything that is drawn stays where it is",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "added",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("power_w", ColumnKind::Number),
+                        ("count", ColumnKind::Number),
+                        ("length_m", ColumnKind::Number),
+                        ("spare", ColumnKind::Bool),
+                    ],
+                    max_rows: 20,
+                },
+            },
+            ParamSpec {
+                name: "join",
+                kind: ParamKind::Choice {
+                    values: &["own", "group"],
+                    default: "own",
+                },
+            },
+        ],
     },
     GeneratorSpec {
         id: "generate.board_check",
@@ -2868,6 +2913,82 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
         ],
+    },
+    GeneratorSpec {
+        id: "generate.board_charging_points",
+        makes: "Vehicle charging points added to the open board in place, sharing what the main fuse leaves after the other circuits (static load balancing; the charger limit to set is named; estimate)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "points",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 12.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "kw",
+                kind: ParamKind::Number {
+                    min: 1.4,
+                    max: 22.0,
+                    default: 11.0,
+                },
+            },
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 200.0,
+                    default: 15.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_inspection",
+        makes: "The inspection report of the open board as one Excel workbook: measured insulation, loop impedance and residual current trip per way next to the values the program calculated; limits only where you enter them (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "measured",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("way", ColumnKind::Number),
+                        ("insulation_mohm", ColumnKind::Number),
+                        ("zs_ohm", ColumnKind::Number),
+                        ("rcd_trip_ma", ColumnKind::Number),
+                        ("rcd_trip_ms", ColumnKind::Number),
+                    ],
+                    max_rows: 60,
+                },
+            },
+            ParamSpec {
+                name: "insulation_min_mohm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "rcd_max_ms",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_documents",
+        makes: "The documents of the open distribution board as one Excel workbook: circuit schedule, schedule per room, group devices and the user card for the board door (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
     },
     GeneratorSpec {
         id: "generate.mcc_lineup_documents",

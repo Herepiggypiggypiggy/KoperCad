@@ -200,8 +200,11 @@ fn every_generator_the_program_exposes_has_a_builder() {
             "{}: {said:?}",
             spec.id
         );
+        // The circuit wizard needs an open board from the board wizard: it says so in words.
         assert!(
-            !spec.opens_project || d.app.project_name().is_some(),
+            !spec.opens_project
+                || spec.id == "generate.board_add_circuit"
+                || d.app.project_name().is_some(),
             "{} opened a project",
             spec.id
         );
@@ -768,7 +771,7 @@ fn the_crane_project_wizard_opens_as_a_workspace_with_a_live_page_set() {
 
 fn building_kit_fixture() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../qa/fixtures/addons/building-kit-0.2.0.kcaddon")
+        .join("../../qa/fixtures/addons/building-kit-0.3.0.kcaddon")
 }
 
 fn room(name: &str, kind: &str, power_w: f64, count: u32) -> serde_json::Value {
@@ -867,6 +870,11 @@ fn the_board_check_reads_what_the_wizard_kept() {
     let report = d.app.wb.addons.sizing_report.clone().expect("a report");
     assert!(report.contains("Board check (6 circuits"), "{report}");
     assert!(report.contains("30 mA protection"), "{report}");
+    assert!(report.contains("Drawing check"), "{report}");
+    assert!(
+        report.contains("Residual current"),
+        "the residual current rules are read from the drawing: {report}"
+    );
     let doc = d.app.backend.document().unwrap();
     assert!(
         doc.project()
@@ -874,6 +882,331 @@ fn the_board_check_reads_what_the_wizard_kept() {
             .properties
             .contains_key("board.check.report"),
         "the report is kept in the project"
+    );
+}
+
+#[test]
+fn a_circuit_is_added_in_place_keeping_the_users_edits_and_one_undo_takes_it_back() {
+    let (mut d, dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Garage", "lighting", 300.0, 1)]),
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let circuits = |d: &Drive| match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("board.config.circuits")
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    // The user moves a symbol by hand, saves, closes and opens the board again.
+    let (id, mut placement) = {
+        let p = d.app.backend.document().unwrap().project();
+        let s = p.symbols().next().unwrap();
+        (s.id, s.placement)
+    };
+    placement.origin.x += 7.0;
+    d.app
+        .edit_project("Move by hand", |tx| tx.move_symbol(id, placement));
+    let path = dir.path().join("board.kopercad");
+    assert!(d.app.save_to(&path));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::CloseProject);
+    d.frame();
+    d.app.open_path(&path);
+    d.frame();
+    let devices_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .count();
+    let symbols_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .count();
+    let name_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .name
+        .clone();
+    assert_eq!(circuits(&d), "6");
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(
+        circuits(&d),
+        "7",
+        "the new circuit is counted: {:?}",
+        d.app
+            .messages()
+            .iter()
+            .rev()
+            .take(3)
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        doc.project().info().name,
+        name_before,
+        "the project is the same one"
+    );
+    assert!(
+        doc.project().devices().count() >= devices_before + 2,
+        "the breaker and the load were added"
+    );
+    assert!(doc.project().symbols().count() > symbols_before);
+    let moved = doc
+        .project()
+        .symbols()
+        .find(|s| s.id == id)
+        .unwrap()
+        .placement;
+    assert_eq!(
+        moved, placement,
+        "the moved symbol is where the user put it"
+    );
+    assert_eq!(doc.undo_depth(), 1, "one undo step");
+    let rows = match doc.project().info().properties.get("board.rows") {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    assert!(
+        rows.contains("Garage"),
+        "the room list is kept for the next addition"
+    );
+    // One Ctrl+Z takes the circuit back, the user's move stays.
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    assert_eq!(circuits(&d), "6");
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(doc.project().devices().count(), devices_before);
+    assert_eq!(doc.project().symbols().count(), symbols_before);
+    assert_eq!(
+        doc.project()
+            .symbols()
+            .find(|s| s.id == id)
+            .unwrap()
+            .placement,
+        placement
+    );
+}
+
+#[test]
+fn a_circuit_the_main_fuse_cannot_carry_changes_nothing_and_says_why() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Sauna", "appliance", 30000.0, 1)]),
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("main fuse") || m.text.contains("could not be added")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn the_board_documents_write_a_workbook_of_the_open_board() {
+    let (mut d, dir) = drive_with_building_kit();
+    let none = std::collections::BTreeMap::new();
+    // No board open: said in words, nothing written.
+    d.app
+        .run_generator("generate.board_documents", &none, "Board documents");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.board_documents", &none, "Board documents");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("6 circuits"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("board documents.xlsx")),
+        "{files:?}"
+    );
+}
+
+#[test]
+fn charging_points_are_added_in_place_and_share_what_the_main_fuse_leaves() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut params = house_params();
+    params.insert("main_a".to_owned(), json!(63));
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.frame();
+    let devices_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .count();
+    let mut charging = std::collections::BTreeMap::new();
+    charging.insert("points".to_owned(), json!(2));
+    charging.insert("kw".to_owned(), json!(11));
+    charging.insert("length_m".to_owned(), json!(15));
+    d.app.run_generator(
+        "generate.board_charging_points",
+        &charging,
+        "Charging points",
+    );
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(doc.project().devices().count(), devices_before + 4);
+    assert_eq!(doc.undo_depth(), 1, "one undo step");
+    let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(
+        said.iter()
+            .any(|t| t.contains("Static load balancing") && t.contains("limited to")),
+        "{said:?}"
+    );
+    // Too many points for the headroom: nothing changes and it says why.
+    charging.insert("points".to_owned(), json!(12));
+    let before = d.app.backend.document().unwrap().undo_depth();
+    d.app.run_generator(
+        "generate.board_charging_points",
+        &charging,
+        "Charging points",
+    );
+    d.frame();
+    assert_eq!(d.app.backend.document().unwrap().undo_depth(), before);
+}
+
+#[test]
+fn the_inspection_report_compares_with_the_calculation_and_keeps_the_values() {
+    let (mut d, dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "measured".to_owned(),
+        json!([
+            {"way": 1, "insulation_mohm": 200.0, "zs_ohm": 0.4, "rcd_trip_ma": 0.0, "rcd_trip_ms": 0.0}
+        ]),
+    );
+    // A way that is not on the board: said in words, nothing written.
+    let mut bad = params.clone();
+    bad.insert(
+        "measured".to_owned(),
+        json!([{"way": 77, "insulation_mohm": 1.0, "zs_ohm": 0.0, "rcd_trip_ma": 0.0, "rcd_trip_ms": 0.0}]),
+    );
+    d.app
+        .run_generator("generate.board_inspection", &bad, "Inspection report");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    d.app
+        .run_generator("generate.board_inspection", &params, "Inspection report");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("1 way(s) measured"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("inspection report.xlsx")),
+        "{files:?}"
+    );
+    let kept = match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("board.inspection")
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    assert!(kept.starts_with("1;200;0.4"), "{kept}");
+}
+
+#[test]
+fn a_solar_inverter_row_is_added_in_place_and_says_what_it_does_not_know() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut params = house_params();
+    params.insert("main_a".to_owned(), json!(63));
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Solar inverter", "pv", 3000.0, 1)]),
+    );
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert_eq!(d.app.backend.document().unwrap().undo_depth(), 1);
+    let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(
+        said.iter().any(|t| t.contains("Solar inverter")),
+        "{said:?}"
     );
 }
 
@@ -1511,5 +1844,26 @@ fn on_a_large_board_no_tag_is_painted_under_a_rail_grip() {
     assert!(
         hidden.is_empty(),
         "fitted {fitted}: tags under a grip: {hidden:?}"
+    );
+}
+
+/// PW-B-266: the project information pages of a configured crane print the answers, not dashes.
+#[test]
+fn a_configured_crane_fills_the_crane_fields_of_the_project_information() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    params.insert("span_m".to_owned(), json!(15));
+    params.insert("hoist_height_m".to_owned(), json!(10.5));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    assert_eq!(info_text(&d, "crane.swl_t").as_deref(), Some("8"));
+    assert_eq!(info_text(&d, "crane.span_m").as_deref(), Some("15"));
+    assert_eq!(info_text(&d, "crane.lift_m").as_deref(), Some("10.5"));
+    let duty = info_text(&d, "crane.duty_class").unwrap_or_default();
+    assert!(
+        duty.starts_with('A') && duty.ends_with("(estimate)"),
+        "{duty}"
     );
 }
