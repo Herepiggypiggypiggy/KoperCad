@@ -360,8 +360,18 @@ impl NovoApp {
                         .on_hover_text(hint);
                     if box_.changed() && p.bound {
                         // The plant starts with the PLC, from its beginning.
-                        p.sim = p.make_sim().ok();
-                        p.running = p.sim.is_some();
+                        match p.make_sim() {
+                            Ok(sim) => {
+                                p.sim = Some(sim);
+                                p.running = true;
+                                p.error = None;
+                            }
+                            Err(e) => {
+                                p.sim = None;
+                                p.running = false;
+                                p.error = Some(e);
+                            }
+                        }
                         p.fit = true;
                     }
                     if bound {

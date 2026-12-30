@@ -372,7 +372,7 @@ impl Demo for Lift {
     fn faults(&self) -> Vec<FaultInfo> {
         vec![FaultInfo::new(
             "Door closed switch stuck on",
-            "The closed switch reads TRUE with the door open: a program that trusts it drives the car with the door open",
+            "The closed switch reads TRUE with the door open. The plant's own interlock still keeps the car standing while the door is open, so the car does not move; the program only believes the door is shut",
             self.door_switch_stuck_closed,
         )]
     }
@@ -706,6 +706,30 @@ mod tests {
         let full = run(true);
         let empty = run(false);
         assert!(full > empty + 5.0, "{full} {empty}");
+    }
+
+    #[test]
+    fn a_door_switch_stuck_closed_reads_true_but_the_car_still_stands_with_the_door_open() {
+        let mut l = Lift::new();
+        l.door_switch_stuck_closed = true;
+        let mut out = IoImage::new();
+        out.set_bool("%QX0.3", true); // open the door
+        for _ in 0..600 {
+            l.step(0.01, &out);
+        }
+        assert!(l.door_open_fraction() > 0.99);
+        out.set_bool("%QX0.0", true);
+        out.set_bool("%QX0.2", true);
+        let mut last = IoImage::new();
+        for _ in 0..300 {
+            last = l.step(0.01, &out);
+        }
+        assert!(last.bool_at("%IX1.0"), "the stuck switch still says closed");
+        assert!(
+            l.height_m() < 0.001,
+            "the interlock keeps the car standing: {}",
+            l.height_m()
+        );
     }
 
     #[test]

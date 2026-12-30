@@ -4,7 +4,8 @@
 //! sticks a label on. A case is only good when it left with four products, a seal and a label, in
 //! that order. Faults to plant: the sealer press does not come down, the loader short-stokes, a
 //! station takes longer than the program expects. A stalled station backs the cases up behind it, and
-//! the program raises an alarm after 6 s without progress.
+//! the program raises an alarm after 6 s without progress at the loader or the press (the labeller
+//! has no end switch to wait for).
 
 use novo_scene3d::scene::{ItemKind, Scene};
 
@@ -16,9 +17,10 @@ use super::scene::{Builder, colour, lit, on_off, signal_label};
 
 const PACKLINE_ST: &str = "\
 (* Packaging line: three stations, each with a stopper (TRUE = raised, holds the case). A case that
-   reaches a station is worked, the stopper drops, the case leaves and the stopper comes up again 1 s
-   later. Station 1 loads 4 products (cylinder), station 2 seals (press), station 3 labels (1 s). If a
-   station makes no progress for 6 s the alarm lamp lights. Teaching example. *)
+   reaches a station is worked, the stopper drops, the case leaves, and the stopper rises again as soon
+   as the case has left its eye (the 1 s timer after that only waits before the next case is taken). Station 1 loads 4 products (cylinder), station 2 seals (press),
+   station 3 labels (1 s). If a station waits more than 6 s for its end switch, or for the case to
+   leave once the stopper is down, the alarm lamp lights. Teaching example. *)
 PROGRAM Packline
 VAR
     eye1   AT %IX0.0 : BOOL;
@@ -67,7 +69,7 @@ c1(IN := s1 = 5, PT := T#1s);
 IF s1 = 5 AND c1.Q THEN s1 := 0; END_IF;
 loader := s1 = 1 OR s1 = 2;
 stop1 := NOT (s1 = 4);
-w1(IN := s1 = 1 OR s1 = 3, PT := T#6s);
+w1(IN := s1 = 1 OR s1 = 3 OR s1 = 4, PT := T#6s);
 
 (* Station 2: sealing press *)
 IF s2 = 0 AND eye2 THEN s2 := 1; END_IF;
@@ -80,7 +82,7 @@ c2(IN := s2 = 5, PT := T#1s);
 IF s2 = 5 AND c2.Q THEN s2 := 0; END_IF;
 press := s2 = 1 OR s2 = 2;
 stop2 := NOT (s2 = 4);
-w2(IN := s2 = 1 OR s2 = 3, PT := T#6s);
+w2(IN := s2 = 1 OR s2 = 3 OR s2 = 4, PT := T#6s);
 
 (* Station 3: labeller *)
 IF s3 = 0 AND eye3 THEN s3 := 1; END_IF;
@@ -91,9 +93,9 @@ c3(IN := s3 = 5, PT := T#1s);
 IF s3 = 5 AND c3.Q THEN s3 := 0; END_IF;
 label := s3 = 1;
 stop3 := NOT (s3 = 4);
-w3(IN := s3 = 3, PT := T#6s);
+w3(IN := s3 = 4, PT := T#6s);
 
-alarm := w1.Q OR w2.Q;
+alarm := w1.Q OR w2.Q OR w3.Q;
 END_PROGRAM
 ";
 
@@ -148,6 +150,8 @@ pub struct PackLine {
     pub press_stuck: bool,
     /// Fault: the loader only reaches this fraction of its stroke before the front switch.
     pub loader_weak: bool,
+    /// Fault: the labeller's stopper stays up: the case never leaves station 3.
+    pub stopper3_stuck: bool,
 }
 
 impl PackLine {
@@ -163,6 +167,7 @@ impl PackLine {
             feed_was_down: false,
             press_stuck: false,
             loader_weak: false,
+            stopper3_stuck: false,
         }
     }
 
@@ -223,12 +228,14 @@ impl Plant for PackLine {
         let stoppers = [
             outputs.bool_at("%QX0.1"),
             outputs.bool_at("%QX0.2"),
-            outputs.bool_at("%QX0.3"),
+            outputs.bool_at("%QX0.3") || self.stopper3_stuck,
         ];
-        let load_cmd = outputs.bool_at("%QX0.4") && !self.loader_weak;
+        let load_cmd = outputs.bool_at("%QX0.4");
         let press_cmd = outputs.bool_at("%QX0.5") && !self.press_stuck;
         self.move_cases(dt_s, belt, stoppers);
-        self.loader.step(dt_s, load_cmd, false);
+        // A weak loader stalls at 60 % of its stroke and never reaches its front switch.
+        let stop = if self.loader_weak { 0.6 } else { 1.0 };
+        self.loader.step_to_stop(dt_s, load_cmd, false, stop);
         self.press.step(dt_s, press_cmd, false);
 
         // The loader front switch: a weak loader does not push far enough, and the switch does not
@@ -283,10 +290,11 @@ impl Plant for PackLine {
     }
 
     fn reset(&mut self) {
-        let (p, l) = (self.press_stuck, self.loader_weak);
+        let (p, l, t) = (self.press_stuck, self.loader_weak, self.stopper3_stuck);
         *self = Self::new();
         self.press_stuck = p;
         self.loader_weak = l;
+        self.stopper3_stuck = t;
     }
 }
 
@@ -335,8 +343,13 @@ impl Demo for PackLine {
             ),
             FaultInfo::new(
                 "Loader weak",
-                "The loader stops short of its front switch",
+                "The loader stalls at 60 % of its stroke: it never reaches its front switch, the case stays empty and the alarm comes after 6 s",
                 self.loader_weak,
+            ),
+            FaultInfo::new(
+                "Labeller stopper stuck up",
+                "The stopper at station 3 never lets the case go: the labeller finishes, the case does not leave and the alarm comes after 6 s",
+                self.stopper3_stuck,
             ),
         ]
     }
@@ -345,6 +358,7 @@ impl Demo for PackLine {
         match name {
             "Press stuck up" => self.press_stuck = on,
             "Loader weak" => self.loader_weak = on,
+            "Labeller stopper stuck up" => self.stopper3_stuck = on,
             _ => {}
         }
     }
@@ -480,7 +494,7 @@ impl Demo for PackLine {
         b.bx(
             ItemKind::Device,
             PK_LOADER,
-            (lx, 620.0, 1_020.0),
+            (lx, 620.0, 660.0),
             (120.0, 120.0, 100.0),
             lit(outputs.bool_at("%QX0.4")),
             Some(signal_label(
@@ -492,7 +506,7 @@ impl Demo for PackLine {
         b.bx(
             ItemKind::Other,
             PK_LOADROD,
-            (lx, 600.0 - ld * 260.0, 1_050.0),
+            (lx, 600.0 - ld * 260.0, 700.0),
             (40.0, 40.0 + ld * 220.0, 40.0),
             colour::STEEL,
             None,
@@ -513,7 +527,7 @@ impl Demo for PackLine {
         b.bx(
             ItemKind::Device,
             PK_PRESSARM,
-            (px, 0.0, 1_500.0 - pd * 380.0),
+            (px, 10.0, 1_500.0 - pd * 680.0),
             (240.0, 480.0, 70.0),
             lit(outputs.bool_at("%QX0.5")),
             Some(signal_label(
@@ -575,7 +589,7 @@ impl Demo for PackLine {
             b.bx(
                 ItemKind::Other,
                 id,
-                (cx, 0.0, 660.0),
+                (cx, 120.0, 660.0),
                 (300.0, 260.0, 160.0),
                 colour::SHORT_PRODUCT,
                 None,
@@ -584,7 +598,7 @@ impl Demo for PackLine {
                 b.bx(
                     ItemKind::Other,
                     id + 1,
-                    (cx, 0.0, 700.0),
+                    (cx, 150.0, 700.0),
                     (230.0, 200.0, 130.0),
                     colour::LONG_PRODUCT,
                     None,
@@ -594,7 +608,7 @@ impl Demo for PackLine {
                 b.bx(
                     ItemKind::Other,
                     id + 2,
-                    (cx, 0.0, 820.0),
+                    (cx, 215.0, 820.0),
                     (300.0, 70.0, 10.0),
                     colour::STEEL,
                     None,
@@ -604,7 +618,7 @@ impl Demo for PackLine {
                 b.bx(
                     ItemKind::Other,
                     id + 3,
-                    (cx, -135.0, 700.0),
+                    (cx, 112.0, 700.0),
                     (160.0, 8.0, 90.0),
                     colour::LIT,
                     None,
@@ -676,6 +690,68 @@ mod tests {
         sim.advance(120.0);
         assert_eq!(get(&sim, "Good cases"), "3");
         assert_eq!(get(&sim, "Bad cases"), "0");
+    }
+
+    #[test]
+    fn a_weak_loader_stalls_part_way_and_the_alarm_comes() {
+        let mut p = PackLine::new();
+        p.loader_weak = true;
+        let mut sim = CoSim::with_demo(Box::new(p), PACKLINE_ST).unwrap();
+        sim.advance(0.3);
+        press_button(&mut sim, "%IX1.0");
+        press_button(&mut sim, "%IX1.2");
+        sim.advance(25.0);
+        assert!(
+            !sim.inputs().bool_at("%IX0.4"),
+            "the front switch of a stalled loader"
+        );
+        assert!(
+            !sim.inputs().bool_at("%IX0.3"),
+            "the loader is out, not at its back switch"
+        );
+        assert!(sim.outputs().bool_at("%QX0.7"), "alarm lamp");
+        assert_eq!(get(&sim, "Good cases"), "0");
+    }
+
+    #[test]
+    fn a_stuck_labeller_stopper_holds_the_case_and_the_alarm_comes() {
+        let mut p = PackLine::new();
+        p.stopper3_stuck = true;
+        let mut sim = CoSim::with_demo(Box::new(p), PACKLINE_ST).unwrap();
+        sim.advance(0.3);
+        press_button(&mut sim, "%IX1.0");
+        press_button(&mut sim, "%IX1.2");
+        sim.advance(60.0);
+        assert!(
+            sim.inputs().bool_at("%IX0.2"),
+            "the case still stands at station 3"
+        );
+        assert!(sim.outputs().bool_at("%QX0.7"), "alarm lamp");
+        assert_eq!(get(&sim, "Good cases"), "0");
+    }
+
+    #[test]
+    fn a_healthy_line_raises_no_alarm_while_it_runs_cases() {
+        let mut sim = CoSim::new(DemoKind::PackLine).unwrap();
+        sim.advance(0.3);
+        press_button(&mut sim, "%IX1.0");
+        for _ in 0..3 {
+            press_button(&mut sim, "%IX1.2");
+            for _ in 0..200 {
+                sim.advance(0.1);
+                assert!(
+                    !sim.outputs().bool_at("%QX0.7"),
+                    "alarm on a healthy line: {:?}, outputs {:?}",
+                    sim.demo.status(),
+                    sim.outputs()
+                );
+            }
+        }
+        for _ in 0..300 {
+            sim.advance(0.1);
+            assert!(!sim.outputs().bool_at("%QX0.7"), "alarm on a healthy line");
+        }
+        assert_eq!(get(&sim, "Good cases"), "3");
     }
 
     #[test]

@@ -271,7 +271,7 @@ impl Demo for CarPark {
         vec![
             FaultInfo::new(
                 "Safety loop dead",
-                "The loop under the boom never detects a car: the sample program closes after 1 s and strikes the car",
+                "The loop under the boom never detects a car: the sample program never sees it arrive, so it waits 20 s with the boom open and then closes it; a program that closes on a timer alone would strike the car",
                 self.safety_loop_dead,
             ),
             FaultInfo::new(

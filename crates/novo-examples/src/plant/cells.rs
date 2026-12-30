@@ -197,7 +197,7 @@ impl Demo for Press {
             ),
             FaultInfo::new(
                 "Front switch stuck on",
-                "The front end switch reads TRUE whatever the press does: the stroke ends at once and the part is not pressed",
+                "The front end switch reads TRUE whatever the press does. The sample program holds the press for 1 s and still presses; a program that lets go on the switch releases at once and the part is not pressed",
                 self.planted.contains(&"Front switch stuck on"),
             ),
         ]

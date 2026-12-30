@@ -27,7 +27,8 @@ wait 2
 shot blocks
 click_text "▶ Run plant"
 wait 10
-expect "oven:"
-expect "arm:"
+expect "Blocks: 3"
+expect "oven: 20.0"
+expect "arm: 0.000 m"
 shot running
 check_layout

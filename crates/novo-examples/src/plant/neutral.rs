@@ -20,7 +20,7 @@ use super::scene::{Builder, colour, lit, on_off, signal_label};
 const NEUTRAL_ST: &str = "\
 (* Neutralisation tank: fill a batch, dose base or acid until the pH is 6.5..8.5 for 5 s, then
    discharge. Far from neutral (pH below 4 or above 10) the pump runs continuously; near neutral the
-   curve is steep, so it doses 1 s pulses and waits 6 s after each for the stirrer to mix. Switch
+   curve is steep, so it doses 0.5 s pulses (smaller than the 6.5..8.5 window, so one pulse cannot jump across it) and waits 6 s after each for the stirrer to mix. Switch
    Alkaline feed selects an alkaline batch. Teaching example. *)
 PROGRAM Neutral
 VAR
@@ -48,6 +48,7 @@ VAR
     settle : TON;
     good   : TON;
     treat  : TON;
+    filling : TON;
     drained : TON;
 END_VAR
 
@@ -76,7 +77,7 @@ trig(CLK := step = 2 AND NOT pulse.Q AND NOT waiting AND (need_base OR need_acid
 IF trig.Q THEN
     to_base := need_base;
 END_IF;
-pulse(IN := trig.Q, PT := T#1s);
+pulse(IN := trig.Q, PT := T#500ms);
 
 good(IN := step = 2 AND NOT need_base AND NOT need_acid AND NOT pulse.Q AND NOT waiting, PT := T#5s);
 IF step = 2 AND good.Q THEN
@@ -93,7 +94,8 @@ stir := step = 2;
 base := (pulse.Q AND to_base) OR (step = 2 AND far_low);
 acid := (pulse.Q AND NOT to_base) OR (step = 2 AND far_high);
 outlet := step = 3;
-alarm := treat.Q;
+filling(IN := step = 1, PT := T#150s);   (* a normal fill takes 100 s *)
+alarm := treat.Q OR filling.Q;
 END_PROGRAM
 ";
 
@@ -114,6 +116,8 @@ const OPS: &[Operator] = &[
 pub const VOLUME_M3: f64 = 0.2;
 /// Inflow and discharge when the valve is open, m3/s.
 pub const FLOW_M3S: f64 = 0.002;
+/// Discharge flow when its valve is open, m3/s (a smaller pipe than the inlet).
+pub const OUT_FLOW_M3S: f64 = 0.0015;
 /// Reagent strength, mol/m3 (0.1 mol/L), and pump flow, m3/s (0.01 L/s).
 pub const REAGENT_MOL_M3: f64 = 100.0;
 pub const DOSE_M3S: f64 = 1.0e-5;
@@ -275,7 +279,7 @@ impl Plant for Neutral {
         }
 
         // Discharge: what leaves has the bulk charge concentration.
-        let q_out = (FLOW_M3S * self.outlet.open * dt_s).min(self.volume_m3);
+        let q_out = (OUT_FLOW_M3S * self.outlet.open * dt_s).min(self.volume_m3);
         if q_out > 0.0 {
             let ph = self.ph();
             self.out_volume += q_out;
@@ -346,6 +350,12 @@ const NT_LOW: u64 = IDS + 15;
 const NT_HIGH: u64 = IDS + 16;
 const NT_TUBE_BASE: u64 = IDS + 17;
 const NT_TUBE_ACID: u64 = IDS + 18;
+const NT_LEG: u64 = IDS + 30; // 4
+const NT_WALL: u64 = IDS + 34; // 3
+const NT_BRIDGE: u64 = IDS + 37;
+const NT_STUB: u64 = IDS + 38;
+const NT_POST: u64 = IDS + 39;
+// The horizontal tubes use the vertical tube's id + 10.
 
 impl Demo for Neutral {
     fn kind(&self) -> DemoKind {
@@ -378,7 +388,7 @@ impl Demo for Neutral {
             ),
             FaultInfo::new(
                 "Discharge valve stuck open",
-                "Water leaves while the tank fills: untreated water is discharged",
+                "Water leaves while the tank fills (1.5 L/s out, 2 L/s in): untreated water is discharged, the tank fills slowly and the alarm comes after 150 s in the fill step",
                 self.outlet_stuck_open,
             ),
         ]
@@ -416,7 +426,7 @@ impl Demo for Neutral {
             outputs,
         );
         r.push(SignalRow {
-            name: "B3 pH probe %IW64 (0..14)",
+            name: "B3 pH probe (0..14)",
             address: "%IW64",
             output: false,
             on: inputs.get("%IW64").is_some_and(|v| v.as_real() > 0.0),
@@ -425,13 +435,32 @@ impl Demo for Neutral {
     }
 
     fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
+        // x along, y across (near edge), z up (base). The tank is an open vessel on four legs, its
+        // front left open as a sight window so that the liquid can be seen.
         let mut b = Builder::new(2_400.0, 2_400.0);
-        // Tank on a stand.
+        for (n, (lx, ly)) in [
+            (-450.0, -480.0),
+            (450.0, -480.0),
+            (-450.0, 420.0),
+            (450.0, 420.0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            b.bx(
+                ItemKind::Other,
+                NT_LEG + n as u64,
+                (lx, ly, 0.0),
+                (60.0, 60.0, 700.0),
+                colour::STEEL_DARK,
+                None,
+            );
+        }
         b.bx(
             ItemKind::Other,
             NT_TANK,
-            (0.0, 0.0, 700.0),
-            (1_000.0, 1_000.0, 1_000.0),
+            (0.0, -500.0, 700.0),
+            (1_000.0, 1_000.0, 20.0),
             colour::STEEL,
             Some(format!(
                 "Tank {:.0} L, pH {:.2}",
@@ -439,7 +468,24 @@ impl Demo for Neutral {
                 self.ph()
             )),
         );
-        let h = (self.volume_m3 / VOLUME_M3).clamp(0.0, 1.05) as f32 * 960.0;
+        for (n, (wx, wy, sx, sy)) in [
+            (0.0, 480.0, 1_000.0, 20.0),
+            (-490.0, -500.0, 20.0, 1_000.0),
+            (490.0, -500.0, 20.0, 1_000.0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            b.bx(
+                ItemKind::Other,
+                NT_WALL + n as u64,
+                (wx, wy, 720.0),
+                (sx, sy, 960.0),
+                colour::STEEL,
+                None,
+            );
+        }
+        let h = (self.volume_m3 / VOLUME_M3).clamp(0.0, 1.05) as f32 * 940.0;
         if h > 4.0 {
             // Indicator colour: red acid, green neutral, violet alkaline.
             let p = self.ph();
@@ -453,18 +499,18 @@ impl Demo for Neutral {
             b.bx(
                 ItemKind::Other,
                 NT_LIQUID,
-                (0.0, 0.0, 720.0),
-                (920.0, 920.0, h),
+                (0.0, -460.0, 720.0),
+                (940.0, 920.0, h),
                 tint,
                 None,
             );
         }
-        // Inlet from the left.
+        // Inlet from the left, into the side of the tank above the liquid.
         let inlet = self.inlet.open > 0.5;
         b.bx(
             ItemKind::Other,
             NT_PIPE_IN,
-            (-900.0, 0.0, 1_500.0),
+            (-900.0, -35.0, 1_500.0),
             (800.0, 70.0, 70.0),
             colour::STEEL_DARK,
             None,
@@ -472,12 +518,13 @@ impl Demo for Neutral {
         b.bx(
             ItemKind::Device,
             NT_VALVE_IN,
-            (-700.0, 0.0, 1_500.0),
+            (-700.0, -70.0, 1_465.0),
             (140.0, 140.0, 140.0),
             lit(inlet),
             Some(signal_label("Y1 inlet valve", "%QX0.0", on_off(inlet))),
         );
-        // Reagent barrels with pumps and tubes to the lid.
+        // Reagent barrels behind the tank, pumps on top of them and a tube from each pump up and
+        // into the tank through its back wall.
         for (bid, pid, tid, x, name, address, on, tint) in [
             (
                 NT_BARREL_BASE,
@@ -503,7 +550,7 @@ impl Demo for Neutral {
             b.bx(
                 ItemKind::Other,
                 bid,
-                (x, 900.0, 300.0),
+                (x, 900.0, 0.0),
                 (320.0, 320.0, 600.0),
                 tint,
                 None,
@@ -511,26 +558,43 @@ impl Demo for Neutral {
             b.bx(
                 ItemKind::Device,
                 pid,
-                (x, 900.0, 700.0),
+                (x, 980.0, 600.0),
                 (160.0, 160.0, 120.0),
                 lit(on),
                 Some(signal_label(name, address, on_off(on))),
             );
+            // Riser from the pump to the height of the tank's dosing point, then across to the tank.
             b.bx(
                 ItemKind::Other,
                 tid,
-                (x, 450.0, 1_300.0),
-                (30.0, 900.0, 30.0),
+                (x, 1_045.0, 720.0),
+                (30.0, 30.0, 610.0),
+                colour::STEEL_DARK,
+                None,
+            );
+            b.bx(
+                ItemKind::Other,
+                tid + 10,
+                (x, 300.0, 1_300.0),
+                (30.0, 775.0, 30.0),
                 colour::STEEL_DARK,
                 None,
             );
         }
-        // Stirrer.
+        // Stirrer on a bridge over the open tank.
         let stir = outputs.bool_at("%QX0.3");
+        b.bx(
+            ItemKind::Other,
+            NT_BRIDGE,
+            (0.0, -60.0, 1_680.0),
+            (1_040.0, 120.0, 40.0),
+            colour::STEEL,
+            None,
+        );
         b.bx(
             ItemKind::Device,
             NT_MOTOR,
-            (0.0, 0.0, 1_300.0),
+            (0.0, -120.0, 1_720.0),
             (240.0, 240.0, 200.0),
             lit(stir),
             Some(signal_label("M3 stirrer", "%QX0.3", on_off(stir))),
@@ -538,25 +602,25 @@ impl Demo for Neutral {
         b.bx(
             ItemKind::Other,
             NT_SHAFT,
-            (0.0, 0.0, 800.0),
-            (40.0, 40.0, 500.0),
+            (0.0, -20.0, 800.0),
+            (40.0, 40.0, 880.0),
             colour::STEEL,
             None,
         );
         b.bx(
             ItemKind::Other,
             NT_PADDLE,
-            (0.0, 0.0, 800.0),
+            (0.0, -30.0, 800.0),
             (500.0, 60.0, 40.0),
             colour::STEEL,
             None,
         );
-        // pH probe and level switches.
+        // pH probe hanging from the bridge, and the level switches on the side wall.
         b.bx(
             ItemKind::Device,
             NT_PROBE,
-            (380.0, 0.0, 900.0),
-            (50.0, 50.0, 500.0),
+            (380.0, -25.0, 900.0),
+            (50.0, 50.0, 780.0),
             lit(self.probe_ph + self.probe_offset > 6.0),
             Some(signal_label(
                 "B3 pH probe",
@@ -569,7 +633,7 @@ impl Demo for Neutral {
         b.bx(
             ItemKind::Device,
             NT_LOW,
-            (-520.0, 0.0, 760.0),
+            (-530.0, -30.0, 760.0),
             (60.0, 60.0, 60.0),
             lit(lo),
             Some(signal_label("B1 low level", "%IX0.0", on_off(lo))),
@@ -577,17 +641,25 @@ impl Demo for Neutral {
         b.bx(
             ItemKind::Device,
             NT_HIGH,
-            (-520.0, 0.0, 1_600.0),
+            (-530.0, -30.0, 1_600.0),
             (60.0, 60.0, 60.0),
             lit(hi),
             Some(signal_label("B2 high level", "%IX0.1", on_off(hi))),
         );
-        // Discharge valve and pipe.
+        // Discharge: a stub under the tank floor, the valve under it and the pipe to the front.
         let open = self.outlet.open > 0.5;
+        b.bx(
+            ItemKind::Other,
+            NT_STUB,
+            (0.0, -35.0, 640.0),
+            (70.0, 70.0, 60.0),
+            colour::STEEL_DARK,
+            None,
+        );
         b.bx(
             ItemKind::Device,
             NT_VALVE_OUT,
-            (0.0, -560.0, 400.0),
+            (0.0, -70.0, 500.0),
             (140.0, 140.0, 140.0),
             lit(open),
             Some(signal_label("Y2 discharge valve", "%QX0.4", on_off(open))),
@@ -595,16 +667,25 @@ impl Demo for Neutral {
         b.bx(
             ItemKind::Other,
             NT_PIPE_OUT,
-            (0.0, -900.0, 340.0),
-            (70.0, 600.0, 70.0),
+            (0.0, -900.0, 535.0),
+            (70.0, 830.0, 70.0),
             colour::STEEL_DARK,
             None,
         );
+        // Alarm lamp on a post.
         let alarm = outputs.bool_at("%QX0.5");
+        b.bx(
+            ItemKind::Other,
+            NT_POST,
+            (900.0, -20.0, 0.0),
+            (40.0, 40.0, 300.0),
+            colour::STEEL_DARK,
+            None,
+        );
         b.bx(
             ItemKind::Device,
             NT_LAMP,
-            (900.0, -500.0, 300.0),
+            (900.0, -40.0, 300.0),
             (80.0, 80.0, 80.0),
             if alarm { colour::LIT } else { colour::DARK },
             Some(signal_label("H1 alarm", "%QX0.5", on_off(alarm))),
@@ -730,6 +811,54 @@ mod tests {
         let st = sim.demo.status();
         assert_eq!(st[3].1, "1", "one batch: {st:?} after {t} s");
         assert_eq!(st[4].1, "0", "no illegal discharge: {st:?}");
+    }
+
+    fn ph_when_the_discharge_opens(alkaline: bool) -> f64 {
+        let mut sim = CoSim::new(DemoKind::Neutral).unwrap();
+        if alkaline {
+            sim.set_operator("%IX1.1", true);
+        }
+        sim.advance(0.5);
+        press(&mut sim, "%IX1.0");
+        for _ in 0..15_000 {
+            sim.advance(0.1);
+            if sim.outputs().bool_at("%QX0.4") {
+                return sim.demo.status()[1].1.parse().unwrap();
+            }
+        }
+        panic!("the discharge never opened");
+    }
+
+    #[test]
+    fn a_batch_leaves_well_inside_the_window_not_on_its_edge() {
+        // One dosing pulse is 0.5 s x 1e-3 mol/s = 5e-4 mol; the 6.5..8.5 window is 6.9e-4 mol wide,
+        // so the batch cannot end on the far edge of it.
+        for alkaline in [false, true] {
+            let ph = ph_when_the_discharge_opens(alkaline);
+            assert!((6.6..=8.4).contains(&ph), "alkaline {alkaline}: pH {ph}");
+        }
+    }
+
+    #[test]
+    fn a_stuck_open_discharge_valve_is_noticed_while_filling() {
+        let mut p = Neutral::new();
+        p.outlet_stuck_open = true;
+        let mut sim = CoSim::with_demo(Box::new(p), NEUTRAL_ST).unwrap();
+        sim.advance(0.5);
+        press(&mut sim, "%IX1.0");
+        sim.advance(200.0);
+        assert!(
+            sim.outputs().bool_at("%QX0.5"),
+            "no alarm in the fill step: {:?}",
+            sim.demo.status()
+        );
+        // It does fill, slowly: 0.5 L/s net.
+        let volume: f64 = sim.demo.status()[0]
+            .1
+            .trim_end_matches(" L")
+            .parse()
+            .unwrap();
+        assert!(volume > 50.0, "{volume} L");
     }
 
     #[test]

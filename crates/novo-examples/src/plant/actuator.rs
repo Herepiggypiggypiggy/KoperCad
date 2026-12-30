@@ -51,6 +51,12 @@ impl Cylinder {
         self.pos = 0.0;
     }
 
+    /// A step in which the rod cannot go past `stop` (a weak drive that stalls part-way).
+    pub fn step_to_stop(&mut self, dt_s: f64, extend: bool, retract: bool, stop: f64) {
+        self.step(dt_s, extend, retract);
+        self.pos = self.pos.min(stop);
+    }
+
     /// `extend` is the extend solenoid, `retract` the second solenoid (ignored when single acting).
     pub fn step(&mut self, dt_s: f64, extend: bool, retract: bool) {
         let direction = match self.drive {

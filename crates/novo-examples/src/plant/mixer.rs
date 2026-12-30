@@ -412,13 +412,13 @@ impl Demo for Mixer {
             outputs,
         );
         r.push(SignalRow {
-            name: "B1 load cell %IW64 (0..500 kg)",
+            name: "B1 load cell (0..500 kg)",
             address: "%IW64",
             output: false,
             on: inputs.get("%IW64").is_some_and(|v| v.as_real() > 0.0),
         });
         r.push(SignalRow {
-            name: "B2 probe %IW66 (0..100 C)",
+            name: "B2 probe (0..100 C)",
             address: "%IW66",
             output: false,
             on: inputs.get("%IW66").is_some_and(|v| v.as_real() > 0.0),

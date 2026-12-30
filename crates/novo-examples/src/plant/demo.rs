@@ -454,7 +454,7 @@ impl Demo for TankPump {
             ),
             (
                 "Level transmitter wire broken",
-                "The 4-20 mA loop reads 0 mA: the analog level falls to zero",
+                "The 4-20 mA loop reads 0 mA, below the 4 mA of an empty tank: the level word is under its range, which a program can tell from a real empty tank",
             ),
         ];
         LIST.iter()

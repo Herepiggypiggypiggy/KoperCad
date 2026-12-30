@@ -3,8 +3,9 @@
 //! Every drawn digital input becomes a button you press and every digital or relay output a lamp, bound to
 //! the channel's own address, so a program written against the drawing's I/O list can be tried before
 //! there is a machine. Spare channels are skipped. What cannot be built is reported as a gap with the
-//! row's station, card and signal, never dropped silently: analog channels (the blocks have no analog
-//! sensor yet), rows without an address, and addresses that are not in the `%IX0.0` / `I0.0` style.
+//! row's station, card and signal, never dropped silently: analog channels (a `lag` or `servo` block
+//! needs a gain, a time constant or a range that an I/O list does not hold, so they are written by
+//! hand in the block lines), rows without an address, and addresses that are not in the `%IX0.0` / `I0.0` style.
 
 use std::collections::BTreeSet;
 
@@ -121,7 +122,7 @@ fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
             ChannelType::DigitalOutput | ChannelType::RelayOutput => ("lamp", 'Q'),
             ChannelType::AnalogInput | ChannelType::AnalogOutput => {
                 gaps.push(gap(
-                    "analog channels are not built yet (the blocks have no analog sensor)",
+                    "analog channels are not built from the list: add a lag or servo block by hand, it needs a gain or a range",
                 ));
                 continue;
             }
@@ -135,7 +136,15 @@ fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
             continue;
         }
         let name = identifier(&r.signal, &mut taken);
-        text.push_str(&format!("{word} {name} address={iec}\n"));
+        // A stop button wired normally closed rests TRUE; a latching switch that starts TRUE is the honest model.
+        let sig = r.signal.to_lowercase();
+        let nc = word == "button"
+            && (sig.contains("(nc)") || sig.contains(" nc") || sig.contains("nc "));
+        if nc {
+            text.push_str(&format!("switch {name} address={iec} nc=true\n"));
+        } else {
+            text.push_str(&format!("{word} {name} address={iec}\n"));
+        }
         used += 1;
     }
     if used == 0 {
@@ -155,6 +164,7 @@ fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::demo::Demo;
     use super::*;
     use ChannelType::*;
 
@@ -193,7 +203,11 @@ mod tests {
         ];
         let built = build(&rows).expect("four channels are usable");
         assert!(built.text.contains("button start_button address=%IX0.0"));
-        assert!(built.text.contains("button stop_nc address=%IX0.1"));
+        assert!(built.text.contains("switch stop_nc address=%IX0.1 nc=true"));
+        assert!(
+            built.plant.operator_defaults().bool_at("%IX0.1"),
+            "an NC stop rests TRUE"
+        );
         assert!(built.text.contains("lamp motor_contactor address=%QX0.0"));
         assert!(
             built.text.contains("lamp motor_contactor_2 address=%QX0.1"),

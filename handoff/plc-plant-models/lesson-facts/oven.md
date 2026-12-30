@@ -18,7 +18,7 @@ Heat capacity 2250 J/K, heater 1500 W, loss 15 W/K to the room (30 W/K with the 
 ## Numbers a lesson can check by hand
 - The first-order model: C dT/dt = 1500 - 15 (T - 20). Time constant C/15 = 150 s, final value 20 + 1500/15 = 120 C.
 - Cold start 20 C to 78 C: t = 150 ln(100 / 42) = 130 s (plus the 5 s delay).
-- Switching cycle at 80 C: heating 78 to 82 C takes 150 ln(42 / 38) = 15.0 s, cooling 82 to 78 C with the heater off takes 150 ln(62 / 58) = 10.0 s. The heater is on 15 s of every 25 s: 60 percent, which is the loss at 80 C, 15 x 60 = 900 W, divided by 1500 W.
+- Switching cycle at 80 C: heating 78 to 82 C takes 150 ln(42 / 38) = 15.0 s, cooling 82 to 78 C with the heater off takes 150 ln(62 / 58) = 10.0 s. The heater is on 15 s of every 25 s in that ideal band: 60 percent, which is the loss at 80 C, 15 x 60 = 900 W, divided by 1500 W. With the sample program the probe sees the heater 5 s late, so the measured cycle is longer: the heater is on 26.7 s and off 18.0 s, 44.7 s between heater starts (still 60 percent: measured 58.9 percent on over a 300 s run). The measured band is 76.1 to 83.3 C, wider than 78 to 82 because of the probe lag; do not teach 25 s. With probe noise the contactor switched 2706 times in 300 s.
 - Raw counts: 80 C = 80/200 x 27648 = 11059; the program compares in counts or scales to degrees (the sample does the scaling).
 
 ## Faults

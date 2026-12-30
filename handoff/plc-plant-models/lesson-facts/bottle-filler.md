@@ -19,7 +19,7 @@ Start runs the belt. A bottle held by the stopper for 0.5 s is filled until the 
 
 ## Numbers to check by hand
 - Open valve: 100 mL/s, so 500 mL takes 5.0 s; the flow meter then reads 100/200 x 27648 = 13824 counts.
-- Bottle capacity 550 mL; a fill above 550 mL spills the excess (counted). The target 500 mL counts as good within +-5 mL: at a 10 ms scan the valve closes within one scan = 1 mL of overrun, so a correct program is good, a program that closes after a fixed 5 s timer is good only while the flow is exactly 100 mL/s.
+- Bottle capacity 550 mL; a fill above 550 mL spills the excess (counted). The target 500 mL counts as good within +-5 mL: the program sees 500 mL up to one 10 ms scan late (1 mL) and the solenoid valve then closes over 50 ms (another 2.5 mL at 100 mL/s), so the overrun is about 3.5 mL, so a correct program is good, a program that closes after a fixed 5 s timer is good only while the flow is exactly 100 mL/s.
 - The program must integrate flow itself: volume += rate_mL_s x 0.01 s per scan (rate = counts x 200 / 27648).
 
 ## Faults

@@ -32,5 +32,7 @@ wait_s 0.5
 release
 wait_s 6.0
 shot stacking
-expect "Boxes stacked"
+wait_text "Boxes stacked: 2" 90
+expect "Boxes on pallet: 2"
+expect "Misplaced: 0"
 check_layout

@@ -26,5 +26,6 @@ wait_s 3.0
 shot at-dock
 wait_s 4.0
 shot to-slot
-expect "Stored"
+wait_text "Stored: 1" 90
+expect "Collisions: 0"
 check_layout

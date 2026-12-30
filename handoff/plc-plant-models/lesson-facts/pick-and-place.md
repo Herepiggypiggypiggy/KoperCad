@@ -29,7 +29,7 @@ Feed part, then Start. The sample program moves through nine steps; a delivered 
 ## Faults
 | Fault | Symptom | Teaching point |
 | --- | --- | --- |
-| Low air pressure | the supply drops to 2 bar: the vertical axis stalls under load, never reaches B3 or B4 | timeouts on every movement step, not only on the vacuum |
+| Low air pressure | the supply drops to 0.5 bar (the vertical axis needs about 0.72 bar for its own weight and friction): it cannot come back up, never reaches B3 or B4 | timeouts on every movement step, not only on the vacuum |
 | Leaking cup | the cups reach only a fifth of the vacuum, the switch never closes: after 3 s the program lifts and H1 lights; Delivered stays 0 | a vacuum proof before moving; the alarm |
 | Vacuum switch stuck off | the switch reads FALSE whatever the cups hold: same symptom as a leaking cup, but the part could have been gripped: the lesson shows why you need to look at both pressure and switch, and why a stuck-off switch is the fail-safe direction here |
 

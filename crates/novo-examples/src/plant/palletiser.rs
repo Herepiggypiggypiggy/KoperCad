@@ -44,6 +44,7 @@ VAR
     run    : BOOL;
     in_pos : BOOL;
     moved  : BOOL;
+    ready  : BOOL;
     settle : TON;
     gp     : TON;
     out    : TON;
@@ -51,6 +52,10 @@ END_VAR
 
 layers := 6;
 moved := FALSE;
+IF NOT ready THEN
+    xt := 0.5; zt := 1.6;   (* stay where the gantry stands until the first box is gripped *)
+    ready := TRUE;
+END_IF;
 x := INT_TO_REAL(xc) * 3.0 / 27648.0;
 z := INT_TO_REAL(zc) * 2.0 / 27648.0;
 in_pos := x - xt < 0.003 AND xt - x < 0.003 AND z - zt < 0.003 AND zt - z < 0.003;
@@ -62,6 +67,7 @@ IF odd THEN per := 2; ELSE per := 3; END_IF;
 
 IF step = 0 AND run AND box_at AND NOT held THEN
     xt := 0.5; zt := 0.5;
+    moved := TRUE;
     step := 1;
 END_IF;
 IF step = 1 AND settle.Q AND NOT moved THEN
@@ -72,14 +78,15 @@ grip := step >= 2 AND step <= 5;
 gp(IN := step = 2 AND held, PT := T#300ms);
 IF step = 2 AND gp.Q THEN
     zt := 1.6;
+    moved := TRUE;
     step := 3;
 END_IF;
 IF step = 3 AND settle.Q AND NOT moved THEN
     moved := TRUE;
     IF odd THEN
-        xt := 1.0 - 0.2 + 0.4 * INT_TO_REAL(idx);
+        xt := 2.0 - 0.2 + 0.4 * INT_TO_REAL(idx);
     ELSE
-        xt := 1.0 - 0.4 + 0.4 * INT_TO_REAL(idx);
+        xt := 2.0 - 0.4 + 0.4 * INT_TO_REAL(idx);
     END_IF;
     step := 4;
 END_IF;
@@ -94,6 +101,7 @@ IF step = 5 AND settle.Q AND NOT moved THEN
 END_IF;
 IF step = 6 AND NOT held THEN
     zt := 1.6;
+    moved := TRUE;
     step := 7;
 END_IF;
 IF step = 7 AND settle.Q AND NOT moved THEN
@@ -140,7 +148,7 @@ const V_MAX: f64 = 1.0;
 const ACCEL: f64 = 2.0;
 const PICK_X: f64 = 0.5;
 const PICK_Z: f64 = 0.5;
-const PALLET_X: f64 = 1.0;
+const PALLET_X: f64 = 2.0;
 const DECK_M: f64 = 0.15;
 pub const BOX_M: f64 = 0.4;
 pub const BOX_H: f64 = 0.2;
@@ -325,7 +333,7 @@ impl Palletiser {
             self.misplaced += 1;
         }
         let top = self.support_top(layer, dx);
-        let drop = self.z.pos - top - 0.0;
+        let drop = self.z.pos - top;
         if drop > HARD_DROP_M {
             self.hard_drops += 1;
         }
@@ -336,7 +344,6 @@ impl Palletiser {
         });
         self.boxes += 1;
         // Collapse: a column of the same pattern, more than three layers high.
-        let _ = HARD_DROP_M;
         let l = self.layers();
         if l >= 4 {
             let tower = (0..l).all(|k| {
@@ -443,7 +450,6 @@ const PL_ROD: u64 = IDS + 5;
 const PL_GRIPPER: u64 = IDS + 6;
 const PL_PALLET: u64 = IDS + 7;
 const PL_EYE: u64 = IDS + 8;
-const PL_HELD: u64 = IDS + 9;
 const PL_BOX: u64 = IDS + 20; // stack up to 40
 const PL_INFEED: u64 = IDS + 70; // up to 6
 const PL_HELDBOX: u64 = IDS + 80;
@@ -505,25 +511,25 @@ impl Demo for Palletiser {
         );
         for (name, address, output, on) in [
             (
-                "B3 x position %IW64 (0..3 m)",
+                "B3 x position (0..3 m)",
                 "%IW64",
                 false,
                 inputs.real_at("%IW64") > 0.0,
             ),
             (
-                "B4 z position %IW66 (0..2 m)",
+                "B4 z position (0..2 m)",
                 "%IW66",
                 false,
                 inputs.real_at("%IW66") > 0.0,
             ),
             (
-                "Y3 x setpoint %QW64",
+                "Y3 x setpoint (0..3 m)",
                 "%QW64",
                 true,
                 outputs.real_at("%QW64") > 0.0,
             ),
             (
-                "Y4 z setpoint %QW66",
+                "Y4 z setpoint (0..2 m)",
                 "%QW66",
                 true,
                 outputs.real_at("%QW66") > 0.0,
@@ -545,8 +551,8 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Other,
             PL_BELT,
-            (-600.0, 0.0, 400.0),
-            (1_800.0, 500.0, 100.0),
+            (-700.0, -250.0, 400.0),
+            (2_000.0, 500.0, 100.0),
             if belt_on {
                 colour::BELT_RUN
             } else {
@@ -558,7 +564,7 @@ impl Demo for Palletiser {
             b.bx(
                 ItemKind::Other,
                 PL_GANTRY + n as u64,
-                (x, 700.0, 0.0),
+                (x, -450.0, 0.0),
                 (100.0, 100.0, 2_300.0),
                 colour::STEEL,
                 None,
@@ -567,7 +573,7 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Other,
             PL_GANTRY + 2,
-            (550.0, 700.0, 2_300.0),
+            (550.0, -470.0, 2_300.0),
             (3_800.0, 140.0, 140.0),
             colour::STEEL_DARK,
             None,
@@ -577,8 +583,8 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Device,
             PL_CARRIAGE,
-            (gx, 700.0, 2_250.0),
-            (360.0, 260.0, 200.0),
+            (gx, -480.0, 2_250.0),
+            (360.0, 560.0, 200.0),
             lit(self.x.v.abs() > 0.001 || self.z.v.abs() > 0.001),
             Some(signal_label(
                 "Y3/Y4 servo axes",
@@ -589,7 +595,7 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Other,
             PL_ROD,
-            (gx, 700.0, gz + 250.0),
+            (gx, -30.0, gz + 250.0),
             (60.0, 60.0, (2_250.0 - gz - 250.0).max(10.0)),
             colour::STEEL,
             None,
@@ -598,7 +604,7 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Device,
             PL_GRIPPER,
-            (gx, 700.0, gz + 200.0),
+            (gx, -150.0, gz + 200.0),
             (460.0, 300.0, 50.0),
             lit(grip),
             Some(signal_label("Y1 gripper", "%QX0.0", on_off(grip))),
@@ -608,7 +614,7 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Other,
             PL_PALLET,
-            (px, 700.0, 0.0),
+            (px, -450.0, 0.0),
             (1_300.0, 900.0, (DECK_M * 1000.0) as f32),
             colour::STEEL_DARK,
             None,
@@ -619,7 +625,7 @@ impl Demo for Palletiser {
                 PL_BOX + n as u64,
                 (
                     px + (p.x * 1000.0) as f32,
-                    700.0,
+                    -190.0,
                     ((DECK_M + BOX_H * p.layer as f64) * 1000.0) as f32,
                 ),
                 (390.0, 380.0, if p.crushed { 120.0 } else { 195.0 }),
@@ -635,7 +641,7 @@ impl Demo for Palletiser {
             b.bx(
                 ItemKind::Other,
                 PL_INFEED + n as u64,
-                (((x - 0.5) * 1000.0) as f32 - 100.0, 0.0, 500.0),
+                (((x - 0.5) * 1000.0) as f32 - 100.0, -190.0, 500.0),
                 (390.0, 380.0, 195.0),
                 colour::SHORT_PRODUCT,
                 None,
@@ -645,7 +651,7 @@ impl Demo for Palletiser {
             b.bx(
                 ItemKind::Other,
                 PL_HELDBOX,
-                (gx, 700.0, gz),
+                (gx, -190.0, gz),
                 (390.0, 380.0, 195.0),
                 colour::SHORT_PRODUCT,
                 None,
@@ -663,7 +669,7 @@ impl Demo for Palletiser {
         b.bx(
             ItemKind::Device,
             PL_LAMP,
-            (-1_300.0, 700.0, 2_350.0),
+            (-1_300.0, -440.0, 2_440.0),
             (80.0, 80.0, 80.0),
             if self.collapsed {
                 colour::BEAM_BLOCKED
@@ -675,7 +681,6 @@ impl Demo for Palletiser {
                 if self.collapsed { "COLLAPSED" } else { "ok" }
             )),
         );
-        let _ = (PL_HELD,);
         b.scene
     }
 
@@ -823,6 +828,79 @@ mod tests {
             sim.demo.status()
         );
     }
+
+    fn axes_m(sim: &CoSim) -> (f64, f64) {
+        let at = |a: &str| sim.inputs().get(a).map_or(0.0, |v| v.as_real());
+        (
+            at("%IW64") * X_RANGE_M / 27648.0,
+            at("%IW66") * Z_RANGE_M / 27648.0,
+        )
+    }
+
+    #[test]
+    fn the_gripper_closes_only_over_the_box_it_picks() {
+        let mut sim = CoSim::new(DemoKind::Palletiser).unwrap();
+        feed_and_run(&mut sim, 1, 1.0);
+        for _ in 0..4000 {
+            sim.advance(0.02);
+            if sim.outputs().bool_at("%QX0.0") && !sim.inputs().bool_at("%IX0.1") {
+                let (x, z) = axes_m(&sim);
+                assert!(
+                    (x - PICK_X).abs() < 0.02 && (z - PICK_Z).abs() < 0.02,
+                    "the gripper closed at x {x:.3} m, z {z:.3} m, not over the box at the end of the infeed"
+                );
+            }
+        }
+        assert_eq!(get(&sim, "Boxes stacked"), "1", "{:?}", sim.demo.status());
+    }
+
+    #[test]
+    fn the_gantry_stands_still_until_the_first_start() {
+        let mut sim = CoSim::new(DemoKind::Palletiser).unwrap();
+        sim.advance(6.0);
+        let (x, z) = axes_m(&sim);
+        assert!(
+            (x - 0.5).abs() < 0.005 && (z - 1.6).abs() < 0.005,
+            "x {x}, z {z}"
+        );
+    }
+
+    #[test]
+    fn the_picked_box_the_gantry_and_the_pallet_stand_on_one_line() {
+        let mut p = Palletiser::new();
+        p.infeed.push(PICK_X);
+        p.holding = true;
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let y_of = |raw: u64| {
+            scene
+                .items
+                .iter()
+                .find(|i| i.id.raw == raw)
+                .unwrap_or_else(|| panic!("item {raw} is not in the scene"))
+                .pose
+                .translation
+                .z
+        };
+        let line = y_of(PL_HELDBOX);
+        for (name, raw) in [
+            ("infeed box", PL_INFEED),
+            ("belt", PL_BELT),
+            ("gripper", PL_GRIPPER),
+            ("rod", PL_ROD),
+            ("pallet", PL_PALLET),
+        ] {
+            assert!(
+                (y_of(raw) - line).abs() < 1.0,
+                "{name} is off the line of the gantry"
+            );
+        }
+    }
+
+    // The pick box is 0.4 m wide about PICK_X; the pallet is 1.2 m wide about PALLET_X.
+    const _: () = assert!(
+        PICK_X + BOX_M / 2.0 < PALLET_X - 0.6,
+        "the infeed box overlaps the pallet"
+    );
 
     #[test]
     fn scene_ids_are_unique() {

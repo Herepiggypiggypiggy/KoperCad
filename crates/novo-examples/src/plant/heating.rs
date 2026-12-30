@@ -5,8 +5,10 @@
 //! the circuit draws and a little to the cellar. The mixing valve blends boiler water into the return
 //! to give the flow temperature. The radiators give up heat to the room according to their mean water
 //! temperature, and the room loses heat to the outside. The delivered heat has a closed form that the
-//! tests check by hand. A pump that stops leaves the boiler without a heat sink: it overheats until
-//! the safety thermostat trips at 95 C, which the plant counts.
+//! tests check by hand. The program's own hysteresis keeps the boiler under its setpoint plus 4 K even
+//! when the pump is dead. A burner that is forced on with no heat sink overheats until the safety
+//! thermostat trips at 95 C, which the plant counts; it is a lockout, stays tripped and is reset by
+//! hand once the boiler is below 80 C.
 
 use novo_scene3d::scene::{ItemKind, Scene};
 
@@ -83,11 +85,21 @@ valve := REAL_TO_INT(pos * 27648.0);
 END_PROGRAM
 ";
 
-const OPS: &[Operator] = &[Operator {
-    label: "Mild day (+8 C)",
-    address: "%IX1.0",
-    momentary: false,
-}];
+const OPS: &[Operator] = &[
+    Operator {
+        label: "Mild day (+8 C)",
+        address: "%IX1.0",
+        momentary: false,
+    },
+    Operator {
+        label: "Reset thermostat",
+        address: "%IX1.1",
+        momentary: true,
+    },
+];
+
+/// The safety thermostat can be reset by hand once the boiler has cooled below this, C.
+const STB_RESET_BELOW_C: f64 = 80.0;
 
 /// Water flow times specific heat of the heating circuit, W/K (0.25 kg/s of water).
 pub const FLOW_CAP_W_K: f64 = 0.25 * 4186.0;
@@ -134,6 +146,7 @@ pub struct Heating {
     burner: bool,
     pump: bool,
     stb_tripped: bool,
+    reset_was_down: bool,
     stb_trips: u32,
     burner_starts: u32,
     burner_s: f64,
@@ -156,6 +169,7 @@ impl Heating {
             burner: false,
             pump: false,
             stb_tripped: false,
+            reset_was_down: false,
             stb_trips: 0,
             burner_starts: 0,
             burner_s: 0.0,
@@ -226,13 +240,11 @@ impl Plant for Heating {
             let d = VALVE_RATE * dt_s;
             self.valve += (self.valve_cmd - self.valve).clamp(-d, d);
         }
-        // The safety thermostat latches until the boiler is below 70 C.
+        // The safety thermostat is a lockout: it stays tripped until somebody presses its reset
+        // button, and the button only works once the boiler has cooled below 80 C.
         if self.boiler_c >= STB_C && !self.stb_tripped {
             self.stb_tripped = true;
             self.stb_trips += 1;
-        }
-        if self.stb_tripped && self.boiler_c < 70.0 {
-            self.stb_tripped = false;
         }
         let firing = burner_cmd && !self.stb_tripped;
         if firing && !self.burner {
@@ -298,6 +310,7 @@ const HT_STB: u64 = IDS + 13;
 const HT_VALVE_BAR: u64 = IDS + 14;
 const HT_FLOOR: u64 = IDS + 15;
 const HT_CHIMNEY: u64 = IDS + 16;
+const HT_WALL: u64 = IDS + 17; // 2
 
 fn warm(c: f64) -> [u8; 3] {
     let t = ((c - 15.0) / 70.0).clamp(0.0, 1.0) as f32;
@@ -334,7 +347,7 @@ impl Demo for Heating {
             ),
             FaultInfo::new(
                 "Mixing valve stuck",
-                "The valve stays where it is: the flow temperature follows the boiler",
+                "The valve stays at the opening it had: a cold start keeps the flow cold however hot the boiler gets, and the radiator never warms up as the program intends",
                 self.valve_stuck,
             ),
         ]
@@ -350,6 +363,11 @@ impl Demo for Heating {
 
     fn operators_changed(&mut self, operator: &IoImage) {
         self.mild = operator.bool_at("%IX1.0");
+        let reset = operator.bool_at("%IX1.1");
+        if reset && !self.reset_was_down && self.boiler_c < STB_RESET_BELOW_C {
+            self.stb_tripped = false;
+        }
+        self.reset_was_down = reset;
     }
 
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
@@ -359,10 +377,10 @@ impl Demo for Heating {
             outputs,
         );
         for (name, address, output, on) in [
-            ("B1 outdoor %IW64 (-30..40 C)", "%IW64", false, true),
-            ("B2 flow %IW66 (0..100 C)", "%IW66", false, true),
-            ("B3 boiler %IW68 (0..120 C)", "%IW68", false, true),
-            ("B4 room %IW70 (0..40 C)", "%IW70", false, true),
+            ("B1 outdoor (-30..40 C)", "%IW64", false, true),
+            ("B2 flow (0..100 C)", "%IW66", false, true),
+            ("B3 boiler (0..120 C)", "%IW68", false, true),
+            ("B4 room (0..40 C)", "%IW70", false, true),
         ] {
             r.push(SignalRow {
                 name,
@@ -372,7 +390,7 @@ impl Demo for Heating {
             });
         }
         r.push(SignalRow {
-            name: "Y1 mixing valve %QW64 (0..100 %)",
+            name: "Y1 mixing valve (0..100 %)",
             address: "%QW64",
             output: true,
             on: outputs.real_at("%QW64") > 0.0,
@@ -381,20 +399,23 @@ impl Demo for Heating {
     }
 
     fn scene(&self, _inputs: &IoImage, outputs: &IoImage) -> Scene {
+        // x along, y across (near edge), z up (base). The room is cut away at the front: a floor,
+        // a back wall and an end wall, so that the radiator and the pipes in it can be seen. The
+        // pipe line runs at y = -700 from the boiler to the radiator, flow above return.
+        const PIPE_Y: f32 = -730.0;
         let mut b = Builder::new(4_600.0, 2_800.0);
         b.bx(
             ItemKind::Other,
             HT_FLOOR,
-            (0.0, 0.0, -40.0),
+            (0.0, -1_300.0, -40.0),
             (5_400.0, 2_600.0, 40.0),
             colour::BELT_STOP,
             None,
         );
-        // House: the room on the right with the radiator, the boiler room on the left.
         b.bx(
             ItemKind::Other,
             HT_HOUSE,
-            (1_100.0, 0.0, 0.0),
+            (1_100.0, -1_100.0, 0.0),
             (2_400.0, 2_200.0, 100.0),
             colour::STEEL_DARK,
             None,
@@ -403,8 +424,8 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Other,
             HT_ROOM,
-            (1_100.0, 0.0, 100.0),
-            (2_300.0, 2_000.0, 1_400.0),
+            (1_100.0, -1_000.0, 100.0),
+            (2_300.0, 2_000.0, 20.0),
             tint,
             Some(format!(
                 "Room {:.1} C, outdoors {:.0} C",
@@ -412,11 +433,27 @@ impl Demo for Heating {
                 self.outdoor_c()
             )),
         );
+        for (n, (wx, wy, sx, sy)) in [
+            (1_100.0, 980.0, 2_300.0, 20.0),
+            (2_240.0, -1_000.0, 20.0, 2_000.0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            b.bx(
+                ItemKind::Other,
+                HT_WALL + n as u64,
+                (wx, wy, 120.0),
+                (sx, sy, 1_380.0),
+                tint,
+                None,
+            );
+        }
         let heat = (self.valve * if self.pump { 1.0 } else { 0.0 }) as f32;
         b.bx(
             ItemKind::Other,
             HT_RADIATOR,
-            (1_800.0, -900.0, 200.0),
+            (1_800.0, -740.0, 100.0),
             (900.0, 80.0, 700.0),
             warm(self.flow_c),
             Some(format!(
@@ -426,12 +463,12 @@ impl Demo for Heating {
                 heat * 100.0
             )),
         );
-        // Boiler with the burner flame.
+        // Boiler with the burner flame on its front.
         let burning = outputs.bool_at("%QX0.0") && !self.stb_tripped;
         b.bx(
             ItemKind::Device,
             HT_BOILER,
-            (-1_700.0, 0.0, 0.0),
+            (-1_700.0, -1_050.0, 0.0),
             (700.0, 700.0, 1_300.0),
             warm(self.boiler_c),
             Some(signal_label(
@@ -443,7 +480,7 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Device,
             HT_FLAME,
-            (-1_700.0, 450.0, 150.0),
+            (-1_700.0, -1_110.0, 150.0),
             (300.0, 60.0, 300.0),
             if burning {
                 [255, 150, 40]
@@ -455,7 +492,7 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Other,
             HT_CHIMNEY,
-            (-1_700.0, -250.0, 1_300.0),
+            (-1_700.0, -780.0, 1_300.0),
             (160.0, 160.0, 900.0),
             colour::STEEL,
             None,
@@ -463,7 +500,7 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Device,
             HT_STB,
-            (-1_350.0, 0.0, 1_000.0),
+            (-1_350.0, PIPE_Y - 15.0, 1_000.0),
             (90.0, 90.0, 90.0),
             if self.stb_tripped {
                 colour::BEAM_BLOCKED
@@ -476,12 +513,12 @@ impl Demo for Heating {
                 self.stb_trips
             )),
         );
-        // Pump and mixing valve on the pipes to the radiator.
+        // Pump and mixing valve in the pipe line (the pipes run through their bodies).
         let pump = outputs.bool_at("%QX0.1");
         b.bx(
             ItemKind::Device,
             HT_PUMP,
-            (-600.0, -600.0, 300.0),
+            (-600.0, -830.0, 0.0),
             (260.0, 260.0, 260.0),
             lit(self.pump),
             Some(signal_label(
@@ -497,7 +534,7 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Device,
             HT_MIX,
-            (200.0, -600.0, 300.0),
+            (200.0, -850.0, 100.0),
             (300.0, 300.0, 300.0),
             lit(self.valve > 0.01),
             Some(signal_label(
@@ -509,7 +546,7 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Other,
             HT_VALVE_BAR,
-            (200.0, -600.0, 650.0),
+            (200.0, PIPE_Y, 400.0),
             (60.0, 60.0, 500.0 * self.valve as f32 + 10.0),
             colour::PUSH_OUT,
             None,
@@ -517,27 +554,28 @@ impl Demo for Heating {
         b.bx(
             ItemKind::Other,
             HT_FLOW_PIPE,
-            (700.0, -700.0, 400.0),
-            (1_300.0, 60.0, 60.0),
+            (0.0, PIPE_Y, 210.0),
+            (2_700.0, 60.0, 60.0),
             warm(self.flow_c),
             None,
         );
         b.bx(
             ItemKind::Other,
             HT_RET_PIPE,
-            (700.0, -500.0, 200.0),
-            (1_300.0, 60.0, 60.0),
+            (0.0, PIPE_Y, 110.0),
+            (2_700.0, 60.0, 60.0),
             warm(self.return_c),
             None,
         );
-        // Sensors: outdoor on the wall, room, flow and boiler thermometers.
+        // Sensors: outdoor on the end wall (outside), flow on the pipe, boiler on its side, room on
+        // the back wall.
         for (id, name, address, x, y, z, v) in [
             (
                 HT_OUTDOOR,
                 "B1 outdoor",
                 "%IW64",
-                2_300.0,
-                800.0,
+                2_290.0,
+                0.0,
                 400.0,
                 self.outdoor_c(),
             ),
@@ -546,8 +584,8 @@ impl Demo for Heating {
                 "B2 flow",
                 "%IW66",
                 700.0,
-                -900.0,
-                600.0,
+                PIPE_Y - 5.0,
+                270.0,
                 self.flow_c,
             ),
             (
@@ -555,7 +593,7 @@ impl Demo for Heating {
                 "B3 boiler",
                 "%IW68",
                 -1_350.0,
-                300.0,
+                PIPE_Y - 5.0,
                 700.0,
                 self.boiler_c,
             ),
@@ -564,7 +602,7 @@ impl Demo for Heating {
                 "B4 room",
                 "%IW70",
                 1_400.0,
-                600.0,
+                910.0,
                 900.0,
                 self.room_c,
             ),
@@ -687,6 +725,34 @@ mod tests {
     }
 
     #[test]
+    fn the_safety_thermostat_stays_tripped_until_it_is_reset_by_hand() {
+        let mut h = Heating::new();
+        let mut out = IoImage::new();
+        out.set_bool("%QX0.0", true);
+        while h.stb_trips() == 0 {
+            h.step(1.0, &out);
+        }
+        // Burner command off: the boiler cools well below 70 C and the thermostat is still tripped.
+        out.set_bool("%QX0.0", false);
+        for _ in 0..3000 {
+            h.step(10.0, &out);
+        }
+        assert!(h.boiler_c() < 70.0, "{}", h.boiler_c());
+        out.set_bool("%QX0.0", true);
+        h.step(1.0, &out);
+        assert!(
+            !h.burner,
+            "the burner fired although the thermostat was never reset"
+        );
+        // Pressing reset while cold clears it, and a held button does not clear it again.
+        let mut op = IoImage::new();
+        op.set_bool("%IX1.1", true);
+        h.operators_changed(&op);
+        h.step(1.0, &out);
+        assert!(h.burner);
+    }
+
+    #[test]
     fn a_dead_pump_with_the_program_still_regulates_the_boiler() {
         // The program's own hysteresis holds the boiler below its setpoint plus 4 K even when
         // nothing is drawn: the house just stays cold.
@@ -696,6 +762,29 @@ mod tests {
         sim.advance(1800.0);
         assert!(get(&sim, "Boiler") < 70.0);
         assert!(get(&sim, "Room") < 10.0);
+    }
+
+    #[test]
+    fn a_stuck_mixing_valve_keeps_the_flow_cold_at_a_cold_start() {
+        let run = |stuck: bool| {
+            let mut h = Heating::new();
+            h.valve_stuck = stuck;
+            let mut out = IoImage::new();
+            out.set_bool("%QX0.0", true);
+            out.set_bool("%QX0.1", true);
+            out.set_real("%QW64", 27648.0);
+            for _ in 0..900 {
+                h.step(1.0, &out);
+            }
+            (h.flow_c(), h.boiler_c())
+        };
+        let (free_flow, _) = run(false);
+        let (stuck_flow, boiler) = run(true);
+        assert!(boiler > 50.0, "the boiler is warm: {boiler}");
+        assert!(
+            stuck_flow < free_flow - 10.0,
+            "stuck {stuck_flow}, free {free_flow}"
+        );
     }
 
     #[test]

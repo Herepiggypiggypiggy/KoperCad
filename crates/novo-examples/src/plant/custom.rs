@@ -13,7 +13,8 @@
 //! Every block binds its signals to channel addresses, so the PLC program sees exactly the I/O of the
 //! machine you describe. The blocks are the same elements the ready-made training plants use
 //! (cylinder with end switches, motorised valve, tank station with level switches and a 4-20 mA
-//! transmitter), so they behave the same way and take the same faults. A mistake in the text is
+//! transmitter, lag and servo), so they behave the same way. "Your own plant" has no fault list: plant a
+//! fault in one of the ready-made plants, or change the blocks. A mistake in the text is
 //! reported with its line number and nothing is built.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -207,6 +208,27 @@ fn kv(words: &[&str], line: usize) -> Result<BTreeMap<String, String>, ParseErro
     Ok(map)
 }
 
+/// The keys a block line may carry; a misspelt key is an error, not silently ignored.
+fn allowed_keys(kind: &str) -> Option<&'static [&'static str]> {
+    Some(match kind {
+        "cylinder" => &[
+            "extend",
+            "retract",
+            "back",
+            "front",
+            "extend_s",
+            "retract_s",
+        ],
+        "valve" => &["open", "closed", "opened", "time_s"],
+        "tank" => &["pump", "outlet", "low", "high", "level", "area", "height"],
+        "lag" => &["drive", "value", "gain", "tau_s", "ambient", "min", "max"],
+        "servo" => &["setpoint", "position", "range_m", "speed", "accel"],
+        "switch" => &["address", "nc"],
+        "button" | "lamp" => &["address"],
+        _ => return None,
+    })
+}
+
 fn want<'a>(
     map: &'a BTreeMap<String, String>,
     key: &str,
@@ -273,7 +295,16 @@ fn address(
             message: format!("{key}={text} is not an address like %IX0.0 or %IW64"),
         });
     };
-    let is_output = text.trim_start_matches('%').to_uppercase().starts_with('Q');
+    let area = text.trim_start_matches('%').to_uppercase();
+    if !area.starts_with('I') && !area.starts_with('Q') {
+        return Err(ParseError {
+            line,
+            message: format!(
+                "{key}={text} is a marker or memory address; a plant block takes a PLC input %I or output %Q"
+            ),
+        });
+    }
+    let is_output = area.starts_with('Q');
     if is_output != expect_output {
         return Err(ParseError {
             line,
@@ -332,6 +363,17 @@ impl Custom {
                 });
             }
             let map = kv(&words[2..], line)?;
+            if let Some(allowed) = allowed_keys(kind)
+                && let Some(k) = map.keys().find(|k| !allowed.contains(&k.as_str()))
+            {
+                return Err(ParseError {
+                    line,
+                    message: format!(
+                        "`{k}` is not a key of a {kind} (it takes {})",
+                        allowed.join(", ")
+                    ),
+                });
+            }
             let mut claim_out = |a: &str, signals: &mut Vec<(String, String, bool)>, what: &str| {
                 if !used_out.insert(a.to_string()) {
                     return Err(ParseError {
@@ -403,8 +445,9 @@ impl Custom {
                     claims_in.push((low.clone(), format!("{name} low")));
                     claims_in.push((high.clone(), format!("{name} high")));
                     claims_in.push((level.clone(), format!("{name} level")));
-                    // The pump fills the tank in about two minutes; the outlet drains it in a similar time.
-                    let tank = Tank::new(area, height, 0.0004);
+                    // The pump fills the tank in about two minutes; the outlet drains a full tank in about
+                    // the same time: q = k sqrt(h), so emptying from h takes 2 A sqrt(h) / k.
+                    let tank = Tank::new(area, height, 2.0 * area * height.sqrt() / 120.0);
                     blocks.push(Block::Tank(TankStation::new(
                         name,
                         tank,
@@ -484,8 +527,15 @@ impl Custom {
                         address: Box::leak(a.clone().into_boxed_str()),
                         momentary: false,
                     });
-                    if map.get("nc").is_some_and(|v| v == "true") {
-                        defaults.set_bool(&a, true);
+                    match map.get("nc").map(String::as_str) {
+                        None | Some("false") => {}
+                        Some("true") => defaults.set_bool(&a, true),
+                        Some(other) => {
+                            return Err(ParseError {
+                                line,
+                                message: format!("nc must be true or false, not `{other}`"),
+                            });
+                        }
                     }
                     blocks.push(Block::Button {
                         name: name.into(),
@@ -624,7 +674,7 @@ impl Demo for Custom {
         b.bx(
             ItemKind::Other,
             IDS,
-            (450.0 * (n - 1.0), 0.0, -40.0),
+            (450.0 * (n - 1.0), -500.0, -40.0),
             (900.0 * n + 200.0, 1_000.0, 40.0),
             colour::BELT_STOP,
             None,
@@ -665,7 +715,7 @@ impl Demo for Custom {
                         b.bx(
                             ItemKind::Device,
                             id + 2 + k as u64,
-                            (x + 250.0, 0.0, 60.0 + 350.0 * k as f32),
+                            (x + 130.0, 0.0, 60.0 + 350.0 * k as f32),
                             (60.0, 60.0, 60.0),
                             lit(on),
                             Some(signal_label(
@@ -701,20 +751,39 @@ impl Demo for Custom {
                 }
                 Block::Tank(t) => {
                     let fill = (t.tank.level_m() / t.tank.height_m).clamp(0.0, 1.0) as f32;
+                    // A vessel open at the front (a sight window) so that the level can be seen: floor,
+                    // back and two side walls.
                     b.bx(
                         ItemKind::Other,
                         id,
-                        (x, 0.0, 0.0),
-                        (600.0, 600.0, 900.0),
+                        (x, -300.0, 0.0),
+                        (600.0, 600.0, 20.0),
                         colour::STEEL,
                         Some(format!("{} {:.2} m", t.name, t.tank.level_m())),
                     );
+                    for (k, (wx, wy, sx, sy)) in [
+                        (x, 280.0 - 300.0, 600.0, 20.0),
+                        (x - 290.0, -300.0, 20.0, 600.0),
+                        (x + 290.0, -300.0, 20.0, 600.0),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        b.bx(
+                            ItemKind::Other,
+                            id + 5 + k as u64,
+                            (wx, wy, 20.0),
+                            (sx, sy, 880.0),
+                            colour::STEEL,
+                            None,
+                        );
+                    }
                     if fill > 0.01 {
                         b.bx(
                             ItemKind::Other,
                             id + 1,
-                            (x, 0.0, 20.0),
-                            (540.0, 540.0, 850.0 * fill),
+                            (x, -270.0, 20.0),
+                            (560.0, 540.0, 850.0 * fill),
                             colour::LONG_PRODUCT,
                             None,
                         );
@@ -727,7 +796,7 @@ impl Demo for Custom {
                         b.bx(
                             ItemKind::Device,
                             id + 2 + k as u64,
-                            (x + 340.0, 0.0, 200.0 + 500.0 * k as f32),
+                            (x + 330.0, -30.0, 200.0 + 500.0 * k as f32),
                             (60.0, 60.0, 60.0),
                             lit(on),
                             Some(signal_label(
@@ -755,7 +824,7 @@ impl Demo for Custom {
                     b.bx(
                         ItemKind::Other,
                         id + 1,
-                        (x + 330.0, 0.0, 250.0 * heat),
+                        (x + 330.0, -30.0, 0.0),
                         (60.0, 60.0, 500.0 * heat.max(0.02)),
                         colour::LIT,
                         None,
@@ -766,15 +835,15 @@ impl Demo for Custom {
                     b.bx(
                         ItemKind::Other,
                         id,
-                        (x + 400.0, 0.0, 100.0),
-                        (900.0, 100.0, 60.0),
+                        (x + 400.0, -50.0, 100.0),
+                        (960.0, 100.0, 60.0),
                         colour::STEEL_DARK,
                         None,
                     );
                     b.bx(
                         ItemKind::Device,
                         id + 1,
-                        (x + along, 0.0, 200.0),
+                        (x + along, -80.0, 160.0),
                         (160.0, 160.0, 160.0),
                         lit(v.v.abs() > 0.01),
                         Some(signal_label(
@@ -969,6 +1038,41 @@ mod tests {
             c.step(0.01, &out);
         }
         assert!(c.tank("t").unwrap().tank.level_m() > 0.3);
+    }
+
+    #[test]
+    fn a_misspelt_key_and_a_marker_address_are_errors() {
+        let e = Custom::parse("cylinder c1 extend=%QX0.0 back=%IX0.0 front=%IX0.1 extnd_s=2")
+            .err()
+            .unwrap();
+        assert!(e.message.contains("not a key"), "{e}");
+        let e = Custom::parse("lamp h1 address=%MX0.0").err().unwrap();
+        assert!(e.message.contains("marker"), "{e}");
+    }
+
+    #[test]
+    fn the_tank_outlet_empties_a_full_tank_in_about_two_minutes() {
+        let t = Tank::new(0.5, 2.0, 2.0 * 0.5 * 2.0_f64.sqrt() / 120.0);
+        let mut t = t.with_level(2.0);
+        let mut s = 0.0;
+        while t.level_m() > 0.01 && s < 1000.0 {
+            t.step(0.1, 0.0, 1.0);
+            s += 0.1;
+        }
+        assert!((100.0..=140.0).contains(&s), "{s}");
+    }
+
+    #[test]
+    fn an_invalid_nc_value_is_an_error() {
+        let e = Custom::parse("switch s address=%IX0.0 nc=yes\n")
+            .err()
+            .unwrap();
+        assert!(
+            e.message.contains("nc must be true or false"),
+            "{}",
+            e.message
+        );
+        assert!(Custom::parse("switch s address=%IX0.0 nc=true\n").is_ok());
     }
 
     #[test]

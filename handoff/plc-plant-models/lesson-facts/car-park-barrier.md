@@ -26,7 +26,7 @@ Operator buttons in the window: "Car arrives" (puts a car on the road, %IX1.1 is
 - The window shows the counters: Cars through, Struck by boom, Boom angle, Cars waiting.
 
 ## Faults
-There is no list entry yet; the lesson writer can use a program that is wrong on purpose (the plant test does this): a timer-only program that closes the boom after a fixed time without watching the safety loop strikes cars. Symptom: "Struck by boom" counts up. Teaching point: a safety loop is a safety function, not a convenience, and the lesson should say that real barriers also have a force-limited drive and a light barrier.
+The fault list has two entries (Safety loop dead and "Arrival loop dead"). "Safety loop dead": the loop reads FALSE; the sample program waits 20 s and then closes, so cars are not struck; a program that is wrong on purpose (the plant test does this), a timer-only program that closes the boom after a fixed time without watching the safety loop strikes cars. Symptom: "Struck by boom" counts up. Teaching point: a safety loop is a safety function, not a convenience, and the lesson should say that real barriers also have a force-limited drive and a light barrier.
 
 ## Modelled versus estimated
 Modelled: car kinematics (accelerate, brake, committed past the stop line), boom angle with end switches, loops as geometry (a loop is TRUE while any car overlaps its zone). Estimated: all speeds and the idle time; no real barrier is 1.5 s per 90 degrees for a long boom; no detector delay or loop sensitivity. This plant is not a safety function demonstration: the learner's program is a teaching exercise.
