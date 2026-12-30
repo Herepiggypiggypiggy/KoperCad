@@ -38,3 +38,8 @@ wait 30
 shot 04-certificate-saved
 expect "Saved:"
 check_layout
+# The skills and notes lie below the fold.
+scroll 683 500 -3000
+wait 30
+shot 05-skills
+expect "Skills you practised"

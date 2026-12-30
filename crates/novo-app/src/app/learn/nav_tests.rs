@@ -645,24 +645,22 @@ fn a_search_for_a_goal_reaches_into_the_steps() {
 #[test]
 fn the_skill_chips_go_to_the_next_line() {
     let mut lv = Lv::start("placing-parts");
-    let ids: Vec<String> = lv
-        .d
-        .app
-        .learn
-        .catalog
-        .visible(false)
-        .take(60)
-        .map(|e| e.lesson.id.clone())
-        .collect();
+    let ids: Vec<String> =
+        lv.d.app
+            .learn
+            .catalog
+            .visible(false)
+            .take(60)
+            .map(|e| e.lesson.id.clone())
+            .collect();
     for id in &ids {
         lv.d.app.learn.complete_for_test(id);
     }
-    let skills = lv
-        .d
-        .app
-        .learn
-        .catalog
-        .practised_topics(lv.d.app.learn.progress(), false);
+    let skills =
+        lv.d.app
+            .learn
+            .catalog
+            .practised_topics(lv.d.app.learn.progress(), false);
     assert!(skills.len() > 20);
     for (name, _) in &skills {
         assert!(!["lead", "lea-105"].contains(&name.as_str()), "{name}");

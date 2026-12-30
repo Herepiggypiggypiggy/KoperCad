@@ -115,7 +115,7 @@ impl NovoApp {
 
                 heading(ui, "progress_certificates");
                 // A certificate says "completed all of them", so it counts what is shipped (no
-                // drafts) and only lessons done without a skipped step.
+                // drafts) and only lessons done without a skipped step or "Do it for me".
                 let certificate = |title: String, lessons: Vec<&Entry>| {
                     let all = !lessons.is_empty()
                         && lessons
@@ -151,10 +151,7 @@ impl NovoApp {
                 }
                 // Said also beside certificates: someone who did every lesson there is would
                 // otherwise not know why a course or level has none.
-                let unwritten = catalog
-                    .programmes
-                    .iter()
-                    .any(|p| !catalog.level_written(p));
+                let unwritten = catalog.programmes.iter().any(|p| !catalog.level_written(p));
                 if unwritten {
                     ui.weak(self.learn.say("certificate_unwritten"));
                 }
