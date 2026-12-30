@@ -153,7 +153,8 @@ pub fn bend_problems(
         if room < need {
             out.push(format!(
                 "Cable {} at entry {}: {:.0} mm to bend in, {:.0} mm needed (planning radius \
-                 {factor:.0} x {od:.1} mm; check the cable's data sheet).",
+                 {factor} x {od:.1} mm plus the cable's own {od:.1} mm; check the cable's data \
+                 sheet).",
                 a.cable,
                 e.name,
                 room.floor(),

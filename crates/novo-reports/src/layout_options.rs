@@ -32,6 +32,8 @@ pub struct LayoutOption {
     pub wire_mm: f64,
     /// Wires with no duct path or drawn across a device.
     pub wire_problems: usize,
+    /// Ducts filled over the limit, by the routing's estimate.
+    pub overfull_ducts: usize,
     /// What is wrong with the plate itself: devices over an opening, off the plate, too close,
     /// and every broken Place rule.
     pub layout_problems: usize,
@@ -146,6 +148,7 @@ pub fn layout_options(project: &Project, cab: StructureId, base: &RuleSet) -> Ve
                     free_below_mm: 0.0,
                     wire_mm: 0.0,
                     wire_problems: 0,
+                    overfull_ducts: 0,
                     layout_problems: 0,
                     tightest_margin_k: None,
                     over_limit: 0,
@@ -183,6 +186,18 @@ fn measure(
     let routed = novo_routing::model::route_project(project);
     for (_, plan) in routed.plans.iter().filter(|(id, _)| *id == cab) {
         out.wire_mm = plan.routes.iter().map(|r| r.length_mm).sum();
+        // The same count as the Cabinet's "ducts over limit".
+        let listed = plan
+            .problems
+            .iter()
+            .filter(|p| matches!(p, novo_routing::Problem::OverfullDuct { .. }))
+            .count();
+        let filled = plan
+            .fill
+            .iter()
+            .filter(|f| f.capacity_mm2 > 0.0 && f.ratio > 1.0)
+            .count();
+        out.overfull_ducts = listed.max(filled);
         out.wire_problems = plan
             .problems
             .iter()

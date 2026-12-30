@@ -77,7 +77,44 @@ fn a_device_close_behind_the_gland_leaves_too_little_room_to_bend() {
     assert!(found[0].starts_with("Cable W1 at entry e1: 40 mm to bend in, 70 mm needed"));
     let (layout, needs, assignment) = layout_with_device(500.0);
     assert!(bend_problems(&layout, &needs, &assignment, 6.0).is_empty());
+    // The sentence adds up, with a factor that is not whole.
+    let (layout, needs, assignment) = layout_with_device(560.0);
+    let found = bend_problems(&layout, &needs, &assignment, 7.5);
+    assert!(
+        found[0]
+            .contains("85 mm needed (planning radius 7.5 x 10.0 mm plus the cable's own 10.0 mm"),
+        "{found:?}"
+    );
     // Exactly the room it needs is enough.
     let (layout, needs, assignment) = layout_with_device(530.0);
     assert!(bend_problems(&layout, &needs, &assignment, 6.0).is_empty());
+}
+
+#[test]
+fn a_nut_on_the_very_edge_of_the_plate_is_still_judged() {
+    // The plate starts at x 100, y 700 and is 200 x 100.
+    for at in [
+        "bottom 100 750 M20 plate gp1",
+        "bottom 300 750 M20 plate gp1",
+        "bottom 200 700 M20 plate gp1",
+        "bottom 200 800 M20 plate gp1",
+    ] {
+        let e = Entry::parse("edge", at).unwrap();
+        let found = overhangs(&[plate()], &[e]);
+        assert_eq!(found.len(), 1, "{at}: {found:?}");
+        assert!(found[0].contains("hangs 14 mm"), "{found:?}");
+    }
+}
+
+#[test]
+fn one_gland_is_not_said_in_the_plural() {
+    let mut layout = CabinetLayout::new(Plate {
+        width: 400.0,
+        height: 900.0,
+        margin: 10.0,
+    });
+    layout.entry_plates = vec![plate()];
+    layout.entries = vec![Entry::parse("a", "bottom 150 750 M20 plate gp1").unwrap()];
+    let (lines, _) = novo_layout::entry_space::notes(&layout, &[], &Assignment::default(), 6.0);
+    assert!(lines[0].contains(": 1 gland,"), "{lines:?}");
 }

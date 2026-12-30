@@ -17,20 +17,34 @@ pub(in crate::app) struct Comparison {
     pub(in crate::app) rows: Vec<LayoutOption>,
 }
 
-const COLUMNS: [&str; 9] = [
+const COLUMNS: [&str; 10] = [
     "Layout",
     "Placed",
     "No place",
     "Wire (m)",
     "Free below (mm)",
     "Wire problems",
+    "Full ducts",
     "Plate problems",
     "Power and signal apart",
     "Heat margin (K)",
 ];
 
+/// What a heading counts, where the words alone do not say it.
+fn column_help(head: &str) -> Option<&'static str> {
+    match head {
+        "No place" => Some("Devices of the cabinet on no surface after this layout."),
+        "Wire problems" => Some("Wires with no duct path or drawn across a device."),
+        "Full ducts" => Some("Ducts filled over their limit, estimated from the routing."),
+        "Plate problems" => {
+            Some("Openings covered, devices off the plate or too close, broken Place rules.")
+        }
+        _ => None,
+    }
+}
+
 /// The figures of one row, in the order of [`COLUMNS`] after the name.
-fn cells(o: &LayoutOption) -> [String; 8] {
+fn cells(o: &LayoutOption) -> [String; 9] {
     let margin = match o.tightest_margin_k {
         Some(k) if o.over_limit > 0 => format!("{k:.1}, {} over limit", o.over_limit),
         Some(k) => format!("{k:.1}"),
@@ -42,6 +56,7 @@ fn cells(o: &LayoutOption) -> [String; 8] {
         format!("{:.1}", o.wire_mm / 1000.0),
         format!("{:.0}", o.free_below_mm),
         o.wire_problems.to_string(),
+        o.overfull_ducts.to_string(),
         o.layout_problems.to_string(),
         if o.separation_relaxed {
             "given up"
@@ -142,7 +157,7 @@ impl NovoApp {
         };
         let mut open = true;
         let mut chosen = None;
-        crate::app::panel::dialog(ctx, "Compare layouts", [900.0, 0.0])
+        crate::app::panel::dialog(ctx, "Compare layouts", [960.0, 0.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 crate::app::window_help::add(
@@ -153,7 +168,10 @@ impl NovoApp {
                     .striped(true)
                     .show(ui, |ui| {
                         for head in COLUMNS {
-                            ui.strong(head);
+                            let label = ui.strong(head);
+                            if let Some(help) = column_help(head) {
+                                label.on_hover_text(help);
+                            }
                         }
                         ui.end_row();
                         for o in &found.rows {

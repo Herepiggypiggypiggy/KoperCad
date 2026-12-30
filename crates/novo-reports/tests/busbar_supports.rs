@@ -154,3 +154,63 @@ fn a_phase_spacing_that_makes_the_bars_touch_is_refused() {
         );
     }
 }
+
+/// Worked case: 30 x 10 copper, 80 mm between phases, 600 mm, 50 kA. R/X 0.1 gives a peak of
+/// 123.5 kA and 33.0 kN/m on the middle phase; four spans of 150 mm carry 4950 N each, so an end
+/// support takes 11/28 of that and the most loaded inner support 8/7.
+#[test]
+fn the_worked_case_gives_the_hand_figures() {
+    let mut p = at_fifty_ka();
+    with_spacing(&mut p, 80.0);
+    let row = &cells(&p)[0];
+    assert_eq!(row[1..5], ["5", "150", "1945", "5657"], "{row:?}");
+    assert_eq!(row[8], "123.5", "{row:?}");
+}
+
+#[test]
+fn zero_bars_counts_as_not_given() {
+    let mut p = at_fifty_ka();
+    on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(0));
+    let row = &cells(&p)[0];
+    assert_eq!(row[7], "unknown", "{row:?}");
+}
+
+#[test]
+fn only_busbars_are_listed_and_a_bar_in_line_is_not_beside_it() {
+    let (mut p, id) = cabinet();
+    p.transact("rails", |tx| {
+        for (kind, x) in [(RailKind::DinRail, 50.0), (RailKind::Busbar, 650.0)] {
+            tx.execute(Command::AddRail {
+                structure: id,
+                x,
+                y: 400.0,
+                length: 100.0,
+                kind,
+                vertical: false,
+                width: 30.0,
+                height: 10.0,
+            })?;
+        }
+        // Starts exactly where the bars above end.
+        Ok(())
+    })
+    .expect("rails");
+    on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
+    let rows = cells(&p);
+    assert_eq!(rows.len(), 4, "{rows:?}");
+    assert_eq!(rows[3][7], "unknown", "{rows:?}");
+}
+
+#[test]
+fn a_whole_number_of_kiloamperes_is_a_current_too() {
+    let (mut p, _) = cabinet();
+    with_spacing(&mut p, 80.0);
+    p.transact("supply", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), novo_core::Value::Int(1));
+        })
+    })
+    .expect("set");
+    assert_eq!(cells(&p)[0][8], "2.5");
+}

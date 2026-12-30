@@ -53,5 +53,6 @@ fn a_rail_of_a_whole_bar_leaves_zero() {
     })
     .unwrap();
     let row = &StockBars.generate(&p).sections[0].text_rows()[0];
+    assert_eq!(row[0], "1");
     assert_eq!(row[3..], ["2000", "0"]);
 }
