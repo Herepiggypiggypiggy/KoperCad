@@ -94,6 +94,8 @@ pub fn circuits(project: &Project) -> Vec<Circuit> {
                     .find(|g| {
                         !group.is_empty()
                             && g.id != d.id
+                            && g.tag.function == d.tag.function
+                            && g.tag.location == d.tag.location
                             && text(g, "layout.group") == group
                             && g.properties.contains_key("rcd_ma")
                     })

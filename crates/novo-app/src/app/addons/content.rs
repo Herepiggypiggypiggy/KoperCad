@@ -15,6 +15,12 @@ use novo_workflow::palette::AddonEntry;
 use serde_json::{Value, json};
 
 use super::super::state::Leaving;
+
+/// Main fuse sizes the add-a-circuit form accepts under "Raise the main fuse to" (A): the board
+/// planner's standard ratings and the three sizes above them it accepts up to 125 A.
+const MAIN_FUSE_SIZES_A: [f64; 12] = [
+    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
+];
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
@@ -426,7 +432,7 @@ impl NovoApp {
     fn run_board_charging(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::board::{charging::plan_charging, kept};
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "Charging points need an open board project.");
+            self.message(Level::Error, "Charging points need an open board project.");
             return;
         };
         let props = &doc.project().info().properties;
@@ -436,7 +442,7 @@ impl NovoApp {
         };
         let Some((input, rows)) = kept::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a board from the board wizard (it keeps no room list). \
 Create the board with the board wizard of the Building kit first.",
             );
@@ -485,7 +491,7 @@ Create the board with the board wizard of the Building kit first.",
             })
             .unwrap_or_default();
         if added.is_empty() {
-            self.message(Level::Info, "Add at least one circuit row.");
+            self.message(Level::Error, "Add at least one circuit row.");
             return;
         }
         let wants_group = get("join").as_str() == Some("group");
@@ -504,7 +510,10 @@ Create the board with the board wizard of the Building kit first.",
         use novo_examples::board::addition::{plan_addition, used_circuit_number};
         use novo_examples::board::kept;
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            self.message(
+                Level::Error,
+                "Adding a circuit needs an open board project.",
+            );
             return;
         };
         let props = &doc.project().info().properties;
@@ -514,13 +523,37 @@ Create the board with the board wizard of the Building kit first.",
         };
         let Some((mut input, rows)) = kept::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a board from the board wizard (it keeps no room list). \
 Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
-        let raised = raise_main_a.filter(|a| *a > input.main_a);
+        let present_fuse = input.main_a;
+        let mut stays: Option<String> = None;
+        let raised = match raise_main_a {
+            Some(a) if !MAIN_FUSE_SIZES_A.contains(&a) => {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "{a} A is not a fuse size. Type one of {} under \"Raise the main fuse to\", or 0 to keep {present_fuse:.0} A.",
+                        MAIN_FUSE_SIZES_A
+                            .iter()
+                            .map(|s| format!("{s:.0}"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
+                );
+                return;
+            }
+            Some(a) if a <= present_fuse => {
+                stays = Some(format!(
+                    "The main fuse stays {present_fuse:.0} A: {a:.0} A is not above it, so nothing was raised."
+                ));
+                None
+            }
+            other => other,
+        };
         if let Some(a) = raised {
             input.main_a = a;
         }
@@ -552,8 +585,9 @@ Create the board with the board wizard of the Building kit first.",
             self.message(
                 Level::Error,
                 format!(
-                    "{} To add it anyway, type the new main fuse under \"Raise the main fuse to\" and add again.",
-                    add.notes.join(" ")
+                    "{} {}To add it anyway, type the new main fuse under \"Raise the main fuse to\" and add again.",
+                    add.notes.join(" "),
+                    stays.map(|s| format!("{s} ")).unwrap_or_default()
                 ),
             );
             return;
@@ -617,15 +651,21 @@ Create the board with the board wizard of the Building kit first.",
                     Some(value.clone().into()),
                 )?;
             }
+            // The demand of the whole board as it is now: the project checks compare this figure,
+            // so it follows every addition, not only a raised fuse.
+            let demand = novo_core::Value::Float((add.plan.demand_a * 10.0).round() / 10.0);
+            for key in ["board.demand_a", "incoming.demand_a"] {
+                novo_checks::standards::set_info_property(tx, key, Some(demand.clone()))?;
+            }
             if let Some(a) = raised {
-                // What the project checks compare the demand with.
-                for key in ["board.main_a", "incoming.rated_a"] {
-                    novo_checks::standards::set_info_property(
-                        tx,
-                        key,
-                        Some(novo_core::Value::Float(a)),
-                    )?;
-                }
+                // The fuse of the board's answers. `incoming.rated_a` stays what the main switch
+                // on the first sheet is drawn for, so the incoming-supply check keeps saying when
+                // the demand is above it, until the switch is changed.
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.main_a",
+                    Some(novo_core::Value::Float(a)),
+                )?;
             }
             // The fingerprint of the drawing as it is now (see the redraw that keeps positions).
             let fingerprint = novo_examples::board::kept::drawing_fingerprint(tx.project());
@@ -678,11 +718,14 @@ Create the board with the board wizard of the Building kit first.",
         for line in intro {
             self.message(Level::Info, line.clone());
         }
+        if let Some(note) = stays {
+            self.message(Level::Info, note);
+        }
         if let Some(a) = raised {
             self.message(
                 Level::Warning,
                 format!(
-                    "The main fuse is now {a:.0} A in the board's answers and checks. The main switch on the first sheet is not redrawn: change its part to match."
+                    "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {present_fuse:.0} A, and the project check keeps comparing the demand with {present_fuse:.0} A until you change them."
                 ),
             );
         }

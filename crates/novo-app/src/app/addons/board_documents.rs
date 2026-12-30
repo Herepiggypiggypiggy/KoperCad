@@ -79,7 +79,7 @@ impl NovoApp {
             .unwrap_or_default();
         if measured.is_empty() {
             self.message(
-                Level::Info,
+                Level::Error,
                 "Enter the measured values of at least one way (its number is the breaker -F<n>).",
             );
             return;

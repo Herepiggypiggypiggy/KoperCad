@@ -1095,8 +1095,76 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
             .map(|m| &m.text)
             .collect::<Vec<_>>()
     );
-    let main = doc.project().info().properties.get("board.main_a");
-    assert_eq!(main, Some(&novo_core::Value::Float(63.0)));
+    let props = &doc.project().info().properties;
+    assert_eq!(
+        props.get("board.main_a"),
+        Some(&novo_core::Value::Float(63.0))
+    );
+    // The demand the checks compare is the demand of the board as it is now, in both keys; the
+    // rating of the incoming switch stays what the first sheet is drawn for.
+    let demand = props.get("board.demand_a").cloned();
+    assert_eq!(demand, props.get("incoming.demand_a").cloned());
+    assert!(
+        matches!(demand, Some(novo_core::Value::Float(d)) if d > 0.0),
+        "{demand:?}"
+    );
+    assert_ne!(
+        props.get("incoming.rated_a"),
+        Some(&novo_core::Value::Float(63.0))
+    );
+}
+
+/// A figure that is no fuse size is refused with the sizes; a figure not above the present fuse
+/// keeps it and says so (the circuit is still added when it fits).
+#[test]
+fn the_raised_main_fuse_must_be_a_fuse_size_above_the_present_one() {
+    let (mut d, _dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Workshop", "appliance", 3500.0, 1)]),
+    );
+    added.insert("main_a".to_owned(), json!(47));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    assert!(d.app.wb.addons.refusal.is_some());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("47 A is not a fuse size")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    // 10 A is a size but not above the present fuse: the fuse stays and the refusal of the
+    // circuit that does not fit it is the old one.
+    added.insert("main_a".to_owned(), json!(10));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("nothing was raised")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert!(!d.app.backend.document().unwrap().can_undo());
 }
 
 #[test]

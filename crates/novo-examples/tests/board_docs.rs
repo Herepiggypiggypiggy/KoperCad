@@ -77,3 +77,82 @@ fn group_rcds_are_named_per_circuit_and_field_loads_are_not_bought() {
     assert!(!text.contains("LOAD-"), "field loads on the bill: {text}");
     assert!(text.contains("MCB-") || text.contains("RCBO-"));
 }
+
+/// A load that is given a real part is bought, so it comes back on the bill; a load that keeps
+/// the generator's placeholder stays off (strict review of PR 4830).
+#[test]
+fn a_field_load_with_a_real_part_is_on_the_bill() {
+    use novo_core::Device;
+    use novo_reports::Report;
+    let (input, rows) = presets::apartment();
+    let texts = spec_texts(&plan(&rows, &input).unwrap()).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+    let skipped: Vec<_> = doc
+        .project()
+        .devices()
+        .filter(|d| d.properties.contains_key("bom.skip"))
+        .map(|d| d.id)
+        .collect();
+    assert!(!skipped.is_empty());
+    let breaker_part = doc
+        .project()
+        .devices()
+        .filter(|d| !skipped.contains(&d.id))
+        .find_map(|d| {
+            d.parts.first().copied().filter(|p| {
+                doc.project()
+                    .part(*p)
+                    .is_some_and(|p| p.order_number.starts_with("MCB-"))
+            })
+        })
+        .expect("a breaker part");
+    let article = doc
+        .project()
+        .part(breaker_part)
+        .unwrap()
+        .order_number
+        .clone();
+    let before = format!(
+        "{:?}",
+        novo_reports::BillOfMaterials.generate(doc.project())
+    );
+    doc.transact("Give the load a part", |tx| {
+        tx.update::<Device>(skipped[0], |d| d.parts = vec![breaker_part])
+    })
+    .unwrap();
+    let after = format!(
+        "{:?}",
+        novo_reports::BillOfMaterials.generate(doc.project())
+    );
+    assert_ne!(before, after, "the bought load must appear: {article}");
+}
+
+/// A circuit names the group device of its own board only: with that device in another place
+/// (another board), nothing is named (strict review of PR 4830).
+#[test]
+fn a_circuit_names_the_group_device_of_its_own_board() {
+    use novo_core::Device;
+    let (input, rows) = presets::apartment();
+    let texts = spec_texts(&plan(&rows, &input).unwrap()).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+    let mine = circuits(doc.project())[0].rcd.clone();
+    assert!(mine.contains("group F101"), "{mine}");
+    let groups_here: Vec<_> = doc
+        .project()
+        .devices()
+        .filter(|d| d.properties.contains_key("rcd_ma") && d.tag.product == ["F101"])
+        .map(|d| d.id)
+        .collect();
+    assert_eq!(groups_here.len(), 1);
+    doc.transact("Move the group device to another board", |tx| {
+        tx.update::<Device>(groups_here[0], |d| d.tag.location = vec!["OTHER".into()])
+    })
+    .unwrap();
+    let after = circuits(doc.project())[0].rcd.clone();
+    assert!(
+        !after.contains("group F101"),
+        "named another board's device: {after}"
+    );
+}
