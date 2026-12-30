@@ -566,6 +566,11 @@ pub(crate) fn parts_for<'c>(
         .suggest(letter, "", 200)
         .into_iter()
         .filter(|p| {
+            // A safety function takes only parts that say they are for safety: a phase
+            // monitoring relay is not a safety relay (B7-1007).
+            if words[0] == "safety" && !says(p, "safety") {
+                return false;
+            }
             let f = p.function.to_lowercase();
             if f.is_empty() {
                 // The starter parts name no function: their keywords
@@ -575,6 +580,12 @@ pub(crate) fn parts_for<'c>(
                     symbol.keywords.iter().any(|sk| sk.to_lowercase() == k)
                 });
             }
+            // "converter" alone says nothing about what is converted: it offered frequency
+            // converters as power supplies (B7-1116). The part's other words must fit too.
+            if f.contains("converter") {
+                let text = format!("{} {}", symbol.name, symbol.keywords.join(" ")).to_lowercase();
+                return f.split_whitespace().all(|w| text.contains(w));
+            }
             words
                 .iter()
                 .any(|w| f.contains(w) || w.contains(f.as_str()))
@@ -583,6 +594,15 @@ pub(crate) fn parts_for<'c>(
         })
         .take(limit)
         .collect()
+}
+
+/// Whether the part's description or keywords hold `word`.
+fn says(part: &novo_parts::CatalogPart, word: &str) -> bool {
+    part.description.to_lowercase().contains(word)
+        || part
+            .keywords
+            .iter()
+            .any(|k| k.to_lowercase().contains(word))
 }
 
 // ---------------------------------------------------------------------------
@@ -1375,6 +1395,27 @@ mod tests {
         let parts = parts_for(&catalog, symbol, 3);
         assert!(!parts.is_empty(), "no part for the 3-pole main contactor");
         assert!(parts.iter().all(|p| p.description.contains("ontactor")));
+    }
+
+    /// The two wrong offers the walks found: a phase monitoring relay as a safety relay, and
+    /// frequency converters as power supplies.
+    #[test]
+    fn a_safety_relay_and_a_power_supply_are_offered_their_own_kind_of_part() {
+        let lib = library();
+        let catalog = Catalog::starter();
+        let offered = |id: &str| {
+            parts_for(&catalog, lib.get(id).unwrap(), 3)
+                .iter()
+                .map(|p| p.order_number.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(offered("iec/safety/relay"), ["777313"]);
+        let supplies = offered("iec/supplies/power_supply_dc");
+        assert!(!supplies.is_empty());
+        assert!(
+            supplies.iter().all(|o| !o.starts_with("GEN-VFD")),
+            "{supplies:?}"
+        );
     }
 
     #[test]

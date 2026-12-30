@@ -4,7 +4,7 @@
 # quoted app strings (the scorecard `claims` column stays n/a).
 format = 1
 id = "alu-320-sequence"
-version = 1
+version = 2
 status = "ready"
 title = "Build in the right order"
 title_nl = "Bouw in de juiste volgorde"
@@ -80,8 +80,8 @@ solve = [ { choose = 0 } ]
 options = ["Power wires, then control wires, then earth", "Earth first, then control wires, then power wires", "Shortest wire first, whatever it carries"]
 options_nl = ["Eerst vermogensdraden, dan stuurdraden, dan aarde", "Eerst aarde, dan stuurdraden, dan vermogensdraden", "De kortste draad eerst, wat hij ook voert"]
 answer = 0
-why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire, it is not a reading of your schematic."
-why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad, het is geen lezing van je schema."
+why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire and whether it is on a motor or on main poles, it is not a reading of your schematic."
+why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad en of hij op een motor of op hoofdpolen zit, het is geen lezing van je schema."
 
 [[step]]
 id = "waits"

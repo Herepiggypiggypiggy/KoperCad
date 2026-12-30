@@ -79,19 +79,14 @@ impl eframe::App for NovoApp {
         }
         crate::display::track(ui.ctx());
         self.wb.live.popup_at_start = egui::Popup::is_any_open(ui.ctx());
-        // The window's close button asks like File > Quit does.
         let ctx = ui.ctx().clone();
+        // Edited recipes are asked about first; the project's own question waits for the next
+        // press, so that two windows never ask at once.
         if ctx.input(|i| i.viewport().close_requested()) && self.ask_about_recipes_before_closing()
         {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-        }
-        if !self.quitting
-            && ctx.input(|i| i.viewport().close_requested())
-            && self.is_open()
-            && self.is_dirty()
-        {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.leave_then(&ctx, Leaving::Quit);
+        } else {
+            self.answer_the_close_button(&ctx);
         }
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
         let pass = std::time::Instant::now();

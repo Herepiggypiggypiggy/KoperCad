@@ -205,6 +205,8 @@ pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     if let Some(mm2) = spec.example.default_mm2 {
         fill_sections(tx, mm2)?;
     }
+    // The new circuits' cables need blocks that hold them, before the strips are placed.
+    novo_checks::use_larger_blocks(tx)?;
     place_new_devices(tx, spec)
 }
 

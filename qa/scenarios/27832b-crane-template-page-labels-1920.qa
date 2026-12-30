@@ -1,0 +1,34 @@
+@title Crane template: the arrow names on the main contactor and bridge travel pages stay in the frame
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-264: arrow names and restart references ran off the sheet and over each other.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+key Enter
+wait 10
+expect "Rated load"
+scroll 1700 500 -900
+wait 4
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+click 1905 72
+wait 6
+key PageDown
+wait 10
+expect "Main contactor and emergency stop"
+key ctrl+0
+wait 10
+shot main-page
+key PageDown
+wait 10
+expect "Bridge travel"
+key ctrl+0
+wait 10
+shot bridge-page
