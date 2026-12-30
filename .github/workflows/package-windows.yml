@@ -239,10 +239,6 @@ jobs:
           $summary | Add-Content $env:GITHUB_STEP_SUMMARY
           $summary
 
-      - name: TEMPORARY Yes on the data question (removed before merge)
-        shell: pwsh
-        run: scripts\uninstall-yes-test.ps1 -Setup (Get-ChildItem dist\KoperCAD-*-setup.exe)[0].FullName
-
       - name: Portable zip, build info and checksums
         shell: pwsh
         run: |
