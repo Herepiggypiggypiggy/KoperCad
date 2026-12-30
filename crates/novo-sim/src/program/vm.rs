@@ -545,6 +545,16 @@ impl Runtime {
             Some(Cell::Val(t, _)) => *t,
             _ => return Err(format!("`{name}` is a block instance, not a value")),
         };
+        if self
+            .program
+            .vars
+            .iter()
+            .any(|d| d.name.eq_ignore_ascii_case(name) && d.constant)
+        {
+            return Err(format!(
+                "`{name}` is a constant; change it in the program text"
+            ));
+        }
         let t = text.trim();
         let value = match ty {
             DataType::Str => Value::Str(super::value::Str::new(text)),
@@ -556,14 +566,26 @@ impl Runtime {
             DataType::Time => Value::Time(
                 parse_time(t).ok_or_else(|| format!("`{t}` is not a time such as T#2s"))?,
             ),
-            t2 if t2.is_real() => Value::Real(
-                t.parse::<f64>()
-                    .map_err(|_| format!("`{t}` is not a number"))?,
-            ),
-            _ => Value::Int(
-                t.parse::<i64>()
-                    .map_err(|_| format!("`{t}` is not a whole number"))?,
-            ),
+            t2 if t2.is_real() => {
+                let r = t
+                    .parse::<f64>()
+                    .map_err(|_| format!("`{t}` is not a number"))?;
+                if !r.is_finite() {
+                    return Err(format!("`{t}` is not a number"));
+                }
+                Value::Real(r)
+            }
+            int => {
+                let i = parse_int(t).ok_or_else(|| format!("`{t}` is not a whole number"))?;
+                if int.wrap(i) != i {
+                    return Err(format!(
+                        "{i} does not fit {} (it would be stored as {})",
+                        int.name(),
+                        int.wrap(i)
+                    ));
+                }
+                Value::Int(i)
+            }
         };
         if self.set(name, value) {
             Ok(())
@@ -724,11 +746,13 @@ impl Runtime {
             return self.fault(s.line, "the scan took too long (watchdog)");
         }
         let line = s.line;
-        if let Some(c) = &mut self.cover {
-            c.lines.insert(line);
-        }
-        if let Some(p) = &mut self.profile {
-            *p.entry(line).or_insert(0) += 1;
+        if !s.synthetic {
+            if let Some(c) = &mut self.cover {
+                c.lines.insert(line);
+            }
+            if let Some(p) = &mut self.profile {
+                *p.entry(line).or_insert(0) += 1;
+            }
         }
         match &s.kind {
             StmtKind::Assign(target, e) => {
@@ -1064,4 +1088,17 @@ fn parse_time(text: &str) -> Option<i64> {
         let us = total.round() as i64;
         if negative { -us } else { us }
     })
+}
+
+/// A whole number as typed: decimal, or with an IEC base such as `16#FF`, `2#1010` or `8#17`.
+fn parse_int(t: &str) -> Option<i64> {
+    let t = t.trim().replace('_', "");
+    if let Some((base, digits)) = t.split_once('#') {
+        let base: u32 = base.parse().ok()?;
+        if !matches!(base, 2 | 8 | 16) {
+            return None;
+        }
+        return i64::from_str_radix(digits, base).ok();
+    }
+    t.parse::<i64>().ok()
 }

@@ -38,5 +38,12 @@ click_text "Recorder"
 wait 60
 expect_scene "recorder row run"
 expect_scene "recorder row start"
+wait 20
+click 606 80
+wait 20
+click 650 442
+text start
+wait 30
+shot 02a-filtered
 shot 02-recorder
 check_layout

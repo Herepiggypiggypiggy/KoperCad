@@ -93,7 +93,7 @@ impl DataType {
     }
 
     /// Wraps an integer to the width of the type.
-    fn wrap(self, v: i64) -> i64 {
+    pub(crate) fn wrap(self, v: i64) -> i64 {
         match self {
             DataType::Sint => i64::from(v as i8),
             DataType::Int => i64::from(v as i16),

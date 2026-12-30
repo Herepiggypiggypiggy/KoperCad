@@ -46,9 +46,34 @@ fn text_that_does_not_fit_says_why_and_changes_nothing() {
         assert!(e.contains(why), "{name} {text}: {e}");
     }
     assert_eq!(r.value_of("n").unwrap().as_int(), 7);
-    // A value outside the type wraps the way the type does, it is not refused.
-    r.write_text("u", "300").unwrap();
-    assert_eq!(r.value_of("u").unwrap().as_int(), 44);
+    // A value outside the type is refused with the reason, nothing is stored.
+    for text in ["300", "-1"] {
+        let e = r.write_text("u", text).unwrap_err();
+        assert!(e.contains("does not fit USINT"), "{text}: {e}");
+    }
+    assert_eq!(r.value_of("u").unwrap().as_int(), 0);
+    r.write_text("u", "255").unwrap();
+    assert_eq!(r.value_of("u").unwrap().as_int(), 255);
+    r.write_text("u", "16#FF").unwrap();
+    assert!(r.write_text("n", "40000").unwrap_err().contains("INT"));
+    for text in ["nan", "inf", "-inf"] {
+        assert!(
+            r.write_text("r", text)
+                .unwrap_err()
+                .contains("not a number")
+        );
+    }
+}
+
+#[test]
+fn a_constant_cannot_be_written_from_the_watch_table() {
+    let p = Program::parse(
+        "PROGRAM P\nVAR CONSTANT lim : INT := 50; END_VAR\nVAR x : INT; END_VAR\nx := lim;\nEND_PROGRAM",
+    )
+    .unwrap();
+    let mut r = Runtime::new(p);
+    let e = r.write_text("lim", "80").unwrap_err();
+    assert!(e.contains("constant"), "{e}");
 }
 
 #[test]
@@ -63,14 +88,8 @@ fn the_trend_exports_one_line_per_sample() {
     let lines: Vec<&str> = csv.lines().collect();
     assert_eq!(lines[0], "scan,seconds,n");
     assert_eq!(lines.len(), 4);
-    assert!(
-        lines[1].ends_with(",1") || lines[1].ends_with(",0"),
-        "{csv}"
-    );
-    assert!(
-        lines[3].ends_with(",3") || lines[3].ends_with(",2"),
-        "{csv}"
-    );
+    assert!(lines[1].ends_with(",1"), "{csv}");
+    assert!(lines[3].ends_with(",3"), "{csv}");
 }
 
 #[test]
@@ -97,4 +116,26 @@ fn a_profile_counts_the_runs_of_each_line() {
     assert!(!top.iter().any(|(l, _)| *l == 7), "the branch never ran");
     r.stop_profile();
     assert!(r.profile_top(5).is_empty());
+}
+
+#[test]
+fn an_il_loop_counts_each_line_once_per_run() {
+    // A store runs once per pass and the jump line once per pass: the compiler's own
+    // accumulator copies and loop bookkeeping are not lines of the author's.
+    let src = "PROGRAM P\nVAR sum : INT; i : INT; END_VAR\nIL\n    LD 0\n    ST sum\n    LD 0\n    ST i\nagain: LD i\n    ADD 1\n    ST i\n    LD sum\n    ADD i\n    ST sum\n    LD i\n    LT 5\n    JMPC again\nEND_IL;\nEND_PROGRAM";
+    let mut r = Runtime::new(Program::parse(src).unwrap());
+    r.record_profile();
+    r.scan(10_000).unwrap();
+    let count = |line: u32| {
+        r.profile_top(50)
+            .into_iter()
+            .find(|(l, _)| *l == line)
+            .map(|(_, n)| n)
+    };
+    assert_eq!(count(5), Some(1), "ST sum before the loop");
+    assert_eq!(count(7), Some(1), "ST i before the loop");
+    assert_eq!(count(10), Some(5), "ST i in the loop");
+    assert_eq!(count(13), Some(5), "ST sum in the loop");
+    assert_eq!(count(16), Some(5), "the jump line, once per pass");
+    assert_eq!(r.value_of("sum").unwrap().as_int(), 15);
 }

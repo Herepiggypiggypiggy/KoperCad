@@ -1,5 +1,6 @@
 @title PLC program window: Apply changes replaces the running program and keeps its values
 @area Simulation
+@sizes 1366x768
 # Run the Language example, then press Apply changes: the CPU keeps running, nothing restarts.
 fresh
 wait 10
@@ -19,6 +20,17 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
+click_text "Close"
+wait 20
+click 1250 433
+wait 10
+key End
+wait 6
+text  (* edited *)
+wait 10
+wait 10
+expect "edited"
+shot 00-edited
 click_text "Apply changes"
 wait 20
 expect "variable(s) kept"

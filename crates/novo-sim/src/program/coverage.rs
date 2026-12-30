@@ -57,7 +57,9 @@ impl CoverageTargets {
 
     fn walk(&mut self, stmts: &[Stmt]) {
         for s in stmts {
-            self.lines.insert(s.line);
+            if !s.synthetic {
+                self.lines.insert(s.line);
+            }
             match &s.kind {
                 StmtKind::If(arms, other) => {
                     for i in 0..=arms.len() {

@@ -1406,7 +1406,19 @@ impl Parser<'_> {
     }
 
     fn stmt(&self, line: u32, kind: StmtKind) -> Stmt {
-        Stmt { line, kind }
+        Stmt {
+            line,
+            kind,
+            synthetic: false,
+        }
+    }
+
+    /// A statement the compiler adds: it runs, but the profile and the coverage skip it.
+    fn synth(&self, line: u32, kind: StmtKind) -> Stmt {
+        Stmt {
+            synthetic: true,
+            ..self.stmt(line, kind)
+        }
     }
 
     fn statement(&mut self, out: &mut Vec<Stmt>) -> Res<()> {

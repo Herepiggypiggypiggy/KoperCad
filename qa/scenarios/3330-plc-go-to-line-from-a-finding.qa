@@ -19,7 +19,7 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
-click_text "Live potentials"
+click_text "Close"
 wait 30
 scroll 1100 600 -300
 wait 10
@@ -28,5 +28,9 @@ wait 20
 click_text "Go to"
 wait 20
 expect "Program check"
+wait 20
+scroll 1100 600 400
+scroll 1700 600 400
+wait 20
 shot 01-goto
 check_layout
