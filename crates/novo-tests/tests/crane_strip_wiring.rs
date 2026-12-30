@@ -48,7 +48,12 @@ fn looped(project: &Project) -> Vec<String> {
 fn no_wire_of_the_default_crane_loops_under_a_strip_terminal() {
     let project = crane_kit::default_crane_project();
     let found = looped(&project);
-    assert!(found.is_empty(), "{} looped:\n{}", found.len(), found.join("\n"));
+    assert!(
+        found.is_empty(),
+        "{} looped:\n{}",
+        found.len(),
+        found.join("\n")
+    );
 }
 
 /// A strip names itself before a terminal further than 20 mm from the one before it, and the tag
@@ -65,7 +70,9 @@ fn no_strip_tag_of_the_default_crane_prints_over_a_terminal() {
     let mut found = Vec::new();
     for &(page, x, y) in &terminals {
         if x < 24.0 {
-            found.push(format!("{page:?}: ({x}, {y}) has no room for its tag in the frame"));
+            found.push(format!(
+                "{page:?}: ({x}, {y}) has no room for its tag in the frame"
+            ));
         }
         let before = terminals
             .iter()
@@ -73,7 +80,9 @@ fn no_strip_tag_of_the_default_crane_prints_over_a_terminal() {
             .map(|t| x - t.1)
             .fold(f64::MAX, f64::min);
         if before > 20.0 && before < 28.0 {
-            found.push(format!("{page:?}: ({x}, {y}) stands {before} mm after its neighbour"));
+            found.push(format!(
+                "{page:?}: ({x}, {y}) stands {before} mm after its neighbour"
+            ));
         }
     }
     assert!(found.is_empty(), "{}", found.join("\n"));
