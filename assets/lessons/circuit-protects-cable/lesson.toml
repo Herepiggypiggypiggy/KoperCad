@@ -129,10 +129,10 @@ id = "read"
 title = "Read the verdict"
 title_nl = "Lees het oordeel"
 text = """
-Open Check > Calculations again and look at -Q1 on the Circuits tab: Overload passes. Its line reads Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A: the load is at most the device rating, and the device rating is at most what the cable may carry (Iz). That is the rule of NEN 1010 clause 433.1. Iz comes from the program's planning tables, which the window says.
+Open Check > Calculations again and look at -Q1 on the Circuits tab: Overload passes. Its line reads Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A: the load is at most the device rating, and the device rating is at most what the cable may carry (Iz). That is the rule of IEC 60364-4-43 section 433.1, as the window says. Iz comes from the program's planning tables, which the window says.
 """
 text_nl = """
-Open Check > Calculations opnieuw en kijk op het tabblad Circuits naar -Q1: Overload slaagt. De regel zegt Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A: de belasting is hoogstens de nominale waarde van het apparaat, en die is hoogstens wat de kabel mag voeren (Iz). Dat is de regel van NEN 1010 clausule 433.1. Iz komt uit de planningstabellen van het programma, wat het venster zegt.
+Open Check > Calculations opnieuw en kijk op het tabblad Circuits naar -Q1: Overload slaagt. De regel zegt Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A: de belasting is hoogstens de nominale waarde van het apparaat, en die is hoogstens wat de kabel mag voeren (Iz). Dat is de regel van IEC 60364-4-43 paragraaf 433.1, die het venster noemt (de Nederlandse NEN 1010 kent dezelfde regel). Iz komt uit de planningstabellen van het programma, wat het venster zegt.
 """
 manual = "a reading step: the learner reads the Overload row"
 

@@ -499,7 +499,8 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
     // The bar is drawn beside the content; leaving room for it keeps this area from being a
     // fraction of a point wider than the pane, which showed a sideways scrollbar for nothing.
     let room = (ui.available_width() - ui.spacing().scroll.allocated_width() - 2.0).max(100.0);
-    egui::ScrollArea::vertical().max_width(room).show(ui, |ui| {
+    let docked = super::panel::is_docked(ui.ctx(), "Safety functions");
+    let mut content = |ui: &mut egui::Ui| {
         widgets::section_label(ui, "Required performance level (risk graph, annex A)");
         ui.horizontal_wrapped(|ui| {
             ui.label("Severity");
@@ -584,7 +585,16 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         if ui.button("Copy as text").clicked() {
             *copy = Some(win.text());
         }
-    });
+    };
+    // Docked, the pane scrolls the whole window: a scroll area of its own inside it drew its
+    // bar beside the content and made the pane 10 px wider than offered (a sideways bar).
+    if docked {
+        content(ui);
+    } else {
+        egui::ScrollArea::vertical()
+            .max_width(room)
+            .show(ui, content);
+    }
 }
 
 fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f64) {
@@ -592,6 +602,8 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f
     for (i, p) in list.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(140.0));
+            // A segmented control is a group and does not wrap by itself.
+            functions::wrap_before(ui, 240.0);
             segment(
                 ui,
                 &mut p.basis,
@@ -648,6 +660,7 @@ fn subsystem(
             ui.horizontal_wrapped(|ui| {
                 ui.label("Name");
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(200.0));
+                functions::wrap_before(ui, 200.0);
                 ui.label("Category");
                 segment(
                     ui,

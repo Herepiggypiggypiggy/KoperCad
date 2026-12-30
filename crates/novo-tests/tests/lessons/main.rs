@@ -12,5 +12,6 @@ mod documents;
 mod overlaps;
 mod plc;
 mod progression;
+mod sample_projects;
 mod standard;
 mod terminals;

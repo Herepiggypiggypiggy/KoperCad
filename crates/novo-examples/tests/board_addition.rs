@@ -222,3 +222,30 @@ fn an_induction_hob_goes_three_phase_above_the_single_phase_limit_and_says_what_
         add.notes
     );
 }
+
+/// PW-B-241: two charging points added to a small one-phase board leave no cabinet error
+/// (strips overlap, rail too short, cable entries).
+#[test]
+fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
+    use novo_examples::board::charging::plan_charging;
+    let (mut input, _) = presets::apartment();
+    input.main_a = 80.0;
+    let rows = vec![
+        row("Lighting", "lighting", 600.0, 1, 15.0),
+        row("Sockets", "sockets", 2300.0, 1, 18.0),
+        row("Kitchen", "kitchen", 3000.0, 1, 12.0),
+    ];
+    let mut doc = drawn(&rows, &input);
+    let c = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap();
+    let add = plan_addition(&rows, &input, &c.rows, &[], 0).unwrap();
+    assert!(add.main_ok, "{:?}", add.notes);
+    let page = next_page_number(doc.project());
+    let spec = spec_addition(&add.plan, add.first_new, page).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    let errors: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity == novo_checks::Severity::Error)
+        .map(|p| p.message)
+        .collect();
+    assert!(errors.is_empty(), "{errors:#?}");
+}

@@ -142,3 +142,88 @@ fn the_roles_come_back_too() {
             .any(|s| matches!(&s.role, SymbolRole::Terminal { terminals } if terminals.len() == 1))
     );
 }
+
+/// A cable deleted after the export comes back on the wires it was on, and the
+/// preview names it without adding a location the tags already use.
+#[test]
+fn a_deleted_cable_comes_back_on_its_wires() {
+    let mut doc = Document::new(drawn());
+    let wire = doc.project().wires().next().unwrap().id;
+    let (cable, _) = doc
+        .transact("cable", |tx| {
+            tx.update::<novo_core::Wire>(wire, |w| w.number = Some("5".into()))?;
+            tx.add_device(tag("=A1+FLD-M1"), "Motor")?;
+            let core = novo_core::CableCore {
+                wire: Some(wire),
+                ..novo_core::CableCore::new("1")
+            };
+            tx.add_cable(tag("=A1-W0"), vec![core, novo_core::CableCore::new("2")])
+        })
+        .unwrap();
+    let text = export_project(doc.project(), &AmlOptions::default()).text;
+    doc.transact("delete", |tx| tx.remove(cable)).unwrap();
+
+    let plan = plan_import(doc.project(), &read_aml(&text).unwrap());
+    let summary = plan.summary();
+    assert!(summary.contains("0 sections or locations"), "{summary}");
+    assert!(summary.contains("New: =A1-W0."), "{summary}");
+    plan.apply(&mut doc).unwrap();
+    let back = doc.project().cables().next().unwrap();
+    assert_eq!(back.cores[0].wire, Some(wire));
+    assert_eq!(back.cores[1].wire, None);
+}
+
+/// A supply cable runs from the supply points to the terminals, where the
+/// same number also sits on the wire behind the terminal.
+#[test]
+fn a_cable_from_supply_points_finds_its_wire_again() {
+    let mut doc = Document::new(drawn());
+    let (cable_wire, _) = doc
+        .transact("supply", |tx| {
+            let page = tx.project().pages().next().unwrap().id;
+            let strip = tx
+                .project()
+                .symbols()
+                .find(|s| matches!(s.role, SymbolRole::Terminal { .. }))
+                .unwrap()
+                .id;
+            let l1 = tx.add_potential("L1", novo_core::PotentialKind::Line)?;
+            let from = tx.place_symbol(
+                page,
+                "iec/references/interruption",
+                Placement::at(Point::new(84.0, 20.0)),
+                vec![Pin::new("1", 0.0, 0.0).with_direction(Direction::Down)],
+                SymbolRole::PotentialFeed { potential: l1 },
+            )?;
+            let supply = tx.connect(PinRef::new(from, 0), PinRef::new(strip, 0))?;
+            tx.update::<novo_core::Wire>(supply, |w| w.number = Some("1".into()))?;
+            let others: Vec<_> = tx
+                .project()
+                .wires()
+                .map(|w| w.id)
+                .filter(|w| *w != supply)
+                .collect();
+            for w in others {
+                tx.update::<novo_core::Wire>(w, |w| w.number = Some("1".into()))?;
+            }
+            Ok(supply)
+        })
+        .unwrap();
+    let (cable, _) = doc
+        .transact("cable", |tx| {
+            let core = novo_core::CableCore {
+                wire: Some(cable_wire),
+                ..novo_core::CableCore::new("1")
+            };
+            tx.add_cable(tag("=A1-W0"), vec![core])
+        })
+        .unwrap();
+    let text = export_project(doc.project(), &AmlOptions::default()).text;
+    doc.transact("delete", |tx| tx.remove(cable)).unwrap();
+    let plan = plan_import(doc.project(), &read_aml(&text).unwrap());
+    plan.apply(&mut doc).unwrap();
+    assert_eq!(
+        doc.project().cables().next().unwrap().cores[0].wire,
+        Some(cable_wire)
+    );
+}

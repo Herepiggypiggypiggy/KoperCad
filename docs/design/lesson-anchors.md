@@ -354,6 +354,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `status.page_locked`: {ui:status.page_locked} shows **Page locked**
 - `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet**
 - `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning**
 - `switcher.learn`: {ui:switcher.learn} shows **Learn**
