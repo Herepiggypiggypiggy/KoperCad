@@ -357,3 +357,127 @@ fn a_supply_renamed_behind_a_block_does_not_short_against_itself() {
         "a bridge between two phases is still a short"
     );
 }
+
+/// A reversing starter behind a breaker, its motor wires named: one contactor in is one phase on
+/// each wire, both in is a dead short that the new names must not hide.
+#[test]
+fn a_reversing_starter_with_both_contactors_in_is_still_a_short() {
+    let at_in = |k1: bool, k2: bool| {
+        let mut doc = Document::default();
+        let mut made = None;
+        doc.transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let breaker: Vec<_> = (0..2)
+                .map(|i| put(tx, page, "iec/contacts/no", i as f64 * 40.0, &["1", "2"]))
+                .collect();
+            let k: Vec<_> = (0..4)
+                .map(|i| {
+                    put(
+                        tx,
+                        page,
+                        "iec/contacts/no",
+                        100.0 + i as f64 * 40.0,
+                        &["1", "2"],
+                    )
+                })
+                .collect();
+            for &s in breaker.iter().chain(&k) {
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            }
+            for (i, name) in ["L1", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(breaker[i], 0))?;
+                // K1 takes L1 straight through, K2 crosses.
+                tx.connect(Endpoint::pin(breaker[i], 1), Endpoint::pin(k[i], 0))?;
+                tx.connect(Endpoint::pin(k[i], 0), Endpoint::pin(k[2 + i], 0))?;
+            }
+            for (i, name) in ["U", "W"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, 200.0 + i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(k[i], 1), Endpoint::pin(f, 1))?;
+                tx.connect(Endpoint::pin(k[2 + (1 - i)], 1), Endpoint::pin(f, 1))?;
+            }
+            made = Some((breaker, k));
+            Ok(())
+        })
+        .unwrap();
+        let (breaker, k) = made.unwrap();
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let mut poles = PoleState::all_open();
+        for &q in &breaker {
+            poles.set(q, 0, true);
+        }
+        for (i, &s) in k.iter().enumerate() {
+            poles.set(s, 0, if i < 2 { k1 } else { k2 });
+        }
+        let settled = settle(project, &netlist, &poles, &none, &none);
+        let name = |p| project.potential(p).unwrap().name.clone();
+        match settled.solution.of(&netlist, Endpoint::pin(k[0], 0)) {
+            novo_sim::Live::Carries(p) => vec![name(*p)],
+            novo_sim::Live::Shorted(p) => p.iter().map(|&p| name(p)).collect(),
+            novo_sim::Live::Dead => Vec::new(),
+        }
+    };
+    assert_eq!(at_in(true, false), ["L1"]);
+    assert_eq!(at_in(false, true), ["L1"]);
+    assert_eq!(at_in(true, true), ["L1", "L3"]);
+}
+
+/// PW-B-318: the converter's output wire has no name of its own, and a block behind it gives it
+/// two. That is still one conductor.
+#[test]
+fn an_unnamed_converter_output_named_twice_behind_a_block_is_no_short() {
+    let mut doc = Document::default();
+    let (block, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l = tx.add_potential("L1", Line)?;
+            let n = tx.add_potential("N", PotentialKind::Neutral)?;
+            let transformer = tx.place_symbol(
+                page,
+                "iec/transformers/transformer_1ph",
+                Placement::at(Point::new(0.0, 40.0)),
+                vec![
+                    Pin::new("1.1", 0.0, 0.0),
+                    Pin::new("1.2", 4.0, 0.0),
+                    Pin::new("L+", 0.0, 8.0),
+                    Pin::new("L-", 4.0, 8.0),
+                ],
+                SymbolRole::Unassigned,
+            )?;
+            for (pin, p) in [(0u16, l), (1, n)] {
+                let f = feed(tx, page, f64::from(pin) * 8.0, p);
+                tx.connect(
+                    Endpoint::pin(f, 1),
+                    Endpoint::pin(transformer, u16::from(pin)),
+                )?;
+            }
+            let block = put(tx, page, "iec/modules/module_box_3", 40.0, &["1", "2", "3"]);
+            tx.update::<novo_core::SymbolInstance>(block, |s| {
+                s.pass_through = vec![vec![0, 1, 2]]
+            })?;
+            tx.connect(Endpoint::pin(transformer, 2), Endpoint::pin(block, 0))?;
+            for (pin, name) in [(1u16, "24A"), (2, "24B")] {
+                let p = tx.add_potential(name, PotentialKind::DcPositive)?;
+                let r = feed(tx, page, 60.0 + f64::from(pin) * 8.0, p);
+                tx.connect(Endpoint::pin(block, pin), Endpoint::pin(r, 1))?;
+            }
+            Ok(block)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let poles = novo_sim::rest_state(project);
+    // Twice: the outlets are fed once the converter's inputs are known to be live.
+    let first = settle(project, &netlist, &poles, &none, &none);
+    let settled = settle(project, &netlist, &poles, &none, &first.energized);
+    let live = settled.solution.of(&netlist, Endpoint::pin(block, 0));
+    assert!(
+        matches!(live, novo_sim::Live::Carries(_)),
+        "one conductor, got {live:?}"
+    );
+}

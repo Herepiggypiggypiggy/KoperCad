@@ -37,6 +37,26 @@ struct Outlet {
     potential: PotentialId,
     net: usize,
     through: Through,
+    /// Where the conductor behind a pole or a converter comes from.
+    front: Front,
+}
+
+/// What stands in front of an outlet.
+#[derive(Debug)]
+enum Front {
+    /// The input net of its pole: the names are read by walking upstream from it.
+    Pole(usize),
+    /// A converter output, with the names it carries.
+    Output(usize, Vec<PotentialId>),
+    /// Nothing that can be read.
+    Unknown,
+}
+
+/// What a name comes from: an earlier name, or the unnamed conductor in front of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Origin {
+    Name(PotentialId),
+    Net(usize),
 }
 
 #[derive(Debug, Default)]
@@ -46,10 +66,10 @@ pub(crate) struct Outlets {
     distributed: BTreeSet<(usize, PotentialId)>,
     /// By outlet net and potential: the distributed nets the name joins to it.
     joins: BTreeMap<(usize, PotentialId), Vec<usize>>,
-    /// By a name given behind a switch or a converter: the names of the same conductor in front
-    /// of it (`CE` behind a breaker is the control transformer's `L+`, `MB1` behind the main
-    /// contactor is `MA1`).
-    renames: BTreeMap<PotentialId, BTreeSet<PotentialId>>,
+    /// By net, the ways across a symbol towards the supply: `(symbol, group, to)`.
+    upstream: Vec<Vec<(SymbolId, usize, usize)>>,
+    /// The names each net is drawn with.
+    drawn: Vec<Vec<PotentialId>>,
 }
 
 impl Outlets {
@@ -112,34 +132,106 @@ impl Outlets {
             .map(|((from, _), _)| *from)
     }
 
-    /// Takes the later names out of `met` where the earlier name of the same conductor is there
-    /// too: a supply does not short against itself under a second name.
-    pub(crate) fn one_name(&self, met: &mut Vec<PotentialId>) {
+    /// Where names meet, reads a name given further down a conductor as what feeds it now: a
+    /// supply does not short against itself under a second name (`MB1` and `MC1` behind the
+    /// main contactor are `MA1`). What is left over still meets, and is a short.
+    pub(crate) fn one_name(&self, met: &mut Vec<PotentialId>, state: &PoleState, fed: &[bool]) {
         if met.len() < 2 {
             return;
         }
-        let all = met.clone();
-        met.retain(|p| {
-            !all.iter()
-                .any(|q| self.renamed(*p, *q) && !self.renamed(*q, *p))
-        });
-    }
-
-    /// Whether `later` is a name given further down the conductor named `earlier`.
-    fn renamed(&self, later: PotentialId, earlier: PotentialId) -> bool {
-        let mut seen = BTreeSet::from([later]);
-        let mut queue = vec![later];
-        while let Some(at) = queue.pop() {
-            for &before in self.renames.get(&at).into_iter().flatten() {
-                if before == earlier {
-                    return true;
-                }
-                if seen.insert(before) {
-                    queue.push(before);
-                }
+        let mut origins = BTreeMap::new();
+        for &name in met.iter() {
+            for origin in self.origins(name, state, fed) {
+                // The first met name stands for an unnamed conductor.
+                origins.entry(origin).or_insert(name);
             }
         }
-        false
+        let mut left: Vec<PotentialId> = origins
+            .iter()
+            .map(|(origin, &stands_for)| match *origin {
+                Origin::Name(p) => p,
+                Origin::Net(_) => stands_for,
+            })
+            .collect();
+        left.sort();
+        left.dedup();
+        *met = left;
+    }
+
+    /// The origins of `name`: itself, unless a closed and fed pole or a live converter gives it.
+    fn origins(&self, name: PotentialId, state: &PoleState, fed: &[bool]) -> BTreeSet<Origin> {
+        let mut out = BTreeSet::new();
+        let mut seen = BTreeSet::from([name]);
+        let mut queue = vec![name];
+        while let Some(at) = queue.pop() {
+            let mut given = false;
+            for (outlet, _) in self
+                .outlets
+                .iter()
+                .zip(fed)
+                .filter(|(o, fed)| o.potential == at && **fed)
+            {
+                for origin in self.in_front(outlet, state) {
+                    match origin {
+                        Origin::Name(p) if p == at => {}
+                        Origin::Name(p) => {
+                            given = true;
+                            if seen.insert(p) {
+                                queue.push(p);
+                            }
+                        }
+                        Origin::Net(_) => {
+                            given = true;
+                            out.insert(origin);
+                        }
+                    }
+                }
+            }
+            if !given {
+                out.insert(Origin::Name(at));
+            }
+        }
+        if out.is_empty() {
+            out.insert(Origin::Name(name));
+        }
+        out
+    }
+
+    /// The names on the conductor in front of `outlet`, through closed poles; the far end of
+    /// an unnamed one.
+    fn in_front(&self, outlet: &Outlet, state: &PoleState) -> Vec<Origin> {
+        let start = match &outlet.front {
+            Front::Pole(net) => *net,
+            Front::Output(net, names) => {
+                return if names.is_empty() {
+                    vec![Origin::Net(*net)]
+                } else {
+                    names.iter().map(|&p| Origin::Name(p)).collect()
+                };
+            }
+            Front::Unknown => return Vec::new(),
+        };
+        let mut seen = BTreeSet::from([start]);
+        let mut queue = vec![start];
+        let mut names = Vec::new();
+        while let Some(net) = queue.pop() {
+            if !self.drawn[net].is_empty() {
+                names.extend(self.drawn[net].iter().map(|&p| Origin::Name(p)));
+                continue;
+            }
+            queue.extend(
+                self.upstream[net]
+                    .iter()
+                    .filter(|&&(symbol, group, _)| state.is_closed(symbol, group))
+                    .map(|step| step.2)
+                    .filter(|&n| seen.insert(n)),
+            );
+        }
+        if names.is_empty() {
+            // The same conductor gives the same set of nets, whichever pole asks.
+            names.extend(seen.first().map(|&n| Origin::Net(n)));
+        }
+        names
     }
 
     /// The nets an outlet net feeds by name.
@@ -232,27 +324,6 @@ fn to_supply(
     None
 }
 
-/// The names on the conductor that arrives at `input`: the first named nets met walking
-/// upstream, through terminals, blocks and poles from their output to their input only.
-fn names_upstream(nets: &[Net], from_net: &[Vec<Step<'_>>], input: usize) -> Vec<PotentialId> {
-    let mut seen = BTreeSet::from([input]);
-    let mut queue = vec![input];
-    let mut names = Vec::new();
-    while let Some(net) = queue.pop() {
-        if !nets[net].defined.is_empty() {
-            names.extend(nets[net].defined.iter().copied());
-            continue;
-        }
-        queue.extend(
-            from_net[net]
-                .iter()
-                .map(|step| step.3)
-                .filter(|&n| seen.insert(n)),
-        );
-    }
-    names
-}
-
 /// The named nets at `output` or past the terminals and blocks behind it, away from `input`.
 fn named_after(nets: &[Net], joined: &[Vec<usize>], output: usize, input: usize) -> Vec<usize> {
     let mut seen = BTreeSet::from([input, output]);
@@ -318,7 +389,6 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         }
     }
     let mut outlets = Vec::new();
-    let mut renames: BTreeMap<PotentialId, BTreeSet<PotentialId>> = BTreeMap::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
     for &(symbol, group, input, output) in &poles {
@@ -351,15 +421,11 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !supplied && unnamed.is_none() {
             continue;
         }
-        let earlier = names_upstream(nets, &from_net, input);
         for net in named {
             for &potential in &nets[net].defined {
-                renames
-                    .entry(potential)
-                    .or_default()
-                    .extend(earlier.iter().copied().filter(|&e| e != potential));
                 above.entry(potential).or_default().extend(&behind);
                 outlets.push(Outlet {
+                    front: Front::Pole(input),
                     potential,
                     net,
                     through: match &unnamed {
@@ -385,25 +451,23 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         while let Some(at) = queue.pop() {
             queue.extend(joined[at].iter().copied().filter(|&n| seen.insert(n)));
         }
-        for &output in &gate.outputs {
-            let earlier = &nets[output].defined;
-            let mut behind = BTreeSet::from([output]);
-            let mut queue = vec![output];
-            while let Some(at) = queue.pop() {
-                queue.extend(joined[at].iter().copied().filter(|&n| behind.insert(n)));
-            }
-            for n in behind.into_iter().filter(|&n| n != output) {
-                for &potential in &nets[n].defined {
-                    renames
-                        .entry(potential)
-                        .or_default()
-                        .extend(earlier.iter().copied().filter(|&e| e != potential));
-                }
-            }
-        }
         for n in seen {
+            // The converter output whose terminals and blocks lead to this net.
+            let output = gate.outputs.iter().copied().find(|&output| {
+                let mut behind = BTreeSet::from([output]);
+                let mut queue = vec![output];
+                while let Some(at) = queue.pop() {
+                    queue.extend(joined[at].iter().copied().filter(|&n| behind.insert(n)));
+                }
+                behind.contains(&n)
+            });
             for &potential in &nets[n].defined {
+                let front = match output {
+                    Some(o) if o != n => Front::Output(o, nets[o].defined.clone()),
+                    _ => Front::Unknown,
+                };
                 outlets.push(Outlet {
+                    front,
                     potential,
                     net: n,
                     through: Through::Source {
@@ -478,6 +542,10 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         outlets,
         distributed,
         joins,
-        renames,
+        upstream: from_net
+            .iter()
+            .map(|steps| steps.iter().map(|&(s, g, _, to)| (s.id, g, to)).collect())
+            .collect(),
+        drawn: nets.iter().map(|net| net.defined.clone()).collect(),
     }
 }

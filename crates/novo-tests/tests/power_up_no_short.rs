@@ -6,14 +6,15 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use novo_core::{Document, Netlist, Project, SymbolId};
-use novo_sim::{Clock, Live, PoleState, rest_state, settle_timed};
+use novo_sim::cog::{CogBench, embedded_lookup};
+use novo_sim::{Clock, Faults, Live, PoleState, Settled, rest_state};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 /// The pins whose net carries two potentials, as `-K1:2 (MA1 and MB1)`.
-fn shorted(project: &Project, netlist: &Netlist, settled: &novo_sim::Settled) -> Vec<String> {
+fn shorted(project: &Project, netlist: &Netlist, settled: &Settled) -> Vec<String> {
     let name = |p| {
         project
             .potential(p)
@@ -39,20 +40,63 @@ fn shorted(project: &Project, netlist: &Netlist, settled: &novo_sim::Settled) ->
         .collect()
 }
 
+/// A drawing that is powered: the coils that are in stay in, and the device models (safety
+/// relays and the like) run, as in Live view.
+struct Plant<'a> {
+    project: &'a Project,
+    netlist: std::sync::Arc<Netlist>,
+    bench: CogBench,
+    clock: Clock,
+    held: BTreeSet<SymbolId>,
+}
+
+impl<'a> Plant<'a> {
+    fn new(project: &'a Project) -> Self {
+        let mut bench = CogBench::new();
+        bench.sync(project, &embedded_lookup(project));
+        Self {
+            project,
+            netlist: project.netlist(),
+            bench,
+            clock: Clock::new(),
+            held: BTreeSet::new(),
+        }
+    }
+
+    /// Lets a second pass with the hands on `manual`.
+    fn settle(&mut self, manual: &PoleState) -> Settled {
+        let none = BTreeSet::new();
+        let mut settled = None;
+        for _ in 0..10 {
+            let next = self.bench.run(
+                self.project,
+                &self.netlist,
+                manual,
+                &none,
+                &self.held,
+                &mut self.clock,
+                &Faults::default(),
+                0.1,
+            );
+            self.held.clone_from(&next.energized);
+            settled = Some(next);
+        }
+        settled.unwrap()
+    }
+}
+
 /// The first short met while powering `project` up, with what had just been done.
 fn power_up(project: &Project) -> Option<String> {
-    let netlist = project.netlist();
     let buttons: Vec<SymbolId> = project
         .symbols()
         .filter(|s| s.symbol.0.contains("/operators/pushbutton_no"))
         .map(|s| s.id)
         .collect();
     let rest = rest_state(project);
-    let mut clock = Clock::default();
-    let none = BTreeSet::new();
+    let mut plant = Plant::new(project);
     let mut look = |manual: &PoleState, did: &str| {
-        let settled = settle_timed(project, &netlist, manual, &none, &none, &mut clock);
-        let shorts = shorted(project, &netlist, &settled);
+        let settled = plant.settle(manual);
+        let shorts = shorted(project, &plant.netlist, &settled);
         (!shorts.is_empty()).then(|| format!("{did}: {}", shorts.join(", ")))
     };
     if let Some(found) = look(&rest, "at rest") {
@@ -81,6 +125,19 @@ fn power_up(project: &Project) -> Option<String> {
     None
 }
 
+fn default_crane() -> Project {
+    let kit = root().join("addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let ex = novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+        .unwrap();
+    let mut doc = Document::new(Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &ex.spec).unwrap();
+    doc.project().clone()
+}
+
 #[test]
 fn every_example_and_the_default_crane_powers_up_without_a_short_circuit() {
     let mut specs: Vec<(String, Project)> = novo_examples::all_examples(&root())
@@ -92,16 +149,7 @@ fn every_example_and_the_default_crane_powers_up_without_a_short_circuit() {
         })
         .collect();
     // The generated default crane is spec files only, not in the list above.
-    let kit = root().join("addons/crane-kit/pack/data/examples/default-crane");
-    let read = |_: &str, path: &str| {
-        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
-            .map_err(|e| e.to_string())
-    };
-    let ex = novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
-        .unwrap();
-    let mut doc = Document::new(Project::new(""));
-    novo_examples::build::build_spec(&mut doc, &ex.spec).unwrap();
-    specs.push(("default-crane".to_owned(), doc.project().clone()));
+    specs.push(("default-crane".to_owned(), default_crane()));
 
     // One drawing per thread: they share nothing, and this is the slow part.
     let found: Vec<String> = std::thread::scope(|scope| {
@@ -117,4 +165,41 @@ fn every_example_and_the_default_crane_powers_up_without_a_short_circuit() {
     });
     println!("{} drawings powered up", specs.len());
     assert!(found.is_empty(), "short circuits:\n{}", found.join("\n"));
+}
+
+/// The sweep above only means something if it gets the crane ready: after -S04c and -S05a the
+/// default crane's main contactor is in, and it stays in with both let go.
+#[test]
+fn the_default_crane_is_ready_after_its_two_buttons() {
+    let project = default_crane();
+    let of = |tag: &str| {
+        project
+            .symbols()
+            .filter(|s| {
+                s.device()
+                    .and_then(|d| project.device(d))
+                    .is_some_and(|d| d.tag.to_string().ends_with(tag))
+            })
+            .collect::<Vec<_>>()
+    };
+    let rest = rest_state(&project);
+    let mut plant = Plant::new(&project);
+    let mut settled = plant.settle(&rest);
+    for button in ["-S04c", "-S05a"] {
+        let mut pressed = rest.clone();
+        for symbol in of(button) {
+            for group in 0..symbol.pass_through.len() {
+                pressed.set(symbol.id, group, !rest.is_closed(symbol.id, group));
+            }
+        }
+        plant.settle(&pressed);
+        settled = plant.settle(&rest);
+    }
+    assert!(
+        of("-Q03c")
+            .iter()
+            .any(|s| settled.energized.contains(&s.id)),
+        "the main contactor is in"
+    );
+    assert!(shorted(&project, &plant.netlist, &settled).is_empty());
 }
