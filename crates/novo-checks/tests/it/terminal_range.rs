@@ -105,3 +105,88 @@ fn a_part_that_states_no_range_is_not_judged() {
     let (doc, _) = board_with_terminal(None);
     assert!(found(&doc).is_empty());
 }
+
+/// The same board with the terminals ordered as `order` and the run to M1
+/// wired in `mm2`, behind a breaker of `breaker_a`.
+fn board_with_block(order: &str, mm2: f64, breaker_a: f64) -> Document {
+    let (mut doc, board) = board_with_terminal(None);
+    doc.transact("Block", |tx| {
+        let part = tx.add_part("Phoenix Contact", order)?;
+        let terminals: Vec<_> = tx.project().terminals().map(|t| t.id).collect();
+        for id in terminals {
+            tx.update::<Terminal>(id, |t| t.part = Some(part))?;
+        }
+        for wire in board.wires["m1"] {
+            tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(mm2))?;
+        }
+        let q2 = tx
+            .project()
+            .devices()
+            .find(|d| d.tag.to_string().ends_with("-Q2"))
+            .map(|d| d.id)
+            .expect("Q2");
+        tx.set_property(q2, "rated_current_a", Some(breaker_a.into()))?;
+        Ok(())
+    })
+    .unwrap();
+    doc
+}
+
+fn too_small(doc: &Document) -> Vec<Problem> {
+    check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::WireRange && p.severity == Severity::Error)
+        .collect()
+}
+
+#[test]
+fn a_cable_too_large_for_its_block_is_an_error() {
+    let fits = board_with_block("3044076", 2.5, 16.0);
+    assert!(too_small(&fits).is_empty(), "{:?}", too_small(&fits));
+    let found = too_small(&board_with_block("3044076", 120.0, 16.0));
+    assert!(
+        found[0].message.contains("does not fit") && found[0].message.contains("UT 2,5"),
+        "{found:?}"
+    );
+    // A UT 10 block takes the 10 mm² cable.
+    assert!(too_small(&board_with_block("3044160", 10.0, 16.0)).is_empty());
+}
+
+#[test]
+fn a_protective_device_above_the_block_rating_is_an_error() {
+    let found = too_small(&board_with_block("3044076", 2.5, 32.0));
+    assert!(
+        found
+            .iter()
+            .any(|p| p.message.contains("rated 24 A on a 32 A circuit")),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_block_that_is_too_small_says_what_the_block_has_to_take() {
+    let fits = board_with_block("3044076", 2.5, 16.0);
+    assert!(novo_checks::undersized_blocks(fits.project()).is_empty());
+    let doc = board_with_block("3044076", 10.0, 32.0);
+    let needs = novo_checks::undersized_blocks(doc.project());
+    // One block for each of the three phases.
+    assert_eq!(needs.len(), 3, "{needs:?}");
+    let need = needs.values().next().unwrap();
+    assert_eq!((need.conductor_mm2, need.protection_a), (10.0, Some(32.0)));
+}
+
+#[test]
+fn the_repair_puts_a_block_that_holds_it_on_every_terminal_at_once() {
+    let mut doc = board_with_block("3044076", 10.0, 32.0);
+    let (changed, _) = doc
+        .transact("Larger blocks", novo_checks::use_larger_blocks)
+        .unwrap();
+    assert_eq!(changed, 3);
+    assert!(too_small(&doc).is_empty(), "{:?}", too_small(&doc));
+    assert!(novo_checks::undersized_blocks(doc.project()).is_empty());
+    let block = doc.project().parts().find(|p| p.order_number == "3044160");
+    assert!(
+        block.is_some_and(|p| !p.description.is_empty()),
+        "{block:?}"
+    );
+}

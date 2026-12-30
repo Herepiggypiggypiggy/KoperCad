@@ -204,17 +204,8 @@ pub(super) fn import(site: &mut Site, palette: &[Entry], text: &str) -> Imported
             let has_board = site.instances.values().any(|i| i.fed_by_mains);
             if let Ok(i) = site.instance_mut(id) {
                 i.name.clone_from(&r.name);
-                let module = i.snapshot.module_id.clone();
-                i.needs_estop = !matches!(
-                    module.as_str(),
-                    "core.board"
-                        | "core.plc"
-                        | "core.e-stop"
-                        | "core.tank"
-                        | "core.hmi"
-                        | "core.remote-io"
-                );
-                i.fed_by_mains = module == "core.board" && !has_board;
+                i.needs_estop = super::logic::takes_estop(&i.snapshot);
+                i.fed_by_mains = i.snapshot.module_id == "core.board" && !has_board;
             }
         }
         left += width + GAP_MM;
