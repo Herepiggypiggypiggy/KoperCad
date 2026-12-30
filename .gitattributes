@@ -1,5 +1,12 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files and perform LF normalization, and check them out with LF
+# on every system. Many tests compare fixtures, goldens and generated files byte for
+# byte; a CRLF checkout on Windows failed the nightly run again for each new folder.
+# Binary files are still detected and left alone.
+* text=auto eol=lf
+
+# Batch files need CRLF: cmd.exe can misread labels in an LF file.
+*.cmd text eol=crlf
+*.bat text eol=crlf
 
 # Files that tests compare byte for byte with what the code generates (lesson
 # projects, lesson text, the anchors doc) stay LF in a Windows checkout.
@@ -56,10 +63,3 @@ crates/novo-examples/src/lineup/** text eol=lf
 crates/novo-tests/tests/crane_golden/** text eol=lf
 crates/novo-sim/tests/cog_data/** text eol=lf
 crates/novo-site/tests/data/** text eol=lf
-
-# Kit example files and goldens are compared byte for byte with what the
-# generators write (kit_examples_are_what_the_generator_writes and friends);
-# a CRLF checkout on Windows failed them in the nightly run.
-addons/*/pack/data/**/*.toml text eol=lf
-addons/*/pack/data/**/*.txt text eol=lf
-addons/*/pack/data/**/*.csv text eol=lf
