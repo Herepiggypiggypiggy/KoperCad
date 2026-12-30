@@ -1,7 +1,8 @@
 //! `remove-user-data`: what the uninstaller's "also remove my data" runs.
 //!
 //! It deletes only what KoperCAD itself writes, file by file, by name. Project files, recovery
-//! copies, unsaved projects, signing keys, the person's own fonts, lessons and cogs, and every
+//! copies, unsaved projects, signing keys, the person's own fonts, lessons and cogs, the parts
+//! library, the lists only the person writes (`trusted-keys.toml`, `suppliers.json`), and every
 //! file it does not know stay where they are. A folder goes only when it is empty, and a link or
 //! junction is never followed. The old name's local folder (`%LOCALAPPDATA%\NovoElectric`) is not
 //! touched at all: unsaved projects and tools that are not ours to remove live there.
@@ -89,9 +90,12 @@ fn ends(name: &str, suffixes: &[&str]) -> bool {
     suffixes.iter().any(|s| name.ends_with(s))
 }
 
-/// `kopercad.log`, `kopercad.2.log`, `crash-<when>.txt`, `crash-pending.txt`.
+/// `kopercad.log`, `kopercad.2.log`, `crash-<when>.txt`, `crash-pending.txt`, and the two notes
+/// of the start check.
 fn is_log(name: &str) -> bool {
-    (name.starts_with("kopercad.") && name.ends_with(".log"))
+    name == "graphics-avoid.txt"
+        || name == "start-pending.txt"
+        || (name.starts_with("kopercad.") && name.ends_with(".log"))
         || (name.starts_with("crash-") && name.ends_with(".txt"))
 }
 
@@ -150,13 +154,13 @@ impl Sweep {
         let cache = root.join("cache");
         if real_dir(&cache) {
             self.matching(&cache.join("start-preview"), false, &|n| {
-                ends(n, &[".kcprev"])
+                ends(n, &[".kcprev", ".tmp"])
             });
             self.matching(&cache.join("meshes"), false, &|n| {
                 ends(n, &[".kmsh", ".tmp"])
             });
             self.matching(&cache.join("traceparts"), true, &|n| {
-                n == "index.json" || ends(n, &[".stp", ".step", ".partial"])
+                n == "index.json" || ends(n, &[".stp", ".step", ".partial", ".tmp"])
             });
             self.prune(&cache);
         }
@@ -177,6 +181,11 @@ impl Sweep {
                 "parts.json",
                 "parts.json.tmp",
                 "traceparts.json",
+                "traceparts.json.tmp",
+                "maker-aliases.json",
+                "maker-aliases.json.tmp",
+                "parts-review.json",
+                "parts-review.json.tmp",
                 "keymap.txt",
                 "place-rules.txt",
                 "pin-templates.toml",
@@ -201,7 +210,7 @@ impl Sweep {
             ends(n, &[".json"])
         });
         self.matching(&root.join("controllers"), false, &|n| {
-            ends(n, &[".controller.toml"])
+            ends(n, &[".controller.toml", ".bindings.csv"])
         });
         // lessons, cogs and fonts hold what the person wrote or put there.
         self.prune(root);
@@ -220,12 +229,7 @@ impl Sweep {
         }
         self.named(
             root,
-            &[
-                "registry.toml",
-                "registry.toml.damaged",
-                "registry.lock",
-                "trusted-keys.toml",
-            ],
+            &["registry.toml", "registry.toml.damaged", "registry.lock"],
         );
         self.prune(root);
     }
@@ -276,7 +280,6 @@ impl Sweep {
         if !real_dir(root) {
             return;
         }
-        self.named(root, &["suppliers.json"]);
         let profiles = root.join("profile");
         // The browser engine writes hundreds of files of its own below a profile folder.
         for (profile, _) in entries(&profiles) {
@@ -319,7 +322,10 @@ mod tests {
         "KoperCAD/cache/traceparts/index.json",
         "KoperCAD/cache/traceparts/P1/P1-abc.step",
         "KoperCAD/addons/registry.toml",
-        "KoperCAD/browser/suppliers.json",
+        "KoperCAD/logs/graphics-avoid.txt",
+        "KoperCAD/logs/start-pending.txt",
+        "KoperCAD/cache/start-preview/a.tmp",
+        "KoperCAD/cache/traceparts/P1/P1-abc.tmp",
         "KoperCAD/browser/profile/maker/Cookies/data",
     ];
 
@@ -334,6 +340,10 @@ mod tests {
         "KoperCAD/crane-configurations/a.json",
         "KoperCAD/controllers/a.controller.toml",
         "KoperCAD/cogs/trusted.txt",
+        "KoperCAD/maker-aliases.json",
+        "KoperCAD/parts-review.json",
+        "KoperCAD/traceparts.json.tmp",
+        "KoperCAD/controllers/a.bindings.csv",
         "NovoElectric/parts.json",
     ];
 
@@ -374,6 +384,8 @@ mod tests {
             "KoperCAD/recovery/a.autosave",
             "KoperCAD/keys/koper.key",
             "KoperCAD/tools/libredwg/dwg2dxf.exe",
+            "KoperCAD/addons/trusted-keys.toml",
+            "KoperCAD/browser/suppliers.json",
             "NovoElectric/untitled/untitled-1.kopercad",
             "NovoElectric/logs/kopercad.log",
         ] {
@@ -383,6 +395,7 @@ mod tests {
             "KoperCAD/fonts/mine.ttf",
             "KoperCAD/lessons/mine/lesson.toml",
             "KoperCAD/cogs/mine.cog.toml",
+            "KoperCAD/library/cad-links.json",
         ] {
             kept.push(put(roaming, kept_ours));
         }

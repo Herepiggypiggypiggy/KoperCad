@@ -62,7 +62,8 @@ rights. If one asks for it, stop and say so. Download `KoperCAD-<version>-setup.
 3. Before uninstalling again, put a file of your own (say `mine.txt`) and a copy of
    `test.kopercad` into `%LOCALAPPDATA%\KoperCAD`, `%APPDATA%\KoperCAD` and, if you can spare the
    test, `%LOCALAPPDATA%\NovoElectric`. Reinstall: your settings are back. Uninstall again and
-   answer **Yes**: settings, caches, logs and add-ons are gone; every file you put there, any
+   answer **Yes**: settings, caches, logs and add-ons are gone; the parts library, `trusted-keys.toml`,
+   `suppliers.json`, every file you put there, any
    recovery copy, any unsaved project and `test.kopercad` in Documents are still there.
 4. Check that the `.kopercad` and `.novo` associations are gone (double-click the file: Windows
    asks which app to use).
