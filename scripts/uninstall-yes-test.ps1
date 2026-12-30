@@ -64,7 +64,7 @@ $done = $false
 $deadline = (Get-Date).AddMinutes(3)
 while (-not $done -and (Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 700
-    $ids = @(Get-Process | Where-Object { $_.ProcessName -like '_iu*' -or $_.ProcessName -like 'unins*' } | ForEach-Object Id)
+    $ids = @(Get-Process | Where-Object { $_.ProcessName -like '*unins*' -or $_.ProcessName -like '_iu*' } | ForEach-Object Id)
     if ($ids.Count -eq 0) { $done = $asked; continue }
     foreach ($w in [System.Windows.Automation.AutomationElement]::RootElement.FindAll($tree::Children, $all)) {
         try {
@@ -85,7 +85,7 @@ while (-not $done -and (Get-Date) -lt $deadline) {
     }
 }
 Get-Content "$env:RUNNER_TEMP\uninstall-yes.log" -ErrorAction SilentlyContinue | Select-Object -Last 15
-if (-not $asked) { throw 'the data question never appeared' }
+if (-not $asked) { Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle | Out-String | Write-Host; throw 'the data question never appeared' }
 if (-not $done) { throw 'the uninstaller did not finish' }
 Start-Sleep -Seconds 3
 
