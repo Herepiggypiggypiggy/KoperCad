@@ -355,7 +355,7 @@ pub enum Element {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         part: Option<String>,
         /// Drawn upside down, pin 2 on top: `at` is then the lower pin, pin 1.
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         turned: bool,
     },
     Junction {
