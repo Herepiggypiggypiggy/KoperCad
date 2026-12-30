@@ -714,3 +714,28 @@ fn do_it_for_me_pulls_a_fuse() {
     }
     assert_eq!(step(&d), "test-tester", "the fuses of -F1 are still in");
 }
+
+/// LS-TRIP: the lesson plants the trip on `-Q1`, the device is `=MCC+CAB-Q1`, and "Switch on"
+/// did nothing and said nothing.
+#[test]
+fn switch_on_says_why_a_breaker_tripped_by_a_lesson_stays_off() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "mcc-one-trips", "guess");
+    let project = d.app.backend.document().unwrap().project();
+    let breaker = project
+        .symbols()
+        .find(|s| {
+            s.pass_through.len() == 3
+                && s.device()
+                    .and_then(|id| project.device(id))
+                    .is_some_and(|x| x.tag.to_string().ends_with("-Q1"))
+        })
+        .expect("a pole of -Q1")
+        .id;
+    d.app.live_pole_clicked(breaker, 0, true);
+    let said = d.app.wb.live.refused_text();
+    assert!(
+        said.is_some_and(|t| t.contains("does not stay on")),
+        "{said:?}"
+    );
+}
