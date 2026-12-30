@@ -708,3 +708,56 @@ fn a_plain_click_on_the_wire_among_a_device_and_wire_keeps_it() {
     assert_eq!(model_items(&d), (vec![], 1));
     assert_eq!(d.app.cabinet.picked_wire, None);
 }
+
+/// A device whose symbols are all on another page than `wire`, with that page.
+fn device_elsewhere(d: &Drive, wire: u64) -> (u64, novo_core::PageId) {
+    let project = d.app.backend.document().unwrap().project();
+    let page = project.wire(novo_core::WireId::from(wire)).unwrap().page;
+    project
+        .symbols()
+        .filter_map(|s| Some((s.device()?, s.page)))
+        .find(|(device, _)| {
+            project
+                .symbols()
+                .filter(|s| s.device() == Some(*device))
+                .all(|s| s.page != page)
+        })
+        .map(|(device, there)| (device.raw(), there))
+        .unwrap()
+}
+
+#[test]
+fn a_device_clicked_after_a_wire_turns_the_drawing_to_its_page() {
+    for plate in [false, true] {
+        let other = if plate {
+            Workspace::Cabinet
+        } else {
+            Workspace::View3d
+        };
+        let (_dir, mut d, wire, _) = wire_split(other);
+        let (device, there) = device_elsewhere(&d, wire);
+        focus(&mut d, other);
+        if plate {
+            d.app.cabinet.picked_wire = Some(wire);
+            frames(&mut d);
+            frames(&mut d);
+            // A click on a device selects it and lets the run go.
+            d.app.cabinet.view.selection.apply(
+                [novo_canvas::cabinet::box_item(device)],
+                novo_canvas::SelectOp::Replace,
+            );
+            d.app.cabinet.picked_wire = None;
+        } else {
+            pick_in_3d(&mut d, &[wire_item(wire)]);
+            let item = novo_view3d::ItemId::new(novo_view3d::ItemKind::Device, device);
+            d.app.view3d.view.state.selection = [item].into_iter().collect();
+        }
+        for _ in 0..6 {
+            frames(&mut d);
+        }
+        assert_eq!(d.app.current_page, Some(there), "plate {plate}");
+        assert!(!d.app.selection().is_empty(), "lit, plate {plate}");
+        assert!(!d.app.selection().contains(&wire_id(wire)), "plate {plate}");
+        assert_eq!(d.app.cabinet.picked_wire, None, "plate {plate}");
+    }
+}

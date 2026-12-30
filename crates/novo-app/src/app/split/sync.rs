@@ -10,6 +10,7 @@ use super::ViewState;
 use crate::app::NovoApp;
 use crate::app::part_picker::selected_devices;
 use crate::app::workspace::Workspace;
+use novo_view3d::{ItemId as SceneId, ItemKind};
 
 /// The selections as last seen, to tell which side changed.
 #[derive(Default)]
@@ -126,8 +127,17 @@ impl NovoApp {
                 .map(|s| item_id(AnyId::Symbol(s.id)))
                 .collect()
         };
-        // A followed wire is not a device: it stays, and so does its page.
-        let kept: Vec<_> = wires(self.selection_or_picked_wire()).collect();
+        // A followed wire is not a device: it stays, and so does its page. A click that
+        // let it go on the plate or in 3D leaves it to neither.
+        let followed = self.cabinet.picked_wire.is_some_and(|w| {
+            let item = SceneId::new(ItemKind::Wire, w);
+            self.view3d.view.state.selection.contains(&item)
+        });
+        let kept: Vec<_> = if followed {
+            wires(self.selection_or_picked_wire()).collect()
+        } else {
+            Vec::new()
+        };
         let mut items = on_page(self);
         if items.is_empty()
             && kept.is_empty()
