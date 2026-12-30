@@ -9,11 +9,11 @@ wait 6
 key Enter
 wait 12
 shot 01-empty
-text "3RU2116-1JB0"
+text "LRD14"
 wait 12
-click_text "Choose Siemens" Button
+click_text "Choose Schneider Electric" Button
 wait 12
 shot 02-stand-ins
 expect "States the same values"
-expect "LRD14"
+expect "3RU2116-1JB0"
 check_layout

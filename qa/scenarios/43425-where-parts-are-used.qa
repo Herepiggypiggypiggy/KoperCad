@@ -18,7 +18,7 @@ wait 20
 shot 01-assign
 click_text "Tick all"
 wait 6
-click_text "Assign 7 parts" Button
+click_text "Assign 9 parts" Button
 wait 12
 key ctrl+k
 wait 6
