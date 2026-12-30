@@ -2108,6 +2108,11 @@ impl NovoApp {
             let currents: Vec<(SymbolId, f64)> = states
                 .motors
                 .keys()
+                .filter(|&&m| {
+                    project
+                        .symbol(m)
+                        .is_some_and(novo_sim::network::motor_current_modelled)
+                })
                 .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
                 .collect();
             live.recorder

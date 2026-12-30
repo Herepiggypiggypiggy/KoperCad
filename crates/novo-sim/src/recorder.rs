@@ -180,6 +180,11 @@ impl Recorder {
         self.fired = None;
     }
 
+    /// What the armed trigger waits for was already true when it began watching.
+    pub fn already_true(&self) -> bool {
+        self.watch.held()
+    }
+
     /// Where the trigger fired, oldest first.
     pub fn marks(&self) -> &[f64] {
         &self.marks

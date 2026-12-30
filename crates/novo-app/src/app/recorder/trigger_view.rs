@@ -261,8 +261,16 @@ pub(super) fn show(
                     .iter()
                     .zip(&diagram.channels)
                     .filter(|(k, _)| k.kind == SignalKind::Motor)
+                    .filter(|(k, _)| state.rec.current(k.symbol).is_some())
                     .map(|(k, c)| (k.symbol, c.name.as_str()))
                     .collect();
+                if motors.is_empty() {
+                    ui.weak(
+                        "No motor here has a known current: only motors with three winding \
+                         terminals are simulated.",
+                    );
+                    return;
+                }
                 let title = motors
                     .iter()
                     .find(|m| Some(m.0) == form.motor)

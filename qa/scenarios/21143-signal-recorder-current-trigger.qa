@@ -1,0 +1,46 @@
+@title Signal recorder: a current trigger that fires
+@area Schematic
+@sizes 1366x768 1920x1080
+# Armed while the motor of the starter already draws more than 2 A: the recorder
+# says so. After a stop and a new start the trigger fires and stops the recording.
+open_starter_example
+wait 20
+click_text "Pages"
+wait 10
+click_text "Control circuit"
+wait 20
+key shift+l
+wait 20
+click_text "Recorder"
+wait 60
+click_text "Hold to press" "Button" "#2"
+wait 30
+click_text "Trigger"
+wait 10
+click_text "A current level"
+wait 10
+click_text "choose a motor"
+wait 10
+click_text "-M1" "Button"
+wait 10
+click_text "10"
+wait 6
+key ctrl+a
+text "2"
+key Enter
+wait 10
+shot recorder-current-view
+check_layout
+click_text "Arm"
+wait 20
+expect "This is already the case"
+shot recorder-current-already
+click_text "Hold to press" "Button" "#1"
+wait 30
+expect_not "This is already the case"
+click_text "Hold to press" "Button" "#2"
+wait_s 5
+expect "Stopped by the trigger"
+shot recorder-current-fired
+check_layout
+shot recorder-current-view

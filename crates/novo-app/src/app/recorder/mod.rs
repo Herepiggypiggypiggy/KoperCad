@@ -306,6 +306,9 @@ fn body(
             "Armed: {}",
             trigger_view::describe(trigger, &all, &all_keys)
         ));
+        if state.rec.already_true() {
+            ui.weak("This is already the case: the trigger waits until it stops and starts again.");
+        }
     }
     if state.view == View::Trigger {
         trigger_view::show(ui, state, &all, &all_keys);

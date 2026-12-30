@@ -67,12 +67,25 @@ pub(crate) struct Watch {
     /// The pulse being timed has already fired.
     reported: bool,
     hits: u32,
+    /// The awaited condition has been true since the first sample seen.
+    held: bool,
 }
 
 impl Watch {
     /// Forgets what was seen, after a gap in the recording.
     pub(crate) fn reset(&mut self) {
         *self = Self::default();
+    }
+
+    /// What the trigger waits for was already true when watching began, and has
+    /// been since: it fires only after it has stopped and started again.
+    pub(crate) fn held(&self) -> bool {
+        self.held
+    }
+
+    /// Notes a sample of the awaited condition for [`Self::held`].
+    fn note(&mut self, now: Option<bool>) {
+        self.held = now == Some(true) && (self.held || self.was.is_none());
     }
 
     /// Takes the sample at `t` and says whether the trigger fires on it.
@@ -120,6 +133,7 @@ impl Watch {
                     }
                     _ => {}
                 }
+                self.note(now);
                 if *longer
                     && now == Some(true)
                     && !self.reported
@@ -135,6 +149,7 @@ impl Watch {
             Condition::State(wanted) => {
                 let now = (!wanted.is_empty())
                     .then(|| wanted.iter().all(|&(key, want)| on(key) == Some(want)));
+                self.note(now);
                 let event = self.was == Some(false) && now == Some(true);
                 self.was = now;
                 event
@@ -145,6 +160,7 @@ impl Watch {
                 amps: limit,
             } => {
                 let now = amps(*motor).map(|a| if *above { a > *limit } else { a < *limit });
+                self.note(now);
                 let event = self.was == Some(false) && now == Some(true);
                 self.was = now;
                 event
@@ -280,6 +296,48 @@ mod tests {
             run(&trigger(Condition::State(Vec::new())), &WAVE),
             [0usize; 0]
         );
+    }
+
+    #[test]
+    fn a_condition_true_from_the_start_is_reported_and_fires_next_time() {
+        let waves: [(u8, u8); 5] = [(1, 1), (1, 1), (0, 0), (1, 1), (1, 1)];
+        for condition in [
+            Condition::State(vec![(key(1), true), (key(2), true)]),
+            Condition::Current {
+                motor: SymbolId(9),
+                above: true,
+                amps: 5.0,
+            },
+            Condition::Pulse {
+                signal: key(1),
+                on: true,
+                longer: true,
+                seconds: 0.5,
+            },
+        ] {
+            let t = trigger(condition);
+            let mut watch = Watch::default();
+            let seen: Vec<(bool, bool)> = waves
+                .iter()
+                .enumerate()
+                .map(|(i, &(a, b))| {
+                    let l = |v: u8| if v == 1 { Level::High } else { Level::Low };
+                    let fired = watch.step(
+                        &t,
+                        i as f64,
+                        |k| Some(l(if k == key(1) { a } else { b })),
+                        |_| Some(f64::from(a) * 10.0),
+                    );
+                    (fired, watch.held())
+                })
+                .collect();
+            assert!(
+                seen[0] == (false, true) && seen[1] == (false, true),
+                "{t:?} {seen:?}"
+            );
+            assert!(!seen[2].1 && !seen[3].1, "{t:?} {seen:?}");
+            assert!(seen[3].0 || seen[4].0, "{t:?} {seen:?}");
+        }
     }
 
     #[test]

@@ -1,8 +1,9 @@
-@title Signal recorder: a combination trigger and a current trigger
+@title Signal recorder: a combination trigger, and a motor with no known current
 @area Schematic
 @sizes 1366x768 1920x1080
-# The Combination view (two signals, both on) and the Current view (a motor
-# rising above a level) each stop the recording after a star-delta start.
+# The Combination view (two signals, both on) stops the recording after a
+# star-delta start. The motor of this drawing has six winding terminals and no
+# modelled current, so the Current view says so instead of offering it.
 open qa/fixtures/recorder-star-delta.kopercad
 wait 30
 key shift+l
@@ -27,20 +28,13 @@ click_text "Arm"
 wait 10
 expect "trigger armed"
 click_text "Hold to press" "Button" "#2"
-wait 900
+wait_s 12
 expect "Stopped by the trigger"
 shot recorder-combination-fired
 click_text "Trigger: on"
 wait 10
 click_text "A current level"
 wait 10
-click_text "choose a motor"
-wait 10
-shot recorder-current-motors
-click_text "-M1" "Button"
-wait 10
-shot recorder-current-view
+expect "No motor here has a known current"
+shot recorder-current-unknown
 check_layout
-click_text "Arm"
-wait 10
-shot recorder-current-armed

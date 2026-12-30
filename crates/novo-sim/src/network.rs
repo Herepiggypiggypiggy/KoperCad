@@ -1227,6 +1227,12 @@ pub fn motor_of(
     }
 }
 
+/// Whether the analysis can say what this motor draws: only motors with three
+/// winding terminals are modelled, so no other has a current to record.
+pub fn motor_current_modelled(symbol: &SymbolInstance) -> bool {
+    winding_pins(symbol).len() == 3
+}
+
 /// A three-phase motor at its rated point: three equal impedances to a
 /// floating star point. Returns the branches to read the current from.
 fn motor_load(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Vec<Branch>> {
