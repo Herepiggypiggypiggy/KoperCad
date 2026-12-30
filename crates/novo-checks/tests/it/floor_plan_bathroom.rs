@@ -145,6 +145,7 @@ fn direct_current_is_extra_low_up_to_120_v() {
         assert!(says(&bathroom(dc(121.0), None, rated, None), HIGH));
         assert!(says(&bathroom(dc(220.0), None, rated, None), HIGH));
         // The far side of the breaker counts as much as the line side.
+        assert!(says(&bathroom(dc(121.0), Some(dc(24.0)), rated, None), HIGH));
         assert!(says(
             &bathroom(dc(24.0), Some(dc(121.0)), rated, None),
             HIGH
