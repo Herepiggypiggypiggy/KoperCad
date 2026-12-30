@@ -1,0 +1,22 @@
+@title At 1920: Crane kit handover documents: on a project the configurator did not make, the window stays open and says why
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-257: Write the documents on a crane that keeps no configurator answers closed the window and showed
+# nothing. The window now stays open and names the reason. Fails on main, where nothing is said.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane handover
+wait 8
+expect "Crane handover: Handover documents"
+key Enter
+wait 12
+expect "All three"
+click_text "Write the documents"
+wait 8
+expect "not a configured crane"
+shot says-why
+check_layout
