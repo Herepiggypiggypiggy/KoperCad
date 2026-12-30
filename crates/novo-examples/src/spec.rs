@@ -60,6 +60,10 @@ pub struct ExampleFile {
     pub default_mm2: Option<f64>,
     #[serde(default, rename = "potential")]
     pub potentials: Vec<PotentialSpec>,
+    /// Names that are one conductor with an earlier name (`CC = "+T1:L+"` behind the coil
+    /// breaker). Anything else that meets under two names is a short circuit in the simulation.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub continues: std::collections::BTreeMap<String, String>,
     #[serde(rename = "page")]
     pub pages: Vec<PageSpec>,
     #[serde(default, rename = "strip")]

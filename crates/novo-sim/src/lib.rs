@@ -62,7 +62,7 @@ pub use plc::{inputs_seen, is_plc_input, is_plc_output, output_drives};
 pub use coupling::rest_state;
 pub use loads::{is_load, loads_on};
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
 use novo_core::{Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
 
@@ -192,13 +192,83 @@ pub fn solve_with(
 pub(crate) struct Wiring {
     gates: Vec<Gate>,
     outlets: outlet::Outlets,
+    continues: Continues,
+}
+
+/// Potential property: the one name that this potential is a further name of (`MB1` behind the
+/// main contactor continues `MA1`). Only what the project states is read as one conductor; a
+/// supply's name alone says nothing, so without it two names meeting are a short circuit.
+pub const CONTINUES_KEY: &str = "continues";
+
+/// For each name that states one, the names it continues: that one, and what that continues.
+type Continues = BTreeMap<PotentialId, Vec<PotentialId>>;
+
+/// Reads [`CONTINUES_KEY`]. A name on a converter's output is a source of its own and continues
+/// nothing, whatever is stated; names that go round in a circle state nothing either.
+fn continues(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Continues {
+    let sources: BTreeSet<PotentialId> = gates
+        .iter()
+        .flat_map(|g| &g.outputs)
+        .flat_map(|&n| netlist.nets()[n].defined.iter().copied())
+        .collect();
+    let by_name: BTreeMap<&str, PotentialId> = project
+        .potentials()
+        .map(|p| (p.name.as_str(), p.id))
+        .collect();
+    let stated: BTreeMap<PotentialId, PotentialId> = project
+        .potentials()
+        .filter(|p| !sources.contains(&p.id))
+        .filter_map(|p| match p.properties.get(CONTINUES_KEY) {
+            Some(novo_core::Value::Text(name)) => Some((p.id, *by_name.get(name.trim())?)),
+            _ => None,
+        })
+        .collect();
+    stated
+        .keys()
+        .filter_map(|&name| {
+            let mut earlier = Vec::new();
+            let mut at = name;
+            while let Some(&next) = stated.get(&at) {
+                if next == name || earlier.contains(&next) {
+                    return None;
+                }
+                earlier.push(next);
+                at = next;
+            }
+            Some((name, earlier))
+        })
+        .collect()
+}
+
+/// Takes out of the names met on a net those that only name another of them again. Two further
+/// names of one conductor are that conductor too, also where its first name is not met.
+fn one_conductor(met: &mut Vec<PotentialId>, continues: &Continues) {
+    if met.len() < 2 {
+        return;
+    }
+    let here: BTreeSet<PotentialId> = met.iter().copied().collect();
+    met.retain(|p| {
+        continues
+            .get(p)
+            .is_none_or(|earlier| earlier.iter().all(|e| !here.contains(e)))
+    });
+    let mut seen = BTreeSet::new();
+    met.retain(|p| {
+        let first = continues.get(p).and_then(|e| e.last()).unwrap_or(p);
+        seen.insert(*first)
+    });
 }
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
-        Self { gates, outlets }
+        let continues = continues(project, netlist, &gates);
+        Self {
+            gates,
+            outlets,
+            continues,
+        }
     }
 }
 
@@ -227,11 +297,15 @@ fn settle_supplies(
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
     // converter can feed the input of the next one). Without either this is one pass.
-    let Wiring { gates, outlets } = wiring;
+    let Wiring {
+        gates,
+        outlets,
+        continues,
+    } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -250,7 +324,7 @@ fn settle_supplies(
         }
         (active, fed) = (next, next_fed);
         solution = solve_pass(
-            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+            project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
         );
     }
     (solution, fed)
@@ -507,6 +581,7 @@ fn solve_pass(
     active: &std::collections::BTreeSet<novo_core::SymbolId>,
     outlets: &outlet::Outlets,
     fed: &[bool],
+    continues: &Continues,
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -641,7 +716,7 @@ fn solve_pass(
         .map(|mut p| {
             p.sort();
             p.dedup();
-            outlets.one_name(&mut p, state, fed);
+            one_conductor(&mut p, continues);
             match p.len() {
                 0 => Live::Dead,
                 1 => Live::Carries(p[0]),

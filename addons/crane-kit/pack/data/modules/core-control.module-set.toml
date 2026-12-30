@@ -109,6 +109,9 @@ devices = [
  {id = "Ud", tag = "U", symbol = "converter_ac_dc", col = 10, guide = "terminals", slot = "converter.ac_dc24", note = "converter control voltage to 24 V DC, rails DC+ and DC0", when = ["dc24.present"]},
  {id = "Zp", tag = "X", symbol = "pe_link", col = 2, guide = "terminals", slot = "", note = "0 V bonded to PE, removable link, assumed, to confirm", when = ["control.zero_volt_earthed"]},
 ]
+# The rails behind the breakers are the transformer's secondary under another name: stated, so
+# that the simulation does not read the two names as a short circuit.
+continues = [["CE", "Tc:L+"], ["CC", "Tc:L+"], ["CR", "Tc:L+"], ["C0", "Tc:L-"]]
 wires = [
  ["rail:MA1", "Fp.1", "phase 1 after the main switch"],
  ["rail:MA2", "Fp.3", "phase 2"],

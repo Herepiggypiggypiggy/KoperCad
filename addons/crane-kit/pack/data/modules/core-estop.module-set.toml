@@ -103,6 +103,9 @@ devices = [
  {id = "Xf", tag = "X", symbol = "terminal_strip", col = 7, guide = "terminals", slot = "terminal.std", note = "strip -T1 feeder block per hoist unit: L1, L2, L3, PE, only with a crab cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
  {id = "Exf", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the feeder cable, arrival terminals in the unit cabinet", when = ["panel.crab_cabinet"], repeat = "hoist_units"},
 ]
+# One conductor per feed behind the main contactor: stated, so that the simulation does not read
+# the two names of a phase as a short circuit.
+continues = [["MB1", "rail:MA1"], ["MB2", "rail:MA2"], ["MB3", "rail:MA3"], ["MC1", "rail:MA1"], ["MC2", "rail:MA2"], ["MC3", "rail:MA3"], ["MD1", "rail:MA1"], ["MD2", "rail:MA2"], ["MD3", "rail:MA3"], ["CO", "rail:CC"]]
 wires = [
  ["rail:MA1", "Qc.1", ""],
  ["rail:MA2", "Qc.3", ""],

@@ -612,6 +612,13 @@ pub fn export(project: &Project, id: &str) -> Exported {
             .unwrap_or(10.0),
         default_mm2: None,
         potentials,
+        continues: project
+            .potentials()
+            .filter_map(|p| match p.properties.get(novo_sim::CONTINUES_KEY) {
+                Some(novo_core::Value::Text(earlier)) => Some((p.name.clone(), earlier.clone())),
+                _ => None,
+            })
+            .collect(),
         pages,
         strips,
         safety_functions: novo_checks::safety::functions(project),

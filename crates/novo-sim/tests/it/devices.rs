@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
     Document, Endpoint, Pin, Placement, Point, PotentialId, PotentialKind, SymbolId, SymbolRole, Tx,
@@ -288,158 +288,71 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     assert!(!coil);
 }
 
-/// PW-B-318: a distribution block behind the main contactor hands one phase on to two rails with
-/// names of their own. That is one conductor, not a short circuit; two phases there still are.
-#[test]
-fn a_supply_renamed_behind_a_block_does_not_short_against_itself() {
-    let at_block = |bridged: bool| {
-        let mut doc = Document::default();
-        let mut made = (Vec::new(), Vec::new());
-        doc.transact("Draw", |tx| {
-            made = (Vec::new(), Vec::new());
-            let page = tx.add_page("1")?;
-            for (row, phase) in ["1", "2"].iter().enumerate() {
-                let x = row as f64 * 100.0;
-                let main = tx.add_potential(format!("MA{phase}"), Line)?;
-                let f = feed(tx, page, x, main);
-                let q = put(tx, page, "iec/contacts/no", x + 8.0, &["1", "2"]);
-                let block = put(
-                    tx,
-                    page,
-                    "iec/modules/module_box_3",
-                    x + 16.0,
-                    &["1", "2", "3"],
-                );
-                tx.update::<novo_core::SymbolInstance>(q, |s| s.pass_through = vec![vec![0, 1]])?;
-                tx.update::<novo_core::SymbolInstance>(block, |s| {
-                    s.pass_through = vec![vec![0, 1, 2]]
-                })?;
-                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(q, 0))?;
-                tx.connect(Endpoint::pin(q, 1), Endpoint::pin(block, 0))?;
-                for (pin, rail) in [(1, "MB"), (2, "MC")] {
-                    let p = tx.add_potential(format!("{rail}{phase}"), Line)?;
-                    let r = feed(tx, page, x + 24.0 + f64::from(pin) * 8.0, p);
-                    tx.connect(Endpoint::pin(block, pin as u16), Endpoint::pin(r, 1))?;
-                }
-                made.0.push(q);
-                made.1.push(block);
-            }
-            Ok(())
-        })
-        .unwrap();
-        if bridged {
-            let ends = (Endpoint::pin(made.1[0], 0), Endpoint::pin(made.1[1], 0));
-            doc.transact("Bridge", |tx| tx.connect(ends.0, ends.1))
-                .unwrap();
-        }
-        let project = doc.project();
-        let netlist = project.netlist();
-        let none = BTreeSet::new();
-        let mut poles = novo_sim::rest_state(project);
-        for &q in &made.0 {
-            poles.set(q, 0, true);
-        }
-        let settled = settle(project, &netlist, &poles, &none, &none);
-        let live = settled.solution.of(&netlist, Endpoint::pin(made.1[0], 0));
-        match live {
-            novo_sim::Live::Carries(p) => vec![project.potential(*p).unwrap().name.clone()],
-            novo_sim::Live::Shorted(p) => p
-                .iter()
-                .map(|p| project.potential(*p).unwrap().name.clone())
-                .collect(),
-            novo_sim::Live::Dead => Vec::new(),
-        }
-    };
-    assert_eq!(at_block(false), ["MA1"]);
-    assert_eq!(
-        at_block(true),
-        ["MA1", "MA2"],
-        "a bridge between two phases is still a short"
-    );
+/// PW-B-318. One drawing of the case table: what is named where, what is closed, and what one
+/// node must then read. Nodes are letters; pins on the same node are wired together.
+struct Case {
+    what: &'static str,
+    /// Name, kind, node, and what the project says it continues.
+    names: &'static [(&'static str, PotentialKind, &'static str, &'static str)],
+    /// Closed contacts between two nodes.
+    closed: &'static [(&'static str, &'static str)],
+    /// Distribution blocks.
+    blocks: &'static [[&'static str; 3]],
+    /// Transformers: primary, primary, secondary.
+    transformers: &'static [[&'static str; 3]],
+    probe: &'static str,
+    /// The one name the node carries, or `None` for a short circuit.
+    want: Option<&'static str>,
 }
 
-/// A reversing starter behind a breaker, its motor wires named: one contactor in is one phase on
-/// each wire, both in is a dead short that the new names must not hide.
-#[test]
-fn a_reversing_starter_with_both_contactors_in_is_still_a_short() {
-    let at_in = |k1: bool, k2: bool| {
-        let mut doc = Document::default();
-        let mut made = None;
-        doc.transact("Draw", |tx| {
-            let page = tx.add_page("1")?;
-            let breaker: Vec<_> = (0..2)
-                .map(|i| put(tx, page, "iec/contacts/no", i as f64 * 40.0, &["1", "2"]))
-                .collect();
-            let k: Vec<_> = (0..4)
-                .map(|i| {
-                    put(
-                        tx,
-                        page,
-                        "iec/contacts/no",
-                        100.0 + i as f64 * 40.0,
-                        &["1", "2"],
-                    )
-                })
-                .collect();
-            for &s in breaker.iter().chain(&k) {
-                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
-            }
-            for (i, name) in ["L1", "L3"].iter().enumerate() {
-                let p = tx.add_potential(*name, Line)?;
-                let f = feed(tx, page, i as f64 * 8.0, p);
-                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(breaker[i], 0))?;
-                // K1 takes L1 straight through, K2 crosses.
-                tx.connect(Endpoint::pin(breaker[i], 1), Endpoint::pin(k[i], 0))?;
-                tx.connect(Endpoint::pin(k[i], 0), Endpoint::pin(k[2 + i], 0))?;
-            }
-            for (i, name) in ["U", "W"].iter().enumerate() {
-                let p = tx.add_potential(*name, Line)?;
-                let f = feed(tx, page, 200.0 + i as f64 * 8.0, p);
-                tx.connect(Endpoint::pin(k[i], 1), Endpoint::pin(f, 1))?;
-                tx.connect(Endpoint::pin(k[2 + (1 - i)], 1), Endpoint::pin(f, 1))?;
-            }
-            made = Some((breaker, k));
-            Ok(())
-        })
-        .unwrap();
-        let (breaker, k) = made.unwrap();
-        let project = doc.project();
-        let netlist = project.netlist();
-        let none = BTreeSet::new();
-        let mut poles = PoleState::all_open();
-        for &q in &breaker {
-            poles.set(q, 0, true);
-        }
-        for (i, &s) in k.iter().enumerate() {
-            poles.set(s, 0, if i < 2 { k1 } else { k2 });
-        }
-        let settled = settle(project, &netlist, &poles, &none, &none);
-        let name = |p| project.potential(p).unwrap().name.clone();
-        match settled.solution.of(&netlist, Endpoint::pin(k[0], 0)) {
-            novo_sim::Live::Carries(p) => vec![name(*p)],
-            novo_sim::Live::Shorted(p) => p.iter().map(|&p| name(p)).collect(),
-            novo_sim::Live::Dead => Vec::new(),
-        }
-    };
-    assert_eq!(at_in(true, false), ["L1"]);
-    assert_eq!(at_in(false, true), ["L1"]);
-    assert_eq!(at_in(true, true), ["L1", "L3"]);
-}
-
-/// PW-B-318: the converter's output wire has no name of its own, and a block behind it gives it
-/// two. That is still one conductor.
-#[test]
-fn an_unnamed_converter_output_named_twice_behind_a_block_is_no_short() {
+fn read_case(case: &Case) -> Vec<String> {
     let mut doc = Document::default();
-    let (block, _) = doc
-        .transact("Draw", |tx| {
-            let page = tx.add_page("1")?;
-            let l = tx.add_potential("L1", Line)?;
-            let n = tx.add_potential("N", PotentialKind::Neutral)?;
-            let transformer = tx.place_symbol(
+    let mut made = (Vec::new(), BTreeMap::new());
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("1")?;
+        let mut contacts = Vec::new();
+        let mut nodes: BTreeMap<&str, Vec<Endpoint>> = BTreeMap::new();
+        let mut x = 0.0;
+        let mut at = || {
+            x += 40.0;
+            x
+        };
+        for &(name, kind, node, continues) in case.names {
+            let p = tx.add_potential(name, kind)?;
+            if !continues.is_empty() {
+                tx.update::<novo_core::Potential>(p, |p| {
+                    p.properties.insert(
+                        novo_sim::CONTINUES_KEY.to_owned(),
+                        novo_core::Value::Text(continues.to_owned()),
+                    );
+                })?;
+            }
+            let f = feed(tx, page, at(), p);
+            nodes.entry(node).or_default().push(Endpoint::pin(f, 1));
+        }
+        for &(a, b) in case.closed {
+            let s = put(tx, page, "iec/contacts/no", at(), &["1", "2"]);
+            tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            nodes.entry(a).or_default().push(Endpoint::pin(s, 0));
+            nodes.entry(b).or_default().push(Endpoint::pin(s, 1));
+            contacts.push(s);
+        }
+        for block in case.blocks {
+            let s = put(tx, page, "iec/modules/module_box_3", at(), &["1", "2", "3"]);
+            tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1, 2]])?;
+            for (pin, &node) in block.iter().enumerate() {
+                nodes
+                    .entry(node)
+                    .or_default()
+                    .push(Endpoint::pin(s, pin as u16));
+            }
+            contacts.push(s);
+        }
+        for transformer in case.transformers {
+            let s = tx.place_symbol(
                 page,
                 "iec/transformers/transformer_1ph",
-                Placement::at(Point::new(0.0, 40.0)),
+                Placement::at(Point::new(at(), 80.0)),
                 vec![
                     Pin::new("1.1", 0.0, 0.0),
                     Pin::new("1.2", 4.0, 0.0),
@@ -448,84 +361,368 @@ fn an_unnamed_converter_output_named_twice_behind_a_block_is_no_short() {
                 ],
                 SymbolRole::Unassigned,
             )?;
-            for (pin, p) in [(0u16, l), (1, n)] {
-                let f = feed(tx, page, f64::from(pin) * 8.0, p);
-                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(transformer, pin))?;
+            for (pin, &node) in [0, 1, 2].into_iter().zip(transformer) {
+                nodes.entry(node).or_default().push(Endpoint::pin(s, pin));
             }
-            let block = put(tx, page, "iec/modules/module_box_3", 40.0, &["1", "2", "3"]);
-            tx.update::<novo_core::SymbolInstance>(block, |s| {
-                s.pass_through = vec![vec![0, 1, 2]]
-            })?;
-            tx.connect(Endpoint::pin(transformer, 2), Endpoint::pin(block, 0))?;
-            for (pin, name) in [(1u16, "24A"), (2, "24B")] {
-                let p = tx.add_potential(name, PotentialKind::DcPositive)?;
-                let r = feed(tx, page, 60.0 + f64::from(pin) * 8.0, p);
-                tx.connect(Endpoint::pin(block, pin), Endpoint::pin(r, 1))?;
+        }
+        for ends in nodes.values() {
+            for pair in ends.windows(2) {
+                tx.connect(pair[0], pair[1])?;
             }
-            Ok(block)
-        })
-        .unwrap();
+        }
+        made = (contacts, nodes);
+        Ok(())
+    })
+    .unwrap();
+    let (contacts, nodes) = made;
     let project = doc.project();
     let netlist = project.netlist();
     let none = BTreeSet::new();
-    let poles = novo_sim::rest_state(project);
-    // Twice: the outlets are fed once the converter's inputs are known to be live.
-    let first = settle(project, &netlist, &poles, &none, &none);
-    let settled = settle(project, &netlist, &poles, &none, &first.energized);
-    let live = settled.solution.of(&netlist, Endpoint::pin(block, 0));
-    assert!(
-        matches!(live, novo_sim::Live::Carries(_)),
-        "one conductor, got {live:?}"
-    );
+    let mut poles = novo_sim::rest_state(project);
+    for &s in &contacts {
+        poles.set(s, 0, true);
+    }
+    let mut held = BTreeSet::new();
+    let mut settled = settle(project, &netlist, &poles, &none, &held);
+    for _ in 0..3 {
+        held.clone_from(&settled.energized);
+        settled = settle(project, &netlist, &poles, &none, &held);
+    }
+    let name = |p: &PotentialId| project.potential(*p).unwrap().name.clone();
+    match settled.solution.of(&netlist, nodes[case.probe][0]) {
+        novo_sim::Live::Carries(p) => vec![name(p)],
+        novo_sim::Live::Shorted(p) => p.iter().map(name).collect(),
+        novo_sim::Live::Dead => Vec::new(),
+    }
 }
 
-/// PW-B-318, from review: two supplies joined through two closed contacts are a short circuit,
-/// with nothing between them but the wire.
+/// Real short circuits stay red whatever the wires are called, and a rail that the project says
+/// is a further name of another is one conductor.
 #[test]
-fn two_supplies_through_two_closed_contacts_stay_a_short() {
-    use PotentialKind::{DcNegative, DcPositive, Neutral};
-    for (a, b) in [
-        (("L", Line), ("N", Neutral)),
-        (("L1", Line), ("L2", Line)),
-        (("+", DcPositive), ("-", DcNegative)),
-    ] {
-        let mut doc = Document::default();
-        let mut made = Vec::new();
-        doc.transact("Draw", |tx| {
-            made.clear();
-            let page = tx.add_page("1")?;
-            for x in [20.0, 60.0] {
-                let s = put(tx, page, "iec/contacts/no", x, &["1", "2"]);
-                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
-                made.push(s);
+fn only_what_the_project_states_is_read_as_one_conductor() {
+    use PotentialKind::{DcNegative, DcPositive, Neutral, Signal};
+    const NONE: &[[&str; 3]] = &[];
+    macro_rules! case {
+        ($what:literal, $names:expr, $closed:expr, $blocks:expr, $tr:expr, $probe:literal, $want:expr) => {
+            Case {
+                what: $what,
+                names: $names,
+                closed: $closed,
+                blocks: $blocks,
+                transformers: $tr,
+                probe: $probe,
+                want: $want,
             }
-            for (x, (name, kind), end) in [
-                (0.0, a, Endpoint::pin(made[0], 0)),
-                (100.0, b, Endpoint::pin(made[1], 1)),
-            ] {
-                let p = tx.add_potential(name, kind)?;
-                let f = feed(tx, page, x, p);
-                tx.connect(Endpoint::pin(f, 1), end)?;
-            }
-            tx.connect(Endpoint::pin(made[0], 1), Endpoint::pin(made[1], 0))?;
-            Ok(())
-        })
-        .unwrap();
-        let project = doc.project();
-        let netlist = project.netlist();
-        let none = BTreeSet::new();
-        let mut poles = PoleState::all_open();
-        for &s in &made {
-            poles.set(s, 0, true);
-        }
-        let first = settle(project, &netlist, &poles, &none, &none);
-        let settled = settle(project, &netlist, &poles, &none, &first.energized);
-        let live = settled.solution.of(&netlist, Endpoint::pin(made[1], 0));
-        assert!(
-            matches!(live, novo_sim::Live::Shorted(_)),
-            "{} against {}: {live:?}",
-            a.0,
-            b.0
-        );
+        };
     }
+    // Supply, contact, contact, supply.
+    const TWO: &[(&str, &str)] = &[("a", "m"), ("m", "b")];
+    const THREE: &[(&str, &str)] = &[("a", "m"), ("m", "n"), ("n", "b")];
+    // A reversing starter behind breakers (L1 to x, L3 to y) on the motor wires U and W.
+    const FORWARD: &[(&str, &str)] = &[("a", "x"), ("c", "y"), ("x", "u"), ("y", "w")];
+    const BOTH: &[(&str, &str)] = &[
+        ("a", "x"),
+        ("c", "y"),
+        ("x", "u"),
+        ("y", "w"),
+        ("x", "w"),
+        ("y", "u"),
+    ];
+    const UW: &[(&str, PotentialKind, &str, &str)] = &[
+        ("L1", Line, "a", ""),
+        ("L3", Line, "c", ""),
+        ("U", Line, "u", "L1"),
+        ("W", Line, "w", "L3"),
+    ];
+    // Main contactor, distribution block, two rails with their own names.
+    const MAIN: &[(&str, &str)] = &[("a", "q")];
+    const BLOCK: &[[&str; 3]] = &[["q", "b", "c"]];
+    const BRIDGED: &[(&str, &str)] = &[("a", "q"), ("d", "q")];
+    const PRIMARY: &[[&str; 3]] = &[["p", "n", "b"]];
+    // A converter output, a wire behind it, the rail.
+    const THREE_S: &[(&str, &str)] = &[("s", "m"), ("m", "b")];
+    let cases = [
+        case!(
+            "L to N",
+            &[("L", Line, "a", ""), ("N", Neutral, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "L1 to L2",
+            &[("L1", Line, "a", ""), ("L2", Line, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "plus to minus",
+            &[("+", DcPositive, "a", ""), ("-", DcNegative, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "1L1 to 2L1",
+            &[("1L1", Line, "a", ""), ("2L1", Line, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "24 V to 0 V by way of a signal wire",
+            &[
+                ("24V", DcPositive, "a", ""),
+                ("SIG", Signal, "m", ""),
+                ("0V", DcNegative, "b", "")
+            ],
+            THREE,
+            NONE,
+            NONE,
+            "n",
+            None
+        ),
+        case!(
+            "L1 to L2 by way of a wire U",
+            &[
+                ("L1", Line, "a", ""),
+                ("U", Signal, "m", ""),
+                ("L2", Line, "b", "")
+            ],
+            THREE,
+            NONE,
+            NONE,
+            "n",
+            None
+        ),
+        case!(
+            "a signal output onto 0 V",
+            &[("Q0", Signal, "a", ""), ("0V", DcNegative, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "230 V on a transformer's 24 V output",
+            &[
+                ("L1", Line, "a", ""),
+                ("MAINS", Line, "p", ""),
+                ("N", Neutral, "n", ""),
+                ("24VAC", Line, "b", "")
+            ],
+            TWO,
+            NONE,
+            PRIMARY,
+            "m",
+            None
+        ),
+        case!(
+            "230 V on a 24 V output said to continue it",
+            &[
+                ("L1", Line, "a", ""),
+                ("MAINS", Line, "p", ""),
+                ("N", Neutral, "n", ""),
+                ("24VAC", Line, "b", "L1")
+            ],
+            TWO,
+            NONE,
+            PRIMARY,
+            "m",
+            None
+        ),
+        case!(
+            "a rail behind a breaker said to continue the converter output",
+            &[
+                ("MAINS", Line, "p", ""),
+                ("N", Neutral, "n", ""),
+                ("T:L+", Line, "s", ""),
+                ("CC", Line, "b", "T:L+")
+            ],
+            THREE_S,
+            NONE,
+            &[["p", "n", "s"]],
+            "m",
+            Some("T:L+")
+        ),
+        case!(
+            "230 V onto a rail that continues a converter output",
+            &[
+                ("MAINS", Line, "p", ""),
+                ("N", Neutral, "n", ""),
+                ("L1", Line, "a", ""),
+                ("T:L+", Line, "s", ""),
+                ("CC", Line, "b", "T:L+")
+            ],
+            &[("s", "m"), ("m", "b"), ("a", "m")],
+            NONE,
+            &[["p", "n", "s"]],
+            "m",
+            None
+        ),
+        case!(
+            "two converter outputs joined",
+            &[
+                ("MAINS", Line, "p", ""),
+                ("N", Neutral, "n", ""),
+                ("24A", Line, "a", ""),
+                ("24B", Line, "b", "")
+            ],
+            TWO,
+            NONE,
+            &[["p", "n", "a"], ["p", "n", "b"]],
+            "m",
+            None
+        ),
+        case!(
+            "L2 to a motor wire V1, unstated",
+            &[("L2", Line, "a", ""), ("V1", Line, "b", "")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "L2 to a motor wire V1, stated",
+            &[("L2", Line, "a", ""), ("V1", Line, "b", "L2")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            Some("L2")
+        ),
+        case!(
+            "reversing starter, forward",
+            UW,
+            FORWARD,
+            NONE,
+            NONE,
+            "x",
+            Some("L1")
+        ),
+        case!(
+            "reversing starter, both contactors in, one side",
+            UW,
+            BOTH,
+            NONE,
+            NONE,
+            "x",
+            None
+        ),
+        case!(
+            "reversing starter, both contactors in, other side",
+            UW,
+            BOTH,
+            NONE,
+            NONE,
+            "y",
+            None
+        ),
+        case!(
+            "rails behind a block, stated",
+            &[
+                ("MA1", Line, "a", ""),
+                ("MB1", Line, "b", "MA1"),
+                ("MC1", Line, "c", "MA1")
+            ],
+            MAIN,
+            BLOCK,
+            NONE,
+            "q",
+            Some("MA1")
+        ),
+        case!(
+            "two stated rails with the incoming name out of sight",
+            &[
+                ("MA1", Line, "x", ""),
+                ("MB1", Line, "b", "MA1"),
+                ("MC1", Line, "c", "MA1")
+            ],
+            &[],
+            BLOCK,
+            NONE,
+            "b",
+            Some("MB1")
+        ),
+        case!(
+            "a rail stated through another",
+            &[
+                ("MA1", Line, "a", ""),
+                ("MB1", Line, "b", "MA1"),
+                ("MD1", Line, "c", "MB1")
+            ],
+            MAIN,
+            BLOCK,
+            NONE,
+            "q",
+            Some("MA1")
+        ),
+        case!(
+            "rails behind a block, unstated",
+            &[("MA1", Line, "a", ""), ("MB1", Line, "b", "")],
+            MAIN,
+            BLOCK,
+            NONE,
+            "q",
+            None
+        ),
+        case!(
+            "a second phase bridged onto stated rails",
+            &[
+                ("MA1", Line, "a", ""),
+                ("MB1", Line, "b", "MA1"),
+                ("MA2", Line, "d", "")
+            ],
+            BRIDGED,
+            BLOCK,
+            NONE,
+            "q",
+            None
+        ),
+        case!(
+            "a rail stated for one phase, wired to another",
+            &[
+                ("MA2", Line, "a", ""),
+                ("MB1", Line, "b", "MA1"),
+                ("MA1", Line, "x", "")
+            ],
+            MAIN,
+            BLOCK,
+            NONE,
+            "q",
+            None
+        ),
+        case!(
+            "names that continue each other",
+            &[("A", Line, "a", "B"), ("B", Line, "b", "A")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+    ];
+    let wrong: Vec<String> = cases
+        .iter()
+        .filter_map(|case| {
+            let read = read_case(case);
+            let right = match case.want {
+                Some(name) => read == [name],
+                None => read.len() > 1,
+            };
+            (!right).then(|| format!("{}: {read:?}", case.what))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

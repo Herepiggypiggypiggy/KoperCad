@@ -489,6 +489,18 @@ kind = "signal"
 name = "HST_LOADCELL_SIG_P"
 kind = "signal"
 
+[continues]
+"C0" = "=WCTL+A1P1-T02b:L-"
+"CC" = "=WCTL+A1P1-T02b:L+"
+"CE" = "=WCTL+A1P1-T02b:L+"
+"CO" = "CC"
+"MB1" = "MA1"
+"MB2" = "MA2"
+"MB3" = "MA3"
+"MC1" = "MA1"
+"MC2" = "MA2"
+"MC3" = "MA3"
+
 [[strip]]
 tag = "=CRN+A1P1-T1"
 blocks = 4

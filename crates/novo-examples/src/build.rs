@@ -357,6 +357,16 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
             },
         );
     }
+    for (name, earlier) in &ex.continues {
+        if let Some(&id) = pots.get(name.as_str()) {
+            tx.update::<novo_core::Potential>(id, |p| {
+                p.properties.insert(
+                    novo_sim::CONTINUES_KEY.to_owned(),
+                    novo_core::Value::Text(earlier.clone()),
+                );
+            })?;
+        }
+    }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
         let id = add_page(tx, &p.name, &p.title, &p.structure)?;
