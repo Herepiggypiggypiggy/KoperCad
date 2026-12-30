@@ -31,8 +31,8 @@ shot default-preview
 click_text "Cancel"
 wait 10
 # A short entered feeder is refused.
-click 1362 595
-click 1362 595
+click 1362 580
+click 1362 580
 wait 5
 key Ctrl+A
 text 10

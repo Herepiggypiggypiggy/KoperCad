@@ -23,8 +23,8 @@ expect "Fault current at the main switchboard"
 expect "Assumed: a typical value"
 shot assumed
 # A short entered feeder is refused.
-click 1362 595
-click 1362 595
+click 1362 580
+click 1362 580
 wait 5
 key Ctrl+A
 text 10

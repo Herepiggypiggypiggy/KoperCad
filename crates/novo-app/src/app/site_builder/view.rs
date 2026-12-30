@@ -1210,14 +1210,17 @@ fn board_fields(
     egui::Grid::new("site_board_feed")
         .num_columns(2)
         .show(ui, |ui| {
-            ui.label(if feed.length_from == board_feed::From::Unknown {
-                "Feeder length (m), 0 = not entered"
-            } else {
-                "Feeder length (m)"
-            });
+            ui.label("Feeder length (m)");
             let drag = egui::DragValue::new(&mut length)
                 .range(0.0..=1000.0)
-                .speed(0.5);
+                .speed(0.5)
+                .custom_formatter(|m, _| {
+                    if m > 0.0 {
+                        format!("{m:.1}")
+                    } else {
+                        "not entered".to_owned()
+                    }
+                });
             if ui.add(drag).changed() {
                 set = Some((board_feed::LENGTH, length));
             }
