@@ -153,6 +153,9 @@ impl NovoApp {
             raw.events.push(button(pos, false, egui::Modifiers::NONE));
         }
         let Some(mut hand) = self.learn.hand.take() else {
+            // No hand any more (done, given up, the step moved on): no list keeps jumping to
+            // the control it asked for.
+            ctx.data_mut(|d| d.remove::<String>(crate::app::cabinet::bar::hand_wants()));
             return;
         };
         if self.learn_here().as_ref() != Some(&hand.here) {
@@ -187,6 +190,14 @@ impl NovoApp {
                     || ctx
                         .data(|d| d.get_temp::<u64>(moving))
                         .is_some_and(|at| ctx.cumulative_frame_nr().saturating_sub(at) <= 1);
+                // A section that is open already is not pressed: that would fold it.
+                if let SolveOp::UiClick(u) = op
+                    && self.learn_drawn(&format!("{}.open", u.ui_click)).is_some()
+                {
+                    hand.ops.pop_front();
+                    self.learn.hand = Some(hand);
+                    return;
+                }
                 let target = match op {
                     _ if scrolling => None,
                     SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),

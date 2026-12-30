@@ -42,6 +42,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.more`: {ui:cabinet.more} shows **More**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
 - `cabinet.placement`: {ui:cabinet.placement} shows **Placement**
+- `cabinet.placement.open`: {ui:cabinet.placement.open} shows **Placement**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
 - `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
 - `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**

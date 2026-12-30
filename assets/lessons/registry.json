@@ -479,6 +479,7 @@
     "cabinet.more",
     "cabinet.place_all",
     "cabinet.placement",
+    "cabinet.placement.open",
     "cabinet.plate",
     "cabinet.plate_apply",
     "cabinet.plate_check",

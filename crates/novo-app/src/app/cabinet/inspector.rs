@@ -258,7 +258,7 @@ fn show(
                 if held > 0 || d.why.is_some() {
                     let top = ui.cursor().min;
                     let width = ui.available_width();
-                    widgets::collapsing_section(
+                    let open = widgets::collapsing_section(
                         ui,
                         ("cabinet_inspector_placement", d.id),
                         "Placement",
@@ -313,6 +313,15 @@ fn show(
                         header,
                         clicked,
                     );
+                    if open.is_some() {
+                        crate::app::cabinet::bar::note_rect(
+                            ui.ctx(),
+                            "cabinet.placement.open",
+                            "Placement",
+                            header,
+                            false,
+                        );
+                    }
                 }
                 // One device only: the text buffers are shared, and bulk edits
                 // belong to the property sheet.

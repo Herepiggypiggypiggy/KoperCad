@@ -163,6 +163,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.more",
     "cabinet.place_all",
     "cabinet.placement",
+    "cabinet.placement.open",
     "cabinet.plate",
     "cabinet.plate_apply",
     "cabinet.plate_check",
@@ -1623,6 +1624,11 @@ impl NovoApp {
                     facts.showing.insert(id.into());
                 }
             }
+        }
+        if self.workspace() == Workspace::Cabinet
+            && self.learn_drawn("cabinet.placement.open").is_some()
+        {
+            facts.showing.insert("cabinet.placement".into());
         }
         if self.wb.engineering.safety.is_some() {
             facts.showing.insert("safety.window".into());

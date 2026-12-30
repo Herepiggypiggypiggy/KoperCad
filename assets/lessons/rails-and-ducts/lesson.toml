@@ -65,7 +65,7 @@ De rail loopt achter het component, door het midden, zoals een echte DIN-rail.
 Een component op een rail beweegt met de rail mee; de rail is de echte bevestiging.
 """
 point = { ui = "cabinet.inspector" }
-expect = { all = [ { selected = "-K1" }, { clicked = "cabinet.placement" } ] }
+expect = { all = [ { selected = "-K1" }, { showing = "cabinet.placement" } ] }
 solve = [ { select = "-K1" }, { ui_click = "cabinet.placement" } ]
 
 [[step]]
