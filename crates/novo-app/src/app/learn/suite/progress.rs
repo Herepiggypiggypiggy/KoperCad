@@ -151,10 +151,7 @@ impl NovoApp {
                 }
                 // Said also beside certificates: someone who did every lesson there is would
                 // otherwise not know why a course or level has none.
-                let unwritten = catalog
-                    .programmes
-                    .iter()
-                    .any(|p| !catalog.level_written(p));
+                let unwritten = catalog.programmes.iter().any(|p| !catalog.level_written(p));
                 if unwritten {
                     ui.weak(self.learn.say("certificate_unwritten"));
                 }

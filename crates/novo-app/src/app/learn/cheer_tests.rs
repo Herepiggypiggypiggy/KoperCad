@@ -101,3 +101,40 @@ fn escape_and_a_press_elsewhere_put_it_away() {
     lv.frames(5);
     assert!(!names(&mut lv).iter().any(|l| l.starts_with("Start: ")));
 }
+
+/// Finishing the last open lesson of a course, not its last one, offers the next course.
+#[test]
+fn a_finished_course_offers_the_next_one_and_enter_starts_it() {
+    let (mut lv, ids) = finished();
+    for id in &ids[1..] {
+        lv.d.app.learn.complete_for_test(id);
+    }
+    lv.d.app.learn_cheer();
+    lv.frames(200);
+    let n = names(&mut lv);
+    assert!(n.iter().any(|l| l.contains("Next course: ")), "{n:?}");
+    lv.key(egui::Key::Enter, egui::Modifiers::NONE);
+    lv.frames(10);
+    let (next, phase) = lesson(&lv);
+    assert!(!ids.contains(&next), "{next}");
+    assert_eq!(phase, Phase::Active);
+}
+
+/// The arrows stay in the menu, however often they are pressed.
+#[test]
+fn the_arrows_do_not_leave_the_menu() {
+    let (mut lv, ids) = finished();
+    for _ in 0..30 {
+        lv.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
+        lv.frames(1);
+    }
+    for key in [egui::Key::ArrowRight, egui::Key::ArrowLeft] {
+        lv.key(key, egui::Modifiers::NONE);
+        lv.frames(1);
+    }
+    lv.key(egui::Key::Enter, egui::Modifiers::NONE);
+    lv.frames(10);
+    let (open, phase) = lesson(&lv);
+    assert_eq!(phase, Phase::Active);
+    assert!(ids.contains(&open) && open != ids[0], "{open}");
+}

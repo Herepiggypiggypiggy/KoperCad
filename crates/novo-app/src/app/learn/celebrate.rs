@@ -32,6 +32,8 @@ pub(in crate::app) struct Cheer {
 struct Shown {
     started: f64,
     tree: Tree,
+    /// The next lesson still has to get the keyboard.
+    focus_pending: bool,
     /// Where the panel was last drawn.
     rect: Option<egui::Rect>,
 }
@@ -141,25 +143,37 @@ impl NovoApp {
             });
         };
         let shown = window(lessons.len(), at);
-        // The next one to do further down this tree.
-        let next = (at + 1..shown.end)
-            .find(|&k| !done(lessons[k]))
-            .map(|k| k - shown.start);
+        // The next one to do: further down the course, or else one left open above.
+        let next = (at + 1..lessons.len())
+            .chain(0..at)
+            .find(|&k| !done(lessons[k]));
+        // It is on screen even when it lies outside the rows around the finished one.
+        let mut picked: Vec<usize> = shown.clone().collect();
+        if let Some(next) = next.filter(|k| !shown.contains(k)) {
+            let end = if next < at { 0 } else { picked.len() - 1 };
+            picked[end] = next;
+        }
+        let course_done = lessons.iter().all(|e| done(e));
         Some(Tree {
             metal,
             code,
             title: title.to_owned(),
-            rows: lessons[shown.clone()]
+            rows: picked
                 .iter()
+                .map(|&k| lessons[k])
                 .map(|e| Row {
                     id: e.lesson.id.clone(),
                     title: e.lesson.title(lang).to_owned(),
                     done: done(e),
                 })
                 .collect(),
-            next_course: self.learn_course_end(id).1,
-            at: at - shown.start,
-            next,
+            // The next course, whichever lesson finished this one.
+            next_course: lessons
+                .last()
+                .filter(|_| course_done)
+                .and_then(|last| self.learn_course_end(&last.lesson.id).1),
+            at: picked.iter().position(|&k| k == at).unwrap_or(0),
+            next: next.and_then(|n| picked.iter().position(|&k| k == n)),
             hidden_above: shown.start,
             hidden_below: lessons.len() - shown.end,
             done: lessons.iter().filter(|e| done(e)).count(),
@@ -216,6 +230,7 @@ impl NovoApp {
             cheer.shown = Some(Shown {
                 started: now,
                 tree,
+                focus_pending: true,
                 rect: None,
             });
         }
@@ -236,7 +251,15 @@ impl NovoApp {
         let calm = self.settings.reduce_motion || crate::control::still_pictures();
         let t = if calm { SETTLED } else { now - shown.started };
         let fade = if calm { 1.0 } else { part(t, 0.0, 0.25) };
-        let asked = self.paint_cheer(ctx, canvas, &shown.tree, t, fade, fresh);
+        // Not while a key is held: its repeat would start the next lesson at once.
+        let take_focus = shown.focus_pending && ctx.input(|i| i.keys_down.is_empty());
+        if take_focus {
+            shown.focus_pending = false;
+        }
+        let asked = self.paint_cheer(ctx, canvas, &shown.tree, t, fade, take_focus);
+        if shown.focus_pending {
+            ctx.request_repaint();
+        }
         if let Some(id) = asked.open {
             self.start_lesson(&id);
             return;
@@ -258,7 +281,7 @@ impl NovoApp {
         tree: &Tree,
         t: f64,
         fade: f32,
-        fresh_panel: bool,
+        take_focus: bool,
     ) -> Asked {
         let learn = &self.learn;
         let m = &tree.metal;
@@ -345,7 +368,10 @@ impl NovoApp {
                         egui::Stroke::new(2.0, m.text),
                     );
                 }
-                asked.close = close.on_hover_text(name).clicked();
+                // The menu's controls from top to bottom, for the arrows.
+                let mut order = vec![close.id];
+                let close = close.on_hover_text(name);
+                asked.close = close.clicked();
                 // One lesson of the menu: its whole row is the button. The word on the right
                 // says what a click does; it stays on the lesson to do next.
                 let choice = |ui: &mut egui::Ui,
@@ -436,9 +462,10 @@ impl NovoApp {
                         tree.next == Some(k),
                     );
                     // Enter goes on to the next lesson, unless something is being typed.
-                    if fresh_panel && tree.next == Some(k) && !ui.ctx().text_edit_focused() {
+                    if take_focus && tree.next == Some(k) && !ui.ctx().text_edit_focused() {
                         response.request_focus();
                     }
+                    order.push(response.id);
                     if response.clicked() {
                         asked.open = Some(row.id.clone());
                     }
@@ -515,9 +542,10 @@ impl NovoApp {
                         m.ink,
                         rect.right() - 90.0,
                     );
-                    if fresh_panel && tree.next.is_none() && !ui.ctx().text_edit_focused() {
+                    if take_focus && tree.next.is_none() && !ui.ctx().text_edit_focused() {
                         response.request_focus();
                     }
+                    order.push(response.id);
                     if response.clicked() {
                         asked.open = Some(id.clone());
                     }
@@ -543,10 +571,39 @@ impl NovoApp {
                 let mut full = bar;
                 full.set_width(bar.width() * (now / total).clamp(0.0, 1.0));
                 painter.rect_filled(full, 3.0, m.accent);
+                keep_arrows(ui, &order);
                 asked
             })
             .inner
     }
+}
+
+/// With the keyboard on the menu, up and down move inside it and the other arrows do
+/// nothing; egui would otherwise move to whatever control of the window lies that way.
+fn keep_arrows(ui: &egui::Ui, order: &[egui::Id]) {
+    let focused = ui.memory(|m| m.focused());
+    let Some(at) = order.iter().position(|id| Some(*id) == focused) else {
+        return;
+    };
+    let (up, down) = ui.input_mut(|i| {
+        let mut pressed = |key| i.consume_key(egui::Modifiers::NONE, key);
+        (pressed(egui::Key::ArrowUp), pressed(egui::Key::ArrowDown))
+    });
+    ui.memory_mut(|m| {
+        m.set_focus_lock_filter(
+            order[at],
+            egui::EventFilter {
+                horizontal_arrows: true,
+                vertical_arrows: true,
+                ..Default::default()
+            },
+        );
+        if up {
+            m.request_focus(order[at.saturating_sub(1)]);
+        } else if down {
+            m.request_focus(order[(at + 1).min(order.len() - 1)]);
+        }
+    });
 }
 
 /// A lesson's title on its row, cut at the panel's edge.
