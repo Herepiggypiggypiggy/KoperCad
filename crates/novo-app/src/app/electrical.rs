@@ -458,9 +458,9 @@ fn grid(
         for f in fields {
             let shown = shown_text(project, f.key);
             let edit_id = egui::Id::new(("electrical_input", f.key));
-            let focused = ui.memory(|m| m.has_focus(edit_id));
+            let typing = crate::app::inspector::still_typing(ui.ctx(), edit_id);
             let buffer = win.buffers.entry(f.key).or_default();
-            if !focused {
+            if !typing {
                 buffer.clone_from(&shown);
             }
             ui.label(f.label);
