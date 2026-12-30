@@ -358,10 +358,14 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         ));
     }
     if input.short_circuit_ka > PLANNING_ICU_KA {
-        notes.push(format!(
-            "The prospective short-circuit current of {:.1} kA is above the {PLANNING_ICU_KA:.0} kA planning rating of the breakers: choose devices with a higher rating or check the back-up protection with maker data (NEN 1010 434.5.1).",
+        // No modular breaker above the planning class is in the parts library, and a back-up
+        // combination is only valid with the maker's table, which the program does not hold:
+        // the board is refused rather than drawn with breakers that cannot break the current
+        // (NEN 1010 434.5.1). The fault level is never lowered to make it fit.
+        return Err(BoardError(format!(
+            "the prospective short-circuit current at this board is {:.1} kA, above the {PLANNING_ICU_KA:.0} kA breaking capacity of the breakers in the parts library (it holds no modular breaker with more). Use breakers with a higher breaking capacity or a back-up device whose combination the maker documents (their data sheet), or lower the figure only if a calculation from the supply and the feeder cable gives less (NEN 1010 434.5.1)",
             input.short_circuit_ka
-        ));
+        )));
     }
     if input.earthing == Earthing::Tt {
         notes.push(

@@ -1756,3 +1756,32 @@ fn the_plc_starts_the_switchboard_motors_and_reads_their_contactors() {
         .collect();
     assert_eq!(failed, Vec::<f64>::new(), "{:?}", report.problems);
 }
+
+/// PW-B-269: a board drawn for a site takes the site's fault current (the preset's own 6 kA was
+/// used before). The breakers in the parts library break 6 kA, so a site at 10 or 20 kA refuses the
+/// board with the reason, and is never drawn with breakers that cannot break it.
+#[test]
+fn a_building_board_takes_the_sites_fault_current_and_refuses_what_its_breakers_cannot_break() {
+    for (ka, ok) in [("6", true), ("10", false), ("20", false)] {
+        for phases in ["1", "3"] {
+            let mut wizard = std::collections::BTreeMap::new();
+            wizard.insert(
+                "generator".to_owned(),
+                "generate.board_from_room_list".to_owned(),
+            );
+            wizard.insert("phases".to_owned(), phases.to_owned());
+            wizard.insert("short_circuit_ka".to_owned(), ka.to_owned());
+            let got = super::machine::build("generate.board_from_room_list", &wizard);
+            if ok {
+                let doc = got.unwrap_or_else(|e| panic!("{ka} kA, {phases} phase: {e}"));
+                assert!(doc.project().devices().count() > 0);
+            } else {
+                let e = got.err().unwrap_or_else(|| panic!("{ka} kA was drawn"));
+                assert!(
+                    e.contains(&format!("{ka}.0 kA")) && e.contains("parts library"),
+                    "{e}"
+                );
+            }
+        }
+    }
+}
