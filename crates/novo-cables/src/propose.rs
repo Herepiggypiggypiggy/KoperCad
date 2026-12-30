@@ -24,6 +24,7 @@ use novo_core::{
 };
 use novo_parts::{Catalog, find_project_part};
 
+use crate::edit::AUTO_TYPE_KEY;
 use crate::ends;
 use crate::kind::{CableType, GNYE, NUMBERED_SIZES, is_protective, standard_cross_section};
 
@@ -452,6 +453,7 @@ pub fn accept_proposals(
         }
         let cable = tx.add_cable(proposal.tag.clone(), cores)?;
         let name = proposal.cable_type.name();
+        tx.set_property(cable, AUTO_TYPE_KEY, Some(Value::Text(name.clone())))?;
         let part = match catalog.and_then(|c| proposal.cable_type.find_part(c)) {
             Some(part) => Some(match find_project_part(tx.project(), &part.key()) {
                 Some(id) => id,

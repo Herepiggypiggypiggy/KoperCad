@@ -116,3 +116,91 @@ fn a_cable_with_a_part_is_left_alone_and_named() {
         1.5
     );
 }
+
+/// Autopilot's "Accept all except assumed" or, with `tick_all`, every row.
+fn accept(doc: &mut Document, tick_all: bool) -> Vec<String> {
+    let plan = plan_for(doc.project(), &TableSet::builtin());
+    let keep = plan
+        .proposals
+        .iter()
+        .filter(|p| tick_all || p.basis != Basis::Assumed)
+        .map(|p| p.id)
+        .collect();
+    let left = plan.left_to_you.clone();
+    doc.transact("Autopilot", |tx| plan.apply(tx, Some(&keep)))
+        .unwrap();
+    left
+}
+
+fn section(doc: &Document, wire: novo_core::WireId) -> f64 {
+    let cable = doc.project().cable_of_wire(wire).unwrap();
+    let cable = doc.project().cable(cable).unwrap();
+    novo_cables::CableType::of_cable(cable).cross_section_mm2
+}
+
+fn retype(doc: &mut Document, wire: novo_core::WireId, mm2: f64) {
+    let cable = doc.project().cable_of_wire(wire).unwrap();
+    doc.transact("retype", |tx| {
+        let chosen = novo_cables::CableType::standard(4, true, mm2);
+        novo_cables::retype_cable(tx, cable, &chosen)
+    })
+    .unwrap();
+}
+
+/// A type set by hand, the automatic one included, and a cable saved before
+/// the mark existed: none changes until its rows are ticked.
+#[test]
+fn a_type_that_may_be_the_users_choice_changes_only_when_ticked() {
+    for case in [Some(2.5), Some(1.5), None] {
+        let (mut doc, m) = drawn(37.0, None);
+        let wire = m.motor_wires[0];
+        match case {
+            Some(mm2) => retype(&mut doc, wire, mm2),
+            None => {
+                let cable = doc.project().cable_of_wire(wire).unwrap();
+                doc.transact("saved before", |tx| {
+                    tx.set_property(cable, novo_cables::AUTO_TYPE_KEY, None)
+                })
+                .unwrap();
+            }
+        }
+        let before = section(&doc, wire);
+        let left = accept(&mut doc, false);
+        assert_eq!(section(&doc, wire), before, "{case:?}");
+        assert!(
+            left.iter().any(|n| n.contains("only if you tick its rows")),
+            "{case:?}: {left:?}"
+        );
+        let needs = |doc: &Document| {
+            let netlist = doc.project().netlist();
+            novo_checks::wire_size::size_wires(doc.project(), &netlist, &TableSet::builtin())
+        };
+        assert!(needs(&doc).undersized().count() > 0, "{case:?}: not warned");
+        accept(&mut doc, true);
+        assert!(section(&doc, wire) >= 16.0, "{case:?}");
+    }
+}
+
+#[test]
+fn a_wire_size_the_user_stated_is_kept_and_warned_about() {
+    let (mut doc, m) = drawn(37.0, None);
+    let wires = m.motor_wires.clone();
+    doc.transact("chosen", |tx| {
+        for wire in &wires {
+            tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(4.0))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    accept(&mut doc, true);
+    let netlist = doc.project().netlist();
+    let needs = novo_checks::wire_size::size_wires(doc.project(), &netlist, &TableSet::builtin());
+    for wire in &m.motor_wires {
+        assert_eq!(
+            doc.project().wire(*wire).unwrap().cross_section_mm2,
+            Some(4.0)
+        );
+    }
+    assert!(needs.undersized().count() > 0);
+    assert_eq!(section(&doc, m.motor_wires[0]), 1.5);
+}

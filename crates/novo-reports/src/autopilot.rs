@@ -29,7 +29,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_cables::{CableType, standard_cross_section};
+use novo_cables::{AUTO_TYPE_KEY, CableType, standard_cross_section};
 use novo_checks::calc::cable::{Loaded, Method};
 use novo_checks::calc::drop::{Run, Supply};
 use novo_checks::calc::pe::min_pe_section;
@@ -40,7 +40,7 @@ use novo_checks::calc_basis::{
 use novo_checks::feeding::drop_basis;
 use novo_checks::wire_size::WireSizes;
 use novo_core::{
-    Cable, CableId, DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Wire, WireId,
+    Cable, CableId, DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Value, Wire, WireId,
 };
 
 use crate::wire_defaults::unset_wires;
@@ -240,11 +240,20 @@ impl Autopilot {
     }
 }
 
+/// A cable too small for its wires.
+struct Outgrown {
+    /// Its wires that state no size of their own.
+    wires: Vec<WireId>,
+    /// Whether its type is still the one KoperCAD gave it. A type set by hand,
+    /// and any cable saved before this was recorded, may be the user's choice.
+    automatic: bool,
+}
+
 /// Cables with no part whose cores are smaller than what a wire on them
 /// needs, with the wires on them that state no size of their own. A cable
 /// drawn before the sizes were in took the smallest type, which is not a
 /// size anybody chose.
-fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Vec<WireId>> {
+fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Outgrown> {
     project
         .cables()
         .filter(|c| c.part.is_none())
@@ -263,7 +272,15 @@ fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Ve
                         .is_some_and(|w| w.cross_section_mm2.is_none())
                 })
                 .collect();
-            (short && !unstated.is_empty()).then_some((cable.id, unstated))
+            let automatic = cable.properties.get(AUTO_TYPE_KEY)
+                == Some(&Value::Text(CableType::of_cable(cable).name()));
+            (short && !unstated.is_empty()).then_some((
+                cable.id,
+                Outgrown {
+                    wires: unstated,
+                    automatic,
+                },
+            ))
         })
         .collect()
 }
@@ -272,10 +289,12 @@ fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Ve
 /// cable takes the largest of them.
 fn one_section_per_cable(
     project: &Project,
-    grown: &BTreeMap<CableId, Vec<WireId>>,
+    grown: &BTreeMap<CableId, Outgrown>,
     proposals: &mut [Proposal],
+    left_to_you: &mut Vec<String>,
 ) {
-    for (&cable, wires) in grown {
+    for (&cable, outgrown) in grown {
+        let wires = &outgrown.wires;
         let largest = proposals
             .iter()
             .filter_map(|p| match p.change {
@@ -289,11 +308,22 @@ fn one_section_per_cable(
         let was = CableType::of_cable(cable);
         let mut becomes = was.clone();
         becomes.cross_section_mm2 = standard_cross_section(largest);
+        if !outgrown.automatic {
+            left_to_you.push(format!(
+                "cable {} is {}, too small for its current. It may be a type you chose, so it changes to {} only if you tick its rows",
+                cable.tag,
+                was.name(),
+                becomes.name()
+            ));
+        }
         for p in proposals.iter_mut() {
             if let Change::Size(s) = &mut p.change
                 && p.wires.iter().any(|w| wires.contains(w))
             {
                 *s = becomes.cross_section_mm2;
+                if !outgrown.automatic {
+                    p.basis = Basis::Assumed;
+                }
                 p.reason.push_str(&format!(
                     "; cable {} ({}) becomes {}",
                     cable.tag,
@@ -325,6 +355,9 @@ fn grow_cables(tx: &mut Tx<'_>, sized: &BTreeSet<WireId>) -> Result<()> {
         })
         .collect();
     for (cable, section) in grown {
+        let marked = tx.project().cable(cable).is_some_and(|c| {
+            c.properties.get(AUTO_TYPE_KEY) == Some(&Value::Text(CableType::of_cable(c).name()))
+        });
         tx.update::<Cable>(cable, |c| {
             let was = CableType::of_cable(c).name();
             for core in c.cores.iter_mut().filter(|core| !core.shield) {
@@ -335,6 +368,13 @@ fn grow_cables(tx: &mut Tx<'_>, sized: &BTreeSet<WireId>) -> Result<()> {
                 c.description = CableType::of_cable(c).name();
             }
         })?;
+        if marked {
+            let name = tx
+                .project()
+                .cable(cable)
+                .map(|c| CableType::of_cable(c).name());
+            tx.set_property(cable, AUTO_TYPE_KEY, name.map(Value::Text))?;
+        }
     }
     Ok(())
 }
@@ -363,7 +403,7 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
     let unset = unset_wires(project);
     let mut no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
     let grown = outgrown_cables(project, &needs);
-    no_size.extend(grown.values().flatten().copied());
+    no_size.extend(grown.values().flat_map(|g| &g.wires).copied());
     let no_colour: BTreeSet<WireId> = unset.no_colour.iter().copied().collect();
     let limit = drop_limit_percent(project);
     let rules = WireRules::of(project);
@@ -549,7 +589,7 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         });
     }
 
-    one_section_per_cable(project, &grown, &mut out.proposals);
+    one_section_per_cable(project, &grown, &mut out.proposals, &mut out.left_to_you);
 
     for job in jobs {
         let wires: Vec<WireId> = job
