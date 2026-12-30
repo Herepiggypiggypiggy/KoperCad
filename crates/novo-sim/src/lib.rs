@@ -192,13 +192,26 @@ pub fn solve_with(
 pub(crate) struct Wiring {
     gates: Vec<Gate>,
     outlets: outlet::Outlets,
+    drive_supplies: Vec<DriveSupply>,
+}
+
+/// A supply named for a drive (`24V.U21`): the drive's own, gone while the drive is.
+#[derive(Debug)]
+struct DriveSupply {
+    potential: PotentialId,
+    drives: Vec<novo_core::SymbolId>,
 }
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
-        Self { gates, outlets }
+        let drive_supplies = drive_supplies(project, &gates);
+        Self {
+            gates,
+            outlets,
+            drive_supplies,
+        }
     }
 }
 
@@ -227,13 +240,34 @@ fn settle_supplies(
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
     // converter can feed the input of the next one). Without either this is one pass.
-    let Wiring { gates, outlets } = wiring;
+    let Wiring {
+        gates,
+        outlets,
+        drive_supplies,
+    } = wiring;
+    // The drives' own supplies that are missing, judged by the last solution (`None`: none yet).
+    let gone = |last: Option<&Solution>| -> std::collections::BTreeSet<PotentialId> {
+        let powered = |drive: &novo_core::SymbolId| {
+            last.is_some_and(|s| {
+                gates.iter().any(|g| {
+                    g.symbol == *drive && g.inputs.iter().all(|&n| !matches!(s.nets[n], Live::Dead))
+                })
+            })
+        };
+        drive_supplies
+            .iter()
+            .filter(|d| !d.drives.iter().any(powered))
+            .map(|d| d.potential)
+            .collect()
+    };
+    let mut lost = gone(None);
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed, &lost,
     );
-    for _ in 0..gates.len() + outlets.len() {
+    // A drive's own supply can feed its run command: one more round for each.
+    for _ in 0..gates.len() + outlets.len() + drive_supplies.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
             .filter(|g| {
@@ -245,12 +279,13 @@ fn settle_supplies(
             .map(|g| g.symbol)
             .collect();
         let next_fed = outlets.fed(state, Some(&solution));
-        if next == active && next_fed == fed {
+        let next_lost = gone(Some(&solution));
+        if next == active && next_fed == fed && next_lost == lost {
             break;
         }
-        (active, fed) = (next, next_fed);
+        (active, fed, lost) = (next, next_fed, next_lost);
         solution = solve_pass(
-            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+            project, netlist, state, drives, defects, gates, &active, outlets, &fed, &lost,
         );
     }
     (solution, fed)
@@ -354,6 +389,52 @@ fn run_command_nets(
         })
         .filter_map(|s| netlist.net_of(Endpoint::pin(s.id, 0)))
         .map(|n| n.0 as usize)
+        .collect()
+}
+
+/// The DC supplies named for a frequency drive: `24V.<tag>`, with or without a prefix in front
+/// (`C1.24V.U21`). Where two cabinets carry the same tag, the drive on a page that names the
+/// supply is the one.
+fn drive_supplies(project: &Project, gates: &[Gate]) -> Vec<DriveSupply> {
+    let drives: Vec<(novo_core::SymbolId, String)> = gates
+        .iter()
+        .filter(|g| g.drive)
+        .filter_map(|g| {
+            let designation = project.pin_designation(novo_core::PinRef::new(g.symbol, 0))?;
+            let tag = designation.rsplit_once(':')?.0.rsplit_once('-')?.1;
+            Some((g.symbol, format!("24V.{tag}")))
+        })
+        .collect();
+    project
+        .potentials()
+        .filter(|p| p.kind == novo_core::PotentialKind::DcPositive)
+        .filter_map(|p| {
+            let matching: Vec<novo_core::SymbolId> = drives
+                .iter()
+                .filter(|(_, name)| p.name == *name || p.name.ends_with(&format!(".{name}")))
+                .map(|(s, _)| *s)
+                .collect();
+            if matching.is_empty() {
+                return None;
+            }
+            let pages: std::collections::BTreeSet<novo_core::PageId> = project
+                .symbols()
+                .filter(|s| {
+                    matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
+                        if *potential == p.id)
+                })
+                .map(|s| s.page)
+                .collect();
+            let near: Vec<novo_core::SymbolId> = matching
+                .iter()
+                .copied()
+                .filter(|&d| project.symbol(d).is_some_and(|s| pages.contains(&s.page)))
+                .collect();
+            Some(DriveSupply {
+                potential: p.id,
+                drives: if near.is_empty() { matching } else { near },
+            })
+        })
         .collect()
 }
 
@@ -507,6 +588,7 @@ fn solve_pass(
     active: &std::collections::BTreeSet<novo_core::SymbolId>,
     outlets: &outlet::Outlets,
     fed: &[bool],
+    gone: &std::collections::BTreeSet<PotentialId>,
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -549,7 +631,7 @@ fn solve_pass(
             net.defined
                 .iter()
                 .copied()
-                .filter(|&p| outlets.defines(net.id.0 as usize, p, fed))
+                .filter(|&p| outlets.defines(net.id.0 as usize, p, fed) && !gone.contains(&p))
                 .filter(|&p| {
                     net.sources.iter().any(|s| {
                         s.potential == p

@@ -287,3 +287,70 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     let (_, _, coil) = behind("iec/transformers/transformer_1ph_coil", false);
     assert!(!coil);
 }
+
+/// PW-B-167: the 24 V a drive makes itself is named `24V.<tag>`, and is gone with its mains.
+#[test]
+fn a_drives_own_24v_dies_with_the_drive() {
+    let lit = |mains: bool| {
+        let mut doc = Document::default();
+        let mut switches = Vec::new();
+        let lamp = doc
+            .transact("Draw", |tx| {
+                switches.clear();
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+                let pins = ["L1", "L2", "L3", "U", "V", "W"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect();
+                let drive = tx.place_symbol(
+                    page,
+                    "iec/drives/frequency_converter",
+                    Placement::at(Point::new(0.0, 0.0)),
+                    pins,
+                    SymbolRole::Device { device, main: true },
+                )?;
+                for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                    let p = tx.add_potential(*name, Line)?;
+                    let f = feed(tx, page, i as f64 * 8.0, p);
+                    let q = put(
+                        tx,
+                        page,
+                        "iec/contacts/no",
+                        200.0 + i as f64 * 8.0,
+                        &["1", "2"],
+                    );
+                    tx.update::<novo_core::SymbolInstance>(q, |s| {
+                        s.pass_through = vec![vec![0, 1]]
+                    })?;
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(q, 0))?;
+                    tx.connect(Endpoint::pin(q, 1), Endpoint::pin(drive, i as u16))?;
+                    switches.push(q);
+                }
+                let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
+                for (i, (name, kind)) in [("24V.U1", DcPositive), ("0V", DcNegative)]
+                    .iter()
+                    .enumerate()
+                {
+                    let p = tx.add_potential(*name, *kind)?;
+                    let f = feed(tx, page, 40.0 + i as f64 * 8.0, p);
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, i as u16))?;
+                }
+                Ok(lamp)
+            })
+            .unwrap()
+            .0;
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let mut poles = PoleState::all_open();
+        for &q in &switches {
+            poles.set(q, 0, mains);
+        }
+        let settled = settle(project, &netlist, &poles, &none, &none);
+        device_states(project, &netlist, &settled).lamps[&lamp]
+    };
+    assert!(lit(true), "lit while the drive has mains");
+    assert!(!lit(false), "dark once the mains are gone");
+}
