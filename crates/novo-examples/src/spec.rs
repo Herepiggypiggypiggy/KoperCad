@@ -490,7 +490,8 @@ pub enum Block {
         protection_a: Option<f64>,
         /// How many cables run in parallel to carry the supply (the page draws one line for all of
         /// them: `mm2` is the cross-section of one cable, the cable's length and description
-        /// state the count). Absent for a single cable.
+        /// state the count). Absent for a single cable; `0` means busbar trunking (no cable cores,
+        /// the wires carry no cross-section).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         parallel: Option<u32>,
     },

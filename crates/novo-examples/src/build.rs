@@ -1666,9 +1666,21 @@ fn add_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> 
             .iter()
             .find(|(c, _)| *c == id)
             .map_or(bottom, |(_, at)| *at);
-        if let Some(n) =
+        if let Some(mut n) =
             novo_routing::entry::cable_need(tx.project(), id, novo_routing::Point::new(x, y))
         {
+            // Cables in parallel pass the wall together: one opening that holds the bundle, about
+            // the outside diameter times the square root of their number (an estimate).
+            let parallel =
+                tx.project()
+                    .cable(id)
+                    .and_then(|c| match c.properties.get("parallel") {
+                        Some(novo_core::Value::Float(p)) if *p > 1.0 => Some(*p),
+                        _ => None,
+                    });
+            if let (Some(p), Some(od)) = (parallel, n.od_mm) {
+                n.od_mm = Some((od * p.sqrt()).ceil());
+            }
             needs.push(n);
         }
     }

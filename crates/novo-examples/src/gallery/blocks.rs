@@ -6,7 +6,7 @@
 
 use novo_core::{PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx};
 
-use super::kit::{Article, Kit};
+use super::kit::{Article, Kit, Pin};
 
 /// The potentials every plant example uses.
 #[derive(Clone, Copy)]
@@ -38,6 +38,22 @@ pub const TERM: &str = "iec/terminals/terminal";
 pub const TERM_PE: &str = "iec/terminals/terminal_pe";
 pub const TERM_N: &str = "iec/terminals/terminal_n";
 
+/// A supply wire: sized to `mm2`, or left without a size for busbar trunking (`trunk`), which has no
+/// conductor section to state.
+fn supply_wire(
+    kit: &mut Kit<'_, '_>,
+    a: Pin<'_>,
+    b: Pin<'_>,
+    mm2: f64,
+    trunk: bool,
+) -> novo_core::WireId {
+    if trunk {
+        kit.wire(a, b)
+    } else {
+        kit.wire_mm2(a, b, mm2)
+    }
+}
+
 /// What the supply cable is: the cross-section of one cable, the rating of the
 /// switch behind it and how many cables run in parallel (1 for one; 0 for busbar trunking, whose
 /// run has no cable cores).
@@ -64,6 +80,7 @@ pub fn supply_page(
         protection_a,
         parallel,
     } = run;
+    let trunk = parallel == 0;
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -80,14 +97,14 @@ pub fn supply_page(
     }
     for (i, pot) in [p.l1, p.l2, p.l3, p.n].into_iter().enumerate() {
         let f = kit.feed(pot, (40.0 + 16.0 * i as f64, 24.0));
-        supply_wires.push(kit.wire_mm2((f, "1"), (tb[i], "1"), mm2));
+        supply_wires.push(supply_wire(kit, (f, "1"), (tb[i], "1"), mm2, trunk));
     }
     let f = kit.feed_pe(p.pe, (104.0, 24.0));
-    supply_wires.push(kit.wire_mm2((f, "1"), (tb[4], "1"), mm2));
+    supply_wires.push(supply_wire(kit, (f, "1"), (tb[4], "1"), mm2, trunk));
     let fnn_down = kit.feed_down(p.n, (88.0, 68.0));
-    kit.wire_mm2((tb[3], "2"), (fnn_down, "1"), mm2);
+    supply_wire(kit, (tb[3], "2"), (fnn_down, "1"), mm2, trunk);
     let fpe_down = kit.feed_down(p.pe, (104.0, 68.0));
-    kit.wire_mm2((tb[4], "2"), (fpe_down, "1"), mm2);
+    supply_wire(kit, (tb[4], "2"), (fpe_down, "1"), mm2, trunk);
     let q0 = kit.put(
         "iec/switches/switch_disconnector_3p",
         (40.0, 78.0),
@@ -101,13 +118,15 @@ pub fn supply_page(
             _ => &[],
         };
         let w = kit.wire_via((*t, "2"), (q0, pole), corners);
-        kit.set_mm2(w, mm2);
+        if !trunk {
+            kit.set_mm2(w, mm2);
+        }
     }
     kit.describe(&format!("{cab}-Q0"), "Main switch");
     for (i, pot) in [p.l1, p.l2, p.l3].into_iter().enumerate() {
         let pin = ["2", "4", "6"][i];
         let f = kit.feed_down(pot, (40.0 + 8.0 * i as f64, 106.0));
-        kit.wire_mm2((q0, pin), (f, "1"), mm2);
+        supply_wire(kit, (q0, pin), (f, "1"), mm2, trunk);
     }
     let fl = kit.feed(p.l1, (120.0, 68.0));
     let fnn = kit.feed(p.n, (128.0, 68.0));
@@ -139,13 +158,29 @@ pub fn supply_page(
         &["PE", "N", "L3", "L2", "L1"],
         &supply_wires.iter().rev().copied().collect::<Vec<_>>(),
         mm2,
-        12.0 * f64::from(parallel.max(1)),
+        12.0,
         &match parallel {
             0 => "Incoming supply: busbar trunking".to_owned(),
             1 => "Incoming supply cable".to_owned(),
             n => format!("Incoming supply: {n} cables in parallel, drawn as one"),
         },
     )?;
+    if parallel > 1 {
+        // The run is 12 m long, each of the cables; the calculations read `parallel` on the wires
+        // (the phase impedance is divided by it) and the bill of materials multiplies the length
+        // by it on the cable.
+        let n = f64::from(parallel);
+        kit.tx.update::<novo_core::Cable>(supply, |c| {
+            c.properties
+                .insert("parallel".into(), novo_core::Value::Float(n));
+        })?;
+        for w in supply_wires.iter().take(3) {
+            kit.tx.update::<novo_core::Wire>(*w, |w| {
+                w.properties
+                    .insert("parallel".into(), novo_core::Value::Float(n));
+            })?;
+        }
+    }
     if parallel == 0 {
         // Trunking has no cores to size and no cable to put in a gland.
         kit.tx.update::<novo_core::Cable>(supply, |c| {

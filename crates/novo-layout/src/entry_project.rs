@@ -89,9 +89,9 @@ fn check_position(tx: &Tx<'_>, structure: StructureId, e: &Entry) -> Result<()> 
         )));
     }
     if let Size::Hole { dia_mm } = e.size
-        && !(dia_mm.is_finite() && dia_mm > 0.0 && dia_mm <= 200.0)
+        && !(dia_mm.is_finite() && dia_mm > 0.0 && dia_mm <= 400.0)
     {
-        return Err(refuse("a hole is between 0 and 200 mm"));
+        return Err(refuse("a hole is between 0 and 400 mm"));
     }
     Ok(())
 }

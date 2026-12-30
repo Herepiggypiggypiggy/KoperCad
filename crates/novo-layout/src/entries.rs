@@ -526,6 +526,18 @@ fn check_fit(e: &Entry, cable: &CableNeed, problems: &mut Vec<Problem>) {
 mod tests {
     use super::*;
 
+    #[test]
+    fn the_gland_limit_is_the_largest_metric_gland_of_the_table() {
+        let largest = GLANDS
+            .iter()
+            .filter(|g| g.name.starts_with('M'))
+            .map(|g| g.max_od_mm)
+            .fold(0.0, f64::max);
+        assert_eq!(MAX_GLAND_OD_MM, largest);
+        assert!(gland_for(MAX_GLAND_OD_MM).is_some());
+        assert!(gland_for(MAX_GLAND_OD_MM + 0.5).is_none());
+    }
+
     fn entry(name: &str, text: &str) -> Entry {
         Entry::parse(name, text).unwrap()
     }

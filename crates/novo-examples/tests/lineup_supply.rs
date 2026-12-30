@@ -47,8 +47,60 @@ fn a_630_a_supply_carries_three_cables_in_the_cable_list_and_the_bill() {
         .cables()
         .find(|c| c.tag.to_string().ends_with("-W0"))
         .expect("the supply cable");
-    // The three cables are 36 m of 5G150 in total, not 12 m, and the list says so.
-    assert_eq!(cable.length_m, Some(36.0));
+    // The run is 12 m; the three cables are on the cable (`parallel`), on the phase wires (the
+    // calculations divide the impedance by it) and the bill carries 36 m.
+    assert_eq!(
+        cable.properties.get("parallel"),
+        Some(&novo_core::Value::Float(3.0))
+    );
+    let wires = doc
+        .project()
+        .wires()
+        .filter(|w| w.properties.contains_key("parallel"))
+        .count();
+    assert_eq!(wires, 3);
+    use novo_reports::Report;
+    // Both cable reports say three cables, not one of 36 m.
+    for out in [
+        novo_reports::CableSchedule.generate(doc.project()),
+        novo_reports::CableDiagram.generate(doc.project()),
+    ] {
+        let csv = novo_reports::to_csv(
+            &out,
+            &novo_reports::CsvOptions {
+                bom: false,
+                ..Default::default()
+            },
+        );
+        let line = csv
+            .lines()
+            .find(|l| l.contains("-W0"))
+            .unwrap_or_else(|| panic!("no supply cable in {}: {csv}", out.report));
+        assert!(
+            line.contains("3 × CABLE-5G150") || line.contains("3 × "),
+            "{}: {line}",
+            out.report
+        );
+        assert!(
+            line.contains("12"),
+            "{}: the run is 12 m: {line}",
+            out.report
+        );
+    }
+    let out = novo_reports::BillOfMaterials.generate(doc.project());
+    let csv = novo_reports::to_csv(
+        &out,
+        &novo_reports::CsvOptions {
+            bom: false,
+            ..Default::default()
+        },
+    );
+    let line = csv
+        .lines()
+        .find(|l| l.contains("CABLE-5G150"))
+        .unwrap_or_else(|| panic!("no 5G150 line in the bill: {csv}"));
+    assert!(line.contains("36"), "the bill carries 36 m: {line}");
+    assert_eq!(cable.length_m, Some(12.0));
     assert!(
         cable.description.contains("3 cables in parallel"),
         "{}",
@@ -118,4 +170,48 @@ fn a_400_a_supply_stays_one_cable() {
         .find(|c| c.tag.to_string().ends_with("-W0"))
         .unwrap();
     assert_eq!(cable.length_m, Some(12.0));
+}
+
+/// Every size of the planning ladder builds as a whole project: a switch of 2000 A or more once
+/// failed on the wall entry for the trunking (hole above the limit).
+#[test]
+fn the_ladder_builds_as_whole_projects_with_a_clean_supply() {
+    for (target_a, drives) in [
+        (630_u32, 10_usize),
+        (800, 12),
+        (1000, 16),
+        (1250, 20),
+        (1600, 26),
+        (2000, 32),
+        (2500, 40),
+        (3200, 48),
+    ] {
+        // Drive feeders of 37 kW: about 1.26 A per kW at 0.7 diversity.
+        let b = lineup_from_rows(
+            &[FeederRow {
+                starter: "drive".into(),
+                ..row(drives, 37.0)
+            }],
+            &supply(),
+        )
+        .unwrap_or_else(|e| panic!("{target_a} A: {e:?}"));
+        assert!(
+            b.lineup.incomer.rated_a == target_a,
+            "{target_a}: {:?}",
+            b.lineup.incomer
+        );
+        let spec = b.lineup.build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec)
+            .unwrap_or_else(|e| panic!("{} A does not build: {e:?}", b.lineup.incomer.rated_a));
+        novo_examples::calc_inputs::complete(&mut doc).unwrap();
+        let issues = novo_reports::issues::open(doc.project());
+        assert!(
+            issues
+                .iter()
+                .all(|f| !format!("{f:?}").contains("CableEntry")),
+            "{} A: {issues:?}",
+            b.lineup.incomer.rated_a
+        );
+    }
 }

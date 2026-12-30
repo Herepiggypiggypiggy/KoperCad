@@ -227,12 +227,15 @@ pub fn default_types() -> Vec<CableType> {
 /// A project cable's type name: its part's type number when it has a part,
 /// else the type read from its cores.
 pub fn type_label(project: &Project, cable: &Cable) -> String {
-    if let Some(part) = cable.part.and_then(|p| project.part(p))
-        && !part.type_number.is_empty()
-    {
-        return part.type_number.clone();
+    let base = match cable.part.and_then(|p| project.part(p)) {
+        Some(part) if !part.type_number.is_empty() => part.type_number.clone(),
+        _ => CableType::of_cable(cable).name(),
+    };
+    // Cables run in parallel and drawn as one (`parallel` on the cable): the list says how many.
+    match cable.properties.get("parallel") {
+        Some(novo_core::Value::Float(n)) if *n >= 2.0 => format!("{n:.0} × {base}"),
+        _ => base,
     }
-    CableType::of_cable(cable).name()
 }
 
 #[cfg(test)]

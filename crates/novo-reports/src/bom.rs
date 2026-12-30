@@ -81,7 +81,13 @@ impl Report for BillOfMaterials {
                 uses.entry(part).or_default().push(Use {
                     designation: cable.tag.to_string(),
                     source: cable.id.into(),
-                    length_m: cable.length_m,
+                    // Cables in parallel (`parallel` on the cable): the bill carries the total.
+                    length_m: cable.length_m.map(|l| {
+                        l * match cable.properties.get("parallel") {
+                            Some(novo_core::Value::Float(n)) if *n >= 1.0 => *n,
+                            _ => 1.0,
+                        }
+                    }),
                 });
             }
         }
