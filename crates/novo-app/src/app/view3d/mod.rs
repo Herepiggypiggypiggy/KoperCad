@@ -787,6 +787,16 @@ impl NovoApp {
         // The Cabinet's selection reaches the 3D view when it changed there.
         let cabinet_rev = self.cabinet.view.selection.revision();
         if cabinet_rev != mode.synced.0 {
+            // In a split a followed wire stays picked: the Cabinet knows devices only.
+            let split = self.split.active();
+            let wires: Vec<ItemId> = mode
+                .view
+                .state
+                .selection
+                .iter()
+                .filter(|i| split && i.kind == ItemKind::Wire)
+                .copied()
+                .collect();
             mode.view.state.selection = self
                 .cabinet
                 .view
@@ -795,6 +805,7 @@ impl NovoApp {
                 .iter()
                 .filter_map(|i| novo_canvas::cabinet::box_of(*i))
                 .map(|d| ItemId::new(ItemKind::Device, d))
+                .chain(wires)
                 .collect();
             mode.synced = (cabinet_rev, mode.view.state.selection.clone());
             // A selection that came from another workspace is flown to, not

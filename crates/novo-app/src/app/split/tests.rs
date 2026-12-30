@@ -619,3 +619,92 @@ fn a_wire_picked_in_one_drawing_shows_in_the_other_and_stays_when_it_is_pressed(
     assert_eq!(d.app.current_page, Some(second));
     assert_eq!(d.app.cabinet.picked_wire, Some(wire));
 }
+
+fn wire_id(wire: u64) -> novo_core::AnyId {
+    novo_core::AnyId::Wire(novo_core::WireId::from(wire))
+}
+
+fn click_run(d: &mut Drive, wire: u64) {
+    let view = d.app.canvas.schematic().unwrap();
+    view.canvas.selection.clear();
+    view.pick_wire_part(Some(novo_canvas::model::WirePart {
+        wire: novo_core::WireId::from(wire),
+        kind: novo_canvas::model::WirePartKind::Segment(0),
+    }));
+    frames(d);
+    frames(d);
+}
+
+/// The device of `symbol` as the 3D view names it.
+fn device_item(d: &Drive, symbol: novo_core::SymbolId) -> novo_view3d::ItemId {
+    let project = d.app.backend.document().unwrap().project();
+    let device = project
+        .symbols()
+        .find(|s| s.id == symbol)
+        .and_then(|s| s.device())
+        .unwrap();
+    novo_view3d::ItemId::new(novo_view3d::ItemKind::Device, device.raw())
+}
+
+fn pick_in_3d(d: &mut Drive, items: &[novo_view3d::ItemId]) {
+    d.app.view3d.view.state.selection = items.iter().copied().collect();
+    for _ in 0..4 {
+        frames(d);
+    }
+}
+
+fn wire_item(wire: u64) -> novo_view3d::ItemId {
+    novo_view3d::ItemId::new(novo_view3d::ItemKind::Wire, wire)
+}
+
+#[test]
+fn a_device_added_in_the_drawing_keeps_the_wire() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    click_run(&mut d, wire);
+    // Ctrl+click on a device: the picked run joins the selection.
+    let items = vec![novo_core::AnyId::Symbol(symbol), wire_id(wire)];
+    select_in_drawing(&mut d, items);
+    frames(&mut d);
+    assert_eq!(model_items(&d), (vec![wire], 1));
+    assert!(d.app.selection().contains(&wire_id(wire)));
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire));
+}
+
+#[test]
+fn a_device_added_in_3d_keeps_the_wire() {
+    for picked_run in [false, true] {
+        let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+        let device = device_item(&d, symbol);
+        if picked_run {
+            click_run(&mut d, wire);
+            focus(&mut d, Workspace::View3d);
+        } else {
+            focus(&mut d, Workspace::View3d);
+            pick_in_3d(&mut d, &[wire_item(wire)]);
+        }
+        pick_in_3d(&mut d, &[wire_item(wire), device]);
+        assert_eq!(model_items(&d), (vec![wire], 1), "run {picked_run}");
+        assert!(
+            d.app.selection().contains(&wire_id(wire)),
+            "run {picked_run}"
+        );
+        assert_eq!(d.app.cabinet.picked_wire, Some(wire), "run {picked_run}");
+    }
+}
+
+#[test]
+fn a_plain_click_on_the_wire_among_a_device_and_wire_keeps_it() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    let device = device_item(&d, symbol);
+    let both = vec![novo_core::AnyId::Symbol(symbol), wire_id(wire)];
+    select_in_drawing(&mut d, both);
+    focus(&mut d, Workspace::View3d);
+    pick_in_3d(&mut d, &[wire_item(wire)]);
+    assert_eq!(model_items(&d), (vec![wire], 0));
+    assert_eq!(d.app.selection(), [wire_id(wire)]);
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire));
+    // And a click on a device alone still lets the wire go.
+    pick_in_3d(&mut d, &[device]);
+    assert_eq!(model_items(&d), (vec![], 1));
+    assert_eq!(d.app.cabinet.picked_wire, None);
+}

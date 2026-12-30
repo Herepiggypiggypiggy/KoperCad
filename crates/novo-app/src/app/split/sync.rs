@@ -80,13 +80,14 @@ impl NovoApp {
             let Some(ViewState::Schematic { canvas, page }) = &mut pane.own else {
                 continue;
             };
-            let items: Vec<_> = project
+            let mut items: Vec<_> = project
                 .symbols()
                 .filter(|s| Some(s.page) == *page)
                 .filter(|s| s.device().is_some_and(|d| devices.contains(&d)))
                 .map(|s| item_id(AnyId::Symbol(s.id)))
                 .collect();
             if let Some(view) = canvas.schematic() {
+                items.extend(wires(view.selection()));
                 view.canvas.selection.clear();
                 view.canvas
                     .selection
@@ -125,8 +126,11 @@ impl NovoApp {
                 .map(|s| item_id(AnyId::Symbol(s.id)))
                 .collect()
         };
+        // A followed wire is not a device: it stays, and so does its page.
+        let kept: Vec<_> = wires(self.selection_or_picked_wire()).collect();
         let mut items = on_page(self);
         if items.is_empty()
+            && kept.is_empty()
             && let Some(place) = devices.first().and_then(|&d| self.device_main(d))
             && Some(place.page) != self.current_page
         {
@@ -136,6 +140,7 @@ impl NovoApp {
             self.wb.jump.pending = Some(place);
             items = on_page(self);
         }
+        items.extend(kept);
         if let Some(view) = self.canvas.schematic() {
             view.canvas.selection.clear();
             view.canvas
@@ -143,4 +148,11 @@ impl NovoApp {
                 .apply(items.iter().copied(), SelectOp::Replace);
         }
     }
+}
+
+/// The wires among `ids`, as canvas items.
+fn wires(ids: Vec<AnyId>) -> impl Iterator<Item = novo_canvas::ItemId> {
+    ids.into_iter()
+        .filter(|id| matches!(id, AnyId::Wire(_)))
+        .map(item_id)
 }
