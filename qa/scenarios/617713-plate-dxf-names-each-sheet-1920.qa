@@ -1,0 +1,23 @@
+@title One message names every sheet of a plate DXF export
+@area Reports
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# CHW-135: two files were written and the message named only the last, which is not the
+# mounting plate.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: motor control centre
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text plate dxf
+wait 6
+key Enter
+wait 30
+expect "plate.dxf (mounting plate)"
+shot message
+check_layout
