@@ -1,168 +1,366 @@
-//! A device picked in one pane lights up in the others: the schematic's
-//! selection and the cabinet's (which the 3D view already follows) are kept
-//! to the same devices.
+//! What is picked in the split: the panes share one pick of devices and wires.
+//!
+//! 1. A plain click in a pane makes what that pane then holds the shared pick.
+//! 2. A Ctrl or Shift click adds to it, or takes out of it. What that pane
+//!    cannot show (another page, a second wire on the plate) is kept.
+//! 3. Every pane then shows the part of the shared pick it can: a drawing what
+//!    is on its page, the plate every device and the newest wire, 3D all of it.
+//! 4. Only a plain pick made on the plate or in 3D turns the front drawing, and
+//!    only when its page shows none of the pick.
+//!
+//! A pane picks something when it holds what the shared pick lacks, or when the
+//! focused pane, still on the same page, lets something go. Every other
+//! difference (a page turn, a view rebuilding itself) is put back to rule 3.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_canvas::SelectOp;
 use novo_canvas::model::item_id;
-use novo_core::{AnyId, Device, DeviceId};
-
-use super::ViewState;
-use crate::app::NovoApp;
-use crate::app::part_picker::selected_devices;
-use crate::app::workspace::Workspace;
+use novo_core::{AnyId, Device, DeviceId, PageId, Project, WireId};
+use novo_editor::view::SchematicView;
 use novo_view3d::{ItemId as SceneId, ItemKind};
 
-/// The selections as last seen, to tell which side changed.
+use super::{PaneId, ViewState};
+use crate::app::NovoApp;
+use crate::app::cabinet::CabinetState;
+use crate::app::part_picker::selected_devices;
+use crate::app::view3d::View3dMode;
+use crate::app::workspace::Workspace;
+use crate::canvas::CanvasView;
+use novo_xref::Place;
+
+/// Devices and wires, as one pane holds them.
+#[derive(Default, Clone, PartialEq)]
+struct Held {
+    devices: BTreeSet<DeviceId>,
+    wires: BTreeSet<u64>,
+}
+
+/// The pick the panes share, and what each pane held when last looked at.
 #[derive(Default)]
 pub(super) struct Seen {
-    schematic: Vec<DeviceId>,
-    cabinet: u64,
+    devices: BTreeSet<DeviceId>,
+    /// In the order they were picked: the plate shows the last one.
+    wires: Vec<u64>,
+    panes: BTreeMap<PaneId, (Held, Option<PageId>)>,
+}
+
+impl Seen {
+    fn newest_wire(&self) -> Option<u64> {
+        self.wires.last().copied()
+    }
+
+    /// `pane` went from `before` to `now`.
+    fn take(&mut self, before: &Held, now: &Held, additive: bool, one_wire: bool) {
+        if !additive {
+            self.devices.clone_from(&now.devices);
+            self.wires = now.wires.iter().copied().collect();
+            // The plate's wire stays in its slot while devices are picked beside it
+            // (on the door, in the Unplaced list): a device pick lets it go.
+            if one_wire && now.devices != before.devices && now.wires == before.wires {
+                self.wires.clear();
+            }
+            return;
+        }
+        for device in before.devices.difference(&now.devices) {
+            self.devices.remove(device);
+        }
+        // The plate has room for one wire: the one it held making way for another,
+        // or for a device, is not a wire taken out.
+        let made_way = one_wire
+            && (now.devices != before.devices
+                || now.wires.difference(&before.wires).next().is_some());
+        if !made_way {
+            self.wires
+                .retain(|w| now.wires.contains(w) || !before.wires.contains(w));
+        }
+        self.devices.extend(now.devices.difference(&before.devices));
+        for wire in now.wires.difference(&before.wires) {
+            self.wires.retain(|w| w != wire);
+            self.wires.push(*wire);
+        }
+    }
 }
 
 impl NovoApp {
-    fn schematic_devices(&self) -> Vec<DeviceId> {
-        self.backend
-            .document()
-            .map(|d| selected_devices(d.project(), &self.selection()))
-            .unwrap_or_default()
-    }
-
-    fn cabinet_devices(&self) -> Vec<DeviceId> {
-        let Some(project) = self.backend.document().map(|d| d.project()) else {
-            return Vec::new();
-        };
-        let mut devices = Vec::new();
-        for item in self.cabinet.view.selection.ids() {
-            if let Some(raw) = novo_canvas::cabinet::box_of(*item) {
-                let id = DeviceId::from(raw);
-                if project.get::<Device>(id).is_some() && !devices.contains(&id) {
-                    devices.push(id);
-                }
-            }
+    /// The page a drawing pane shows.
+    fn pane_page(&self, id: PaneId) -> Option<PageId> {
+        match &self.split.pane(id)?.own {
+            Some(ViewState::Schematic { page, .. }) => *page,
+            Some(_) => None,
+            None => self.current_page,
         }
-        devices
     }
 
-    pub(super) fn sync_split_selection(&mut self) {
-        let schematic = self.schematic_devices();
-        if schematic != self.split.sync.schematic {
-            let items: Vec<_> = schematic
-                .iter()
-                .map(|d| novo_canvas::cabinet::box_item(d.raw()))
-                .collect();
-            if schematic != self.cabinet_devices() {
-                self.cabinet
-                    .view
-                    .selection
-                    .apply(items.iter().copied(), SelectOp::Replace);
+    /// What pane `id` holds now.
+    fn pane_holds(&mut self, id: PaneId) -> Option<Held> {
+        let project = self.backend.document().map(|d| d.project())?;
+        let pane = self.split.panes.iter_mut().find(|p| p.id == id)?;
+        Some(match (pane.kind, &mut pane.own) {
+            (Workspace::Schematic, Some(ViewState::Schematic { canvas, .. })) => {
+                drawing_holds(project, canvas.as_mut())
             }
-            self.share_schematic_selection(&schematic);
-            self.split.sync.schematic = schematic;
-            self.share_cabinet_selection();
-        } else if self.cabinet.view.selection.revision() != self.split.sync.cabinet {
-            let devices = self.cabinet_devices();
-            if devices != schematic {
-                self.light_in_schematic(&devices);
-            }
-            self.split.sync.schematic = self.schematic_devices();
-            let now = self.split.sync.schematic.clone();
-            self.share_schematic_selection(&now);
-            self.share_cabinet_selection();
-        }
-        self.split.sync.cabinet = self.cabinet.view.selection.revision();
+            (Workspace::Schematic, _) => drawing_holds(project, self.canvas.as_mut()),
+            (Workspace::Cabinet, Some(ViewState::Cabinet(own))) => plate_holds(project, own),
+            (Workspace::Cabinet, _) => plate_holds(project, &self.cabinet),
+            (Workspace::View3d, Some(ViewState::View3d(own))) => model_holds(own),
+            (Workspace::View3d, _) => model_holds(&self.view3d),
+            (Workspace::Reports | Workspace::Commissioning, _) => return None,
+        })
     }
 
-    /// The other drawings pick the same devices, on the pages they show.
-    fn share_schematic_selection(&mut self, devices: &[DeviceId]) {
-        let Some(project) = self.backend.document().map(|d| d.project()) else {
+    pub(super) fn sync_split(&mut self, ctx: &eframe::egui::Context) {
+        if self.backend.document().is_none() {
             return;
-        };
-        for pane in &mut self.split.panes {
-            let Some(ViewState::Schematic { canvas, page }) = &mut pane.own else {
+        }
+        let mut picked = None;
+        let ids: Vec<PaneId> = self.split.panes.iter().map(|p| p.id).collect();
+        for &id in &ids {
+            let Some(now) = self.pane_holds(id) else {
                 continue;
             };
-            let mut items: Vec<_> = project
-                .symbols()
-                .filter(|s| Some(s.page) == *page)
-                .filter(|s| s.device().is_some_and(|d| devices.contains(&d)))
-                .map(|s| item_id(AnyId::Symbol(s.id)))
-                .collect();
-            if let Some(view) = canvas.schematic() {
-                items.extend(wires(view.selection()));
-                view.canvas.selection.clear();
-                view.canvas
-                    .selection
-                    .apply(items.iter().copied(), SelectOp::Replace);
+            let (before, page) = self.split.sync.panes.get(&id).cloned().unwrap_or_default();
+            if now == before {
+                continue;
+            }
+            let adds = now
+                .devices
+                .iter()
+                .any(|d| !self.split.sync.devices.contains(d))
+                || now.wires.iter().any(|w| !self.split.sync.wires.contains(w));
+            if id == self.split.focus && (adds || page == self.pane_page(id)) {
+                picked = Some((id, before, now));
+                break;
+            }
+            if adds && picked.is_none() {
+                picked = Some((id, before, now));
+            }
+        }
+        if let Some((source, before, now)) = picked {
+            let additive = ctx.input(|i| {
+                let held = novo_canvas::selection::click_modifiers(i);
+                held.shift || held.command
+            });
+            let kind = self.split.pane(source).map(|p| p.kind);
+            self.split
+                .sync
+                .take(&before, &now, additive, kind == Some(Workspace::Cabinet));
+            if !additive && kind != Some(Workspace::Schematic) {
+                self.turn_to_the_pick();
+            }
+        }
+        self.show_the_pick();
+        for id in ids {
+            if let Some(holds) = self.pane_holds(id) {
+                let page = self.pane_page(id);
+                self.split.sync.panes.insert(id, (holds, page));
             }
         }
     }
 
-    /// The other Cabinet panes pick the same devices.
-    fn share_cabinet_selection(&mut self) {
-        let items: Vec<_> = self.cabinet.view.selection.ids().to_vec();
-        for pane in &mut self.split.panes {
-            if let Some(ViewState::Cabinet(other)) = &mut pane.own {
-                other
-                    .view
-                    .selection
-                    .apply(items.iter().copied(), SelectOp::Replace);
-            }
-        }
-    }
-
-    /// Selects the symbols of `devices` in the schematic pane. When none is on
-    /// the page shown, the pane turns to the first device's page.
-    fn light_in_schematic(&mut self, devices: &[DeviceId]) {
+    /// The front drawing turns to the pick when its page shows none of it.
+    fn turn_to_the_pick(&mut self) {
         if !self.split.shows(Workspace::Schematic) {
             return;
         }
-        let on_page = |app: &Self| -> Vec<_> {
-            let Some(project) = app.backend.document().map(|d| d.project()) else {
-                return Vec::new();
-            };
-            project
-                .symbols()
-                .filter(|s| Some(s.page) == app.current_page)
-                .filter(|s| s.device().is_some_and(|d| devices.contains(&d)))
-                .map(|s| item_id(AnyId::Symbol(s.id)))
-                .collect()
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
         };
-        // A followed wire is not a device: it stays, and so does its page. A click that
-        // let it go on the plate or in 3D leaves it to neither.
-        let followed = self.cabinet.picked_wire.is_some_and(|w| {
-            let item = SceneId::new(ItemKind::Wire, w);
-            self.view3d.view.state.selection.contains(&item)
-        });
-        let kept: Vec<_> = if followed {
-            wires(self.selection_or_picked_wire()).collect()
-        } else {
-            Vec::new()
-        };
-        let mut items = on_page(self);
-        if items.is_empty()
-            && kept.is_empty()
-            && let Some(place) = devices.first().and_then(|&d| self.device_main(d))
-            && Some(place.page) != self.current_page
-        {
-            // Not `show_page`: that would take the focus to the schematic.
-            self.current_page = Some(place.page);
-            self.wb.sheet_windows.sheet = 0;
-            self.wb.jump.pending = Some(place);
-            items = on_page(self);
+        let on_page = on_page(project, &self.split.sync, self.current_page);
+        if on_page != Held::default() {
+            return;
         }
-        items.extend(kept);
-        if let Some(view) = self.canvas.schematic() {
-            view.canvas.selection.clear();
-            view.canvas
-                .selection
-                .apply(items.iter().copied(), SelectOp::Replace);
+        let wire_page = self
+            .split
+            .sync
+            .newest_wire()
+            .and_then(|w| project.wire(WireId::from(w)))
+            .map(|w| w.page);
+        let device = self.split.sync.devices.first().copied();
+        let place: Option<Place> = device.and_then(|d| self.device_main(d));
+        let Some(page) = wire_page.or(place.map(|p| p.page)) else {
+            return;
+        };
+        if Some(page) == self.current_page {
+            return;
+        }
+        // Not `show_page`: that would take the focus to the drawing.
+        self.current_page = Some(page);
+        self.wb.sheet_windows.sheet = 0;
+        // A lone device is framed; a jump selects only the device it frames.
+        if self.split.sync.wires.is_empty() && self.split.sync.devices.len() == 1 {
+            self.wb.jump.pending = place;
+        }
+    }
+
+    /// Gives every view its part of the shared pick, where it holds something else.
+    fn show_the_pick(&mut self) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let pick = &mut self.split.sync;
+        pick.devices.retain(|d| project.get::<Device>(*d).is_some());
+        pick.wires
+            .retain(|w| project.wire(WireId::from(*w)).is_some());
+
+        show_in_drawing(project, pick, self.current_page, self.canvas.as_mut());
+        show_on_plate(project, pick, &mut self.cabinet);
+        for pane in &mut self.split.panes {
+            match &mut pane.own {
+                Some(ViewState::Schematic { canvas, page }) => {
+                    show_in_drawing(project, pick, *page, canvas.as_mut());
+                }
+                Some(ViewState::Cabinet(own)) => show_on_plate(project, pick, own),
+                Some(ViewState::View3d(_)) | None => {}
+            }
+        }
+        // 3D last: it takes account of the plate's selection as it now stands.
+        let cabinet = self.cabinet.view.selection.revision();
+        show_in_model(pick, cabinet, &mut self.view3d);
+        for pane in &mut self.split.panes {
+            if let Some(ViewState::View3d(own)) = &mut pane.own {
+                show_in_model(pick, cabinet, own);
+            }
         }
     }
 }
 
-/// The wires among `ids`, as canvas items.
-fn wires(ids: Vec<AnyId>) -> impl Iterator<Item = novo_canvas::ItemId> {
-    ids.into_iter()
-        .filter(|id| matches!(id, AnyId::Wire(_)))
-        .map(item_id)
+/// The part of the pick a drawing of `page` can show.
+fn on_page(project: &Project, pick: &Seen, page: Option<PageId>) -> Held {
+    Held {
+        devices: project
+            .symbols()
+            .filter(|s| Some(s.page) == page)
+            .filter_map(|s| s.device())
+            .filter(|d| pick.devices.contains(d))
+            .collect(),
+        wires: pick
+            .wires
+            .iter()
+            .copied()
+            .filter(|w| {
+                project
+                    .wire(WireId::from(*w))
+                    .is_some_and(|w| Some(w.page) == page)
+            })
+            .collect(),
+    }
+}
+
+/// The selected ids, or the wire a single click picked one run of.
+fn drawing_ids(view: &SchematicView) -> Vec<AnyId> {
+    let selection = view.selection();
+    if !selection.is_empty() {
+        return selection;
+    }
+    view.picked_wire_part()
+        .map(|w| vec![AnyId::Wire(w)])
+        .unwrap_or_default()
+}
+
+fn drawing_holds(project: &Project, canvas: &mut dyn CanvasView) -> Held {
+    let ids = canvas
+        .schematic()
+        .map(|view| drawing_ids(view))
+        .unwrap_or_default();
+    Held {
+        devices: selected_devices(project, &ids).into_iter().collect(),
+        wires: ids
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Wire(w) => Some(w.raw()),
+                _ => None,
+            })
+            .collect(),
+    }
+}
+
+fn show_in_drawing(
+    project: &Project,
+    pick: &Seen,
+    page: Option<PageId>,
+    canvas: &mut dyn CanvasView,
+) {
+    let wanted = on_page(project, pick, page);
+    if drawing_holds(project, canvas) == wanted {
+        return;
+    }
+    let symbols = project
+        .symbols()
+        .filter(|s| Some(s.page) == page)
+        .filter(|s| s.device().is_some_and(|d| wanted.devices.contains(&d)))
+        .map(|s| item_id(AnyId::Symbol(s.id)));
+    let wires = wanted
+        .wires
+        .iter()
+        .map(|w| item_id(AnyId::Wire(WireId::from(*w))));
+    let items: Vec<_> = symbols.chain(wires).collect();
+    if let Some(view) = canvas.schematic() {
+        view.pick_wire_part(None);
+        view.canvas.selection.apply(items, SelectOp::Replace);
+    }
+}
+
+fn plate_devices(project: &Project, plate: &CabinetState) -> BTreeSet<DeviceId> {
+    plate
+        .view
+        .selection
+        .ids()
+        .iter()
+        .filter_map(|i| novo_canvas::cabinet::box_of(*i))
+        .map(DeviceId::from)
+        .filter(|d| project.get::<Device>(*d).is_some())
+        .collect()
+}
+
+fn plate_holds(project: &Project, plate: &CabinetState) -> Held {
+    Held {
+        devices: plate_devices(project, plate),
+        wires: plate.picked_wire.into_iter().collect(),
+    }
+}
+
+fn show_on_plate(project: &Project, pick: &Seen, plate: &mut CabinetState) {
+    plate.picked_wire = pick.newest_wire();
+    if plate_devices(project, plate) != pick.devices {
+        let items = pick
+            .devices
+            .iter()
+            .map(|d| novo_canvas::cabinet::box_item(d.raw()));
+        plate.view.selection.apply(items, SelectOp::Replace);
+    }
+}
+
+fn model_holds(model: &View3dMode) -> Held {
+    let of = |kind| {
+        model
+            .view
+            .state
+            .selection
+            .iter()
+            .filter(move |i| i.kind == kind)
+            .map(|i| i.raw)
+    };
+    Held {
+        devices: of(ItemKind::Device).map(DeviceId::from).collect(),
+        wires: of(ItemKind::Wire).collect(),
+    }
+}
+
+fn show_in_model(pick: &Seen, cabinet: u64, model: &mut View3dMode) {
+    let wanted = Held {
+        devices: pick.devices.clone(),
+        wires: pick.wires.iter().copied().collect(),
+    };
+    let items = if model_holds(model) == wanted {
+        model.view.state.selection.clone()
+    } else {
+        let devices = wanted.devices.iter().map(|d| (ItemKind::Device, d.raw()));
+        let wires = wanted.wires.iter().map(|w| (ItemKind::Wire, *w));
+        devices
+            .chain(wires)
+            .map(|(kind, raw)| SceneId::new(kind, raw))
+            .collect()
+    };
+    model.select_without_telling(items, cabinet);
 }

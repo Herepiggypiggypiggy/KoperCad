@@ -2507,6 +2507,9 @@ impl NovoApp {
                         self.cabinet.picked_wire =
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
+                } else if on_surface && out.response.clicked() {
+                    // No run is drawn over a door or wall: a click there is off the wire.
+                    self.cabinet.picked_wire = None;
                 }
                 if self.wb.live.on && !has_plan {
                     let rect = out.response.rect;

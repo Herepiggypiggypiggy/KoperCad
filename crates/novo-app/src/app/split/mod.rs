@@ -14,8 +14,9 @@ pub(super) mod layout;
 mod linked;
 mod sync;
 #[cfg(test)]
+mod table_tests;
+#[cfg(test)]
 mod tests;
-mod wire;
 
 use eframe::egui;
 use novo_core::PageId;
@@ -61,7 +62,6 @@ pub(super) struct SplitState {
     /// Where each pane was drawn last frame (header and body).
     rects: Vec<(PaneId, egui::Rect)>,
     sync: sync::Seen,
-    wire: wire::SeenWire,
     pub(super) linked: linked::Linked,
 }
 
@@ -486,7 +486,6 @@ impl NovoApp {
             }
         }
         self.split.sync = Default::default();
-        self.split.wire = Default::default();
     }
 
     /// A press in a pane that is not focused focuses it before anything is
@@ -553,8 +552,7 @@ impl NovoApp {
         for divider in dividers {
             self.divider(ui, &divider);
         }
-        self.sync_split_selection();
-        self.sync_split_wire();
+        self.sync_split(ui.ctx());
         self.split.linked.turn(ui.ctx());
         focused_body
     }
