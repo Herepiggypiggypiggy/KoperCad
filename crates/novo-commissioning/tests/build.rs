@@ -1,7 +1,10 @@
 //! Build mode: the guided plan, the ticks and how they travel.
 
 use novo_commissioning::*;
-use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, StructureId};
+use novo_core::{
+    DeviceTag, Document, Endpoint, MountingPlate, Pin, Placement, Point, RailKind, StructureId,
+    SymbolRole,
+};
 use novo_tests::motor_starter::{MotorStarter, motor_starter};
 
 fn starter() -> (Document, MotorStarter) {
@@ -802,5 +805,62 @@ fn a_plate_device_has_no_surface_and_moving_a_door_device_changes_the_fingerprin
     assert_ne!(
         door_step(&plan, f2).fingerprint(),
         door_step(&plan_of(&doc2), f2b).fingerprint()
+    );
+}
+
+/// B7-1210: a wire with no colour on a pin marked PE was called a control wire.
+#[test]
+fn an_uncoloured_wire_on_a_pe_pin_is_earth_and_comes_last() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    let count = |doc: &Document, kind: &str| {
+        plan_of(doc).cabinets[0]
+            .steps
+            .iter()
+            .filter(|s| s.phase == BuildPhase::Wires && s.title.contains(kind))
+            .count()
+    };
+    let before = (
+        count(&doc, "the earth wire"),
+        count(&doc, "the control wire"),
+    );
+    doc.transact("Two supplies and their earth", |tx| {
+        let page = tx.add_page("9")?;
+        let mut ends = Vec::new();
+        for (tag, y) in [("+CAB-G1", 40.0), ("+CAB-G2", 80.0)] {
+            let device = tx.add_device(DeviceTag::parse(tag)?, "Supply")?;
+            let pin = Pin {
+                name: "PE".into(),
+                offset: Point::new(0.0, 0.0),
+                direction: None,
+                optional: false,
+            };
+            ends.push(tx.place_symbol(
+                page,
+                "iec/supplies/power_supply_dc",
+                Placement::at(Point::new(40.0, y)),
+                vec![pin],
+                SymbolRole::Device { device, main: true },
+            )?);
+        }
+        tx.connect(Endpoint::pin(ends[0], 0), Endpoint::pin(ends[1], 0))?;
+        Ok(())
+    })
+    .expect("the earth wire draws");
+    let plan = plan_of(&doc);
+    let titles: Vec<&str> = plan.cabinets[0]
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires)
+        .map(|s| s.title.as_str())
+        .collect();
+    let after = (
+        count(&doc, "the earth wire"),
+        count(&doc, "the control wire"),
+    );
+    assert_eq!(after, (before.0 + 1, before.1), "{titles:?}");
+    assert!(
+        titles.last().is_some_and(|t| t.contains("the earth wire")),
+        "earth is last: {titles:?}"
     );
 }
