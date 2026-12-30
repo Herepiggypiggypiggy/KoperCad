@@ -16,7 +16,7 @@ minutes = 8
 topics = ["plc", "safety plc", "safe io", "aluminium"]
 needs = ["alu-306-cogs-model"]
 project = "@example:plc-cabinet"
-page = "3"
+page = "2"
 
 [[step]]
 id = "intro"
@@ -24,9 +24,13 @@ title = "Two controllers in one cabinet"
 title_nl = "Twee besturingen in een kast"
 text = """
 A safety controller runs the safety logic with its own certified software, safe inputs and safe outputs. The standard PLC runs the process. They share a bus, but the safety program never depends on the standard one.
+
+The page beside this card is the example PLC page: CPU -A1, cards -A2 to -A4, safety relay -K1. In this lesson you mark card -A2.
 """
 text_nl = """
 Een veiligheidsbesturing draait de veiligheidslogica met eigen gecertificeerde software, veilige ingangen en veilige uitgangen. De standaard PLC draait het proces. Ze delen een bus, maar het veiligheidsprogramma hangt nooit af van het standaardprogramma.
+
+De pagina naast deze kaart is de PLC-pagina van de voorbeeldkast: CPU -A1, kaarten -A2 tot -A4, veiligheidsrelais -K1. In deze les markeer je kaart -A2.
 """
 
 [[step]]

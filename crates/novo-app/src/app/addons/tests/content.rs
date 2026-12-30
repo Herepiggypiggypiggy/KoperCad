@@ -1762,3 +1762,24 @@ fn on_a_large_board_no_tag_is_painted_under_a_rail_grip() {
         "fitted {fitted}: tags under a grip: {hidden:?}"
     );
 }
+
+/// PW-B-266: the project information pages of a configured crane print the answers, not dashes.
+#[test]
+fn a_configured_crane_fills_the_crane_fields_of_the_project_information() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("capacity_kg".to_owned(), json!(8_000));
+    params.insert("span_m".to_owned(), json!(15));
+    params.insert("hoist_height_m".to_owned(), json!(10.5));
+    d.app
+        .run_generator("generate.crane_configured", &params, "Crane configurator");
+    d.frame();
+    assert_eq!(info_text(&d, "crane.swl_t").as_deref(), Some("8"));
+    assert_eq!(info_text(&d, "crane.span_m").as_deref(), Some("15"));
+    assert_eq!(info_text(&d, "crane.lift_m").as_deref(), Some("10.5"));
+    let duty = info_text(&d, "crane.duty_class").unwrap_or_default();
+    assert!(
+        duty.starts_with('A') && duty.ends_with("(estimate)"),
+        "{duty}"
+    );
+}

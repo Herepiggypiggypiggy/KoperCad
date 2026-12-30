@@ -505,7 +505,7 @@ impl NovoApp {
         };
         let step = run.step();
         let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
-        let stuck = stuck && self.learn.stuck_on.is_some();
+        let stuck = stuck && self.learn.stuck_on.is_some() && self.learn.hand.is_none();
         Some(Card {
             header,
             counter,

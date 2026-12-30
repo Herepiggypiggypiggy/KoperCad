@@ -11,6 +11,7 @@
 
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
+pub(in crate::app) mod hand;
 #[cfg(test)]
 mod label_text_tests;
 pub(in crate::app) mod labels;
@@ -468,6 +469,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "standards.save_pdf",
     "standards.ul508a",
     "start.learn",
+    "status.page_locked",
     "switcher.cabinet",
     "switcher.commissioning",
     "switcher.learn",
@@ -645,6 +647,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) stuck_on: Option<(String, String)>,
     /// When "Do it for me" was last pressed and has not yet seen its tick.
     pressed_do_it: Option<Instant>,
+    /// "Do it for me" at work with the pointer.
+    hand: Option<hand::Hand>,
+    /// Where it still has the button down, when it was taken away mid-press.
+    hand_release: Option<egui::Pos2>,
     pub(in crate::app) card_step: Option<(String, String)>,
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
@@ -763,6 +769,8 @@ impl LearnState {
             card_press: None,
             stuck_on: None,
             pressed_do_it: None,
+            hand: None,
+            hand_release: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
@@ -1685,6 +1693,7 @@ impl NovoApp {
             self.learn_plant();
         }
         self.learn_step_entered();
+        self.hand_step(ctx);
         // The step "Do it for me" did ticked a frame after the press: move on, as it does
         // when the tick comes at once. A later tick, by hand, waits for Next as any does.
         if self
@@ -2953,6 +2962,9 @@ impl NovoApp {
     /// their parts, then moves on. A step that cannot be done for them is
     /// skipped as before.
     pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
+        if self.learn.hand.is_some() {
+            return;
+        }
         let here = self.learn_here();
         // The card offered "Skip step" (no solve, a manual step, or one it could not do).
         let ops = if here.is_some() && self.learn.stuck_on == here {
@@ -2966,6 +2978,13 @@ impl NovoApp {
                 .map(|s| s.solve.clone())
                 .unwrap_or_default()
         };
+        if let Some(hand) = here.clone().and_then(|h| hand::Hand::for_step(&ops, h)) {
+            self.learn.hand = Some(hand);
+            self.learn.stuck_on = here;
+            self.learn.helped = true;
+            ctx.request_repaint();
+            return;
+        }
         let mut applied = false;
         for op in &ops {
             // Escape only closes whatever is open for the next click; the edits here need no click.
@@ -3022,6 +3041,12 @@ impl NovoApp {
             self.learn.stuck_on = here;
             self.learn.pressed_do_it = Some(Instant::now());
         }
+    }
+
+    /// Whether "Do it for me" is still at work with the pointer.
+    #[cfg(test)]
+    pub(in crate::app) fn learn_hand_busy(&self) -> bool {
+        self.learn.hand.is_some()
     }
 
     /// The running lesson and its open step.
