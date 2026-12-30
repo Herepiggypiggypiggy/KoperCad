@@ -519,13 +519,19 @@ Illustration only, not a verified design.",
                 novo_core::Value::Float(inp.main_a),
             );
             p.insert("incoming.demand_a".into(), demand);
+            // The incoming switch is a switch-disconnector: its article states no short-circuit
+            // withstand (Icw) and no conditional rating with a named fuse or breaker, so no
+            // `incoming.rating_ka` is kept and the check says "not stated" (RR-4329-1). The 6 kA
+            // is what the breakers behind it break, and is kept apart from the switch.
             p.insert(
-                "incoming.rating_ka".into(),
+                "board.breaker_rating_ka".into(),
                 novo_core::Value::Float(super::PLANNING_ICU_KA),
             );
             p.insert(
                 "incoming.rating_basis".into(),
-                novo_core::Value::Text("planning breaking capacity of the board's devices".into()),
+                novo_core::Value::Text(
+                    "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)".into(),
+                ),
             );
             p.insert(
                 "incoming.device".into(),
