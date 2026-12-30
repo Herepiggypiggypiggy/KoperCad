@@ -940,8 +940,10 @@ impl LearnState {
     }
 
     /// The engine gates of an open capstone or self-check, measured again
-    /// only when the project changed (the heat estimate is not cheap).
-    fn gates_for(&mut self, project: &Project) -> BTreeMap<String, bool> {
+    /// only when the project changed (the heat estimate is not cheap). Only
+    /// the learner's own drawing is measured: while another project is on
+    /// screen (`own` false) the last measurement of theirs stands (CHW-16).
+    fn gates_for(&mut self, project: &Project, own: bool) -> BTreeMap<String, bool> {
         let Some(run) = self.run.as_ref().filter(|r| r.lesson().kind.is_graded()) else {
             return BTreeMap::new();
         };
@@ -949,9 +951,12 @@ impl LearnState {
         let revision = project.revision();
         if let Some((cached, rev, gates)) = &self.gates
             && *cached == id
-            && *rev == revision
+            && (*rev == revision || !own)
         {
             return gates.clone();
+        }
+        if !own {
+            return BTreeMap::new();
         }
         let gates = gates::measure(project, &wanted);
         self.gates = Some((id, revision, gates.clone()));
@@ -1613,7 +1618,8 @@ impl NovoApp {
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
-        facts.gates = self.learn.gates_for(project);
+        let own = self.learn_on_own_project();
+        facts.gates = self.learn.gates_for(project, own);
         if let Some(counts) = self.learn.emc_for(project) {
             facts.emc = counts;
             facts.emc_measured = true;
@@ -2386,7 +2392,7 @@ impl NovoApp {
     /// Keeps a copy of the lesson's drawing, so Continue after a restart has the learner's own
     /// work back. A finished lesson needs none.
     fn learn_keep_drawing(&mut self) {
-        if self.learn.away {
+        if !self.learn_on_own_project() {
             return;
         }
         let (Some(run), Some(document)) = (&self.learn.run, self.backend.document()) else {
@@ -2602,12 +2608,14 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.gates = None;
         self.learn.faults_dropped = false;
         self.learn.restore_live = resuming;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
+        self.learn_mark_project();
         self.learn.planted = None;
         self.learn.log_step = None;
         self.learn.log_open = None;
@@ -2833,6 +2841,10 @@ impl NovoApp {
     /// file, read-only say), and the drawing kept for resuming is no longer touched. Closing the
     /// project ends the lesson in `learn_step`.
     pub(in crate::app) fn learn_project_changed(&mut self) {
+        // Another drawing of the lesson (saved earlier, say) is measured afresh.
+        if self.learn_on_own_project() {
+            self.learn.gates = None;
+        }
         if !self.learn.opening && self.learn.run.is_some() {
             self.learn.away = true;
             self.learn.my_work = None;
@@ -2842,6 +2854,54 @@ impl NovoApp {
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
             }
+        }
+    }
+
+    /// Whether the project on screen is the learner's own drawing of the running lesson: not the
+    /// finished version, not a review project, not an example or another file. The drawing
+    /// says so itself ([`Self::learn_mark_project`]), so it still does when saved and reopened.
+    pub(in crate::app) fn learn_on_own_project(&self) -> bool {
+        let (None, Some(run), Some(document)) = (
+            &self.learn.my_work,
+            &self.learn.run,
+            self.backend.document(),
+        ) else {
+            return false;
+        };
+        document
+            .project()
+            .info()
+            .addon_data
+            .get(LESSON_MARK, "id")
+            .is_some_and(|block| block.text == run.lesson().id)
+    }
+
+    /// Writes into the drawing on screen that it is the running lesson's, without an undo step
+    /// or an unsaved change.
+    pub(in crate::app) fn learn_mark_project(&mut self) {
+        let Some(id) = self.learn.run.as_ref().map(|r| r.lesson().id.clone()) else {
+            return;
+        };
+        if self.learn_on_own_project() {
+            return;
+        }
+        let Some(document) = self.backend.document_mut() else {
+            return;
+        };
+        let was_saved = !document.is_dirty();
+        let block = novo_core::AddonBlock {
+            format: 1,
+            text: id,
+        };
+        if let Err(e) =
+            document.transact("Lesson", |tx| tx.set_addon_block(LESSON_MARK, "id", block))
+        {
+            log::warn!("could not mark the lesson drawing: {e}");
+            return;
+        }
+        if was_saved {
+            document.mark_saved();
+            document.clear_history();
         }
     }
 
@@ -3410,6 +3470,9 @@ pub(crate) enum Move {
     Back,
     Skip,
 }
+
+/// The block of a project's add-on data that says which lesson the drawing belongs to.
+pub(in crate::app) const LESSON_MARK: &str = "kopercad.lesson";
 
 /// Millimetres kept around a drop point for the ring drawn there.
 const RING_ROOM_MM: f32 = 8.0;

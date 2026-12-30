@@ -95,6 +95,7 @@ kop407-record-the-rationale/waive
 kop408-design-for-fault-finding/find
 kop408-documentation-that-survives-the-author/note
 kop409-cogs-device-model/select
+measure-dead/off
 placing-parts/hold-wheel
 plc-io/renumber
 safety-first-function/actuator

@@ -184,6 +184,57 @@ fn use_selection_names_a_clicked_terminal_by_its_strip() {
     assert_eq!(d.app.selected_review_subject(), Some(tag));
 }
 
+/// CHW-16: the Koper thesis graded the flawed review project, which its own review step leaves
+/// open, so five gates met on the learner's project read as 1 of 5.
+#[test]
+fn a_review_project_does_not_grade_the_learners_lesson() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    let mut lv = Lv::start("tin-capstone");
+    let gates = |lv: &mut Lv| lv.d.app.learn_facts().gates;
+    let project = |lv: &Lv| lv.d.doc().project().info().name.clone();
+    let own = gates(&mut lv);
+    assert_eq!(
+        own.get("cabinet"),
+        Some(&true),
+        "the example's cabinet holds"
+    );
+    let mine = project(&lv);
+
+    let mut win = ReviewWindow::default();
+    lv.d.app.open_flawed_project(&mut win);
+    for _ in 0..3000 {
+        lv.frames(1);
+        if project(&lv) != mine && lv.d.app.example_job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert_ne!(project(&lv), mine, "the review project opened");
+    assert!(!lv.d.app.learn_on_own_project());
+    assert_eq!(gates(&mut lv), own, "the review project was measured");
+}
+
+/// Saving the drawing and opening the file again is the normal way to work over several
+/// sessions: the drawing still counts, and an example never does.
+#[test]
+fn a_saved_lesson_drawing_counts_when_reopened() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    let mut lv = Lv::start("tin-capstone");
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("mine.kcad");
+    assert!(lv.d.app.name_and_save(&file));
+    lv.d.app.open_live_demo_example();
+    lv.frames(5);
+    assert!(!lv.d.app.learn_on_own_project(), "an example counted");
+    lv.d.app.open_path(&file);
+    lv.frames(5);
+    assert!(
+        lv.d.app.learn_on_own_project(),
+        "the saved drawing did not count"
+    );
+    assert_eq!(lv.d.app.learn_facts().gates.get("cabinet"), Some(&true));
+}
+
 #[test]
 fn use_selection_takes_the_row_clicked_in_a_report() {
     let dir = tempfile::tempdir().unwrap();
