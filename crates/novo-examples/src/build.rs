@@ -256,6 +256,9 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         // No cabinet drawn for this project: nothing to place.
         return Ok(());
     };
+    // A strip that grew with the new terminals pushes the strips after it along its rail, so they
+    // do not overlap; a rail that is then too short is made longer (PW-B-241). Nothing else moves.
+    shift_strips_after_growth(tx, cab)?;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
     };
@@ -290,6 +293,42 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             what: "Circuit".into(),
             reason: "the wires of the new circuit have no clean way through the enclosure; draw the board again".into(),
         });
+    }
+    Ok(())
+}
+
+/// Moves terminal strips that now overlap the strip before them on the same rail to its end.
+fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    // (placement x, y, rotated, device raw id, width) of every placed strip, per rail.
+    type Placed = (f64, f64, bool, u64, f64);
+    let mut per_rail: BTreeMap<u64, Vec<Placed>> = BTreeMap::new();
+    for p in tx.project().all::<novo_core::CabinetPlacement>() {
+        let (Some(rail), true) = (p.rail, p.structure == cab) else {
+            continue;
+        };
+        let Some(d) = tx.project().get::<novo_core::Device>(p.device) else {
+            continue;
+        };
+        if d.kind != novo_core::DeviceKind::TerminalStrip || p.rotated {
+            continue;
+        }
+        let w = novo_layout::model::device_size(tx.project(), d).width;
+        per_rail
+            .entry(rail.raw())
+            .or_default()
+            .push((p.x, p.y, p.rotated, p.device.raw(), w));
+    }
+    for strips in per_rail.values_mut() {
+        strips.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut end = f64::MIN;
+        for (x, y, rotated, device, w) in strips.iter() {
+            if *x < end - 1e-6 {
+                novo_layout::model::place_device(tx, cab, *device, end, *y, *rotated)?;
+                end += w;
+            } else {
+                end = x + w;
+            }
+        }
     }
     Ok(())
 }
