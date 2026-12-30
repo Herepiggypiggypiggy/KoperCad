@@ -1,6 +1,7 @@
 @title Signal recorder: the PLC program's variables are drawn next to the coils and contacts
 @area Simulation
 # With the CPU running, the program's I/O variables are rows under "PLC program" in the recorder.
+@sizes 1920x1080
 fresh
 wait 10
 open_starter_example

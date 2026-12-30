@@ -19,14 +19,15 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
-click_text "Close"
+click_text "Live potentials"
 wait 30
-scroll 1100 600 -300
-wait 10
+click 1321 395
+click 1875 101
+wait 30
 click_text "Scan cycle"
 wait 20
 click_text "Profile lines"
-wait 40
+wait 60
 expect "runs ("
 shot 01-profile
 check_layout
