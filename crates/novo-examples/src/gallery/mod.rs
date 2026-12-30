@@ -324,6 +324,8 @@ pub fn plan_cabinet_choice(
     only: Option<&str>,
     ducted_only: bool,
 ) -> ModelResult<Option<String>> {
+    // The strips take their final width before the cabinet is sized around them.
+    novo_checks::use_larger_blocks(tx)?;
     if only.is_some() {
         return size_cabinet(tx, cab, request, only, false, ducted_only);
     }

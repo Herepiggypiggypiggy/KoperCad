@@ -697,3 +697,20 @@ fn a_lesson_with_its_own_page_opens_on_the_schematic() {
     d.frame();
     assert_eq!(d.app.workspace(), Workspace::Schematic);
 }
+
+/// A single click on a fuse's badge only picks it, so the button has to double-click to pull it.
+#[test]
+fn do_it_for_me_pulls_a_fuse() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "measure-dead", "off");
+    // One press only: a second press of a button that could not do the step moves on anyway.
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    for _ in 0..600 {
+        d.frame();
+        if step(&d) != "off" {
+            break;
+        }
+    }
+    assert_eq!(step(&d), "test-tester", "the fuses of -F1 are still in");
+}
