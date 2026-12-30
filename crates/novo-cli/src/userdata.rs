@@ -73,18 +73,6 @@ fn real_dir(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|m| m.is_dir())
 }
 
-fn entries(dir: &Path) -> Vec<(PathBuf, String)> {
-    if !real_dir(dir) {
-        return Vec::new();
-    }
-    let Ok(read) = fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    read.flatten()
-        .filter_map(|e| Some((e.path(), e.file_name().to_str()?.to_owned())))
-        .collect()
-}
-
 fn ends(name: &str, suffixes: &[&str]) -> bool {
     let name = name.to_ascii_lowercase();
     suffixes.iter().any(|s| name.ends_with(s))
@@ -100,6 +88,20 @@ fn is_log(name: &str) -> bool {
 }
 
 impl Sweep {
+    /// What is in a real folder. One that cannot be read counts as not removed.
+    fn entries(&mut self, dir: &Path) -> Vec<(PathBuf, String)> {
+        if !real_dir(dir) {
+            return Vec::new();
+        }
+        let Ok(read) = fs::read_dir(dir) else {
+            self.failed.push(dir.to_path_buf());
+            return Vec::new();
+        };
+        read.flatten()
+            .filter_map(|e| Some((e.path(), e.file_name().to_str()?.to_owned())))
+            .collect()
+    }
+
     fn file(&mut self, path: &Path) {
         let is_project = path
             .extension()
@@ -125,7 +127,7 @@ impl Sweep {
     /// The files in `dir` that `ours` accepts, and in its subfolders when `deep`; then the
     /// folders that are left empty.
     fn matching(&mut self, dir: &Path, deep: bool, ours: &dyn Fn(&str) -> bool) {
-        for (path, name) in entries(dir) {
+        for (path, name) in self.entries(dir) {
             if deep && real_dir(&path) {
                 self.matching(&path, deep, ours);
             } else if ours(&name) {
@@ -221,8 +223,8 @@ impl Sweep {
         if !real_dir(root) {
             return;
         }
-        for (addon, _) in entries(root) {
-            for (version, _) in entries(&addon) {
+        for (addon, _) in self.entries(root) {
+            for (version, _) in self.entries(&addon) {
                 self.addon_version(&version);
             }
             self.prune(&addon);
@@ -282,7 +284,7 @@ impl Sweep {
         }
         let profiles = root.join("profile");
         // The browser engine writes hundreds of files of its own below a profile folder.
-        for (profile, _) in entries(&profiles) {
+        for (profile, _) in self.entries(&profiles) {
             self.matching(&profile, true, &|_| true);
         }
         self.prune(&profiles);
@@ -333,6 +335,10 @@ mod tests {
         "KoperCAD/parts.json",
         "KoperCAD/data/app.ron",
         "KoperCAD/keymap.txt",
+        "KoperCAD/place-rules.txt",
+        "KoperCAD/pin-templates.toml",
+        "KoperCAD/enclosures.csv",
+        "KoperCAD/cooling.csv",
         "KoperCAD/learn.json",
         "KoperCAD/Macros/motors/dol.kcmacro",
         "KoperCAD/templates/bom.kdt.json",
@@ -393,6 +399,8 @@ mod tests {
         }
         for kept_ours in [
             "KoperCAD/fonts/mine.ttf",
+            "KoperCAD/protection-tables.json",
+            "KoperCAD/words.txt",
             "KoperCAD/lessons/mine/lesson.toml",
             "KoperCAD/cogs/mine.cog.toml",
             "KoperCAD/library/cad-links.json",
