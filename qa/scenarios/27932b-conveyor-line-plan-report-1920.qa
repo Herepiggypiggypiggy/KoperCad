@@ -1,0 +1,26 @@
+@title (1920x1080) Conveyor kit line plan: Ctrl+K opens the form and the report shows sizing, energy, sorting and accumulation
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit planning window (handoff/conveyor-kit): the kit's wizard feeds a report generator that opens no project.
+# Fails on main, which has no such wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line plan
+wait 8
+expect "Conveyor line plan"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Belt length"
+shot form
+check_layout
+
+click_text "Write the plan"
+wait 15
+expect "1. Belt sizing"
+shot report
+check_layout
