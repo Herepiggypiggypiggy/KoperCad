@@ -1504,6 +1504,8 @@ struct Upstream<'a> {
     /// Behind an autotransformer every contactor carries the motor's current (line, transformer
     /// and run contactor), not only the first one met. Empty for every other starter.
     contactors: Vec<DeviceId>,
+    /// Those of them that switch the autotransformer and are open while the motor runs.
+    on_transformer: BTreeSet<DeviceId>,
 }
 
 fn upstream_of_motors<'a>(
@@ -1547,8 +1549,20 @@ fn upstream_of_motors<'a>(
         nets
     };
 
-    // Tap-side net -> line-side nets, so the walk goes on through an autotransformer.
+    // Tap-side net -> line-side nets, so the walk goes on through an autotransformer starter.
+    // A starter also has a contactor that joins the motor to the line directly; a transformer
+    // that only matches a voltage has none, and the motor's current stops at it.
+    let contactors_onto = |net: NetId| {
+        feeders
+            .get(&net)
+            .into_iter()
+            .flatten()
+            .filter(|s| role_of(s) == Some(Role::Contactor))
+    };
     let mut through: HashMap<NetId, Vec<NetId>> = HashMap::new();
+    // Nets on the line side of a starter's transformer: a contactor onto one of them switches
+    // the transformer and is open while the motor runs.
+    let mut transformer_inputs: BTreeSet<NetId> = BTreeSet::new();
     for symbol in project
         .symbols()
         .filter(|s| s.symbol.0.contains("/transformers/autotransformer"))
@@ -1564,8 +1578,26 @@ fn upstream_of_motors<'a>(
                 })
                 .collect()
         };
-        for tap in side('2') {
-            through.entry(tap).or_default().extend(side('1'));
+        let line = side('1');
+        // The line side and what stands before the contactor that feeds it.
+        let mut supply: BTreeSet<NetId> = line.iter().copied().collect();
+        supply.extend(
+            line.iter()
+                .flat_map(|&n| contactors_onto(n))
+                .flat_map(|c| nets_of(c, Some(true))),
+        );
+        let taps = side('2');
+        let bypassed = taps.iter().flat_map(|&n| contactors_onto(n)).any(|c| {
+            nets_of(c, Some(true))
+                .iter()
+                .any(|net| supply.contains(net))
+        });
+        if !bypassed {
+            continue;
+        }
+        transformer_inputs.extend(line.iter().copied());
+        for tap in taps {
+            through.entry(tap).or_default().extend(line.iter().copied());
         }
     }
 
@@ -1624,10 +1656,22 @@ fn upstream_of_motors<'a>(
         if !transformed {
             contactors.clear();
         }
+        let on_transformer = contactors
+            .iter()
+            .copied()
+            .filter(|d| {
+                project
+                    .symbols_of_device(*d)
+                    .iter()
+                    .flat_map(|s| nets_of(s, Some(false)))
+                    .any(|n| transformer_inputs.contains(&n))
+            })
+            .collect();
         out.push(Upstream {
             motor: device,
             found,
             contactors,
+            on_transformer,
         });
     }
     out
@@ -1640,12 +1684,7 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     let netlist = project.netlist();
     let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
     for feeder in upstream_of_motors(project, &netlist, false) {
-        let current = stated_current(project, feeder.motor).or_else(|| {
-            let kw = device_number(project, feeder.motor, "power_kw")
-                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
-                .filter(|kw| *kw > 0.0)?;
-            Some(novo_parts::rating::motor_current(kw, 400.0))
-        });
+        let current = carried_current(project, feeder.motor);
         let Some(current) = current else {
             continue;
         };
@@ -1659,6 +1698,20 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
         }
     }
     loads
+}
+
+/// The current a contactor behind `motor` is sized for, and then checked against: the motor's
+/// stated rated current, else its full-load current from its power.
+fn carried_current(project: &Project, motor: DeviceId) -> Option<f64> {
+    stated_current(project, motor).or_else(|| {
+        let kw = device_number(project, motor, "power_kw")
+            .or_else(|| device_number(project, motor, "rated_power_kw"))
+            .filter(|kw| *kw > 0.0)?;
+        Some(novo_parts::rating::motor_current(
+            kw,
+            supply_voltage(project),
+        ))
+    })
 }
 
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
@@ -1677,6 +1730,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         motor: device,
         found,
         contactors,
+        on_transformer,
     } in upstream_of_motors(project, netlist, true)
     {
         let drive = project
@@ -1823,36 +1877,50 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 ),
             ));
         }
-        // An autotransformer starter has further contactors in the motor's current path. An
-        // estimated current gets a margin before it speaks.
+        // An autotransformer starter has further contactors in the motor's current path. From a
+        // stated rating they are held to it; from the power alone they are held to the very
+        // figure their parts are sized with, so an assigned part is never then complained about.
         let judged = if estimate.is_some() {
             None
         } else {
             contactor_device
         };
-        let margin = if estimate.is_some() { 0.85 } else { 1.0 };
+        let (held_to, from_power_only) = match stated_current(project, device) {
+            Some(a) if !drive => (a, false),
+            _ => (carried_current(project, device).unwrap_or(current), true),
+        };
         for d in contactors.iter().filter(|d| Some(**d) != judged) {
             if let Some(ac3) = device_number(project, *d, AC3_CURRENT_A)
-                && ac3 + 1e-9 < current * margin
+                && ac3 + 1e-9 < held_to
             {
                 let name = project
                     .device(*d)
                     .map(|x| x.tag.to_string())
                     .unwrap_or_default();
-                findings.push(Finding::warning(
-                    Rule::MotorStarter,
-                    format!(
-                        "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}",
-                        crate::calc::num(ac3),
-                        crate::calc::num(current),
-                        if estimate.is_some() {
-                            " (estimated from its power)"
-                        } else {
-                            ""
-                        }
-                    ),
-                ));
-                chain.push(*d);
+                let starting_only = on_transformer.contains(d);
+                let message = format!(
+                    "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}{}",
+                    crate::calc::num(ac3),
+                    crate::calc::num(held_to),
+                    if from_power_only {
+                        " (estimated from its power)"
+                    } else {
+                        ""
+                    },
+                    if starting_only {
+                        "; it switches the transformer only while starting, no figure for that duty is worked out, so it is held to the motor's current to be on the safe side"
+                    } else {
+                        ""
+                    }
+                );
+                findings.push(if from_power_only || starting_only {
+                    Finding::warning(Rule::MotorStarter, message)
+                } else {
+                    Finding::error(Rule::MotorStarter, message)
+                });
+                if !chain.contains(d) {
+                    chain.push(*d);
+                }
             }
         }
         for mut finding in findings {
