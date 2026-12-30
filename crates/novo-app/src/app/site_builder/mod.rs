@@ -427,6 +427,7 @@ impl NovoApp {
             signals,
             ..
         } = wanted(win);
+        let linked = plc_pages::with_links(&win.site, &signals);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -485,7 +486,7 @@ impl NovoApp {
             });
             return;
         }
-        let work = logic::machine_work(&win.site, &plan, &redraws.keys());
+        let work = logic::machine_work(&linked, &plan, &redraws.keys());
         if !work.is_empty() && super::example::background_wanted() {
             match generate_job::GenerateJob::start(work) {
                 Ok(job) => {
@@ -663,11 +664,11 @@ struct Wanted {
 }
 
 fn wanted(win: &SiteBuilder) -> Wanted {
-    let (mut want, pages) = logic::desired(&win.site);
+    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
+    let (mut want, pages) = logic::desired(&plc_pages::with_links(&win.site, &signals));
     // The drawings of the site as a whole are redrawn when the fault current changes, too.
     let ka = win.site.supply.short_circuit_ka.value;
     let mut feeders = feeders::plan(&win.site, &win.ratings);
-    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
     feeders.connect(&signals.groups);
     if !feeders.rows.is_empty() {
         want.push(Desired::new(
