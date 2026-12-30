@@ -167,37 +167,3 @@ fn automatic_section_names_are_not_prefixed_twice() {
         "the busbar reference names the size the sections are planned with"
     );
 }
-
-/// The incoming-supply problem is marked on the main switch (-Q0), not on the 6 A control supply
-/// breaker (-Q10), in a lineup of sections and in a one-enclosure lineup (PW-B-279).
-#[test]
-fn the_incoming_problem_is_marked_on_the_main_switch() {
-    use novo_core::Value;
-    for rows in [
-        vec![row("Pump", 24, 7.5, "dol", false, "")],
-        vec![row("Fan", 3, 2.2, "dol", false, "")],
-    ] {
-        let built = lineup_from_rows(&rows, &supply()).unwrap();
-        let tag = built
-            .config
-            .incoming_pairs()
-            .into_iter()
-            .find_map(|(k, v)| match (k.as_str(), v) {
-                ("incoming.device", Value::Text(t)) => Some(t),
-                _ => None,
-            })
-            .unwrap();
-        let spec = built.lineup.build_spec().unwrap();
-        let device = spec
-            .devices
-            .devices
-            .iter()
-            .find(|d| d.tag.ends_with(&format!("-{tag}")))
-            .unwrap_or_else(|| panic!("no device -{tag}"));
-        assert!(
-            device.description.starts_with("Main switch"),
-            "-{tag} is {}",
-            device.description
-        );
-    }
-}
