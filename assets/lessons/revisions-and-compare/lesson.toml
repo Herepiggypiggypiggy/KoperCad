@@ -64,12 +64,12 @@ title_nl = "Wijzig de motor"
 text = "A change after the issue is what the comparison will show. Give the motor a new description."
 text_nl = "Een wijziging na de uitgifte is wat de vergelijking gaat tonen. Geef de motor een nieuwe omschrijving."
 how = [
-  "Click the motor **-M1** on page **Main circuit** to select it.",
+  "Click the motor **-M1** (printed **=A1+FLD-M1**) on page **Main circuit** to select it.",
   "In the inspector click the **Description** box and type **Pump motor 3 kW**.",
   "Press Enter to confirm.",
 ]
 how_nl = [
-  "Klik op de motor **-M1** op pagina **Main circuit** om hem te selecteren.",
+  "Klik op de motor **-M1** (afgedrukt als **=A1+FLD-M1**) op pagina **Main circuit** om hem te selecteren.",
   "Klik in de inspector in het vak **Description** en typ **Pump motor 3 kW**.",
   "Druk op Enter om te bevestigen.",
 ]

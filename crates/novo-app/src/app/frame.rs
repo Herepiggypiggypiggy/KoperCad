@@ -434,9 +434,17 @@ impl NovoApp {
         self.plc_overview_window(&ctx);
         self.plc_workbench_window(&ctx);
         // While a meter is out a click on a pin is a lead, not the start of a wire.
+        let reading = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .and_then(|s| s.expect.as_ref())
+            .is_some_and(|c| c.has_measured());
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
             view.no_drag_edits = self.wb.live.on;
+            view.meter_wanted = reading && !view.probing;
         }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
