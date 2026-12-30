@@ -3056,6 +3056,15 @@ impl NovoApp {
     /// something the editor can carry out, so the steps after it still find
     /// their parts, then moves on. A step that cannot be done for them is
     /// skipped as before.
+    /// "Do it for me" did something: the card says so, and the run does not count for a
+    /// certificate.
+    fn learn_mark_helped(&mut self) {
+        self.learn.helped = true;
+        if let Some(run) = self.learn.run.as_mut() {
+            run.mark_helped();
+        }
+    }
+
     pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
         if self.learn.hand.is_some() {
             return;
@@ -3076,7 +3085,7 @@ impl NovoApp {
         if let Some(hand) = here.clone().and_then(|h| hand::Hand::for_step(&ops, h)) {
             self.learn.hand = Some(hand);
             self.learn.stuck_on = here;
-            self.learn.helped = true;
+            self.learn_mark_helped();
             ctx.request_repaint();
             return;
         }
@@ -3107,7 +3116,7 @@ impl NovoApp {
             }
         }
         if applied {
-            self.learn.helped = true;
+            self.learn_mark_helped();
             self.learn_step(ctx);
         }
         // The step may have ticked and moved on already: never press on into the next one.

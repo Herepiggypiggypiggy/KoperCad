@@ -20,6 +20,36 @@ fn names(lv: &mut Lv) -> Vec<String> {
     lv.widgets().into_iter().map(|(l, _)| plain(&l)).collect()
 }
 
+/// The text drawn in one frame.
+fn painted(lv: &mut Lv) -> String {
+    fn collect(shape: &egui::Shape, out: &mut String) {
+        match shape {
+            egui::Shape::Text(t) => {
+                out.push_str(t.galley.text());
+                out.push('\n');
+            }
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| collect(s, out)),
+            _ => {}
+        }
+    }
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1600.0, 2000.0),
+        )),
+        ..Default::default()
+    };
+    let app = &mut lv.d.app;
+    let mut frame = lv.d.ctx.run_ui(input, |ui| app.show(ui));
+    frame.textures_delta.clear();
+    let mut out = String::new();
+    frame
+        .shapes
+        .iter()
+        .for_each(|s| collect(&s.shape, &mut out));
+    out
+}
+
 /// Clicks the control with this name, as a mouse would.
 fn click(lv: &mut Lv, name: &str) {
     lv.frames(2);
@@ -516,6 +546,12 @@ fn a_note_typed_on_the_card_is_on_the_progress_page() {
     click(&mut lv, "my progress");
     lv.frames(2);
     assert!(lv.d.app.learn.progress_open);
+    let shown = painted(&mut lv);
+    assert!(shown.contains("The palette opens with Ctrl+K"), "{shown}");
+    // Help > Learning paths leads away from the page.
+    let track = lv.d.app.learn.catalog.tracks[0].id.clone();
+    lv.d.app.learn_open_topic(track);
+    assert!(!lv.d.app.learn.progress_open && !lv.d.app.learn.review_open);
 }
 
 #[test]
@@ -564,17 +600,18 @@ fn a_finished_course_gives_a_certificate_pdf() {
 
 #[test]
 fn a_search_for_a_goal_reaches_into_the_steps() {
-    use crate::app::learn::suite::Section;
+    use crate::app::learn::suite::{Section, search_words};
     let lv = Lv::start("placing-parts");
     let app = &lv.d.app;
     let find = |query: &str| {
-        let words: Vec<String> = query.split_whitespace().map(str::to_owned).collect();
+        let words = search_words(query);
         let rows = app.suite_matches(&Section::Home, &words);
         let in_steps = app.found_in_steps(&rows, &words);
         (rows, in_steps)
     };
     // Filler words do not narrow the search.
     let (asked, _) = find("how do i wire");
+    assert_eq!(find("how do i wire?").0.len(), asked.len());
     let (plain, in_steps) = find("wire");
     assert_eq!(asked.len(), plain.len());
     assert!(!plain.is_empty() && !in_steps);

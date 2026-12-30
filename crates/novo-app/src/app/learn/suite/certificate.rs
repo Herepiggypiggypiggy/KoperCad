@@ -123,7 +123,10 @@ impl NovoApp {
         let words = Words {
             heading: learn.say("certificate_heading"),
             certifies: learn.say("certificate_certifies"),
-            completed: learn.say_with("certificate_completed", &[("n", &count)]),
+            completed: match certificate.lessons.len() {
+                1 => learn.say("certificate_completed_one"),
+                _ => learn.say_with("certificate_completed", &[("n", &count)]),
+            },
             more: learn.say_with(
                 "certificate_more",
                 &[(

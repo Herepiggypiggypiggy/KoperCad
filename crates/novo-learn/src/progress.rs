@@ -41,8 +41,10 @@ pub struct LessonProgress {
     pub current: Option<String>,
     /// `YYYY-MM-DD` of the last time every step was behind the person.
     pub completed: Option<String>,
-    /// Whether it was ever completed, in this version, without a skipped step. A record from
-    /// before this was kept has none.
+    /// "Do it for me" did part of the latest run.
+    pub helped: bool,
+    /// Whether it was ever completed, in this version, without a skipped step or "Do it for
+    /// me". A record from before this was kept has none.
     pub unskipped: Option<bool>,
 }
 
@@ -191,17 +193,18 @@ impl Progress {
         let same = previous.filter(|p| p.version == lesson.version);
         let was = same.and_then(|p| p.unskipped);
         let unskipped = if run.phase() == Phase::Finished {
-            Some(was == Some(true) || run.skipped().is_empty())
+            Some(was == Some(true) || (run.skipped().is_empty() && !run.helped()))
         } else {
             was.or_else(|| {
                 same.filter(|p| p.completed.is_some())
-                    .map(|p| p.skipped.is_empty())
+                    .map(|p| p.skipped.is_empty() && !p.helped)
             })
         };
         self.lessons.insert(
             lesson.id.clone(),
             LessonProgress {
                 unskipped,
+                helped: run.helped(),
                 version: lesson.version,
                 done: run.done().to_vec(),
                 skipped: run.skipped().to_vec(),
@@ -216,7 +219,11 @@ impl Progress {
     pub fn run_for(&self, lesson: std::sync::Arc<Lesson>) -> Run {
         match self.lessons.get(&lesson.id) {
             Some(p) if p.completed.is_none() => {
-                Run::resume(lesson, &p.done, &p.skipped, p.current.as_deref())
+                let mut run = Run::resume(lesson, &p.done, &p.skipped, p.current.as_deref());
+                if p.helped {
+                    run.mark_helped();
+                }
+                run
             }
             _ => Run::new(lesson),
         }
@@ -246,7 +253,7 @@ impl Progress {
             && self
                 .lessons
                 .get(&lesson.id)
-                .is_some_and(|p| p.unskipped.unwrap_or(p.skipped.is_empty()))
+                .is_some_and(|p| p.unskipped.unwrap_or(p.skipped.is_empty() && !p.helped))
     }
 
     /// Keeps the grading of a capstone or self-check.
@@ -408,6 +415,36 @@ text = "t"
         let run = progress.run_for(lesson);
         assert_eq!(run.done(), ["a"]);
         assert_eq!(run.step().unwrap().id, "b");
+    }
+
+    #[test]
+    fn a_certificate_counts_only_a_run_with_no_skip_and_no_help() {
+        // Two steps the person only reads, so Next finishes them without a skip.
+        let reading = LESSON.split("[[step]]").next().unwrap().to_owned()
+            + "[[step]]\nid = \"a\"\ntitle = \"A\"\ntext = \"t\"\n";
+        let lesson = Arc::new(Lesson::parse(&reading).unwrap());
+        let finished = |before: &Progress, skip: bool, help: bool| {
+            let mut run = Run::new(lesson.clone());
+            while run.phase() != Phase::Finished {
+                if help {
+                    run.mark_helped();
+                }
+                if skip || !run.advance() {
+                    run.skip();
+                }
+            }
+            let mut after = before.clone();
+            after.record(&run, "2026-12-30");
+            after
+        };
+        let empty = Progress::default();
+        let skipped = finished(&empty, true, false);
+        assert!(!skipped.completed_unskipped(&lesson));
+        assert!(!finished(&empty, false, true).completed_unskipped(&lesson));
+        let clean = finished(&empty, false, false);
+        assert!(clean.completed_unskipped(&lesson));
+        // A later run with a skip does not take it away.
+        assert!(finished(&clean, true, false).completed_unskipped(&lesson));
     }
 
     #[test]

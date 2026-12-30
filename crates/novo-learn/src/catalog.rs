@@ -773,6 +773,7 @@ mod tests {
                     done: vec!["a".into()],
                     completed: Some("2026-10-16".into()),
                     unskipped: None,
+                    helped: false,
                     ..Default::default()
                 },
             );
@@ -832,6 +833,7 @@ mod tests {
                 version: 1,
                 completed: Some("2026-10-19".into()),
                 unskipped: None,
+                helped: false,
                 ..Default::default()
             },
         );
@@ -876,6 +878,7 @@ mod tests {
                 done: e.lesson.steps.iter().map(|s| s.id.clone()).collect(),
                 completed: Some("2026-12-25".into()),
                 unskipped: None,
+                helped: false,
                 ..Default::default()
             },
         );
