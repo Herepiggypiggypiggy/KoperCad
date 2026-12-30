@@ -1711,10 +1711,16 @@ pub fn emit(
         let edge = profile.frame.origin_mm
             + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
             - 12.0;
-        let name_width = |n: &String| ip_name(n).chars().count() as f64 * 1.6 + 5.0;
+        // Wide enough for the canvas font (wider than the PDF's) and the next point's arrow.
+        let name_width = |n: &String| ip_name(n).chars().count() as f64 * 1.75 + 7.0;
         // Points whose names fit side by side stand in one row: no point's wire then runs through
         // another's name.
-        let row_start = profile.frame.origin_mm + st.rails.len() as f64 * pitch + 4.0;
+        // The row starts past the last feed along the top, whose wire comes down.
+        let feeds_end = rails
+            .iter()
+            .rposition(|r| !(below.contains_key(*r) && !not_below.contains(*r)))
+            .map_or(0, |i| i + 1);
+        let row_start = profile.frame.origin_mm + feeds_end as f64 * pitch + 4.0;
         let spare = edge - row_start - ips.iter().map(|n| name_width(n)).sum::<f64>();
         let free = ips.iter().all(|n| !st.ip_under.contains_key(*n));
         let one_row = ips.len() >= 3 && spare >= 0.0 && free;
