@@ -26,7 +26,7 @@ fn the_changes_tab_waits_for_a_revision_then_marks_the_changed_pages() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();
@@ -62,7 +62,7 @@ fn clicking_a_change_row_opens_its_page_and_selects_the_object() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();
@@ -117,7 +117,7 @@ fn the_change_report_waits_for_a_revision_then_lists_what_changed() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app
@@ -151,7 +151,7 @@ fn the_changes_and_live_cards_start_apart_and_reset_after_a_move() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app.toggle_changes(None);
@@ -198,7 +198,7 @@ fn closing_the_changes_card_keeps_the_tab_from_turning_it_back_on() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app.outline_mode = OutlineMode::Changes;
@@ -242,7 +242,7 @@ fn another_project_opens_without_the_changes_of_the_last_one() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();

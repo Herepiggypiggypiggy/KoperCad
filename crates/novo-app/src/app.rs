@@ -59,7 +59,8 @@ const ABOUT_NOTICES_URL: &str =
     "https://github.com/Herepiggypiggypiggy/kopercad/blob/main/THIRD_PARTY_NOTICES.txt";
 
 impl eframe::App for NovoApp {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        self.hand_input(ctx, raw_input);
         if let Some(fps) = crate::control::fixed_clock_fps() {
             self.fixed_clock_frames += 1;
             raw_input.time = Some(self.fixed_clock_frames as f64 / fps);
@@ -89,7 +90,9 @@ impl eframe::App for NovoApp {
             self.leave_then(&ctx, Leaving::Quit);
         }
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
+        let pass = std::time::Instant::now();
         self.show(ui);
+        self.note_frame(pass.elapsed());
         self.open_clicked_links(&ctx);
         if crate::control::scene_wanted() {
             crate::control::publish_scene(self.scene_json(&ctx));
@@ -184,7 +187,7 @@ fn projects_dir() -> Option<PathBuf> {
     // A profile without a Documents folder (Linux without XDG dirs, a
     // stripped account) still gets a place for exports: the home folder.
     novo_storage::profile::document_dir()
-        .or_else(dirs::home_dir)
+        .or_else(novo_storage::profile::home_dir)
         .map(|docs| crate::migrate::projects_dir_in(&docs))
 }
 

@@ -708,7 +708,7 @@ impl Bench {
                         kind: GuardKind::Rcd,
                         symbols: Vec::new(),
                         poles: Vec::new(),
-                        rated_a: project.rated_current_a(device),
+                        rated_a: crate::calc_checks::rating_a(project, device),
                         curve: None,
                         relay: None,
                         rcd: None,

@@ -166,10 +166,12 @@ impl FerruleStandard {
         })
     }
 
-    /// Sizes positive and finite, no size twice, spare and twin in range.
+    /// Sizes positive and finite, no size twice, spare and twin in range. A
+    /// row just added, still at 0 mm², is unfinished, not wrong: no wire
+    /// takes it, and the other sizes keep working.
     pub fn is_valid(&self) -> bool {
         let ok = |v: f64| v.is_finite() && v > 0.0;
-        self.sizes.iter().all(|s| {
+        self.sizes.iter().filter(|s| s.mm2 != 0.0).all(|s| {
             ok(s.mm2) && ok(s.length_mm) && s.total_mm.is_none_or(|t| ok(t) && t >= s.length_mm)
         }) && self.spare_percent.is_finite()
             && (0.0..=100.0).contains(&self.spare_percent)
@@ -179,6 +181,7 @@ impl FerruleStandard {
                 .sizes
                 .iter()
                 .enumerate()
+                .filter(|(_, a)| a.mm2 != 0.0)
                 .all(|(i, a)| !self.sizes[..i].iter().any(|b| same(a.mm2, b.mm2)))
     }
 

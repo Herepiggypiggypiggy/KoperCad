@@ -5,7 +5,8 @@
 use novo_core::Document;
 use novo_examples::lineup::sizing::STANDARD_KW;
 use novo_examples::lineup::{
-    FeederRow, SafetyArea, SectionContent, SectionDef, SupplyInput, lineup_from_rows,
+    FeederRow, RemoteFeeder, SafetyArea, SectionContent, SectionDef, SignalGroup, SupplyInput,
+    lineup_from_rows,
 };
 use novo_site::model::{Instance, Site};
 use novo_site::report::Ratings;
@@ -29,6 +30,10 @@ pub(super) struct Feeders {
     /// The site has an emergency stop: the switchboard gets a safety relay section whose
     /// contactors drop the control supply of the feeders.
     pub safety: bool,
+    /// Each row's machine name and tag (`B2`).
+    pub tags: Vec<(String, String)>,
+    /// The rows the PLC cabinet starts or reads.
+    pub remote: Vec<RemoteFeeder>,
     pub notes: Vec<String>,
 }
 
@@ -86,6 +91,28 @@ pub(super) fn run_length(from: Option<&Instance>, to: &Instance) -> f64 {
 /// Feeders in one enclosure of a switchboard that has sections.
 const PER_SECTION: usize = 8;
 
+/// Whether the switchboard draws the feeder of `inst`: it draws none of its own and takes power.
+pub(super) fn feeds(ratings: &Ratings, site: &Site, inst: &Instance) -> bool {
+    !inst
+        .wizard
+        .get("generator")
+        .is_some_and(|g| machine::runnable(g))
+        && supply_port(site, ratings, inst).is_some()
+}
+
+/// The machine's tag as the continuation points name it.
+pub(super) fn tag_of(inst: &Instance) -> String {
+    inst.tag_prefix
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .collect()
+}
+
+/// The name of the run command (`RUN`) or feedback (`FB`) points of a machine's feeder.
+pub(super) fn link_name(inst: &Instance, what: &str) -> String {
+    format!("PLC.{}.{what}", tag_of(inst))
+}
+
 /// One row per machine that needs a motor feeder and is not drawn by its own generator.
 pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
     let mut out = Feeders {
@@ -116,6 +143,7 @@ pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
             continue;
         };
         let drive_only = !feeders.is_empty() && feeders.iter().all(|f| f.contains("drive"));
+        out.tags.push((inst.name.clone(), tag_of(inst)));
         out.rows.push(FeederRow {
             name: inst.name.clone(),
             count: 1,
@@ -131,6 +159,30 @@ pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
     out
 }
 
+impl Feeders {
+    /// Connects the rows to the signals the PLC pages draw.
+    pub(super) fn connect(&mut self, signals: &[SignalGroup]) {
+        let has = |name: String| {
+            signals
+                .iter()
+                .any(|g| g.link.as_ref() == Some(&name))
+                .then_some(name)
+        };
+        self.remote = self
+            .tags
+            .iter()
+            .filter_map(|(feeder, tag)| {
+                let r = RemoteFeeder {
+                    feeder: feeder.clone(),
+                    run: has(format!("PLC.{tag}.RUN")),
+                    feedback: has(format!("PLC.{tag}.FB")),
+                };
+                (r.run.is_some() || r.feedback.is_some()).then_some(r)
+            })
+            .collect();
+    }
+}
+
 /// What makes the drawings different, for the ownership mark.
 pub(super) fn hash_text(f: &Feeders) -> String {
     let rows = f
@@ -139,7 +191,13 @@ pub(super) fn hash_text(f: &Feeders) -> String {
         .map(|r| format!("{};{};{};{}", r.name, r.power_kw, r.starter, r.length_m))
         .collect::<Vec<_>>()
         .join("\n");
-    format!("{rows}\nsafety={}", f.safety)
+    let remote = f
+        .remote
+        .iter()
+        .map(|r| format!("{};{:?};{:?}", r.feeder, r.run, r.feedback))
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("{rows}\nsafety={}\n{remote}", f.safety)
 }
 
 /// The switchboard project.
@@ -160,6 +218,7 @@ pub(super) fn build(site: &Site, f: &Feeders) -> Result<Document, String> {
     let mut lineup = lineup_from_rows(&rows, &supply)
         .map_err(|e| e.to_string())?
         .lineup;
+    lineup.remote = f.remote.clone();
     if f.safety {
         for section in &mut lineup.sections {
             section.area = Some(1);
@@ -172,6 +231,7 @@ pub(super) fn build(site: &Site, f: &Feeders) -> Result<Document, String> {
                 title: "site emergency stop".to_owned(),
             }]),
             area: None,
+            spares: 0,
         });
     }
     let spec = lineup.build_spec().map_err(|e| e.to_string())?;

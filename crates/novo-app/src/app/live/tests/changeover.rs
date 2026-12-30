@@ -58,6 +58,7 @@ fn a_click_on_a_switch_changes_its_make_and_break_contact_over() {
 
     // The station's own controller program runs once the person allows it.
     d.app.wb.live.cogs.allow_pending_for_test();
+    d.reset_and_start();
     // With the switch right, water in the pit starts the pump.
     for float in ["=PS+FLD-B1", "=PS+FLD-B3", "=PS+FLD-B2"] {
         click(&mut d, float, "float_no");

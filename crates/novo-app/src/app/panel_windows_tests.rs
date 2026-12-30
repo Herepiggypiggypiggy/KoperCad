@@ -403,6 +403,7 @@ fn the_reports_list_docks_as_a_pane_of_a_strip_and_floats_back() {
 fn no_fixed_window_is_built_outside_the_panel_helpers() {
     const AREAS: &[(&str, &str)] = &[
         ("hud", "cursor readout, not interactive"),
+        ("frame_readout", "frame time readout, not interactive"),
         (
             "touch_bar",
             "the touch layout's row of buttons over the drawing: nothing to move or close",
@@ -442,6 +443,10 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
         ("live_load", "badge drawn on a symbol"),
         ("live_pole", "badge drawn on a symbol"),
         ("live_coil", "badge drawn on a symbol"),
+        (
+            "lesson_cheer",
+            "a finished lesson's check-off, over the drawing for a few seconds",
+        ),
         (
             "flag_popover",
             "popover of a problem triangle, closes on Esc or a click elsewhere",

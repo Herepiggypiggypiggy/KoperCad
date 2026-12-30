@@ -22,6 +22,7 @@ mod energy;
 mod example;
 mod faults;
 mod feeders;
+mod generate_job;
 mod import;
 mod io;
 mod logic;
@@ -38,6 +39,7 @@ mod walk;
 mod walkthrough;
 
 use eframe::egui;
+use novo_examples::lineup::MachinePanel;
 use novo_site::model::regen::{Desired, Owner};
 use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
 use novo_site::plan::PlanData;
@@ -94,11 +96,13 @@ pub(in crate::app) struct SiteBuilder {
     pub dirty: bool,
     /// The workspace fills the window.
     pub full: bool,
+    /// The project revision the window last compared its site with.
+    seen: u64,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
-    /// Frames left before a requested Generate runs.
-    pub working: u8,
+    /// The machines being drawn for a requested Generate.
+    job: Option<generate_job::GenerateJob>,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
@@ -130,10 +134,10 @@ impl SiteBuilder {
         set: Option<&novo_addons::AddonSet>,
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
-        let findings = logic::findings(&site, &plan);
+        let ratings = logic::ratings(set);
         // An empty site opens on the gallery; anything drawn opens on the plan.
         let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
-        Self {
+        let mut win = Self {
             step,
             start: start::StartStep::default(),
             site,
@@ -150,12 +154,13 @@ impl SiteBuilder {
             drag_from: None,
             dirty: false,
             full: false,
-            findings,
+            seen: 0,
+            findings: Vec::new(),
             notice: None,
             preview: None,
-            working: 0,
+            job: None,
             tour: None,
-            ratings: logic::ratings(set),
+            ratings,
             walk: None,
             import: None,
             fault: None,
@@ -164,14 +169,24 @@ impl SiteBuilder {
             shift_h: 8.0,
             throughput: None,
             day_run: None,
-        }
+        };
+        win.refresh_findings();
+        win
+    }
+
+    fn refresh_findings(&mut self) {
+        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
+        self.findings
+            .extend(logic::missing_kit_findings(&self.site, &self.palette));
+        self.findings
+            .sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     }
 
     /// Call after any change of the site.
     pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.preview = None;
-        self.findings = logic::findings(&self.site, &self.plan);
+        self.refresh_findings();
     }
 
     pub(in crate::app) fn errors(&self) -> usize {
@@ -289,7 +304,20 @@ struct Acts {
 }
 
 impl NovoApp {
-    /// `sim.factory`: opens the window, or closes it and keeps what was drawn.
+    /// `sim.factory`. The window stands on the schematic page only, so from another view it
+    /// goes there first and opens (or keeps) the window; on the schematic page it toggles.
+    pub(in crate::app) fn show_or_toggle_site_builder(&mut self) {
+        use crate::app::workspace::Workspace;
+        if self.is_open() && self.workspace() != Workspace::Schematic {
+            self.switch_workspace(Workspace::Schematic);
+            if self.wb.engineering.site_builder.is_some() {
+                return;
+            }
+        }
+        self.toggle_site_builder();
+    }
+
+    /// Opens the window, or closes it and keeps what was drawn.
     pub(in crate::app) fn toggle_site_builder(&mut self) {
         match self.wb.engineering.site_builder.take() {
             Some(win) => {
@@ -327,6 +355,46 @@ impl NovoApp {
         }
     }
 
+    /// Takes the site from the project again when it was changed from outside the window (Undo,
+    /// Redo, a script). A change the window has not written yet wins.
+    fn follow_project(&mut self, win: &mut SiteBuilder) {
+        // While machines are drawn the window keeps the site they are drawn from, so that
+        // Generate sees a project that changed underneath and writes nothing.
+        if win.job.is_some() {
+            return;
+        }
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        if project.revision() == win.seen {
+            return;
+        }
+        win.seen = project.revision();
+        if win.dirty {
+            return;
+        }
+        let site = match store::load(project) {
+            Ok(Some(s)) => s,
+            Ok(None) => Site::new(&project.info().name),
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let plan = novo_site::plan::store::load(project)
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        if site != win.site || plan != win.plan {
+            win.site = site;
+            win.plan = plan;
+            win.sel = Sel::None;
+            win.pending = None;
+            win.preview = None;
+            win.refresh_findings();
+        }
+    }
+
     fn store_site(&mut self, site: &Site) -> bool {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
@@ -341,17 +409,26 @@ impl NovoApp {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
         };
+        // Escape first drops a link being drawn or a machine picked from the list; only the
+        // next one closes the window.
+        if (win.pending.is_some() || win.armed.is_some())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.pending = None;
+            win.armed = None;
+            win.notice = None;
+        }
         let mut open = true;
         let mut acts = Acts::default();
+        self.follow_project(&mut win);
+        // Before the window, so that Escape cancels the drawing and does not close the builder.
+        self.site_generate_progress(ctx, &mut win);
         // Full: as large as the screen allows, under an id of its own so each keeps its place.
         let (size, id) = if win.full {
             ([4000.0, 999.0], "site_builder_full")
         } else {
             ([1040.0, 660.0], "site_builder_window")
         };
-        if win.full {
-            super::panel::keep_below_bar(ctx);
-        }
         super::panel::dialog(ctx, "Factory builder", size)
             .id(super::panel::keep_id(ctx, egui::Id::new(id)))
             .open(super::panel::esc(ctx, &mut open))
@@ -404,15 +481,9 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        // Generating blocks the window, so the word "Generating" is painted first.
-        if win.working > 0 {
-            win.working -= 1;
-            ctx.request_repaint();
-            if win.working == 0 {
-                self.site_generate(&mut win, true);
-            }
-        } else if acts.generate_apply {
-            win.working = 2;
+        if acts.generate_apply {
+            self.site_generate(&mut win, true);
+            // Shows the progress box in the next frame.
             ctx.request_repaint();
         }
         if acts.generate_preview {
@@ -452,7 +523,7 @@ impl NovoApp {
     /// Preview or apply Generate. Applying first writes the site, because the regeneration
     /// engine reads the site from the project.
     fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
-        use novo_site::model::regen::{Accept, Action};
+        use novo_site::model::regen::Action;
         if win.errors() > 0 && apply {
             win.notice =
                 Some("Fix the errors first: the site cannot be generated with them".into());
@@ -463,71 +534,188 @@ impl NovoApp {
             return;
         }
         win.dirty = false;
-        let (mut want, pages) = logic::desired(&win.site);
-        let feeders = feeders::plan(&win.site, &win.ratings);
-        if !feeders.rows.is_empty() {
-            want.push(Desired::new(
-                Owner::Site,
-                feeders::KEY,
-                "machines",
-                &feeders::hash_text(&feeders),
-            ));
-        }
-        let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
-        if !signals.groups.is_empty() {
-            want.push(Desired::new(
-                Owner::Site,
-                plc_pages::KEY,
-                "machines",
-                &plc_pages::hash_text(&signals),
-            ));
-        }
-        let panels = panels::plan(&win.site, &win.ratings);
-        for (id, p) in &panels {
-            want.push(Desired::new(
-                Owner::Instance(*id),
-                logic::PROJECT_KEY,
-                "machines",
-                &panels::hash_text(p),
-            ));
-        }
+        let Wanted {
+            want,
+            feeders,
+            signals,
+            panels,
+            ..
+        } = wanted(win);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
         };
-        // Drawings whose answers changed are redrawn when the user has not worked on them.
-        let (mut redrawn, mut kept) = (Vec::new(), Vec::new());
-        if let Ok(Some(stored)) = store::load(&project) {
-            for d in want.iter().filter(|d| replace::drawing(&d.key)) {
-                let key = (d.owner, d.key.clone());
-                let changed = stored
-                    .ownership
-                    .get(&key)
-                    .is_some_and(|m| m.content_hash != d.content_hash);
-                if !changed {
-                    continue;
-                }
-                let what = match d.owner {
-                    Owner::Instance(id) => win
-                        .site
-                        .instances
-                        .get(&id)
-                        .map_or_else(|| "A machine".to_owned(), |i| i.name.clone()),
-                    _ if d.key == feeders::KEY => "The switchboard".to_owned(),
-                    _ => "The PLC cabinet".to_owned(),
-                };
-                if replace::untouched(&project, d.owner, &d.key).is_some() {
-                    redrawn.push((what, key));
-                } else {
-                    kept.push(format!(
-                        "{what}: its drawings were worked on by hand and are kept as they are"
-                    ));
-                }
+        let redraws = redraws(&project, &win.site, &want);
+        let plan = match store::plan(&project, &want, &scope) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
             }
+        };
+        let making = |key: &str| {
+            redraws.has(Owner::Site, key)
+                || plan
+                    .entries
+                    .iter()
+                    .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
+        };
+        if !apply {
+            let first = store::load(&project)
+                .ok()
+                .flatten()
+                .is_none_or(|s| s.ownership.is_empty());
+            let into = (first && project.devices().count() > 0).then(|| {
+                format!(
+                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
+                    project.devices().count(),
+                    project.pages().count()
+                )
+            });
+            win.preview = Some(Preview {
+                board_feeders: if making(feeders::KEY) {
+                    feeders.rows.len()
+                } else {
+                    0
+                },
+                board_safety: feeders.safety,
+                plc_signals: if making(plc_pages::KEY) {
+                    signals.groups.len()
+                } else {
+                    0
+                },
+                notes: [feeders.notes, signals.notes, redraws.kept].concat(),
+                redrawn: redraws.drawn.into_iter().map(|(what, _)| what).collect(),
+                into,
+                counts: plan
+                    .counts()
+                    .into_iter()
+                    .map(|(k, v)| (k.to_string(), v))
+                    .collect(),
+                conflicts: plan
+                    .conflicts()
+                    .map(|e| format!("{}: changed by hand, kept unless you accept", e.key.1))
+                    .collect(),
+            });
+            return;
         }
-        if apply && !redrawn.is_empty() {
-            for (_, key) in &redrawn {
-                win.site.ownership.remove(key);
+        let work = logic::machine_work(&win.site, &plan, &redraws.keys(), &panels);
+        if !work.is_empty() && super::example::background_wanted() {
+            match generate_job::GenerateJob::start(work) {
+                Ok(job) => {
+                    // The progress box takes the preview's place (one Cancel on screen).
+                    win.preview = None;
+                    win.job = Some(job);
+                }
+                Err(why) => win.notice = Some(why),
+            }
+            return;
+        }
+        match logic::draw(&work, |_, _| true) {
+            Ok(built) => self.site_apply(win, built),
+            Err(why) => win.notice = Some(why),
+        }
+    }
+
+    /// Waits for the drawings: a box with the machine being drawn and Cancel. It is modal, so the
+    /// site and the project stay as they were until the drawings are written.
+    fn site_generate_progress(&mut self, ctx: &egui::Context, win: &mut SiteBuilder) {
+        let Some(job) = &mut win.job else {
+            return;
+        };
+        if let Some(built) = job.poll() {
+            win.job = None;
+            match built {
+                Ok(built) => self.site_apply(win, built),
+                Err(why) => win.notice = Some(format!("Nothing was generated. {why}")),
+            }
+            return;
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        let (done, total) = (job.done, job.total);
+        let text = format!(
+            "Drawing {} ({} of {total}, {} s)",
+            job.current,
+            (done + 1).min(total),
+            job.started.elapsed().as_secs()
+        );
+        let out = super::panel::modal(ctx, "site_generate_job", "Generating", [380.0, 0.0], |ui| {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(text);
+            });
+            ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32));
+            ui.button("Cancel").clicked()
+        });
+        let escape = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        if out.inner || escape {
+            win.job = None;
+            win.notice = Some("Cancelled: nothing was added to the project".into());
+        }
+    }
+
+    /// Writes the drawn machines and the summary pages into the project, as one edit. The plan is
+    /// made again here, from the project as it is now.
+    fn site_apply(&mut self, win: &mut SiteBuilder, projects: logic::Built) {
+        use novo_site::model::regen::{Accept, Action};
+        let Wanted {
+            want,
+            pages,
+            feeders,
+            signals,
+            ..
+        } = wanted(win);
+        let scope = logic::scope(&win.site);
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        // Another project may have been opened while the machines were drawn.
+        if store::load(&project).ok().flatten().as_ref() != Some(&win.site) {
+            win.notice = Some(
+                "The project changed while the machines were drawn: nothing was generated".into(),
+            );
+            return;
+        }
+        let redraws = redraws(&project, &win.site, &want);
+        let before = match store::plan(&project, &want, &scope) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let making = |key: &str| {
+            redraws.has(Owner::Site, key)
+                || before
+                    .entries
+                    .iter()
+                    .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
+        };
+        let mut cabinets = std::collections::BTreeMap::new();
+        if making(feeders::KEY) {
+            match feeders::build(&win.site, &feeders) {
+                Ok(doc) => cabinets.insert(feeders::KEY, (doc, "SB")),
+                Err(why) => {
+                    win.notice = Some(format!("Switchboard: {why}"));
+                    return;
+                }
+            };
+        }
+        if making(plc_pages::KEY) {
+            match plc_pages::build(&win.site, &signals) {
+                // The station's own plant tag is `=PLC`: it needs no function above it.
+                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "")),
+                Err(why) => {
+                    win.notice = Some(format!("PLC cabinet: {why}"));
+                    return;
+                }
+            };
+        }
+        // Everything is drawn: forget the marks of the drawings being replaced, so the plan
+        // creates them again.
+        if !redraws.drawn.is_empty() {
+            for key in redraws.keys() {
+                win.site.ownership.remove(&key);
             }
             if !self.store_site(&win.site) {
                 return;
@@ -543,79 +731,7 @@ impl NovoApp {
                 return;
             }
         };
-        let making = |key: &str| {
-            plan.entries
-                .iter()
-                .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
-        };
-        // A drawing being redrawn is made again, though its mark is still there in a preview.
-        let again = |key: &str| {
-            redrawn
-                .iter()
-                .any(|(_, k)| k.0 == Owner::Site && k.1 == key)
-        };
-        let (making_board, making_plc) = (
-            making(feeders::KEY) || again(feeders::KEY),
-            making(plc_pages::KEY) || again(plc_pages::KEY),
-        );
-        if !apply {
-            let first = store::load(&project)
-                .ok()
-                .flatten()
-                .is_none_or(|s| s.ownership.is_empty());
-            let into = (first && project.devices().count() > 0).then(|| {
-                format!(
-                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
-                    project.devices().count(),
-                    project.pages().count()
-                )
-            });
-            win.preview = Some(Preview {
-                into,
-                board_feeders: if making_board { feeders.rows.len() } else { 0 },
-                board_safety: feeders.safety,
-                plc_signals: if making_plc { signals.groups.len() } else { 0 },
-                notes: [feeders.notes.clone(), signals.notes.clone(), kept].concat(),
-                redrawn: redrawn.into_iter().map(|(what, _)| what).collect(),
-                counts: plan
-                    .counts()
-                    .into_iter()
-                    .map(|(k, v)| (k.to_string(), v))
-                    .collect(),
-                conflicts: plan
-                    .conflicts()
-                    .map(|e| format!("{}: changed by hand, kept unless you accept", e.key.1))
-                    .collect(),
-            });
-            return;
-        }
         let accept = Accept::all(&plan);
-        let projects = match logic::build_projects(&win.site, &plan, &panels) {
-            Ok(p) => p,
-            Err(why) => {
-                win.notice = Some(why);
-                return;
-            }
-        };
-        let mut cabinets = std::collections::BTreeMap::new();
-        if making_board {
-            match feeders::build(&win.site, &feeders) {
-                Ok(doc) => cabinets.insert(feeders::KEY, (doc, "SB")),
-                Err(why) => {
-                    win.notice = Some(format!("Switchboard: {why}"));
-                    return;
-                }
-            };
-        }
-        if making_plc {
-            match plc_pages::build(&win.site, &signals) {
-                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "PLC")),
-                Err(why) => {
-                    win.notice = Some(format!("PLC cabinet: {why}"));
-                    return;
-                }
-            };
-        }
         // The empty page a new project starts with would print as an empty sheet.
         let blank = lone_blank_page(&project);
         let mut generator = logic::PageGen {
@@ -650,6 +766,108 @@ impl NovoApp {
             Err(e) => win.notice = Some(e.to_string()),
         }
     }
+}
+
+/// What Generate wants in the project: the summary pages, and the drawings of the site as a
+/// whole.
+struct Wanted {
+    want: Vec<Desired>,
+    pages: std::collections::BTreeMap<String, logic::PageText>,
+    feeders: feeders::Feeders,
+    signals: plc_pages::Signals,
+    /// The interface panels of the bought-in machines.
+    panels: std::collections::BTreeMap<novo_site::model::InstanceId, MachinePanel>,
+}
+
+fn wanted(win: &SiteBuilder) -> Wanted {
+    let (mut want, pages) = logic::desired(&win.site);
+    // The drawings of the site as a whole are redrawn when the fault current changes, too.
+    let ka = win.site.supply.short_circuit_ka.value;
+    let mut feeders = feeders::plan(&win.site, &win.ratings);
+    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
+    feeders.connect(&signals.groups);
+    if !feeders.rows.is_empty() {
+        want.push(Desired::new(
+            Owner::Site,
+            feeders::KEY,
+            "machines",
+            &format!("{}\n{ka}", feeders::hash_text(&feeders)),
+        ));
+    }
+    if !signals.groups.is_empty() {
+        want.push(Desired::new(
+            Owner::Site,
+            plc_pages::KEY,
+            "machines",
+            &format!("{}\n{ka}", plc_pages::hash_text(&signals)),
+        ));
+    }
+    let panels = panels::plan(&win.site, &win.ratings);
+    for (id, p) in &panels {
+        want.push(Desired::new(
+            Owner::Instance(*id),
+            logic::PROJECT_KEY,
+            "machines",
+            &panels::hash_text(p),
+        ));
+    }
+    Wanted {
+        want,
+        pages,
+        feeders,
+        signals,
+        panels,
+    }
+}
+
+/// Drawings whose answers changed: redrawn when the user has not worked on them, else kept.
+#[derive(Default)]
+struct Redraws {
+    drawn: Vec<(String, (Owner, String))>,
+    kept: Vec<String>,
+}
+
+impl Redraws {
+    fn has(&self, owner: Owner, key: &str) -> bool {
+        self.drawn.iter().any(|(_, (o, k))| *o == owner && k == key)
+    }
+
+    fn keys(&self) -> Vec<(Owner, String)> {
+        self.drawn.iter().map(|(_, k)| k.clone()).collect()
+    }
+}
+
+fn redraws(project: &novo_core::Project, site: &Site, want: &[Desired]) -> Redraws {
+    let mut out = Redraws::default();
+    let Ok(Some(stored)) = store::load(project) else {
+        return out;
+    };
+    for d in want.iter().filter(|d| replace::drawing(&d.key)) {
+        let key = (d.owner, d.key.clone());
+        let changed = stored
+            .ownership
+            .get(&key)
+            .is_some_and(|m| m.content_hash != d.content_hash);
+        if !changed {
+            continue;
+        }
+        let what = match d.owner {
+            Owner::Instance(id) => site
+                .instances
+                .get(&id)
+                .map_or_else(|| "A machine".to_owned(), |i| i.name.clone()),
+            _ if d.key == feeders::KEY => "The switchboard".to_owned(),
+            _ => "The PLC cabinet".to_owned(),
+        };
+        if replace::untouched(project, d.owner, &d.key).is_some() {
+            out.drawn.push((what, key));
+        } else {
+            out.kept.push(format!(
+                "{what}: its drawings were worked on by hand and are kept as they are"
+            ));
+        }
+    }
+    out
 }
 
 /// The page of a project that holds one page with nothing drawn on it.

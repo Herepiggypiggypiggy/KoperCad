@@ -626,7 +626,9 @@ impl ControllerLive {
     }
 
     /// Marks what holds a control while an emergency stop is pressed: it must be let go
-    /// before it counts again. Returns the instances that are stopped now.
+    /// before it counts again, on every controller of the same machine and not only the one
+    /// with the stop (PW-B-162). Two controllers are of one machine unless both name a target
+    /// group and the groups differ. Returns the instances that are stopped now.
     fn mark_holds_at_stop(&mut self) -> BTreeSet<String> {
         use novo_controller::ControlKind;
         let stopped: BTreeSet<String> = self
@@ -641,8 +643,21 @@ impl ControllerLive {
             })
             .map(|i| i.id.clone())
             .collect();
+        let stopped_groups: Vec<Option<&str>> = self
+            .set
+            .instances()
+            .iter()
+            .filter(|i| stopped.contains(&i.id))
+            .map(|i| i.target_group.as_deref())
+            .collect();
         for (key, hold) in &mut self.holds {
-            hold.stale |= stopped.contains(&key.0);
+            let group = self
+                .set
+                .instance(&key.0)
+                .and_then(|i| i.target_group.as_deref());
+            hold.stale |= stopped_groups
+                .iter()
+                .any(|g| g.is_none() || group.is_none() || *g == group);
         }
         stopped
     }

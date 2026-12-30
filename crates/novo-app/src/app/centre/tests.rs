@@ -425,7 +425,10 @@ fn start_cards_fill_the_list_at_every_window_size() {
 #[test]
 fn every_template_and_example_draws_a_first_page_with_facts() {
     // A suite card opens a workspace: it has no first page of its own.
-    let ids: Vec<_> = Centre::Start.ids().filter(|id| *id != "sim.factory").collect();
+    let ids: Vec<_> = Centre::Start
+        .ids()
+        .filter(|id| *id != "sim.factory")
+        .collect();
     crate::app::test_support::for_each_side_by_side(&ids, |&id| {
         let preview = super::start_preview::compute(id).unwrap_or_else(|| panic!("{id}"));
         let sheet = preview

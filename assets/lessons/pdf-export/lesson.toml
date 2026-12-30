@@ -196,12 +196,12 @@ title_nl = "Wat de uitgifte heeft vastgezet"
 # are not added and the app says so (reports.rs add_generated_pages), so
 # issue after the generated pages you want exist.
 text = """
-The drawn pages are locked as they were. A cross reference like **2.1** (page 2, column 1) keeps meaning that place when you move things later.
-Generated lists are rewritten every time, so they are never locked. A plain export locks nothing.
+The drawn pages are frozen as they were. A cross reference like **2.1** (page 2, column 1) keeps meaning that place when you move things later.
+The contents shows every sheet, the written lists too, as Locked A. A list is still rewritten from the drawing every time you export, so it never goes out of date. A plain export locks nothing.
 """
 text_nl = """
 De getekende pagina's zijn vastgezet zoals ze waren. Een verwijzing als **2.1** (pagina 2, kolom 1) blijft die plek betekenen als je later iets verplaatst.
-Gegenereerde lijsten worden steeds opnieuw geschreven en worden dus nooit vastgezet. Een gewone export zet niets vast.
+De inhoudsopgave toont elk blad, ook de geschreven lijsten, als Locked A. Een lijst wordt bij elke export opnieuw uit de tekening geschreven en loopt dus nooit achter. Een gewone export zet niets vast.
 """
 
 [[step]]

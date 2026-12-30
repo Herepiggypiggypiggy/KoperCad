@@ -4,7 +4,9 @@ use novo_core::{Document, Endpoint, Project};
 use novo_sim::{network, rest_state};
 
 /// With one pole of -K3 welded and the line stopped, the circuit solves, the welded phase
-/// reads its voltage to PE and no internal text reaches the reader.
+/// reads its voltage to PE and no internal text reaches the reader. The motor behind -K3 is
+/// still connected: no current flows, so its windings carry that voltage to the two open
+/// phases too. Only with the motor off the wires do they read nothing (PC2-179).
 #[test]
 fn a_welded_pole_reads_its_voltage() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -38,5 +40,25 @@ fn a_welded_pole_reads_its_voltage() {
             .abs()
     };
     assert!(volts(1) > 200.0, "welded phase reads {} V", volts(1));
-    assert!(volts(3) < 30.0, "open phase reads {} V", volts(3));
+    assert!(
+        (volts(3) - volts(1)).abs() < 5.0,
+        "open phase reads {} V, through the windings it follows the welded one",
+        volts(3)
+    );
+    let k3 = k3.id;
+    let motors: Vec<_> = p
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/motors/"))
+        .map(|s| s.id)
+        .collect();
+    assert!(!motors.is_empty());
+    doc.transact("Disconnect the motors", |tx| {
+        motors.iter().try_for_each(|&m| tx.remove(m))
+    })
+    .unwrap();
+    let p = doc.project();
+    let net = p.netlist();
+    let a = network::analyse(p, &net, &state);
+    let open = a.net(net.net_of(Endpoint::pin(k3, 3)).unwrap()).ac.abs();
+    assert!(open < 30.0, "open phase without the motor reads {open} V");
 }

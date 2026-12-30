@@ -1,0 +1,23 @@
+@title A number typed in Electrical inputs is kept when the next box is clicked (CHW-89)
+@area Schematic
+# Type the earth electrode resistance and click straight into the next box: both stay.
+open qa/fixtures/plant-remote-motor.novo
+wait 20
+key ctrl+k
+wait 4
+text electrical inputs
+wait 4
+key Enter
+wait 10
+try scroll 683 400 -150
+try scroll 960 500 -150
+wait 20
+click_anchor electrical.earth_electrode_ohm
+wait 6
+text "1000"
+wait 6
+click_anchor electrical.it_first_fault_ma
+wait 20
+expect "1000"
+shot 01-typed-value-kept
+check_layout

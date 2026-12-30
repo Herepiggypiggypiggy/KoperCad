@@ -500,13 +500,69 @@ enum Spot {
 }
 
 /// Fan cut-out side for a flow, mm (as the cooling advice uses).
-fn fan_side_mm(flow: f64) -> f64 {
+/// Side of the square cut-out of a fan of this flow, a planning size.
+pub(crate) fn fan_side_mm(flow: f64) -> f64 {
     match flow as u32 {
         0..=100 => 92.0,
         101..=250 => 120.0,
         251..=400 => 150.0,
         _ => 200.0,
     }
+}
+
+/// The three kinds of wall by size: what it is called and its two sides, mm.
+fn walls(e: &Enclosure) -> [(&'static str, f64, f64); 3] {
+    let (w, h, d) = (
+        e.interior_width_mm(),
+        e.interior_height_mm(),
+        e.interior_depth_mm(),
+    );
+    [
+        ("door", w, h),
+        ("roof and floor", w, d),
+        ("side walls", h, d),
+    ]
+}
+
+fn wall_of(spot: Spot, e: &Enclosure) -> (f64, f64) {
+    let i = match spot {
+        Spot::DoorLow(_) | Spot::DoorHigh(_) => 0,
+        Spot::Floor(_) | Spot::Roof(_) => 1,
+        _ => 2,
+    };
+    let (_, a, b) = walls(e)[i];
+    (a, b)
+}
+
+/// The fan's cut-out goes into a wall of these sides.
+pub(crate) fn fan_fits(flow: f64, (a, b): (f64, f64)) -> bool {
+    fan_side_mm(flow) <= a.min(b) + 0.5
+}
+
+/// One sentence per wall that is too small for some of the fans of the
+/// ladder.
+fn fan_misfit_notes(flows: &[f64], e: &Enclosure) -> Vec<String> {
+    walls(e)
+        .into_iter()
+        .filter_map(|(wall, a, b)| {
+            let f = flows
+                .iter()
+                .copied()
+                .filter(|f| !fan_fits(*f, (a, b)))
+                .min_by(f64::total_cmp)?;
+            let side = fan_side_mm(f);
+            Some(format!(
+                "A {f:.0} m³/h fan needs a {side:.0} x {side:.0} mm cut-out and the {wall} \
+                 {measure} {a:.0} x {b:.0} mm inside, so fans of that size and larger were not \
+                 tried there.",
+                measure = if wall == "door" {
+                    "measures"
+                } else {
+                    "measure"
+                },
+            ))
+        })
+        .collect()
 }
 
 /// Width and height of a vent of `area_cm2` at `spot`, kept inside its wall.
@@ -523,6 +579,13 @@ fn vent_size_mm(area_cm2: f64, spot: Spot, e: &Enclosure) -> (f64, f64) {
         Spot::Floor(_) | Spot::Roof(_) => (0.8 * w, 0.6 * d),
         _ => (0.8 * h, 0.6 * d),
     };
+    // An opening keeps EDGE_MM from the corners, so a narrow wall takes less.
+    let along_max = match spot {
+        Spot::DoorLow(_) | Spot::DoorHigh(_) | Spot::Floor(_) | Spot::Roof(_) => {
+            along_max.min((w - 2.0 * EDGE_MM).max(0.5 * w))
+        }
+        _ => along_max.min((h - EDGE_MM).max(0.5 * h)),
+    };
     let mut wide = (3.0 * area).sqrt().min(along_max);
     let mut high = (area / wide).min(other_max);
     wide = (area / high).min(along_max);
@@ -535,7 +598,7 @@ fn opening_at(spot: Spot, wide: f64, high: f64, e: &Enclosure) -> Opening {
     let (w, h) = (e.interior_width_mm(), e.interior_height_mm());
     let x = |c: f64| {
         c.clamp(
-            0.5 * wide + EDGE_MM,
+            (0.5 * wide + EDGE_MM).min(0.5 * w),
             (w - 0.5 * wide - EDGE_MM).max(0.5 * w),
         )
     };
@@ -573,18 +636,17 @@ fn opening_at(spot: Spot, wide: f64, high: f64, e: &Enclosure) -> Opening {
     }
 }
 
-fn piece(spot: Spot, fan_flow_m3h: Option<f64>, area_cm2: f64, e: &Enclosure) -> Piece {
+/// `None` when the fan's cut-out does not fit the wall of the spot.
+fn piece(spot: Spot, fan_flow_m3h: Option<f64>, area_cm2: f64, e: &Enclosure) -> Option<Piece> {
     let (wide, high) = match fan_flow_m3h {
-        Some(f) => {
-            let side = fan_side_mm(f).min(0.8 * e.interior_depth_mm());
-            (side, side)
-        }
+        Some(f) if !fan_fits(f, wall_of(spot, e)) => return None,
+        Some(f) => (fan_side_mm(f), fan_side_mm(f)),
         None => vent_size_mm(area_cm2, spot, e),
     };
-    Piece {
+    Some(Piece {
         opening: opening_at(spot, wide, high, e),
         fan_flow_m3h,
-    }
+    })
 }
 
 /// x positions to try along the width: spread, and over the device that is
@@ -637,12 +699,12 @@ fn make(
     fan_flow: f64,
     area_cm2: f64,
     e: &Enclosure,
-) -> Candidate {
-    Candidate {
+) -> Option<Candidate> {
+    Some(Candidate {
         pairing,
-        inlet: piece(i, pairing.inlet_is_fan().then_some(fan_flow), area_cm2, e),
-        outlet: piece(o, pairing.outlet_is_fan().then_some(fan_flow), area_cm2, e),
-    }
+        inlet: piece(i, pairing.inlet_is_fan().then_some(fan_flow), area_cm2, e)?,
+        outlet: piece(o, pairing.outlet_is_fan().then_some(fan_flow), area_cm2, e)?,
+    })
 }
 
 /// The device to line the openings up with: the one with the least margin,
@@ -720,12 +782,19 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
     let mut fine_base_job = FineBaseJob::start(scn);
     let hot_x = hot_column(scn, &base_reading);
     let (ins, outs) = spots(e, &settings.columns, hot_x);
-    let nominal_flow = settings
+    notes.extend(fan_misfit_notes(&settings.fan_flows_m3h, e));
+    // The nominal fan is one that goes into some wall.
+    let mountable: Vec<f64> = settings
         .fan_flows_m3h
         .iter()
         .copied()
+        .filter(|f| walls(e).iter().any(|&(_, a, b)| fan_fits(*f, (a, b))))
+        .collect();
+    let nominal_flow = mountable
+        .iter()
+        .copied()
         .find(|f| *f >= sizing_flow_m3h)
-        .or_else(|| settings.fan_flows_m3h.last().copied())
+        .or_else(|| mountable.last().copied())
         .unwrap_or(250.0);
     let nominal_area = settings
         .vent_areas_cm2
@@ -767,7 +836,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
             .iter()
             .flat_map(|p| {
                 outs.iter()
-                    .map(|o| make(*p, reference_in, *o, nominal_flow, nominal_area, e))
+                    .filter_map(|o| make(*p, reference_in, *o, nominal_flow, nominal_area, e))
             })
             .collect(),
         &mut skipped,
@@ -784,7 +853,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
                 let o = bo.first().copied().unwrap_or(outs[0]);
                 ins.iter().map(move |i| (*p, *i, o)).collect::<Vec<_>>()
             })
-            .map(|(p, i, o)| make(p, i, o, nominal_flow, nominal_area, e))
+            .filter_map(|(p, i, o)| make(p, i, o, nominal_flow, nominal_area, e))
             .collect(),
         &mut skipped,
     );
@@ -792,7 +861,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
     for (p, bo) in Pairing::ALL.iter().zip(&best_outs) {
         for i in top_spots(&ins_tried, *p, 2, |c| &c.inlet.opening, e) {
             for o in bo {
-                both.push(make(*p, i, *o, nominal_flow, nominal_area, e));
+                both.extend(make(*p, i, *o, nominal_flow, nominal_area, e));
             }
         }
     }
@@ -818,7 +887,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
         let has_vent = p.fans() < 2;
         if has_fan {
             for f in &settings.fan_flows_m3h {
-                stage2.push(make(
+                stage2.extend(make(
                     p,
                     i,
                     o,
@@ -830,7 +899,7 @@ pub fn sweep_with(scn: &Scenario, settings: &Settings, control: &Control) -> Res
         }
         if has_vent {
             for a in &settings.vent_areas_cm2 {
-                stage2.push(make(
+                stage2.extend(make(
                     p,
                     i,
                     o,

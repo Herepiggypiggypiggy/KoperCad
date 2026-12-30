@@ -50,6 +50,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 05-draw-line-after
 check_layout
 note step 6 accept
@@ -59,6 +60,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 06-accept-after
 check_layout
 note step 7 read-cores
@@ -70,15 +72,17 @@ check_layout
 try click_text "Next"
 wait 12
 note step 8 free-core
-expect "See the free core of the transmitter cable"
+expect "The free core of the transmitter cable"
 shot 08-free-core-card
+click_row cable.list "=P1-W1"
+wait 10
 wait 12
 shot 08-free-core-after
 check_layout
 try click_text "Next"
 wait 12
 note step 9 part-length-shield
-expect "What a cable can carry that you cannot set yet"
+expect "What else a cable carries"
 shot 09-part-length-shield-card
 wait 12
 shot 09-part-length-shield-after
