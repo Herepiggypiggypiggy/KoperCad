@@ -3658,7 +3658,7 @@ impl NovoApp {
         let text = if self.wb.live.defects.any_masked() {
             format!("{name} does not stay on")
         } else {
-            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+            format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
         self.wb.live.refused = Some(Refused { id, tag, text });
         true
