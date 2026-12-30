@@ -803,8 +803,7 @@ fn motor_starters(
         }
         let mut missing = Vec::new();
         let mut notes = Vec::new();
-        let current = project
-            .rated_current_a(device)
+        let current = crate::calc_checks::rating_a(project, device)
             .or_else(|| device_number(project, device, keys::FLC_A))
             .filter(|a| *a > 0.0);
         let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
