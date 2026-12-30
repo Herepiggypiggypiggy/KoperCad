@@ -378,7 +378,8 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
                 state.tab = tab;
             }
         }
-        if ui.available_width() < 330.0 {
+        // The room left in this row after the tabs: a wrapped row reports its whole width.
+        if ui.available_size_before_wrap().x < 300.0 {
             // Narrow pane: the box gets its own line, not one word beside the tabs.
             ui.end_row();
         } else {
@@ -540,7 +541,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                     ui.weak("* assumed, hover");
                 });
     };
-    let chart = |ui: &mut egui::Ui, state: &mut ProtectionState| {
+    let chart = |ui: &mut egui::Ui, state: &mut ProtectionState, label: &'static str| {
         let ik_a = study.supply_ka.map(|k| k * 1000.0);
         let series: Vec<(&ProjectDevice, Color32)> = study
             .devices
@@ -583,12 +584,12 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                 },
             },
         );
-        plot(ui, &series, &overlay, ik_a);
+        plot(ui, &series, &overlay, ik_a, label);
     };
     if narrow {
         list(ui, state, 150.0);
         ui.separator();
-        chart(ui, state);
+        chart(ui, state, "Trip curve chart, below the device list");
     } else {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
@@ -597,7 +598,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                 list(ui, state, h);
             });
             ui.separator();
-            chart(ui, state);
+            chart(ui, state, "Trip curve chart, beside the device list");
         });
     }
     state.results = results;
@@ -659,6 +660,7 @@ fn plot(
     series: &[(&ProjectDevice, Color32)],
     overlay: &Overlay<'_>,
     ik_a: Option<f64>,
+    layout: &'static str,
 ) {
     let size = Vec2::new(
         ui.available_width().max(200.0),
@@ -666,11 +668,15 @@ fn plot(
         ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    // Says which layout drew the chart: a screen reader hears it, and the scenarios tell the
+    // narrow layout from the wide one by it.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Other, true, layout));
     let painter = ui.painter_at(outer);
     painter.rect_filled(outer, 4.0, crate::theme::ui_palette().sunken);
     let area = Rect::from_min_max(
         Pos2::new(outer.left() + 58.0, outer.top() + 12.0),
-        Pos2::new(outer.right() - 14.0, outer.bottom() - 26.0),
+        // Room for half of the last current label ("10.0 kA") beside the plot's edge.
+        Pos2::new(outer.right() - 30.0, outer.bottom() - 26.0),
     );
     // Axis ranges in decades.
     let lowest = series
@@ -756,6 +762,24 @@ fn plot(
         );
     }
     let plot_painter = painter.with_clip_rect(area);
+    // Labels written inside the plot stay inside it, and one that would land on another
+    // moves down a line: the cable and motor labels met in the same spot and were cut.
+    let placed: std::cell::RefCell<Vec<Rect>> = std::cell::RefCell::new(Vec::new());
+    let label_in_plot = |pos: Pos2, anchor: egui::Align2, text: String, color: Color32| {
+        let galley = painter.layout_no_wrap(text, font.clone(), color);
+        let size = galley.size();
+        let mut rect = anchor.anchor_size(pos, size);
+        rect = rect.translate(Vec2::new((area.right() - 2.0 - rect.right()).min(0.0), 0.0));
+        for _ in 0..8 {
+            if placed.borrow().iter().any(|r| r.intersects(rect)) {
+                rect = rect.translate(Vec2::new(0.0, size.y + 1.0));
+            } else {
+                break;
+            }
+        }
+        placed.borrow_mut().push(rect);
+        plot_painter.galley(rect.min, galley, color);
+    };
     let (lo_a, hi_a) = (10f64.powi(x0), 10f64.powi(x1));
     let n = 360;
     for (d, color) in series {
@@ -822,14 +846,13 @@ fn plot(
         for shape in egui::Shape::dashed_line(&points, Stroke::new(1.8, *color), 7.0, 4.0) {
             plot_painter.add(shape);
         }
-        plot_painter.text(
+        label_in_plot(
             Pos2::new(points[0].x + 4.0, points[0].y - 3.0 - 13.0 * n as f32),
             egui::Align2::LEFT_BOTTOM,
             format!(
                 "cable {} mm\u{b2}, heating formula",
                 trim(cable.section_mm2)
             ),
-            font.clone(),
             *color,
         );
     }
@@ -844,7 +867,7 @@ fn plot(
         for p in &points {
             plot_painter.circle_filled(*p, 2.5, *color);
         }
-        plot_painter.text(
+        label_in_plot(
             Pos2::new(points[1].x + 5.0, points[1].y),
             egui::Align2::LEFT_CENTER,
             format!(
@@ -856,7 +879,6 @@ fn plot(
                     ""
                 }
             ),
-            font.clone(),
             *color,
         );
     }

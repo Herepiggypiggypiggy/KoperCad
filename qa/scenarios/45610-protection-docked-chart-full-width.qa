@@ -14,5 +14,6 @@ wait 20
 click 903 96
 wait 10
 shot docked
-expect "DEVICES"
+# Only the narrow layout (list above the chart) labels the chart this way: with the list beside the chart the step fails.
+expect "Trip curve chart, below the device list"
 check_layout
