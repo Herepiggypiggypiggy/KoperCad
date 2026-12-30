@@ -11,6 +11,40 @@ macro_rules! shipped {
     };
 }
 
+/// The incoming-supply problem is marked on the main switch (-Q0), not on the 6 A control supply
+/// breaker (-Q10), in a lineup of sections and in a one-enclosure lineup (PW-B-279).
+#[test]
+fn the_incoming_problem_is_marked_on_the_main_switch() {
+    use novo_core::Value;
+    for rows in [
+        vec![row("Pump", 24, 7.5, "dol")],
+        vec![row("Fan", 3, 2.2, "dol")],
+    ] {
+        let built = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+        let tag = built
+            .config
+            .incoming_pairs()
+            .into_iter()
+            .find_map(|(k, v)| match (k.as_str(), v) {
+                ("incoming.device", Value::Text(t)) => Some(t),
+                _ => None,
+            })
+            .unwrap();
+        let spec = built.lineup.build_spec().unwrap();
+        let device = spec
+            .devices
+            .devices
+            .iter()
+            .find(|d| d.tag.ends_with(&format!("-{tag}")))
+            .unwrap_or_else(|| panic!("no device -{tag}"));
+        assert!(
+            device.description.starts_with("Main switch"),
+            "-{tag} is {}",
+            device.description
+        );
+    }
+}
+
 #[test]
 fn the_hall_preset_reproduces_the_shipped_spec_byte_for_byte() {
     let t = lineup::hall().generate().unwrap();
@@ -309,14 +343,29 @@ fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
     assert!(text.contains("Incoming switch 400 A"), "{text}");
     assert!(text.contains("Section Pumps: 4 feeders, 30.0 kW"), "{text}");
     // The supply of the test fixture is 15 kA: above the 12 kA planning Icw of the 400 A switch,
-    // below the 35 kA of the busbar; both lines say they are planning figures.
+    // so the configurator draws a breaker (36 kA planning Icu); the same lineup on a switch says
+    // it is above the rating. The busbar line is within its 35 kA. All say they are planning figures.
+    assert!(back.incomer_breaker, "{:?}", back);
     assert!(
-        text.contains("15 kA supply against 12 kA (Icw, 1 s) - ABOVE the rating"),
+        text.contains(
+            "Incoming breaker 400 A: 15 kA supply against 36 kA (Icu at 400 V) - within the rating"
+        ),
         "{text}"
     );
     assert!(
-        text.contains("planning figure for a 400 A switch"),
+        text.contains("planning figure for a 400 A molded-case circuit breaker"),
         "{text}"
+    );
+    let mut on_switch = back.clone();
+    on_switch.incomer_breaker = false;
+    let switch_text = on_switch.report(None);
+    assert!(
+        switch_text.contains("15 kA supply against 12 kA (Icw, 1 s) - ABOVE the rating"),
+        "{switch_text}"
+    );
+    assert!(
+        switch_text.contains("planning figure for a 400 A switch"),
+        "{switch_text}"
     );
     assert!(
         text.contains("15 kA supply against 35 kA") && text.contains("within the rating"),
@@ -542,6 +591,7 @@ fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
             short_circuit_ka: ka,
             diversity: 1.0,
             incomer_a: 400.0,
+            incomer_breaker: false,
             busbar_a: None,
             sections: vec![("Main".into(), 10, kw)],
         };
