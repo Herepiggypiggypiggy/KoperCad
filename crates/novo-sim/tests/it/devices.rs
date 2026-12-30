@@ -287,3 +287,73 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     let (_, _, coil) = behind("iec/transformers/transformer_1ph_coil", false);
     assert!(!coil);
 }
+
+/// PW-B-318: a distribution block behind the main contactor hands one phase on to two rails with
+/// names of their own. That is one conductor, not a short circuit; two phases there still are.
+#[test]
+fn a_supply_renamed_behind_a_block_does_not_short_against_itself() {
+    let at_block = |bridged: bool| {
+        let mut doc = Document::default();
+        let mut made = (Vec::new(), Vec::new());
+        doc.transact("Draw", |tx| {
+            made = (Vec::new(), Vec::new());
+            let page = tx.add_page("1")?;
+            for (row, phase) in ["1", "2"].iter().enumerate() {
+                let x = row as f64 * 100.0;
+                let main = tx.add_potential(format!("MA{phase}"), Line)?;
+                let f = feed(tx, page, x, main);
+                let q = put(tx, page, "iec/contacts/no", x + 8.0, &["1", "2"]);
+                let block = put(
+                    tx,
+                    page,
+                    "iec/modules/module_box_3",
+                    x + 16.0,
+                    &["1", "2", "3"],
+                );
+                tx.update::<novo_core::SymbolInstance>(q, |s| s.pass_through = vec![vec![0, 1]])?;
+                tx.update::<novo_core::SymbolInstance>(block, |s| {
+                    s.pass_through = vec![vec![0, 1, 2]]
+                })?;
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(q, 0))?;
+                tx.connect(Endpoint::pin(q, 1), Endpoint::pin(block, 0))?;
+                for (pin, rail) in [(1, "MB"), (2, "MC")] {
+                    let p = tx.add_potential(format!("{rail}{phase}"), Line)?;
+                    let r = feed(tx, page, x + 24.0 + f64::from(pin) * 8.0, p);
+                    tx.connect(Endpoint::pin(block, pin as u16), Endpoint::pin(r, 1))?;
+                }
+                made.0.push(q);
+                made.1.push(block);
+            }
+            Ok(())
+        })
+        .unwrap();
+        if bridged {
+            let ends = (Endpoint::pin(made.1[0], 0), Endpoint::pin(made.1[1], 0));
+            doc.transact("Bridge", |tx| tx.connect(ends.0, ends.1))
+                .unwrap();
+        }
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let mut poles = novo_sim::rest_state(project);
+        for &q in &made.0 {
+            poles.set(q, 0, true);
+        }
+        let settled = settle(project, &netlist, &poles, &none, &none);
+        let live = settled.solution.of(&netlist, Endpoint::pin(made.1[0], 0));
+        match live {
+            novo_sim::Live::Carries(p) => vec![project.potential(*p).unwrap().name.clone()],
+            novo_sim::Live::Shorted(p) => p
+                .iter()
+                .map(|p| project.potential(*p).unwrap().name.clone())
+                .collect(),
+            novo_sim::Live::Dead => Vec::new(),
+        }
+    };
+    assert_eq!(at_block(false), ["MA1"]);
+    assert_eq!(
+        at_block(true),
+        ["MA1", "MA2"],
+        "a bridge between two phases is still a short"
+    );
+}

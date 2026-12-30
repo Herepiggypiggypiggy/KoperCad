@@ -641,6 +641,7 @@ fn solve_pass(
         .map(|mut p| {
             p.sort();
             p.dedup();
+            outlets.one_name(&mut p);
             match p.len() {
                 0 => Live::Dead,
                 1 => Live::Carries(p[0]),
