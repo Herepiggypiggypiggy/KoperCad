@@ -195,12 +195,17 @@ pub(crate) struct Wiring {
     drive_supplies: Vec<DriveSupply>,
 }
 
-/// A supply named for a drive (`24V.U21`): the drive's own, gone while the drive is.
+/// A supply that a drive states as its own ([`OWN_SUPPLY_KEY`]): gone while the drive is.
 #[derive(Debug)]
 struct DriveSupply {
     potential: PotentialId,
     drives: Vec<novo_core::SymbolId>,
 }
+
+/// Device property of a frequency drive: the supplies it makes itself (its own 24 V), as
+/// potential names separated by commas. Stated in the project data; a supply's name alone says
+/// nothing about who feeds it.
+pub const OWN_SUPPLY_KEY: &str = "sim.own_supply";
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
@@ -392,47 +397,32 @@ fn run_command_nets(
         .collect()
 }
 
-/// The DC supplies named for a frequency drive: `24V.<tag>`, with or without a prefix in front
-/// (`C1.24V.U21`). Where two cabinets carry the same tag, the drive on a page that names the
-/// supply is the one.
+/// The DC supplies that the project states a frequency drive makes itself. A drive with no
+/// wired input is not in `gates` and takes nothing away.
 fn drive_supplies(project: &Project, gates: &[Gate]) -> Vec<DriveSupply> {
-    let drives: Vec<(novo_core::SymbolId, String)> = gates
+    let owners: Vec<(novo_core::SymbolId, &str)> = gates
         .iter()
         .filter(|g| g.drive)
         .filter_map(|g| {
-            let designation = project.pin_designation(novo_core::PinRef::new(g.symbol, 0))?;
-            let tag = designation.rsplit_once(':')?.0.rsplit_once('-')?.1;
-            Some((g.symbol, format!("24V.{tag}")))
+            let device = project.symbol(g.symbol)?.device()?;
+            match project.device(device)?.properties.get(OWN_SUPPLY_KEY) {
+                Some(novo_core::Value::Text(names)) => Some((g.symbol, names.as_str())),
+                _ => None,
+            }
         })
         .collect();
     project
         .potentials()
         .filter(|p| p.kind == novo_core::PotentialKind::DcPositive)
         .filter_map(|p| {
-            let matching: Vec<novo_core::SymbolId> = drives
+            let drives: Vec<novo_core::SymbolId> = owners
                 .iter()
-                .filter(|(_, name)| p.name == *name || p.name.ends_with(&format!(".{name}")))
+                .filter(|(_, names)| names.split(',').any(|n| n.trim() == p.name))
                 .map(|(s, _)| *s)
                 .collect();
-            if matching.is_empty() {
-                return None;
-            }
-            let pages: std::collections::BTreeSet<novo_core::PageId> = project
-                .symbols()
-                .filter(|s| {
-                    matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
-                        if *potential == p.id)
-                })
-                .map(|s| s.page)
-                .collect();
-            let near: Vec<novo_core::SymbolId> = matching
-                .iter()
-                .copied()
-                .filter(|&d| project.symbol(d).is_some_and(|s| pages.contains(&s.page)))
-                .collect();
-            Some(DriveSupply {
+            (!drives.is_empty()).then_some(DriveSupply {
                 potential: p.id,
-                drives: if near.is_empty() { matching } else { near },
+                drives,
             })
         })
         .collect()

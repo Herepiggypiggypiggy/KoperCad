@@ -288,10 +288,11 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     assert!(!coil);
 }
 
-/// PW-B-167: the 24 V a drive makes itself is named `24V.<tag>`, and is gone with its mains.
+/// PW-B-167: the 24 V a drive makes itself is gone with its mains. The drive says which
+/// supply that is; the supply's name says nothing.
 #[test]
 fn a_drives_own_24v_dies_with_the_drive() {
-    let lit = |mains: bool| {
+    let lit = |mains: bool, stated: bool| {
         let mut doc = Document::default();
         let mut switches = Vec::new();
         let lamp = doc
@@ -299,6 +300,14 @@ fn a_drives_own_24v_dies_with_the_drive() {
                 switches.clear();
                 let page = tx.add_page("1")?;
                 let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+                if stated {
+                    tx.update::<novo_core::Device>(device, |d| {
+                        d.properties.insert(
+                            novo_sim::OWN_SUPPLY_KEY.to_owned(),
+                            novo_core::Value::Text("24V.A, 24V.B".to_owned()),
+                        );
+                    })?;
+                }
                 let pins = ["L1", "L2", "L3", "U", "V", "W"]
                     .iter()
                     .enumerate()
@@ -329,7 +338,7 @@ fn a_drives_own_24v_dies_with_the_drive() {
                     switches.push(q);
                 }
                 let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
-                for (i, (name, kind)) in [("24V.U1", DcPositive), ("0V", DcNegative)]
+                for (i, (name, kind)) in [("24V.B", DcPositive), ("0V", DcNegative)]
                     .iter()
                     .enumerate()
                 {
@@ -351,6 +360,10 @@ fn a_drives_own_24v_dies_with_the_drive() {
         let settled = settle(project, &netlist, &poles, &none, &none);
         device_states(project, &netlist, &settled).lamps[&lamp]
     };
-    assert!(lit(true), "lit while the drive has mains");
-    assert!(!lit(false), "dark once the mains are gone");
+    assert!(lit(true, true), "lit while the drive has mains");
+    assert!(!lit(false, true), "dark once the mains are gone");
+    assert!(
+        lit(false, false),
+        "a supply that no drive states as its own is left alone"
+    );
 }
