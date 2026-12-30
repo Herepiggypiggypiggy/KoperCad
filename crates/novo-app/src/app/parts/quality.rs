@@ -167,12 +167,20 @@ pub(crate) fn tab(
     Some(jump)
 }
 
-/// The width of the detail beside a list, and how far it may be dragged. A docked window is
-/// too narrow for the usual width, which left the list showing "..." for every part name.
-fn detail_width(room: f32, usual: f32, least: f32) -> (f32, std::ops::RangeInclusive<f32>) {
-    let most = (room * 0.6).max(80.0);
-    let least = least.min(room * 0.35).max(80.0);
-    (usual.min(room * 0.4).max(least), least..=most.max(least))
+/// The panel with a row's detail: beside the list where there is room, else under it. A docked
+/// window is too narrow for both side by side, which cut every part name to "Generic...".
+fn detail_panel(ui: &egui::Ui, name: &str, usual: f32, least: f32) -> egui::Panel {
+    let room = ui.available_width();
+    if room < 520.0 {
+        let height = ui.available_height();
+        egui::Panel::bottom(egui::Id::new((name, "under")))
+            .default_size(height * 0.35)
+            .size_range(60.0..=(height * 0.6).max(60.0))
+    } else {
+        egui::Panel::right(egui::Id::new(name))
+            .default_size(usual.min(room * 0.4).max(least))
+            .size_range(least..=(room * 0.6).max(least))
+    }
 }
 
 /// The Duplicates view: groups of parts that look like one article, and
@@ -210,10 +218,7 @@ fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -
             .clicked();
     });
     ui.separator();
-    let (width, range) = detail_width(ui.available_width(), 340.0, 260.0);
-    egui::Panel::right("parts_duplicates_detail")
-        .default_size(width)
-        .size_range(range)
+    detail_panel(ui, "parts_duplicates_detail", 340.0, 260.0)
         .resizable(true)
         .show(ui, |ui| {
             let Some(group) = picked.and_then(|i| groups.get(i)) else {
@@ -377,10 +382,7 @@ fn review_ui(
     }
     ui.separator();
 
-    let (width, range) = detail_width(ui.available_width(), 320.0, 260.0);
-    egui::Panel::right("parts_review_detail")
-        .default_size(width)
-        .size_range(range)
+    detail_panel(ui, "parts_review_detail", 320.0, 260.0)
         .resizable(true)
         .show(ui, |ui| {
             let Some(item) = picked
@@ -730,10 +732,7 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
     let detail = picked
         .as_ref()
         .and_then(|k| report.rows.iter().find(|r| &r.key == k));
-    let (width, range) = detail_width(ui.available_width(), 300.0, 240.0);
-    egui::Panel::right("parts_quality_detail")
-        .default_size(width)
-        .size_range(range)
+    detail_panel(ui, "parts_quality_detail", 300.0, 240.0)
         .resizable(true)
         .show(ui, |ui| match detail {
             Some(row) => {

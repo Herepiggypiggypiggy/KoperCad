@@ -12,7 +12,7 @@ click_text "Quality"
 wait 30
 shot 01-quality
 check_layout
-click 913 96
+click_text "Dock at the right edge" Button
 wait 30
 shot 02-docked
 check_layout

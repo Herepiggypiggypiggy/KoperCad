@@ -184,9 +184,11 @@ fn draw(
         }
         anchors.push(("review.open", open));
     });
-    if w.drop_asked && !w.rows.is_empty() {
+    // With no finding left there is nothing to ask about, then or later.
+    w.drop_asked &= !w.rows.is_empty();
+    if w.drop_asked {
         ui.label(format!(
-            "Opening it again drops your {} filed finding{}.",
+            "Opening a flawed project drops your {} filed finding{}.",
             w.rows.len(),
             if w.rows.len() == 1 { "" } else { "s" }
         ));

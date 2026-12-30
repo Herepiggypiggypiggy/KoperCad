@@ -22,4 +22,6 @@ key ctrl+a
 text 3.5
 key Enter
 wait 20
+# The lengths are computed from the saved scale and extra: a lost number changes them.
+expect "28.1"
 shot typed

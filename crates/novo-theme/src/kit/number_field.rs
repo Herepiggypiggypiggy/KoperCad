@@ -36,6 +36,7 @@ pub struct NumberField<'a> {
     decimals: usize,
     width: f32,
     error: Option<String>,
+    saved_on_leaving: Option<egui::Id>,
 }
 
 impl<'a> NumberField<'a> {
@@ -48,6 +49,7 @@ impl<'a> NumberField<'a> {
             decimals: 2,
             width: 96.0,
             error: None,
+            saved_on_leaving: None,
         }
     }
 
@@ -77,6 +79,15 @@ impl<'a> NumberField<'a> {
 
     pub fn width(mut self, width: f32) -> Self {
         self.width = width;
+        self
+    }
+
+    /// For a box that builds its number from the model every frame and saves it only once it is
+    /// done with ([`number_committed`]): what was typed or dragged is kept until then, or the
+    /// model's old number would overwrite it (PW-C-151). `owner` names the object the number
+    /// belongs to, so that a number typed for one object never lands on another.
+    pub fn saved_on_leaving(mut self, owner: impl egui::AsId) -> Self {
+        self.saved_on_leaving = Some(egui::Id::new(owner));
         self
     }
 
@@ -125,13 +136,15 @@ impl Widget for NumberField<'_> {
                     w.bg_stroke = Stroke::NONE;
                 }
                 ui.style_mut().override_text_style = Some(egui::TextStyle::Monospace);
-                // Many callers build the number from the model every frame and save it when
-                // the field is done with. Until then what was typed or dragged is kept here,
-                // or the model's old number would overwrite it (PW-C-151).
-                let held = ui.next_auto_id().with("held");
-                let waiting = ui.data(|d| d.get_temp::<(f64, f64)>(held));
+                let held = self
+                    .saved_on_leaving
+                    .map(|owner| ui.next_auto_id().with(("held", owner)));
+                let waiting = held.and_then(|h| ui.data(|d| d.get_temp::<(f64, f64)>(h)));
+                // Escape gives the edit up: the caller's own number stays.
+                let given_up = ui.input(|i| i.key_pressed(egui::Key::Escape));
                 if let Some((was, typed)) = waiting
                     && was == given
+                    && !given_up
                 {
                     *self.value = typed;
                 }
@@ -142,12 +155,14 @@ impl Widget for NumberField<'_> {
                         .speed(self.step)
                         .max_decimals(self.decimals),
                 );
-                if drag.has_focus() || drag.dragged() {
-                    // The first number stays what the caller handed in when the edit began.
-                    let was = waiting.map_or(given, |(was, _)| was);
-                    ui.data_mut(|d| d.insert_temp(held, (was, *self.value)));
-                } else {
-                    ui.data_mut(|d| d.remove::<(f64, f64)>(held));
+                if let Some(held) = held {
+                    if (drag.has_focus() || drag.dragged()) && !given_up {
+                        // The first number stays what the caller handed in when the edit began.
+                        let was = waiting.map_or(given, |(was, _)| was);
+                        ui.data_mut(|d| d.insert_temp(held, (was, *self.value)));
+                    } else {
+                        ui.data_mut(|d| d.remove::<(f64, f64)>(held));
+                    }
                 }
                 if !self.unit.is_empty() {
                     ui.label(RichText::new(self.unit).color(p.text_secondary));
@@ -331,31 +346,34 @@ mod tests {
         assert_eq!((percent, margin), (100, 10));
     }
 
-    /// The floor plan and frame boxes build their number from the model every frame and save it
-    /// only when the field is done with. What was typed has to survive until then (PW-C-151).
-    #[test]
-    fn a_number_saved_on_leaving_keeps_what_was_typed() {
+    /// Types 75 into a box that saves on leaving, over 50, ending with `key`. With `switch`, the
+    /// box shows another object, also at 50, from the frame that key is pressed. Returns both.
+    fn type_and_leave(key: egui::Key, switch: bool) -> [f64; 2] {
         let ctx = egui::Context::default();
         crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
-        let mut model = 50.0;
+        let mut models = [50.0, 50.0];
         let mut field = egui::Rect::NOTHING;
-        let frame = |events: Vec<egui::Event>, field: &mut egui::Rect, model: &mut f64| {
+        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect, shown: usize| {
             let input = egui::RawInput {
                 events,
                 ..Default::default()
             };
             let mut out = ctx.run_ui(input, |ui| {
-                let mut value = *model;
-                let r = ui.add(NumberField::new(&mut value).decimals(0));
+                let mut value = models[shown];
+                let r = ui.add(
+                    NumberField::new(&mut value)
+                        .decimals(0)
+                        .saved_on_leaving(shown),
+                );
                 *field = r.rect;
-                if number_committed(ui, &r) && value != *model {
-                    *model = value;
+                if number_committed(ui, &r) && value != models[shown] {
+                    models[shown] = value;
                 }
             });
             out.textures_delta.clear();
         };
-        frame(vec![], &mut field, &mut model);
-        frame(vec![], &mut field, &mut model);
+        frame(vec![], &mut field, 0);
+        frame(vec![], &mut field, 0);
         let pos = field.center();
         let button = |pressed| egui::Event::PointerButton {
             pos,
@@ -363,31 +381,61 @@ mod tests {
             pressed,
             modifiers: egui::Modifiers::NONE,
         };
-        frame(vec![egui::Event::PointerMoved(pos)], &mut field, &mut model);
-        frame(vec![button(true)], &mut field, &mut model);
-        frame(vec![button(false)], &mut field, &mut model);
-        frame(vec![], &mut field, &mut model);
+        frame(vec![egui::Event::PointerMoved(pos)], &mut field, 0);
+        frame(vec![button(true)], &mut field, 0);
+        frame(vec![button(false)], &mut field, 0);
+        frame(vec![], &mut field, 0);
         for typed in ["7", "5"] {
-            frame(
-                vec![egui::Event::Text(typed.to_owned())],
-                &mut field,
-                &mut model,
-            );
-            frame(vec![], &mut field, &mut model);
+            frame(vec![egui::Event::Text(typed.to_owned())], &mut field, 0);
+            frame(vec![], &mut field, 0);
         }
-        frame(
-            vec![egui::Event::Key {
-                key: egui::Key::Enter,
-                physical_key: None,
-                pressed: true,
-                repeat: false,
+        let shown = usize::from(switch);
+        if !switch {
+            frame(
+                vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                &mut field,
+                shown,
+            );
+        }
+        if switch {
+            // Leaving by a click on a list that shows the other object.
+            let away = field.center() + egui::vec2(0.0, 200.0);
+            let click = |pressed| egui::Event::PointerButton {
+                pos: away,
+                button: egui::PointerButton::Primary,
+                pressed,
                 modifiers: egui::Modifiers::NONE,
-            }],
-            &mut field,
-            &mut model,
-        );
-        frame(vec![], &mut field, &mut model);
-        assert_eq!(model, 75.0);
+            };
+            frame(vec![egui::Event::PointerMoved(away)], &mut field, 0);
+            frame(vec![click(true)], &mut field, shown);
+            frame(vec![click(false)], &mut field, shown);
+        }
+        frame(vec![], &mut field, shown);
+        frame(vec![], &mut field, shown);
+        models
+    }
+
+    /// The floor plan and frame boxes build their number from the model every frame and save it
+    /// only when the field is done with. What was typed has to survive until then (PW-C-151).
+    #[test]
+    fn a_number_saved_on_leaving_keeps_what_was_typed() {
+        assert_eq!(type_and_leave(egui::Key::Enter, false), [75.0, 50.0]);
+    }
+
+    #[test]
+    fn escape_leaves_the_number_as_it_was() {
+        assert_eq!(type_and_leave(egui::Key::Escape, false), [50.0, 50.0]);
+    }
+
+    #[test]
+    fn a_number_typed_for_one_object_never_lands_on_another() {
+        assert_eq!(type_and_leave(egui::Key::Enter, true)[1], 50.0);
     }
 
     /// Picking from a list that lies over a field must not start typing in the field.

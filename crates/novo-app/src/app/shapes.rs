@@ -194,7 +194,8 @@ words, size or look here.",
                                     novo_theme::kit::NumberField::new(&mut mm)
                                         .range(-2000.0..=2000.0)
                                         .decimals(1)
-                                        .width(64.0),
+                                        .width(64.0)
+                                        .saved_on_leaving(("shape_size", id, i)),
                                 );
                                 if novo_theme::kit::number_committed(ui, &field) {
                                     let mut sized = shape.clone();
