@@ -256,6 +256,9 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         // No cabinet drawn for this project: nothing to place.
         return Ok(());
     };
+    // A strip that grew with the new terminals pushes the strips after it along its rail, so they
+    // do not overlap; a rail that is then too short is made longer (PW-B-241). Nothing else moves.
+    shift_strips_after_growth(tx, cab)?;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
     };
@@ -290,6 +293,42 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             what: "Circuit".into(),
             reason: "the wires of the new circuit have no clean way through the enclosure; draw the board again".into(),
         });
+    }
+    Ok(())
+}
+
+/// Moves terminal strips that now overlap the strip before them on the same rail to its end.
+fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    // (placement x, y, rotated, device raw id, width) of every placed strip, per rail.
+    type Placed = (f64, f64, bool, u64, f64);
+    let mut per_rail: BTreeMap<u64, Vec<Placed>> = BTreeMap::new();
+    for p in tx.project().all::<novo_core::CabinetPlacement>() {
+        let (Some(rail), true) = (p.rail, p.structure == cab) else {
+            continue;
+        };
+        let Some(d) = tx.project().get::<novo_core::Device>(p.device) else {
+            continue;
+        };
+        if d.kind != novo_core::DeviceKind::TerminalStrip || p.rotated {
+            continue;
+        }
+        let w = novo_layout::model::device_size(tx.project(), d).width;
+        per_rail
+            .entry(rail.raw())
+            .or_default()
+            .push((p.x, p.y, p.rotated, p.device.raw(), w));
+    }
+    for strips in per_rail.values_mut() {
+        strips.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut end = f64::MIN;
+        for (x, y, rotated, device, w) in strips.iter() {
+            if *x < end - 1e-6 {
+                novo_layout::model::place_device(tx, cab, *device, end, *y, *rotated)?;
+                end += w;
+            } else {
+                end = x + w;
+            }
+        }
     }
     Ok(())
 }
@@ -901,7 +940,9 @@ fn size_supply_strip(
         novo_core::TerminalKind::Neutral,
         novo_core::TerminalKind::ProtectiveEarth,
     ] {
-        let order = size.order_number(kind).expect("a plain block");
+        let Some(order) = size.order_number(kind) else {
+            continue;
+        };
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
         tx.update::<novo_core::Device>(strip, |d| {
             d.properties.insert(
@@ -1052,6 +1093,17 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
+    // Planning a later section raises wires of an earlier one (more circuits share the ducts), and
+    // a larger terminal block makes its strip longer than the rail it was planned on: that section
+    // is planned again, on the strip as it now is.
+    for i in 0..all.len() {
+        let overflows =
+            load(tx.project(), ids[i]).is_some_and(|l| !l.report().rail_overflows.is_empty());
+        if overflows {
+            clear_entries(tx, ids[i])?;
+            built[i] = finish_section(tx, spec, &all[i], ids[i])?;
+        }
+    }
     // While a section was planned the sections after it were not placed yet, and a duct could be
     // let through up to a small slack over its limit. With every section placed and bolted in their row the limit is exact:
     // a section whose duct is over it goes into the next larger standard box (wider ducts), as many
@@ -1080,21 +1132,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             }) else {
                 break;
             };
-            // The entries were placed on the old plate: they are proposed again on the new one.
-            let stale: Vec<String> = tx
-                .project()
-                .get::<novo_core::Structure>(ids[i])
-                .map(|st| {
-                    st.properties
-                        .keys()
-                        .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default();
-            for key in stale {
-                tx.set_property(ids[i], &key, None)?;
-            }
+            clear_entries(tx, ids[i])?;
             let previous = built[i].enclosure.clone();
             let mut again = all[i].clone();
             again.size = Some(next.name.as_str());
@@ -1120,6 +1158,25 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// Cable entries sit on the plate they were planned on: a section planned again proposes them anew.
+fn clear_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    let stale: Vec<String> = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .map(|st| {
+            st.properties
+                .keys()
+                .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    for key in stale {
+        tx.set_property(cab, &key, None)?;
+    }
+    Ok(())
 }
 
 /// The sections are planned one after the other, with a little slack on the duct fill for the
@@ -1196,6 +1253,13 @@ fn finish_section(
             });
         }
     };
+    // The sizing pass that runs on the finished project raises thin conductors behind an
+    // overload device. Raised here first, so the terminal blocks are picked for the wire they
+    // will carry and the rails are planned with their width.
+    let project = tx.project();
+    for (wire, mm2) in novo_checks::sections_for_rating(project, &project.netlist()) {
+        tx.update::<novo_core::Wire>(wire, |w| w.cross_section_mm2 = Some(mm2))?;
+    }
     // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
     // standard size that routes clean (`gallery::plan_cabinet_with`).
     clear_plan(tx, cab)?;

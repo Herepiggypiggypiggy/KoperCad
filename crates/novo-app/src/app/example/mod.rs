@@ -266,6 +266,7 @@ impl NovoApp {
         }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let height = inputs.hoist_height_m;
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
@@ -284,6 +285,14 @@ impl NovoApp {
                     set(tx, "crane3d.span_m", Some(span.into()))?;
                     set(tx, "crane3d.runway_m", Some(runway.into()))?;
                     set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    // The project information pages print these.
+                    use novo_reports::front_keys as front;
+                    let tonnes = (capacity / 1000.0).to_string();
+                    set(tx, front::CRANE_SWL_T, Some(tonnes.into()))?;
+                    set(tx, front::CRANE_SPAN_M, Some(span.to_string().into()))?;
+                    set(tx, front::CRANE_LIFT_M, Some(height.to_string().into()))?;
+                    let duty = format!("A{group} (estimate)");
+                    set(tx, front::CRANE_DUTY, Some(duty.into()))?;
                     for (key, value) in answers {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }

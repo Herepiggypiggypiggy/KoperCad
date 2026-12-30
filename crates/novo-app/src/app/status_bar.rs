@@ -275,7 +275,11 @@ impl NovoApp {
                             ))
                             .fill(crate::theme::ui_palette().control)
                             .small();
-                            if ui.add(button).on_hover_text(&chip.hover).clicked() {
+                            let response = ui.add(button).on_hover_text(&chip.hover);
+                            if chip.command == "revision.unlock_page" {
+                                spots.push(("status.page_locked", response.rect, "Page locked"));
+                            }
+                            if response.clicked() {
                                 run = Some(chip.command);
                             }
                         }
