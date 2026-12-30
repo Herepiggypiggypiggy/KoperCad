@@ -819,3 +819,32 @@ fn a_plc_card_needs_no_coil() {
     let problems = check(&project);
     assert!(of_kind(&problems, ProblemKind::NoMainFunction).is_empty());
 }
+
+#[test]
+fn a_strip_whose_cable_lands_on_its_device_says_so() {
+    use novo_core::Value;
+    let (project, x1) = build(|tx| {
+        let x1 = tx.add_terminal_strip(tag("-X0"))?;
+        tx.add_terminal(x1, "L1")?;
+        tx.set_property(
+            x1,
+            novo_terminals::DIRECT_CONNECTION,
+            Some(Value::Text("no block".into())),
+        )?;
+        Ok(x1)
+    });
+    let problems = check(&project);
+    let missing = of_kind(&problems, ProblemKind::MissingPart);
+    assert_eq!(missing.len(), 1, "{problems:#?}");
+    assert_eq!(missing[0].severity, Severity::Info);
+    assert_eq!(missing[0].at, vec![AnyId::from(x1)]);
+    assert!(
+        missing[0].message.contains("-X0")
+            && missing[0].message.contains("lands directly on its device")
+            && missing[0].message.contains("35 mm2"),
+        "{}",
+        missing[0].message
+    );
+    // And it is no "terminals have no part" line.
+    assert!(!missing[0].message.contains("have no part"));
+}
