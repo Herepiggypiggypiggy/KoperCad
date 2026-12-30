@@ -224,6 +224,8 @@ pub struct Group {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
     pub input: BoardInput,
+    /// The room list the plan was made from (kept in the drawn project for the kit's tools).
+    pub rows: Vec<CircuitRow>,
     pub circuits: Vec<Circuit>,
     pub groups: Vec<Group>,
     /// Design current per phase in A (all circuits, no diversity).
@@ -385,6 +387,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
     let _ = total;
     Ok(Plan {
         main_rcd: input.earthing == Earthing::Tt,
+        rows: rows.to_vec(),
         input: input.clone(),
         circuits,
         groups,

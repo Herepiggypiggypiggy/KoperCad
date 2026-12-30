@@ -450,9 +450,9 @@ Create the board with the board wizard of the Building kit first.",
             number("kw"),
             number("length_m"),
         ) {
-            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes),
+            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes, None),
             Err(e) => self.message(
-                Level::Warning,
+                Level::Error,
                 format!("The charging points could not be planned: {e}"),
             ),
         }
@@ -489,7 +489,9 @@ Create the board with the board wizard of the Building kit first.",
             return;
         }
         let wants_group = get("join").as_str() == Some("group");
-        self.add_circuits_in_place(added, wants_group, &[]);
+        // 0 keeps the main fuse; a higher figure is the new main fuse (PW-B-243).
+        let raise = get("main_a").as_f64().filter(|a| *a > 0.0);
+        self.add_circuits_in_place(added, wants_group, &[], raise);
     }
 
     fn add_circuits_in_place(
@@ -497,6 +499,7 @@ Create the board with the board wizard of the Building kit first.",
         added: Vec<novo_examples::board::CircuitRow>,
         wants_group: bool,
         intro: &[String],
+        raise_main_a: Option<f64>,
     ) {
         use novo_examples::board::addition::{plan_addition, used_circuit_number};
         use novo_examples::board::kept;
@@ -509,7 +512,7 @@ Create the board with the board wizard of the Building kit first.",
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
-        let Some((input, rows)) = kept::from_pairs(text) else {
+        let Some((mut input, rows)) = kept::from_pairs(text) else {
             self.message(
                 Level::Info,
                 "The open project is not a board from the board wizard (it keeps no room list). \
@@ -517,6 +520,10 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        let raised = raise_main_a.filter(|a| *a > input.main_a);
+        if let Some(a) = raised {
+            input.main_a = a;
+        }
         let used = used_circuit_number(doc.project());
         let first = match plan_addition(&rows, &input, &added, &[], used) {
             Ok(add) => add,
@@ -542,7 +549,13 @@ Create the board with the board wizard of the Building kit first.",
             }
         }
         if !add.main_ok {
-            self.message(Level::Warning, add.notes.join(" "));
+            self.message(
+                Level::Error,
+                format!(
+                    "{} To add it anyway, type the new main fuse under \"Raise the main fuse to\" and add again.",
+                    add.notes.join(" ")
+                ),
+            );
             return;
         }
         let page = novo_examples::board::addition::next_page_number(doc.project());
@@ -604,6 +617,16 @@ Create the board with the board wizard of the Building kit first.",
                     Some(value.clone().into()),
                 )?;
             }
+            if let Some(a) = raised {
+                // What the project checks compare the demand with.
+                for key in ["board.main_a", "incoming.rated_a"] {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        key,
+                        Some(novo_core::Value::Float(a)),
+                    )?;
+                }
+            }
             // The fingerprint of the drawing as it is now (see the redraw that keeps positions).
             let fingerprint = novo_examples::board::kept::drawing_fingerprint(tx.project());
             novo_checks::standards::set_info_property(
@@ -654,6 +677,14 @@ Create the board with the board wizard of the Building kit first.",
         }
         for line in intro {
             self.message(Level::Info, line.clone());
+        }
+        if let Some(a) = raised {
+            self.message(
+                Level::Warning,
+                format!(
+                    "The main fuse is now {a:.0} A in the board's answers and checks. The main switch on the first sheet is not redrawn: change its part to match."
+                ),
+            );
         }
         self.message(
             Level::Info,

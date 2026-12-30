@@ -282,6 +282,9 @@ article = "LOAD-LIGHTING"
 [device.props]
 power_w = 800.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F2"
 description = "Lighting first floor"
@@ -301,6 +304,9 @@ article = "LOAD-LIGHTING"
 
 [device.props]
 power_w = 700.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=HSE+CAB-F3"
@@ -322,6 +328,9 @@ article = "LOAD-SOCKETS"
 [device.props]
 power_w = 2300.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F4"
 description = "Sockets first floor 1"
@@ -342,6 +351,9 @@ article = "LOAD-SOCKETS"
 [device.props]
 power_w = 2300.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F5"
 description = "Sockets first floor 2"
@@ -361,6 +373,9 @@ article = "LOAD-SOCKETS"
 
 [device.props]
 power_w = 2300.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=HSE+CAB-F6"
@@ -383,6 +398,9 @@ article = "LOAD-KITCHEN"
 [device.props]
 power_w = 3000.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F7"
 description = "Oven"
@@ -403,6 +421,9 @@ article = "LOAD-COOKING"
 
 [device.props]
 power_w = 3500.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=HSE+CAB-F8"
@@ -425,6 +446,9 @@ article = "LOAD-COOKING"
 [device.props]
 power_w = 7400.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F9"
 description = "Washing machine and dryer 1"
@@ -445,6 +469,9 @@ article = "LOAD-APPLIANCE"
 
 [device.props]
 power_w = 2300.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=HSE+CAB-F10"
@@ -467,6 +494,9 @@ article = "LOAD-APPLIANCE"
 [device.props]
 power_w = 2300.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F11"
 description = "Garden sockets"
@@ -486,6 +516,9 @@ article = "LOAD-OUTDOOR"
 
 [device.props]
 power_w = 2300.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=HSE+CAB-F12"
@@ -508,6 +541,9 @@ article = "LOAD-HEATPUMP"
 [device.props]
 power_w = 4000.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=HSE+CAB-F13"
 description = "Vehicle charger"
@@ -528,6 +564,9 @@ article = "LOAD-CHARGER"
 
 [device.props]
 power_w = 11000.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[cable_part]]
 tag = "=HSE-W1"

@@ -15,3 +15,7 @@ so the check says nothing about them. Over the 39 shipped examples it flagged ap
 and house-board-ev (38.7 A on 35 A); the presets now ship 63 A and 40 A and their goldens and the kit fixture
 were refreshed.
 - 2026-12-24: kit 0.3.0: earth-fault inputs on the boards, board check reads the drawing, circuit wizard, board generator into-site, manifest and fixture 0.3.0.
+
+## 12-30 kit 0.4.0 rows (branch claude/building-kit-040, work in progress, no PR yet)
+Coded: PW-B-243 (Add a circuit: field "Raise the main fuse to", main_a param; writes board.main_a and incoming.rated_a; first sheet not redrawn), 244 (refusals of Add a circuit, Charging points, Inspection report are Level::Error so the wizard stays open), 245 (circuit schedule and user card name the group RCD), 246 (loop impedance compared and written at two decimals), 247 (board examples keep board.* rows via Plan.rows; example folders and goldens regenerated), 248 (field loads carry bom.skip, BOM leaves them out). Fixture rebuilt after the wizard change.
+Open: test `raising_the_main_fuse_in_the_add_form_lets_the_circuit_in` (app addons tests) fails at the second add (the message now prints in the assertion): find why the raised fuse still refuses; then full novo-examples run, kit gate, `qa-evidence-build.sh <PR> --golden`, PR body with "Golden outputs changed:" and label golden-outputs-change, route by PR number. PW-B-249/250/251/252 still open. Branch is from main without PR 4738 (Chint): expect conflicts in board.rs/draw.rs when both merge.

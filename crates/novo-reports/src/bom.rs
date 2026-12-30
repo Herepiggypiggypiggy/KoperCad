@@ -55,6 +55,14 @@ impl Report for BillOfMaterials {
         let mut devices: Vec<_> = project.devices().collect();
         devices.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
         for device in &devices {
+            // A load in the field (a lamp, a socket group) is not bought with the board
+            // (PW-B-248): the generator marks it, and the list leaves it out.
+            if matches!(
+                device.properties.get("bom.skip"),
+                Some(novo_core::Value::Bool(true))
+            ) {
+                continue;
+            }
             for &part in &device.parts {
                 uses.entry(part).or_default().push(Use {
                     designation: device.tag.to_string(),

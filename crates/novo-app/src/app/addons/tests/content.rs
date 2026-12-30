@@ -1046,6 +1046,53 @@ fn a_circuit_the_main_fuse_cannot_carry_changes_nothing_and_says_why() {
     );
 }
 
+/// PW-B-243: a circuit the main fuse cannot carry is refused with the way out, and added when the
+/// main fuse is raised in the same form.
+#[test]
+fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
+    let (mut d, _dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Workshop", "appliance", 9000.0, 3)]),
+    );
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    // PW-B-244: a refusal is an error, so a wizard that ran it stays open with the typed rows.
+    assert!(d.app.wb.addons.refusal.is_some());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("Raise the main fuse to")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    added.insert("main_a".to_owned(), json!(125));
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.can_undo(),
+        "added with the raised fuse: {:?}",
+        d.app.messages().iter().rev().take(3).map(|m| &m.text).collect::<Vec<_>>()
+    );
+    let main = doc.project().info().properties.get("board.main_a");
+    assert_eq!(main, Some(&novo_core::Value::Float(125.0)));
+}
+
 #[test]
 fn the_board_documents_write_a_workbook_of_the_open_board() {
     let (mut d, dir) = drive_with_building_kit();

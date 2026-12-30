@@ -95,8 +95,9 @@ impl NovoApp {
             .map(|l| format!("F{}", l.way))
             .collect();
         if !unknown.is_empty() {
+            // An error keeps the form open with the typed rows (PW-B-244).
             self.message(
-                Level::Warning,
+                Level::Error,
                 format!(
                     "No breaker {} in the open board; nothing was written.",
                     unknown.join(", ")

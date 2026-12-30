@@ -514,6 +514,15 @@ Illustration only, not a verified design.",
             let demand = novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0);
             p.insert("board.demand_a".into(), demand.clone());
             p.insert("board.main_a".into(), novo_core::Value::Float(inp.main_a));
+            // The answers the kit's tools read later (Board check, Add a circuit, Charging
+            // points), so a board that was built from a file and not from the wizard has them too
+            // (PW-B-247).
+            for (k, v) in super::check::BoardConfig::of(plan).to_pairs() {
+                p.insert(format!("board.config.{k}"), novo_core::Value::Text(v));
+            }
+            for (k, v) in super::kept::to_pairs(&plan.input, &plan.rows) {
+                p.insert(format!("board.{k}"), novo_core::Value::Text(v));
+            }
             p.insert(
                 "incoming.rated_a".into(),
                 novo_core::Value::Float(inp.main_a),
@@ -849,7 +858,8 @@ fn draw_circuit(
         description: format!("{} ({})", c.name, c.kind),
         props: [("power_w".to_owned(), c.power_w)].into_iter().collect(),
         text_props: BTreeMap::new(),
-        flag_props: BTreeMap::new(),
+        // A load in the field is not part of the bill of materials (PW-B-248).
+        flag_props: [("bom.skip".to_owned(), true)].into_iter().collect(),
         article: Some(load_art),
         catalog: None,
         plc: None,

@@ -2265,6 +2265,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     default: "own",
                 },
             },
+            ParamSpec {
+                name: "main_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 125.0,
+                    default: 0.0,
+                },
+            },
         ],
     },
     GeneratorSpec {

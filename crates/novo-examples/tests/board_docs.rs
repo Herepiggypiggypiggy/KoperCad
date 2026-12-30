@@ -54,3 +54,26 @@ fn a_project_without_circuit_breakers_has_no_board_documents() {
     let doc = Document::default();
     assert!(board_documents(doc.project()).is_empty());
 }
+
+/// PW-B-245: a circuit behind a group device names that device and its rating.
+/// PW-B-248: the loads in the field are not on the bill of materials.
+#[test]
+fn group_rcds_are_named_per_circuit_and_field_loads_are_not_bought() {
+    use novo_reports::Report;
+    let (input, rows) = presets::apartment();
+    let texts = spec_texts(&plan(&rows, &input).unwrap()).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+    let project = doc.project();
+    let c = circuits(project);
+    let lighting = &c[0];
+    assert!(
+        lighting.rcd.contains("30 mA") && lighting.rcd.contains("group F10"),
+        "{:?}",
+        lighting.rcd
+    );
+    let bom = novo_reports::BillOfMaterials.generate(project);
+    let text = format!("{bom:?}");
+    assert!(!text.contains("LOAD-"), "field loads on the bill: {text}");
+    assert!(text.contains("MCB-") || text.contains("RCBO-"));
+}
