@@ -8,7 +8,7 @@ wait 6
 key Enter
 wait 40
 note step 1 story
-expect "Move the pump to a well"
+expect "Move the extract fan far away"
 shot 01-story-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
