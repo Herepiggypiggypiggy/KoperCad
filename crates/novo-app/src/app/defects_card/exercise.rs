@@ -13,7 +13,7 @@ use super::DefectsLive;
 
 /// The extension of an exercise file.
 pub(in crate::app) const EXTENSION: &str = "kcfaults";
-const VERSION: u32 = 1;
+pub(super) const VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(in crate::app) struct Exercise {
@@ -24,17 +24,6 @@ pub(in crate::app) struct Exercise {
     #[serde(default)]
     pub brief: String,
     pub defects: Vec<Defect>,
-}
-
-impl Exercise {
-    pub(super) fn of(name: &str, defects: Vec<Defect>) -> Exercise {
-        Exercise {
-            format: VERSION,
-            name: name.to_owned(),
-            brief: "One fault is hidden. Find it.".to_owned(),
-            defects,
-        }
-    }
 }
 
 /// The exercise being solved.
@@ -49,6 +38,10 @@ pub(super) struct Running {
     started: Option<std::time::Instant>,
     /// Seconds it took, set once the fault is gone.
     took: Option<u64>,
+    /// A practice fault, which is scored on how it was searched: how many faults it planted.
+    pub practice: Option<usize>,
+    /// Meter readings taken while it was unsolved.
+    pub readings: usize,
 }
 
 impl Running {
@@ -163,6 +156,8 @@ impl DefectsLive {
             hints: 0,
             started: Some(std::time::Instant::now()),
             took: None,
+            practice: None,
+            readings: 0,
         });
         self.bump();
         Ok(())
@@ -226,27 +221,6 @@ mod tests {
             defects.as_exercise("copy", "").is_none(),
             "no reading the answer by saving"
         );
-    }
-
-    #[test]
-    fn a_practice_fault_fits_and_is_hidden() {
-        let dir = tempfile::tempdir().unwrap();
-        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
-        d.app.learn.reload();
-        d.app.learn.use_progress_file(dir.path().join("learn.json"));
-        d.app.start_lesson("fault-start-dead");
-        for _ in 0..3 {
-            d.frame();
-        }
-        let project = d.app.document().expect("open").project().clone();
-        for seed in 0..5 {
-            let defect = novo_sim::practice::pick(&project, seed).expect("something to plant");
-            let defects = &mut d.app.wb.live.defects;
-            defects
-                .open_exercise(&project, Exercise::of("Practice", vec![defect]))
-                .unwrap();
-            assert!(defects.any_masked());
-        }
     }
 
     #[test]

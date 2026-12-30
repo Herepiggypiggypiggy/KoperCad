@@ -58,3 +58,34 @@ pub(super) fn drive_with_cabinet(dir: &std::path::Path) -> Drive {
     assert_eq!(d.app.workspace(), Workspace::View3d);
     d
 }
+
+/// Runs `check` on every item, side by side on all cores. A failing assert in one item fails
+/// the test with its own message.
+pub(super) fn for_each_side_by_side<T: Sync>(items: &[T], check: impl Fn(&T) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    std::thread::scope(|scope| {
+        let running: Vec<_> = (0..workers)
+            .map(|_| {
+                let work = || {
+                    while let Some(item) =
+                        items.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+                    {
+                        check(item);
+                    }
+                };
+                // A test thread gets 2 MiB; building and drawing an example in a debug build
+                // is given the 8 MiB a main thread has, so it cannot overflow here only.
+                std::thread::Builder::new()
+                    .stack_size(8 * 1024 * 1024)
+                    .spawn_scoped(scope, work)
+                    .expect("start a test thread")
+            })
+            .collect();
+        for worker in running {
+            if let Err(panic) = worker.join() {
+                std::panic::resume_unwind(panic);
+            }
+        }
+    });
+}

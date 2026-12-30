@@ -27,12 +27,12 @@ wait 3
 click_text "Bridge travel"
 wait 6
 expect "Bridge travel drive"
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
-text 20
+text 25
 key Tab
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
 text 5
@@ -45,12 +45,12 @@ wait 3
 click_text "Crab travel"
 wait 6
 expect "Crab travel drive"
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
 text 8
 key Tab
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
 text 2
@@ -60,12 +60,12 @@ wait 3
 click_text "Hoist unit"
 wait 6
 expect "Hoist kind"
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
-text 30
+text 35
 key Tab
-click_text "0" SpinButton
+click_text "0.0" SpinButton
 wait 3
 key ctrl+a
 text 8
@@ -76,10 +76,17 @@ expect "Pages this makes"
 expect_not "to fix"
 expect_not "enter a value"
 check_layout
+# The unsized slow windings are points to check; Create asks for a tick.
+click_text "I have looked at the"
+wait 6
 click_text "Create project"
 wait 60
-expect "Open points"
 expect "Demo crane"
 expect_not " errors"
 shot created
+# The page list is hidden at this size until Pages is pressed: the generated project keeps its Open points page.
+click_text "Pages"
+wait 10
+shot pages-open
+expect "Open points"
 check_layout

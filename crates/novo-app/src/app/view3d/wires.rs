@@ -171,9 +171,18 @@ pub(in crate::app) fn facts(
     let rules = novo_routing::WireRules::of(project);
     let limit_pct = rules.routing.fill_limit * 100.0;
     let ducts = novo_routing::model::ducts(project, structure);
+    let names = novo_layout::marks::structure_names(project, structure);
     let fills: Vec<DuctFill> = plan
         .map(|p| duct_fills(project, structure, p))
         .unwrap_or_default();
+    let factory = novo_reports::duct_names(project);
+    let duct_place = |rail: u64| {
+        names
+            .get(&rail)
+            .or_else(|| factory.get(&rail))
+            .cloned()
+            .unwrap_or_else(|| "A duct".to_owned())
+    };
     let entry = novo_routing::entry::entry_point(project, structure);
     // The wires of the plate: routed on it, or the leg of a wire to a second
     // cabinet that lies on it.
@@ -203,7 +212,7 @@ pub(in crate::app) fn facts(
                 };
                 duct_use.push(DuctUse {
                     rail: *rail,
-                    place: duct_place(f),
+                    place: duct_place(f.rail),
                     ratio: f.ratio,
                     share_pct: f.ratio.map(|r| r * limit_pct),
                     limit_pct,
@@ -219,10 +228,7 @@ pub(in crate::app) fn facts(
                         "No wire size set: a 3 mm wire is assumed in the fill".into(),
                     )),
                     Problem::OverfullDuct { duct, ratio, jobs } if jobs.contains(id) => {
-                        let place = fills
-                            .iter()
-                            .find(|f| f.rail == *duct)
-                            .map_or_else(|| format!("Duct {duct}"), duct_place);
+                        let place = duct_place(*duct);
                         problems.push((
                             Tone::Over,
                             format!(
@@ -319,16 +325,6 @@ pub(in crate::app) fn facts(
             ))
         })
         .collect()
-}
-
-/// Where a duct is, in words a person can find on the plate: its middle line.
-fn duct_place(f: &DuctFill) -> String {
-    let (x, y, w, h) = f.rect;
-    if w >= h {
-        format!("Duct at y {:.0} mm", y + h / 2.0)
-    } else {
-        format!("Duct at x {:.0} mm", x + w / 2.0)
-    }
 }
 
 /// The facts in list order: wire number, natural order, unnumbered last.

@@ -31,6 +31,13 @@ chemistry and dosing in proportion to the measured flow are not covered.
 an open pump station project it writes a pump schedule, an instrument list of the field devices and, for a
 project the configurator drew, the duty point it was sized for, as an Excel workbook.
 
+**Reset and Start.** Pumps and fans never start by themselves after an emergency stop, a tripped motor breaker
+on Hand or a power failure. A safety relay with a monitored reset (S60) comes first, then a separate Start (S61),
+both on the page "Emergency stop, reset and start". Releasing the emergency stop only makes a restart possible.
+On Automatic the floats or pressure switches may call a pump again as soon as its tripped breaker is switched back
+on; after an emergency stop or a power failure nothing runs until Reset and Start. This is a drawing and a
+simulation, not a validation of the safety function.
+
 **Six example projects** (`pack/data/examples/`), the configurator's own output, kept in step by
 `cargo test -p novo-examples --test pump_station_examples` (`UPDATE_KIT=1` rewrites them): a duplex drainage
 sump (direct-on-line), a three-pump seed oil transfer station on drives, a three-pump booster set, air handling

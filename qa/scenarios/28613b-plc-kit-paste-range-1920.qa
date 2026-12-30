@@ -1,0 +1,26 @@
+@title PLC kit I/O wizard at 1920: a pasted row with a count outside its range is refused with its line and the allowed range
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk finding PW-B-012. Fails on main, which takes the row and only says "outside the allowed range" at Create.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text PLC I/O wizard
+wait 8
+key Enter
+wait 10
+expect "Signals"
+click_text "Paste rows"
+wait 4
+click 1700 240
+text Limit switch;di_no;4
+key Enter
+text Valve;dq_valve;0
+wait 2
+click_text "Add pasted rows"
+wait 4
+expect "line 2, Count: must be from 1 to 100"
+shot refused

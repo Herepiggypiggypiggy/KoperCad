@@ -228,7 +228,7 @@ fn the_cut_list_names_ducts_by_the_marks_of_the_drawing_and_says_the_wire_report
         for bar in &plan.bars {
             for cut in &bar.cuts {
                 let mark = lists.marks.get(&cut.id).expect("a mark for every duct");
-                assert!(mark.starts_with('D'), "{mark}");
+                assert!(mark.starts_with("Duct "), "{mark}");
                 seen.push(mark.clone());
             }
         }
@@ -449,7 +449,8 @@ fn the_cut_list_names_rails_by_the_marks_of_the_drawing_not_by_model_ids() {
         for cut in &bar.cuts {
             let mark = label(cut.id);
             assert!(
-                mark.starts_with('R') && mark[1..].parse::<u32>().is_ok(),
+                mark.strip_prefix("Rail ")
+                    .is_some_and(|n| n.parse::<u32>().is_ok()),
                 "{mark:?} for rail {}",
                 cut.id
             );
@@ -458,5 +459,5 @@ fn the_cut_list_names_rails_by_the_marks_of_the_drawing_not_by_model_ids() {
     }
     seen.sort();
     seen.dedup();
-    assert!(seen.contains(&"R1".to_owned()), "{seen:?}");
+    assert!(seen.contains(&"Rail 1".to_owned()), "{seen:?}");
 }

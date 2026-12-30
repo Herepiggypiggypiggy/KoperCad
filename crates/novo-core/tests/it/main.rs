@@ -16,6 +16,7 @@ mod potentials;
 mod refused_keeps_ids;
 mod rename_level;
 mod reorder_pages;
+mod revision_per_project;
 mod revisions;
 mod scale;
 mod structure;

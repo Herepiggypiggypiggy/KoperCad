@@ -8,3 +8,4 @@ paint `wb.live.cabinet.parts`, `live_cabinet_cards` draws the Live card there.
 In a split view `split_show` calls `live_tick` when a Cabinet or 3D pane stands beside a focused drawing,
 an unfocused schematic pane keeps its wire colours (`live_pane_wires`), and Live stays on while any pane
 can show it. The operate card is on the focused pane only.
+Plate and door controls: `app/live/plate.rs`; the view stores a PlateInput and `live_plate_apply` works it after the view is drawn. 3D can reuse it.

@@ -534,3 +534,24 @@ fn a_terminal_rename_is_marked_applied_in_one_batch_and_named_in_the_revision() 
         .expect("the revision dialog opens");
     assert!(draft.description.contains("T99"), "{}", draft.description);
 }
+
+#[test]
+fn view_touch_layout_is_the_one_switch_for_large_buttons() {
+    let (_dir, mut d) = example();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.commissioning", None);
+    frame_sized(&mut d, 1920.0, 1080.0);
+    let large = |d: &Drive| d.app.wb.modes.commissioning.as_ref().unwrap().large;
+    assert!(!large(&d));
+    d.app.run_command(&ctx, "view.touch_layout", None);
+    frame_sized(&mut d, 1920.0, 1080.0);
+    assert!(large(&d));
+    assert_eq!(d.app.settings.appearance_density, "touch");
+    d.app.run_command(&ctx, "view.touch_layout", None);
+    frame_sized(&mut d, 1920.0, 1080.0);
+    assert!(!large(&d));
+    // Off leaves a Compact choice alone.
+    d.app.settings.appearance_density = "compact".into();
+    d.app.settings.set_touch_layout(false);
+    assert_eq!(d.app.settings.appearance_density, "compact");
+}

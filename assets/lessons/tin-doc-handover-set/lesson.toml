@@ -15,7 +15,7 @@ minutes = 7
 topics = ["handover", "customer"]
 needs = []
 next = ["tin213-numbering-schemes"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 page = "Main circuit"
 
 [[step]]
@@ -54,10 +54,10 @@ id = "write"
 title = "Write the package"
 title_nl = "Schrijf het pakket"
 text = """
-The question lists each open problem. {ui:handover.fix} opens the Issues list first. {ui:handover.anyway} writes the package and lists the open problems on the contents page, so the customer sees them. Press {ui:handover.anyway} for this practice run.
+The question lists each open problem. {ui:handover.fix} opens the Issues list first (empty here, because this lesson keeps the design checks quiet). {ui:handover.anyway} writes the package and lists the open problems on the contents page, so the customer sees them. Press {ui:handover.anyway} for this practice run.
 """
 text_nl = """
-De vraag noemt elk openstaand probleem. {ui:handover.fix} opent eerst de lijst met problemen. {ui:handover.anyway} schrijft het pakket en zet de open problemen op de inhoudspagina, zodat de klant ze ziet. Druk voor deze oefenronde op {ui:handover.anyway}.
+De vraag noemt elk openstaand probleem. {ui:handover.fix} opent eerst de lijst met problemen (hier leeg, omdat deze les de ontwerpcontroles stil houdt). {ui:handover.anyway} schrijft het pakket en zet de open problemen op de inhoudspagina, zodat de klant ze ziet. Druk voor deze oefenronde op {ui:handover.anyway}.
 """
 point = { ui = "handover.anyway" }
 expect = { clicked = "handover.anyway" }

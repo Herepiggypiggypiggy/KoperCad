@@ -109,6 +109,61 @@ fn overload_relay_that_cannot_be_set_to_the_motor() {
 }
 
 #[test]
+fn a_rating_above_the_top_of_the_setting_range_is_said_even_when_estimated() {
+    let (mut doc, ms) = starter();
+    doc.transact("Numbers", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(3.5.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(5.0.into()))?;
+        tx.set_property(ms.f2, "rated_current_a", Some(10.0.into()))?;
+        tx.set_property(ms.f2, "rated_current_a_basis", Some("estimated".into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::MotorStarter);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let said = &found[0].message;
+    assert!(
+        said.contains("rated 10 A") && said.contains("ends at 5 A"),
+        "{said}"
+    );
+    assert!(said.contains("an estimate"), "{said}");
+    // Rated at the top of its range it is quiet.
+    doc.transact("Top", |tx| {
+        tx.set_property(ms.f2, "rated_current_a", Some(5.0.into()))
+    })
+    .unwrap();
+    assert!(of_kind(&doc, ProblemKind::MotorStarter).is_empty());
+}
+
+#[test]
+fn a_motor_known_only_by_its_power_is_held_against_the_setting_range_as_an_estimate() {
+    let (mut doc, ms) = starter();
+    doc.transact("Power only", |tx| {
+        tx.set_property(ms.m1, "power_kw", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(3.5.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(5.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::MotorStarter);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(
+        found[0].severity,
+        Severity::Warning,
+        "an estimate is no error"
+    );
+    let said = &found[0].message;
+    assert!(said.contains("cannot be set to the motor"), "{said}");
+    assert!(said.contains("estimated from its power"), "{said}");
+    // A range that covers the estimate is quiet.
+    doc.transact("Right relay", |tx| {
+        tx.set_property(ms.f2, "setting_min_a", Some(7.0.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(10.0.into()))
+    })
+    .unwrap();
+    assert!(of_kind(&doc, ProblemKind::MotorStarter).is_empty());
+}
+
+#[test]
 fn contactor_and_fuse_are_found_upstream_of_the_motor() {
     let (mut doc, ms) = starter();
     doc.transact("Numbers", |tx| {
@@ -240,7 +295,7 @@ fn long_run_cannot_trip_its_breaker_on_an_earth_fault() {
 }
 
 #[test]
-fn cable_rating_follows_the_installation_method_and_stays_quiet_without_it() {
+fn cable_rating_follows_the_installation_method_and_warns_without_it() {
     let (mut doc, ms) = starter();
     let wire = doc
         .project()
@@ -255,17 +310,35 @@ fn cable_rating_follows_the_installation_method_and_stays_quiet_without_it() {
         tx.set_property(ms.f1, "rated_current_a", Some(20.0.into()))
     })
     .unwrap();
-    // No installation method: nothing is said, a default would be a guess.
-    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    // No installation method: the wire list's verdict on the whole run, as
+    // warnings that say what was taken.
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert!(!found.is_empty());
+    for p in &found {
+        assert_eq!(p.severity, Severity::Warning, "{}", p.message);
+        assert!(
+            p.message.contains("estimate: installation method C"),
+            "{}",
+            p.message
+        );
+    }
 
+    // Once stated on this wire, its own verdict is certain; the rest of the
+    // run stays a warning.
+    let on_wire = |doc: &Document| {
+        of_kind(doc, ProblemKind::CableRating)
+            .into_iter()
+            .filter(|p| p.at.contains(&AnyId::Wire(wire)))
+            .collect::<Vec<_>>()
+    };
     doc.transact("Method C", |tx| {
         tx.set_property(wire, "install_method", Some("C".into()))
     })
     .unwrap();
     // 1.5 mm² PVC, method C, three loaded conductors: 17.5 A, below the 20 A fuse.
-    let found = of_kind(&doc, ProblemKind::CableRating);
+    let found = on_wire(&doc);
     assert_eq!(found.len(), 1, "{found:#?}");
-    assert_eq!(found[0].severity, Severity::Error);
+    assert_eq!(found[0].severity, Severity::Error, "{found:#?}");
     assert!(found[0].message.contains("17.5 A"), "{}", found[0].message);
     assert!(found[0].at.contains(&AnyId::Wire(wire)));
 
@@ -275,12 +348,12 @@ fn cable_rating_follows_the_installation_method_and_stays_quiet_without_it() {
         tx.set_property(ms.f1, "rated_current_a", Some(16.0.into()))
     })
     .unwrap();
-    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    assert!(on_wire(&doc).is_empty());
     doc.transact("Hot", |tx| {
         tx.set_property(wire, "ambient_c", Some(45.0.into()))
     })
     .unwrap();
-    assert_eq!(of_kind(&doc, ProblemKind::CableRating).len(), 1);
+    assert_eq!(on_wire(&doc).len(), 1);
 }
 
 #[test]
@@ -393,4 +466,58 @@ fn disconnection_time_follows_the_device_band_not_only_the_instant_trip() {
         "{}",
         found[0].message
     );
+}
+
+#[test]
+fn a_single_phase_circuit_on_a_400_v_net_has_two_loaded_conductors() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f3_sym, 1))
+        .next()
+        .expect("wire on the control breaker's load side");
+    doc.transact("Numbers", |tx| {
+        tx.update::<Potential>(ms.l, |p| p.voltage = Some(400.0))?;
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(wire, "install_method", Some("C".into()))?;
+        tx.set_property(ms.f3, "rated_current_a", Some(18.0.into()))
+    })
+    .unwrap();
+    // 1.5 mm² PVC, method C: 19.5 A with two loaded conductors, 17.5 A with
+    // three. One line conductor and its neutral are two.
+    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    doc.transact("Bigger", |tx| {
+        tx.set_property(ms.f3, "rated_current_a", Some(20.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert!(
+        found.iter().any(|p| p.message.contains("19.5 A")),
+        "{found:#?}"
+    );
+}
+
+#[test]
+fn rows_for_the_poles_of_one_device_name_their_wire() {
+    let (mut doc, ms) = starter();
+    let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Thin", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        for (n, wire) in wires.iter().enumerate() {
+            tx.update::<Wire>(*wire, |w| {
+                w.cross_section_mm2 = Some(0.5);
+                w.number = Some((n + 1).to_string());
+            })?;
+        }
+        tx.set_property(ms.f1, "rated_current_a", Some(20.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert!(found.len() > 1, "{found:#?}");
+    let mut messages: Vec<&String> = found.iter().map(|p| &p.message).collect();
+    messages.sort();
+    messages.dedup();
+    assert_eq!(messages.len(), found.len(), "{found:#?}");
 }

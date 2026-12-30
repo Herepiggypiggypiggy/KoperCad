@@ -71,7 +71,7 @@ fn rows_of(
             fields: Vec::new(),
         })
         .collect();
-    rows.sort_by(|a, b| a.label.cmp(&b.label));
+    rows.sort_by(|a, b| novo_core::natural_cmp(&a.label, &b.label));
     rows
 }
 

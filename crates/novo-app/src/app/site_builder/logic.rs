@@ -9,7 +9,8 @@ use novo_core::{
     AnyId, DeviceTag, Document, Page, PageId, Point, Result as CoreResult, TextContent,
     TextPlacement, Tx, Value,
 };
-use novo_site::interface::ModuleDescriptor;
+use novo_site::interface::{CurrentKind, Direction, ModuleDescriptor, Port, PortSpec};
+use novo_site::matcher::{Code, Verdict, connect};
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
@@ -21,6 +22,7 @@ use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
 use super::machine;
+use super::replace;
 
 /// One machine type the palette offers.
 #[derive(Debug, Clone, PartialEq)]
@@ -32,6 +34,8 @@ pub(in crate::app) struct Entry {
     pub snapshot: DescriptorSnapshot,
     /// The generator the descriptor names for this machine, if any.
     pub generator: Option<String>,
+    /// The module's own answers for its generator.
+    pub answers: Vec<(String, String)>,
 }
 
 /// The core stand-ins and every machine module of the running add-ons. A module that cannot be
@@ -85,6 +89,15 @@ pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
         domain: format!("{:?}", d.module.domain).to_lowercase(),
         snapshot: snapshot_of(d),
         generator: d.module.generator.clone(),
+        answers: d
+            .module
+            .wizard_defaults
+            .iter()
+            .map(|(k, v)| {
+                let text = v.as_str().map_or_else(|| v.to_string(), str::to_owned);
+                (k.clone(), text)
+            })
+            .collect(),
     }
 }
 
@@ -141,19 +154,61 @@ pub(in crate::app) fn place(
             })
         })
         .map(|a| a.id);
-    site.add_instance(NewInstance {
-        name: format!("{} {n}", entry.name),
-        tag_prefix: prefix,
-        area,
-        placement: Placement::at(px, py),
-        wizard: entry
-            .generator
+    let id = site
+        .add_instance(NewInstance {
+            name: format!("{} {n}", entry.name),
+            tag_prefix: prefix,
+            area,
+            placement: Placement::at(px, py),
+            wizard: entry
+                .answers
+                .iter()
+                .cloned()
+                .chain(
+                    entry
+                        .generator
+                        .iter()
+                        .map(|g| ("generator".to_string(), g.clone())),
+                )
+                .collect(),
+            snapshot: entry.snapshot.clone(),
+        })
+        .map_err(|e| e.to_string())?;
+    let inst = site.instance_mut(id).map_err(|e| e.to_string())?;
+    inst.needs_estop = takes_estop(&inst.snapshot);
+    Ok(id)
+}
+
+/// Whether a new machine asks for an emergency stop: only where its kit can deliver one, which
+/// is a safety port. The core pump, belt and motor stand-ins have none but do move; the core
+/// E-stop is the stop itself. Boards, PLCs and tanks start without the requirement.
+pub(in crate::app) fn takes_estop(snapshot: &novo_site::model::DescriptorSnapshot) -> bool {
+    match snapshot.module_id.as_str() {
+        "core.pump" | "core.belt" | "core.motor-load" => true,
+        "core.e-stop" => false,
+        _ => snapshot.ports.iter().any(|p| p.kind == PortKind::Safety),
+    }
+}
+
+/// Gives machines saved before the module's answers were kept those answers.
+pub(in crate::app) fn fill_answers(site: &mut Site, palette: &[Entry]) {
+    let ids: Vec<InstanceId> = site.instances.keys().copied().collect();
+    for id in ids {
+        let Ok(inst) = site.instance_mut(id) else {
+            continue;
+        };
+        let Some(entry) = palette
             .iter()
-            .map(|g| ("generator".to_string(), g.clone()))
-            .collect(),
-        snapshot: entry.snapshot.clone(),
-    })
-    .map_err(|e| e.to_string())
+            .find(|e| e.snapshot.module_id == inst.snapshot.module_id)
+        else {
+            continue;
+        };
+        for (key, value) in &entry.answers {
+            inst.wizard
+                .entry(key.clone())
+                .or_insert_with(|| value.clone());
+        }
+    }
 }
 
 /// Adds a rectangular area of 8 m by 6 m with its top-left corner at `(x, y)` mm.
@@ -200,15 +255,47 @@ pub(in crate::app) fn link(site: &mut Site, a: PortRef, b: PortRef) -> Result<Li
     site.add_link(from, to).map_err(|e| e.to_string())
 }
 
+/// A link drawn by hand. One that carries the emergency stop also puts the machine under the
+/// site's stop function, so the check counts it.
+pub(in crate::app) fn link_by_hand(
+    site: &mut Site,
+    ratings: &Ratings,
+    a: PortRef,
+    b: PortRef,
+) -> Result<LinkId, String> {
+    let id = link(site, a.clone(), b.clone())?;
+    novo_site::report::autowire::stop_linked(site, ratings, &a, &b);
+    Ok(id)
+}
+
+/// Removes a link, and with a stop link the machine's place under the stop function.
+pub(in crate::app) fn unlink(
+    site: &mut Site,
+    ratings: &Ratings,
+    id: LinkId,
+) -> novo_site::model::SiteResult<()> {
+    let ends = site.links.get(&id).map(|l| (l.from.clone(), l.to.clone()));
+    site.remove_link(id)?;
+    if let Some((a, b)) = ends {
+        novo_site::report::autowire::stop_unlinked(site, ratings, &a, &b);
+    }
+    Ok(())
+}
+
+/// The edge of a machine a port sits on: 0 left (inputs), 1 right (outputs), 2 bottom.
+pub(in crate::app) fn port_side(kind: PortKind) -> usize {
+    match kind {
+        PortKind::PowerIn | PortKind::SignalIn | PortKind::ProcessIn => 0,
+        PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut => 1,
+        _ => 2,
+    }
+}
+
 /// Where the ports of an instance sit on the plan (mm): inputs down the left edge, outputs down
 /// the right edge, interlock, safety and bus along the bottom edge.
 pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64, f64))> {
     let r = inst.footprint();
-    let side = |k: PortKind| match k {
-        PortKind::PowerIn | PortKind::SignalIn | PortKind::ProcessIn => 0,
-        PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut => 1,
-        _ => 2,
-    };
+    let side = port_side;
     let mut count = [0usize; 3];
     for p in &inst.snapshot.ports {
         count[side(p.kind)] += 1;
@@ -231,24 +318,22 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets only its summary page and no schematics (`None` when its
-/// descriptor names no generator, or names one the builder runs). The sentence says whether the
-/// program even has the generator the descriptor names.
+/// In words, that a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
-    if machine::runnable(g) {
+    if machine::draws(inst) {
         return None;
     }
+    if machine::runnable(g) {
+        return Some(
+            "There is no design for this kind of machine yet: Generate makes only a summary page for it."
+                .into(),
+        );
+    }
     Some(
-        if novo_addons::kit_content::generators::generator(g).is_some() {
-            format!(
-                "Its generator {g} exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine."
-            )
-        } else {
-            format!(
-                "Its generator {g} is not in this program version: Generate makes a placeholder page for this machine, with no schematics."
-            )
-        },
+        "No schematics are drawn for this machine yet: Generate makes only a summary page for it."
+            .into(),
     )
 }
 
@@ -268,6 +353,151 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
         }
     }
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
+    out
+}
+
+/// Machines on the site that no installed kit offers any more.
+pub(in crate::app) fn missing_kit_findings(site: &Site, palette: &[Entry]) -> Vec<Finding> {
+    site.instances
+        .values()
+        .filter(|i| {
+            !palette
+                .iter()
+                .any(|e| e.snapshot.module_id == i.snapshot.module_id)
+        })
+        .map(|i| Finding {
+            code: "SB-05",
+            severity: novo_site::model::Severity::Warning,
+            message: format!(
+                "{}: the kit with this machine is not installed; add it again from Add-ons",
+                i.name
+            ),
+            basis: "The machine is kept as it was placed",
+        })
+        .collect()
+}
+
+/// [`findings`] and what the ratings say about each supply and signal link.
+pub(in crate::app) fn all_findings(
+    site: &Site,
+    plan: &PlanData,
+    ratings: &Ratings,
+) -> Vec<Finding> {
+    let mut out = findings(site, plan);
+    out.extend(link_findings(site, ratings));
+    out.extend(open_signal_findings(site, plan, ratings));
+    out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
+    out
+}
+
+/// PLC signals Generate draws without connecting them to the machine they are meant for.
+fn open_signal_findings(site: &Site, plan: &PlanData, ratings: &Ratings) -> Vec<Finding> {
+    super::plc_pages::plan(site, plan, ratings)
+        .open
+        .into_iter()
+        .map(|(signal, output)| {
+            let what = if output {
+                "the PLC cabinet draws its relay, but the contact is not wired into the machine's circuit, so the PLC does not start it"
+            } else {
+                "the PLC input is not wired to the machine's contactor, so the PLC does not read it"
+            };
+            Finding {
+                code: "SB-06",
+                severity: novo_site::model::Severity::Warning,
+                message: format!("{signal}: {what} as drawn; wire it by hand"),
+                basis: "Generate does not yet wire into a machine's own drawing",
+            }
+        })
+        .collect()
+}
+
+/// A single-phase AC load taken between one phase and neutral of a three-phase source (230 V
+/// from 400 V): the matcher wants equal phase counts, the site does not.
+fn phase_to_neutral(a: &Port, b: &Port) -> bool {
+    let (src, load) = match (&a.spec, &b.spec) {
+        (PortSpec::Power(a_spec), PortSpec::Power(b_spec)) if a.direction == Direction::Out => {
+            (a_spec, b_spec)
+        }
+        (PortSpec::Power(a_spec), PortSpec::Power(b_spec)) => (b_spec, a_spec),
+        _ => return false,
+    };
+    let phase_v = src.voltage_v / 3f64.sqrt();
+    src.current == CurrentKind::Ac
+        && load.current == CurrentKind::Ac
+        && (src.phases, load.phases) == (3, 1)
+        && (load.voltage_v - phase_v).abs() <= 0.10 * phase_v
+}
+
+/// Links whose two ports do not go together (24 V DC into a 400 V motor supply), and water
+/// links whose pressure does not fit.
+fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for l in site.links.values() {
+        let (Ok((fi, fp)), Ok((ti, tp))) = (site.port(&l.from), site.port(&l.to)) else {
+            continue;
+        };
+        if !matches!(
+            fp.kind,
+            PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut
+        ) {
+            continue;
+        }
+        let port = |i: &Instance, id: &str| ratings.get(&i.snapshot.module_id)?.port(id);
+        let (Some(a), Some(b)) = (port(fi, &fp.id), port(ti, &tp.id)) else {
+            continue;
+        };
+        let proposal = connect(a, b);
+        let label = |p: &Port, id: &str| {
+            if p.name.is_empty() {
+                id.to_owned()
+            } else {
+                p.name.clone()
+            }
+        };
+        let what = format!(
+            "{} {} to {} {}",
+            fi.name,
+            label(a, &fp.id),
+            ti.name,
+            label(b, &tp.id)
+        );
+        // Of a water link only the pressure is judged, as a warning: a booster pump may be the
+        // answer.
+        if fp.kind == PortKind::ProcessOut {
+            for f in proposal.errors().filter(|f| f.code == Code::Pressure) {
+                out.push(Finding {
+                    code: "SB-04",
+                    severity: novo_site::model::Severity::Warning,
+                    message: format!("{what}: {}", f.detail),
+                    basis: "The two ports' ratings in the machine descriptions; planning values",
+                });
+            }
+            continue;
+        }
+        let neutral = phase_to_neutral(a, b);
+        // The first reason says enough: the later ones follow from it.
+        if let Some(f) = proposal
+            .errors()
+            .find(|f| !(neutral && f.code == Code::PhaseCount))
+        {
+            out.push(Finding {
+                code: "SB-02",
+                severity: novo_site::model::Severity::Error,
+                message: format!("{what}: {}", f.detail),
+                basis: "The two ports' ratings in the machine descriptions; planning values",
+            });
+        }
+        if proposal.verdict == Verdict::Converter && fp.kind == PortKind::PowerOut {
+            out.push(Finding {
+                code: "SB-03",
+                severity: novo_site::model::Severity::Info,
+                message: format!(
+                    "{what}: the voltages differ, so a transformer or power supply is needed between them; Generate does not draw one"
+                ),
+                basis: "The two ports' ratings in the machine descriptions; planning values",
+            });
+        }
+    }
     out
 }
 
@@ -313,12 +543,12 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
             &page.hash_text(),
         ));
         pages.insert(format!("{}:{}", i.id, key), page);
-        if let Some(g) = i.wizard.get("generator").filter(|g| machine::runnable(g)) {
+        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i)) {
             want.push(Desired::new(
                 Owner::Instance(i.id),
                 PROJECT_KEY,
                 "machines",
-                g,
+                &machine::answers(g, &machine::wizard(site, i)),
             ));
         }
     }
@@ -340,6 +570,26 @@ fn machine_name(site: &Site, id: InstanceId) -> String {
         .map_or("?".into(), |i| format!("{} {}", i.tag_prefix, i.name))
 }
 
+/// The name a person reads for a port of a machine on the site.
+fn port_name<'a>(site: &'a Site, id: InstanceId, port: &'a str) -> &'a str {
+    site.instances
+        .get(&id)
+        .and_then(|i| i.snapshot.port(port))
+        .map_or(port, |p| p.shown())
+}
+
+/// Where a machine comes from, in words.
+pub(in crate::app) fn source_of(inst: &Instance) -> String {
+    if inst.snapshot.stub {
+        "Simple stand-in machine".to_string()
+    } else {
+        format!(
+            "From the {} add-on, version {}",
+            inst.snapshot.kit_id, inst.snapshot.kit_version
+        )
+    }
+}
+
 fn overview_page(site: &Site) -> PageText {
     let mut lines = vec![
         format!(
@@ -353,10 +603,9 @@ fn overview_page(site: &Site) -> PageText {
     ];
     for i in site.instances.values() {
         lines.push(format!(
-            "{} {}: {}, {}",
+            "{} {}: {}",
             i.tag_prefix,
             i.name,
-            i.snapshot.module_id,
             area_name(site, i)
         ));
     }
@@ -365,11 +614,11 @@ fn overview_page(site: &Site) -> PageText {
         .values()
         .map(|l| {
             format!(
-                "{}.{} to {}.{} ({:?})",
+                "{}, {} to {}, {} ({:?})",
                 machine_name(site, l.from.instance),
-                l.from.port,
+                port_name(site, l.from.instance, &l.from.port),
                 machine_name(site, l.to.instance),
-                l.to.port,
+                port_name(site, l.to.instance, &l.to.port),
                 l.kind
             )
         })
@@ -388,14 +637,9 @@ fn overview_page(site: &Site) -> PageText {
 }
 
 fn machine_page(site: &Site, inst: &Instance) -> PageText {
-    let kit = if inst.snapshot.stub {
-        "core stand-in (placeholder)".to_string()
-    } else {
-        format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-    };
     let mut lines = vec![
         format!("{} {}", inst.tag_prefix, inst.name),
-        format!("Module {} from {kit}", inst.snapshot.module_id),
+        source_of(inst),
         format!(
             "Footprint {} x {} mm, {}",
             inst.snapshot.width_mm,
@@ -414,10 +658,10 @@ fn machine_page(site: &Site, inst: &Instance) -> PageText {
                 (&l.to, &l.from)
             };
             format!(
-                "{} to {}.{} ({:?})",
-                own.port,
+                "{} to {}, {} ({:?})",
+                port_name(site, inst.id, &own.port),
                 machine_name(site, other.instance),
-                other.port,
+                port_name(site, other.instance, &other.port),
                 l.kind
             )
         })
@@ -458,7 +702,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
 const GENERATED_TEXT: &str = "site.text";
 
 /// Draws `lines` in two columns, small enough that all of them fit the sheet.
-fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
+pub(super) fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
     let (width, height) = tx
         .project()
         .page(page)
@@ -511,32 +755,75 @@ fn clear_lines(tx: &mut Tx<'_>, page: PageId) -> CoreResult<()> {
 pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, PageText>,
     /// What each new machine's generator built, and the structure it goes under.
-    pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
+    pub projects: Built,
+    /// Drawings of the site as a whole (switchboard, PLC cabinet) by their mark's name, with
+    /// the function tag they go under.
+    pub cabinets: BTreeMap<&'static str, (Document, &'static str)>,
+}
+
+/// One machine whose project Generate has to draw.
+pub(in crate::app) struct MachineWork {
+    id: InstanceId,
+    pub name: String,
+    pub(super) generator: String,
+    wizard: BTreeMap<String, String>,
+    structure: DeviceTag,
+}
+
+/// Each drawn machine's project and the structure it goes under.
+pub(in crate::app) type Built = BTreeMap<InstanceId, (Document, DeviceTag)>;
+
+/// The machines `plan` creates drawings for, with all that drawing them needs, so it can be done
+/// away from the site (on a worker thread).
+pub(in crate::app) fn machine_work(
+    site: &Site,
+    plan: &Plan,
+    redrawn: &[(Owner, String)],
+) -> Vec<MachineWork> {
+    plan.entries
+        .iter()
+        .filter_map(|e| {
+            let (Owner::Instance(id), PROJECT_KEY) = (e.key.0, e.key.1.as_str()) else {
+                return None;
+            };
+            if e.action != Action::Create && !redrawn.contains(&e.key) {
+                return None;
+            }
+            let inst = site.instances.get(&id)?;
+            Some(MachineWork {
+                id,
+                name: inst.name.clone(),
+                generator: inst.wizard.get("generator")?.clone(),
+                wizard: machine::wizard(site, inst),
+                structure: machine::structure(site, inst),
+            })
+        })
+        .collect()
+}
+
+/// Draws every machine's project. `go_on` is told how many are done and the next one's name;
+/// answering false stops the work.
+pub(in crate::app) fn draw(
+    work: &[MachineWork],
+    mut go_on: impl FnMut(usize, &str) -> bool,
+) -> Result<Built, String> {
+    let mut out = BTreeMap::new();
+    for (done, w) in work.iter().enumerate() {
+        if !go_on(done, &w.name) {
+            return Err("Cancelled".into());
+        }
+        let doc =
+            machine::build(&w.generator, &w.wizard).map_err(|why| format!("{}: {why}", w.name))?;
+        out.insert(w.id, (doc, w.structure.clone()));
+    }
+    Ok(out)
 }
 
 /// The generated projects `plan` will create, built before anything is changed, so a generator
 /// that fails leaves the project untouched.
-pub(in crate::app) fn build_projects(
-    site: &Site,
-    plan: &Plan,
-) -> Result<BTreeMap<InstanceId, (Document, DeviceTag)>, String> {
-    let mut out = BTreeMap::new();
-    for e in &plan.entries {
-        let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
-            (e.key.0, e.key.1.as_str(), e.action)
-        else {
-            continue;
-        };
-        let Some(inst) = site.instances.get(&id) else {
-            continue;
-        };
-        let Some(g) = inst.wizard.get("generator") else {
-            continue;
-        };
-        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
-        out.insert(id, (doc, machine::structure(site, inst)));
-    }
-    Ok(out)
+#[cfg(test)]
+pub(in crate::app) fn build_projects(site: &Site, plan: &Plan) -> Result<Built, String> {
+    draw(&machine_work(site, plan, &[]), |_, _| true)
 }
 
 impl PageGen {
@@ -549,17 +836,49 @@ impl PageGen {
     }
 }
 
+/// Puts `doc` under `structure`, taking the place of the drawings stamped for `d` when they
+/// are untouched. The first page it added stands for the drawings.
+fn append_stamped(
+    tx: &mut Tx<'_>,
+    d: &Desired,
+    doc: &Document,
+    structure: &DeviceTag,
+) -> CoreResult<Option<AnyId>> {
+    if let Some(old) = replace::untouched(tx.project(), d.owner, &d.key) {
+        replace::remove(tx, &old)?;
+    }
+    let done = append_project(tx, doc.project(), structure)?;
+    replace::stamp(tx, d.owner, &d.key, &done.ids)?;
+    Ok(done
+        .ids
+        .iter()
+        .find(|i| matches!(i, AnyId::Page(_)))
+        .copied())
+}
+
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
+        if d.owner == Owner::Site
+            && let Some((doc, function)) = self.cabinets.get(d.key.as_str())
+        {
+            let structure = DeviceTag {
+                function: Some((*function).to_owned())
+                    .filter(|f| !f.is_empty())
+                    .into_iter()
+                    .collect(),
+                location: Vec::new(),
+                product: Vec::new(),
+            };
+            if let Some(page) = append_stamped(tx, d, doc, &structure)? {
+                return Ok(page);
+            }
+        }
         if d.key == PROJECT_KEY
             && let Owner::Instance(id) = d.owner
             && let Some((doc, structure)) = self.projects.get(&id)
+            && let Some(page) = append_stamped(tx, d, doc, structure)?
         {
-            let done = append_project(tx, doc.project(), structure)?;
-            // The first page it added stands for the machine's drawings.
-            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
-                return Ok(*page);
-            }
+            return Ok(page);
         }
         let page = self.find(d);
         let p = tx.add_page(page.name)?;
@@ -568,7 +887,8 @@ impl Generator for PageGen {
         Ok(p.into())
     }
     fn update(&mut self, tx: &mut Tx<'_>, id: AnyId, d: &Desired) -> CoreResult<()> {
-        if d.key == PROJECT_KEY {
+        // Generated drawings are the user's once made.
+        if d.key == PROJECT_KEY || self.cabinets.contains_key(d.key.as_str()) {
             return Ok(());
         }
         let page = self.find(d);
@@ -599,4 +919,26 @@ pub(in crate::app) fn scope(site: &Site) -> BTreeSet<Owner> {
     let mut s: BTreeSet<Owner> = site.instances.keys().map(|i| Owner::Instance(*i)).collect();
     s.insert(Owner::Site);
     s
+}
+
+/// Why Generate is greyed out: the first error, what to do about a missing emergency stop, and
+/// how many more there are. `None` when nothing blocks it.
+pub(in crate::app) fn blocked_reason(findings: &[Finding]) -> Option<String> {
+    let mut errors = findings
+        .iter()
+        .filter(|f| f.severity == novo_site::model::Severity::Error);
+    let first = errors.next()?;
+    let mut why = format!("Cannot generate yet. {}.", first.message);
+    if first.code == "SAF-03" {
+        why.push_str(
+            " Place an E-stop chain and link it to the machine's stop input, or use Site report > \
+             Wire the gaps, or select the machine and untick \"Emergency stop must \
+             reach this machine\".",
+        );
+    }
+    let more = errors.count();
+    if more > 0 {
+        why.push_str(&format!(" {more} more in Findings."));
+    }
+    Some(why)
 }

@@ -26,6 +26,20 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) number_prompt: Option<String>,
     /// The Renumber devices window, while it is open.
     pub(in crate::app) device_renumber: Option<crate::app::device_renumber::DeviceRenumber>,
+    /// The Find and replace window, while it is open.
+    pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
+    /// The Frames and lines window, while it is open.
+    pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
+    /// The Insert pages window, while it is open.
+    pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,
+    /// The Swap symbol window, while it is open.
+    pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
+    /// The Line up window, while it is open.
+    pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
+    /// The Tidy page window, while it is open.
+    pub(in crate::app) tidy_page: Option<crate::app::tidy_page::TidyPage>,
+    /// The Move to page window, while it is open.
+    pub(in crate::app) move_to_page: Option<crate::app::move_to_page::MoveToPage>,
     /// The net trace window (`net.trace`), while it is open.
     pub(in crate::app) net_trace: Option<crate::app::net_trace::NetTrace>,
     /// The shared property sheet of the selection (window and inspector).

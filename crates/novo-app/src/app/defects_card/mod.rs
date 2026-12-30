@@ -51,6 +51,8 @@ pub(crate) struct DefectsLive {
     masked: Vec<Defect>,
     /// What the last repaired masked defect was, shown once it is gone.
     revealed: Vec<String>,
+    /// The devices whose hidden faults were repaired, so that "n of m left" counts devices.
+    repaired_devices: BTreeSet<String>,
     /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
     guess: String,
     missed: Option<String>,
@@ -106,6 +108,14 @@ impl DefectsLive {
         all.first().map(|d| (all.len(), self.shown_label(d)))
     }
 
+    /// [`Self::summary`] of what somebody injected: `own`, the states the plant's protective
+    /// devices tripped into by themselves, are not counted.
+    pub(super) fn summary_without(&self, own: &[Defect]) -> Option<(usize, String)> {
+        let mut rest = self.set.defects().iter().filter(|d| !own.contains(d));
+        let first = rest.next()?;
+        Some((1 + rest.count(), self.shown_label(first)))
+    }
+
     /// A defect's label, or a stand-in while a lesson keeps it hidden.
     fn shown_label(&self, d: &Defect) -> String {
         if self.is_masked(d) {
@@ -115,12 +125,40 @@ impl DefectsLive {
         }
     }
 
+    /// The devices with a hidden contact that does not close.
+    pub(in crate::app) fn hidden_open_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } => Some(device.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The devices of hidden defects that hold a contact where its coil would not put it.
+    pub(in crate::app) fn hidden_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } | Defect::ContactWelded { device, .. } => {
+                    Some(device.as_str())
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     fn is_masked(&self, d: &Defect) -> bool {
         self.masked.contains(d)
     }
 
-    /// The hidden defect that sits on the device named by `text`, if any.
-    fn hidden_on(&self, project: &Project, text: &str) -> Option<&Defect> {
+    /// The hidden defects that sit on the device named by `text`: replacing it clears them all.
+    fn hidden_all(&self, project: &Project, text: &str) -> Vec<Defect> {
         let id = novo_sim::inject::device_by_text(project, text).ok();
         let named = |x: &Defect| {
             as_spec(x).is_some_and(|f| {
@@ -129,14 +167,27 @@ impl DefectsLive {
                     .any(|n| n.eq_ignore_ascii_case(text.trim()))
             })
         };
-        self.set.defects().iter().find(|x| {
-            self.is_masked(x)
-                && (named(x)
-                    || (id.is_some()
-                        && x.sits_on_device()
-                            .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
-                            == id))
-        })
+        self.set
+            .defects()
+            .iter()
+            .filter(|x| {
+                self.is_masked(x)
+                    && (named(x)
+                        || (id.is_some()
+                            && x.sits_on_device()
+                                .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
+                                == id))
+            })
+            .cloned()
+            .collect()
+    }
+
+    /// Faulty devices still hidden, and how many there were: three welded poles of one
+    /// contactor are one thing to find and replace.
+    fn hidden_counts(&self) -> (usize, usize) {
+        let left: BTreeSet<String> = self.masked.iter().map(device_key).collect();
+        let all = left.union(&self.repaired_devices).count();
+        (left.len(), all)
     }
 
     /// The pins the person broke a conductor at, for the mark on the drawing. A lesson's
@@ -172,6 +223,16 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// The wires the defects cut in this drawing, once they are resolved against it.
+    pub(super) fn broken(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<novo_core::WireId, Option<novo_core::Endpoint>> {
+        self.prepared_for(project)
+            .map(|p| p.broken().clone())
+            .unwrap_or_default()
     }
 
     /// How many defects are in the plant now: what a lesson's `faults_left` check counts.
@@ -253,6 +314,21 @@ impl DefectsLive {
         !self.set.is_empty()
     }
 
+    /// With nothing injected the live plant is the healthy one: the comparison plant
+    /// takes over which coils are on and since when.
+    pub(super) fn follow(&mut self, energized: &BTreeSet<SymbolId>, clock: &Clock) {
+        if self.set.is_empty() {
+            self.shadow_held = energized.clone();
+            self.shadow_clock = clock.clone();
+        }
+    }
+
+    /// The live plant starts from rest, so the comparison plant does too.
+    pub(super) fn forget_healthy(&mut self) {
+        self.shadow_held.clear();
+        self.shadow_clock = Clock::new();
+    }
+
     /// Time passes for the healthy comparison plant (timer contacts count in both).
     pub(super) fn advance(&mut self, dt: f64) {
         self.shadow_clock.advance(dt);
@@ -261,8 +337,8 @@ impl DefectsLive {
     fn bump(&mut self) {
         self.generation += 1;
         self.prepared = None;
-        self.shadow_clock = Clock::new();
-        self.shadow_held.clear();
+        // The healthy comparison plant keeps what it holds: a start button pressed
+        // before the fault was injected stays sealed in there.
         self.differences.clear();
     }
 
@@ -280,6 +356,22 @@ impl DefectsLive {
             rec.recorder.note(
                 t,
                 Action::Inject {
+                    with: defect.clone(),
+                },
+            );
+        }
+        self.set.inject(defect);
+        self.bump();
+    }
+
+    /// A protective device tripped by itself; a recording notes it as that, not as a defect
+    /// the operator injected.
+    pub(super) fn trip(&mut self, defect: Defect) {
+        let t = self.since_start();
+        if let Some(rec) = self.rec.as_mut() {
+            rec.recorder.note(
+                t,
+                Action::Trip {
                     with: defect.clone(),
                 },
             );
@@ -314,6 +406,7 @@ impl DefectsLive {
             self.loose.remove(defect);
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
+                self.repaired_devices.insert(device_key(defect));
             }
             self.masked.retain(|d| d != defect);
             if let Some(rec) = self.rec.as_mut() {
@@ -365,6 +458,7 @@ impl DefectsLive {
             self.loose.clear();
             self.masked.clear();
             self.revealed.clear();
+            self.repaired_devices.clear();
             self.bump();
         }
     }
@@ -690,7 +784,13 @@ impl NovoApp {
         let offset = if live.ctl.open { 360.0 } else { 10.0 };
         let poles = live.poles.clone();
         let running = live.plc.is_running();
+        let taken = live.measure.taken_facts().len();
         let defects = &mut live.defects;
+        if !defects.set.is_empty()
+            && let Some(x) = defects.exercise.as_mut()
+        {
+            x.readings = taken;
+        }
         super::panel::Panel::new(
             "defects_card",
             "Defects and walk-throughs",
@@ -763,7 +863,7 @@ impl NovoApp {
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
                 CardAction::SaveReport => self.walkthrough_save_report(),
-                CardAction::PracticeFault => self.practice_fault(),
+                CardAction::Practice(level) => self.practice_start(level),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -795,6 +895,43 @@ impl NovoApp {
                 false,
                 "Could not save the exercise",
                 e,
+                None,
+            ),
+        }
+    }
+
+    /// Plants a random fault of `level` in the open drawing, hidden.
+    fn practice_start(&mut self, level: practice::Level) {
+        let Some(project) = self.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(1, |t| t.as_nanos() as u64);
+        let Some(exercise) = practice::pick(&project, level, seed) else {
+            self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                "No fault of this level shows on this drawing",
+                None,
+            );
+            return;
+        };
+        let faults = exercise.defects.len();
+        match self.wb.live.defects.open_exercise(&project, exercise) {
+            Ok(()) => {
+                if let Some(x) = self.wb.live.defects.exercise.as_mut() {
+                    x.practice = Some(faults);
+                }
+                self.wb.live.measure.clear_taken();
+                self.job_ok("walkthrough.practice");
+            }
+            Err(why) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                why,
                 None,
             ),
         }
@@ -899,32 +1036,6 @@ impl NovoApp {
         }
     }
 
-    /// Plants one random fault, hidden.
-    fn practice_fault(&mut self) {
-        let Some(project) = self.document().map(|d| d.project().clone()) else {
-            return;
-        };
-        let seed = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |t| t.as_nanos() as u64);
-        let planted = novo_sim::practice::pick(&project, seed)
-            .ok_or_else(|| "no fault changes what this drawing does".to_owned())
-            .and_then(|defect| {
-                let practice = exercise::Exercise::of("Practice", vec![defect]);
-                self.wb.live.defects.open_exercise(&project, practice)
-            });
-        match planted {
-            Ok(()) => self.job_ok("walkthrough.practice"),
-            Err(e) => self.job_flag(
-                "walkthrough.practice",
-                false,
-                "Could not set a practice fault",
-                e,
-                None,
-            ),
-        }
-    }
-
     /// Reads a walk-through file and adds it to the list.
     fn walkthrough_import(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -1011,7 +1122,7 @@ enum CardAction {
     SaveReport,
     RunAll,
     SaveAllReports,
-    PracticeFault,
+    Practice(practice::Level),
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1269,6 +1380,12 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: 
     };
 }
 
+/// The device a defect sits on, or the defect itself when it sits on none.
+fn device_key(d: &Defect) -> String {
+    d.sits_on_device()
+        .map_or_else(|| d.label(), |t| t.to_ascii_lowercase())
+}
+
 /// What the card says after "Repair this device" found nothing on what was typed.
 fn missed_line(typed: &str) -> String {
     match typed.trim() {
@@ -1293,13 +1410,21 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         }
         if d.set.is_empty() {
             ui.label(x.solved_line());
+            if let Some(faults) = x.practice {
+                ui.label(format!(
+                    "Readings taken: {}. Score: {} of 100.",
+                    x.readings,
+                    practice::score(faults, x.wrong, x.readings)
+                ));
+            }
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
             if let Some(defect) = d.set.defects().first() {
                 for which in 1..=x.hints {
                     ui.add(egui::Label::new(exercise::hint(project, defect, which)).wrap());
                 }
-                if x.hints < 2 && ui.small_button("Hint").clicked() {
+                // A scored practice fault gives no hints: the score is for finding it.
+                if x.practice.is_none() && x.hints < 2 && ui.small_button("Hint").clicked() {
                     x.hints += 1;
                 }
             }
@@ -1311,6 +1436,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         return;
     }
     let mut repair = None;
+    let mut repair_hidden = Vec::new();
     if d.any_masked() {
         // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
         // not be cleared by pressing Repair on rows nobody read.
@@ -1341,7 +1467,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
         let repair_device = ui
             .small_button("Repair this device")
-            .on_hover_text("Repairs the hidden fault that sits on the device you chose");
+            .on_hover_text("Replaces the device you chose: every hidden fault on it goes");
         if crate::app::panel_dock::first_pass_of_step_in(ui.ctx(), "defects_card") {
             ui.scroll_to_rect(
                 typed.rect.union(repair_device.rect),
@@ -1354,29 +1480,29 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             "Repair this device",
         ));
         if repair_device.clicked() {
-            let hit = d.hidden_on(project, &d.guess).cloned();
-            match hit {
-                Some(x) => {
-                    repair = Some(x);
-                    d.missed = None;
-                    d.guess.clear();
+            repair_hidden = d.hidden_all(project, &d.guess);
+            if repair_hidden.is_empty() {
+                d.missed = Some(d.guess.clone());
+                if let Some(x) = d.exercise.as_mut() {
+                    x.wrong += 1;
                 }
-                None => {
-                    d.missed = Some(d.guess.clone());
-                    if let Some(x) = d.exercise.as_mut() {
-                        x.wrong += 1;
-                    }
-                }
+            } else {
+                d.missed = None;
+                d.guess.clear();
             }
         }
         if let Some(m) = &d.missed {
-            ui.add(egui::Label::new(missed_line(m)).wrap());
+            let answer = ui.add(egui::Label::new(missed_line(m)).wrap());
+            // The answer to a press is scrolled into view, or the press seems to do
+            // nothing when the card is short (PC2-49).
+            if repair_device.clicked() {
+                ui.scroll_to_rect(answer.rect, Some(egui::Align::BOTTOM));
+            }
         }
     }
     // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
-    let left = d.masked.len();
+    let (left, all) = d.hidden_counts();
     if left > 0 {
-        let all = left + d.revealed.len();
         ui.add(
             egui::Label::new(format!(
                 "Hidden fault: {left} of {all} left, named once repaired"
@@ -1420,7 +1546,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
     {
         all = true;
     }
-    if let Some(defect) = repair {
+    for defect in repair.into_iter().chain(repair_hidden) {
         d.repair(&defect);
     }
     if all {
@@ -1449,14 +1575,19 @@ fn exercise_rows(ui: &mut egui::Ui, d: &DefectsLive, actions: &mut Vec<CardActio
         {
             actions.push(CardAction::OpenExercise);
         }
-        if ui
-            .add_enabled(!d.any_masked(), egui::Button::new("Practise").small())
-            .on_hover_text(
-                "Hide one random fault that changes what this drawing does, for you to find",
-            )
-            .clicked()
-        {
-            actions.push(CardAction::PracticeFault);
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new("Practice").strong());
+        // A lesson's own hidden fault is not to be swapped for a random one.
+        let free = !d.any_masked() || d.exercise.is_some();
+        for level in practice::Level::ALL {
+            if ui
+                .add_enabled(free, egui::Button::new(level.label()).small())
+                .on_hover_text(format!("{}, hidden and scored", level.hint()))
+                .clicked()
+            {
+                actions.push(CardAction::Practice(level));
+            }
         }
     });
 }
@@ -1701,6 +1832,7 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
 }
 
 mod exercise;
+mod practice;
 #[cfg(test)]
 mod tests;
 

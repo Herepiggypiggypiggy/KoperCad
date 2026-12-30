@@ -66,6 +66,7 @@ mod table;
 mod tablefile;
 mod tablemap;
 mod tablepreview;
+pub mod terminal_pick;
 pub mod tp_handoff;
 pub mod traceparts;
 pub mod wiresize;
@@ -79,8 +80,9 @@ pub use assign::{
     AssignMode, Confidence, PartCandidate, PartProposal, Suggestion, assign_cable_part,
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
     clear_parts, find_project_part, is_terminal_block, missing_parts, missing_parts_summary,
-    propose_parts, remove_unused_parts, suggest_for_device, suggest_for_terminal,
-    suggestions_for_device, terminal_kind_of, terminal_part, unused_parts,
+    propose_parts, propose_parts_for, remove_unused_parts, suggest_for_device,
+    suggest_for_device_loaded, suggest_for_terminal, suggestions_for_device,
+    suggestions_for_device_loaded, terminal_kind_of, terminal_part, unused_parts,
 };
 pub use bmecat::{
     BmecatError, BmecatRead, ECLASS_CLASS_KEY, ETIM_CLASS_KEY, ListedCadFile, import_bmecat,
@@ -118,7 +120,7 @@ pub use describe::{
 pub use etim::{EtimError, EtimModel};
 pub use fit::{
     DeviceNeed, Fit, KindCheck, PartFacts, Role, Supply, check_kind, check_kind_with, coil_supply,
-    conflict, conflict_with, device_role, fit, parse_supply, part_role,
+    conflict, conflict_with, dc_only, device_poles, device_role, fit, parse_supply, part_role,
 };
 pub use import::{
     Arrival, DownloadsWatcher, FallbackReason, FetchError, Fetcher, ImportJob, ImportOutcome,
@@ -136,8 +138,8 @@ pub use macros::{
     MacroFile, MacroLibrary, MacroPack, MacroPart, MacroUpdate, MountItem, MountKind, MountPlate,
     MountRail, MountingView, OnConflict, PackEntry, ParamDraft, ParamKind, STARTER_FOLDER,
     SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit, circuit_library, circuit_sources,
-    connect_note, macro_missing, macro_updates, param_drafts, starter_macros, thumbnail,
-    user_macros_dir, validate_parameters,
+    connect_note, estop_relay_lesson_drawing, macro_missing, macro_updates, param_drafts,
+    starter_macros, thumbnail, user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
@@ -189,6 +191,9 @@ pub use tablemap::{
 pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
+};
+pub use terminal_pick::{
+    PE_STUD, TERMINAL_SIZES, TerminalSize, ladder_block, ladder_width_mm, pick_terminal,
 };
 
 /// Wall-clock budget helper shared with the integration tests (`tests/common`).

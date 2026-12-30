@@ -326,6 +326,9 @@ fn value(text: &str, line: u32) -> Result<Value, ParseError> {
         let us = duration(&format!("{} {}", &rest[..split], &rest[split..]), line)?;
         return Ok(Value::Time(us));
     }
+    if let Some(inner) = t.strip_prefix('\'').and_then(|r| r.strip_suffix('\'')) {
+        return Ok(Value::Str(super::value::Str::new(inner)));
+    }
     if let Ok(i) = t.parse::<i64>() {
         return Ok(Value::Int(i));
     }
@@ -336,7 +339,7 @@ fn value(text: &str, line: u32) -> Result<Value, ParseError> {
     }
     Err(bad(
         line,
-        format!("`{t}` is not a value: use TRUE, FALSE, a number or T#5s"),
+        format!("`{t}` is not a value: use TRUE, FALSE, a number, T#5s or a 'text'"),
     ))
 }
 
@@ -624,5 +627,15 @@ fn as_number(v: &Value) -> f64 {
 }
 
 fn compare(seen: &Value, cmp: &Cmp, want: &Value) -> Result<bool, String> {
+    if let (Value::Str(a), Value::Str(b)) = (seen, want) {
+        return match cmp {
+            Cmp::Eq => Ok(a == b),
+            Cmp::Ne => Ok(a != b),
+            _ => Err("a text can be tested with = and <> only".into()),
+        };
+    }
+    if matches!(seen, Value::Str(_)) != matches!(want, Value::Str(_)) {
+        return Err("a text can only be compared with a text in 'single quotes'".into());
+    }
     Ok(cmp.holds(as_number(seen), as_number(want)))
 }
