@@ -8,7 +8,7 @@ use novo_theme::widgets;
 
 /// True when the program text already defines the block.
 fn present(text: &str, name: &str) -> bool {
-    stdlib::add_to(text, stdlib::find(name).unwrap_or(ALL[0])) == text
+    stdlib::defines(text, name)
 }
 
 /// Draws the section; returns the new program text when a block was added.

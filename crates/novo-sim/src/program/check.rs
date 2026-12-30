@@ -71,6 +71,8 @@ struct Usage {
     direct_reads: BTreeSet<Address>,
     direct_writes: BTreeMap<Address, Vec<Site>>,
     called: BTreeSet<usize>,
+    /// Bodies of user block instances that some statement runs.
+    bodies_run: BTreeSet<usize>,
     endless: Vec<u32>,
     nodes: usize,
 }
@@ -119,10 +121,24 @@ impl Usage {
             Target::Direct(a) => self.direct_writes.entry(*a).or_default().push(site),
             Target::Member(s, _) => self.writes.entry(*s).or_default().push(site),
             Target::Index {
-                base, len, index, ..
+                base,
+                lo,
+                len,
+                index,
             } => {
-                for s in *base..*base + *len {
-                    self.writes.entry(s).or_default().push(site.clone());
+                // A constant index writes that one element; any other index may write any.
+                match &**index {
+                    Expr::Lit(Value::Int(i)) if *i >= *lo && ((*i - *lo) as usize) < *len => {
+                        self.writes
+                            .entry(*base + (*i - *lo) as usize)
+                            .or_default()
+                            .push(site);
+                    }
+                    _ => {
+                        for s in *base..*base + *len {
+                            self.writes.entry(s).or_default().push(site.clone());
+                        }
+                    }
                 }
                 self.expr(index, line);
             }
@@ -212,7 +228,10 @@ impl Usage {
                     self.endless.push(line);
                 }
             }
-            StmtKind::Exit | StmtKind::Continue | StmtKind::Return | StmtKind::CallBody(_) => {}
+            StmtKind::Exit | StmtKind::Continue | StmtKind::Return => {}
+            StmtKind::CallBody(b) => {
+                self.bodies_run.insert(*b);
+            }
             StmtKind::CallFb { slot, args, outs } => {
                 self.called.insert(*slot);
                 for (_, a) in args {
@@ -232,11 +251,30 @@ impl Usage {
     }
 }
 
+/// Whether the body of a loop can leave it: an EXIT of this loop, or a RETURN at any depth (a
+/// RETURN inside an inner loop still leaves the outer one; an inner EXIT does not).
 fn has_exit(body: &[Stmt]) -> bool {
     body.iter().any(|s| match &s.kind {
         StmtKind::Exit | StmtKind::Return => true,
         StmtKind::If(arms, other) => arms.iter().any(|(_, b)| has_exit(b)) || has_exit(other),
         StmtKind::Case(_, arms, other) => arms.iter().any(|(_, b)| has_exit(b)) || has_exit(other),
+        StmtKind::For { body, .. } | StmtKind::While(_, body) | StmtKind::Repeat(body, _) => {
+            has_return(body)
+        }
+        _ => false,
+    })
+}
+
+fn has_return(body: &[Stmt]) -> bool {
+    body.iter().any(|s| match &s.kind {
+        StmtKind::Return => true,
+        StmtKind::If(arms, other) => arms.iter().any(|(_, b)| has_return(b)) || has_return(other),
+        StmtKind::Case(_, arms, other) => {
+            arms.iter().any(|(_, b)| has_return(b)) || has_return(other)
+        }
+        StmtKind::For { body, .. } | StmtKind::While(_, body) | StmtKind::Repeat(body, _) => {
+            has_return(body)
+        }
         _ => false,
     })
 }
@@ -253,7 +291,7 @@ fn overlapping(sites: &[Site]) -> Vec<&Site> {
     let mut clash: Vec<&Site> = Vec::new();
     for (i, a) in sites.iter().enumerate() {
         for b in &sites[i + 1..] {
-            if a.line == b.line || exclusive(a, b) {
+            if exclusive(a, b) {
                 continue;
             }
             if matches!((a.literal, b.literal), (Some(x), Some(y)) if x != y) {
@@ -271,6 +309,13 @@ fn overlapping(sites: &[Site]) -> Vec<&Site> {
 
 /// Checks a program.
 pub fn check(program: &Program) -> Vec<Finding> {
+    check_with(program, &[])
+}
+
+/// Checks a program that something outside its text also writes: `outside_writes` names the
+/// variables an operator panel (or a watch table) sets, which are then not "read but never
+/// written".
+pub fn check_with(program: &Program, outside_writes: &[String]) -> Vec<Finding> {
     let mut u = Usage::default();
     let mut path = Vec::new();
     u.block(&program.body, &mut path);
@@ -283,6 +328,25 @@ pub fn check(program: &Program) -> Vec<Finding> {
         for s in &c.steps {
             chart_slots.insert(s.flag);
             chart_slots.insert(s.timer);
+        }
+    }
+    // A variable declared at an address writes and reads that address, so the program that also
+    // names the address inline is one writer set: `q AT %QX0.0` and `%QX0.0 := ...`.
+    let mut addr_writes: BTreeMap<Address, Vec<Site>> = u.direct_writes.clone();
+    let mut addr_reads: BTreeSet<Address> = u.direct_reads.clone();
+    for (slot, v) in program.vars.iter().enumerate() {
+        if v.hidden {
+            continue;
+        }
+        let Some(a) = v.address else { continue };
+        if let Some(sites) = u.writes.get(&slot) {
+            addr_writes
+                .entry(a)
+                .or_default()
+                .extend(sites.iter().cloned());
+        }
+        if u.reads.contains_key(&slot) {
+            addr_reads.insert(a);
         }
     }
     let mut out = Vec::new();
@@ -301,8 +365,14 @@ pub fn check(program: &Program) -> Vec<Finding> {
         if v.hidden || v.name.contains('.') || v.name.contains('(') || chart_slots.contains(&slot) {
             continue;
         }
-        let read = u.reads.contains_key(&slot);
-        let written = u.writes.contains_key(&slot);
+        // An address named inline counts as a use of the variable declared there.
+        let read =
+            u.reads.contains_key(&slot) || v.address.is_some_and(|a| u.direct_reads.contains(&a));
+        let written = u.writes.contains_key(&slot)
+            || v.address.is_some_and(|a| u.direct_writes.contains_key(&a))
+            || outside_writes
+                .iter()
+                .any(|n| n.eq_ignore_ascii_case(&v.name));
         let at_input = matches!(v.address, Some(a) if a.space == Space::Input);
         let at_output = matches!(v.address, Some(a) if a.space == Space::Output);
         if let VarType::Block(_) = v.ty {
@@ -407,36 +477,60 @@ pub fn check(program: &Program) -> Vec<Finding> {
         }
     }
 
+    for inst in &program.instances {
+        if !u.bodies_run.contains(&inst.body) {
+            add(
+                Level::Warning,
+                Kind::BlockNeverCalled,
+                inst.line,
+                format!(
+                    "`{}` is declared but never called, so it never runs",
+                    inst.name
+                ),
+            );
+        }
+    }
+
     // Direct addresses written inline, and addresses shared by two declarations.
-    for (a, sites) in &u.direct_writes {
+    for a in u.direct_writes.keys() {
+        let sites = &addr_writes[a];
         if !overlapping(sites).is_empty() {
+            let what = if a.space == Space::Output {
+                "output"
+            } else {
+                "memory address"
+            };
             add(
                 Level::Warning,
                 Kind::DoublyWritten,
                 sites[0].line,
                 format!(
-                    "output {a} is written in more than one place; the last one in the scan wins"
+                    "{what} {a} is written in more than one place; the last one in the scan wins"
                 ),
             );
         }
     }
-    let mut by_address: BTreeMap<Address, Vec<&str>> = BTreeMap::new();
-    for v in &program.vars {
-        if let (Some(a), false) = (v.address, v.hidden) {
-            by_address.entry(a).or_default().push(&v.name);
-        }
-    }
-    for (a, names) in &by_address {
-        if names.len() > 1 {
-            add(
-                Level::Error,
-                Kind::SharedAddress,
-                0,
+    let _ = addr_reads;
+    let declared: Vec<(Address, &str)> = program
+        .vars
+        .iter()
+        .filter(|v| !v.hidden)
+        .filter_map(|v| v.address.map(|a| (a, v.name.as_str())))
+        .collect();
+    let mut reported: BTreeSet<(usize, usize)> = BTreeSet::new();
+    for (i, (a, n)) in declared.iter().enumerate() {
+        for (j, (b, m)) in declared.iter().enumerate().skip(i + 1) {
+            if !a.overlaps(b) || !reported.insert((i, j)) {
+                continue;
+            }
+            let text = if a == b {
+                format!("{a} is used by {n} and {m}: two variables on one address")
+            } else {
                 format!(
-                    "{a} is used by {}: two variables on one address",
-                    names.join(" and ")
-                ),
-            );
+                    "{a} ({n}) and {b} ({m}) cover the same storage: two variables on one address"
+                )
+            };
+            add(Level::Error, Kind::SharedAddress, 0, text);
         }
     }
     for line in &u.endless {

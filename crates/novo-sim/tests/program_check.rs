@@ -137,3 +137,132 @@ fn references_list_the_lines_that_read_and_write_each_variable() {
         Some("%QX0.0".to_string())
     );
 }
+
+fn program(vars: &str, body: &str) -> String {
+    format!("PROGRAM P\nVAR\n{vars}\nEND_VAR\n{body}\nEND_PROGRAM")
+}
+
+#[test]
+fn a_variable_and_its_inline_address_are_one_output_driven_twice() {
+    let src = program(
+        "    a AT %IX0.0 : BOOL;\n    q AT %QX0.0 : BOOL;",
+        "q := a;\n%QX0.0 := NOT a;",
+    );
+    assert!(has(&src, Kind::DoublyWritten), "{:?}", kinds(&src));
+}
+
+#[test]
+fn two_writes_of_one_output_on_one_line_are_found() {
+    let src = program(
+        "    a AT %IX0.0 : BOOL;\n    q AT %QX0.0 : BOOL;",
+        "q := a; q := NOT a;",
+    );
+    assert!(has(&src, Kind::DoublyWritten), "{:?}", kinds(&src));
+}
+
+#[test]
+fn a_word_over_a_bit_is_two_variables_on_overlapping_storage() {
+    let src = program(
+        "    q AT %QX0.0 : BOOL;\n    w AT %QW0 : INT;\n    a AT %IX0.0 : BOOL;",
+        "q := a;\nw := 1;",
+    );
+    let found = check(&Program::parse(&src).unwrap());
+    assert!(
+        found
+            .iter()
+            .any(|f| f.kind == Kind::SharedAddress && f.level == Level::Error),
+        "{found:?}"
+    );
+    // Neighbouring bits are different storage.
+    let ok = program(
+        "    q AT %QX0.0 : BOOL;\n    r AT %QX0.1 : BOOL;\n    a AT %IX0.0 : BOOL;",
+        "q := a;\nr := a;",
+    );
+    assert!(!has(&ok, Kind::SharedAddress));
+}
+
+#[test]
+fn an_output_or_input_used_only_by_its_address_is_not_called_unused() {
+    let src = program(
+        "    q AT %QX0.0 : BOOL;\n    a AT %IX0.0 : BOOL;\n    b AT %IX0.1 : BOOL;",
+        "%QX0.0 := %IX0.0;\nIF %IX0.1 THEN %QX0.0 := TRUE; END_IF;",
+    );
+    let found = kinds(&src);
+    assert!(
+        !found
+            .iter()
+            .any(|(k, _)| matches!(k, Kind::OutputNeverWritten | Kind::InputNeverRead)),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn array_elements_written_one_each_are_not_one_variable_written_three_times() {
+    let src = program(
+        "    a : ARRAY[1..3] OF INT;\n    s : INT;",
+        "a[1] := 1;\na[2] := 2;\na[3] := 3;\ns := a[1] + a[2] + a[3];",
+    );
+    assert!(!has(&src, Kind::DoublyWritten), "{:?}", kinds(&src));
+}
+
+#[test]
+fn a_return_inside_a_loop_inside_a_loop_leaves_both() {
+    let src = program(
+        "    n : INT;\n    i : INT;",
+        "WHILE TRUE DO\n    FOR i := 1 TO 3 DO\n        n := n + 1;\n        IF n > 5 THEN RETURN; END_IF;\n    END_FOR;\nEND_WHILE;",
+    );
+    assert!(!has(&src, Kind::EndlessLoop), "{:?}", kinds(&src));
+    // An EXIT of the inner loop does not leave the outer one.
+    let stuck = program(
+        "    n : INT;\n    i : INT;",
+        "WHILE TRUE DO\n    FOR i := 1 TO 3 DO\n        n := n + 1;\n        EXIT;\n    END_FOR;\nEND_WHILE;",
+    );
+    assert!(has(&stuck, Kind::EndlessLoop), "{:?}", kinds(&stuck));
+}
+
+#[test]
+fn a_memory_word_written_twice_is_not_called_an_output() {
+    let src = program(
+        "    m AT %MW0 : INT;\n    a AT %IX0.0 : BOOL;",
+        "IF a THEN %MW0 := 1; END_IF;\nIF NOT a THEN %MW0 := 2; END_IF;\nm := m;",
+    );
+    let found = check(&Program::parse(&src).unwrap());
+    let t = found
+        .iter()
+        .find(|f| f.kind == Kind::DoublyWritten)
+        .map(|f| f.message.clone())
+        .unwrap_or_default();
+    assert!(t.starts_with("memory address"), "{t}");
+}
+
+#[test]
+fn an_instance_of_a_user_block_that_is_never_called_is_found() {
+    let src = "FUNCTION_BLOCK Filler\nVAR_INPUT step : INT; END_VAR\nVAR_OUTPUT level : INT; END_VAR\nlevel := level + step;\nEND_FUNCTION_BLOCK\nPROGRAM P\nVAR f : Filler; used : Filler; x : INT; END_VAR\nused(step := 1);\nx := used.level;\nEND_PROGRAM";
+    let found = check(&Program::parse(src).unwrap());
+    let never: Vec<&str> = found
+        .iter()
+        .filter(|f| f.kind == Kind::BlockNeverCalled)
+        .map(|f| f.message.as_str())
+        .collect();
+    assert_eq!(never.len(), 1, "{found:?}");
+    assert!(never[0].contains("`f`"), "{never:?}");
+}
+
+#[test]
+fn a_set_point_the_panel_writes_is_not_read_but_never_written() {
+    use novo_sim::program::check::check_with;
+    let src = program(
+        "    limit : INT := 50;\n    level : INT;",
+        "level := limit;",
+    );
+    let p = Program::parse(&src).unwrap();
+    assert!(
+        check(&p).iter().any(|f| f.kind == Kind::ReadNeverWritten),
+        "alone the text never writes it"
+    );
+    assert!(
+        !check_with(&p, &["limit".to_owned()])
+            .iter()
+            .any(|f| f.kind == Kind::ReadNeverWritten)
+    );
+}

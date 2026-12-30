@@ -78,6 +78,7 @@ pub fn parse(source: &str) -> Res<Program> {
         prefix: String::new(),
         members: HashMap::new(),
         insts: HashMap::new(),
+        instance_list: Vec::new(),
         arrays: HashMap::new(),
         structs: HashMap::new(),
         enums: HashMap::new(),
@@ -124,6 +125,8 @@ struct Parser<'a> {
     members: HashMap<String, (usize, VarClass)>,
     /// User block instances by lower-case path: the index of their body.
     insts: HashMap<String, usize>,
+    /// Every user block instance as declared, for the program check.
+    instance_list: Vec<super::model::Instance>,
     arrays: HashMap<String, ArrayInfo>,
     /// `TYPE name : STRUCT ... END_STRUCT` definitions by lower-case name.
     structs: HashMap<String, Vec<StructField>>,
@@ -363,6 +366,7 @@ impl Parser<'_> {
             charts: std::mem::take(&mut self.charts),
             probes: self.probes,
             addresses: std::mem::take(&mut self.addresses),
+            instances: std::mem::take(&mut self.instance_list),
         })
     }
 
@@ -963,10 +967,14 @@ impl Parser<'_> {
         let path = format!("{}{name}", self.prefix);
         let prefix = format!("{path}.");
         let (body, _) = self.compile_pou(&pou, prefix)?;
-        let _ = line;
         self.bodies.push(body);
         self.insts
             .insert(path.to_ascii_lowercase(), self.bodies.len() - 1);
+        self.instance_list.push(super::model::Instance {
+            name: path,
+            body: self.bodies.len() - 1,
+            line,
+        });
         Ok(())
     }
 

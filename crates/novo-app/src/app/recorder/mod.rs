@@ -150,7 +150,7 @@ impl RecorderLive {
                         named(&t.name) && (!self.changed_only || t.max().unwrap_or(0.0) > 0.0)
                     })
             },
-            |name| self.program && named(name),
+            |name, changed| self.program && named(name) && (!self.changed_only || changed),
         )
     }
 

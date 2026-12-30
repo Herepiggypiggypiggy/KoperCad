@@ -588,8 +588,8 @@ impl Controller {
     }
 
     /// A copy of the program's state (every variable, timer and block, the I/O image, the clock),
-    /// to come back to with [`Controller::restore_state`]. Forces, trend, breakpoints and the mode
-    /// are not part of it.
+    /// to come back to with [`Controller::restore_state`]. Forces, breakpoints and the mode are not
+    /// part of it; going back drops the trend samples taken after the snapshot.
     pub fn snapshot_state(&self) -> Snapshot {
         Snapshot {
             runtime: self.runtime.clone(),
@@ -607,6 +607,10 @@ impl Controller {
         self.runtime = snapshot.runtime.clone();
         self.time_us = snapshot.time_us;
         self.scan_no = snapshot.scans;
+        // The trend must not run backwards: samples from after the snapshot belong to a run that
+        // no longer happened.
+        let back = snapshot.scans;
+        self.trend.samples.retain(|s| s.scan <= back);
         true
     }
 

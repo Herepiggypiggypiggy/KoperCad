@@ -72,7 +72,7 @@ fn masked(s: &str) -> String {
 
 /// The text without its comments (`(* .. *)` and `//`), string literals kept. A comment behind a
 /// declaration must not become the start of the next declaration's name.
-fn strip_comments(s: &str) -> String {
+pub(crate) fn strip_comments(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;

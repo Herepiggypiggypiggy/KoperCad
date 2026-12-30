@@ -74,6 +74,30 @@ impl Address {
     pub fn is_bit(&self) -> bool {
         self.size == Size::Bit
     }
+
+    /// The bytes of the space the address covers, from the first and how many (`%QW1` is bytes 2
+    /// and 3, a bit address its one byte).
+    fn span(&self) -> (u32, u32) {
+        match self.size {
+            Size::Bit | Size::Byte => (self.byte, 1),
+            Size::Word => (self.byte * 2, 2),
+            Size::DWord => (self.byte * 4, 4),
+        }
+    }
+
+    /// Whether the two addresses cover any of the same storage: `%QW0` covers `%QX0.0`, but
+    /// `%QX0.0` and `%QX0.1` are two different bits.
+    pub fn overlaps(&self, other: &Address) -> bool {
+        if self.space != other.space {
+            return false;
+        }
+        let (a, al) = self.span();
+        let (b, bl) = other.span();
+        if a + al <= b || b + bl <= a {
+            return false;
+        }
+        !(self.is_bit() && other.is_bit()) || self.bit == other.bit
+    }
 }
 
 impl fmt::Display for Address {
@@ -104,6 +128,17 @@ mod tests {
         assert_eq!(iec.to_string(), "%IX4.3");
         assert_eq!(Address::parse("%QW66").unwrap().to_string(), "%QW66");
         assert_eq!(Address::parse("QW66"), Address::parse("%QW66"));
+    }
+
+    #[test]
+    fn addresses_overlap_by_the_storage_they_cover() {
+        let a = |t: &str| Address::parse(t).unwrap();
+        assert!(a("%QW0").overlaps(&a("%QX0.0")));
+        assert!(a("%QW0").overlaps(&a("%QX1.7")));
+        assert!(!a("%QW0").overlaps(&a("%QX2.0")));
+        assert!(!a("%QX0.0").overlaps(&a("%QX0.1")));
+        assert!(a("%QD0").overlaps(&a("%QW1")));
+        assert!(!a("%QW0").overlaps(&a("%IW0")));
     }
 
     #[test]

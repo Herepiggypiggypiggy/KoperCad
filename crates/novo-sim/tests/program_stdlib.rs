@@ -337,3 +337,79 @@ fn pid_with_a_negative_kp_does_not_wind_up_either() {
         real(&r, "out")
     );
 }
+
+#[test]
+fn a_held_start_does_not_restart_the_motor_after_a_fault_is_acknowledged() {
+    let mut r = rt(&["MotorStarter"], STARTER);
+    set(&mut r, "start", Value::Bool(true));
+    scans(&mut r, 120); // commanded, no feedback: the fault latches with start still held
+    assert!(flag(&r, "flt"));
+    set(&mut r, "ack", Value::Bool(true));
+    scans(&mut r, 3);
+    set(&mut r, "ack", Value::Bool(false));
+    scans(&mut r, 3);
+    assert!(!flag(&r, "flt"), "the fault is acknowledged");
+    assert!(!flag(&r, "k"), "a held start must not restart the motor");
+    set(&mut r, "start", Value::Bool(false));
+    scans(&mut r, 2);
+    set(&mut r, "start", Value::Bool(true));
+    scans(&mut r, 2);
+    assert!(flag(&r, "k"), "released and pressed again it starts");
+}
+
+#[test]
+fn a_ramp_puts_its_value_on_the_first_target_and_is_limited_after_that() {
+    let prog = "PROGRAM P\nVAR r : Ramp; target : REAL; v : REAL; END_VAR\nr(target := target, rate := 10.0, dt := 0.1);\nv := r.value;\nEND_PROGRAM";
+    let mut r = rt(&["Ramp"], prog);
+    set(&mut r, "target", Value::Real(1500.0));
+    r.scan(100_000).unwrap();
+    assert_eq!(
+        real(&r, "v"),
+        1500.0,
+        "the first scan has nothing to move from"
+    );
+    set(&mut r, "target", Value::Real(0.0));
+    r.scan(100_000).unwrap();
+    assert!((real(&r, "v") - 1499.0).abs() < 1e-3, "{}", real(&r, "v"));
+}
+
+#[test]
+fn pid_without_an_integral_does_not_jump_when_it_leaves_manual() {
+    let mut r = rt(&["PID"], PID_PROGRAM);
+    set(&mut r, "sp", Value::Real(10.0));
+    set(&mut r, "pv", Value::Real(9.0));
+    set(&mut r, "man", Value::Bool(true));
+    set(&mut r, "mo", Value::Real(40.0));
+    r.scan(100_000).unwrap();
+    set(&mut r, "man", Value::Bool(false));
+    r.scan(100_000).unwrap();
+    assert!(
+        (real(&r, "out") - 40.0).abs() < 1e-4,
+        "ti = 0 keeps the manual offset: {}",
+        real(&r, "out")
+    );
+}
+
+#[test]
+fn a_block_counts_as_present_only_when_it_is_really_defined() {
+    use novo_sim::program::stdlib::{add_to, defines, find};
+    let pid = find("PID").unwrap();
+    // A block with a longer name, or a comment that mentions it, is not the block.
+    assert!(!defines("FUNCTION_BLOCK PID2\nEND_FUNCTION_BLOCK", "PID"));
+    assert!(!defines(
+        "(* function_block pid *)\nPROGRAM P\nEND_PROGRAM",
+        "PID"
+    ));
+    assert!(!defines(
+        "// FUNCTION_BLOCK PID\nPROGRAM P\nEND_PROGRAM",
+        "PID"
+    ));
+    assert!(
+        add_to("(* function_block pid *)\nPROGRAM P\nEND_PROGRAM", pid).contains("anti-windup")
+    );
+    // Blanks and tabs between the words do not hide a definition.
+    assert!(defines("FUNCTION_BLOCK  PID\nEND_FUNCTION_BLOCK", "PID"));
+    assert!(defines("function_block\tpid\nEND_FUNCTION_BLOCK", "PID"));
+    let once = "FUNCTION_BLOCK  PID\nEND_FUNCTION_BLOCK\nPROGRAM P\nEND_PROGRAM";
+    assert_eq!(add_to(once, pid), once, "no second PID is added");
+}

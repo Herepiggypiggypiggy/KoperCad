@@ -109,9 +109,10 @@ END_FUNCTION_BLOCK
 
 pub const RAMP: LibBlock = LibBlock {
     name: "Ramp",
-    summary: "Rate limiter: a setpoint that moves at most rate units a second",
+    summary: "Rate limiter: a setpoint that moves at most rate units a second after the first scan",
     source: "\
-(* Ramp: value moves toward target by at most rate * dt per scan. *)
+(* Ramp: value moves toward target by at most rate * dt per scan. The first scan puts value on
+   the target (there is no earlier value to move from); every later scan is limited. *)
 FUNCTION_BLOCK Ramp
 VAR_INPUT target : REAL; rate : REAL := 1.0; dt : REAL := 0.01; END_VAR
 VAR_OUTPUT value : REAL; at_target : BOOL; END_VAR
@@ -158,7 +159,8 @@ pub const PID: LibBlock = LibBlock {
    [out_min, out_max]. ti = 0 turns the integral off, td = 0 the derivative. The integral stops
    while the output sits at a limit and the integral would push it further (anti-windup; the test
    is on the change of the integral, so a negative kp for cooling works the same). In manual the
-   output follows man_out and the integral is set so that the change back to automatic is smooth. *)
+   output follows man_out and the integral is set so that the change back to automatic is smooth;
+   with ti = 0 that offset is kept as a fixed bias (it is not integrated further). *)
 FUNCTION_BLOCK PID
 VAR_INPUT
     pv : REAL; sp : REAL;
@@ -184,7 +186,7 @@ ELSIF dt > 0.0 THEN
     IF ti > 0.0 THEN
         cand := integ + kp * err * dt / ti;
     ELSE
-        cand := 0.0;
+        cand := integ;
     END_IF;
     raw := kp * err + cand + kp * deriv;
     IF raw > out_max THEN
@@ -214,14 +216,15 @@ pub const MOTOR_STARTER: LibBlock = LibBlock {
    thermal relay (TRUE = healthy), feedback the contactor auxiliary contact. The fault latches when
    the contactor is commanded and the feedback does not come within fb_time, when the feedback is
    on without a command (welded contactor), or when the overload trips. ack clears it once the
-   cause is gone. *)
+   cause is gone. A start held down through a fault, a stop or an ack does not restart the motor:
+   start must be released and pressed again. *)
 FUNCTION_BLOCK MotorStarter
 VAR_INPUT
     start : BOOL; stop_ok : BOOL; overload_ok : BOOL; feedback : BOOL; ack : BOOL;
     fb_time : TIME := T#2s;
 END_VAR
 VAR_OUTPUT contactor : BOOL; running : BOOL; fault : BOOL; END_VAR
-VAR t_cmd : TON; t_weld : TON; END_VAR
+VAR t_cmd : TON; t_weld : TON; blocked : BOOL; END_VAR
 t_cmd(IN := contactor AND NOT feedback, PT := fb_time);
 t_weld(IN := feedback AND NOT contactor, PT := fb_time);
 IF t_cmd.Q OR t_weld.Q OR NOT overload_ok THEN
@@ -231,8 +234,13 @@ IF ack AND overload_ok AND NOT t_cmd.Q AND NOT t_weld.Q THEN
     fault := FALSE;
 END_IF;
 IF NOT stop_ok OR fault THEN
+    blocked := start;
+ELSIF NOT start THEN
+    blocked := FALSE;
+END_IF;
+IF NOT stop_ok OR fault THEN
     contactor := FALSE;
-ELSIF start OR contactor THEN
+ELSIF (start AND NOT blocked) OR contactor THEN
     contactor := TRUE;
 END_IF;
 running := contactor AND feedback;
@@ -271,14 +279,27 @@ pub fn source_of(names: &[&str]) -> Result<String, String> {
     Ok(out)
 }
 
-/// Puts the block in front of the program text unless the text already defines it (looked for as
-/// `FUNCTION_BLOCK name` or `FUNCTION name`). Returns the new text.
+/// True when the program text defines a function block or function called `name`: comments do
+/// not count, blanks and tabs between the words do not matter, and `PID2` is not `PID`.
+pub fn defines(program_text: &str, name: &str) -> bool {
+    let clean = super::plcopen_write::strip_comments(program_text);
+    let mut words = clean
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .filter(|w| !w.is_empty());
+    while let Some(w) = words.next() {
+        if (w.eq_ignore_ascii_case("function_block") || w.eq_ignore_ascii_case("function"))
+            && words.next().is_some_and(|n| n.eq_ignore_ascii_case(name))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Puts the block in front of the program text unless the text already defines it (as
+/// `FUNCTION_BLOCK name` or `FUNCTION name`, see [`defines`]). Returns the new text.
 pub fn add_to(program_text: &str, block: LibBlock) -> String {
-    let lower = program_text.to_ascii_lowercase();
-    let name = block.name.to_ascii_lowercase();
-    let defined = lower.contains(&format!("function_block {name}"))
-        || lower.contains(&format!("function {name}"));
-    if defined {
+    if defines(program_text, block.name) {
         return program_text.to_owned();
     }
     format!("{}\n{}", block.source, program_text)

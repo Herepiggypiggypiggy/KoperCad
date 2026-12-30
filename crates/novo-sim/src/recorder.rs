@@ -130,6 +130,16 @@ enum ProgramRow {
     Analog(Trace),
 }
 
+impl ProgramRow {
+    /// The row took more than one value since it was first seen.
+    fn changed(&self) -> bool {
+        match self {
+            ProgramRow::Digital(c) => c.edges.len() > 1,
+            ProgramRow::Analog(t) => t.v.windows(2).any(|w| w[0] != w[1]),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Recorder {
     /// The program variables recorded with the circuit, by name; same clock as the circuit.
@@ -461,7 +471,7 @@ impl Recorder {
         keep: impl Fn(&Signal) -> bool,
         current: impl Fn(SymbolId) -> bool,
     ) -> (TimingDiagram, Vec<SignalKey>) {
-        self.diagram_with(keep, current, |_| true)
+        self.diagram_with(keep, current, |_, _| true)
     }
 
     /// [`Recorder::diagram`] with a say over the program variables: the rows `program` accepts
@@ -472,7 +482,8 @@ impl Recorder {
         &self,
         keep: impl Fn(&Signal) -> bool,
         current: impl Fn(SymbolId) -> bool,
-        program: impl Fn(&str) -> bool,
+        // The row's name and whether it changed since it was first seen.
+        program: impl Fn(&str, bool) -> bool,
     ) -> (TimingDiagram, Vec<SignalKey>) {
         let mut rows: Vec<&Signal> = self.signals.iter().filter(|s| keep(s)).collect();
         rows.sort_by(|a, b| {
@@ -491,7 +502,12 @@ impl Recorder {
             .map(|(_, t)| t.clone())
             .collect();
         let keys: Vec<SignalKey> = rows.iter().map(|s| s.key).collect();
-        let mut names: Vec<&String> = self.program.keys().filter(|n| program(n)).collect();
+        let mut names: Vec<&String> = self
+            .program
+            .iter()
+            .filter(|(n, row)| program(n, row.changed()))
+            .map(|(n, _)| n)
+            .collect();
         names.sort_by_key(|n| natural(n));
         for n in names {
             match &self.program[n] {

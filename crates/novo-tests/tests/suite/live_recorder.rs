@@ -310,7 +310,7 @@ fn program_variables_are_recorded_on_the_circuit_clock_and_shown_with_it() {
             ("speed".to_owned(), ProgramValue::Number(f64::from(i) * 2.0)),
         ]);
     }
-    let (diagram, keys) = b.recorder.diagram_with(|_| true, |_| true, |_| true);
+    let (diagram, keys) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
     assert!(
         diagram.channels.len() > keys.len(),
         "program rows follow the circuit rows"
@@ -324,7 +324,7 @@ fn program_variables_are_recorded_on_the_circuit_clock_and_shown_with_it() {
     let speed = diagram.analog.iter().find(|t| t.name == "speed").unwrap();
     assert_eq!(speed.v.last().copied(), Some(78.0));
     // The filter leaves the program rows out, and the names list switches first.
-    let (plain, _) = b.recorder.diagram_with(|_| true, |_| true, |_| false);
+    let (plain, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| false);
     assert!(plain.channel("run_cmd").is_none() && plain.analog.iter().all(|t| t.name != "speed"));
     assert_eq!(
         b.recorder.program_names(),
@@ -354,7 +354,7 @@ fn a_program_switch_row_goes_low_when_the_program_stops_sampling_it() {
         b.frame();
         b.recorder.sample_program(&[]);
     }
-    let (diagram, _) = b.recorder.diagram_with(|_| true, |_| true, |_| true);
+    let (diagram, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
     let row = diagram.channel("run_cmd").expect("the switch row");
     assert_eq!(
         row.edges.last().map(|e| e.1),
@@ -362,4 +362,25 @@ fn a_program_switch_row_goes_low_when_the_program_stops_sampling_it() {
         "after Stop the row ends low: {:?}",
         row.edges
     );
+}
+
+#[test]
+fn only_rows_that_changed_also_filters_the_program_rows() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for i in 0..20 {
+        b.frame();
+        b.recorder.sample_program(&[
+            ("flips".to_owned(), ProgramValue::Bool(i >= 10)),
+            ("still".to_owned(), ProgramValue::Bool(true)),
+            ("ramp".to_owned(), ProgramValue::Number(f64::from(i))),
+            ("flat".to_owned(), ProgramValue::Number(5.0)),
+        ]);
+    }
+    let (d, _) = b
+        .recorder
+        .diagram_with(|_| true, |_| true, |_, changed| changed);
+    assert!(d.channel("flips").is_some() && d.analog.iter().any(|t| t.name == "ramp"));
+    assert!(d.channel("still").is_none(), "a switch that never moved");
+    assert!(d.analog.iter().all(|t| t.name != "flat"), "a flat number");
 }

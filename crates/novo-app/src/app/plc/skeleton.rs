@@ -19,7 +19,20 @@ fn name_of(text: &str, fallback: &str) -> String {
         };
     }
     s.truncate(32);
+    // A word the language reserves (`not`, `retain`, `if`, ...) does not parse as a name: ask the
+    // parser rather than keep a list that goes stale.
+    while !is_free_name(&s) {
+        s.push_str("_sig");
+    }
     s
+}
+
+/// Whether the program language accepts `name` as the name of a variable.
+fn is_free_name(name: &str) -> bool {
+    novo_sim::program::Program::parse(&format!(
+        "PROGRAM P\nVAR {name} : BOOL; END_VAR\nEND_PROGRAM"
+    ))
+    .is_ok()
 }
 
 /// The skeleton for `rows`: inputs and outputs that are drawn and have an address.
@@ -100,6 +113,15 @@ pub(super) fn skeleton(rows: &[IoRow]) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_signal_named_like_a_reserved_word_still_gives_a_name_that_parses() {
+        for word in ["Not", "Retain", "If", "End_If", "Mod", "Constant", "Var"] {
+            let n = super::name_of(word, "in");
+            assert!(super::is_free_name(&n), "{word} gave {n}");
+        }
+        assert_eq!(super::name_of("Start", "in"), "start");
+    }
+
     use super::*;
     use novo_core::{AnyId, DeviceId, SymbolId};
 

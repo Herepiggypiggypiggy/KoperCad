@@ -335,6 +335,8 @@ impl PlcRun {
             Ok(p) => p,
             Err(e) => {
                 self.error = Some(format!("{e} (the running program is unchanged)"));
+                // An earlier "Changes applied" no longer describes what the text says.
+                self.change_note = None;
                 return;
             }
         };
@@ -723,7 +725,10 @@ impl NovoApp {
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
-                if let Some(l) = super::check_ui::section(ui, &plc.text, &mut plc.check) {
+                let panel_writes = plc.hmi.written_variables();
+                if let Some(l) =
+                    super::check_ui::section(ui, &plc.text, &panel_writes, &mut plc.check)
+                {
                     plc.goto_line = Some(l);
                 }
                 super::record_ui::section(

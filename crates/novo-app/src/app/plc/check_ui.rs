@@ -4,33 +4,40 @@
 
 use eframe::egui;
 use novo_sim::program::Program;
-use novo_sim::program::check::{Finding, Level, check, to_text};
+use novo_sim::program::check::{Finding, Level, check_with, to_text};
 use novo_theme::widgets;
 
 /// The result for the text last checked.
 #[derive(Default)]
 pub(super) struct CheckUi {
     text: String,
+    outside: Vec<String>,
     outcome: Option<Result<Vec<Finding>, String>>,
 }
 
 impl CheckUi {
-    fn refresh(&mut self, text: &str) {
-        if self.outcome.is_some() && self.text == text {
+    fn refresh(&mut self, text: &str, outside: &[String]) {
+        if self.outcome.is_some() && self.text == text && self.outside == outside {
             return;
         }
         self.text = text.to_owned();
+        self.outside = outside.to_vec();
         self.outcome = Some(match Program::parse(text) {
-            Ok(p) => Ok(check(&p)),
+            Ok(p) => Ok(check_with(&p, outside)),
             Err(e) => Err(format!("Program not read: {e}")),
         });
     }
 }
 
 /// Draws the section; returns the line of a finding the user asked to see.
-pub(super) fn section(ui: &mut egui::Ui, program_text: &str, st: &mut CheckUi) -> Option<u32> {
+pub(super) fn section(
+    ui: &mut egui::Ui,
+    program_text: &str,
+    panel_writes: &[String],
+    st: &mut CheckUi,
+) -> Option<u32> {
     let mut goto = None;
-    st.refresh(program_text);
+    st.refresh(program_text, panel_writes);
     let (summary, attention) = match &st.outcome {
         Some(Ok(f)) if f.is_empty() => ("no findings".to_owned(), false),
         Some(Ok(f)) => {
@@ -95,14 +102,14 @@ mod tests {
         use super::super::run::{EXAMPLE, EXAMPLE_LANGUAGE, EXAMPLE_SEQUENCE};
         for text in [EXAMPLE, EXAMPLE_LANGUAGE, EXAMPLE_SEQUENCE] {
             let mut st = CheckUi::default();
-            st.refresh(text);
+            st.refresh(text, &[]);
             let Some(Ok(f)) = &st.outcome else {
                 panic!("example did not parse")
             };
             assert!(f.iter().all(|x| x.level < Level::Error), "{}", to_text(f));
         }
         let mut st = CheckUi::default();
-        st.refresh("PROGRAM P VAR x : INT; END_VAR x := ;");
+        st.refresh("PROGRAM P VAR x : INT; END_VAR x := ;", &[]);
         assert!(matches!(st.outcome, Some(Err(_))));
     }
 }

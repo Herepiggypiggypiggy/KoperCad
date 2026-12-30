@@ -88,6 +88,29 @@ fn a_snapshot_brings_back_values_and_timers_but_not_forces() {
 }
 
 #[test]
+fn going_back_to_a_snapshot_drops_the_trend_samples_after_it() {
+    let mut c = ctrl(V1);
+    c.trend_add("n");
+    for _ in 0..4 {
+        c.scan(&IoImage::new());
+    }
+    let snap = c.snapshot_state();
+    for _ in 0..4 {
+        c.scan(&IoImage::new());
+    }
+    assert!(c.restore_state(&snap));
+    for _ in 0..2 {
+        c.scan(&IoImage::new());
+    }
+    let scans: Vec<u64> = c.trend().samples().map(|s| s.scan).collect();
+    assert!(
+        scans.windows(2).all(|w| w[0] < w[1]),
+        "scan numbers only go up: {scans:?}"
+    );
+    assert_eq!(*scans.last().unwrap(), 6);
+}
+
+#[test]
 fn a_snapshot_of_another_program_is_refused() {
     let mut c = ctrl(V1);
     c.scan(&IoImage::new());

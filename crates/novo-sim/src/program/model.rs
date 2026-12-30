@@ -73,6 +73,18 @@ pub struct Program {
     pub probes: usize,
     /// Every direct address the program names, declared or used inline.
     pub addresses: std::collections::BTreeSet<super::address::Address>,
+    /// The user function block instances, each with the body it runs.
+    pub instances: Vec<Instance>,
+}
+
+/// A declared instance of a user function block.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Instance {
+    /// Its name, with the outer instance's path in front when it sits inside another block.
+    pub name: String,
+    /// The index into [`Program::bodies`] that `inst(...)` runs.
+    pub body: usize,
+    pub line: u32,
 }
 
 impl Program {

@@ -56,8 +56,27 @@ impl HmiUi {
         if self.parsed.as_ref().is_none_or(|(t, _)| *t != self.script) {
             self.parsed = Some((self.script.clone(), HmiConfig::parse(&self.script)));
             self.engine = None;
+            // A switch that was on belongs to the old panel: with the panel changed or cleared
+            // there is no control left to release it.
+            self.toggled.clear();
+            self.edits.clear();
         }
         &self.parsed.as_ref().expect("just set").1
+    }
+
+    /// The variables the panel writes (its set points), for the program check.
+    pub(super) fn written_variables(&mut self) -> Vec<String> {
+        let Ok(cfg) = self.config().clone() else {
+            return Vec::new();
+        };
+        cfg.panels
+            .iter()
+            .flat_map(|p| p.items.iter())
+            .filter_map(|i| match i {
+                PanelItem::Setpoint { target, .. } => Some(target.clone()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// A new program run: the alarm list starts again.
@@ -451,6 +470,24 @@ mod tests {
         ui.toggled.clear();
         ui.hold_buttons(&mut held);
         assert!(held.is_empty());
+    }
+
+    #[test]
+    fn a_switch_that_was_on_is_released_when_the_panel_text_changes() {
+        let mut ui = HmiUi::default();
+        ui.script = "PANEL \"P\"\n    SWITCH \"Start\" -> %IX0.0\n".into();
+        let _ = ui.config();
+        ui.toggled.insert("%IX0.0".into());
+        let mut held = BTreeMap::new();
+        ui.hold_buttons(&mut held);
+        assert_eq!(held.get("%IX0.0"), Some(&true));
+        ui.script.clear();
+        let _ = ui.config();
+        ui.hold_buttons(&mut held);
+        assert!(
+            held.is_empty(),
+            "no control is left to release it, so it is released"
+        );
     }
 
     #[test]
