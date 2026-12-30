@@ -13,6 +13,7 @@ use novo_examples::pumping::booster::{BOOSTER_KEY, BoosterSpec};
 use novo_examples::pumping::cooling::{COOLING_KEY, CoolingSpec};
 use novo_examples::pumping::pit::{PIT_KEY, PitSpec};
 use novo_examples::pumping::pump_set::{self, PumpSet, Working, Year};
+use novo_examples::pumping::typical;
 use novo_theme::kit::{NumberField, SimSection, sim_section};
 
 use super::process_sim;
@@ -40,6 +41,15 @@ impl Sizes {
             Sizes::Pit(s) => &mut s.curve,
             Sizes::Booster(s) => &mut s.curve,
             Sizes::Cooling(s) => &mut s.curve,
+        }
+    }
+
+    /// Head one pump has to give at its design flow, m.
+    fn design_head_m(&self) -> f64 {
+        match self {
+            Sizes::Pit(s) => s.pump_head_m,
+            Sizes::Booster(s) => s.pump_head_m,
+            Sizes::Cooling(s) => s.pump_head_m,
         }
     }
 
@@ -123,6 +133,11 @@ pub(crate) struct PumpCurves {
     price: f64,
     /// The data sheet points being typed.
     points: Vec<(f64, f64)>,
+    /// A table pasted from a data sheet, and why it did not read.
+    pasted: String,
+    pasted_why: Option<String>,
+    /// Frames left to scroll the typical pumps into view after their section was opened.
+    reveal: u8,
 }
 
 impl Default for PumpCurves {
@@ -134,6 +149,9 @@ impl Default for PumpCurves {
             m3_per_day: 0.0,
             price: 0.25,
             points: Vec::new(),
+            pasted: String::new(),
+            pasted_why: None,
+            reveal: 0,
         }
     }
 }
@@ -206,11 +224,24 @@ guarantee.",
             sim_section(ui, "pump_curves", SimSection::Result, true, |ui| {
                 working(ui, &station.set, &mut state.speed);
             });
+            let header = egui::CollapsingHeader::new("Typical pumps for this duty (estimate)")
+                .id_salt("pump_curves_typical")
+                .show(ui, |ui| {
+                    if typical_pumps(ui, &mut state, station, &mut marks) {
+                        keep = Some((station.key.clone(), station.sizes.to_toml()));
+                    }
+                })
+                .header_response;
+            if header.clicked() {
+                state.reveal = 20;
+            }
+            marks.push(("pump_curves.typical", header, "Typical pumps for this duty (estimate)"));
             ui.strong("Energy in a year");
             energy(ui, &station.set, &mut state);
             egui::CollapsingHeader::new("Points of the data sheet")
                 .id_salt("pump_curves_points")
                 .show(ui, |ui| {
+                    paste(ui, &mut state);
                     if points(ui, &mut state.points, station, &mut marks) {
                         keep = Some((station.key.clone(), station.sizes.to_toml()));
                     }
@@ -404,6 +435,88 @@ fn verdict(set: &PumpSet, full: &Year, drives: &Year) -> String {
         format!(
             "A drive does not save energy here: {lift:.0} % of the head is lift, which slower pumping does not make smaller."
         )
+    }
+}
+
+/// The typical curves for the duty of one pump. True when one was taken.
+fn typical_pumps(
+    ui: &mut egui::Ui,
+    state: &mut PumpCurves,
+    station: &mut Station,
+    marks: &mut Marks,
+) -> bool {
+    let (flow, head) = (station.set.design_flow_m3h, station.sizes.design_head_m());
+    ui.label(format!(
+        "Calculated from {flow:.1} m³/h at {head:.1} m by specific speed. No maker's pump: order by the data sheet of a real one."
+    ));
+    let found = typical::typical(flow, head);
+    if found.is_empty() {
+        ui.weak("No typical centrifugal pump for this duty.");
+        return false;
+    }
+    let mut taken = false;
+    egui::Grid::new("pump_curves_typical_grid")
+        .striped(true)
+        .num_columns(6)
+        .spacing([10.0, 4.0])
+        .show(ui, |ui| {
+            for head in ["1/min", "Stages", "nq", "Wheel", "Head without flow", ""] {
+                ui.weak(head);
+            }
+            ui.end_row();
+            for (i, t) in found.iter().enumerate() {
+                ui.label(format!("{:.0}", t.rpm));
+                ui.label(t.stages.to_string());
+                ui.label(format!("{:.0}", t.nq));
+                ui.label(t.wheel());
+                ui.label(format!("{:.1} m", t.shutoff_m));
+                let button = ui.button("Use");
+                if button.clicked() {
+                    state.points.clone_from(&t.points);
+                    station.sizes.curve().clone_from(&t.points);
+                    taken = true;
+                }
+                if i == 0 {
+                    // A section that opens below the fold would hide its own buttons.
+                    if state.reveal > 0 {
+                        state.reveal -= 1;
+                        button.scroll_to_me(None);
+                        ui.ctx().request_repaint();
+                    }
+                    marks.push(("pump_curves.typical_use", button, "Use"));
+                }
+                ui.end_row();
+            }
+        });
+    taken
+}
+
+/// A table copied from a data sheet goes into the points below.
+fn paste(ui: &mut egui::Ui, state: &mut PumpCurves) {
+    ui.label("Paste a table from a data sheet: a flow in m³/h and a head in m on every line.");
+    ui.add(
+        egui::TextEdit::multiline(&mut state.pasted)
+            .hint_text("0; 24,5\n20; 21\n40; 14")
+            .desired_rows(3),
+    );
+    if ui
+        .add_enabled(
+            !state.pasted.trim().is_empty(),
+            egui::Button::new("Read the table"),
+        )
+        .clicked()
+    {
+        match typical::read_table(&state.pasted) {
+            Ok(points) => {
+                state.points = points;
+                state.pasted.clear();
+                state.pasted_why = None;
+            }
+            Err(why) => state.pasted_why = Some(why),
+        }
+    }
+    if let Some(why) = &state.pasted_why {
+        ui.colored_label(crate::theme::ui_palette().error, why);
     }
 }
 
