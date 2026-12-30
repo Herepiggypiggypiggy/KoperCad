@@ -287,14 +287,6 @@ fn bundle_factor(n: usize) -> f64 {
     }
 }
 
-/// How many equal cables run side by side as one (the property `parallel`, 1 when absent).
-fn parallel_count(props: &novo_core::Properties) -> usize {
-    match props.get("parallel") {
-        Some(Value::Float(p)) if *p >= 1.0 => p.round() as usize,
-        _ => 1,
-    }
-}
-
 /// The named entries of an enclosure (`entry.<name>` properties) and what could not be read.
 pub fn entries(project: &Project, structure: StructureId) -> (Vec<Entry>, Vec<String>) {
     let Some(s) = project.get::<novo_core::Structure>(structure) else {
@@ -341,7 +333,7 @@ pub fn cable_need(project: &Project, cable: novo_core::CableId, near: Point) -> 
     });
     // Cables in parallel pass the wall together in one opening: the circle around the bundle of equal
     // cables (the same packing figures as for the cores of one cable).
-    let od = match (od, parallel_count(&c.properties)) {
+    let od = match (od, novo_core::parallel_count(&c.properties) as usize) {
         (Some(od), n) if n > 1 => Some((od * bundle_factor(n)).ceil()),
         (od, _) => od,
     };

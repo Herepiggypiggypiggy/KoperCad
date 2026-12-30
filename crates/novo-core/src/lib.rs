@@ -87,7 +87,7 @@ pub use entity::{
     Part, PeOverride, Pin, PinFeed, PinRef, Potential, PotentialKind, PotentialRules, PotentialSet,
     PotentialSpec, PotentialSystem, ProjectInfo, ProjectRules, Properties, Rail, RailKind,
     Revision, SameName, Structure, SymbolInstance, SymbolKey, SymbolRole, Terminal, TerminalKind,
-    TerminalRules, Text, TextAnchor, TextContent, TextPlacement, Value, Wire,
+    TerminalRules, Text, TextAnchor, TextContent, TextPlacement, Value, Wire, parallel_count,
 };
 pub use error::{ModelError, Result};
 pub use geom::{Direction, Placement, Point, Rotation};

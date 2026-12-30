@@ -28,6 +28,18 @@ pub enum Value {
     Text(String),
 }
 
+/// How many equal cables run side by side as one: the property `parallel` on a cable or one of its
+/// wires, stored as a whole number (typed in the property sheet) or as a float (written by a
+/// generator). 1 when the property is absent or below 1. One reader for the cable lists, the bill,
+/// the cable entries, the wire lists and the fault calculations.
+pub fn parallel_count(properties: &Properties) -> u32 {
+    match properties.get("parallel") {
+        Some(Value::Int(n)) if *n >= 1 => u32::try_from(*n).unwrap_or(1),
+        Some(Value::Float(n)) if *n >= 1.0 => n.round() as u32,
+        _ => 1,
+    }
+}
+
 impl From<bool> for Value {
     fn from(v: bool) -> Self {
         Value::Bool(v)

@@ -189,9 +189,43 @@ fn a_400_a_supply_stays_one_cable() {
     assert_eq!(cable.length_m, Some(12.0));
 }
 
-/// Every reachable size of the planning ladder (4000 A needs 56 drives of 37 kW, above the 48 feeders
-/// the generator takes) builds as a whole project: a switch of 2000 A or more once
-/// failed on the wall entry for the trunking (hole above the limit).
+/// Every size of the planning ladder builds as a whole project: a switch of 2000 A or more once
+/// failed on the wall entry for the trunking (hole above the limit). The largest size, 4000 A, is
+/// reached with a diversity of 1.0 (about 39 drives of 37 kW and more; the wizard takes 0.1 to 1),
+/// at the default 0.7 it would need 56, above the 48 feeders the generator takes in sections of three.
+fn ladder_step(target_a: u32, drives: usize, diversity: f64) {
+    // Drive feeders of 37 kW: about 1.26 A per kW at 0.7 diversity.
+    let b = lineup_from_rows(
+        &[FeederRow {
+            starter: "drive".into(),
+            ..row(drives, 37.0)
+        }],
+        &SupplyInput {
+            diversity,
+            ..supply()
+        },
+    )
+    .unwrap_or_else(|e| panic!("{target_a} A: {e:?}"));
+    assert!(
+        b.lineup.incomer.rated_a == target_a,
+        "{target_a}: {:?}",
+        b.lineup.incomer
+    );
+    let spec = b.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec)
+        .unwrap_or_else(|e| panic!("{} A does not build: {e:?}", b.lineup.incomer.rated_a));
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let issues = novo_reports::issues::open(doc.project());
+    assert!(
+        issues
+            .iter()
+            .all(|f| !format!("{f:?}").contains("CableEntry")),
+        "{} A: {issues:?}",
+        b.lineup.incomer.rated_a
+    );
+}
+
 #[test]
 fn the_ladder_builds_as_whole_projects_with_a_clean_supply() {
     for (target_a, drives) in [
@@ -204,32 +238,128 @@ fn the_ladder_builds_as_whole_projects_with_a_clean_supply() {
         (2500, 40),
         (3200, 48),
     ] {
-        // Drive feeders of 37 kW: about 1.26 A per kW at 0.7 diversity.
-        let b = lineup_from_rows(
-            &[FeederRow {
-                starter: "drive".into(),
-                ..row(drives, 37.0)
-            }],
-            &supply(),
-        )
-        .unwrap_or_else(|e| panic!("{target_a} A: {e:?}"));
-        assert!(
-            b.lineup.incomer.rated_a == target_a,
-            "{target_a}: {:?}",
-            b.lineup.incomer
+        ladder_step(target_a, drives, 0.7);
+    }
+}
+
+/// The largest size (about 20 minutes in a debug build, so a test of its own that runs beside the others).
+#[test]
+fn the_4000_a_size_builds_as_a_whole_project() {
+    ladder_step(4000, 44, 1.0);
+}
+
+/// The wire list and the wire production count the wires of the supply run in parallel: the shop
+/// cuts three pieces of 150 mm2 per phase for a 630 A switch, not one.
+#[test]
+fn the_wire_list_and_the_production_show_the_parallel_count() {
+    use novo_reports::Report;
+    let (_, doc) = built(40);
+    for out in [
+        novo_reports::WireList.generate(doc.project()),
+        novo_reports::WireCut.generate(doc.project()),
+    ] {
+        let csv = novo_reports::to_csv(
+            &out,
+            &novo_reports::CsvOptions {
+                bom: false,
+                ..Default::default()
+            },
         );
-        let spec = b.lineup.build_spec().unwrap();
-        let mut doc = Document::default();
-        novo_examples::build::build_spec(&mut doc, &spec)
-            .unwrap_or_else(|e| panic!("{} A does not build: {e:?}", b.lineup.incomer.rated_a));
-        novo_examples::calc_inputs::complete(&mut doc).unwrap();
-        let issues = novo_reports::issues::open(doc.project());
+        let line = csv
+            .lines()
+            .find(|l| l.contains("X0") && l.contains("Q0") && l.contains("150"))
+            .unwrap_or_else(|| panic!("no X0 to Q0 line in {}: {csv}", out.report));
         assert!(
-            issues
-                .iter()
-                .all(|f| !format!("{f:?}").contains("CableEntry")),
-            "{} A: {issues:?}",
-            b.lineup.incomer.rated_a
+            line.contains("3 × 150") || line.contains(",3,"),
+            "{}: {line}",
+            out.report
         );
     }
+}
+
+/// The cut list says how many pieces: three of 150 mm2 per phase for a 630 A switch, with the total
+/// counted that way.
+#[test]
+fn the_cut_list_counts_the_pieces_of_the_parallel_run() {
+    use novo_reports::Report;
+    let (_, doc) = built(40);
+    let out = novo_reports::CutList::default().generate(doc.project());
+    let csv = novo_reports::to_csv(
+        &out,
+        &novo_reports::CsvOptions {
+            bom: false,
+            ..Default::default()
+        },
+    );
+    assert!(csv.contains("Qty"), "no Qty column in the cut list: {csv}");
+    let line = csv
+        .lines()
+        .find(|l| l.contains("X0") && l.contains("Q0"))
+        .unwrap_or_else(|| panic!("no X0 to Q0 wire in the cut list: {csv}"));
+    assert!(line.contains(",3,"), "three pieces expected: {line}");
+}
+
+/// Busbar trunking is no wire to cut and no cable with cores: nothing in the cut list or the wire
+/// production, and the cable list calls it what it is.
+#[test]
+fn trunking_is_no_wire_to_cut() {
+    use novo_reports::Report;
+    // 20 drives of 37 kW need the 1250 A switch, which is fed by trunking.
+    let b = lineup_from_rows(
+        &[FeederRow {
+            starter: "drive".into(),
+            ..row(20, 37.0)
+        }],
+        &supply(),
+    )
+    .unwrap();
+    assert_eq!(b.lineup.incomer.rated_a, 1250, "{:?}", b.lineup.incomer);
+    let spec = b.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    for out in [
+        novo_reports::CutList::default().generate(doc.project()),
+        novo_reports::WireCut.generate(doc.project()),
+        novo_reports::WireList.generate(doc.project()),
+    ] {
+        let csv = novo_reports::to_csv(
+            &out,
+            &novo_reports::CsvOptions {
+                bom: false,
+                ..Default::default()
+            },
+        );
+        assert!(
+            !csv.lines().any(|l| l.contains("-W0")),
+            "{}: trunking listed as wire: {csv}",
+            out.report
+        );
+    }
+    let cable = doc
+        .project()
+        .cables()
+        .find(|c| c.tag.to_string().ends_with("-W0"))
+        .unwrap();
+    assert!(
+        novo_cables::type_label(doc.project(), cable).starts_with("busbar trunking"),
+        "{}",
+        novo_cables::type_label(doc.project(), cable)
+    );
+}
+
+/// The count is read the same way whether it is a float (a generator) or a whole number (typed in
+/// the property sheet).
+#[test]
+fn the_parallel_count_reads_whole_numbers_and_floats() {
+    use novo_core::{Properties, Value, parallel_count};
+    let mut p = Properties::new();
+    assert_eq!(parallel_count(&p), 1);
+    p.insert("parallel".into(), Value::Int(4));
+    assert_eq!(parallel_count(&p), 4);
+    p.insert("parallel".into(), Value::Float(3.0));
+    assert_eq!(parallel_count(&p), 3);
+    p.insert("parallel".into(), Value::Int(0));
+    assert_eq!(parallel_count(&p), 1);
+    p.insert("parallel".into(), Value::Text("3".into()));
+    assert_eq!(parallel_count(&p), 1);
 }

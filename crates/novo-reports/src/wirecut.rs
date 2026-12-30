@@ -138,6 +138,8 @@ pub struct WireCutJob {
     /// the wire number. The schedules keep the number.
     pub sleeve: String,
     pub cross_section_mm2: Option<f64>,
+    /// How many equal pieces are cut: the wire's `parallel` property (cables in parallel), else 1.
+    pub pieces: u32,
     pub colour: String,
     /// The wire's routed length with the service loops, in whole millimetres
     /// (the wire list's cut length).
@@ -502,6 +504,12 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
             WireCutJob {
                 wires: item.wires.iter().map(|w| w.id).collect(),
                 cross_section_mm2: section,
+                pieces: item
+                    .wires
+                    .iter()
+                    .map(|w| novo_core::parallel_count(&w.properties))
+                    .max()
+                    .unwrap_or(1),
                 colour: join_distinct(item.wires.iter().filter_map(|w| {
                     w.color
                         .clone()
@@ -794,7 +802,7 @@ fn job_cells(n: usize, j: &WireCutJob) -> Vec<Cell> {
     vec![
         Cell::Int(n as i64),
         Cell::text(j.number.clone()),
-        Cell::Int(1),
+        Cell::Int(i64::from(j.pieces)),
         j.cross_section_mm2.into(),
         Cell::text(j.colour.clone()),
         Cell::Number(j.cut_mm),
@@ -956,8 +964,8 @@ impl Report for WireCut {
                 j.colour.clone(),
             );
             let e = stock.entry(key).or_default();
-            e.0 += 1;
-            e.1 += j.cut_mm;
+            e.0 += j.pieces as usize;
+            e.1 += j.cut_mm * f64::from(j.pieces);
         }
         let mut stock_rows: Vec<_> = stock.into_iter().collect();
         stock_rows.sort_by(|a, b| {

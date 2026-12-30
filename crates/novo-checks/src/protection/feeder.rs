@@ -161,9 +161,7 @@ impl std::ops::Add for Zw {
 fn wire_z(project: &Project, wire: &Wire) -> Option<Zw> {
     let length = crate::calc_checks::wire_length(project, wire)?;
     let section = crate::calc_checks::wire_section(project, wire)?;
-    let parallel = super::model::number(&wire.properties, "parallel")
-        .filter(|p| *p >= 1.0)
-        .map_or(1, |p| p as u32);
+    let parallel = novo_core::parallel_count(&wire.properties);
     let pe_mm2 = crate::calc_checks::protective_section(project, wire).unwrap_or(section);
     let b = Branch::cable_of(
         crate::calc_checks::wire_conductor(project, wire),

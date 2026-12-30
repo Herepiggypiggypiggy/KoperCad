@@ -38,6 +38,14 @@ pub const TERM: &str = "iec/terminals/terminal";
 pub const TERM_PE: &str = "iec/terminals/terminal_pe";
 pub const TERM_N: &str = "iec/terminals/terminal_n";
 
+/// Marks a wire as part of a busbar trunking run: it is no wire to cut, list or order.
+fn mark_trunking(kit: &mut Kit<'_, '_>, wire: novo_core::WireId) {
+    let _ = kit.tx.update::<novo_core::Wire>(wire, |w| {
+        w.properties
+            .insert("trunking".into(), novo_core::Value::Bool(true));
+    });
+}
+
 /// A supply wire: sized to `mm2`, or left without a size for busbar trunking (`trunk`), which has no
 /// conductor section to state.
 fn supply_wire(
@@ -48,7 +56,9 @@ fn supply_wire(
     trunk: bool,
 ) -> novo_core::WireId {
     if trunk {
-        kit.wire(a, b)
+        let w = kit.wire(a, b);
+        mark_trunking(kit, w);
+        w
     } else {
         kit.wire_mm2(a, b, mm2)
     }
@@ -120,7 +130,9 @@ pub fn supply_page(
             _ => &[],
         };
         let w = kit.wire_via((*t, "2"), (q0, pole), corners);
-        if !trunk {
+        if trunk {
+            mark_trunking(kit, w);
+        } else {
             kit.set_mm2(w, mm2);
         }
         phase_wires.push(w);
@@ -169,8 +181,9 @@ pub fn supply_page(
         },
     )?;
     if parallel > 1 {
-        // The run is 12 m long, each of the cables; the calculations read `parallel` on the phase wires
-        // (before X0, X0 to Q0 and behind Q0: the phase impedance is divided by it) and the bill of materials multiplies the length
+        // The run is 12 m long, each of the cables; the fault-current calculation reads `parallel` on the
+        // phase wires (before X0, X0 to Q0 and behind Q0: the phase impedance is divided by it; the
+        // voltage drop and the cable rating still take one cable) and the bill of materials multiplies the length
         // by it on the cable.
         let n = f64::from(parallel);
         kit.tx.update::<novo_core::Cable>(supply, |c| {
@@ -190,6 +203,8 @@ pub fn supply_page(
             for core in &mut c.cores {
                 core.cross_section_mm2 = None;
             }
+            c.properties
+                .insert("trunking".into(), novo_core::Value::Bool(true));
         })?;
     }
     // With the switch rating known, the terminals are the block that holds the cable and the

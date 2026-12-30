@@ -190,7 +190,19 @@ impl WireList {
             let sections = cross_sections(&members);
             let cross_section = match sections.as_slice() {
                 [] => Cell::Empty,
-                [single] => Cell::Number(*single),
+                [single] => {
+                    // Cables in parallel: the cross-section of one, and how many of them.
+                    let parallel = members
+                        .iter()
+                        .map(|w| novo_core::parallel_count(&w.properties))
+                        .max()
+                        .unwrap_or(1);
+                    if parallel >= 2 {
+                        Cell::text(format!("{parallel} × {single}"))
+                    } else {
+                        Cell::Number(*single)
+                    }
+                }
                 many => Cell::text(join_distinct(many.iter().map(f64::to_string))),
             };
             let potential = netlist
@@ -373,7 +385,11 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
         .enumerate()
         .map(|(i, p)| (p.id, i))
         .collect();
-    let mut wires: Vec<&Wire> = project.wires().collect();
+    // A wire of a busbar trunking run is no wire to cut, list or order.
+    let mut wires: Vec<&Wire> = project
+        .wires()
+        .filter(|w| !w.properties.contains_key("trunking"))
+        .collect();
     wires.sort_by_key(|w| w.id);
 
     // Physical pins stay apart; everything else joins its wires.
