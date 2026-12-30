@@ -1,0 +1,10 @@
+@title The pin numbers of every pole stand in line, just below their pins (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# The golden motor starter stores no pin directions: 3 and 5 stood above their pins, beside the
+# wire numbers, while 1 stood below.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+text zoom to fit
+wait 10
+shot 01-page

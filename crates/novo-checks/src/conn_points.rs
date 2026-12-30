@@ -88,7 +88,23 @@ fn unusable_range(project: &Project, pin: PinRef) -> Option<String> {
     })
 }
 
-fn wire_section(project: &Project, wire: &Wire) -> Option<f64> {
+/// The terminal block of the shared ladder behind a terminal's connection
+/// point: type, largest conductor and rated current.
+pub(crate) fn ladder_block_at(project: &Project, pin: PinRef) -> Option<(&'static str, f64, f64)> {
+    let is_terminal = project
+        .symbol(pin.symbol)
+        .is_some_and(|s| matches!(s.role, SymbolRole::Terminal { .. }));
+    if !is_terminal {
+        return None;
+    }
+    let (_, part_ids) = parts_at(project, pin)?;
+    part_ids.into_iter().find_map(|id| {
+        let part = project.part(id)?;
+        novo_parts::ladder_block(&part.manufacturer, &part.order_number)
+    })
+}
+
+pub(crate) fn wire_section(project: &Project, wire: &Wire) -> Option<f64> {
     wire.cross_section_mm2.or_else(|| {
         let (cable, core) = project.core_of_wire(wire.id)?;
         project.cable(cable)?.cores.get(core)?.cross_section_mm2
@@ -110,6 +126,8 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     let mut count: BTreeMap<(SymbolId, u16), Vec<&Wire>> = BTreeMap::new();
     let mut warned: std::collections::BTreeSet<(SymbolId, u16)> = Default::default();
+    // A block is named once, however many conductors it is too small for.
+    let mut blocks_named: std::collections::BTreeSet<String> = Default::default();
     for wire in project.wires() {
         let section = wire_section(project, wire);
         for end in [wire.from, wire.to] {
@@ -133,13 +151,34 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     ),
                 ));
             }
-            let Some(point) = point_data(project, at_pin) else {
-                continue;
-            };
             let label = wire
                 .number
                 .as_deref()
                 .map_or_else(|| "A wire".to_owned(), |n| format!("Wire {n}"));
+            // A terminal block of the shared ladder is judged even where its
+            // part carries no connection data of its own.
+            let stated = point_data(project, at_pin).is_some_and(|p| p.data.wire_mm2.is_some());
+            if !stated
+                && let Some(mm2) = section
+                && let Some((block, max, _)) = ladder_block_at(project, at_pin)
+                && mm2 > max + EPS
+                && blocks_named.insert(place.to_string())
+            {
+                let mut p = Problem::new(
+                    ProblemKind::WireRange,
+                    vec![AnyId::from(wire.id), AnyId::from(symbol)],
+                    format!(
+                        "{label} ({} mm²) does not fit {place}, a {block} block for up to {} mm²: use a larger block or land the cable on the device",
+                        number(mm2),
+                        number(max)
+                    ),
+                );
+                p.severity = Severity::Error;
+                out.push(p);
+            }
+            let Some(point) = point_data(project, at_pin) else {
+                continue;
+            };
             let marks = || vec![AnyId::from(wire.id), AnyId::from(symbol)];
             if let (Some(mm2), Some((lo, hi))) = (section, point.data.wire_mm2) {
                 let source = point.source_text();
