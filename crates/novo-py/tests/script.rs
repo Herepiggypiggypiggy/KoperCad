@@ -367,7 +367,7 @@ fn revisions_and_compare_read_the_kept_snapshots() {
         .unwrap();
     let mut session = Session::create(&path, doc.project()).unwrap();
     let rule = IndexRule::Letters;
-    issue_revision(&mut doc, &mut session, rule, "2026-10-15", "TV", "First").unwrap();
+    issue_revision(&mut doc, &mut session, rule, "2026-10-15", "AB", "First").unwrap();
     let (_, changes) = doc
         .transact("Edit", |tx| {
             tx.update::<Device>(k1, |d| d.description = "Pump relay".into())

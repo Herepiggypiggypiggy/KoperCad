@@ -29,6 +29,46 @@ pub fn location(project: &Project, end: Endpoint) -> Option<Vec<String>> {
     Some(project.page(symbol.page)?.structure.location.clone())
 }
 
+/// The device pin a continuation stands for: an end on an interruption point, or on the feed
+/// symbol of a signal potential, is only where the drawing goes on elsewhere. When exactly one
+/// device pin is wired to the other points of the same name, the core lands there. `None` for any
+/// other end, and when there is no such pin or more than one.
+pub(crate) fn continued(project: &Project, end: Endpoint) -> Option<Endpoint> {
+    let start = end.as_pin()?.symbol;
+    let key = continuation(project, start)?;
+    let others: std::collections::BTreeSet<_> = project
+        .symbols()
+        .filter(|s| s.id != start && continuation(project, s.id).as_ref() == Some(&key))
+        .map(|s| s.id)
+        .collect();
+    let mut found = None;
+    for wire in project.wires() {
+        for (near, far) in [(wire.from, wire.to), (wire.to, wire.from)] {
+            let on_other = near.as_pin().is_some_and(|p| others.contains(&p.symbol));
+            if !on_other || owner(project, far).is_none() {
+                continue;
+            }
+            if found.is_some_and(|f| f != far) {
+                return None;
+            }
+            found = Some(far);
+        }
+    }
+    found
+}
+
+/// What makes two symbols the same continuation.
+fn continuation(project: &Project, symbol: novo_core::SymbolId) -> Option<String> {
+    match &project.symbol(symbol)?.role {
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        SymbolRole::PotentialFeed { potential } => {
+            let potential = project.potential(*potential)?;
+            (potential.kind == novo_core::PotentialKind::Signal).then(|| potential.name.clone())
+        }
+        _ => None,
+    }
+}
+
 /// A location as text: `+CAB`, `+A1+FLD`; empty for no location.
 pub fn location_text(levels: &[String]) -> String {
     DeviceTag {

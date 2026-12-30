@@ -267,7 +267,15 @@ pub(crate) fn run(cmd: Addons, out: &mut dyn Write) -> Result<i32, Failure> {
                         enable: !disabled,
                     },
                 )
-                .map_err(fail)?;
+                .map_err(|e| match e {
+                    // The shared message speaks of the window's tick box.
+                    novo_addons::AddonError::NotAccepted => Failure::new(
+                        exit::READ,
+                        "this add-on is not signed by a publisher you trust; \
+                         pass --trust-unsigned to install it anyway",
+                    ),
+                    e => fail(e),
+                })?;
             let a = &i.package.manifest.addon;
             print(out, &format!("Installed {} {}", a.name, a.version))?;
             Ok(exit::OK)

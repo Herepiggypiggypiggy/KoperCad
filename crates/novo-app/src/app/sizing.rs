@@ -11,7 +11,7 @@ use eframe::egui;
 use novo_core::MountingPlate;
 use novo_layout::sizing::{
     EnclosureCatalog, EnclosureKind, EnclosureSize, Installation, Material, Note, Recommendation,
-    SizingDevice, SizingRequest, recommend,
+    SizingDevice, SizingRequest, Thermal, recommend,
 };
 
 /// File name inside the KoperCAD folder under `%APPDATA%`.
@@ -319,47 +319,90 @@ pub(super) fn use_enclosure_ask(e: &EnclosureSize) -> super::cabinet::Ask {
 }
 
 /// The lines of the result block, without styling: what is recommended and
-/// what the heat balance says.
-pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
+/// what the heat balance says. A size over the inside limit is never the
+/// recommendation: it is named only as a box that needs cooling.
+pub(super) fn result_lines(rec: &Recommendation, req: &SizingRequest) -> Vec<String> {
     let mut lines = vec![format!(
         "Plate needed: {:.0} cm2 with gaps, ducts and free space",
         rec.required_plate_area / 100.0
     )];
-    match (&rec.enclosure, &rec.thermal) {
-        (Some(e), Some(t)) => {
+    let (Some(smallest), Some(smallest_heat)) = (&rec.enclosure, &rec.thermal) else {
+        lines.push(loss_line(rec.loss));
+        return lines;
+    };
+    let describe = |e: &EnclosureSize| {
+        format!(
+            "{} ({} x {} x {} mm), plate {} x {} mm",
+            e.name, e.width, e.height, e.depth, e.plate_width, e.plate_height
+        )
+    };
+    let inside = |t: &Thermal| {
+        format!(
+            "Inside at the highest ambient: {:.0} C",
+            t.inside_temperature
+        )
+    };
+    match rec.passing() {
+        Some((e, t)) => {
+            lines.push(format!("Enclosure: {}", describe(e)));
+            if let Some(fill) = rec.fill {
+                // `fill` is that of the smallest box; a larger one is emptier.
+                lines.push(format!(
+                    "Plate fill: {:.0}%",
+                    fill * smallest.plate_area() / e.plate_area() * 100.0
+                ));
+            }
+            lines.push(loss_line(t.loss));
+            lines.push(inside(t));
+            lines.push("Natural cooling is enough.".to_owned());
+            if e.name != smallest.name {
+                lines.push(format!(
+                    "{} also holds the devices, but reaches {:.0} C inside, over the {:.0} C limit, without cooling.",
+                    smallest.name, smallest_heat.inside_temperature, req.inside_max
+                ));
+                lines.push(cooling_line(smallest_heat));
+            }
+        }
+        None => {
             lines.push(format!(
-                "Enclosure: {} ({} x {} x {} mm), plate {} x {} mm",
-                e.name, e.width, e.height, e.depth, e.plate_width, e.plate_height
+                "No size in your list stays within {:.0} C inside at {:.0} C outside.",
+                req.inside_max, req.ambient_max
+            ));
+            lines.push(format!(
+                "Smallest that holds the devices: {}",
+                describe(smallest)
             ));
             if let Some(fill) = rec.fill {
                 lines.push(format!("Plate fill: {:.0}%", fill * 100.0));
             }
-            lines.push(loss_line(t.loss));
-            lines.push(format!(
-                "Inside at the highest ambient: {:.0} C",
-                t.inside_temperature
-            ));
-            if t.natural_ok {
-                lines.push("Natural cooling is enough.".to_owned());
-            } else if t.fan_airflow.is_none() {
+            lines.push(loss_line(smallest_heat.loss));
+            lines.push(inside(smallest_heat));
+            if smallest_heat.fan_airflow.is_none() {
                 // No allowed difference (the inside limit is not above the
-                // highest ambient): no amount of cooling reaches it.
+                // highest ambient): neither a fan nor a bigger box reaches it.
                 lines.push(
-                    "The inside limit is not above the highest ambient: no cooling can reach it."
+                    "The inside limit is not above the highest ambient: no cooling can reach it with outside air. Use a cooling unit or raise the limit."
                         .to_owned(),
                 );
             } else {
-                let mut line = format!("Needs about {:.0} W of cooling", t.cooling_needed);
-                if let Some(flow) = t.fan_airflow {
-                    line.push_str(&format!(", or a fan of about {flow:.0} m3/h"));
-                }
-                line.push('.');
-                lines.push(line);
+                lines.push(cooling_line(smallest_heat));
+                lines.push(
+                    "Or add a larger or a metal enclosure to your list: it gives off more heat."
+                        .to_owned(),
+                );
             }
         }
-        _ => lines.push(loss_line(rec.loss)),
     }
     lines
+}
+
+fn cooling_line(t: &Thermal) -> String {
+    let mut line = format!("Needs about {:.0} W of cooling", t.cooling_needed);
+    if let Some(flow) = t.fan_airflow {
+        line.push_str(&format!(", or a fan of about {flow:.0} m3/h"));
+    }
+    line.push('.');
+    line
 }
 
 /// The Size enclosure tab of the Cabinet's right panel. Returns the lesson the
@@ -471,25 +514,17 @@ fn show_panel(
         let rec = recommend(devices, &state.catalog, &state.request());
         // The button comes before the text: a long result or a short window
         // never pushes it out of reach.
-        if let Some(e) = &rec.enclosure {
-            // Never shrink the plate under devices already placed.
-            let fits = plate.is_none_or(|p| p.width <= e.plate_width && p.height <= e.plate_height);
-            let button = ui.add_enabled(
-                fits,
-                egui::Button::new(format!("Use {}", e.name)).frame_when_inactive(false),
-            );
-            let button = if fits {
-                button.on_hover_text(
-                    "Stores this enclosure's plate, inside size and wall for this panel (one undo step). Heat needs them.",
-                )
-            } else {
-                button.on_disabled_hover_text(
-                    "The plate of this panel is bigger than this enclosure's plate. Pick a larger enclosure, or set the inside size under Inside and door.",
-                )
-            };
-            if button.clicked() {
-                state.use_enclosure = Some(e.clone());
-            }
+        // The recommended size passes the limit; when none does, the button
+        // says that the box needs cooling.
+        let pick = match rec.passing() {
+            Some((e, _)) => Some((format!("Use {}", e.name), e)),
+            None => rec
+                .enclosure
+                .as_ref()
+                .map(|e| (format!("Use {} and add cooling", e.name), e)),
+        };
+        if let Some((label, e)) = pick {
+            use_button(ui, state, plate, &label, e);
         }
         if let Some(plate) = plate {
             // What Place all really needs wins over the area sum.
@@ -509,8 +544,15 @@ fn show_panel(
             }
             ui.add_space(4.0);
         }
-        for line in result_lines(&rec) {
+        for line in result_lines(&rec, &state.request()) {
             ui.label(line);
+        }
+        // The smaller box stays a choice for someone who plans the cooling.
+        if let (Some(smallest), Some((passing, _))) = (&rec.enclosure, rec.passing())
+            && smallest.name != passing.name
+        {
+            let label = format!("Use {} with cooling", smallest.name);
+            use_button(ui, state, plate, &label, smallest);
         }
         if let Some(text) = &left {
             ui.add_space(4.0);
@@ -518,7 +560,7 @@ fn show_panel(
         }
         if !rec.notes.is_empty() {
             ui.add_space(4.0);
-            for note in &rec.notes {
+            for note in rec.notes.iter().filter(|n| !said_above(n)) {
                 ui.weak(note_text(note));
             }
         }
@@ -556,6 +598,39 @@ fn show_panel(
     );
     if enclosures.clicked() {
         state.editor_open = true;
+    }
+}
+
+/// The notes about natural cooling, which the result lines already say.
+pub(super) fn said_above(note: &Note) -> bool {
+    matches!(
+        note,
+        Note::LargerCoolsNaturally(_) | Note::NoneCoolsNaturally
+    )
+}
+
+/// "Use <size>": stores that enclosure for the panel's cabinet.
+fn use_button(
+    ui: &mut egui::Ui,
+    state: &mut SizingState,
+    plate: Option<MountingPlate>,
+    label: &str,
+    e: &EnclosureSize,
+) {
+    // Never shrink the plate under devices already placed.
+    let fits = plate.is_none_or(|p| p.width <= e.plate_width && p.height <= e.plate_height);
+    let button = ui.add_enabled(fits, egui::Button::new(label).frame_when_inactive(false));
+    let button = if fits {
+        button.on_hover_text(
+                    "Stores this enclosure's plate, inside size and wall for this panel (one undo step). Heat needs them.",
+                )
+    } else {
+        button.on_disabled_hover_text(
+                    "The plate of this panel is bigger than this enclosure's plate. Pick a larger enclosure, or set the inside size under Inside and door.",
+                )
+    };
+    if button.clicked() {
+        state.use_enclosure = Some(e.clone());
     }
 }
 
@@ -885,14 +960,43 @@ mod tests {
         state.import("Small;400;500;210;350;450;10;steel\n");
         let cool = recommend(&[device(1.0)], &state.catalog, &state.request());
         assert!(
-            result_lines(&cool)
+            result_lines(&cool, &state.request())
                 .iter()
                 .any(|l| l == "Natural cooling is enough.")
         );
         let hot = recommend(&[device(400.0)], &state.catalog, &state.request());
-        let lines = result_lines(&hot).join("\n");
+        let lines = result_lines(&hot, &state.request()).join("\n");
         assert!(lines.contains("Needs about"), "{lines}");
         assert!(lines.contains("m3/h"), "{lines}");
+    }
+
+    #[test]
+    fn a_size_over_the_inside_limit_is_never_the_recommendation() {
+        let mut state = SizingState::new();
+        state.path = None;
+        state.catalog.add_starter();
+        let request = state.request();
+        for loss in [1.0, 50.0, 180.0, 400.0, 3000.0, 100_000.0] {
+            let rec = recommend(&[device(loss)], &state.catalog, &request);
+            let lines = result_lines(&rec, &request).join("\n");
+            let recommended = lines.lines().find(|l| l.starts_with("Enclosure: "));
+            match rec.passing() {
+                Some((e, t)) => {
+                    assert!(t.inside_temperature <= request.inside_max, "{lines}");
+                    let line = recommended.expect("a recommendation");
+                    assert!(line.contains(&e.name), "{lines}");
+                }
+                None => {
+                    assert!(recommended.is_none(), "{lines}");
+                    assert!(
+                        lines.contains("No size in your list stays within"),
+                        "{lines}"
+                    );
+                    assert!(lines.contains("a fan of about"), "{lines}");
+                    assert!(lines.contains("metal enclosure"), "{lines}");
+                }
+            }
+        }
     }
 
     #[test]
@@ -903,7 +1007,7 @@ mod tests {
         state.ambient = 50.0;
         state.inside = 40.0;
         let rec = recommend(&[device(400.0)], &state.catalog, &state.request());
-        let lines = result_lines(&rec).join("\n");
+        let lines = result_lines(&rec, &state.request()).join("\n");
         assert!(lines.contains("no cooling can reach it"), "{lines}");
         assert!(!lines.contains("Needs about"), "{lines}");
     }

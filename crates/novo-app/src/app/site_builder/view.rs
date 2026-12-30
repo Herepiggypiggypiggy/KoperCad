@@ -9,6 +9,64 @@ use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
 const PORT_HIT: f32 = 9.0;
+/// The least distance on screen between two ports on one edge of a machine, so that each can
+/// be told apart and clicked when the view is zoomed out.
+const PORT_GAP: f32 = 11.0;
+
+/// Pushes one machine's ports apart along their edge when the zoom has drawn them closer
+/// than [`PORT_GAP`]. The middle of each edge's ports stays where it was.
+pub(super) fn spread_ports(spots: &mut [(PortRef, PortKind, Pos2)]) {
+    for side in 0..3 {
+        let on: Vec<usize> = (0..spots.len())
+            .filter(|&n| logic::port_side(spots[n].1) == side)
+            .collect();
+        let (Some(&a), Some(&b)) = (on.first(), on.last()) else {
+            continue;
+        };
+        let along_x = side == 2;
+        let at = |p: Pos2| if along_x { p.x } else { p.y };
+        let (lo, hi) = (at(spots[a].2), at(spots[b].2));
+        let gaps = (on.len() - 1) as f32;
+        if gaps == 0.0 || (hi - lo) >= gaps * PORT_GAP {
+            continue;
+        }
+        let start = (lo + hi) / 2.0 - gaps * PORT_GAP / 2.0;
+        for (k, &n) in on.iter().enumerate() {
+            let v = start + k as f32 * PORT_GAP;
+            if along_x {
+                spots[n].2.x = v;
+            } else {
+                spots[n].2.y = v;
+            }
+        }
+    }
+}
+
+/// The last message (linked, refused and why), over the foot of the plan. It takes no room in
+/// the layout, so the plan does not move under the pointer when a long one appears.
+fn notice(ui: &mut egui::Ui, win: &SiteBuilder, canvas: Rect) {
+    let Some(text) = &win.notice else {
+        return;
+    };
+    let p = ui_palette();
+    let area = canvas.shrink(6.0);
+    let mut over = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(area)
+            .layout(egui::Layout::bottom_up(egui::Align::Min)),
+    );
+    egui::Frame::new()
+        .fill(p.raised)
+        .inner_margin(4.0)
+        .corner_radius(3.0)
+        .show(&mut over, |ui| {
+            ui.add(
+                egui::Label::new(egui::RichText::new(text).color(p.text_secondary))
+                    .wrap()
+                    .selectable(false),
+            );
+        });
+}
 
 /// Colour and dash of a link type: one palette role each, so a drawing reads
 /// the same on every site.
@@ -21,20 +79,6 @@ pub(super) fn link_style(kind: LinkKind) -> (Color32, bool, &'static str) {
         LinkKind::Safety => (p.warning, false, "Safety"),
         LinkKind::Bus => (p.text_secondary, true, "Bus"),
         LinkKind::Process => (p.success, false, "Process"),
-    }
-}
-
-fn kind_word(k: PortKind) -> &'static str {
-    match k {
-        PortKind::PowerIn => "power in",
-        PortKind::PowerOut => "power out",
-        PortKind::SignalIn => "signal in",
-        PortKind::SignalOut => "signal out",
-        PortKind::Interlock => "interlock",
-        PortKind::Safety => "safety",
-        PortKind::Bus => "bus",
-        PortKind::ProcessIn => "process in",
-        PortKind::ProcessOut => "process out",
     }
 }
 
@@ -60,6 +104,27 @@ fn area_label(code: &str, name: &str, kind: AreaKind) -> String {
     }
 }
 
+const ALL_LINKS: [LinkKind; 6] = [
+    LinkKind::Power,
+    LinkKind::Signal,
+    LinkKind::Interlock,
+    LinkKind::Safety,
+    LinkKind::Bus,
+    LinkKind::Process,
+];
+
+/// The named views of the plan.
+const LAYERS: [(&str, &[LinkKind]); 5] = [
+    ("Everything", &ALL_LINKS),
+    ("Power", &[LinkKind::Power]),
+    (
+        "Control",
+        &[LinkKind::Signal, LinkKind::Interlock, LinkKind::Safety],
+    ),
+    ("Network", &[LinkKind::Bus]),
+    ("Process", &[LinkKind::Process]),
+];
+
 const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::ControlRoom,
     AreaKind::MccRoom,
@@ -69,6 +134,25 @@ const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::Warehouse,
     AreaKind::Other,
 ];
+
+/// The plan of a Generate in words a person uses.
+fn plain_counts(counts: &[(String, usize)]) -> String {
+    let parts: Vec<String> = counts
+        .iter()
+        .map(|(kind, n)| {
+            let word = match kind.as_str() {
+                "create" => "new",
+                "update" => "changed",
+                "keep" => "unchanged",
+                "remove" => "removed",
+                "conflict" => "edited by hand",
+                other => other,
+            };
+            format!("{n} {word}")
+        })
+        .collect();
+    format!("Pages and drawing sets: {}.", parts.join(", "))
+}
 
 fn count(n: usize, word: &str) -> String {
     format!("{n} {word}{}", if n == 1 { "" } else { "s" })
@@ -162,7 +246,6 @@ fn deliver(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
 }
 
 fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
-    let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new(&win.site.name).strong());
         ui.label(format!(
@@ -173,6 +256,12 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         ));
         if !win.site.instances.is_empty() && ui.button("Site report").clicked() {
             win.report = Some(super::report::Tab::default());
+        }
+        if !win.site.instances.is_empty() && ui.button("3D walk").clicked() {
+            win.walk = Some(super::walk::Walk::new(&win.site));
+        }
+        if ui.button("Machine list").clicked() {
+            win.import = Some(Default::default());
         }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
@@ -186,9 +275,6 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         );
         if gen_btn.clicked() {
             acts.generate_preview = true;
-        }
-        if let Some(n) = &win.notice {
-            ui.colored_label(p.text_secondary, n);
         }
     });
     preview_banner(ui, win, acts);
@@ -207,6 +293,7 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         let w = (ui.available_width() - right - 8.0).max(320.0);
         let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
         plan(ui, win, &resp, &painter);
+        notice(ui, win, resp.rect);
         ui.allocate_ui_with_layout(
             Vec2::new(right, h),
             egui::Layout::top_down(egui::Align::Min),
@@ -227,16 +314,61 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             .fill(p.info_wash)
             .inner_margin(6.0)
             .show(ui, |ui| {
-                let counts: Vec<String> =
-                    pre.counts.iter().map(|(k, v)| format!("{v} {k}")).collect();
-                ui.label(format!("Generate would make: {}.", counts.join(", ")));
+                ui.label(plain_counts(&pre.counts));
+                if let Some(into) = &pre.into {
+                    ui.colored_label(p.warning, into);
+                }
+                if pre.board_feeders > 0 {
+                    ui.label(format!(
+                        "Including a switchboard with {} drawn: main and control circuits, cables and cabinet.",
+                        count(pre.board_feeders, "motor feeder")
+                    ));
+                    if pre.board_safety {
+                        ui.label("With a safety relay section for the emergency stop (the risk assessment decides the level).");
+                    }
+                }
+                if pre.plc_signals > 0 {
+                    ui.label(format!(
+                        "Including a PLC cabinet with {} wired to their devices.",
+                        count(pre.plc_signals, "signal")
+                    ));
+                }
+                for what in &pre.redrawn {
+                    ui.label(format!(
+                        "{what}: drawn again with the new answers (not changed by hand)."
+                    ));
+                }
+                for n in &pre.notes {
+                    ui.colored_label(p.warning, n);
+                }
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }
+                let undrawn: Vec<&str> = win
+                    .site
+                    .instances
+                    .values()
+                    .filter(|i| logic::generator_note(i).is_some())
+                    .map(|i| i.name.as_str())
+                    .collect();
+                if !undrawn.is_empty() {
+                    ui.colored_label(
+                        p.warning,
+                        format!(
+                            "No schematics yet, only a summary page, for: {}.",
+                            undrawn.join(", ")
+                        ),
+                    );
+                }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
+                    let go = if pre.into.is_some() {
+                        "Add to this project"
+                    } else {
+                        "Generate the project"
+                    };
                     if ui
-                        .add_enabled(!blocked, egui::Button::new("Generate the project"))
+                        .add_enabled(!blocked, egui::Button::new(go))
                         .on_disabled_hover_text("The site has errors: see Findings")
                         .clicked()
                     {
@@ -246,6 +378,9 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         win.preview = None;
                     }
                 });
+                if let Some(why) = logic::blocked_reason(&win.findings) {
+                    ui.colored_label(p.error, why);
+                }
             });
     }
 }
@@ -381,6 +516,8 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         painter.line_segment([a, Pos2::new(rect.right(), a.y)], grid);
         gy += step;
     }
+    // Room and machine names, painted over the ports so no circle hides a letter.
+    let mut names: Vec<(egui::Shape, Rect)> = Vec::new();
     // Areas.
     for a in win.site.areas.values() {
         let Some(o) = a.outline else { continue };
@@ -403,11 +540,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             p.text_secondary,
             (r.width() - 12.0).max(24.0),
         );
-        painter.with_clip_rect(r.shrink(2.0)).galley(
-            r.left_top() + Vec2::new(6.0, 4.0),
-            galley,
-            p.text_secondary,
-        );
+        let at = r.left_top() + Vec2::new(6.0, 4.0);
+        let inside = Rect::from_min_size(at, galley.size()).intersect(r.shrink(2.0));
+        names.push((egui::Shape::galley(at, galley, p.text_secondary), inside));
     }
     // Cable trays and pipe corridors, under the links.
     for tray in win.plan.trays.values() {
@@ -421,9 +556,11 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     // Remember where every port is, for links and hit tests.
     let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
     for i in win.site.instances.values() {
+        let first = spots.len();
         for (id, kind, (x, y)) in logic::port_spots(i) {
             spots.push((PortRef::new(i.id, &id), kind, map.to_screen(x, y)));
         }
+        spread_ports(&mut spots[first..]);
     }
     let at = |r: &PortRef| spots.iter().find(|s| &s.0 == r).map(|s| s.2);
     // Links under the machines.
@@ -439,7 +576,17 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         let (Some(a), Some(b)) = (at(&l.from), at(&l.to)) else {
             continue;
         };
+        if win.hidden.contains(&l.kind) {
+            continue;
+        }
         let (col, dashed, _) = link_style(l.kind);
+        // With a machine selected, what does not touch it steps back.
+        let col = match win.sel {
+            Sel::Instance(id) if l.from.instance != id && l.to.instance != id => {
+                col.gamma_multiply(0.25)
+            }
+            _ => col,
+        };
         let mid = (a.x + b.x) / 2.0;
         let path = [a, Pos2::new(mid, a.y), Pos2::new(mid, b.y), b];
         let on = win.sel == Sel::Link(l.id);
@@ -459,6 +606,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     }
     // Machines.
     let mut body_hit: Option<novo_site::model::InstanceId> = None;
+    let mut labels: Vec<egui::Rect> = Vec::new();
     for i in win.site.instances.values() {
         let r = map.rect_of(&i.footprint());
         let on = win.sel == Sel::Instance(i.id);
@@ -478,21 +626,31 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             egui::StrokeKind::Inside,
         );
         // The name sits just above the box, left-aligned, so it never runs over the ports on the
-        // edges, whatever the size of the machine.
-        let label = format!("{} {}", i.tag_prefix, i.name);
-        painter.text(
-            r.left_top() - Vec2::new(0.0, 3.0),
-            Align2::LEFT_BOTTOM,
-            label,
-            FontId::proportional(12.0),
-            if on { p.accent } else { p.text_primary },
-        );
+        // edges, whatever the size of the machine. Where names would lie on top of each other
+        // only the tag is written, and nothing where even that has no room.
+        let colour = if on { p.accent } else { p.text_primary };
+        let focus = on || pointer.is_some_and(|m| r.contains(m));
+        let choices = [format!("{} {}", i.tag_prefix, i.name), i.tag_prefix.clone()];
+        for (n, text) in choices.into_iter().enumerate() {
+            let galley = painter.layout_no_wrap(text, FontId::proportional(12.0), colour);
+            let at = r.left_top() - Vec2::new(0.0, 3.0 + galley.size().y);
+            let room = egui::Rect::from_min_size(at, galley.size());
+            let free = !labels
+                .iter()
+                .any(|l: &egui::Rect| l.intersects(room.expand(1.0)));
+            if free || (focus && n == 0) {
+                labels.push(room);
+                names.push((egui::Shape::galley(at, galley, colour), room));
+                break;
+            }
+        }
         if pointer.is_some_and(|m| r.contains(m)) {
             body_hit = Some(i.id);
         }
     }
     // Ports on top.
     let mut port_hit: Option<(PortRef, PortKind)> = None;
+    let mut nearest = PORT_HIT;
     for (r, kind, pos) in &spots {
         let kind_col = link_style(kind_link(*kind)).0;
         let linked = win.site.links.values().any(|l| &l.from == r || &l.to == r);
@@ -503,9 +661,16 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             if linked || armed { kind_col } else { p.sunken },
             Stroke::new(1.5, kind_col),
         );
-        if pointer.is_some_and(|m| m.distance(*pos) <= PORT_HIT) {
+        if let Some(d) = pointer.map(|m| m.distance(*pos))
+            && d <= nearest
+        {
+            nearest = d;
             port_hit = Some((r.clone(), *kind));
         }
+    }
+    for (shape, at) in names {
+        painter.rect_filled(at.expand(1.0), 2.0, p.sunken.gamma_multiply(0.85));
+        painter.with_clip_rect(at.expand(1.0)).add(shape);
     }
     // The link being drawn follows the pointer.
     if let (Some(from), Some(m)) = (&win.pending, pointer)
@@ -517,13 +682,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     if let Some((r, kind)) = &port_hit
         && let Ok((inst, port)) = win.site.port(r)
     {
-        let label = if port.label.is_empty() {
-            port.id.clone()
-        } else {
-            port.label.clone()
-        };
+        let label = port.shown().to_owned();
         resp.clone().on_hover_ui_at_pointer(|ui| {
-            ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));
+            ui.label(format!("{} {}: {}", inst.name, label, kind.word()));
             if !port.role.is_empty() {
                 ui.label(format!("role {}", port.role));
             }
@@ -607,16 +768,8 @@ fn interact(
 ) {
     let delta = resp.drag_delta();
     // Keys.
-    if resp.hovered() || resp.has_focus() {
-        if ui.input(|i| i.key_pressed(egui::Key::Escape))
-            && (win.pending.is_some() || win.armed.is_some())
-        {
-            win.pending = None;
-            win.armed = None;
-        }
-        if ui.input(|i| i.key_pressed(egui::Key::Delete)) {
-            delete_selected(win);
-        }
+    if (resp.hovered() || resp.has_focus()) && ui.input(|i| i.key_pressed(egui::Key::Delete)) {
+        delete_selected(win);
     }
     // Dragging: a machine moves, an area moves, anything else pans.
     if resp.dragged_by(egui::PointerButton::Primary) {
@@ -694,7 +847,7 @@ fn interact(
                 win.armed = None;
                 win.notice = Some("Click the port to link it to".into());
             }
-            Some(first) => match logic::link(&mut win.site, first, r) {
+            Some(first) => match logic::link_by_hand(&mut win.site, &win.ratings, first, r) {
                 Ok(id) => {
                     win.sel = Sel::Link(id);
                     win.notice = Some("Linked".into());
@@ -703,7 +856,7 @@ fn interact(
                 Err(why) => win.notice = Some(why),
             },
         }
-    } else if let Some(armed) = win.armed {
+    } else if let Some(armed) = win.armed.filter(|_| body_hit.is_none()) {
         let (x, y) = map.to_mm(pos);
         let entry = win.palette[armed].clone();
         match logic::place(&mut win.site, &entry, x, y, GRID_MM) {
@@ -715,8 +868,10 @@ fn interact(
             Err(why) => win.notice = Some(why),
         }
     } else if let Some(id) = body_hit {
+        // A click on a machine selects it, also while placing: nothing is dropped on top.
         win.sel = Sel::Instance(id);
         win.pending = None;
+        win.armed = None;
     } else if let Some(id) = link_hit {
         win.sel = Sel::Link(id);
     } else {
@@ -737,7 +892,7 @@ fn interact(
 fn delete_selected(win: &mut SiteBuilder) {
     let res = match win.sel {
         Sel::Instance(id) => win.site.remove_instance(id),
-        Sel::Link(id) => win.site.remove_link(id),
+        Sel::Link(id) => logic::unlink(&mut win.site, &win.ratings, id),
         Sel::Area(id) => win.site.remove_area(id),
         Sel::None => return,
     };
@@ -769,18 +924,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             }
             ui.add_space(8.0);
             ui.separator();
-            ui.label(egui::RichText::new("Link types").strong());
+            ui.label(egui::RichText::new("Show on the plan").strong());
             ui.horizontal_wrapped(|ui| {
-                for k in [
-                    LinkKind::Power,
-                    LinkKind::Signal,
-                    LinkKind::Interlock,
-                    LinkKind::Safety,
-                    LinkKind::Bus,
-                    LinkKind::Process,
-                ] {
+                for (name, shown) in LAYERS {
+                    let on = ALL_LINKS
+                        .iter()
+                        .all(|k| shown.contains(k) != win.hidden.contains(k));
+                    if ui.selectable_label(on, name).clicked() {
+                        win.hidden = ALL_LINKS
+                            .into_iter()
+                            .filter(|k| !shown.contains(k))
+                            .collect();
+                    }
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                for k in ALL_LINKS {
                     let (c, _, w) = link_style(k);
-                    ui.colored_label(c, w);
+                    let shown = !win.hidden.contains(&k);
+                    let text = egui::RichText::new(w).color(if shown {
+                        c
+                    } else {
+                        c.gamma_multiply(0.35)
+                    });
+                    if ui.selectable_label(false, text).clicked() {
+                        if shown {
+                            win.hidden.insert(k);
+                        } else {
+                            win.hidden.remove(&k);
+                        }
+                    }
                 }
             });
             ui.add_space(8.0);
@@ -851,16 +1024,11 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         .collect();
     let mut area = inst.area;
     let info = format!(
-        "{}  {}\n{} x {} mm  {}",
+        "{}  {} x {} mm\n{}",
         inst.tag_prefix,
-        inst.snapshot.module_id,
         inst.snapshot.width_mm,
         inst.snapshot.depth_mm,
-        if inst.snapshot.stub {
-            "core stand-in (placeholder)".to_string()
-        } else {
-            format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-        }
+        logic::source_of(inst)
     );
     ui.colored_label(p.text_secondary, info);
     if let Some(note) = logic::generator_note(inst) {
@@ -935,7 +1103,7 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
                 } else {
                     &port.label
                 },
-                kind_word(port.kind),
+                port.kind.word(),
                 if n == 0 {
                     String::new()
                 } else {
@@ -990,7 +1158,7 @@ fn link_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::Li
     let name = |r: &PortRef| {
         win.site
             .port(r)
-            .map(|(i, port)| format!("{}.{}", i.name, port.id))
+            .map(|(i, port)| format!("{} {}", i.name, port.shown()))
             .unwrap_or_default()
     };
     let (c, _, w) = link_style(l.kind);
@@ -1063,6 +1231,7 @@ mod touch_tests {
                     let (resp, painter) =
                         ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
                     plan(ui, win, &resp, &painter);
+                    notice(ui, win, resp.rect);
                 });
         });
         out.textures_delta.clear();

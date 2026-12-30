@@ -1,5 +1,6 @@
 @title Lesson walk: first-wires
 @area Learn
+@auto_next
 fresh
 wait 30
 key ctrl+k
@@ -67,6 +68,8 @@ key w
 wait 8
 wait 20
 shot 05-corners-wire
+# PC2-368: series buttons are not a two-hand control, and the step says why.
+expect "needs a special relay"
 check_layout
 click_sheet 96 88
 wait 8

@@ -35,9 +35,12 @@ VAR
     releasing : BOOL;
     vol     : REAL;
     flow    : REAL;
+    started : R_TRIG;
 END_VAR
 
-run := (start OR run) AND stop_ok;
+(* Only a new press of Start runs the belt, never a button already held. *)
+started(CLK := start);
+run := (started.Q OR run) AND stop_ok;
 belt := run;
 steady := eye AND step = 0 AND run;
 settle(IN := steady, PT := T#500ms);

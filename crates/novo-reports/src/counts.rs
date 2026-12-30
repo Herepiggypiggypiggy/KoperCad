@@ -58,6 +58,7 @@ pub fn count_text(n: usize, noun: &str) -> String {
         "pages" => "page",
         "supply and PE leads" => "supply or PE lead",
         "wire pieces" => "wire piece",
+        "cut-outs" => "cut-out",
         other => other,
     };
     format!("{n} {}", if n == 1 { one } else { noun })

@@ -21,6 +21,7 @@
 //! wire after a contactor or breaker still reads `L1`.
 
 use std::collections::{BTreeMap, HashMap};
+use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::entity::{Endpoint, SameName, SymbolRole, Wire};
 use crate::id::{AnyId, DeviceId, PageId, PotentialId, SymbolId, WireId};
@@ -100,7 +101,36 @@ impl Net {
 pub struct Netlist {
     revision: u64,
     nets: Vec<Net>,
-    by_endpoint: HashMap<Endpoint, NetId>,
+    by_endpoint: HashMap<Endpoint, NetId, IdHash>,
+}
+
+/// A quick hash for ids. The netlist is rebuilt after every edit and looks up each endpoint many
+/// times; on a large project the standard hasher was a large share of that. The keys are ids the
+/// program made itself, so it needs no protection against chosen keys.
+#[derive(Default)]
+struct IdHasher(u64);
+
+type IdHash = BuildHasherDefault<IdHasher>;
+
+impl IdHasher {
+    fn mix(&mut self, word: u64) {
+        self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+}
+
+impl Hasher for IdHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.mix(u64::from_le_bytes(word));
+        }
+    }
+
+    fn finish(&self) -> u64 {
+        // The table picks a bucket from the low bits and a tag from the high ones.
+        self.0 ^ (self.0 >> 32)
+    }
 }
 
 /// One way across a switched pole: from `from_pin` (in the current net) to
@@ -205,7 +235,7 @@ impl Netlist {
     pub fn build(project: &Project) -> Netlist {
         // Number every endpoint: all pins in symbol order, then junctions.
         let mut endpoints: Vec<Endpoint> = Vec::new();
-        let mut first_pin: HashMap<SymbolId, usize> = HashMap::new();
+        let mut first_pin: HashMap<SymbolId, usize, IdHash> = HashMap::default();
         for symbol in project.symbols() {
             first_pin.insert(symbol.id, endpoints.len());
             for pin in 0..symbol.pins.len() {
@@ -216,7 +246,7 @@ impl Netlist {
         for junction in project.junctions() {
             endpoints.push(Endpoint::junction(junction.id));
         }
-        let index: HashMap<Endpoint, usize> =
+        let index: HashMap<Endpoint, usize, IdHash> =
             endpoints.iter().enumerate().map(|(i, &e)| (e, i)).collect();
         let pins_of = |symbol: SymbolId, count: usize| {
             let base = first_pin[&symbol];
@@ -230,7 +260,7 @@ impl Netlist {
                 uf.union(a, b);
             }
         }
-        let mut by_terminal: HashMap<_, Vec<usize>> = HashMap::new();
+        let mut by_terminal: HashMap<_, Vec<usize>, IdHash> = HashMap::default();
         let mut by_interruption: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
         for symbol in project.symbols() {
             let base = first_pin[&symbol.id];
@@ -285,9 +315,9 @@ impl Netlist {
         }
 
         // Collect nets in order of their first endpoint.
-        let mut net_of_root: HashMap<usize, NetId> = HashMap::new();
+        let mut net_of_root: HashMap<usize, NetId, IdHash> = HashMap::default();
         let mut nets: Vec<Net> = Vec::new();
-        let mut by_endpoint = HashMap::with_capacity(endpoints.len());
+        let mut by_endpoint = HashMap::with_capacity_and_hasher(endpoints.len(), IdHash::default());
         for (i, &end) in endpoints.iter().enumerate() {
             let root = uf.find(i);
             let id = *net_of_root.entry(root).or_insert_with(|| {

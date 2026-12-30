@@ -113,7 +113,7 @@ pub(super) struct NoteSlot {
     /// The note's fade, from its [`SymbolNote`].
     fade: NoteFade,
     /// The note still overlaps a wire, a symbol or text at `at`.
-    crossed: bool,
+    pub(super) crossed: bool,
     /// Drawing data (a part and rating text) that keeps off the page frame,
     /// like a tag does; a cross reference may cross it.
     off_frame: bool,
@@ -550,7 +550,7 @@ impl PageScene {
                 off_frame: note.anchor == NoteAnchor::Part,
             }
         };
-        (slot.at, slot.crossed) = self.chosen_place(&slot, item, id);
+        self.settle(&mut slot, item, id);
         let (p, l) = self.note_parts(&slot, slot.at, slot.crossed);
         item.primitives.extend(p);
         item.labels.extend(l);
@@ -664,6 +664,34 @@ impl PageScene {
         }
     }
 
+    /// Puts `slot`'s note in its place. A contact table that has no free place at its full size
+    /// is drawn compact where that one fits: between the wires of a row of coils (PW-A-029).
+    fn settle(&self, slot: &mut NoteSlot, item: &Item, id: SymbolId) {
+        (slot.at, slot.crossed) = self.chosen_place(slot, item, id);
+        if !slot.crossed || slot.moved {
+            return;
+        }
+        let NoteWhat::Table { note, .. } = &slot.what else {
+            return;
+        };
+        if note.density == NoteDensity::Compact {
+            return;
+        }
+        let mut small = note.clone();
+        small.density = NoteDensity::Compact;
+        let (_, _, bounds) = self.table_parts(&small, slot.preferred.0, false);
+        let mut alt = slot.clone();
+        alt.what = NoteWhat::Table {
+            note: small,
+            size: bounds.max - bounds.min,
+        };
+        let (at, crossed) = self.chosen_place(&alt, item, id);
+        if !crossed {
+            (alt.at, alt.crossed) = (at, crossed);
+            *slot = alt;
+        }
+    }
+
     /// Where `slot`'s note goes: where the user put it, else the first
     /// free place. `item` is the symbol's item as it is now (the note's own
     /// parts, after `slot.primitives` and `slot.labels`, do not count as
@@ -769,7 +797,12 @@ impl PageScene {
                 }
                 // The corner place (second) is new: it never goes onto a frame line or off the
                 // sheet, whatever kind of note this is.
-                if inside && slot.off_frame && l.iter().any(|l| on_a_lane(&l.bounds())) {
+                // Nor does a contact table: the wire of an open coil pin runs there.
+                if inside
+                    && (slot.off_frame || table)
+                    && (l.iter().any(|l| on_a_lane(&l.bounds()))
+                        || (table && p.iter().any(|p| on_a_lane(&p.shape.bounds()))))
+                {
                     continue;
                 }
                 // A part number that stands as near to the neighbour reads as the neighbour's.
@@ -1288,19 +1321,20 @@ impl PageScene {
             }
             let mut placed = 0;
             for want in self.pin_labels[&id].clone() {
-                let alt = want.alt.as_deref().cloned();
-                let mut first = want;
-                first.alt = None;
-                // Beside the lead, else on its other side, else slid along the lead, so a
-                // crowded pin still shows its name (a printed drawing has no hover).
-                let mut spots = vec![first.clone()];
-                spots.extend(alt.clone());
+                // The places the name asks for, each naming the next.
+                let mut spots = Vec::new();
+                let mut next = Some(want);
+                while let Some(mut spot) = next {
+                    next = spot.alt.take().map(|a| *a);
+                    spots.push(spot);
+                }
+                // Then the same places slid along the lead: a box symbol with its pins on its edge
+                // has room only above, further out.
+                let asked = spots.clone();
                 for shift in [1.6_f32, 3.2] {
-                    spots.extend(self.slid_along_lead(id, &first, shift));
-                    spots.extend(
-                        alt.as_ref()
-                            .and_then(|a| self.slid_along_lead(id, a, shift)),
-                    );
+                    for spot in &asked {
+                        spots.extend(self.slid_along_lead(id, spot, shift));
+                    }
                 }
                 for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
@@ -1369,11 +1403,14 @@ impl PageScene {
                     continue;
                 }
             }
-            let (at, crossed) = self.chosen_place(slot, item, id);
-            if at == slot.at && crossed == slot.crossed {
+            let mut slot = slot.clone();
+            let before_place = (slot.at, slot.crossed);
+            self.settle(&mut slot, item, id);
+            let (at, crossed) = (slot.at, slot.crossed);
+            if (at, crossed) == before_place {
                 continue;
             }
-            let (p, l) = self.note_parts(slot, at, crossed);
+            let (p, l) = self.note_parts(&slot, at, crossed);
             let before = self.scene.item_bounds(key);
             let mut item = item.clone();
             item.primitives.truncate(slot.primitives);
@@ -1388,10 +1425,7 @@ impl PageScene {
             item.labels.extend(l);
             item.labels.extend(pins);
             self.scene.insert(key, item);
-            if let Some(slot) = self.note_slots.get_mut(&id) {
-                slot.at = at;
-                slot.crossed = crossed;
-            }
+            self.note_slots.insert(id, slot);
             // Notes after this one may now have to move, or move back.
             if let Some(boxes) = &mut changed {
                 boxes.extend(before);

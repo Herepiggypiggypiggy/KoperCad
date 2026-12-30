@@ -109,6 +109,18 @@ pub(crate) fn has_hot_journal(path: &std::path::Path) -> bool {
         .is_ok_and(|m| m.is_file() && m.len() > 0)
 }
 
+/// Whether a save is being written to `path` right now, or was cut short. The
+/// app's lock mode keeps the journal file between saves with its header
+/// wiped, so a journal that exists says nothing; its first bytes do.
+pub(crate) fn save_running(path: &std::path::Path) -> bool {
+    const JOURNAL_MAGIC: [u8; 8] = [0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
+    let mut head = [0; 8];
+    std::fs::File::open(path.with_file_name(journal_name(path)))
+        .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head))
+        .is_ok()
+        && head == JOURNAL_MAGIC
+}
+
 /// Whether a SQLite error on `path` means the file or its folder cannot be
 /// written. "Cannot open" counts only when the file or its folder exists:
 /// a missing folder, a bad name or a vanished drive is a different problem

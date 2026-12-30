@@ -611,10 +611,13 @@ fn new_page_then_page_up_and_down() {
     h.hover(100.0, 100.0);
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), Some(first));
+    // The shell reports the key as its command, so a lesson step hears it.
+    assert_eq!(h.view.take_page_key(), Some("nav.previous_page"));
     h.page = first;
     h.frame(Vec::new());
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), None);
+    assert_eq!(h.view.take_page_key(), None);
 }
 
 #[test]
@@ -861,6 +864,21 @@ fn a_drag_from_a_pin_connects_without_w() {
     h.drag((a.x, a.y), (b.x, b.y));
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(!h.view.editor.tool_active());
+}
+
+/// PC2-117: the pin hint goes when the pointer leaves the drawing.
+#[test]
+fn the_pin_hint_goes_when_the_pointer_leaves() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.hover(a.x, a.y);
+    assert!(h.view.editor.pin_hovered());
+    h.frame(vec![egui::Event::PointerGone]);
+    assert!(!h.view.editor.pin_hovered());
 }
 
 #[test]
@@ -1185,12 +1203,12 @@ fn dragging_a_contact_onto_a_coil_links_it_in_one_step() {
 fn refusal_mark_fades_only_at_the_end_and_never_with_reduced_motion() {
     let ms = Duration::from_millis;
     assert_eq!(refusal_alpha(ms(0), false), 1.0);
-    assert_eq!(refusal_alpha(ms(2000), false), 1.0);
-    let end = refusal_alpha(ms(2425), false);
+    assert_eq!(refusal_alpha(ms(5500), false), 1.0);
+    let end = refusal_alpha(ms(5925), false);
     assert!(end > 0.3 && end < 0.7, "{end}");
-    assert_eq!(refusal_alpha(ms(2500), false), 0.0);
-    assert_eq!(refusal_alpha(ms(2490), true), 1.0);
-    assert_eq!(refusal_alpha(ms(2500), true), 0.0);
+    assert_eq!(refusal_alpha(ms(6000), false), 0.0);
+    assert_eq!(refusal_alpha(ms(5990), true), 1.0);
+    assert_eq!(refusal_alpha(ms(6000), true), 0.0);
 }
 
 #[test]
@@ -1286,6 +1304,12 @@ fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
     assert_ne!(
         wide, narrow,
         "the hint shows another pitch: {wide:?} {narrow:?}"
+    );
+    // The status bar shows only the first clause (R1-3): the pitch has to be in it.
+    let lead = narrow.split(" \u{b7} ").next().unwrap_or_default();
+    assert!(
+        lead.contains("pitch"),
+        "the pitch is hidden behind the ?: {narrow:?}"
     );
 }
 
@@ -1654,6 +1678,27 @@ fn a_finger_taps_a_symbol_down_and_drags_it() {
 }
 
 #[test]
+fn a_finger_drag_from_pin_to_pin_draws_a_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    finger_drag(&mut h, (60.0, 60.0), (60.0, 60.0));
+    finger_drag(&mut h, (120.0, 60.0), (120.0, 60.0));
+    h.view.editor.leave_tool();
+    let origins: Vec<Point> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(origins.len(), 2);
+    let a = pin_at(&h.doc, origins[0], "A2");
+    let b = pin_at(&h.doc, origins[1], "A2");
+    finger_drag(&mut h, (a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+}
+
+#[test]
 fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
     let mut h = Harness::new();
     h.view.grab_keys();
@@ -1667,4 +1712,104 @@ fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
         modifiers: egui::Modifiers::NONE,
     }]);
     assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
+
+/// B7-226: the middle of a wire so short that both pins reach all of it is the wire's.
+#[test]
+fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(60.0, 80.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(60.0, 80.0), "A1");
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    h.click(a.x, (a.y + b.y) / 2.0, egui::PointerButton::Primary);
+    assert!(
+        !h.view.editor.tool_active(),
+        "gap {} mm at zoom {}: the click started a wire",
+        b.y - a.y,
+        h.view.canvas.viewport.zoom
+    );
+    let wire = h.doc.project().wires().next().map(|w| w.id);
+    assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
+    assert!(h.view.selection().is_empty(), "not the coil beside it");
+}
+
+/// Three wires of their own, side by side; returns them with a point on each.
+fn three_wires(h: &mut Harness) -> [(novo_core::WireId, f64, f64); 3] {
+    let page = h.page;
+    let at = |i: usize| (120.0 + 20.0 * i as f64, 60.0);
+    let (wires, _) = h
+        .doc
+        .transact("Wires", |tx| {
+            let mut wires = Vec::new();
+            for i in 0..3 {
+                let (x, y) = at(i);
+                wires.push(tx.connect_on(
+                    page,
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y - 20.0),
+                    },
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y + 20.0),
+                    },
+                )?);
+            }
+            Ok(wires)
+        })
+        .unwrap();
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    std::array::from_fn(|i| (wires[i], at(i).0, at(i).1))
+}
+
+fn click_held(h: &mut Harness, x: f64, y: f64, modifiers: Modifiers) {
+    // Old clicks age out, or two in a row count as a double click.
+    for _ in 0..60 {
+        h.frame(Vec::new());
+    }
+    let pos = h.screen(x, y);
+    let press = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers,
+    };
+    h.frame(vec![egui::Event::PointerMoved(pos)]);
+    h.frame(vec![press(true)]);
+    h.frame(vec![press(false)]);
+    h.frame(Vec::new());
+}
+
+fn selected(h: &Harness, wire: novo_core::WireId) -> bool {
+    h.view
+        .canvas
+        .selection
+        .contains(item_id(novo_core::AnyId::Wire(wire)))
+}
+
+/// CHW-181: a modified click on a wire kept only the last wire picked.
+#[test]
+fn ctrl_and_shift_clicks_gather_wires() {
+    for modifiers in [Modifiers::COMMAND, Modifiers::SHIFT] {
+        let mut h = Harness::new();
+        let [a, b, c] = three_wires(&mut h);
+        click_held(&mut h, a.1, a.2, Modifiers::NONE);
+        click_held(&mut h, b.1, b.2, modifiers);
+        click_held(&mut h, c.1, c.2, modifiers);
+        assert!(
+            selected(&h, a.0) && selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+        // A second modified click takes a wire out again.
+        click_held(&mut h, b.1, b.2, modifiers);
+        assert!(
+            selected(&h, a.0) && !selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+    }
 }

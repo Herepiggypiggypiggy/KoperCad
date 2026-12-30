@@ -1,0 +1,26 @@
+@title Pump station template: trip relay and drive fault wired, pages inside the sheet (1920x1080)
+@area Schematic
+@sizes 1920x1080
+wait 20
+key ctrl+k
+wait 6
+text new pump station
+wait 8
+key Return
+wait 12
+click_text "3"
+click_text "Frequency drive on each pump"
+click_text "Thermistor relay on each pump motor"
+wait 6
+click_text "Create project"
+wait 30
+expect "Control supply"
+shot page-1-control-supply
+check_layout
+key PageDown
+wait 12
+key PageDown
+wait 12
+shot page-3-pump-1
+expect "No issues"
+check_layout

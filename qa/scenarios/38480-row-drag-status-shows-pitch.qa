@@ -1,0 +1,20 @@
+@title Dragging a feed row shows its pitch in the status bar (R1-3)
+@area Editor
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+key ctrl+n
+wait 20
+key q
+wait 6
+text "feed"
+wait 10
+key Enter
+wait 6
+mouse_down_sheet 60 60
+move_sheet 70 60
+move_sheet 84 60
+wait 10
+shot mid-drag
+expect "pitch"
+mouse_up_sheet 84 60

@@ -42,6 +42,8 @@ mod duplicate;
 mod dxf;
 mod electrical;
 mod electrical_plant;
+#[cfg(test)]
+mod electrical_typed_tests;
 mod emc;
 mod empty_export;
 mod enclosure_pick;
@@ -56,6 +58,7 @@ mod filter_plant;
 mod find_replace;
 mod flags;
 mod floor_plan;
+pub(crate) mod frame_budget;
 mod handover;
 mod heat;
 mod hoist_3d;
@@ -73,6 +76,7 @@ mod languages;
 mod layout_presets;
 mod learn;
 mod link;
+mod links;
 mod live;
 mod machine;
 mod macros;
@@ -150,6 +154,7 @@ mod swap_symbol;
 mod symbol_folder;
 mod symbol_preview;
 mod system_open;
+pub(crate) use system_open::records_only;
 mod template;
 mod terminal_configurator;
 mod terminal_edit;
@@ -197,6 +202,8 @@ mod devices_drawer_tests;
 #[cfg(test)]
 mod first_view_tests;
 mod frame;
+#[cfg(test)]
+mod frame_budget_tests;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]

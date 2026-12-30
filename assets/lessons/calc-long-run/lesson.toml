@@ -1,6 +1,6 @@
 # Calculation path, lesson 2: a long run. The cable passes overload and fails the voltage drop; the
 # tempting fix (a bigger breaker) leaves the drop untouched; the right fix is the cable section.
-# Base: the pump station, a thought experiment (the pump moves 200 m away). The answer key is
+# Base: the ventilation unit, a thought experiment (the extract fan moves 200 m away; it runs direct on line, so the long cable is behind the breaker and contactor). The answer key is
 # Check > Calculations. No table value of a standard is quoted; the rows are what the app judges.
 format = 1
 id = "calc-long-run"
@@ -9,8 +9,8 @@ status = "early"
 
 title = "A long cable run"
 title_nl = "Een lange kabelleiding"
-summary = "You put a pump 200 m from its breaker, predicted the voltage drop, saw that a bigger breaker does nothing for it, and fixed the circuit with the cable section the program named."
-summary_nl = "Je zette een pomp 200 m van zijn automaat, voorspelde het spanningsverlies, zag dat een grotere automaat er niets aan doet en loste het op met de kabeldoorsnede die het programma noemde."
+summary = "You put a fan motor 200 m from its breaker, predicted the voltage drop, saw that a bigger breaker does nothing for it, and fixed the circuit with the cable section the program named."
+summary_nl = "Je zette een ventilatormotor 200 m van zijn automaat, voorspelde het spanningsverlies, zag dat een grotere automaat er niets aan doet en loste het op met de kabeldoorsnede die het programma noemde."
 
 track = "circuits"
 paths = [{ id = "calc-from-power-to-cable", order = 20 }]
@@ -19,46 +19,52 @@ level = "intermediate"
 minutes = 16
 topics = ["calculations", "voltage-drop", "cable"]
 needs = ["calc-load-from-power"]
-project = "@example:pump-station"
-page = "Pump drives"
+project = "@example:ventilation-unit"
+page = "Power: feeder 12"
 
 [[step]]
 id = "story"
-title = "Move the pump to a well"
-title_nl = "Verplaats de pomp naar een put"
-text = "Pretend pump 1 moves to a well 200 m away: the cable behind **-Q1** is now 200 m long, 1.5 mm², carrying the 4.7 A of the 2.2 kW motor. First give the breaker its rated current: select **-Q1** and type 6.3 in Rated current."
-text_nl = "Stel dat pomp 1 naar een put 200 m verderop gaat: de kabel achter **-Q1** is nu 200 m lang, 1,5 mm², en voert de 4,7 A van de motor van 2,2 kW. Geef eerst de automaat zijn nominale stroom: selecteer **-Q1** en typ 6.3 bij Rated current."
+title = "Move the extract fan far away"
+title_nl = "Verplaats de afzuigventilator ver weg"
+text = "Pretend the extract fan moves to a building 200 m away. The motor runs direct on line, so its motor cable, behind the breaker **-Q12** and the contactor, is now 200 m long, 1.5 mm², carrying the 4.7 A of the 2.2 kW motor. First give the breaker its rated current: select **-Q12** and type 5 in Rated current, the top of what its part can be set to."
+text_nl = "Stel dat de afzuigventilator naar een gebouw 200 m verderop gaat. De motor loopt direct aan het net, dus zijn motorkabel, achter de automaat **-Q12** en de contactor, is nu 200 m lang, 1,5 mm², en voert de 4,7 A van de motor van 2,2 kW. Geef eerst de automaat zijn nominale stroom: selecteer **-Q12** en typ 5 bij Rated current, het hoogste waarop zijn onderdeel instelbaar is."
 how = [
-  "Click **-Q1**, then type 6.3 in Rated current and press Enter.",
+  "Click **-Q12**, then type 5 in Rated current and press Enter.",
 ]
 how_nl = [
-  "Klik op **-Q1**, typ 6.3 bij Rated current en druk op Enter.",
+  "Klik op **-Q12**, typ 5 bij Rated current en druk op Enter.",
 ]
 hints = ["The field is in the section Calculation inputs of the Inspector."]
 hints_nl = ["Het veld staat in het onderdeel Calculation inputs van de Inspector."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } }
-solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } } ]
+expect = { field = { device = "-Q12", name = "rated_current_a", equals = 5 } }
+solve = [ { select = "-Q12" }, { set_property = { device = "-Q12", name = "rated_current_a", value = 5 } } ]
 
 [[step]]
 id = "wire"
 title = "State the long cable"
 title_nl = "Geef de lange kabel op"
-text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 200, Cross-section 1.5 and Load current A 4.7, each followed by Enter."
-text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 200, Cross-section 1.5 en Load current A 4.7 in, elk gevolgd door Enter."
+text = "The motor cable W12 carries the three phases to the motor **-M12**. Click the wire that ends at pin U1 of the motor, hold Ctrl and click the wires that end at V1 and W1, so the three are selected together. In the wire panel enter Length m 200 and Load current A 4.7, each followed by Enter. The cross-section, 1.5 mm², already comes from the cable part."
+text_nl = "De motorkabel W12 voert de drie fasen naar de motor **-M12**. Klik op de draad die bij pen U1 van de motor eindigt, houd Ctrl ingedrukt en klik op de draden die bij V1 en W1 eindigen, zodat alle drie geselecteerd zijn. Vul in het draadpaneel Length m 200 en Load current A 4.7 in, elk gevolgd door Enter. De doorsnede, 1,5 mm², komt al van het kabelonderdeel."
 how = [
-  "Click the wire, then fill Length m, Cross-section and Load current A.",
+  "Click the wire at U1, Ctrl+click the wires at V1 and W1, then fill Length m and Load current A.",
 ]
 how_nl = [
-  "Klik op de draad en vul Length m, Cross-section en Load current A in.",
+  "Klik op de draad bij U1, Ctrl+klik op de draden bij V1 en W1 en vul Length m en Load current A in.",
 ]
-hints = ["Click on the line itself, not on a pin. The wire panel opens beside the drawing."]
-hints_nl = ["Klik op de lijn zelf, niet op een pen. Het draadpaneel opent naast de tekening."]
+hints = ["Click on the line itself, not on a pin. The three wires run from the terminals X1 to the motor. The wire panel opens beside the drawing."]
+hints_nl = ["Klik op de lijn zelf, niet op een pen. De drie draden lopen van de klemmen X1 naar de motor. Het draadpaneel opent naast de tekening."]
 expect = { all = [
-  { wire_field = { at = "-Q1:2", name = "length", equals = 200 } },
-  { wire_field = { at = "-Q1:2", name = "section", equals = 1.5 } },
-  { wire_field = { at = "-Q1:2", name = "load", equals = 4.7 } },
+  { wire_field = { at = "-M12:U1", name = "length", equals = 200 } },
+  { wire_field = { at = "-M12:V1", name = "length", equals = 200 } },
+  { wire_field = { at = "-M12:W1", name = "length", equals = 200 } },
+  { wire_field = { at = "-M12:U1", name = "section", equals = 1.5 } },
+  { wire_field = { at = "-M12:V1", name = "section", equals = 1.5 } },
+  { wire_field = { at = "-M12:W1", name = "section", equals = 1.5 } },
+  { wire_field = { at = "-M12:U1", name = "load", equals = 4.7 } },
+  { wire_field = { at = "-M12:V1", name = "load", equals = 4.7 } },
+  { wire_field = { at = "-M12:W1", name = "load", equals = 4.7 } },
 ] }
-solve = [ { set_wire = { at = "-Q1:2", length = 200, section = 1.5, load = 4.7 } } ]
+solve = [ { set_wire = { at = "-M12:U1", length = 200, section = 1.5, load = 4.7 } }, { set_wire = { at = "-M12:V1", length = 200, section = 1.5, load = 4.7 } }, { set_wire = { at = "-M12:W1", length = 200, section = 1.5, load = 4.7 } } ]
 
 [[step]]
 id = "predict-drop"
@@ -105,10 +111,10 @@ id = "read"
 title = "Read the rows"
 title_nl = "Lees de rijen"
 text = """
-On the Circuits tab open -Q1. Overload still passes, because the cable carries 4.7 A easily. Voltage drop fails at 5.6 %, over the 5 % the program assumes as its limit (its own default, not a clause). Scroll down in the circuit: the window names the Smallest passing section, 2.50 mm².
+On the Circuits tab open -Q12. Overload still passes, because the cable carries 4.7 A easily. Voltage drop fails at 5.6 %, over the 5 % the program assumes as its limit (its own default, not a clause). Scroll down in the circuit: the window names the Smallest passing section, 2.50 mm².
 """
 text_nl = """
-Open op het tabblad Circuits -Q1. Overload slaagt nog steeds, want de kabel voert 4,7 A makkelijk. Voltage drop faalt met 5,6 %, boven de 5 % die het programma als grens aanneemt (zijn eigen standaard, geen norm). Scrol omlaag in de groep: het venster noemt de Smallest passing section, 2,50 mm².
+Open op het tabblad Circuits -Q12. Overload slaagt nog steeds, want de kabel voert 4,7 A makkelijk. Voltage drop faalt met 5,6 %, boven de 5 % die het programma als grens aanneemt (zijn eigen standaard, geen norm). Scrol omlaag in de groep: het venster noemt de Smallest passing section, 2,50 mm².
 """
 manual = "a reading step: the learner reads the failing row and the smallest passing section"
 
@@ -116,63 +122,88 @@ manual = "a reading step: the learner reads the failing row and the smallest pas
 id = "predict-fix"
 title = "A tempting fix"
 title_nl = "Een verleidelijke oplossing"
-text = "A colleague says: make the breaker 16 A, it is the bigger device. Will that cure the failing rows?"
-text_nl = "Een collega zegt: maak de automaat 16 A, dat is het grotere apparaat. Verhelpt dat de falende rijen?"
+text = "A colleague says: fit a 12.5 A breaker, it is the bigger device. Will that cure the failing rows?"
+text_nl = "Een collega zegt: plaats een schakelaar van 12,5 A, dat is het grotere apparaat. Verhelpt dat de falende rijen?"
 how = ["Pick the answer you would defend."]
 how_nl = ["Kies het antwoord dat je kunt verdedigen."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes: a bigger breaker carries the current with less voltage drop in the cable run", "No: the drop is current times cable resistance; the breaker is not in that sum", "Yes, a 16 A breaker lets the cable run cooler, so the drop falls too"]
-options_nl = ["Ja: een grotere automaat voert de stroom met minder spanningsverlies", "Nee: het verlies is de stroom maal de weerstand van de kabel, en de automaat zit niet in die som", "Ja, met een automaat van 16 A loopt de kabel koeler, dus het verlies daalt mee"]
+options = ["Yes: a bigger breaker carries the current with less voltage drop in the cable run", "No: the drop is current times cable resistance; the breaker is not in that sum", "Yes, a 12.5 A breaker lets the cable run cooler, so the drop falls too"]
+options_nl = ["Ja: een grotere automaat voert de stroom met minder spanningsverlies", "Nee: verlies is stroom maal kabelweerstand, zonder de automaat", "Ja, met een automaat van 12,5 A loopt de kabel koeler, dus het verlies daalt mee"]
 answer = 1
-why = "The voltage drop is the current times the resistance of the cable, and the resistance grows with length and shrinks with the cross-section. The breaker's rating is not in that sum, so changing it cannot change the drop. A bigger breaker does not make the cable cooler either: it only lets more current through before it trips, which would make the drop worse, not better."
-why_nl = "Het spanningsverlies is de stroom maal de weerstand van de kabel, en die weerstand groeit met de lengte en krimpt met de doorsnede. De nominale stroom van de automaat zit niet in die som, dus veranderen ervan verandert het verlies niet. Een grotere automaat maakt de kabel ook niet koeler: hij laat alleen meer stroom door voordat hij uitschakelt, en dat maakt het verlies groter, niet kleiner."
+why = "The voltage drop is the current times the resistance of the cable, and the resistance grows with length and shrinks with the cross-section. The breaker's rating is not in that sum, so changing it cannot change the drop. A bigger breaker does not make the cable cooler either: it only lets more current through before it trips. The motor still draws the same 4.7 A, so the drop stays what it was."
+why_nl = "Het spanningsverlies is de stroom maal de weerstand van de kabel, en die weerstand groeit met de lengte en krimpt met de doorsnede. De nominale stroom van de automaat zit niet in die som, dus veranderen ervan verandert het verlies niet. Een grotere automaat maakt de kabel ook niet koeler: hij laat alleen meer stroom door voordat hij uitschakelt. De motor trekt nog steeds dezelfde 4,7 A, dus het verlies blijft zoals het was."
+
+[[step]]
+id = "bigger-part"
+title = "Fit the bigger device"
+title_nl = "Plaats het grotere apparaat"
+text = "Try it. The part on -Q12 stops at 5 A, so a bigger breaker is another part: give -Q12 the 3RV2011-1KA10, which sets from 9 to 12.5 A."
+text_nl = "Probeer het. Het onderdeel op -Q12 gaat tot 5 A, dus een grotere schakelaar is een ander onderdeel: geef -Q12 de 3RV2011-1KA10, instelbaar van 9 tot 12,5 A."
+how = [
+  "Press Esc, click **-Q12**, then in the Inspector under **Part** press the button (it reads Change..., because a part is already fitted), type **3RV2011-1KA10** and click that row.",
+]
+how_nl = [
+  "Druk op Esc, klik op **-Q12**, druk in de Inspector onder **Part** op de knop (hij heet Change..., want er zit al een onderdeel op), typ **3RV2011-1KA10** en klik op die regel.",
+]
+hints = ["Part is near the top of the Inspector. The list searches as you type."]
+hints_nl = ["Part staat bovenin de Inspector. De lijst zoekt terwijl je typt."]
+point = { at = { device = "-Q12" } }
+expect = { field = { device = "-Q12", name = "part", equals = "3RV2011-1KA10" } }
+solve = [ { key = "Escape" }, { select = "-Q12" }, { assign_part = { device = "-Q12", manufacturer = "Siemens", order_number = "3RV2011-1KA10" } } ]
 
 [[step]]
 id = "try"
 title = "Try it and read what happens"
 title_nl = "Probeer het en lees wat er gebeurt"
-text = "Close Calculations with Esc, select **-Q1**, set Rated current to 16 and press Enter, then read the rows again. Voltage drop is unchanged at 5.6 %: the tempting fix did nothing for the problem."
-text_nl = "Sluit Calculations met Esc, selecteer **-Q1**, zet Rated current op 16, druk op Enter en lees de rijen opnieuw. Voltage drop is ongewijzigd op 5,6 %: de verleidelijke oplossing deed niets voor het probleem."
+text = "Now set Rated current of -Q12 to 12.5 and press Enter, then open Calculations and read the rows again. Voltage drop is unchanged at 5.6 %: the tempting fix did nothing for the problem."
+text_nl = "Zet nu Rated current van -Q12 op 12.5, druk op Enter, open Calculations en lees de rijen opnieuw. Voltage drop is ongewijzigd op 5,6 %: de verleidelijke oplossing deed niets voor het probleem."
 how = [
-  "Press Esc, select **-Q1**, type 16 in Rated current and press Enter.",
+  "Press Esc, select **-Q12**, type 12.5 in Rated current and press Enter.",
+  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations} again, and read the rows.",
 ]
 how_nl = [
-  "Druk op Esc, selecteer **-Q1**, typ 16 bij Rated current en druk op Enter.",
+  "Druk op Esc, selecteer **-Q12**, typ 12.5 bij Rated current en druk op Enter.",
+  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations} opnieuw, en lees de rijen.",
 ]
 hints = ["Same field as before. The rows update by themselves."]
 hints_nl = ["Hetzelfde veld als eerder. De rijen werken zichzelf bij."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
-solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 16 } } ]
+expect = { all = [ { field = { device = "-Q12", name = "rated_current_a", equals = 12.5 } }, { command = "check.calculations" } ] }
+solve = [ { key = "Escape" }, { select = "-Q12" }, { set_property = { device = "-Q12", name = "rated_current_a", value = 12.5 } }, { command = "check.calculations" } ]
 
 [[step]]
 id = "fix"
 title = "Put the breaker back and fit the cable section"
 title_nl = "Zet de automaat terug en kies de kabeldoorsnede"
-text = "The breaker was right: 6.3 A suits a 4.7 A load. Set -Q1 back to 6.3, then set Cross-section of the wire to 2.5, the section the window named, and press Enter. A thicker cable has less resistance, so less drop."
-text_nl = "De automaat was goed: 6,3 A past bij een belasting van 4,7 A. Zet -Q1 terug op 6.3 en zet Cross-section van de draad op 2.5, de doorsnede die het venster noemde, gevolgd door Enter. Een dikkere kabel heeft minder weerstand: minder verlies."
+text = "The first breaker was right: 5 A suits a 4.7 A load. Give -Q12 its part 3RV2011-1FA10 again and set Rated current to 5. Then select the three motor wires again (U1, then Ctrl+click V1 and W1), set Cross-section to 2.5, the section the window named, and press Enter. A thicker cable has less resistance, so less drop."
+text_nl = "De eerste schakelaar was goed: 5 A past bij een belasting van 4,7 A. Geef -Q12 weer zijn onderdeel 3RV2011-1FA10 en zet Rated current op 5. Selecteer dan de drie motordraden opnieuw (U1, dan Ctrl+klik op V1 en W1), zet Cross-section op 2.5, de doorsnede die het venster noemde, gevolgd door Enter. Een dikkere kabel heeft minder weerstand: minder verlies."
 how = [
-  "Select **-Q1** and type 6.3 in Rated current, press Enter.",
-  "Click the wire and type 2.5 in Cross-section, press Enter.",
+  "Select **-Q12**, press {ui:inspector.part}, type **3RV2011-1FA10** and click that row.",
+  "Type 5 in Rated current, press Enter.",
+  "Click the wire at U1, Ctrl+click V1 and W1, type 2.5 in Cross-section and press Enter.",
 ]
 how_nl = [
-  "Selecteer **-Q1** en typ 6.3 bij Rated current, druk op Enter.",
-  "Klik op de draad en typ 2.5 bij Cross-section, druk op Enter.",
+  "Selecteer **-Q12**, druk op {ui:inspector.part}, typ **3RV2011-1FA10** en klik op die regel.",
+  "Typ 5 bij Rated current, druk op Enter.",
+  "Klik op de draad bij U1, Ctrl+klik op V1 en W1, typ 2.5 bij Cross-section en druk op Enter.",
 ]
-hints = ["Two fields: the breaker's Rated current in the Inspector, the wire's Cross-section in the wire panel."]
-hints_nl = ["Twee velden: Rated current van de automaat in de Inspector, Cross-section van de draad in het draadpaneel."]
+hints = ["Two fields: the breaker's Rated current in the Inspector, the three wires' Cross-section in the wire panel."]
+hints_nl = ["Twee velden: Rated current van de automaat in de Inspector, Cross-section van de drie draden in het draadpaneel."]
 expect = { all = [
-  { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } },
-  { wire_field = { at = "-Q1:2", name = "section", equals = 2.5 } },
+  { field = { device = "-Q12", name = "part", equals = "3RV2011-1FA10" } },
+  { field = { device = "-Q12", name = "rated_current_a", equals = 5 } },
+  { wire_field = { at = "-M12:U1", name = "section", equals = 2.5 } },
+  { wire_field = { at = "-M12:V1", name = "section", equals = 2.5 } },
+  { wire_field = { at = "-M12:W1", name = "section", equals = 2.5 } },
 ] }
-solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } }, { set_wire = { at = "-Q1:2", section = 2.5 } } ]
+solve = [ { select = "-Q12" }, { assign_part = { device = "-Q12", manufacturer = "Siemens", order_number = "3RV2011-1FA10" } }, { set_property = { device = "-Q12", name = "rated_current_a", value = 5 } }, { set_wire = { at = "-M12:U1", section = 2.5 } }, { set_wire = { at = "-M12:V1", section = 2.5 } }, { set_wire = { at = "-M12:W1", section = 2.5 } } ]
 
 [[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
-text = "You can predict how a voltage drop grows with length, read which row of a circuit fails, and tell a fix in the cable from a change in the breaker. Open Calculations once more: with 2.5 mm² the Voltage drop of -Q1 passes at 3.36 %, and no row fails. A row that says Unknown is the program refusing to guess an input you did not state."
-text_nl = "Je kunt voorspellen hoe een spanningsverlies met de lengte groeit, lezen welke rij van een groep faalt, en een oplossing in de kabel onderscheiden van een wijziging aan de automaat. Open Calculations nog eens: met 2,5 mm² slaagt Voltage drop van -Q1 met 3,36 % en faalt geen enkele rij. Een rij met Unknown is het programma dat weigert een invoer te raden die jij niet opgaf."
+text = "You can predict how a voltage drop grows with length, read which row of a circuit fails, and tell a fix in the cable from a change in the breaker. Open Calculations once more: with 2.5 mm² the Voltage drop of -Q12 passes at 3.36 %, and no row fails. A row that says Unknown is the program refusing to guess an input you did not state."
+text_nl = "Je kunt voorspellen hoe een spanningsverlies met de lengte groeit, lezen welke rij van een groep faalt, en een oplossing in de kabel onderscheiden van een wijziging aan de automaat. Open Calculations nog eens: met 2,5 mm² slaagt Voltage drop van -Q12 met 3,36 % en faalt geen enkele rij. Een rij met Unknown is het programma dat weigert een invoer te raden die jij niet opgaf."
 manual = "a reading step: what the learner can do now"

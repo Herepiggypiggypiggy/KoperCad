@@ -73,11 +73,11 @@ id = "cables"
 title = "Cable is bought by the metre"
 title_nl = "Kabel koop je per meter"
 text = """
-The first rows are cables, and only they have a number in the Length (m) column. A cable costs its price per metre times that length.
+The first rows are cables, and only they have a number in the Length (m) column (scroll the table to the right if you do not see it). A cable costs its price per metre times that length.
 The sensor cables are the thinnest, but three of them together are the longest row, so check the metres as well as the cross-section.
 """
 text_nl = """
-De eerste regels zijn kabels en alleen die hebben een getal in de kolom Length (m). Een kabel kost de prijs per meter maal die lengte.
+De eerste regels zijn kabels en alleen die hebben een getal in de kolom Length (m) (schuif de tabel naar rechts als je die niet ziet). Een kabel kost de prijs per meter maal die lengte.
 De sensorkabels zijn de dunste, maar drie samen zijn de langste regel, dus kijk naar de meters en niet alleen naar de doorsnede.
 """
 

@@ -258,6 +258,12 @@ impl NovoApp {
                 response.on_hover_text("Updating after your last edit; the counts may change")
             } else if let Some(note) = &from_standards {
                 response.on_hover_text(note)
+            } else if summary.errors + summary.warnings == 0 && summary.infos > 0 {
+                let notes = if summary.infos == 1 { "note" } else { "notes" };
+                response.on_hover_text(format!(
+                    "The list also holds {} {notes}; none needs fixing",
+                    summary.infos
+                ))
             } else {
                 response
             }
@@ -265,6 +271,7 @@ impl NovoApp {
         self.wb.issue_ui.pill_rect = response.rect;
         self.anchor_response("issue.pill", &response, "Issues");
         if response.clicked() {
+            self.learn_command("check.problems");
             self.show_issues(true);
         }
         self.punch_pill(ui);
@@ -427,13 +434,13 @@ impl NovoApp {
             .wb
             .flags
             .store
-            .list(false)
-            .into_iter()
-            .filter(|f| match &plate_only {
-                Some(ids) => ids.contains(&f.id),
-                None => f.source == novo_flags::Source::Layout,
+            .list_where(false, |f| {
+                (match &plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
             })
-            .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
+            .into_iter()
             .cloned()
             .collect();
         layout_rows.sort_by_key(|f| f.severity.rank());
@@ -455,6 +462,8 @@ impl NovoApp {
             n => 34.0 + 96.0 * n as f32,
         };
         let list_height = (ui.available_height() - 24.0 - waived_room).max(60.0);
+        // A bar that stays, so a row cut at the foot reads as "more below" (FW-64).
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
         egui::ScrollArea::vertical()
             .max_height(list_height)
             .auto_shrink([false, true])
@@ -518,11 +527,27 @@ impl NovoApp {
                             egui::TextFormat::simple(font.clone(), color),
                         );
                     }
+                    // The word as well as the shape and colour of the icon.
+                    text.append(
+                        &format!("{}: ", severity_word(p.severity)),
+                        0.0,
+                        egui::TextFormat::simple(font.clone(), pal.text_secondary),
+                    );
                     text.append(
                         &p.message,
                         0.0,
                         egui::TextFormat::simple(font.clone(), ui.visuals().text_color()),
                     );
+                    // A "not checked" line lists its devices under it.
+                    if p.kind == novo_checks::ProblemKind::NotChecked
+                        && let Some(devices) = p.detail.as_deref().and_then(|d| d.lines().next())
+                    {
+                        text.append(
+                            &format!("\n{devices}"),
+                            0.0,
+                            egui::TextFormat::simple(font.clone(), pal.text_secondary),
+                        );
+                    }
                     // A finding of a selected standard says which one, so an
                     // IEC and an NFPA row for one wire do not read as twins.
                     if let Some(label) = standard_label(p) {
@@ -574,6 +599,7 @@ impl NovoApp {
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
                         go = Some(*i);
+                        self.learn_signal("finding_opened");
                     }
                     // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
@@ -589,11 +615,13 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if matches!(
+                            p.kind,
+                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
+                        ) && let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -606,10 +634,27 @@ impl NovoApp {
                             self.fix_pin_names(*i);
                             ui.close();
                         }
+                        if is_small_block(p) {
+                            let fix = ui.button(LARGER_BLOCKS);
+                            self.learn_row("issues.list", LARGER_BLOCKS, fix.rect);
+                            if fix.clicked() {
+                                self.use_larger_blocks();
+                                ui.close();
+                            }
+                        }
+                        if p.kind == novo_checks::ProblemKind::PeBlock {
+                            let fix = ui.button("Use the PE block 3044092");
+                            self.learn_row("issues.list", "Use the PE block 3044092", fix.rect);
+                            if fix.clicked() {
+                                self.use_pe_block();
+                                ui.close();
+                            }
+                        }
                         let waive = ui.button("Waive with a reason…");
                         self.learn_row("issues.list", "Waive with a reason…", waive.rect);
                         if waive.clicked() {
                             self.wb.issue_ui.waiving = Some((*i, String::new()));
+                            self.wb.issue_ui.waive_focus = true;
                             ui.close();
                         }
                         if self.settings.ai.enabled {
@@ -672,7 +717,9 @@ impl NovoApp {
                 }
                 // The empty space under the list has its own menu: the
                 // filters and all messages at once.
-                let rest = ui.available_height().max(32.0);
+                // A fixed strip: filling the whole height left a list of one or none as tall as the
+                // panel and put "Waived (n)" far below it (walk RW-122).
+                let rest = 32.0;
                 let (_, space) = ui.allocate_exact_size(
                     egui::vec2(ui.available_width(), rest),
                     egui::Sense::click(),
@@ -701,7 +748,9 @@ impl NovoApp {
             self.wb.issue_ui.filter[i] ^= true;
         }
         self.waived_list(ui);
-        ui.weak("F8 next · Shift+F8 previous");
+        if let Some(hint) = problem_keys(&self.wb.keymap) {
+            ui.weak(hint);
+        }
         if let Some(i) = go {
             self.go_problem(i);
         }
@@ -748,7 +797,8 @@ impl NovoApp {
             novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
-            ui.ctx().request_repaint_after(super::motion::FRAME);
+            ui.ctx()
+                .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
         }
     }
 
@@ -768,6 +818,9 @@ impl NovoApp {
                     .desired_width(f32::INFINITY),
             );
             self.anchor("issues.waive_reason", field.rect, "Reason");
+            if std::mem::take(&mut self.wb.issue_ui.waive_focus) {
+                field.request_focus();
+            }
             if self.wb.issue_ui.waiver_date.is_empty() {
                 self.wb.issue_ui.waiver_date = crate::app::revisions::today();
             }
@@ -870,23 +923,21 @@ impl NovoApp {
         let shown = header.show(ui, |ui| {
             for w in waived.iter() {
                 ui.label(&w.problem.message);
-                // One line: the record is cut to the width and in full on hover, so
-                // the row keeps its height and Restore stays in reach.
-                ui.horizontal(|ui| {
-                    let button = ui.small_button("Restore");
-                    self.anchor("issues.restore", button.rect, "Restore");
-                    if button.clicked() {
-                        restore = Some(w.waiver);
-                    }
-                    let detail = w.record.detail();
-                    let text = if detail.is_empty() {
-                        format!("Reason: {}", w.reason)
-                    } else {
-                        format!("Reason: {} ({detail})", w.reason)
-                    };
-                    ui.add(egui::Label::new(egui::RichText::new(&text).weak()).truncate())
-                        .on_hover_text(text);
-                });
+                let button = ui.small_button("Restore");
+                self.anchor("issues.restore", button.rect, "Restore");
+                if button.clicked() {
+                    restore = Some(w.waiver);
+                }
+                // The reason wraps under the button: cut to one line it read "Quote still o..."
+                // (walk RW-122); the whole record is also on hover.
+                let detail = w.record.detail();
+                let text = if detail.is_empty() {
+                    format!("Reason: {}", w.reason)
+                } else {
+                    format!("Reason: {} ({detail})", w.reason)
+                };
+                ui.add(egui::Label::new(egui::RichText::new(&text).weak()).wrap())
+                    .on_hover_text(text);
             }
         });
         self.learn_row(
@@ -932,9 +983,53 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
+            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
+                self.message(Level::Info, "Each channel is on its own terminal");
+            }
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}
+        }
+    }
+
+    /// "Use the PE block": every PE terminal ordered as the blue feed-through
+    /// block gets the green-yellow one, as one undo step.
+    pub(super) fn use_pe_block(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use the PE terminal block", novo_checks::use_pe_block) {
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} PE terminals now order 3044092 (UT 2,5-PE)"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the block: {e}")),
+        }
+    }
+
+    /// "Use larger terminal blocks": every terminal with a block too small for
+    /// its conductor or protective device gets one that holds it, as one undo
+    /// step.
+    pub(super) fn use_larger_blocks(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use larger terminal blocks", novo_checks::use_larger_blocks) {
+            Ok((0, _)) => self.message(
+                Level::Error,
+                "No block in the catalogue holds that: land the conductor on the device",
+            ),
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} terminals now have a larger block: check the rail has room"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the blocks: {e}")),
         }
     }
 
@@ -1001,7 +1096,8 @@ impl NovoApp {
 
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
-        let n = self.shown_problems().iter().filter(|p| jumpable(p)).count();
+        let order = jump_order(self.shown_problems());
+        let n = order.len();
         if n == 0 {
             self.message(Level::Info, "No problems on the drawing");
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
@@ -1019,25 +1115,14 @@ impl NovoApp {
             (Some(i), false) => (i + n - 1) % n,
         };
         self.wb.issue_ui.at = Some(at);
-        // Most serious first, as the list shows them.
-        let mut order: Vec<(usize, usize)> = self
-            .shown_problems()
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| jumpable(p))
-            .map(|(i, p)| (severity_rank(p.severity), i))
-            .collect();
-        order.sort_unstable();
-        let index = order.get(at).map(|&(_, i)| i);
-        if let Some(i) = index {
-            self.go_problem(i);
-        }
+        self.go_problem(order[at]);
     }
 
     /// Opens the Problems list at the row of problem `index` and flashes it,
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self
             .backend
@@ -1070,6 +1155,15 @@ impl NovoApp {
             AnyId::Symbol(s) => Some(*s),
             _ => None,
         });
+        // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
+        // (FW-63). The marks stay: a waiver is stored against them.
+        let (page, symbol) = (problem.kind == novo_checks::ProblemKind::MissingPart)
+            .then(|| {
+                let project = self.backend.document()?.project();
+                bare_terminal_symbol(project, symbol?)
+            })
+            .flatten()
+            .map_or((page, symbol), |(page, s)| (page, Some(s)));
         self.jump(Place { page, symbol }, true);
         self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
@@ -1098,6 +1192,25 @@ impl NovoApp {
 }
 
 /// F8 can go there: a page of the drawing, or a spot on a mounting plate.
+/// The first drawn terminal without a part on the strip that `symbol` draws a terminal of.
+fn bare_terminal_symbol(
+    project: &Project,
+    symbol: novo_core::SymbolId,
+) -> Option<(PageId, novo_core::SymbolId)> {
+    let novo_core::SymbolRole::Terminal { terminals } = &project.symbol(symbol)?.role else {
+        return None;
+    };
+    let strip = project.terminal(*terminals.first()?)?.strip;
+    project
+        .terminals_of_strip(strip)
+        .into_iter()
+        .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+        .find_map(|t| {
+            let s = project.symbols_of_terminal(t.id).into_iter().next()?;
+            Some((s.page, s.id))
+        })
+}
+
 fn jumpable(p: &Problem) -> bool {
     p.page.is_some()
         || super::flags::draft(p).is_some_and(|draft| {
@@ -1126,7 +1239,51 @@ fn flash_age(elapsed: f64, chosen_revision: u64, revision: u64) -> Option<f64> {
     (chosen_revision == revision && elapsed < super::motion::FLASH_SECS).then_some(elapsed)
 }
 
+/// The problems F8 steps through, as indexes: errors first, then warnings, then infos, as the
+/// list shows them. In check order F8 after adding a breaker stopped on an info about a cable
+/// instead of the breaker's warning.
+fn jump_order(problems: &[Problem]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..problems.len())
+        .filter(|&i| jumpable(&problems[i]))
+        .collect();
+    order.sort_by_key(|&i| severity_rank(problems[i].severity));
+    order
+}
+
+fn severity_word(severity: Severity) -> &'static str {
+    match severity {
+        Severity::Error => "Error",
+        Severity::Warning => "Warning",
+        Severity::Info => "Info",
+    }
+}
+
 /// The filter slot and sort order of a severity.
+/// The hint under the Problems list: the keys that step through problems, as
+/// the keymap has them now; `None` when neither has a key.
+fn problem_keys(keymap: &novo_workflow::keymap::Keymap) -> Option<String> {
+    let parts: Vec<String> = [
+        ("check.next_problem", "next"),
+        ("check.previous_problem", "previous"),
+    ]
+    .iter()
+    .filter_map(|(id, what)| Some(format!("{} {what}", keymap.shortcut_text(id)?)))
+    .collect();
+    (!parts.is_empty()).then(|| parts.join(" · "))
+}
+
+#[cfg(test)]
+mod problem_key_tests {
+    #[test]
+    fn the_hint_uses_the_keymap() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        assert_eq!(
+            super::problem_keys(&keymap).as_deref(),
+            Some("F8 next · Shift+F8 previous")
+        );
+    }
+}
+
 fn severity_rank(severity: Severity) -> usize {
     match severity {
         Severity::Error => 0,
@@ -1155,6 +1312,15 @@ fn explain_question(p: &Problem) -> String {
     )
 }
 
+/// The label of the repair for a block that is too small.
+pub(super) const LARGER_BLOCKS: &str = "Use larger terminal blocks";
+
+/// Whether a row says a terminal block of the catalogue is too small for its
+/// conductor or protective device.
+pub(super) fn is_small_block(p: &novo_checks::Problem) -> bool {
+    p.kind == novo_checks::ProblemKind::WireRange && p.message.contains("use a larger block")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1170,6 +1336,30 @@ mod tests {
 /// Whether the count of errors and warnings went from some to none.
 fn issues_cleared(before: Option<usize>, now: usize) -> bool {
     before.is_some_and(|b| b > 0) && now == 0
+}
+
+#[cfg(test)]
+mod jump_order_tests {
+    use super::jump_order;
+    use novo_checks::{Problem, ProblemKind, Severity};
+
+    #[test]
+    fn f8_goes_through_errors_then_warnings_then_infos_and_skips_what_is_not_drawn() {
+        let problem = |severity, drawn: bool| {
+            let mut p = Problem::new(ProblemKind::MissingPart, Vec::new(), String::new());
+            p.severity = severity;
+            p.page = drawn.then_some(novo_core::PageId(1));
+            p
+        };
+        let problems = [
+            problem(Severity::Info, true),
+            problem(Severity::Warning, true),
+            problem(Severity::Error, false),
+            problem(Severity::Error, true),
+            problem(Severity::Warning, true),
+        ];
+        assert_eq!(jump_order(&problems), [3, 1, 4, 0]);
+    }
 }
 
 #[cfg(test)]
@@ -1237,5 +1427,36 @@ mod standard_label_tests {
         assert!(fix_hint("nfpa79.neutral-colour").contains("white or grey"));
         assert!(fix_hint("nfpa79.pe-colour").contains("green or green-yellow"));
         assert!(fix_hint("iec60204.pe-colour").contains("green-yellow"));
+    }
+}
+
+#[cfg(test)]
+mod jump_tests {
+    use super::{bare_terminal_symbol, open_problems};
+    use crate::app::gate1_tests::Drive;
+    use novo_checks::ProblemKind;
+    use novo_core::{AnyId, SymbolRole};
+
+    /// FW-63: the example's "-X0 terminals N have no part" lands on N.
+    #[test]
+    fn a_strip_note_lands_on_the_terminal_without_a_part() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(dir.path());
+        d.app.open_example();
+        d.frame();
+        let project = d.app.backend.document().unwrap().project();
+        let problem = open_problems(project)
+            .into_iter()
+            .find(|p| p.message.contains("terminals N have no part"))
+            .expect("the example has the note");
+        assert_eq!(problem.kind, ProblemKind::MissingPart);
+        let AnyId::Symbol(first) = problem.at[0] else {
+            panic!("a drawn mark")
+        };
+        let (_, landed) = bare_terminal_symbol(project, first).unwrap();
+        let SymbolRole::Terminal { terminals } = &project.symbol(landed).unwrap().role else {
+            panic!("a terminal symbol")
+        };
+        assert_eq!(project.terminal(terminals[0]).unwrap().name, "N");
     }
 }

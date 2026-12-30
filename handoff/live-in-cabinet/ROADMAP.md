@@ -1,4 +1,11 @@
 # Roadmap
 - [x] Wires and devices in the 2D cabinet and 3D views, operate card, scenario 33030
 - [x] Works inside the split view; device tags drawn above the live wires in 2D
-- Possible later: operate a device by clicking it on the plate; Why? and Measure from the cabinet
+- [x] Work breakers, buttons, selectors, emergency stops on the plate and door; pilot lamps light
+- [ ] Voltage and current direction on the wires (reuse live/flow.rs)
+- [ ] Devices that move: contactor armature, motor; the same on the plate and in 3D
+- [ ] Measure with probes on real terminals in the cabinet (novo_sim::measure, app/live measure)
+- [ ] Heat that builds while the machine runs (novo-thermal; label it an estimate)
+- [ ] 3D: work the controls and see them move, same PlateInput path
+- [ ] Fault finding from the cabinet side (defects card, Why? from a plate device) with the drawing beside it
+- [ ] QA scenario for the plate controls

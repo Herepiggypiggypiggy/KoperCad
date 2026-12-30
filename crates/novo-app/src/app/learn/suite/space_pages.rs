@@ -42,11 +42,11 @@ pub(in crate::app) fn map_drawn_line() -> String {
 fn map_count(slot: usize, by: usize) {
     MAP_DRAWN[slot].fetch_add(by, std::sync::atomic::Ordering::Relaxed);
 }
-const NODE_R: f32 = 15.0;
+pub(in crate::app::learn) const NODE_R: f32 = 15.0;
 
 /// A circle of the path in one of its states.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Dot {
+pub(in crate::app::learn) enum Dot {
     Done,
     Current,
     Todo,
@@ -83,7 +83,13 @@ fn clipped(
     painter.galley(rect.min, galley, color);
 }
 
-fn paint_dot(painter: &egui::Painter, c: egui::Pos2, m: &Metal, dot: Dot, selected: bool) {
+pub(in crate::app::learn) fn paint_dot(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    m: &Metal,
+    dot: Dot,
+    selected: bool,
+) {
     match dot {
         Dot::Done => {
             painter.circle_filled(c, NODE_R, m.accent);
@@ -1245,7 +1251,7 @@ impl NovoApp {
         let coming = self.learn.is_coming_soon(&lesson.id) || entry.project.is_none();
         let standing = self.learn.progress().standing(&lesson);
         let running = self.learn.running() == Some(lesson.id.as_str());
-        egui::Frame::new()
+        let row = egui::Frame::new()
             .fill(m.panel)
             .stroke(egui::Stroke::new(
                 1.0,
@@ -1308,7 +1314,7 @@ impl NovoApp {
                         let resume = !finished
                             && (running || matches!(standing, Standing::InProgress { .. }));
                         let label = if resume {
-                            format!("{} {}", icons::PLAY, self.learn.say("continue"))
+                            format!("{} {}", icons::PLAY, self.learn.continue_word(&lesson))
                         } else if standing == Standing::Completed {
                             format!(
                                 "{} {}",
@@ -1331,6 +1337,14 @@ impl NovoApp {
                     });
                 });
             });
+        if ui.rect_contains_pointer(row.response.rect) {
+            ui.painter().rect_stroke(
+                row.response.rect,
+                egui::CornerRadius::same(6),
+                egui::Stroke::new(1.5, m.accent_light),
+                egui::StrokeKind::Inside,
+            );
+        }
     }
 }
 

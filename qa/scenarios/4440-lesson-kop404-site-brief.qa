@@ -27,6 +27,8 @@ wait 10
 wait 12
 shot 02-navigator-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 single-line
 expect "Open the single-line diagram"
 shot 03-single-line-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-single-line-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 supply-figure
 expect "550 A from a 250 A switch?"
 shot 04-supply-figure-card
@@ -47,7 +51,6 @@ wait 8
 wait 12
 shot 04-supply-figure-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 standards
@@ -62,13 +65,14 @@ wait 6
 wait 12
 shot 05-standards-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "The brief, in four lines"
 shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

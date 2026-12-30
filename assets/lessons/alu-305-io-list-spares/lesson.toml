@@ -136,10 +136,10 @@ id = "place-button"
 title = "Place a new push button in the next column"
 title_nl = "Plaats een nieuwe drukknop in de volgende kolom"
 text = """
-A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring.
+A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring. The program may tag it -S1 in the cabinet location +CAB: that is another device than the -S1 on the operator panel +OP.
 """
 text_nl = """
-Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring.
+Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring. Het programma kan hem -S1 noemen op de kastlocatie +CAB: dat is een ander apparaat dan de -S1 op het bedieningspaneel +OP.
 """
 how = [
   "Tap {key:tool.place}, type **pb** and press Enter.",
@@ -163,10 +163,10 @@ id = "to-plc"
 title = "Send the button to the PLC"
 title_nl = "Stuur de knop naar de PLC"
 text = """
-With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it. That channel was a spare.
+With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it straight to the card. That channel was a spare. The other buttons come in through terminals; on a real panel this one would too, and you would add them.
 """
 text_nl = """
-Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het. Dat kanaal was een reserve.
+Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het rechtstreeks met de kaart. Dat kanaal was een reserve. De andere knoppen komen via klemmen binnen; op een echt paneel deze ook, en die voeg je dan toe.
 """
 how = [
   "The new button is still selected. If not, click it.",
@@ -181,6 +181,30 @@ how_nl = [
 point = { ui = "palette.button" }
 expect = { count = { kind = "symbol", page = "Digital inputs: operator panel", symbol = "iec/plc/digital_input", at_least = 7 } }
 solve = [ { command = "plc.to_plc" } ]
+
+[[step]]
+id = "supply"
+title = "Give the button its supply"
+title_nl = "Geef de knop zijn voeding"
+text = """
+The other buttons hang on **+24V.IN**. Pin 13 of the new one is still open, so its input could never switch on. Put a supply feed on that pin and give it the same potential.
+"""
+text_nl = """
+De andere knoppen hangen aan **+24V.IN**. Pen 13 van de nieuwe knop is nog open, dus zijn ingang kan nooit aan gaan. Zet een voedingsfeed op die pen en geef hem dezelfde potentiaal.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed** and press Enter.",
+  "Click on the ring at pin 13, the top of the new button, then press {key:edit.escape}.",
+  "The feed starts as L1. Right-click it, choose Other and then +24V.IN.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed** en druk op Enter.",
+  "Klik op de ring bij pen 13, de bovenkant van de nieuwe knop, en druk dan op {key:edit.escape}.",
+  "De feed begint als L1. Klik er met rechts op, kies Other en dan +24V.IN.",
+]
+point = { at = { page = "Digital inputs: operator panel", x = 256, y = 64 } }
+expect = { potential = { wire = "=PLC+CAB-S1:13", is = "+24V.IN" } }
+solve = [ { feed_row = { names = ["L1"], page = "Digital inputs: operator panel", x = 256, y = 64 } }, { set_potential = { feed_at = [256.0, 64.0], page = "Digital inputs: operator panel", chip = "+24V.IN" } } ]
 
 [[step]]
 id = "list-open"
@@ -207,10 +231,10 @@ id = "list-again"
 title = "Count the spares again"
 title_nl = "Tel de reserves opnieuw"
 text = """
-The new signal took one spare row of **-A2**. How many spare rows does that card have now? Three of sixteen is under the rule of thumb: time to plan the next card before the next signal arrives.
+The new signal took one spare row of **-A2**. How many spare rows does that card have now, and is that still about a fifth of the card?
 """
 text_nl = """
-Het nieuwe signaal nam een reserverij van **-A2** in. Hoeveel reserverijen heeft die kaart nu? Drie van zestien is onder de vuistregel: tijd om de volgende kaart te plannen voordat het volgende signaal komt.
+Het nieuwe signaal nam een reserverij van **-A2** in. Hoeveel reserverijen heeft die kaart nu, en is dat nog ongeveer een vijfde van de kaart?
 """
 how = [
   "Pick the answer you think is right.",
@@ -225,18 +249,18 @@ solve = [ { choose = 1 } ]
 options = ["4 spare rows: nothing changed", "3 spare rows: 18.75 % of 16", "0 spare rows: the card is full"]
 options_nl = ["4 reserverijen: er is niets veranderd", "3 reserverijen: 18,75 % van 16", "0 reserverijen: de kaart is vol"]
 answer = 1
-why = "The new button took the next free input channel, one of the four spares of the card. Three of sixteen is 18.75 %, just under the one fifth that many engineers keep free."
-why_nl = "De nieuwe knop nam het volgende vrije ingangskanaal, een van de vier reserves van de kaart. Drie van zestien is 18,75 %, net onder het vijfde dat veel ontwerpers vrij houden."
+why = "The new button took the next free input channel, one of the four spares of the card. Three of sixteen is 18.75 %, just under the one fifth that many engineers keep free: time to plan the next card before the next signal arrives."
+why_nl = "De nieuwe knop nam het volgende vrije ingangskanaal, een van de vier reserves van de kaart. Drie van zestien is 18,75 %, net onder het vijfde dat veel ontwerpers vrij houden: tijd om de volgende kaart te plannen voordat het volgende signaal komt."
 
 [[step]]
 id = "polarity"
 title = "Polarity: the sensor that lights but never switches"
 title_nl = "Polariteit: de sensor die oplicht maar nooit schakelt"
 text = """
-A new three-wire sensor is bought with an output that switches the supply to the signal wire (PNP). The input card was ordered with inputs that expect the signal wire to be pulled to 0 V (sinking, NPN). What happens?
+A new three-wire sensor is bought with an output that switches the supply to the signal wire (PNP). The input card was ordered with inputs that expect the signal wire to be pulled to 0 V (sourcing inputs, made for NPN sensors). What happens?
 """
 text_nl = """
-Er wordt een nieuwe driedraadssensor gekocht met een uitgang die de voeding naar de signaaldraad schakelt (PNP). De ingangskaart is besteld met ingangen die verwachten dat de signaaldraad naar 0 V wordt getrokken (NPN). Wat gebeurt er?
+Er wordt een nieuwe driedraadssensor gekocht met een uitgang die de voeding naar de signaaldraad schakelt (PNP). De ingangskaart is besteld met ingangen die verwachten dat de signaaldraad naar 0 V wordt getrokken (sourcing-ingangen, voor NPN-sensoren). Wat gebeurt er?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -259,8 +283,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: move a section to a remote station.
+You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: the PROFINET network.
 """
 text_nl = """
-Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: verplaats een deel naar een decentraal station.
+Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: het PROFINET-netwerk.
 """

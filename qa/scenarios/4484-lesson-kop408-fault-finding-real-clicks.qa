@@ -1,5 +1,6 @@
 @title KOP-408 fault finding lesson: why answer and selection by real clicks (kop408-design-for-fault-finding)
 @area Learn
+@auto_next
 # Hand-written companion of 4480: the generated walk cannot click the wire for the Why answer.
 key ctrl+k
 wait 4

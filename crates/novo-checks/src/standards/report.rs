@@ -86,13 +86,7 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
         for r in rules {
             out.push((
                 false,
-                format!(
-                    "[{}] {} {}  ({})",
-                    mark(r.status),
-                    r.rule.clause,
-                    r.rule.title,
-                    r.rule.id
-                ),
+                format!("[{}] {} {}", mark(r.status), r.rule.clause, r.rule.title),
             ));
             for p in &r.open {
                 out.push((
@@ -179,8 +173,8 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
                 false,
                 format!(
                     "{} {}: {}",
-                    r.rule.id,
                     r.rule.clause,
+                    r.rule.title,
                     r.rule.verify.unwrap_or("")
                 ),
             ));

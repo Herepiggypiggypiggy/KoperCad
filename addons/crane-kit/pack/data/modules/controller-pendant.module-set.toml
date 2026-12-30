@@ -95,6 +95,12 @@ severity = "error"
 text = "Every used plug pin is wired on both halves, unused pins are not drawn."
 
 # ---- page 1: crane side
+[[module.test]]
+text = "Every pendant button moves only its own motion, and releasing it stops the motion."
+
+[[module.test]]
+text = "Pendant cable has strain relief and the pendant hangs on its wire rope, not on the conductors."
+
 [[module.page]]
 id = "interface"
 title = "Operator interface, crane side"
@@ -218,8 +224,8 @@ wires = [
  {from = "HB.1", to = "term:-T4/lamp:f", note = "cable core", cable = "O:PB", when = ["pendant.lamp"]},
  ["PB.0V", "HB.2", "0 V of the lamp"],
  ["SBW.common", "SS.common", "selector on the motion common"],
- {from = "SS.1", to = "term:-T4/spare (1):f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
- {from = "SS.2", to = "term:-T4/spare (2):f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
+ {from = "SS.1", to = "term:-T4/selection unit 1:f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
+ {from = "SS.2", to = "term:-T4/selection unit 2:f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
 ]
 terminals = []
 cables = [
