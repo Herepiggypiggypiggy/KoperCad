@@ -3,6 +3,7 @@
 
 mod assembly;
 mod autopilot_cables;
+mod autopilot_drawn_cable;
 mod autopilot_entry;
 mod autopilot_rules;
 mod bench;

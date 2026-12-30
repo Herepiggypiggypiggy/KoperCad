@@ -31,7 +31,7 @@ pub use edit::{
     rename_cable, retype_cable, set_spare, shield_connection, spare_cores, swap_cores,
     unassign_core, unassign_wire,
 };
-pub use kind::{CableType, default_types, type_label};
+pub use kind::{CableType, default_types, standard_cross_section, type_label};
 pub use propose::{
     CableProposal, CableSide, Conductor, accept_proposals, declined_wires, dismiss_proposal,
     proposal_for_wires, propose_cables, restore_proposal, summarize_proposals,

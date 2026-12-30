@@ -29,6 +29,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use novo_cables::{CableType, standard_cross_section};
 use novo_checks::calc::cable::{Loaded, Method};
 use novo_checks::calc::drop::{Run, Supply};
 use novo_checks::calc::pe::min_pe_section;
@@ -37,7 +38,10 @@ use novo_checks::calc_basis::{
     Circuit, WireBasis, drop_limit_percent, supply_voltage_v, wire_basis,
 };
 use novo_checks::feeding::drop_basis;
-use novo_core::{DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Wire, WireId};
+use novo_checks::wire_size::WireSizes;
+use novo_core::{
+    Cable, CableId, DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Wire, WireId,
+};
 
 use crate::wire_defaults::unset_wires;
 use crate::wire_rules::{ColourClass, WireRules};
@@ -180,6 +184,7 @@ impl Autopilot {
             });
         }
         let mut counts = (0, 0, 0, 0, 0);
+        let mut sized: BTreeSet<WireId> = BTreeSet::new();
         for p in &self.proposals {
             if accepted.is_some_and(|set| !set.contains(&p.id)) {
                 continue;
@@ -187,7 +192,8 @@ impl Autopilot {
             for wire in &p.wires {
                 match &p.change {
                     Change::Size(s) => {
-                        tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(*s))?
+                        tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(*s))?;
+                        sized.insert(*wire);
                     }
                     Change::Colour(c) => tx.update::<Wire>(*wire, |w| w.color = Some(c.clone()))?,
                     Change::Number(n) => {
@@ -212,6 +218,9 @@ impl Autopilot {
                 Change::EntryPoint { .. } => counts.4 += 1,
             }
         }
+        // A drawn cable grows with the wires on it: its cores are what the
+        // lists show and what gets ordered.
+        grow_cables(tx, &sized)?;
         // Cables last: their type follows the sizes just written.
         let wanted: Vec<BTreeSet<WireId>> = self
             .proposals
@@ -229,6 +238,105 @@ impl Autopilot {
         }
         Ok(counts)
     }
+}
+
+/// Cables with no part whose cores are smaller than what a wire on them
+/// needs, with the wires on them that state no size of their own. A cable
+/// drawn before the sizes were in took the smallest type, which is not a
+/// size anybody chose.
+fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Vec<WireId>> {
+    project
+        .cables()
+        .filter(|c| c.part.is_none())
+        .filter_map(|cable| {
+            let section = CableType::of_cable(cable).cross_section_mm2;
+            let wires: Vec<WireId> = cable.cores.iter().filter_map(|c| c.wire).collect();
+            let short = wires
+                .iter()
+                .filter_map(|w| needs.get(*w)?.required_mm2)
+                .any(|need| need > section + 1e-9);
+            let unstated: Vec<WireId> = wires
+                .into_iter()
+                .filter(|w| {
+                    project
+                        .wire(*w)
+                        .is_some_and(|w| w.cross_section_mm2.is_none())
+                })
+                .collect();
+            (short && !unstated.is_empty()).then_some((cable.id, unstated))
+        })
+        .collect()
+}
+
+/// The conductors of one cable are one size: every size row of an outgrown
+/// cable takes the largest of them.
+fn one_section_per_cable(
+    project: &Project,
+    grown: &BTreeMap<CableId, Vec<WireId>>,
+    proposals: &mut [Proposal],
+) {
+    for (&cable, wires) in grown {
+        let largest = proposals
+            .iter()
+            .filter_map(|p| match p.change {
+                Change::Size(s) if p.wires.iter().any(|w| wires.contains(w)) => Some(s),
+                _ => None,
+            })
+            .fold(0.0, f64::max);
+        let Some(cable) = project.cable(cable) else {
+            continue;
+        };
+        let was = CableType::of_cable(cable);
+        let mut becomes = was.clone();
+        becomes.cross_section_mm2 = standard_cross_section(largest);
+        for p in proposals.iter_mut() {
+            if let Change::Size(s) = &mut p.change
+                && p.wires.iter().any(|w| wires.contains(w))
+            {
+                *s = becomes.cross_section_mm2;
+                p.reason.push_str(&format!(
+                    "; cable {} ({}) becomes {}",
+                    cable.tag,
+                    was.name(),
+                    becomes.name()
+                ));
+            }
+        }
+    }
+}
+
+/// Enlarges the cores of the cables (with no part) that carry `sized` wires
+/// now larger than them.
+fn grow_cables(tx: &mut Tx<'_>, sized: &BTreeSet<WireId>) -> Result<()> {
+    let project = tx.project();
+    let grown: Vec<(CableId, f64)> = project
+        .cables()
+        .filter(|c| c.part.is_none())
+        .filter_map(|cable| {
+            let now = cable
+                .cores
+                .iter()
+                .filter_map(|c| c.wire)
+                .filter(|w| sized.contains(w))
+                .filter_map(|w| project.wire(w)?.cross_section_mm2)
+                .fold(0.0, f64::max);
+            (now > CableType::of_cable(cable).cross_section_mm2 + 1e-9)
+                .then(|| (cable.id, standard_cross_section(now)))
+        })
+        .collect();
+    for (cable, section) in grown {
+        tx.update::<Cable>(cable, |c| {
+            let was = CableType::of_cable(c).name();
+            for core in c.cores.iter_mut().filter(|core| !core.shield) {
+                core.cross_section_mm2 = Some(section);
+            }
+            // A description typed by hand stays.
+            if c.description == was {
+                c.description = CableType::of_cable(c).name();
+            }
+        })?;
+    }
+    Ok(())
 }
 
 /// `1.5`, `16`: at most two decimals.
@@ -253,7 +361,9 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
     // smaller protective setting, so a proposal never goes below it.
     let needs = novo_checks::wire_size::size_wires(project, &netlist, tables);
     let unset = unset_wires(project);
-    let no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
+    let mut no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
+    let grown = outgrown_cables(project, &needs);
+    no_size.extend(grown.values().flatten().copied());
     let no_colour: BTreeSet<WireId> = unset.no_colour.iter().copied().collect();
     let limit = drop_limit_percent(project);
     let rules = WireRules::of(project);
@@ -281,6 +391,7 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             .cross_section_mm2
             .zip(job.wires.first().and_then(|w| basis.get(w)))
             && !follows(b.kind)
+            && !job.wires.iter().any(|w| no_size.contains(w))
         {
             lines.push(Line::new(project, job, s, is_control(b), false));
         }
@@ -438,6 +549,8 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         });
     }
 
+    one_section_per_cable(project, &grown, &mut out.proposals);
+
     for job in jobs {
         let wires: Vec<WireId> = job
             .wires
@@ -543,6 +656,21 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             reason: "supply leads come in from outside and the plate has no entry point: the bottom middle of the plate is where glands usually are. Move it to where yours is".to_owned(),
             basis: Basis::Assumed,
         });
+    }
+    for cable in project.cables().filter(|c| c.part.is_some()) {
+        let short = cable.cores.iter().any(|core| {
+            core.wire
+                .and_then(|w| needs.get(w))
+                .and_then(|n| n.required_mm2)
+                .zip(core.cross_section_mm2)
+                .is_some_and(|(need, have)| need > have + 1e-9)
+        });
+        if short {
+            out.left_to_you.push(format!(
+                "cable {} is too small for its current and has a part assigned, so it is not changed: choose a larger cable",
+                cable.tag
+            ));
+        }
     }
     for c in novo_cables::propose::propose_cables(project) {
         let name = c.cable_type.name();

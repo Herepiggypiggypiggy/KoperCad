@@ -1,0 +1,54 @@
+@title Autopilot: a motor cable drawn first is enlarged with its wires (37 kW)
+@area Schematic
+@sizes 1366x768 1920x1080
+# PW-A-035: cable drawn with C on the 37 kW motor leads, then Accept all. Its cores stayed at 1.5 mm².
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text "place macro"
+wait 8
+key Enter
+wait 30
+text "autotransformer"
+wait 10
+click_text "Autotransformer starter"
+wait 20
+click_text "Place"
+wait 10
+click_sheet 100 100
+wait 30
+shot placed
+key Escape
+wait 10
+key c
+wait 5
+click_sheet 92 220
+click_sheet 132 220
+key Return
+wait 20
+shot drawn
+key ctrl+k
+wait 6
+text "autopilot"
+wait 8
+key Enter
+wait 30
+shot autopilot
+click_text "Accept all except assumed"
+wait 30
+shot accepted
+key ctrl+k
+wait 6
+text "cable schedule"
+wait 8
+key Enter
+wait 30
+shot schedule
+expect "4G25"
+expect_not "4G1.5"
+check_layout
+click_text "Wire list"
+wait 20
+expect_not "undersized"
+shot wire-list
