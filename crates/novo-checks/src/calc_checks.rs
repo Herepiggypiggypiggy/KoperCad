@@ -1842,7 +1842,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 findings.push(Finding::warning(
                     Rule::MotorStarter,
                     format!(
-                        "contactor {name} is rated {} A AC-3 but carries the motor's {} A{}",
+                        "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}",
                         crate::calc::num(ac3),
                         crate::calc::num(current),
                         if estimate.is_some() {

@@ -796,6 +796,15 @@ pub(crate) fn sized_for(part: &CatalogPart, device: &Device) -> bool {
     })
 }
 
+/// Whether a part's description says it is an autotransformer, in the languages the
+/// interchange table knows.
+fn names_autotransformer(description: &str) -> bool {
+    let text = description.to_lowercase();
+    ["autotransformer", "spaartransformator", "spartransformator"]
+        .iter()
+        .any(|word| text.contains(word))
+}
+
 /// Part proposals for devices that have no part yet (all of them when
 /// `devices` is `None`), in tag order. A device for which no catalog part
 /// fits gets no proposal. Terminal strips get none: a terminal block is the
@@ -851,7 +860,7 @@ pub fn propose_parts_for<'c>(
                 .suggest(code, "", usize::MAX)
                 .into_iter()
                 .filter(|p| sized_for(p, device))
-                .filter(|p| !tapped || p.description.to_lowercase().contains("autotransformer"))
+                .filter(|p| !tapped || names_autotransformer(&p.description))
                 .filter_map(|part| {
                     // Read once per part for the whole batch: a catalog of
                     // tens of thousands of parts meets hundreds of devices.
@@ -962,4 +971,21 @@ pub fn missing_parts_summary(project: &Project) -> Option<String> {
         [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
     };
     Some(format!("{what} without a part"))
+}
+
+#[cfg(test)]
+mod autotransformer_tests {
+    use super::names_autotransformer;
+
+    #[test]
+    fn an_autotransformer_is_recognised_in_english_dutch_and_german() {
+        for yes in [
+            "Starting autotransformer 37 kW",
+            "Driefasen spaartransformator",
+            "Drehstrom-Spartransformator",
+        ] {
+            assert!(names_autotransformer(yes), "{yes}");
+        }
+        assert!(!names_autotransformer("Isolation transformer 230/230 V"));
+    }
 }
