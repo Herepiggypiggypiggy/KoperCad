@@ -162,11 +162,15 @@ impl Sweep {
                 ends(n, &[".kmsh", ".tmp"])
             });
             self.matching(&cache.join("traceparts"), true, &|n| {
-                n == "index.json" || ends(n, &[".stp", ".step", ".partial", ".tmp"])
+                n == "index.json" || ends(n, &[".stp", ".step", ".source.json", ".partial", ".tmp"])
             });
             self.prune(&cache);
         }
 
+        // A catalogue package left behind when the program stopped while installing it.
+        self.matching(&root.join("downloads"), false, &|n| {
+            n.starts_with("catalogue-") && ends(n, &[".kcaddon"])
+        });
         self.addons(&root.join("addons"));
         self.browser(&root.join("browser"));
         // recovery, untitled projects, keys and tools are not listed, so they stay.
@@ -201,8 +205,21 @@ impl Sweep {
         self.prune(&root.join("data"));
         self.named(&root.join("cogs"), &["trusted.txt"]);
         self.prune(&root.join("cogs"));
+        // The two ledgers name the starter macros already installed. Left behind, a
+        // reinstall would take each one for deleted and never put it back.
         self.matching(&root.join("Macros"), true, &|n| {
-            ends(n, &[".kcmacro", ".kcmacropack"])
+            n == ".installed-starters"
+                || n == ".installed-circuits"
+                || ends(n, &[".kcmacro", ".kcmacropack"])
+        });
+        self.matching(&root.join("lesson-drawings"), false, &|n| {
+            ends(n, &[".json"])
+        });
+        self.matching(&root.join("lesson-files"), false, &|n| {
+            n == "3RT2016-1AP01-practice.stp"
+        });
+        self.matching(&root.join("etim"), false, &|n| {
+            n == "etim-model.json" || n == "etim-model.json.tmp"
         });
         self.matching(&root.join("templates"), false, &|n| ends(n, &[".kdt.json"]));
         self.matching(&root.join("symbols"), true, &|n| {
@@ -323,6 +340,8 @@ mod tests {
         "KoperCAD/cache/meshes/a.kmsh",
         "KoperCAD/cache/traceparts/index.json",
         "KoperCAD/cache/traceparts/P1/P1-abc.step",
+        "KoperCAD/cache/traceparts/P1/P1-abc.source.json",
+        "KoperCAD/downloads/catalogue-123.kcaddon",
         "KoperCAD/addons/registry.toml",
         "KoperCAD/logs/graphics-avoid.txt",
         "KoperCAD/logs/start-pending.txt",
@@ -341,6 +360,11 @@ mod tests {
         "KoperCAD/cooling.csv",
         "KoperCAD/learn.json",
         "KoperCAD/Macros/motors/dol.kcmacro",
+        "KoperCAD/Macros/.installed-starters",
+        "KoperCAD/Macros/.installed-circuits",
+        "KoperCAD/lesson-drawings/first-circuit.json",
+        "KoperCAD/lesson-files/3RT2016-1AP01-practice.stp",
+        "KoperCAD/etim/etim-model.json",
         "KoperCAD/templates/bom.kdt.json",
         "KoperCAD/symbols/custom/relay.toml",
         "KoperCAD/crane-configurations/a.json",
@@ -361,6 +385,7 @@ mod tests {
             (local, "KoperCAD/logs"),
             (local, "KoperCAD/ai"),
             (local, "KoperCAD/dwg"),
+            (local, "KoperCAD/downloads"),
             (local, "KoperCAD/cache"),
             (local, "KoperCAD/cache/start-preview"),
             (local, "KoperCAD/cache/meshes"),
@@ -373,6 +398,9 @@ mod tests {
             (roaming, "KoperCAD"),
             (roaming, "KoperCAD/data"),
             (roaming, "KoperCAD/Macros"),
+            (roaming, "KoperCAD/lesson-drawings"),
+            (roaming, "KoperCAD/lesson-files"),
+            (roaming, "KoperCAD/etim"),
             (roaming, "KoperCAD/templates"),
             (roaming, "KoperCAD/symbols"),
             (roaming, "KoperCAD/crane-configurations"),
