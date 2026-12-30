@@ -153,11 +153,17 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
         .filter(|i| is_board(i))
         .filter_map(|i| {
             let f = feed(&site, &i.wizard);
+            // Only an assumed supply figure can be replaced by the real one.
+            let supply = if site.supply.short_circuit_ka.basis.is_assumed() {
+                format!("Put your supply's real value in {SUPPLY_FIELD} (right panel).")
+            } else {
+                "Its breakers are too weak for the supply you entered.".to_owned()
+            };
             f.refused().then(|| Finding {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. Put your supply's real value in {SUPPLY_FIELD} (right panel). A longer or thinner feeder that is really there also lowers it (select the board)",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board)",
                     i.name,
                     f.basis()
                 ),
@@ -242,6 +248,21 @@ mod tests {
             (f.length_from, f.length_m),
             (From::Assumed, DEFAULT_FEEDER_M)
         );
+    }
+
+    #[test]
+    fn an_entered_supply_that_is_still_too_high_is_not_asked_for_again() {
+        let (mut site, _) = board_site("3");
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        let message = &found[0].message;
+        assert!(!message.contains(SUPPLY_FIELD), "{message}");
+        assert!(
+            message.contains("too weak for the supply you entered"),
+            "{message}"
+        );
+        assert!(message.contains("longer or thinner feeder"), "{message}");
     }
 
     #[test]
