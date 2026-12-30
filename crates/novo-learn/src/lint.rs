@@ -668,7 +668,7 @@ fn lint_expect(cx: &Cx<'_>, sink: &mut Sink<'_>, i: usize, step: &Step) {
             // silenced (F23-1: the list read "No issues" with a loose breaker placed).
             if matches!(
                 id,
-                "check.problems" | "check.next_problem" | "check.prev_problem"
+                "check.problems" | "check.next_problem" | "check.previous_problem"
             ) && !sink.lesson.show_problems
             {
                 sink.error(

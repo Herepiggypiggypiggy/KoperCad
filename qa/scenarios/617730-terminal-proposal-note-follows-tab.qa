@@ -1,0 +1,16 @@
+@title The note on a proposed terminal follows Tab (CHW-55)
+@area Terminals
+@sizes 1366x768
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 30
+shot first
+key Tab
+wait 20
+shot after-tab
+check_layout
