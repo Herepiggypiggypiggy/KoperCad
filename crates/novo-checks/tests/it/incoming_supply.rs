@@ -145,3 +145,23 @@ fn a_device_with_no_stated_rating_says_why() {
     );
     assert!(got[0].message.contains("states no withstand"));
 }
+
+/// With only one of the transformer figures the derived maximum is not used: a typed current equal
+/// to the rating stays a pass (the derived value of a typed current alone is above it by the
+/// voltage factor).
+#[test]
+fn one_transformer_figure_alone_does_not_change_the_typed_fault_current() {
+    for key in ["supply.transformer_kva", "supply.uk_percent"] {
+        let mut p = full(100.0, 12.0);
+        p.push((
+            key,
+            f(if key == "supply.uk_percent" {
+                4.0
+            } else {
+                630.0
+            }),
+        ));
+        let got = found(&project(&p));
+        assert!(got.is_empty(), "{key}: {got:?}");
+    }
+}
