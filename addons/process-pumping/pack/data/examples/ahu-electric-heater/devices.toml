@@ -382,6 +382,8 @@ catalog = ["Generic", "GEN-PSU-24V20A"]
 tag = "=AH+CAB-Q11"
 description = "Supply fan motor protection"
 article = "MPCB-4A"
+[device.props]
+setting_a = 3.4
 
 [[device]]
 tag = "=AH+CAB-K11"
@@ -399,6 +401,8 @@ article = "MOTOR-1.5KW-4P-IE3"
 tag = "=AH+CAB-Q12"
 description = "Extract fan motor protection"
 article = "MPCB-4A"
+[device.props]
+setting_a = 3.4
 
 [[device]]
 tag = "=AH+CAB-K12"

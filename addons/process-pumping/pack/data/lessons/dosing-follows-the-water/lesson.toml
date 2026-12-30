@@ -1,0 +1,194 @@
+format = 1
+id = "dosing-follows-the-water"
+version = 1
+status = "ready"
+title = "Dosing that follows the water"
+title_nl = "Doseren dat het water volgt"
+summary = "Add a chemical to drinking water: the pumps follow the flow, the contact tank gives it time, and a leak stops them."
+summary_nl = "Voeg een chemisch middel toe aan drinkwater: de pompen volgen het debiet, de contacttank geeft het tijd, en een lek stopt ze."
+explain = "Too little chemical and germs live on, too much and people taste it. The drawing keeps the dose right and stops the pumps when something is wrong."
+explain_nl = "Te weinig middel en ziektekiemen blijven leven, te veel en mensen proeven het. De tekening houdt de dosis goed en stopt de pompen als er iets mis is."
+track = "process-pumping"
+order = 32
+next = ["station-tests-before-site"]
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "pumps", "safety"]
+project = "@example:dosing-station"
+page = "Control: dosing pumps"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Water leaves a filter clean but not yet safe to store. Two small pumps add a chemical that keeps germs away. Start with the live view.
+"""
+text_nl = """
+Water komt schoon uit een filter, maar kan nog niet veilig bewaard worden. Twee kleine pompen voegen een middel toe dat ziektekiemen weghoudt. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "auto"
+title = "Both pumps on automatic"
+title_nl = "Beide pompen op automatisch"
+text = """
+This station has no program: relays decide. On automatic a pump runs only when water flows and nothing blocks the dosing.
+"""
+text_nl = """
+Dit station heeft geen programma: relais beslissen. Op automatisch draait een pomp alleen als er water stroomt en niets het doseren blokkeert.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badge on **-S122** for the other pump.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knop van **-S122** voor de andere pomp.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112:14" }, { pole_closed = "-S122:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } } ]
+
+[[step]]
+id = "open"
+title = "Let the water run"
+title_nl = "Laat het water lopen"
+text = """
+The **Dosing** window holds the pipe, the tank with the chemical and the contact tank. The flow switch **-B1** sees the water, so the relay **-K93** wants dosing and pump 1 starts.
+"""
+text_nl = """
+Het venster **Dosing** bevat de leiding, de tank met het middel en de contacttank. De stromingsschakelaar **-B1** ziet het water, dus relais **-K93** vraagt om doseren en pomp 1 start.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.dosing}. The window opens with the water running. The contactor **-K11** pulls in.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.dosing}. Het venster opent en het water loopt. De contactor **-K11** trekt aan.",
+]
+expect = { coil_on = "-K11" }
+solve = [ { command = "sim.dosing" }, { live_process = 5 } ]
+
+[[step]]
+id = "predict"
+title = "Twice the water"
+title_nl = "Twee keer zoveel water"
+text = """
+In the morning everybody opens a tap and twice as much water flows. The dose in every litre has to stay the same. What does the pump do?
+"""
+text_nl = """
+In de ochtend opent iedereen een kraan en stroomt er twee keer zoveel water. De dosis in elke liter moet gelijk blijven. Wat doet de pomp?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It runs twice as fast", "It stays at its speed", "It runs half as fast"]
+options_nl = ["Hij draait twee keer zo snel", "Hij houdt zijn snelheid", "Hij draait half zo snel"]
+answer = 0
+why = "The flow meter **-B20** sends the flow to the drives as 4 to 20 mA, and the speed follows it. The pump pushes a fixed amount with every stroke, so twice the speed gives twice the chemical."
+why_nl = "De debietmeter **-B20** stuurt het debiet als 4 tot 20 mA naar de regelaars, en de snelheid volgt. De pomp duwt bij elke slag een vaste hoeveelheid weg, dus de dubbele snelheid geeft het dubbele middel."
+
+[[step]]
+id = "contact"
+title = "The water needs time"
+title_nl = "Het water heeft tijd nodig"
+text = """
+A chemical does not work at once. The contact tank keeps the water long enough. Fill it with clean water, and the analyser **-B4** at the outlet finds too little until the dosed water arrives. The relay **-K92** lets go meanwhile and the lamp **-H92** warns.
+"""
+text_nl = """
+Een middel werkt niet meteen. De contacttank houdt het water lang genoeg vast. Vul hem met schoon water, en de analysator **-B4** bij de uitlaat vindt te weinig tot het gedoseerde water aankomt. Het relais **-K92** valt zolang af en de lamp **-H92** waarschuwt.
+"""
+how = [
+  "Press {ui:dosing.flush} in the window. The relay **-K92** lets go.",
+]
+how_nl = [
+  "Druk op {ui:dosing.flush} in het venster. Het relais **-K92** valt af.",
+]
+point = { ui = "dosing.flush" }
+expect = { not = { coil_on = "-K92" } }
+solve = [ { ui_click = "dosing.flush" }, { live_process = 2 } ]
+
+[[step]]
+id = "arrive"
+title = "The dose arrives"
+title_nl = "De dosis komt aan"
+text = """
+Follow the colour through the tank, from cell to cell. The baffles keep new water from running straight to the outlet.
+"""
+text_nl = """
+Volg de kleur door de tank, van vak naar vak. De schotten voorkomen dat nieuw water rechtstreeks naar de uitlaat loopt.
+"""
+how = [
+  "Press {ui:dosing.time} in the window, so time runs sixty times faster.",
+  "Wait until **-K92** pulls in again. That is an hour for the water and a minute for you.",
+]
+how_nl = [
+  "Druk op {ui:dosing.time} in het venster, dan loopt de tijd zestig keer sneller.",
+  "Wacht tot **-K92** weer aantrekt. Dat is een uur voor het water en een minuut voor jou.",
+]
+point = { ui = "dosing.time" }
+expect = { coil_on = "-K92" }
+solve = [ { ui_click = "dosing.time" }, { live_process = 7200, until = "-K92" } ]
+
+[[step]]
+id = "leak"
+title = "The tank leaks"
+title_nl = "De tank lekt"
+text = """
+The tank stands in a bund: a tray that catches what runs out. The float **-B3** in it opens when there is liquid, the relay **-K91** lets go and with it the release of both pumps.
+"""
+text_nl = """
+De tank staat in een lekbak: een bak die opvangt wat eruit loopt. De vlotter **-B3** daarin opent bij vloeistof, het relais **-K91** valt af en daarmee de vrijgave van beide pompen.
+"""
+how = [
+  "Set the check mark at {ui:dosing.leak}.",
+  "Wait until **-K91** lets go. The pump stops.",
+]
+how_nl = [
+  "Zet het vinkje bij {ui:dosing.leak}.",
+  "Wacht tot **-K91** afvalt. De pomp stopt.",
+]
+point = { ui = "dosing.leak" }
+expect = { all = [ { not = { coil_on = "-K91" } }, { not = { coil_on = "-K11" } } ] }
+solve = [ { ui_click = "dosing.leak" }, { live_process = 7200, until = "-K91" }, { live_process = 2 } ]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Repareer het"
+text = """
+A stopped pump is safe, but the water goes on without its chemical. That is why the lamps on the panel matter: somebody has to come.
+"""
+text_nl = """
+Een gestopte pomp is veilig, maar het water stroomt door zonder middel. Daarom zijn de lampen op het paneel belangrijk: er moet iemand komen.
+"""
+how = [
+  "Press {ui:dosing.fill}. The leak is closed, the bund is dry and the pump runs again.",
+]
+how_nl = [
+  "Druk op {ui:dosing.fill}. Het lek is dicht, de lekbak is droog en de pomp draait weer.",
+]
+point = { ui = "dosing.fill" }
+expect = { all = [ { coil_on = "-K91" }, { coil_on = "-K11" } ] }
+solve = [ { ui_click = "dosing.fill" }, { live_process = 3 } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say what has to be true before a dosing pump may run: water flows, the tank is not empty and the bund is dry. How long the water must stay and how much chemical may be left depends on the chemical and the rules where you live, so take those numbers from there.
+"""
+text_nl = """
+Je kunt zeggen wat er waar moet zijn voordat een doseerpomp mag draaien: er stroomt water, de tank is niet leeg en de lekbak is droog. Hoe lang het water moet blijven en hoeveel middel er over mag zijn hangt af van het middel en de regels waar je woont, dus haal die getallen daar vandaan.
+"""

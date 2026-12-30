@@ -182,6 +182,11 @@ pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) 
     })
 }
 
+/// Rated power of the motor a symbol stands for, kW: from its device, else from the device's part.
+pub fn motor_power_kw(project: &Project, symbol: &SymbolInstance) -> Option<f64> {
+    number(project, symbol, &["power_kw", "rated_power_kw"]).filter(|kw| *kw > 0.0)
+}
+
 fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String> {
     let device = project.device(symbol.device()?)?;
     match device.properties.get(key)? {
@@ -603,9 +608,23 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
     analyse_with(project, netlist, state, &Extra::default())
 }
 
+/// [`analyse`] as the live view needs it: a part of the drawing that nothing holds (contacts closed
+/// on a potential without a voltage) is tied to ground, so the rest still has currents to trip on.
+pub fn analyse_live(project: &Project, netlist: &Netlist, state: &PoleState) -> Analysis {
+    let extra = Extra {
+        tie_islands: true,
+        ..Extra::default()
+    };
+    analyse_with(project, netlist, state, &extra)
+}
+
 /// What faults and outputs put into the circuit beyond the drawing, for [`analyse_with`].
 #[derive(Debug, Clone, Default)]
 pub struct Extra {
+    /// Tie each part that nothing holds to ground ([`Circuit::ground_islands`]), so that it does
+    /// not leave the whole circuit without a solution. The live view asks for it; the design
+    /// checks do not.
+    pub tie_islands: bool,
     /// Supplies that are gone: no source is built for them (a phase lost).
     pub lost: std::collections::BTreeSet<PotentialId>,
     /// Pins that touch a potential through [`FAULT_OHMS`] (an insulation fault, an earth fault).
@@ -628,6 +647,7 @@ impl Extra {
             leaks: faults.defects.leaks.clone(),
             links: faults.defects.links.clone(),
             drives: faults.drives.clone(),
+            tie_islands: true,
         }
     }
 
@@ -1012,6 +1032,9 @@ fn solve(
         notes: Vec::new(),
         ..Analysis::default()
     };
+    if extra.tie_islands {
+        b.circuit.ground_islands();
+    }
     let mut dc = analog::solve_dc(&b.circuit);
     let mut ac = analog::solve_ac(&b.circuit, hz);
     if dc.is_err() || ac.is_err() {
@@ -1104,7 +1127,7 @@ pub(crate) fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
 /// values (listed in a note) for what the drawing does not say.
 fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
     let windings = winding_pins(symbol);
-    let Some(kw) = number(b.project, symbol, &["power_kw", "rated_power_kw"]) else {
+    let Some(kw) = motor_power_kw(b.project, symbol) else {
         b.note(
             NoteKind::Missing,
             Some(symbol.id),

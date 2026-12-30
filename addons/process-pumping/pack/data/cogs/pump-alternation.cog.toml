@@ -1,0 +1,26 @@
+# For the "Pump alternation controller": shares the running of up to four pumps and brings in the
+# next one when a pump is not available. Set `pumps` and `duty` to those of the station.
+[behavior]
+kind = "plc_program"
+program = "pump-alternation.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["LD", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["LG", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["T1", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["T2", "A2"] }
+"%IX0.5" = { sense = "powered", terminals = ["T3", "A2"] }
+"%IX0.6" = { sense = "powered", terminals = ["T4", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "Q1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "Q2"]], rest = "open" }
+"%QX0.2" = { action = "switch_contacts", pairs = [["A1", "Q3"]], rest = "open" }
+"%QX0.3" = { action = "switch_contacts", pairs = [["A1", "Q4"]], rest = "open" }
+
+[behavior.params]
+pumps = 2
+duty = 1
+stagger = 3
+change_after = 0

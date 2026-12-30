@@ -1,0 +1,172 @@
+format = 1
+id = "booster-constant-pressure"
+version = 1
+status = "ready"
+title = "Drives hold the pressure"
+title_nl = "Regelaars houden de druk vast"
+summary = "See how pumps on frequency drives follow the use of water, why they rest at night and what a slower pump saves."
+summary_nl = "Zie hoe pompen op frequentieregelaars het waterverbruik volgen, waarom ze 's nachts rusten en wat een langzamere pomp bespaart."
+explain = "A pressure switch can only start and stop a pump. A drive makes the pump turn slower or faster, so the pressure stays the same whatever people use."
+explain_nl = "Een drukschakelaar kan een pomp alleen starten en stoppen. Een regelaar laat de pomp langzamer of sneller draaien, zodat de druk gelijk blijft wat er ook verbruikt wordt."
+track = "process-pumping"
+order = 18
+next = ["cooling-water-temperature"]
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "pumps", "drives"]
+project = "@example:booster-constant-pressure"
+page = "Control: pumps 1 to 3"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This is the same building as in the lesson on the booster set, but now every pump has a frequency drive. Start with the live view.
+"""
+text_nl = """
+Dit is hetzelfde gebouw als in de les over de drukverhogingsset, maar nu heeft elke pomp een frequentieregelaar. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
+text = """
+The controller **-A1** has a small program that lets the pumps take turns. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
+"""
+text_nl = """
+De regelaar **-A1** heeft een klein programma dat de pompen om de beurt laat draaien. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
+"""
+how = [
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
+]
+how_nl = [
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "auto"
+title = "Three pumps on automatic"
+title_nl = "Drie pompen op automatisch"
+text = """
+On automatic the controller says which pump runs, and the drive of that pump decides how fast.
+"""
+text_nl = """
+Op automatisch zegt de regelaar welke pomp draait, en de frequentieregelaar van die pomp bepaalt hoe snel.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badges on **-S122** and **-S132** for the other two pumps.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knoppen van **-S122** en **-S132** voor de andere twee pompen.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112:14" }, { pole_closed = "-S122:14" }, { pole_closed = "-S132:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } }, { live_pole = { device = "-S132" } } ]
+
+[[step]]
+id = "open"
+title = "Let people use water"
+title_nl = "Laat mensen water gebruiken"
+text = """
+The **Booster set** window shows the pressure as a line, and the pressure the drives aim for as a second, flat line. The pipes are empty, so the pumps start at full speed.
+"""
+text_nl = """
+Het venster **Booster set** toont de druk als een lijn, en de druk waar de regelaars op mikken als een tweede, vlakke lijn. De leidingen zijn leeg, dus de pompen beginnen op volle snelheid.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The contactor **-K11** pulls in.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. Het venster opent en het water loopt. De contactor **-K11** trekt aan.",
+]
+expect = { coil_on = "-K11" }
+solve = [ { command = "sim.booster" }, { live_process = 5 } ]
+
+[[step]]
+id = "hold"
+title = "The line goes flat"
+title_nl = "De lijn wordt vlak"
+text = """
+The transmitter **-B20** measures the pressure and sends it to the drives as a current between 4 and 20 mA. Too low, and they speed up; too high, and they slow down. In the window you read the speed they settle at.
+"""
+text_nl = """
+De opnemer **-B20** meet de druk en stuurt die als een stroom tussen 4 en 20 mA naar de regelaars. Te laag, dan versnellen ze; te hoog, dan vertragen ze. In het venster lees je op welke snelheid ze uitkomen.
+"""
+how = [
+  "Press {ui:booster.time} in the window, so time runs ten times faster.",
+  "Watch the pressure reach the flat line and stay on it.",
+]
+how_nl = [
+  "Druk op {ui:booster.time} in het venster, dan loopt de tijd tien keer sneller.",
+  "Zie de druk de vlakke lijn bereiken en erop blijven.",
+]
+point = { ui = "booster.time" }
+expect = { clicked = "booster.time" }
+solve = [ { ui_click = "booster.time" }, { live_process = 120 } ]
+
+[[step]]
+id = "predict"
+title = "Half the speed"
+title_nl = "De halve snelheid"
+text = """
+A pump that only pushes water round in a pipe turns at half its speed. How much power does it need?
+"""
+text_nl = """
+Een pomp die alleen water door een leiding rondpompt draait op de halve snelheid. Hoeveel vermogen heeft hij nodig?
+"""
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Half of it", "A quarter of it", "About an eighth of it"]
+options_nl = ["De helft", "Een kwart", "Ongeveer een achtste"]
+answer = 2
+why = "Half the speed gives half the water at a quarter of the head, and power is flow times head: an eighth. A building needs its pressure at every flow, so a booster set saves less than that. The window shows the energy for each cubic metre."
+why_nl = "De halve snelheid geeft de helft van het water bij een kwart van de opvoerhoogte, en vermogen is debiet maal opvoerhoogte: een achtste. Een gebouw heeft zijn druk bij elk debiet nodig, dus een drukverhogingsset bespaart minder. Het venster toont de energie per kubieke meter."
+
+[[step]]
+id = "air"
+title = "The vessel still matters"
+title_nl = "Het vat blijft nodig"
+text = """
+At night only a tap drips. The drives press the vessel a little higher and stop, and the vessel gives the water until the start pressure. Take its air away and that rest is gone.
+"""
+text_nl = """
+In de nacht drupt er alleen een kraan. De regelaars zetten het vat iets hoger op druk en stoppen, en het vat geeft het water tot de startdruk. Haal de lucht eruit en die rust is weg.
+"""
+how = [
+  "Clear the check mark at {ui:booster.air}.",
+]
+how_nl = [
+  "Haal het vinkje weg bij {ui:booster.air}.",
+]
+point = { ui = "booster.air" }
+expect = { clicked = "booster.air" }
+solve = [ { ui_click = "booster.air" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can explain what the transmitter, the drive and the vessel each do for a steady pressure. Page **Speed control: pressure transmitter** shows how the 4 to 20 mA loop runs through the drives, one after the other. The pump station configurator draws the same for your own pressures.
+"""
+text_nl = """
+Je kunt uitleggen wat de opnemer, de regelaar en het vat elk doen voor een vaste druk. Pagina **Speed control: pressure transmitter** toont hoe de lus van 4 tot 20 mA door de regelaars loopt, de een na de ander. De configurator voor pompstations tekent hetzelfde voor je eigen drukken.
+"""

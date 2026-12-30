@@ -1,0 +1,1 @@
+Info check.unplaced_device: =DS+FLD-B4 is not placed on a mounting plate

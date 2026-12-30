@@ -18,7 +18,7 @@ use super::super::state::Leaving;
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
-use super::process_units::{ventilation_input, water_treatment_input};
+use super::process_units::{dosing_station_input, ventilation_input, water_treatment_input};
 
 impl super::AddonsState {
     /// Ctrl K rows for the templates of running add-ons.
@@ -320,6 +320,9 @@ impl NovoApp {
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
                 self.new_ventilation_unit(&ventilation_input(&get));
+            }
+            "generate.dosing_station" => {
+                self.new_dosing_station(&dosing_station_input(&get));
             }
             "generate.water_treatment" => {
                 self.new_water_treatment(&water_treatment_input(&get));

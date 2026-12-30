@@ -61,14 +61,14 @@ const EXAMPLES: [(&str, &str, &str, &str); 5] = [
 
 /// The folder the person's own cogs live in.
 #[cfg(not(test))]
-pub(super) fn cog_folder() -> Option<PathBuf> {
+pub(in crate::app) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
 /// In a test: a folder of its own (each test runs on its own thread), so a test neither reads what
 /// the person allowed nor writes an allowance or a cog into their profile.
 #[cfg(test)]
-pub(super) fn cog_folder() -> Option<PathBuf> {
+pub(in crate::app) fn cog_folder() -> Option<PathBuf> {
     let name = format!(
         "kopercad-test-cogs-{}-{:?}",
         std::process::id(),

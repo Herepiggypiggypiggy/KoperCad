@@ -1,0 +1,16 @@
+# For the "Motorised valve actuator": runs between closed and open in `travel` seconds and closes its
+# end contacts there. With both directions live, or none, it stands still.
+[behavior]
+kind = "plc_program"
+program = "valve-actuator.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["OP", "N"] }
+"%IX0.1" = { sense = "powered", terminals = ["CL", "N"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["O1", "O2"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["C1", "C2"]], rest = "closed" }
+
+[behavior.params]
+travel = 30

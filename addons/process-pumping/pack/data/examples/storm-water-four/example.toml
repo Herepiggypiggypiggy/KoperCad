@@ -1,0 +1,253 @@
+schema = 1
+id = "storm-water-four"
+name = "Storm water, three duty pumps and a standby (example)"
+description = "Pump station, 4 pumps (3+1), 180.0 m3/h per pump at 6.2 m: shaft 4.31 kW (estimate), motor 7.5 kW direct-on-line. Float switches start and stop the pumps and an alternation controller shares the running hours. Wet well between start and stop level at least 4.50 m3 (estimate). Planning values only, not a verified design."
+plant = "=PS"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L2"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L3"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PS+CAB"
+
+[[page]]
+name = "2"
+title = "Power: pumps 1 to 3"
+structure = "=PS+CAB"
+
+[[page]]
+name = "3"
+title = "Power: pumps 4 to 4"
+structure = "=PS+CAB"
+
+[[page]]
+name = "4"
+title = "Level sensing: float switches"
+structure = "=PS+CAB"
+
+[[page]]
+name = "5"
+title = "Pump alternation controller"
+structure = "=PS+CAB"
+
+[[page]]
+name = "6"
+title = "Pump monitoring: pumps 1 to 3"
+structure = "=PS+CAB"
+
+[[page]]
+name = "7"
+title = "Pump monitoring: pumps 4 to 4"
+structure = "=PS+CAB"
+
+[[page]]
+name = "8"
+title = "Control: pumps 1 to 3"
+structure = "=PS+CAB"
+
+[[page]]
+name = "9"
+title = "Control: pumps 4 to 4"
+structure = "=PS+CAB"
+
+[[strip]]
+tag = "=PS+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PS+CAB-X1"
+blocks = 16
+
+[[strip]]
+tag = "=PS+CAB-X2"
+blocks = 24
+
+[properties]
+"cog:pump-alternation.cog.toml" = '''# Pump alternation controller: lead and lag calls and, per pump, "not available" (tripped
+# or not on automatic) in, one call relay per pump out. Simulation aid.
+[behavior]
+kind = "plc_program"
+program = "pump-alternation.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["LD", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["LG", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["T1", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["T2", "A2"] }
+"%IX0.5" = { sense = "powered", terminals = ["T3", "A2"] }
+"%IX0.6" = { sense = "powered", terminals = ["T4", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "Q1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "Q2"]], rest = "open" }
+"%QX0.2" = { action = "switch_contacts", pairs = [["A1", "Q3"]], rest = "open" }
+"%QX0.3" = { action = "switch_contacts", pairs = [["A1", "Q4"]], rest = "open" }
+'''
+"cog:pump-alternation.cog.toml:st" = '''(* Pump alternation with standby takeover: trip_n means pump n is not available (tripped or
+   not on automatic). Generated for this station; simulation aid. *)
+PROGRAM PumpAlternation
+VAR
+    supply_ok AT %IX0.0 : BOOL;
+    lead_call AT %IX0.1 : BOOL;
+    lag_call AT %IX0.2 : BOOL;
+    trip_1 AT %IX0.3 : BOOL;
+    call_1 AT %QX0.0 : BOOL;
+    trip_2 AT %IX0.4 : BOOL;
+    call_2 AT %QX0.1 : BOOL;
+    trip_3 AT %IX0.5 : BOOL;
+    call_3 AT %QX0.2 : BOOL;
+    trip_4 AT %IX0.6 : BOOL;
+    call_4 AT %QX0.3 : BOOL;
+    lead_was : BOOL := FALSE;
+    turn : INT := 0;
+    need : INT;
+    used : INT;
+END_VAR
+
+IF lead_call AND NOT lead_was THEN
+    turn := turn + 1;
+    IF turn > 4 THEN
+        turn := 1;
+    END_IF;
+END_IF;
+lead_was := lead_call;
+
+need := 0;
+IF supply_ok AND lead_call THEN
+    need := 1;
+END_IF;
+IF supply_ok AND lag_call THEN
+    need := 3;
+END_IF;
+used := 0;
+call_1 := FALSE;
+call_2 := FALSE;
+call_3 := FALSE;
+call_4 := FALSE;
+IF turn <= 1 THEN
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_4 THEN
+        call_4 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 2 THEN
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_4 THEN
+        call_4 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 3 THEN
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_4 THEN
+        call_4 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 4 THEN
+    IF used < need AND NOT trip_4 THEN
+        call_4 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_3 THEN
+        call_3 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+END_PROGRAM
+'''
+"process.pit" = '''area_m2 = 4.5
+height_m = 2.3
+inlet_m = 0.2
+dry_m = 0.3
+stop_m = 0.5
+start_m = 1.5
+high_m = 1.8
+pump_flow_m3h = 180.0
+pump_head_m = 6.1532
+efficiency = 0.7
+static_head_m = 5.0
+pipe_length_m = 60.0
+pipe_diameter_mm = 350.0
+pipe_roughness_mm = 0.26
+pipe_minor_k = 6.0
+temp_c = 10.0
+seed_oil = false
+'''

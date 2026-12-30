@@ -1,0 +1,96 @@
+schema = 1
+id = "dosing-station"
+name = "Dosing station with a contact tank, two pumps (example)"
+description = "Dosing station for 40.0 m3/h: 2 mg/l out of a 25 g/l solution, 3.20 l/h, two pumps that stand in for each other, in proportion to the flow. A contact tank of 20.0 m3. Planning values only, not a verified design."
+plant = "=DS"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L2"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L3"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=DS+CAB"
+
+[[page]]
+name = "2"
+title = "Power: dosing pumps"
+structure = "=DS+CAB"
+
+[[page]]
+name = "3"
+title = "Signals: flow, tank, bund and residual"
+structure = "=DS+CAB"
+
+[[page]]
+name = "4"
+title = "Speed control: flow meter"
+structure = "=DS+CAB"
+
+[[page]]
+name = "5"
+title = "Changeover and warnings"
+structure = "=DS+CAB"
+
+[[page]]
+name = "6"
+title = "Control: dosing pumps"
+structure = "=DS+CAB"
+
+[[strip]]
+tag = "=DS+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=DS+CAB-X1"
+blocks = 10
+
+[[strip]]
+tag = "=DS+CAB-X2"
+blocks = 10
+
+[properties]
+"process.dosing" = '''design_flow_m3h = 40.0
+dose_mg_l = 2.0
+solution_g_l = 25.0
+pump_lph = 4.0
+proportional = true
+tank_l = 598.0
+contact_m3 = 20.0
+cells = 4
+demand_mg_l = 0.6
+decay_per_h = 0.4
+min_residual_mg_l = 0.5
+'''

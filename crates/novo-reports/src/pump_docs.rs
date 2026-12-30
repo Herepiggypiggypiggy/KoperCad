@@ -1,5 +1,5 @@
-//! The documents of a pump station: the pump schedule, the instrument list and the duty point, read
-//! from the open project (process and pumping kit).
+//! The documents of a pump station: the pump schedule, the instrument list, the alarm list and the
+//! duty point, read from the open project (process and pumping kit).
 //!
 //! Pumps are the motor feeders whose name starts with "Pump", found the way [`crate::lineup_docs`]
 //! finds feeders. Instruments are the field devices `-B<n>` in a `+FLD` location. The duty point is
@@ -184,6 +184,7 @@ pub fn pump_documents(project: &Project) -> Vec<ReportOutput> {
         return Vec::new();
     }
     let mut out = vec![pump_schedule(&p), instrument_list(&instruments(project))];
+    out.extend(crate::alarm_docs::alarm_list(project));
     out.extend(duty_point(project));
     out
 }

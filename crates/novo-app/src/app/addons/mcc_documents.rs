@@ -50,7 +50,7 @@ The articles are those of the project; values come from the parts, a blank cell 
 
     /// Writes report tables as one Excel workbook next to the project (or in the chosen output
     /// folder), `<project> <what>.xlsx`, and says so. `None` when it could not be written.
-    pub(super) fn write_documents(
+    pub(in crate::app) fn write_documents(
         &mut self,
         outputs: &[novo_reports::ReportOutput],
         what: &str,

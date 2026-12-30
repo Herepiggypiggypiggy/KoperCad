@@ -1,0 +1,53 @@
+@title Dosing station: the pumps follow the flow, and a leak stops them
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Dosing: contact tank on the example of the kit. The analyser contact and the floats of
+# the drawing follow the tanks of the window.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+scroll 450 500 -300
+wait 6
+shot a-kit
+click_text "Dosing station with a contact tank, two pumps (example)"
+wait 30
+expect "Incoming supply"
+key shift+l
+wait 30
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Dosing: contact tank"
+wait 40
+shot b-start
+check_layout
+expect "mg/l left at the outlet"
+expect_not "Too little is left"
+click_text "10×"
+click_text "Flush the contact tank"
+wait 100
+expect "has not reached the outlet yet"
+shot c-first-start
+check_layout

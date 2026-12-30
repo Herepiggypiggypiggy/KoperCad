@@ -1,0 +1,19 @@
+# For the "Liquid level relay": switches between a high and a low electrode, for emptying a pit
+# or (`fill` = true) for filling a tank. The liquid is the path between an electrode and C outside
+# the relay: draw a float or a contact there.
+[behavior]
+kind = "plc_program"
+program = "level-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["C", "MX"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["C", "MN"]] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["11", "14"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["11", "12"]], rest = "closed" }
+
+[behavior.params]
+fill = false
+delay = 1

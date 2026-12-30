@@ -1,0 +1,80 @@
+@title Booster set: the pressure works the drawn switches, and the pump curves (1920)
+@area Live
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Booster set on the kit's booster example: the pumps fill the vessel to cut-out, the
+# taps empty it to cut-in, a second pump joins on more use, and a vessel without air makes them hunt.
+# Then Simulate > Site > Pump curves: the working points, a year of energy and the points of a data sheet.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Booster set, two duty pumps and a standby (example)"
+wait 30
+key shift+l
+wait 30
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+shot a-controls
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+click_badge -S132
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+shot b-menu
+click_text "Booster set: pressure"
+wait 40
+expect "Water used"
+expect "Air in the vessel"
+expect "Estimate: planning pump curve, one tap for the whole net"
+shot c-fills
+check_layout
+click_text "10×"
+wait 600
+shot d-between-the-set-points
+expect_not "The pressure is too low"
+check_layout
+click_text "Air in the vessel"
+wait 600
+wait 600
+shot e-hunting
+expect "the vessel has no air"
+check_layout
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Pump curves: energy"
+wait 30
+expect "Energy in a year"
+expect "On a drive"
+shot f-pump-curves
+check_layout
+scroll 1300 600 -600
+wait 15
+click_text "Points of the data sheet"
+wait 20
+scroll 1300 600 -600
+wait 15
+click_text "Add point"
+wait 10
+shot g-points
+check_layout

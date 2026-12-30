@@ -2,14 +2,18 @@
 //! deliver against the pipe at that level.
 //!
 //! `dh/dt = (Qin - Qout) / A`, stepped with a fixed step of at most [`MAX_STEP_S`]. `Qout` is where
-//! the running pumps together meet the system curve ([`flows`]): the same curve and pipe formulas the
-//! configurator sizes with, with the static head growing as the level drops. Not modelled: the water
-//! the pipe holds, water hammer, run-up of the motors, waves and the volume the pumps displace.
+//! the running pumps together meet the system curve ([`share`]): the same curve and pipe formulas the
+//! configurator sizes with, with the static head growing as the level drops. Pumps can be worn,
+//! blocked, jammed or without a working check valve ([`Trouble`]) and floats can hang. Not modelled:
+//! water hammer, run-up of the motors, waves, the volume the pumps displace, and the lower head while
+//! a pipe that ran empty fills again.
 
 use serde::{Deserialize, Serialize};
 
+pub use super::pump_run::{PumpRun, Trouble, flows};
+use super::pump_run::{Unit, share};
 use super::{
-    hydraulics::{Fluid, PumpCurve, System, shaft_power_kw},
+    hydraulics::{Fluid, PumpCurve, System, planning_power_share, shaft_power_kw},
     water,
 };
 
@@ -23,8 +27,48 @@ pub const FLOAT_DIFFERENTIAL_M: f64 = 0.04;
 pub const PIT_KEY: &str = "process.pit";
 /// The device property that says which of the pit's levels a float hangs at ([`Float::key`]).
 pub const FLOAT_KEY: &str = "process.float";
-/// The device property of a motor that drives a pump in the pit.
+/// The device property of a motor that drives a pump: `pit` in a pit, `booster` in a booster set.
 pub const PUMP_KEY: &str = "process.pump";
+
+/// The device property of a sensor inside a pump: what it watches and in which one ([`PumpWatch`]).
+pub const PUMP_WATCH_KEY: &str = "process.pump_watch";
+
+/// A sensor inside a submersible pump, by the number of the pump from 1 in the order of their tags.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PumpWatch {
+    /// The thermostat in the winding.
+    Hot(usize),
+    /// The leak sensor in the oil chamber behind the shaft seal.
+    Leak(usize),
+}
+
+impl PumpWatch {
+    /// `hot:1`, `leak:2`.
+    pub fn key(self) -> String {
+        match self {
+            PumpWatch::Hot(n) => format!("hot:{n}"),
+            PumpWatch::Leak(n) => format!("leak:{n}"),
+        }
+    }
+
+    pub fn parse(key: &str) -> Option<PumpWatch> {
+        let (what, n) = key.split_once(':')?;
+        let n = n.parse().ok().filter(|n| *n > 0)?;
+        match what {
+            "hot" => Some(PumpWatch::Hot(n)),
+            "leak" => Some(PumpWatch::Leak(n)),
+            _ => None,
+        }
+    }
+
+    /// Whether the sensor reports what it watches; not for a pump that is not there.
+    pub fn reports(self, pumps: &[PumpRun]) -> bool {
+        match self {
+            PumpWatch::Hot(n) => pumps.get(n - 1).is_some_and(|p| p.hot),
+            PumpWatch::Leak(n) => pumps.get(n - 1).is_some_and(PumpRun::leaks),
+        }
+    }
+}
 
 /// The four floats of a pump pit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,7 +113,7 @@ pub struct PitSpec {
     /// Design flow and head of one pump: the planning curve goes through this point.
     pub pump_flow_m3h: f64,
     pub pump_head_m: f64,
-    /// Pump efficiency (0 to 1), taken as constant.
+    /// Pump efficiency (0 to 1) at the design point.
     pub efficiency: f64,
     /// Static head with the water at the stop level, m.
     pub static_head_m: f64,
@@ -81,6 +125,9 @@ pub struct PitSpec {
     /// Seed oil instead of water.
     #[serde(default)]
     pub seed_oil: bool,
+    /// Points of the maker's curve, flow in m3/h and head in m. Empty: the planning curve.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub curve: Vec<(f64, f64)>,
 }
 
 impl PitSpec {
@@ -124,6 +171,9 @@ impl PitSpec {
                     .into(),
             );
         }
+        if !spec.curve.is_empty() {
+            super::pump_set::fit(&spec.curve)?;
+        }
         Ok(spec)
     }
 
@@ -140,6 +190,18 @@ impl PitSpec {
         }
     }
 
+    /// Power one pump takes at the shaft at flow `q` and this share of full speed (planning).
+    pub fn shaft_kw(&self, q: f64, speed: f64) -> f64 {
+        let design = shaft_power_kw(
+            self.pump_flow_m3h,
+            self.pump_head_m,
+            self.efficiency,
+            self.fluid().density(self.temp_c),
+        );
+        let x = q / (self.pump_flow_m3h * speed.max(1e-6));
+        design * planning_power_share(x) * speed.powi(3)
+    }
+
     /// The pipe as the pumps see it with the water at `level_m`.
     pub fn system_at(&self, level_m: f64) -> System {
         System {
@@ -153,6 +215,11 @@ impl PitSpec {
         }
     }
 
+    /// Water in the full discharge pipe, m3.
+    pub fn pipe_m3(&self) -> f64 {
+        std::f64::consts::PI / 4.0 * (self.pipe_diameter_mm / 1000.0).powi(2) * self.pipe_length_m
+    }
+
     pub fn fluid(&self) -> Fluid {
         if self.seed_oil {
             Fluid::SeedOil
@@ -162,57 +229,11 @@ impl PitSpec {
     }
 
     pub fn curve(&self) -> PumpCurve {
-        PumpCurve::planning(self.pump_flow_m3h, self.pump_head_m)
+        super::pump_set::fit(&self.curve).map_or_else(
+            |_| PumpCurve::planning(self.pump_flow_m3h, self.pump_head_m),
+            |(curve, _)| curve,
+        )
     }
-}
-
-/// What pumps with this curve deliver into one pipe, each at its own share of full speed (0 is
-/// standing still): the flow of each and the head they share. Every pump has a check valve, so a pump
-/// too slow for the head gives nothing instead of running backwards. Bisection on the total flow.
-pub fn flows(h0: f64, k: f64, speeds: &[f64], sys: &System) -> (Vec<f64>, f64) {
-    let each = |head: f64| -> Vec<f64> {
-        speeds
-            .iter()
-            .map(|r| {
-                let shut_off = h0 * r * r;
-                if *r > 0.0 && shut_off > head {
-                    ((shut_off - head) / k).sqrt()
-                } else {
-                    0.0
-                }
-            })
-            .collect()
-    };
-    let total = |q: f64| each(sys.head(q)).iter().sum::<f64>();
-    let (mut lo, mut hi) = (0.0, total(0.0));
-    if hi <= 0.0 {
-        return (vec![0.0; speeds.len()], 0.0);
-    }
-    for _ in 0..60 {
-        let mid = 0.5 * (lo + hi);
-        if total(mid) > mid {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    let head = sys.head(0.5 * (lo + hi));
-    (each(head), head)
-}
-
-/// One pump's running record.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct PumpRun {
-    /// Share of full speed now; 0 is standing still.
-    pub speed: f64,
-    pub flow_m3h: f64,
-    pub hours: f64,
-    /// Energy at the shaft, kWh.
-    pub shaft_kwh: f64,
-    /// Time it ran without water, s.
-    pub dry_s: f64,
-    /// When it started, s of process time.
-    pub starts: Vec<f64>,
 }
 
 /// The pit in time.
@@ -225,8 +246,15 @@ pub struct Pit {
     pub pumps: Vec<PumpRun>,
     /// Head the running pumps share, m.
     pub head_m: f64,
+    /// Water the pumps took out, less what ran back.
     pub pumped_m3: f64,
     pub overflow_m3: f64,
+    /// Water in the discharge pipe, m3. It is full until a check valve lets it run back.
+    pub pipe_m3: f64,
+    /// Water that ran back out of the pipe into the pit, m3.
+    pub returned_m3: f64,
+    /// A float that hangs: held up or down whatever the water does, by [`Float`].
+    pub stuck: [Option<bool>; 4],
     floats: [bool; 4],
 }
 
@@ -242,6 +270,9 @@ impl Pit {
             head_m: 0.0,
             pumped_m3: 0.0,
             overflow_m3: 0.0,
+            pipe_m3: spec.pipe_m3(),
+            returned_m3: 0.0,
+            stuck: [None; 4],
             floats: [false; 4],
             spec,
         };
@@ -249,9 +280,18 @@ impl Pit {
         pit
     }
 
-    /// Whether the water holds this float up.
+    /// The same pit from the start, with what the person set and what is broken.
+    pub fn at_rest(&self) -> Pit {
+        let mut pit = Pit::new(self.spec.clone(), self.pumps.len());
+        pit.inflow_m3h = self.inflow_m3h;
+        pit.stuck = self.stuck;
+        pit.pumps = self.pumps.iter().map(PumpRun::at_rest).collect();
+        pit
+    }
+
+    /// Whether this float is up: because the water holds it, or because it hangs there.
     pub fn is_up(&self, float: Float) -> bool {
-        self.floats[float as usize]
+        self.stuck[float as usize].unwrap_or(self.floats[float as usize])
     }
 
     fn settle_floats(&mut self) {
@@ -268,11 +308,7 @@ impl Pit {
             return;
         }
         for (i, pump) in self.pumps.iter_mut().enumerate() {
-            let speed = speeds.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.2);
-            if speed > 0.0 && pump.speed <= 0.0 {
-                pump.starts.push(self.time_s);
-            }
-            pump.speed = speed;
+            pump.drive(speeds.get(i).copied().unwrap_or(0.0), self.time_s);
         }
         let steps = (dt_s / MAX_STEP_S).ceil().max(1.0) as usize;
         for _ in 0..steps {
@@ -286,39 +322,36 @@ impl Pit {
         let PumpCurve::Quadratic { h0, k } = self.spec.curve() else {
             return;
         };
-        let speeds: Vec<f64> = self.pumps.iter().map(|p| p.speed).collect();
         let wet = self.level_m > self.spec.inlet_m;
-        let (mut each, head) = if wet {
-            flows(h0, k, &speeds, &self.spec.system_at(self.level_m))
-        } else {
-            (vec![0.0; speeds.len()], 0.0)
-        };
+        let units: Vec<Unit> = self.pumps.iter().map(|p| p.unit(h0, k, wet)).collect();
+        let (mut each, head) = share(
+            &units,
+            &self.spec.system_at(self.level_m),
+            self.pipe_m3 > 0.0,
+        );
         let inflow = self.inflow_m3h.max(0.0) * hours;
-        // The pumps cannot take more than stands above their inlet.
+        // The pumps cannot take more than stands above their inlet, and no more runs back than the
+        // pipe holds.
         let above = ((self.level_m - self.spec.inlet_m) * self.spec.area_m2 + inflow).max(0.0);
         let wanted = each.iter().sum::<f64>() * hours;
-        let share = if wanted > above { above / wanted } else { 1.0 };
-        each.iter_mut().for_each(|q| *q *= share);
-        let out = wanted * share;
+        let out = wanted.clamp(-self.pipe_m3, above);
+        if out != wanted {
+            each.iter_mut().for_each(|q| *q *= out / wanted);
+        }
         self.level_m += (inflow - out) / self.spec.area_m2;
+        self.pipe_m3 = (self.pipe_m3 + out).min(self.spec.pipe_m3());
+        self.returned_m3 += (-out).max(0.0);
         self.pumped_m3 += out;
         self.head_m = head;
         if self.level_m > self.spec.height_m {
             self.overflow_m3 += (self.level_m - self.spec.height_m) * self.spec.area_m2;
             self.level_m = self.spec.height_m;
         }
-        let density = self.spec.fluid().density(self.spec.temp_c);
+        let design_kw = self.spec.shaft_kw(self.spec.pump_flow_m3h, 1.0);
         for (pump, q) in self.pumps.iter_mut().zip(each) {
-            pump.flow_m3h = q;
-            if pump.speed > 0.0 {
-                pump.hours += hours;
-                if wet {
-                    pump.shaft_kwh +=
-                        shaft_power_kw(q, head, self.spec.efficiency, density) * hours;
-                } else {
-                    pump.dry_s += dt_s;
-                }
-            }
+            pump.record(q, dt_s, wet, self.spec.temp_c, design_kw, |q, speed| {
+                self.spec.shaft_kw(q, speed)
+            });
         }
         self.time_s += dt_s;
     }
@@ -372,6 +405,7 @@ mod tests {
             pipe_minor_k: 8.0,
             temp_c: 15.0,
             seed_oil: false,
+            curve: Vec::new(),
         }
     }
 
@@ -457,17 +491,20 @@ mod tests {
     }
 
     #[test]
-    fn shaft_energy_is_the_lifted_water_over_the_efficiency() {
+    fn shaft_energy_follows_the_power_line_through_the_design_point() {
         let mut pit = Pit::new(spec(), 1);
         // As much runs in as the pump takes, so level, flow and head stand still.
         pit.level_m = 1.0;
         let PumpCurve::Quadratic { h0, k } = pit.spec.curve() else {
             unreachable!()
         };
-        let (q, head) = flows(h0, k, &[1.0], &pit.spec.system_at(1.0));
+        let (q, _) = flows(h0, k, &[1.0], &pit.spec.system_at(1.0));
         pit.inflow_m3h = q[0];
         pit.step(3600.0, &[1.0]);
-        let by_hand = water::density(15.0) * 9.80665 * q[0] * head / 3.6e6 / 0.65;
+        // At the design point the lifted water over the efficiency; half of that without flow.
+        let (q_design, h_design) = (pit.spec.pump_flow_m3h, pit.spec.pump_head_m);
+        let design = water::density(15.0) * 9.80665 * q_design * h_design / 3.6e6 / 0.65;
+        let by_hand = design * (0.5 + 0.5 * q[0] / q_design);
         assert!((pit.pumps[0].shaft_kwh - by_hand).abs() < 1e-3 * by_hand);
     }
 
@@ -481,5 +518,67 @@ mod tests {
         let mut wrong = spec();
         wrong.area_m2 = 0.0;
         assert!(PitSpec::parse(&wrong.to_toml()).is_err());
+    }
+
+    /// Runs the pit with one float pair as a drawn control does: on at start, off at stop.
+    fn run(pit: &mut Pit, pump: usize, seconds: usize) {
+        for _ in 0..seconds {
+            let on =
+                pit.is_up(Float::Stop) && (pit.is_up(Float::Start) || pit.pumps[pump].speed > 0.0);
+            let mut speeds = vec![0.0; pit.pumps.len()];
+            speeds[pump] = if on { 1.0 } else { 0.0 };
+            pit.step(1.0, &speeds);
+        }
+    }
+
+    #[test]
+    fn an_open_check_valve_costs_starts_and_loses_no_water() {
+        let mut sound = Pit::new(spec(), 2);
+        run(&mut sound, 0, 7200);
+        let mut leaky = Pit::new(spec(), 2);
+        leaky.pumps[1].trouble = Trouble::LeakyValve;
+        run(&mut leaky, 0, 7200);
+        // The pipe holds 0.94 m3, about as much as the pit between its floats.
+        assert!((leaky.spec.pipe_m3() - 0.942).abs() < 1e-3);
+        assert!(leaky.returned_m3 > 1.0, "{}", leaky.returned_m3);
+        assert!(leaky.pumps[0].shaft_kwh > 1.3 * sound.pumps[0].shaft_kwh);
+        let stored = (leaky.level_m - 0.2) * leaky.spec.area_m2;
+        let came = leaky.inflow_m3h * 2.0;
+        assert!((came - stored - leaky.pumped_m3).abs() < 1e-6);
+        assert!(leaky.pipe_m3 >= 0.0 && leaky.pipe_m3 <= leaky.spec.pipe_m3());
+    }
+
+    #[test]
+    fn a_blocked_pump_lets_the_water_come_to_the_high_float() {
+        let mut pit = Pit::new(spec(), 1);
+        pit.pumps[0].trouble = Trouble::Blocked;
+        run(&mut pit, 0, 3600);
+        assert!(pit.is_up(Float::High) && pit.pumps[0].hours > 0.5);
+        // It takes about half the power of its design point.
+        let kw = pit.pumps[0].shaft_kwh / pit.pumps[0].hours;
+        assert!(
+            (kw / pit.spec.shaft_kw(36.0, 1.0) - 0.55).abs() < 0.06,
+            "{kw}"
+        );
+    }
+
+    #[test]
+    fn a_hanging_stop_float_runs_the_pump_dry_and_a_start_keeps_what_is_broken() {
+        let mut pit = Pit::new(spec(), 1);
+        pit.stuck[Float::Stop as usize] = Some(true);
+        pit.level_m = 1.6;
+        pit.inflow_m3h = 0.0;
+        run(&mut pit, 0, 1200);
+        assert!(!pit.is_up(Float::Dry) && pit.pumps[0].dry_s > 0.0);
+        pit.pumps[0].trouble = Trouble::Worn;
+        let again = pit.at_rest();
+        assert_eq!(
+            again.pumps[0],
+            PumpRun {
+                trouble: Trouble::Worn,
+                ..PumpRun::default()
+            }
+        );
+        assert!(again.is_up(Float::Stop) && !again.is_up(Float::Start));
     }
 }

@@ -111,10 +111,10 @@ impl ProtectLive {
         self.log.clear();
     }
 
-    /// Takes `dt` wall-clock seconds; the seconds to run the bench for now, or none while
+    /// Takes the `dt` seconds of a frame (the caller limits a frame that took long); the seconds to run the bench for now, or none while
     /// the step is still too small.
     pub(super) fn take(&mut self, dt: f64) -> Option<f64> {
-        self.pending_s += dt.clamp(0.0, MAX_STEP);
+        self.pending_s += dt.max(0.0);
         if self.pending_s < 0.05 {
             return None;
         }
@@ -221,7 +221,8 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let dt = f64::from(ctx.input(|i| i.stable_dt));
+        let frame = self.wb.sim_windows.process.take_frame();
+        let dt = frame.unwrap_or_else(|| f64::from(ctx.input(|i| i.stable_dt)).min(MAX_STEP));
         let notices = match self.wb.live.solved_parts() {
             Some((netlist, poles)) => {
                 let analysis = self.wb.sim.analysis(project, &netlist, &poles).clone();

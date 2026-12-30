@@ -10,6 +10,7 @@ explain = "A filter that is never washed blocks, and one washed too weakly stays
 explain_nl = "Een filter dat nooit gespoeld wordt raakt verstopt, en te zwak gespoeld blijft het vuil. Daarom werkt de regelaar in vaste stappen en controleert hij het resultaat."
 track = "process-pumping"
 order = 30
+next = ["dosing-follows-the-water"]
 level = "beginner"
 minutes = 15
 topics = ["simulation", "live", "water treatment"]

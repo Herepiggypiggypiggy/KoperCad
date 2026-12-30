@@ -1,0 +1,29 @@
+format = 1
+id = "iec/drives/analog_input"
+name = "Drive analog input"
+description = "Analog input of a frequency converter for a 4-20 mA signal, such as the pressure it has to hold. Drawn beside the converter with the same tag. Its resistance carries the loop to the next drive."
+standard = "IEC 60617"
+category = "drives"
+function = "drive.input.analog"
+keywords = ["drive", "vfd", "analog", "input", "4-20ma", "setpoint", "transmitter"]
+
+connections = [
+  { id = "AI+", at = [0, 0], dir = "up" },
+  { id = "AI-", at = [0, 16], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "rect", at = [-4, 4], size = [8, 8] },
+  { kind = "text", at = [0, 8], text = "AI", size = 2.5 },
+  { kind = "line", from = [0, 12], to = [0, 16] },
+]
+
+[behavior]
+kind = "passive"
+type = "resistor"
+poles = [["AI+", "AI-"]]

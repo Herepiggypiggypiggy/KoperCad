@@ -1,0 +1,20 @@
+@title Checks: a booster set without an inlet switch and with its pressures the wrong way round
+@area Schematic
+@sizes 1366x768
+# The booster set of the kit with its inlet pressure switch no longer named and the start pressure above
+# the stop pressure. Problems lists both; a double-click goes to the pump on its page.
+open qa/fixtures/booster-without-inlet-switch.novo
+wait 40
+key F8
+wait 20
+shot a-first-problem
+key ctrl+k
+wait 6
+text problems
+wait 8
+key Enter
+wait 20
+expect "stops the pumps before they run dry"
+expect "is not below the stop pressure"
+shot b-problems
+check_layout

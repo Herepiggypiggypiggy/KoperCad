@@ -1,0 +1,171 @@
+format = 1
+
+[wizard]
+id = "configure-dosing-station"
+title = "Dosing station configurator"
+generator = "generate.dosing_station"
+submit = "Create dosing station"
+help = "Draws dosing pumps that follow the water flow, a solution tank with a bund, a contact tank with an analyser and a sized cabinet. Sizes are planning values (estimate), not a verified design. Which chemical and dose a water needs is not calculated."
+
+[[field]]
+id = "flow_m3h"
+label = "Design flow"
+kind = "number"
+param = "flow_m3h"
+unit = "m3/h"
+min = 0.1
+max = 2000
+step = 1
+default = 40
+section = "Water"
+help = "The most water that has to be treated."
+
+[[field]]
+id = "dose_mg_l"
+label = "Dose"
+kind = "number"
+param = "dose_mg_l"
+unit = "mg/l"
+min = 0.01
+max = 500
+step = 0.1
+default = 2
+section = "Dose"
+help = "Active chemical per litre of water. What a water needs is not calculated."
+
+[[field]]
+id = "solution_g_l"
+label = "Solution strength"
+kind = "number"
+param = "solution_g_l"
+unit = "g/l"
+min = 0.1
+max = 1000
+step = 1
+default = 25
+section = "Dose"
+help = "Active chemical per litre of solution, from its data sheet."
+
+[[field]]
+id = "tank_days"
+label = "Tank lasts"
+kind = "number"
+param = "tank_days"
+unit = "days"
+min = 0.5
+max = 60
+step = 0.5
+default = 7
+section = "Dose"
+help = "At the design flow. Many solutions grow weak when they stand long."
+
+[[field]]
+id = "standby"
+label = "Second pump"
+kind = "toggle"
+param = "standby"
+default = true
+section = "Pumps"
+help = "Takes over when the breaker of the first one trips; a switch says which one leads."
+
+[[field]]
+id = "proportional"
+label = "Follow the flow"
+kind = "toggle"
+param = "proportional"
+default = true
+section = "Pumps"
+help = "Drives follow a flow meter. Without it the pumps give the same whatever flows."
+
+[[field]]
+id = "contact_min"
+label = "Contact time"
+kind = "number"
+param = "contact_min"
+unit = "min"
+min = 0.5
+max = 600
+step = 1
+default = 30
+section = "Contact tank"
+help = "Mean stay in the contact tank at the design flow."
+
+[[field]]
+id = "baffles"
+label = "Baffles in the contact tank"
+kind = "choice"
+param = "baffles"
+options = [
+  { value = "none", label = "None: one open tank" },
+  { value = "some", label = "Some: about four chambers" },
+  { value = "many", label = "Many: about ten chambers" },
+  { value = "pipe", label = "A long pipe" },
+]
+default = "some"
+section = "Contact tank"
+help = "In an open tank a part of the water takes the short way out."
+
+[[field]]
+id = "demand_mg_l"
+label = "Used up at once"
+kind = "number"
+param = "demand_mg_l"
+unit = "mg/l"
+min = 0
+max = 100
+step = 0.1
+default = 0.6
+section = "Contact tank"
+help = "Chemical the water takes before any is left, from a jar test (estimate otherwise)."
+
+[[field]]
+id = "decay_per_h"
+label = "Decay in the tank"
+kind = "number"
+param = "decay_per_h"
+unit = "1/h"
+min = 0
+max = 20
+step = 0.05
+default = 0.4
+section = "Contact tank"
+help = "Share that goes per hour, from a jar test (estimate otherwise)."
+
+[[field]]
+id = "min_residual_mg_l"
+label = "Warn below"
+kind = "number"
+param = "min_residual_mg_l"
+unit = "mg/l"
+min = 0
+max = 100
+step = 0.05
+default = 0.5
+section = "Contact tank"
+help = "Set point of the analyser behind the contact tank."
+
+[[field]]
+id = "cable_m"
+label = "Cable length to the pumps"
+kind = "number"
+param = "cable_m"
+unit = "m"
+min = 1
+max = 500
+step = 1
+default = 15
+section = "Electrical"
+help = "Pumps and field devices."
+
+[[field]]
+id = "short_circuit_ka"
+label = "Short-circuit current at the supply"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Electrical"
+help = "Prospective value."

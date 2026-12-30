@@ -1,0 +1,20 @@
+@title Pumping kit: its small controllers land in the Cogs window
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Kind cogs-library of the process and pumping kit: Simulate > Cogs > Add from add-ons takes in all six.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+click_text "Add from add-ons"
+wait 10
+expect "6 cogs added from Process and pumping kit"
+expect "pump-alternation"
+expect "level-relay"
+expect "valve-actuator"
+shot a-library
+check_layout
