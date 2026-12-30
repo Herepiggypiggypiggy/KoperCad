@@ -35,7 +35,7 @@ Reports export to PDF and Excel. Report text can be switched to Dutch.
 These are in the Reports workspace. They are not pages of the drawing set unless you add one.
 
 - **Weight and lifting**: what each built cabinet weighs, how to move it and where the weight sits. A weight the project states is used as it is; the rest is an estimate and says so. Weigh a cabinet before it is lifted over people.
-- **Cable entry schedule**: which cable goes through which gland or hole, for whoever pulls the cables in. Proposed entries and estimated cable diameters are marked, and an unused entry is listed as spare. An entry you wrote a cable in is kept for it, also while that cable is not wired yet. Hole places are given to a tenth of a millimetre, with the distance from the back wall where the wall has a depth.
+- **Cable entry schedule**: which cable goes through which gland or hole, for whoever pulls the cables in. Proposed entries and estimated cable diameters are marked, and an unused entry is listed as spare. An entry you wrote a cable in is kept for it, also while that cable is not wired yet. Hole places are those of the drilling plan, to a tenth of a millimetre: from the left wall or from the top, and from the back wall. Without an enclosure size they are measured on the mounting plate, and the note says so.
 - **Spare capacity**: what is still free on each DIN rail, in each duct, on each terminal strip and on each PLC card in the cabinet.
 - **Build progress**: how much of the kitting, the wiring and the routine verification is ticked off.
 - **Recommended spare parts**: what to keep on the shelf for the parts that wear or trip. The amounts follow this program's own rule, not a maker's or a standard's.

@@ -11,6 +11,9 @@ use std::collections::BTreeMap;
 use novo_core::{Project, Structure};
 use novo_layout::entries::{self, CableNeed, Entry, Side, Size, Source};
 use novo_layout::entry_project as ep;
+use novo_layout::entry_work::on_wall;
+use novo_layout::model::load;
+use novo_layout::state::CabinetLayout;
 
 use crate::order::tag_cmp;
 use crate::report::{Dependencies, Report};
@@ -113,9 +116,9 @@ fn section(
         vec![
             Column::new("entry", "Entry", 6.0),
             Column::new("wall", "Wall", 7.0),
-            Column::new("x_mm", "X mm", 6.0).right(),
-            Column::new("y_mm", "Y mm", 6.0).right(),
-            Column::new("depth_mm", "From back mm", 8.0).right(),
+            Column::new("left_mm", "From left mm", 7.0).right(),
+            Column::new("top_mm", "From top mm", 7.0).right(),
+            Column::new("back_mm", "From back mm", 7.0).right(),
             Column::new("size", "Gland or hole", 12.0),
             Column::new("cable", "Cable", 10.0),
             Column::new("od_mm", "Cable mm", 8.0).right(),
@@ -135,16 +138,23 @@ fn section(
         n.and_then(|n| n.od_mm)
             .map_or(Cell::Empty, |v| Cell::Number((v * 10.0).round() / 10.0))
     };
+    // The places are those of the drilling plan, on the wall itself; without an enclosure size
+    // there is only the plate to measure from, and the note says so.
+    let layout = load(project, cabinet.id);
     for e in &list {
         let size = size_text(e);
-        let mut push = |cable: &str, od: Cell, notes: Vec<String>| {
+        let (place, on_plate) = place(layout.as_ref(), e);
+        let mut push = |cable: &str, od: Cell, mut notes: Vec<String>| {
+            if on_plate {
+                notes.push("measured on the mounting plate".to_owned());
+            }
             s.push(
                 vec![
                     Cell::Text(e.name.clone()),
                     Cell::Text(e.side.key().into()),
-                    tenth(e.x),
-                    tenth(e.y),
-                    depth_cell(e),
+                    place[0].clone(),
+                    place[1].clone(),
+                    place[2].clone(),
                     Cell::Text(size.clone()),
                     Cell::text(cable),
                     od,
@@ -226,12 +236,21 @@ fn tenth(mm: f64) -> Cell {
     Cell::Number((mm * 10.0).round() / 10.0)
 }
 
-/// Where a hole sits between the back wall and the door, for the walls that have a depth.
-fn depth_cell(e: &Entry) -> Cell {
-    match (e.side, e.depth_mm) {
-        (Side::Bottom | Side::Top, _) => Cell::Empty,
-        (_, Some(d)) => tenth(d),
-        (_, None) => Cell::Text("mid depth".into()),
+/// The hole's distance from the left wall, from the top and from the back wall (those that apply
+/// to its wall), and whether only the plate could be measured from.
+fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], bool) {
+    let side_wall = matches!(e.side, Side::Left | Side::Right);
+    match layout.and_then(|l| on_wall(l, e.side, e.x, e.y, e.depth_mm)) {
+        Some((_, u, v)) if side_wall => ([Cell::Empty, tenth(v), tenth(u)], false),
+        Some((_, u, v)) => ([tenth(u), Cell::Empty, tenth(v)], false),
+        None => (
+            [
+                tenth(e.x),
+                tenth(e.y),
+                e.depth_mm.map_or(Cell::Empty, tenth),
+            ],
+            true,
+        ),
     }
 }
 
@@ -268,7 +287,7 @@ mod tests {
         assert_eq!(rows.len(), 1, "{rows:?}");
         assert_eq!(rows[0][0], "b1");
         assert_eq!(rows[0][5], "M20");
-        assert_eq!(rows[0][8], "spare");
+        assert_eq!(rows[0][8], "spare; measured on the mounting plate");
         let glands = out.sections.last().unwrap();
         assert_eq!(glands.key, "glands");
         assert_eq!(glands.text_rows(), vec![vec!["M20", "0", "1"]]);
@@ -296,6 +315,52 @@ mod tests {
             .unwrap();
         let rows = EntrySchedule.generate(&project).sections[0].text_rows();
         assert_eq!(rows[0][2..5], ["700.5", "0", "120.5"]);
-        assert_eq!(rows[1][4], "mid depth");
+        assert_eq!(rows[1][4], "");
+        assert!(rows[0][8].contains("measured on the mounting plate"));
+    }
+
+    /// With an enclosure size the places are on the wall: the plate is centred, and a bottom
+    /// entry of a second row says how far from the back it sits.
+    #[test]
+    fn the_places_are_measured_on_the_wall_as_the_drilling_plan_does() {
+        use novo_core::MountingPlate;
+        use novo_layout::enclosure::Enclosure;
+        use novo_layout::model::set_enclosure;
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(id, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 900.0,
+                        height: 1300.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    id,
+                    &Enclosure {
+                        width: 1000.0,
+                        height: 1400.0,
+                        depth: 300.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                for (name, text) in [
+                    ("B1", "bottom 200 1300 M20 depth 120"),
+                    ("L1", "left 0 600 M20"),
+                ] {
+                    tx.set_property(id, entries::key(name), Some(Value::Text(text.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let rows = EntrySchedule.generate(&project).sections[0].text_rows();
+        assert_eq!(rows[0][2..5], ["250", "", "120"]);
+        assert_eq!(rows[1][2..5], ["", "650", "150"]);
     }
 }
