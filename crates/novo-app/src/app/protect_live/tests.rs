@@ -369,3 +369,29 @@ fn an_earth_fault_at_the_start_button_trips_the_control_breaker_and_the_contacto
         );
     }
 }
+
+#[test]
+fn a_protective_trip_is_not_counted_as_an_injected_defect() {
+    let mut r = starter_rig();
+    r.live.defects.inject(Defect::EarthFault {
+        at: "-M1:V1".into(),
+    });
+    for _ in 0..20 {
+        r.frame(0.1);
+    }
+    let tripped: Vec<_> = r
+        .live
+        .protect
+        .bench
+        .tripped_tags()
+        .iter()
+        .map(|t| trip_defect(t))
+        .collect();
+    assert!(!tripped.is_empty());
+    let (count, _) = r
+        .live
+        .defects
+        .summary_without(&tripped)
+        .expect("the earth fault");
+    assert_eq!(count, 1, "only the fault somebody injected");
+}

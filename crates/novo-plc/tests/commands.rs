@@ -308,3 +308,104 @@ fn signal_types_from_library_functions() {
     );
     assert_eq!(signal_channel_type("motor.three_phase"), None);
 }
+
+/// Every way a channel is placed gives it its own terminal: no two channels of one card share
+/// one, on a mixed card, with one or two terminals per channel, and on a second card.
+#[test]
+fn no_two_channels_of_a_card_share_a_terminal() {
+    let mut doc = Document::default();
+    let (page, first, second) = doc
+        .transact("Cards", |tx| {
+            let page = tx.add_page("1")?;
+            let first = add_card(
+                tx,
+                DeviceTag::parse("-A1")?,
+                "Card",
+                typed("DI4 DQ4 AI2 AQ2"),
+                "",
+                Some(1),
+            )?;
+            let second = add_card(
+                tx,
+                DeviceTag::parse("-A2")?,
+                "Card",
+                typed("DI4"),
+                "",
+                Some(2),
+            )?;
+            Ok((page, first, second))
+        })
+        .unwrap()
+        .0;
+    let pair = || vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 8.0, 0.0)];
+    let mut x = 0.0;
+    let mut place = |doc: &mut Document, card, kind, key: &str, pins: Vec<Pin>| {
+        x += 20.0;
+        doc.transact("Place", |tx| {
+            place_channel(
+                tx,
+                &FromKey,
+                card,
+                kind,
+                page,
+                key,
+                Placement::at(Point::new(x, 0.0)),
+                pins,
+            )
+        })
+        .unwrap()
+        .0
+    };
+    let names = |doc: &Document, id| {
+        let symbol = doc.project().symbol(id).unwrap();
+        symbol
+            .pins
+            .iter()
+            .map(|p| p.name.clone())
+            .collect::<Vec<_>>()
+    };
+    let di = ChannelType::DigitalInput;
+    let dq = ChannelType::DigitalOutput;
+    let inputs: Vec<_> = (0..4)
+        .map(|_| place(&mut doc, first, di, "iec/plc/digital_input", pin()))
+        .collect();
+    assert_eq!(names(&doc, inputs[0]), ["1"]);
+    assert_eq!(names(&doc, inputs[3]), ["4"]);
+    let output = place(&mut doc, first, dq, "iec/plc/digital_output", pin());
+    assert_eq!(names(&doc, output), ["5"]);
+    let analog = ChannelType::AnalogInput;
+    let rtd = place(&mut doc, first, analog, "iec/plc/analog_input_pair", pair());
+    assert_eq!(names(&doc, rtd), ["9.1", "9.2"]);
+    let single = place(&mut doc, first, analog, "iec/plc/analog_input", pin());
+    assert_eq!(names(&doc, single), ["10"]);
+    let out = ChannelType::AnalogOutput;
+    let aq = place(&mut doc, first, out, "iec/plc/analog_output", pin());
+    assert_eq!(names(&doc, aq), ["11"]);
+    // The second card counts from 1 again: the terminals are its own.
+    let other = place(&mut doc, second, di, "iec/plc/digital_input", pin());
+    assert_eq!(names(&doc, other), ["1"]);
+    let index = PlcIndex::build(doc.project(), &FromKey);
+    let shared = |i: &novo_plc::Issue| matches!(i, novo_plc::Issue::SharedTerminal { .. });
+    assert!(!index.issues().iter().any(shared), "{:?}", index.issues());
+
+    // A card's own terminal numbers are kept, and two channels on one of them are reported.
+    let own = place(
+        &mut doc,
+        second,
+        di,
+        "iec/plc/digital_input",
+        vec![Pin::new("1", 0.0, 0.0)],
+    );
+    assert_eq!(names(&doc, own), ["2"]);
+    doc.transact("Same terminal", |tx| {
+        tx.update::<novo_core::SymbolInstance>(own, |s| s.pins[0].name = "1".into())
+    })
+    .unwrap();
+    let index = PlcIndex::build(doc.project(), &FromKey);
+    let found = index.issues().iter().find(|i| shared(i)).expect("reported");
+    assert_eq!(
+        found.message(doc.project()),
+        "DI 0, DI 1 are all on terminal 1 of -A2"
+    );
+    assert!(!found.is_error());
+}

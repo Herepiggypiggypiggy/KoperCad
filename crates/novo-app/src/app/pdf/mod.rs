@@ -127,6 +127,8 @@ impl NovoApp {
             pages,
             style: novo_canvas::model::ModelStyle {
                 part_numbers_default: !self.settings.part_numbers_off,
+                // As on the screen (Preferences > Drawing).
+                pin_numbers: !self.settings.hide_pin_numbers,
                 ..options::style_of(choice)
             },
             bookmarks: choice.bookmarks,
@@ -236,7 +238,9 @@ impl NovoApp {
     ) -> Option<PathBuf> {
         match result {
             Ok(()) => {
-                let remaining = if summary.is_clean() {
+                let remaining = if summary.is_clean() && summary.not_checked > 0 {
+                    " (not all devices could be checked: see Issues)".to_owned()
+                } else if summary.is_clean() {
                     String::new()
                 } else {
                     let verb = if summary.errors + summary.warnings == 1 {

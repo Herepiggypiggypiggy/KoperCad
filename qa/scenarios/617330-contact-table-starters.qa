@@ -1,0 +1,27 @@
+@title A contact table keeps off coil pins and wires: soft and autotransformer starters (1366x768)
+@area Macros
+@sizes 1366x768
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Soft starter"
+wait 10
+key Return
+wait 30
+click_sheet 150 90
+wait 300
+shot 01-soft
+check_layout
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Autotransformer"
+wait 10
+key Return
+wait 30
+click_sheet 150 90
+wait 300
+shot 02-auto
+check_layout

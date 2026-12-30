@@ -4,6 +4,7 @@
 //!
 //! Set `KOPERCAD_PDF_OUT` to a folder to also keep the PDFs (for pdftotext and pdftoppm).
 
+use crate::own_process::in_own_process;
 use novo_core::{Document, Page};
 use novo_pdf::{PdfOptions, ReportPdfOptions, export_pdf, export_report_pdf};
 use novo_reports::{Cell, Column, ReportOutput, Section};
@@ -47,6 +48,12 @@ fn keep(name: &str, bytes: &[u8]) {
 
 #[test]
 fn arabic_is_joined_from_the_font_pack_and_latin_only_exports_do_not_change() {
+    if !in_own_process(
+        module_path!(),
+        "arabic_is_joined_from_the_font_pack_and_latin_only_exports_do_not_change",
+    ) {
+        return;
+    }
     let latin = project("Motor starter");
     let arabic = project(WORD);
     let report = report();

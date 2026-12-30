@@ -78,10 +78,10 @@ id = "fault"
 title = "Goal: channel 2 must be closed"
 title_nl = "Doel: kanaal 2 moet gesloten zijn"
 text = """
-**Goal:** repair channel 2. It leaves the relay at **S21**, goes through the second contact of the e-stop (contact 21) and comes back at S22. One of those wires is missing. Draw it.
+**Goal:** repair channel 2. It runs from the relay terminal **S21** through the second contact of the e-stop (contact 21) and back to **S22**. One of those wires is missing. Draw it. Nothing is simulated here: you read the refusal to reset from the circuit.
 """
 text_nl = """
-**Doel:** herstel kanaal 2. Het verlaat het relais bij **S21**, gaat door het tweede contact van de noodstop (contact 21) en komt terug bij S22. Een van die draden ontbreekt. Teken hem.
+**Doel:** herstel kanaal 2. Het loopt van relaisklem **S21** door het tweede contact van de noodstop (contact 21) en terug naar **S22**. Een van die draden ontbreekt. Teken hem. Er wordt hier niets gesimuleerd: je leest de weigering om te resetten uit het schema.
 """
 hints = [
   "Compare the two channels: channel 1 has a wire from S11 to the e-stop and one back to S12. Does channel 2 have both?",
@@ -102,10 +102,10 @@ id = "outputs"
 title = "Outputs in series"
 title_nl = "Uitgangen in serie"
 text = """
-The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). The two contactors together interrupt the power: if one welds, the other still opens. Reading step: nothing to change.
+The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). The two contactors together interrupt the power: their main contacts sit in series in the motor supply, so if one welds, the other still opens. Reading step: nothing to change.
 """
 text_nl = """
-De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). De twee contactoren onderbreken samen de stroom: als er een vastlast, opent de andere nog. Leesstap: er hoeft niets te veranderen.
+De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). De twee contactoren onderbreken samen de stroom: hun hoofdcontacten staan in serie in de motorvoeding, dus als er een vastlast, opent de andere nog. Leesstap: er hoeft niets te veranderen.
 """
 note = [
   { at = { device = "-K2" }, text = "First safety contactor", text_nl = "Eerste veiligheidscontactor" },
@@ -113,14 +113,28 @@ note = [
 ]
 
 [[step]]
+id = "contacts"
+title = "Where else the contactors act"
+title_nl = "Waar de contactoren nog werken"
+text = """
+Their 13-14 contacts do the same for the control supply of the starters. Their 21-22 break contacts sit in the reset loop, so the relay will not restart after a welded contact. A contactor whose contacts are drawn nowhere switches nothing. This lesson keeps the design checks quiet, so nothing warns you here: when you read a coil, look for its contacts yourself. Reading step: nothing to change.
+"""
+text_nl = """
+Hun contacten 13-14 doen hetzelfde voor de stuurspanning van de starters. Hun verbreekcontacten 21-22 staan in de resetlus, zodat het relais na een vastgelaste contact niet opnieuw start. Een contactor waarvan de contacten nergens getekend zijn schakelt niets. Deze les houdt de ontwerpcontroles stil, dus hier waarschuwt niets: zoek bij elke spoel zelf de contacten. Leesstap: er hoeft niets te veranderen.
+"""
+note = [
+  { at = { device = "-K2", pin = "21" }, text = "Break contact of the first safety contactor, in the reset loop", text_nl = "Verbreekcontact van de eerste veiligheidscontactor, in de resetlus" },
+]
+
+[[step]]
 id = "level"
 title = "From wiring to a level"
 title_nl = "Van bedrading naar niveau"
 text = """
-To state a performance level, describe this stop as a safety function in the Safety functions window and bind its sensor, logic and actuators to these devices. The achieved level is then an estimate from the data you enter (a closed-form PFHd estimate, not the standard's table).
+To state a performance level, describe this stop as a safety function in the Safety functions window and bind its sensor, logic and actuators to these devices. The achieved level is then an estimate from the data you enter (a closed-form PFHd estimate, not the standard's table). This drawing has none yet, so the window says **No safety function yet**.
 """
 text_nl = """
-Om een prestatieniveau te noemen, beschrijf je deze stop als veiligheidsfunctie in het venster Veiligheidsfuncties en koppel je sensor, logica en actuatoren aan deze apparaten. Het bereikte niveau is dan een schatting uit de gegevens die je invoert (een PFHd-schatting in gesloten vorm, niet de tabel uit de norm).
+Om een prestatieniveau te noemen, beschrijf je deze stop als veiligheidsfunctie in het venster Veiligheidsfuncties en koppel je sensor, logica en actuatoren aan deze apparaten. Het bereikte niveau is dan een schatting uit de gegevens die je invoert (een PFHd-schatting in gesloten vorm, niet de tabel uit de norm). Deze tekening heeft er nog geen, dus het venster zegt **No safety function yet**.
 """
 how = [
   "Press {key:view.command_palette}, type **safety functions** and press Enter",
@@ -136,10 +150,10 @@ id = "done-reading"
 title = "Safety functions read"
 title_nl = "Veiligheidsfuncties gelezen"
 text = """
-You ran the safety check and read its result. You can now see which safety functions a drawing has and where its levels stand.
+You opened the Safety functions window and read what it says: this drawing has no safety function described yet, so there is no level to read. You know where a drawing's safety functions and levels are shown.
 """
 text_nl = """
-Je hebt de veiligheidscheck gedraaid en het resultaat gelezen. Je kunt nu zien welke veiligheidsfuncties een tekening heeft en hoe het met de niveaus staat.
+Je hebt het venster Veiligheidsfuncties geopend en gelezen wat het zegt: deze tekening heeft nog geen veiligheidsfunctie beschreven, dus er is geen niveau te lezen. Je weet waar de veiligheidsfuncties en niveaus van een tekening staan.
 """
 pause = true
 manual = "A reading step: the learner reads what they can do now."

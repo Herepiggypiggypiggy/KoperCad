@@ -1,0 +1,121 @@
+@title tin213: only a refusal on the asked wire ticks the refusal step, 1920x1080
+@sizes 1920x1080
+@area Learn
+key ctrl+k
+wait 4
+text "Lock a wire number so no run changes it"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A typed number is fixed"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 type-number
+expect "Type 105 on the wire after -F1"
+wait 20
+click 441 385
+wait 6
+key ctrl+k
+wait 4
+text "set wire number"
+wait 6
+key Enter
+wait 8
+text "105"
+wait 4
+click_text "Set" Button
+wait 8
+try click_text "Next"
+wait 20
+note step 3 open-numbers
+expect "Open the list of nets"
+shot 03-open-numbers-card
+key ctrl+k
+wait 4
+text "Wire numbering"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-numbers-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 predict-renumber
+expect "Guess what Renumber all does"
+shot 04-predict-renumber-card
+click_text "105 stays, 3 becomes 2" Button
+wait 8
+wait 12
+shot 04-predict-renumber-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 open-renumber
+expect "Open Renumber all"
+shot 05-open-renumber-card
+key ctrl+k
+wait 4
+text "Renumber wires"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-renumber-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 read-preview
+expect "Typed means kept"
+shot 06-read-preview-card
+wait 12
+shot 06-read-preview-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 refuse
+expect "Try a number that is in use"
+wait 20
+click 474 385
+wait 6
+key ctrl+k
+wait 4
+text "set wire number"
+wait 6
+key Enter
+wait 8
+text "105"
+wait 4
+click_text "Set" Button
+wait 8
+wait 20
+shot 1-refused-on-another-wire
+click 441 520
+wait 20
+try click_text "Next"
+wait 12
+expect "Try a number that is in use"
+shot 2-asked-wire-only-clicked
+click 441 520
+wait 6
+key ctrl+k
+wait 4
+text "set wire number"
+wait 6
+key Enter
+wait 8
+text "105"
+wait 4
+click_text "Set" Button
+wait 8
+wait 20
+shot 3-refused-on-asked-wire
+click_text "Next"
+wait 12
+expect "Clear the number of the selected wire"
+check_layout

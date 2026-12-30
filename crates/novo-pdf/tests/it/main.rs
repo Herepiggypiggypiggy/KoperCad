@@ -15,6 +15,7 @@ mod gate1_pdf;
 mod generated_pages;
 mod language;
 mod open_end;
+mod own_process;
 mod plate;
 mod print_setup;
 mod report_pdf;

@@ -164,10 +164,10 @@ id = "winch"
 title = "The same stop in the winch window"
 title_nl = "Dezelfde stop in het lierenvenster"
 text = """
-Another window runs the same kind of hoist over time. Open the Simulate menu and choose Winch scenarios, then pick One winch: safe torque off while lifting.
+Another window runs the same kind of hoist over time. Open the Simulate menu and choose Simulate winch scenarios, then pick One winch: safe torque off while lifting.
 """
 text_nl = """
-Een ander venster laat dezelfde soort lier in de tijd lopen. Open het menu Simulate en kies Winch scenarios en kies dan One winch: safe torque off while lifting.
+Een ander venster laat dezelfde soort lier in de tijd lopen. Open het menu Simulate en kies Simulate winch scenarios en kies dan One winch: safe torque off while lifting.
 """
 how = [
   "Open the Simulate menu and choose {ui:cmd.sim.winches}.",

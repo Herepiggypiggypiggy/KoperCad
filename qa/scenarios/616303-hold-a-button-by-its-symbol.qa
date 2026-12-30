@@ -30,6 +30,6 @@ expect "Press up"
 shot 03-up-card
 hold_device -S1 dx=-6
 wait 30
-expect "Press stop"
+expect "Press down"
 shot held-by-the-symbol
 check_layout
