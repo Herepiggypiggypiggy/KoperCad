@@ -1,4 +1,4 @@
-@title Lesson walk by real input: Check a conveyor line's safety functions (conveyor-safety-set-coverage)
+@title Kit lesson walk by real input: Check a conveyor line's safety functions (conveyor-safety-set-coverage)
 @area Learn
 # Walk of the kit lesson conveyor-safety-set-coverage, first written by the lesson walk generator and edited to install the kit first (a kit lesson is not in assets/lessons, so scripts/walks.sh does not regenerate it). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 open_starter_example
