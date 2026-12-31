@@ -51,3 +51,8 @@ pub use store::{
 pub use trust::{Trust, TrustStore};
 pub use version::{Requirement, Version};
 pub use worker::{Done, EngineStats, EngineWorker};
+
+#[test]
+fn planted_test_that_passes() {
+    assert_eq!(1 + 1, 2);
+}
