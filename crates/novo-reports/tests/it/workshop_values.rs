@@ -239,12 +239,15 @@ fn the_workshop_tables_give_the_room_to_the_column_that_says_the_most() {
                 .iter()
                 .max_by(|a, b| a.width.total_cmp(&b.width))
                 .unwrap();
-            assert!(
-                ["quantity", "note", "value", "size", "description"].contains(&widest.key.as_str()),
-                "{} {}: {} is the widest",
-                output.report,
-                section.title,
-                widest.key
+            let has = |key: &str| section.columns.iter().any(|c| c.key == key);
+            let talks = ["value", "note", "description", "quantity", "size"]
+                .into_iter()
+                .find(|key| has(key))
+                .unwrap();
+            assert_eq!(
+                widest.key, talks,
+                "{} {}: the widest column",
+                output.report, section.title
             );
             assert!(
                 widest.width <= 0.6 * total,
