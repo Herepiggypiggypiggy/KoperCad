@@ -313,7 +313,7 @@ const TRAVEL_COST_PER_MM: f64 = 0.02;
 const SLIDES: [f64; 4] = [120.0, 300.0, 600.0, 1000.0];
 /// From this width on, the space between two neighbours of a run reads as a hole.
 const HOLE_MM: f64 = 12.0;
-/// From this many equally wide neighbours on, a run reads as one block.
+/// From this many -Q devices on, their run reads as one block.
 const ROW_MIN: usize = 6;
 
 struct Search<'a> {
@@ -724,9 +724,12 @@ fn run_holes(plan: &Plan, specs: &[Spec]) -> usize {
         .iter()
         .map(|p| (p.id, (p.rail, p.x)))
         .collect();
-    run.chunk_by(|a, b| a.size.width == b.size.width)
-        .filter(|row| row.len() >= ROW_MIN)
-        .flat_map(|row| row.windows(2))
+    // The whole run, not by width: the first of a row may be narrower than the rest (-Q10 before
+    // -Q11), and the space between those two is a hole like any other.
+    if run.len() < ROW_MIN {
+        return 0;
+    }
+    run.windows(2)
         .filter(|w| match (at.get(&w[0].id), at.get(&w[1].id)) {
             (Some(a), Some(b)) => a.0 == b.0 && b.1 - a.1 - w[0].size.width >= HOLE_MM,
             _ => false,
