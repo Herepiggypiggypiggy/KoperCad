@@ -1573,16 +1573,6 @@ fn start_text(space: novo_plc::Space, analog: bool, byte: u32) -> String {
     format!("%{}{size}{byte}", space.letter())
 }
 
-#[cfg(test)]
-mod start_text_tests {
-    #[test]
-    fn analog_starts_are_words_and_digital_starts_bytes() {
-        use novo_plc::Space;
-        assert_eq!(super::start_text(Space::Input, true, 64), "%IW64");
-        assert_eq!(super::start_text(Space::Output, false, 2), "%QB2");
-    }
-}
-
 fn addon_card(
     ui: &mut egui::Ui,
     t: &CardEntry,
@@ -2404,5 +2394,15 @@ fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
         },
         shield_both_ends: get("shield").as_str() == Some("both_ends"),
         ..defaults
+    }
+}
+
+#[cfg(test)]
+mod start_text_tests {
+    #[test]
+    fn analog_starts_are_words_and_digital_starts_bytes() {
+        use novo_plc::Space;
+        assert_eq!(super::start_text(Space::Input, true, 64), "%IW64");
+        assert_eq!(super::start_text(Space::Output, false, 2), "%QB2");
     }
 }
