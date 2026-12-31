@@ -61,5 +61,6 @@ mod single_line;
 mod standards;
 mod terminal_range;
 mod time_selectivity;
+mod unprotected_load;
 mod voltage_drop_phases;
 mod wire_size;

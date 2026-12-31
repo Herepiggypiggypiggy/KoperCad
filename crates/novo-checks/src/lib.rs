@@ -22,6 +22,7 @@
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
 //! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | error | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
+//! | [`UnprotectedLoad`](ProblemKind::UnprotectedLoad) | warning | A load or socket on a supply with no fuse or circuit breaker in front of it (NEN 1010 431.1) |
 //! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current, or one that cannot carry its motor's current whatever the device is set to |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
@@ -135,6 +136,7 @@ pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
 mod calc_drive;
+pub mod load_protection;
 pub use calc_checks::motor_loads;
 mod block_fit;
 pub use calc_checks::sections_for_rating;
@@ -523,11 +525,13 @@ pub enum ProblemKind {
     /// that turned the EMC check on (`emc.check`). Each problem carries its
     /// rule id (`EMC-01`) in [`Problem::rule`] and its own severity.
     Emc,
+    /// A load on a supply with no fuse or circuit breaker in front of it.
+    UnprotectedLoad,
 }
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 99] = [
+    pub const ALL: [ProblemKind; 100] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -627,6 +631,7 @@ impl ProblemKind {
         ProblemKind::SourceInterlock,
         ProblemKind::DeadSafetyOutput,
         ProblemKind::IncomingSupply,
+        ProblemKind::UnprotectedLoad,
     ];
 
     pub fn severity(self) -> Severity {
@@ -653,6 +658,7 @@ impl ProblemKind {
             | ProblemKind::DuplicateTerminal
             | ProblemKind::ZeroLengthWire
             | ProblemKind::UndersizedWire
+            | ProblemKind::UnprotectedLoad
             | ProblemKind::WrongTerminalBlock
             | ProblemKind::CableCore
             | ProblemKind::TerminalUse
@@ -747,6 +753,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "Zero-length wire",
             ProblemKind::MissingPart => "No part",
             ProblemKind::UndersizedWire => "Undersized wire",
+            ProblemKind::UnprotectedLoad => "No overcurrent protection",
             ProblemKind::SettingOutsideRange => "Outside setting range",
             ProblemKind::WrongTerminalBlock => "Wrong terminal block",
             ProblemKind::CableCore => "Cable core",
@@ -852,6 +859,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "check.zero_length_wire",
             ProblemKind::MissingPart => "check.missing_part",
             ProblemKind::UndersizedWire => "check.undersized_wire",
+            ProblemKind::UnprotectedLoad => "check.unprotected_load",
             ProblemKind::SettingOutsideRange => "check.setting_outside_range",
             ProblemKind::WrongTerminalBlock => "check.wrong_terminal_block",
             ProblemKind::CableCore => "check.cable_core",
@@ -1142,6 +1150,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     sizing_mismatch::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
     incoming_supply::run(&cx, &mut problems);
+    load_protection::run(&cx, netlist, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);

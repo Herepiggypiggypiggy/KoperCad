@@ -243,6 +243,7 @@
       "kind": "general",
       "parts": [],
       "properties": {
+        "current_limited": true,
         "output_voltage_v": 24,
         "rated_current_a": 5
       }

@@ -240,6 +240,7 @@ trip_curve = "B"
 [[device]]
 tag = "=PLC+CAB-G1"
 description = "24 V DC power supply"
+text_props = { "current_limited" = "true" }
 article = "PSU-24V-10A"
 
 [device.props]

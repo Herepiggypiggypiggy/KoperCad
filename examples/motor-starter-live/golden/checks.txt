@@ -1,3 +1,3 @@
 Info check.not_checked: 1 device not checked for breaking capacity: not stated
-Info check.not_checked: 1 device not checked for earth fault: wires without length or cross-section
 Info check.not_checked: 2 devices not checked for cable rating: no installation method on the wires
+Info check.not_checked: 2 devices not checked for earth fault: wires without length or cross-section

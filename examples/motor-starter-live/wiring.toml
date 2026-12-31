@@ -71,6 +71,11 @@ to = "f3:1"
 [[wire]]
 page = "1"
 from = "f3:2"
+to = "jf"
+
+[[wire]]
+page = "1"
+from = "jf"
 to = "s0:#0"
 
 [[wire]]
@@ -117,8 +122,9 @@ to = "fn:1"
 
 [[wire]]
 page = "1"
-from = "fl:1"
+from = "jf"
 to = "k1l:#0"
+via = [[340.0, 80.0]]
 
 [[wire]]
 page = "1"

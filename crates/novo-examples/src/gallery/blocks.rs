@@ -112,6 +112,7 @@ pub fn supply_page(
     );
     kit.describe(&format!("{cab}-G1"), "24 V DC power supply");
     kit.props(&format!("{cab}-G1"), &[("output_voltage_v", 24.0)]);
+    kit.current_limited(&format!("{cab}-G1"));
     kit.wire_mm2((q10, "2"), (g1, "L"), 1.5);
     kit.wire_mm2((q10, "4"), (g1, "N"), 1.5);
     let fpe = kit.feed_pe(p.pe, (136.0, 104.0));

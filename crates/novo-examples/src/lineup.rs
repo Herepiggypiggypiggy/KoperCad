@@ -2061,10 +2061,11 @@ impl Lineup {
             "Control supply breaker".into(),
             Part::Article("MCB-2P-C6".into()),
         );
-        s.device(
+        s.device_with(
             s.tag("G1"),
             "24 V DC power supply".into(),
             Part::Catalog(self.psu.unwrap_or(("Phoenix Contact", "2904601"))),
+            &[("current_limited", "true")],
         );
         // The supply block draws the cable itself.
         s.cable_parts.push((

@@ -36,7 +36,19 @@ to = "s22:1"
 [[wire]]
 page = "1"
 from = "s22:2"
+to = "jd1"
+
+[[wire]]
+page = "1"
+from = "jd1"
 to = "s23:1"
+
+[[wire]]
+page = "1"
+from = "jd1"
+to = "fd1:1"
+via = [[96.0, 116.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -57,7 +69,19 @@ to = "s22:3"
 [[wire]]
 page = "1"
 from = "s22:4"
+to = "jd2"
+
+[[wire]]
+page = "1"
+from = "jd2"
 to = "s23:3"
+
+[[wire]]
+page = "1"
+from = "jd2"
+to = "fd2:1"
+via = [[104.0, 120.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -78,7 +102,19 @@ to = "s22:5"
 [[wire]]
 page = "1"
 from = "s22:6"
+to = "jd3"
+
+[[wire]]
+page = "1"
+from = "jd3"
 to = "s23:5"
+
+[[wire]]
+page = "1"
+from = "jd3"
+to = "fd3:1"
+via = [[112.0, 124.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -177,17 +213,38 @@ to = "s72:1"
 [[wire]]
 page = "3"
 from = "s104:1"
+to = "f2:1"
+mm2 = 4.0
+
+[[wire]]
+page = "3"
+from = "f2:2"
 to = "s108:L1"
+mm2 = 4.0
 
 [[wire]]
 page = "3"
 from = "s105:1"
+to = "f2:3"
+mm2 = 4.0
+
+[[wire]]
+page = "3"
+from = "f2:4"
 to = "s108:L2"
+mm2 = 4.0
 
 [[wire]]
 page = "3"
 from = "s106:1"
+to = "f2:5"
+mm2 = 4.0
+
+[[wire]]
+page = "3"
+from = "f2:6"
 to = "s108:L3"
+mm2 = 4.0
 
 [[wire]]
 page = "3"
@@ -217,13 +274,13 @@ cable = "=A1+CAB-W2"
 page = "3"
 from = "s130:L+"
 to = "s134:L+"
-via = [[140.0, 68.0], [172.0, 68.0], [172.0, 36.0], [200.0, 36.0]]
+via = [[140.0, 88.0], [172.0, 88.0], [172.0, 36.0], [200.0, 36.0]]
 
 [[wire]]
 page = "3"
 from = "s130:L-"
 to = "s134:M"
-via = [[148.0, 72.0], [184.0, 72.0], [184.0, 32.0], [208.0, 32.0]]
+via = [[148.0, 92.0], [184.0, 92.0], [184.0, 32.0], [208.0, 32.0]]
 
 [[wire]]
 page = "3"
@@ -248,13 +305,18 @@ description = "Supply cable 4G4"
 [[cable]]
 tag = "=A1+CAB-W2"
 cores = ["U", "V", "W", "PE"]
-mm2 = 0.75
+mm2 = 1.5
 length_m = 0.0
 description = ""
 
 [[wire]]
 page = "3"
 from = "s500:1"
+to = "f3:1"
+
+[[wire]]
+page = "3"
+from = "f3:2"
 to = "s130:L"
 
 [[wire]]
@@ -363,9 +425,9 @@ cable = "=A1-W4"
 [[cable]]
 tag = "=A1-W3"
 cores = ["U", "V", "W", "PE"]
-mm2 = 0.75
+mm2 = 1.5
 length_m = 8.0
-description = "Drive motor cable 4G0.75, unscreened"
+description = "Drive motor cable 4G1.5, unscreened"
 
 [[cable]]
 tag = "=A1-W4"

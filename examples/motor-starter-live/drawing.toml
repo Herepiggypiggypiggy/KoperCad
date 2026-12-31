@@ -156,19 +156,19 @@ potential = "N"
 down = true
 at = [200.0, 232.0]
 
+# The lamp circuit takes off behind the control circuit breaker.
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "1"
-id = "fl"
-potential = "L1"
-at = [340.0, 44.0]
+id = "jf"
+at = [200.0, 80.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "k1l"
 symbol = "iec/contacts/no"
-at = [340.0, 60.0]
+at = [340.0, 96.0]
 tag = "=MSL+CAB-K1"
 
 [[element]]
@@ -176,7 +176,7 @@ kind = "symbol"
 page = "1"
 id = "h1"
 symbol = "iec/signalling/lamp_green"
-at = [340.0, 96.0]
+at = [340.0, 128.0]
 tag = "=MSL+CAB-H1"
 
 [[element]]
@@ -185,4 +185,4 @@ page = "1"
 id = "fn2"
 potential = "N"
 down = true
-at = [340.0, 128.0]
+at = [340.0, 160.0]

@@ -345,6 +345,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::SettingOutsideRange,
         // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
         ProblemKind::SizingMismatch,
+        // Needs a load with nothing in front of it; see tests/unprotected_load.
+        ProblemKind::UnprotectedLoad,
         // Left out by `check` here; asserted above and in tests/earth_fault.
         ProblemKind::NotChecked,
     ];

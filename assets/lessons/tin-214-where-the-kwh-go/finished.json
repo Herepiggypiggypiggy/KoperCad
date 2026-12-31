@@ -767,6 +767,7 @@
         294
       ],
       "properties": {
+        "current_limited": true,
         "output_voltage_v": 24.0
       }
     },

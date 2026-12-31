@@ -646,10 +646,11 @@ impl ConveyorLine {
             "Control supply breaker".into(),
             Part::Article("MCB-2P-C6".into()),
         );
-        s.device(
+        s.device_with(
             s.tag("G1"),
             "24 V DC power supply".into(),
             Part::Catalog(("Phoenix Contact", "2904601") as Catalog),
+            &[("current_limited", "true")],
         );
         s.cable_parts.push((
             format!("{}-W0", self.plant),

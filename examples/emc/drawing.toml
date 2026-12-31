@@ -52,6 +52,45 @@ at = [40.0, 128.0]
 tag = "=A1+CAB-F2"
 
 [[element]]
+kind = "junction"
+page = "1"
+id = "jd1"
+at = [40.0, 116.0]
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "fd1"
+name = "1L1"
+at = [96.0, 144.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jd2"
+at = [48.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "fd2"
+name = "1L2"
+at = [104.0, 152.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jd3"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "fd3"
+name = "1L3"
+at = [112.0, 160.0]
+
+[[element]]
 kind = "terminal"
 page = "1"
 id = "s25"
@@ -225,32 +264,35 @@ id = "j84"
 at = [40.0, 152.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s104"
-potential = "L1"
+name = "1L1"
 at = [40.0, 20.0]
+leaves_down = true
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s105"
-potential = "L2"
-at = [48.0, 20.0]
+name = "1L2"
+at = [48.0, 24.0]
+leaves_down = true
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s106"
-potential = "L3"
-at = [56.0, 20.0]
+name = "1L3"
+at = [56.0, 32.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"
 page = "3"
 id = "s108"
 symbol = "iec/drives/frequency_converter"
-at = [40.0, 40.0]
+at = [40.0, 56.0]
 tag = "=A1+CAB-U1"
 
 [[element]]
@@ -294,7 +336,7 @@ kind = "symbol"
 page = "3"
 id = "s130"
 symbol = "iec/supplies/power_supply_dc"
-at = [140.0, 40.0]
+at = [140.0, 56.0]
 tag = "=A1+CAB-G1"
 
 [[element]]
@@ -427,3 +469,20 @@ page = "3"
 id = "s508"
 potential = "=A1+CAB-G1:L+"
 at = [120.0, 80.0]
+
+# The drive and the power supply each have their own protection.
+[[element]]
+kind = "symbol"
+page = "3"
+id = "f2"
+symbol = "iec/protection/mcb_3p"
+at = [40.0, 36.0]
+tag = "=A1+CAB-F4"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "f3"
+symbol = "iec/protection/mcb_1p"
+at = [140.0, 36.0]
+tag = "=A1+CAB-F5"

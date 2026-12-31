@@ -7,8 +7,8 @@ generic = true
 reason = "no maker part chosen; planning values only"
 
 [[article]]
-id = "CABLE-4G0.75-UNSCREENED"
-description = "Motor cable 4G0.75 mm\u00b2, unscreened (the EMC example's deliberate weak point)"
+id = "CABLE-4G1.5-UNSCREENED"
+description = "Motor cable 4G1.5 mm\u00b2, unscreened (the EMC example's deliberate weak point)"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -90,10 +90,29 @@ loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only"
 
+[[article]]
+id = "MCB-3P-C2"
+description = "Miniature circuit breaker 3 pole, C 2 A, 10 kA"
+size = [54.0, 90.0, 70.0]
+loss_w = 3.0
+props = { "rated_current_a" = 2.0, "poles" = 3.0 }
+generic = true
+reason = "no maker part chosen; planning values only"
+
 [[device]]
 tag = "=A1+CAB-F1"
 description = "Main circuit fuses"
 catalog = ["Siemens", "3NW7033"]
+
+[[device]]
+tag = "=A1+CAB-F4"
+description = "Drive input breaker"
+article = "MCB-3P-C2"
+
+[[device]]
+tag = "=A1+CAB-F5"
+description = "Power supply breaker"
+catalog = ["Siemens", "5SY6106-7"]
 
 
 [[device]]
@@ -182,7 +201,7 @@ catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=A1+CAB-W2"
-article = "CABLE-4G0.75-UNSCREENED"
+article = "CABLE-4G1.5-UNSCREENED"
 
 [[device]]
 tag = "=A1+CAB-A3"
@@ -209,7 +228,7 @@ article = "XMTR-4-20MA"
 
 [[cable_part]]
 tag = "=A1-W3"
-article = "CABLE-4G0.75-UNSCREENED"
+article = "CABLE-4G1.5-UNSCREENED"
 
 [[cable_part]]
 tag = "=A1-W4"

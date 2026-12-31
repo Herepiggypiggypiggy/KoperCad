@@ -671,10 +671,11 @@ impl PlcStation {
             10 => ("Generic", "GEN-PSU-24V10A"),
             _ => ("Generic", "GEN-PSU-24V20A"),
         };
-        s.device(
+        s.device_with(
             s.tag("G1"),
             format!("24 V DC power supply {} A", plan.psu_a),
             Part::Catalog(psu),
+            &[("current_limited", "true")],
         );
         s.cable_parts.push((
             format!("{}-W0", self.plant),

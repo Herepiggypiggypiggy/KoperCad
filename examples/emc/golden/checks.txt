@@ -1,5 +1,5 @@
-Info check.guessed_wire: 21 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
+Info check.guessed_wire: 17 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
 Info check.not_checked: 1 device not checked for breaking capacity: not stated
 Info check.not_checked: 1 device not checked for earth fault: wires without length or cross-section
-Info check.not_checked: 3 devices not checked for cable rating: no installation method on the wires
+Info check.not_checked: 5 devices not checked for cable rating: no installation method on the wires
 Info check.unplaced_device: =A1+FLD-A4 is not placed on a mounting plate

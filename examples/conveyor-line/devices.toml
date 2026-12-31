@@ -241,6 +241,7 @@ article = "MCB-2P-C6"
 [[device]]
 tag = "=CNV+CAB-G1"
 description = "24 V DC power supply"
+text_props = { "current_limited" = "true" }
 article = "PSU-24V-5A"
 
 [device.props]

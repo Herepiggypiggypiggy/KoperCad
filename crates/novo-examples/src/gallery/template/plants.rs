@@ -183,6 +183,16 @@ fn connect_supply(
     sheet.earth(&mains, "", "terminal_pe", "1")?;
     // Aside: the breaker under the supply's other pole is where the name would go.
     sheet.take_aside(RETURN, "-G1", "power_supply_dc", "L-", 20.0)?;
+    let psu = sheet.pin("-G1", "power_supply_dc", "L-")?.0;
+    let psu = sheet
+        .kit
+        .tx()
+        .project()
+        .symbol(psu)
+        .and_then(|s| s.device());
+    if let Some(psu) = psu {
+        sheet.kit.current_limited_device(psu);
+    }
     sheet.take_down(CONTROL, "-F3", "mcb_1p", "2")?;
     if let Some(page) = levels {
         kit.on(page);
