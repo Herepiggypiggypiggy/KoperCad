@@ -43,7 +43,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 4.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 10.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -52,7 +52,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 5.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 10.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -61,7 +61,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 6.5, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 10.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -97,7 +97,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 6.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 4.5, "setting_max_a": 6.3, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 10.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 4.5, "setting_max_a": 6.3, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -106,7 +106,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 6.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 5.5, "setting_max_a": 8.0, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 10.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 5.5, "setting_max_a": 8.0, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -115,7 +115,7 @@
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
       "dimensions_source": "estimated",
-      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 8.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 9.0, "setting_max_a": 12.5, "mounting": "DIN rail 35 mm" },
+      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 10.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 9.0, "setting_max_a": 12.5, "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
@@ -142,7 +142,7 @@
       "letter_codes": ["F", "B"], "keywords": ["overload", "ol", "thermal overload relay"],
       "dimensions": { "width_mm": 45.0, "height_mm": 80.0, "depth_mm": 70.0 },
       "dimensions_source": "estimated",
-      "data": { "power_loss_w": 3.5, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "auxiliary_contacts": "1 NO + 1 NC" },
+      "data": { "power_loss_w": 7.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "auxiliary_contacts": "1 NO + 1 NC" },
       "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "auxiliary_contacts": "estimated" }
     },
     {
@@ -151,7 +151,7 @@
       "letter_codes": ["F", "B"], "keywords": ["overload", "ol", "thermal overload relay"],
       "dimensions": { "width_mm": 45.0, "height_mm": 80.0, "depth_mm": 70.0 },
       "dimensions_source": "estimated",
-      "data": { "power_loss_w": 4.5, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "auxiliary_contacts": "1 NO + 1 NC" },
+      "data": { "power_loss_w": 7.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "auxiliary_contacts": "1 NO + 1 NC" },
       "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "auxiliary_contacts": "estimated" }
     },
     {
@@ -160,7 +160,7 @@
       "letter_codes": ["F", "B"], "keywords": ["overload", "ol", "thermal overload relay"],
       "dimensions": { "width_mm": 45.0, "height_mm": 80.0, "depth_mm": 70.0 },
       "dimensions_source": "estimated",
-      "data": { "power_loss_w": 6.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "auxiliary_contacts": "1 NO + 1 NC" },
+      "data": { "power_loss_w": 7.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "auxiliary_contacts": "1 NO + 1 NC" },
       "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "auxiliary_contacts": "estimated" }
     },
     {
@@ -178,7 +178,7 @@
       "letter_codes": ["F", "Q"], "keywords": ["mcb", "circuit breaker", "c6"],
       "dimensions": { "width_mm": 18.0, "height_mm": 90.0, "depth_mm": 70.0 },
       "dimensions_source": "estimated",
-      "data": { "max_ambient_c": 55.0, "rated_voltage": "230/400 V", "power_loss_w": 1.5, "poles": 1, "rated_current_a": 6.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
+      "data": { "max_ambient_c": 55.0, "rated_voltage": "230/400 V", "power_loss_w": 2.0, "poles": 1, "rated_current_a": 6.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
       "sources": { "max_ambient_c": "estimated", "rated_voltage": "estimated", "power_loss_w": "estimated", "poles": "estimated", "rated_current_a": "estimated", "trip_curve": "estimated", "breaking_capacity_ka": "estimated", "mounting": "estimated" }
     },
     {
