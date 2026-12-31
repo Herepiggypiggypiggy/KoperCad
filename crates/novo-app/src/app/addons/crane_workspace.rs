@@ -473,6 +473,18 @@ fn presets(ui: &mut egui::Ui, window: &mut WizardWindow) {
     let pal = crate::theme::ui_palette();
     super::super::dialog_ui::section(ui, "Start from a preset", true);
     let mut pick = None;
+    if window.can_undo_preset() {
+        let reset = window.reset_by_preset();
+        let line = if reset.is_empty() {
+            "No answer of yours was reset.".to_owned()
+        } else {
+            format!("The preset reset: {}", reset.join(", "))
+        };
+        ui.label(egui::RichText::new(line).small().color(pal.warning));
+        if widgets::ghost_button(ui, "Undo preset").clicked() {
+            window.undo_preset();
+        }
+    }
     for (i, p) in window.wizard.presets.iter().enumerate() {
         ui.horizontal(|ui| {
             if widgets::ghost_button(ui, &p.title).clicked() {

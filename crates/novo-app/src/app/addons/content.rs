@@ -259,6 +259,11 @@ impl NovoApp {
                     "crane.std.answers".into(),
                     crane_answers::crane_answers(&all).to_string(),
                 ));
+                let estimates = super::wizard_window::ESTIMATES_KEY;
+                if let Some(marked) = params.get(estimates) {
+                    kept.push((format!("crane.std.{estimates}"), marked.to_string()));
+                    all.insert(estimates.into(), marked.clone());
+                }
                 if let Some(picks) = params.get(super::crane_run::PICKS_KEY) {
                     all.insert(super::crane_run::PICKS_KEY.into(), picks.clone());
                 }

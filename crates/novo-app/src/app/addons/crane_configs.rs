@@ -315,6 +315,7 @@ pub(super) fn pane(
     if let Some(config) = load {
         window.answers = answers_of(window, &config.params);
         window.after_edit("");
+        window.restore_estimates(&config.params);
         state.compared = None;
         state.message = format!("Loaded \"{}\"", config.name);
     }

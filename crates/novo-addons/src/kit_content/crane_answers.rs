@@ -125,7 +125,8 @@ pub fn crane_answers(params: &BTreeMap<String, Value>) -> Value {
     let mut values = Map::new();
     let mut motors: BTreeMap<&str, Map<String, Value>> = BTreeMap::new();
     for (k, v) in params {
-        if OWN.contains(&k.as_str()) || k == "ext.rows" {
+        // A key that starts with `_` is the window's own (picked parts, estimated fields).
+        if OWN.contains(&k.as_str()) || k == "ext.rows" || k.starts_with('_') {
             continue;
         }
         // Tables of input data: `<base>_rows` becomes `<base>_count` and `<base>.<n>.<column>`.
@@ -450,5 +451,11 @@ mod tests {
         let mut p = base();
         p.insert("name".into(), json!("  Hall 3  "));
         assert_eq!(crane_answers(&p)["name"], json!("Hall 3"));
+    }
+
+    #[test]
+    fn the_windows_own_keys_are_not_answers() {
+        let params: BTreeMap<String, Value> = [("_estimates".to_owned(), json!({"a": "b"}))].into();
+        assert!(!crane_answers(&params).to_string().contains("_estimates"));
     }
 }
