@@ -630,20 +630,29 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             _ => continue,
         };
         // The current of a remote device the wire ends on is the current of its
-        // cable (a motor's from the one reading of it); the smallest rated device
-        // on the net is the fallback.
+        // cable: a remote motor's from the one reading of it, before any switch at
+        // the other end; else a stated full-load current. The smallest rated
+        // device on the net is the fallback.
         let remote_flc = || {
-            [wire.from, wire.to]
+            let remote: Vec<DeviceId> = [wire.from, wire.to]
                 .into_iter()
                 .filter_map(|e| crate::plant::endpoint_device(project, e))
                 .filter(|d| crate::plant::device_distance_m(project, *d).is_some())
-                .find_map(|d| {
-                    let motor = project
-                        .device(d)
-                        .is_some_and(|x| x.tag.letter_code().starts_with('M'));
-                    motor_current_on(project, d, voltage, supply == Supply::ThreePhase)
-                        .filter(|(_, source)| motor || source.is_current())
-                        .map(|(a, _)| a)
+                .collect();
+            let three_phase = supply == Supply::ThreePhase;
+            remote
+                .iter()
+                .filter(|d| {
+                    project
+                        .device(**d)
+                        .is_some_and(|x| x.tag.letter_code().starts_with('M'))
+                })
+                .find_map(|d| motor_current_on(project, *d, voltage, three_phase))
+                .map(|(a, _)| a)
+                .or_else(|| {
+                    remote
+                        .iter()
+                        .find_map(|d| device_number(project, *d, "flc_a"))
                 })
         };
         let current = number(&wire.properties, LOAD_CURRENT_A)
