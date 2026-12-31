@@ -607,3 +607,49 @@ fn a_problem_with_only_a_wire_on_this_page_selects_the_wire() {
     let view = d.app.canvas.schematic().expect("the drawing");
     assert_eq!(view.canvas.selection.len(), 1);
 }
+
+#[test]
+fn f8_walks_the_rows_of_one_plate_when_only_that_is_shown() {
+    let (_dir, mut d) = with_coils(1);
+    d.app.wb.flags.store.replace_source(
+        &novo_flags::Source::Layout,
+        ["Door hits", "Duct full"]
+            .map(|title| novo_flags::FlagDraft {
+                severity: novo_flags::Severity::Red,
+                unchecked: false,
+                source: novo_flags::Source::Layout,
+                rule: title.to_owned(),
+                anchors: vec![novo_flags::Anchor::Project],
+                title: title.to_owned(),
+                detail: novo_flags::Detail::new(["it".to_owned()]),
+                actions: Vec::new(),
+                waiver_key: None,
+                life: novo_flags::Life::Live,
+            })
+            .to_vec(),
+    );
+    let ids = d.app.listed_flags().iter().map(|f| f.id).collect();
+    d.app.wb.issue_ui.plate_only = Some(ids);
+    let ctx = d.ctx.clone();
+    for at in [0, 1, 0] {
+        d.app.run_command(&ctx, "check.next_problem", None);
+        assert_eq!(d.app.wb.issue_ui.at, Some(at));
+        assert_eq!(
+            d.app.wb.issue_ui.flash, None,
+            "no drawing problem is gone to"
+        );
+    }
+}
+
+#[test]
+fn another_project_starts_with_the_whole_list() {
+    let (_dir, mut d) = with_coils(1);
+    d.app.wb.issue_ui.search = "K1".into();
+    d.app.wb.issue_ui.this_page = true;
+    d.app.wb.issue_ui.at = Some(0);
+    d.app.new_project();
+    settle(&mut d);
+    assert_eq!(d.app.wb.issue_ui.search, "");
+    assert!(!d.app.wb.issue_ui.this_page);
+    assert_eq!(d.app.wb.issue_ui.at, None);
+}

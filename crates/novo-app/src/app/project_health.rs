@@ -1,7 +1,7 @@
 //! The "Project health" summary above the Problems list: how complete the project is.
 
 use novo_checks::{Problem, ProblemKind, Severity};
-use novo_core::Project;
+use novo_core::{DeviceKind, Project};
 
 /// One line of the summary. `search` is what typing into the list's search shows for it.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,8 +40,14 @@ pub(in crate::app) fn health(
         (0, 0) => "No errors or warnings".to_owned(),
         (e, w) => format!("{e} to fix first, {w} to look at"),
     };
-    let devices = project.devices().count();
-    let with_part = project.devices().filter(|d| !d.parts.is_empty()).count();
+    // A terminal strip is judged by its terminals, as the "no part" check does.
+    let ordered = || {
+        project
+            .devices()
+            .filter(|d| d.kind != DeviceKind::TerminalStrip)
+    };
+    let devices = ordered().count();
+    let with_part = ordered().filter(|d| !d.parts.is_empty()).count();
     let wires = project.wires().count();
     let numbered = project
         .wires()
@@ -82,6 +88,7 @@ mod tests {
             .transact("build", |tx| {
                 let k1 = tx.add_device(DeviceTag::product("K1"), "")?;
                 tx.add_device(DeviceTag::product("K2"), "")?;
+                tx.add_terminal_strip(DeviceTag::product("X1"))?;
                 let part = tx.add_part("Acme", "A1")?;
                 tx.assign_part(k1, part)
             })

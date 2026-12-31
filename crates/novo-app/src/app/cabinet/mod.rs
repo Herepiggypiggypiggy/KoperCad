@@ -3627,6 +3627,7 @@ impl NovoApp {
             self.learn_command("check.problems");
             self.show_issues(true);
             // The plate's own count lists the flags it counted (F30-4).
+            self.wb.issue_ui.at = None;
             self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
                 self::flags::plate_flags(&self.wb.flags.store, l, st)
                     .into_iter()

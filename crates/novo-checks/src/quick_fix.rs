@@ -9,15 +9,7 @@ pub fn quick_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
     match problem.kind {
         ProblemKind::PinNames | ProblemKind::Plc => pin_fix(project, problem),
         ProblemKind::ZeroLengthWire => remove(&problem.at, "Delete the empty wire"),
-        // Two wires between the same pins: the second goes. One wire across a device: it goes.
-        ProblemKind::RedundantWire => remove(
-            problem
-                .at
-                .get(1..)
-                .filter(|r| !r.is_empty())
-                .unwrap_or(&problem.at),
-            "Delete the extra wire",
-        ),
+        ProblemKind::RedundantWire => remove_extra_wire(project, &problem.at),
         ProblemKind::DanglingJunction => remove(&problem.at, "Delete the junction"),
         ProblemKind::DuplicateTag => retag(project, problem),
         _ => None,
@@ -27,6 +19,33 @@ pub fn quick_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
 fn remove(ids: &[AnyId], label: &str) -> Option<PinFix> {
     let commands: Vec<Command> = ids.iter().map(|&id| Command::Remove { id }).collect();
     batch(label.to_owned(), commands, None)
+}
+
+/// Two wires between the same pins: the one that says less goes, the second when neither says
+/// anything. With a number, colour, size or core on both, which to keep takes a person. One
+/// wire across a device goes.
+fn remove_extra_wire(project: &Project, at: &[AnyId]) -> Option<PinFix> {
+    let label = "Delete the extra wire";
+    if at.len() < 2 {
+        return remove(at, label);
+    }
+    let says_something = |id: &AnyId| {
+        let AnyId::Wire(w) = *id else { return false };
+        project.cable_of_wire(w).is_some()
+            || project.wire(w).is_some_and(|w| {
+                w.number.as_deref().is_some_and(|n| !n.is_empty())
+                    || w.color.is_some()
+                    || w.cross_section_mm2.is_some()
+                    || w.potential.is_some()
+                    || !w.properties.is_empty()
+            })
+    };
+    let (kept, bare): (Vec<AnyId>, Vec<AnyId>) = at.iter().copied().partition(says_something);
+    match kept.len() {
+        0 => remove(&bare[1..], label),
+        1 => remove(&bare, label),
+        _ => None,
+    }
 }
 
 fn batch(label: String, commands: Vec<Command>, note: Option<String>) -> Option<PinFix> {
@@ -114,5 +133,43 @@ mod tests {
     fn a_redundant_wire_repair_keeps_the_first_of_two_and_removes_a_lone_one() {
         assert_eq!(removed(&[1, 2]), [AnyId::Wire(WireId(2))]);
         assert_eq!(removed(&[1]), [AnyId::Wire(WireId(1))]);
+    }
+
+    #[test]
+    fn the_wire_that_carries_a_number_stays() {
+        let mut project = Project::default();
+        let wires = project
+            .transact("wires", |tx| {
+                let page = tx.add_page("1")?;
+                let a = tx.add_junction(page, novo_core::Point::new(0.0, 0.0))?;
+                let b = tx.add_junction(page, novo_core::Point::new(10.0, 0.0))?;
+                Ok([tx.connect(a, b)?, tx.connect(a, b)?])
+            })
+            .unwrap()
+            .0;
+        let gone = |project: &Project| {
+            let at = wires.iter().map(|&w| AnyId::Wire(w)).collect();
+            let problem = Problem::new(ProblemKind::RedundantWire, at, "x".into());
+            quick_fix(project, &problem).map(|fix| match fix.command {
+                Command::Batch { commands, .. } => commands,
+                other => panic!("{other:?}"),
+            })
+        };
+        let number = |project: &mut Project, wire, n: &str| {
+            project
+                .transact("number", |tx| {
+                    tx.update::<novo_core::Wire>(wire, |w| w.number = Some(n.to_owned()))
+                })
+                .unwrap();
+        };
+        number(&mut project, wires[1], "17");
+        assert_eq!(
+            gone(&project),
+            Some(vec![Command::Remove {
+                id: AnyId::Wire(wires[0])
+            }])
+        );
+        number(&mut project, wires[0], "18");
+        assert_eq!(gone(&project), None);
     }
 }

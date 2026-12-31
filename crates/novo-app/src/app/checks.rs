@@ -1402,8 +1402,31 @@ impl NovoApp {
         }
     }
 
+    /// The row F8 goes to in a list of `n`, after the one it went to last.
+    fn next_row(&mut self, n: usize, forward: bool) -> usize {
+        let at = match (self.wb.issue_ui.at, forward) {
+            (None, true) => 0,
+            (None, false) => n - 1,
+            // The list may have been narrowed since the last step.
+            (Some(i), true) => (i + 1) % n,
+            (Some(i), false) => (i % n + n - 1) % n,
+        };
+        self.wb.issue_ui.at = Some(at);
+        at
+    }
+
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
+        // With one plate's problems shown, its rows are the list.
+        if self.wb.issue_ui.plate_only.is_some() {
+            let flags = self.listed_flags();
+            if !flags.is_empty() {
+                let at = self.next_row(flags.len(), forward);
+                self.message(Level::Info, flag_text(&flags[at]));
+                self.locate_on_plate(&flags[at]);
+                return;
+            }
+        }
         // F8 walks what the list shows, in its order.
         let narrowed = self.wb.issue_ui.this_page
             || !self.wb.issue_ui.search.trim().is_empty()
@@ -1423,7 +1446,12 @@ impl NovoApp {
             self.wb.issue_ui.walked = Some(walked);
             self.wb.issue_ui.at = None;
         }
-        let n = order.len();
+        // Nothing of the drawing is shown with one plate's problems.
+        let n = if self.wb.issue_ui.plate_only.is_some() {
+            0
+        } else {
+            order.len()
+        };
         if n == 0 {
             self.message(
                 Level::Info,
@@ -1441,14 +1469,7 @@ impl NovoApp {
             });
             return;
         }
-        let at = match (self.wb.issue_ui.at, forward) {
-            (None, true) => 0,
-            (None, false) => n - 1,
-            // The list may have been narrowed since the last step.
-            (Some(i), true) => (i + 1) % n,
-            (Some(i), false) => (i % n + n - 1) % n,
-        };
-        self.wb.issue_ui.at = Some(at);
+        let at = self.next_row(n, forward);
         self.go_problem(order[at]);
     }
 
