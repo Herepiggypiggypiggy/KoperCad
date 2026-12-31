@@ -509,7 +509,7 @@ impl NovoApp {
                     .and_then(|g| g.capstone.clone())
                     .and_then(|id| self.learn.catalog.get(&id).map(|e| e.lesson.clone()));
                 if let Some(lesson) = capstone.filter(|l| !l.grade.is_empty()) {
-                    self.gate_list(ui, m, &lesson, true);
+                    self.gate_list(ui, m, &lesson);
                 }
                 self.selfcheck_list(ui, m, start);
                 ui.add_space(14.0);
@@ -1350,9 +1350,9 @@ impl NovoApp {
 }
 
 impl NovoApp {
-    /// The capstone's gates: how many are met, each with a tick.
-    /// The level's self-checks, each with the gates met and missed: the last step of a
-    /// self-check sends the learner here to read the score (B7-1143).
+    /// The level's self-checks: one line each with the gates met, which unfolds to the ticks.
+    /// The last step of a self-check sends the learner here to read the score (B7-1143).
+    /// Folded, so the lessons stay in view at 1366x768.
     fn selfcheck_list(&self, ui: &mut egui::Ui, m: &Metal, start: &mut Start) {
         let drafts = self.learn.show_drafts;
         let lessons: Vec<std::sync::Arc<novo_learn::Lesson>> = self
@@ -1370,41 +1370,56 @@ impl NovoApp {
             })
             .unwrap_or_default();
         for lesson in lessons {
-            ui.add_space(8.0);
             let title = lesson.title(self.learn.lang).to_owned();
-            if ui
-                .link(egui::RichText::new(title).color(m.accent_light))
-                .clicked()
-            {
-                let running = self.learn.running() == Some(lesson.id.as_str());
-                *start = Some((lesson.id.clone(), running));
-            }
-            if !lesson.grade.is_empty() {
-                self.gate_list(ui, m, &lesson, false);
-            }
+            let id = ui.make_persistent_id(("selfcheck_gates", &lesson.id));
+            egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false)
+                .show_header(ui, |ui| {
+                    if ui
+                        .link(egui::RichText::new(title).color(m.accent_light))
+                        .clicked()
+                    {
+                        let running = self.learn.running() == Some(lesson.id.as_str());
+                        *start = Some((lesson.id.clone(), running));
+                    }
+                    if !lesson.grade.is_empty() {
+                        ui.label(egui::RichText::new(self.gates_met(&lesson)).color(m.text));
+                    }
+                })
+                .body(|ui| self.gate_ticks(ui, &lesson));
         }
     }
 
-    fn gate_list(&self, ui: &mut egui::Ui, m: &Metal, lesson: &novo_learn::Lesson, explain: bool) {
-        let p = crate::theme::ui_palette();
+    fn gates_met(&self, lesson: &novo_learn::Lesson) -> String {
         let record = self.learn.progress().grades.get(&lesson.id);
         let (met, total) = record.map_or((0, lesson.grade.len()), |r| r.score());
+        self.learn.say_with(
+            "gates_met",
+            &[("met", &met.to_string()), ("total", &total.to_string())],
+        )
+    }
+
+    /// The capstone's gates, under its name: how many are met, each with a tick.
+    fn gate_list(&self, ui: &mut egui::Ui, m: &Metal, lesson: &novo_learn::Lesson) {
+        let p = crate::theme::ui_palette();
         ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(self.learn.say_with(
-                "gates_met",
-                &[("met", &met.to_string()), ("total", &total.to_string())],
-            ))
-            .color(m.text),
+        let line = format!(
+            "{} \u{b7} {}",
+            lesson.title(self.learn.lang),
+            self.gates_met(lesson)
         );
+        ui.label(egui::RichText::new(line).color(m.text));
         // SO-12: the count alone never said what a gate is.
-        if explain {
-            ui.label(
-                egui::RichText::new(self.learn.say("gates_explain"))
-                    .size(11.5)
-                    .color(p.text_tertiary),
-            );
-        }
+        ui.label(
+            egui::RichText::new(self.learn.say("gates_explain"))
+                .size(11.5)
+                .color(p.text_tertiary),
+        );
+        self.gate_ticks(ui, lesson);
+    }
+
+    fn gate_ticks(&self, ui: &mut egui::Ui, lesson: &novo_learn::Lesson) {
+        let p = crate::theme::ui_palette();
+        let record = self.learn.progress().grades.get(&lesson.id);
         ui.horizontal_wrapped(|ui| {
             for gate in &lesson.grade {
                 let ok = record.is_some_and(|r| r.met.contains(gate));

@@ -125,7 +125,8 @@ impl NovoApp {
         // What was written, for one message naming every sheet: the last of two messages
         // alone named the second sheet, which is not the mounting plate (CHW-135).
         let mut written: Vec<(PathBuf, &str)> = Vec::new();
-        let mut any_replaced = false;
+        let mut all_replaced = true;
+        let mut failed = None;
         for (n, doc) in docs.iter().enumerate() {
             let suffix = if n == 0 {
                 String::new()
@@ -137,15 +138,20 @@ impl NovoApp {
             let replaced = path.exists();
             let text = novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
             if let Err(e) = write_replacing(&path, text.as_bytes()) {
-                self.message(Level::Error, format!("Could not export the plate DXF: {e}"));
+                failed = Some(e);
                 break;
             }
-            any_replaced |= replaced;
+            all_replaced &= replaced;
             written.push((path, &doc.surface));
         }
-        let (first, _) = written.first()?;
+        let error = failed.map(|e| format!("Could not export the plate DXF: {e}"));
+        let Some((first, _)) = written.first() else {
+            self.message(Level::Error, error?);
+            return None;
+        };
         let first = first.clone();
-        let verb = if any_replaced { "Replaced" } else { "Exported" };
+        // "Replaced" only when every sheet written took the place of an earlier one.
+        let verb = if all_replaced { "Replaced" } else { "Exported" };
         let text = match written.as_slice() {
             [(one, _)] => format!("{verb} {}", one.display()),
             sheets => {
@@ -164,6 +170,10 @@ impl NovoApp {
             self.record_output(path, &text);
         }
         self.message_file(text, &first);
+        // After the success line, so the status ends on the sheet that is missing.
+        if let Some(error) = error {
+            self.message(Level::Error, error);
+        }
         self.wb.exports.last = Some(first.clone());
         Some(first)
     }

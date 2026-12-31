@@ -198,5 +198,6 @@ fn the_programme_page_lists_the_self_checks_and_their_gates() {
         shown.contains("Aluminium self-check: two faults"),
         "{shown}"
     );
-    assert!(shown.contains("Gates met: 0/5"), "{shown}");
+    // The capstone's line and one for each of the two self-checks.
+    assert_eq!(shown.matches("Gates met: ").count(), 3, "{shown}");
 }
