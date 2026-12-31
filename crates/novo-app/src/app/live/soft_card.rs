@@ -87,7 +87,7 @@ fn standing_line(name: &str) -> String {
 
 fn drive_line(name: &str, rated_hz: f64, ramp_s: f64, elapsed: f64) -> String {
     if elapsed >= ramp_s {
-        return format!("{name} at {rated_hz:.0} Hz");
+        return format!("{name} at up to {rated_hz:.0} Hz (set speed not modelled)");
     }
     let share = elapsed.max(0.0) / ramp_s;
     format!(
@@ -120,6 +120,9 @@ mod tests {
             text.contains("20 of 50 Hz") && text.contains("40 % (V/f)"),
             "{text}"
         );
-        assert_eq!(drive_line("-T2", 60.0, 10.0, 11.0), "-T2 at 60 Hz");
+        assert_eq!(
+            drive_line("-T2", 60.0, 10.0, 11.0),
+            "-T2 at up to 60 Hz (set speed not modelled)"
+        );
     }
 }

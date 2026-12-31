@@ -36,8 +36,10 @@ pub(super) struct Running {
     pub brief: String,
     /// Names typed that were not faulty.
     pub wrong: u32,
-    /// Hints asked for, up to two.
+    /// Hints asked for in the whole exercise: the solve says how many.
     pub hints: u8,
+    /// Hints shown for the fault being looked for, up to two.
+    pub shown: u8,
     started: Option<std::time::Instant>,
     /// Seconds it took, set once the fault is gone.
     took: Option<u64>,
@@ -193,6 +195,7 @@ impl DefectsLive {
             brief: exercise.brief,
             wrong: 0,
             hints: 0,
+            shown: 0,
             started: Some(std::time::Instant::now()),
             took: None,
             practice: None,

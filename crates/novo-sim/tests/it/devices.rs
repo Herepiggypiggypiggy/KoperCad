@@ -322,6 +322,72 @@ fn a_dc_supply_says_what_its_loads_take() {
     assert_eq!(two[1].current, two[0].current);
 }
 
+/// Two supplies on one rail, the mains of the second switched off: the first carries it all,
+/// and the second says nothing although its `L+` is live from beside it.
+#[test]
+fn a_supply_without_mains_takes_no_share() {
+    let mut doc = Document::default();
+    let ((on, off), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            const PINS: &[&str] = &["L", "N", "PE", "L+", "L-"];
+            let on = put(tx, page, "iec/supplies/power_supply_dc", 0.0, PINS);
+            let off = put(tx, page, "iec/supplies/power_supply_dc", 120.0, PINS);
+            let lamp = put(tx, page, "iec/signalling/lamp", 240.0, &["X1", "X2"]);
+            let line = tx.add_potential("L1", Line)?;
+            let line = feed(tx, page, 300.0, line);
+            let n = tx.add_potential("N", PotentialKind::Neutral)?;
+            let n = feed(tx, page, 308.0, n);
+            let open = put(tx, page, "iec/contacts/no", 320.0, &["13", "14"]);
+            tx.update::<novo_core::SymbolInstance>(open, |s| s.pass_through = vec![vec![0, 1]])?;
+            tx.connect(Endpoint::pin(line, 1), Endpoint::pin(on, 0))?;
+            tx.connect(Endpoint::pin(line, 1), Endpoint::pin(open, 0))?;
+            tx.connect(Endpoint::pin(open, 1), Endpoint::pin(off, 0))?;
+            for psu in [on, off] {
+                tx.connect(Endpoint::pin(n, 1), Endpoint::pin(psu, 1))?;
+            }
+            for (i, (name, kind, volts)) in [("+24V", DcPositive, 24.0), ("0V", DcNegative, 0.0)]
+                .into_iter()
+                .enumerate()
+            {
+                let (p, _) = tx.ensure_potential(novo_core::PotentialSpec {
+                    name: name.into(),
+                    kind,
+                    voltage: Some(volts),
+                })?;
+                let rail = feed(tx, page, 340.0 + i as f64 * 8.0, p);
+                for psu in [on, off] {
+                    tx.connect(Endpoint::pin(rail, 1), Endpoint::pin(psu, 3 + i as u16))?;
+                }
+                tx.connect(Endpoint::pin(rail, 1), Endpoint::pin(lamp, i as u16))?;
+            }
+            Ok((on, off))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let poles = PoleState::all_open();
+    let settled = settle(project, &netlist, &poles, &none, &none);
+    let analysis = novo_sim::network::analyse(project, &netlist, &poles);
+    let loads = novo_sim::psu::loading(project, &netlist, &settled, &analysis);
+    let of = |s| {
+        loads
+            .iter()
+            .find(|l| l.symbol == s)
+            .copied()
+            .expect("listed")
+    };
+    assert!(of(on).powered && !of(off).powered, "{loads:?}");
+    let rail = project
+        .potentials()
+        .find(|p| p.name == "+24V")
+        .expect("the rail")
+        .id;
+    let whole = analysis.supplies.iter().find(|f| f.potential == rail);
+    assert_eq!(of(on).current, whole.map(|f| f.current), "{loads:?}");
+}
+
 fn loads_of_dc_supplies(count: usize) -> Vec<novo_sim::psu::SupplyLoad> {
     let mut doc = Document::default();
     let (psu, _) = doc

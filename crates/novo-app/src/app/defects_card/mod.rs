@@ -95,6 +95,8 @@ struct Rec {
     recorder: Recorder,
     started: Option<f64>,
     last_poles: Option<PoleState>,
+    /// A fault that comes and goes was injected: the walk-through has no step for that.
+    loose: bool,
 }
 
 impl DefectsLive {
@@ -394,11 +396,13 @@ impl DefectsLive {
         }
     }
 
-    #[cfg(test)]
+    /// Injects a defect that comes and goes.
     pub(in crate::app) fn inject_loose(&mut self, defect: Defect) {
-        self.set.inject(defect.clone());
-        self.loose.add(defect);
-        self.bump();
+        self.loose.add(defect.clone());
+        if let Some(rec) = self.rec.as_mut() {
+            rec.loose = true;
+        }
+        self.inject(defect);
     }
 
     /// Something in the plant comes and goes, so the bench has to keep running.
@@ -422,7 +426,7 @@ impl DefectsLive {
             self.loose.remove(defect);
             // The hints were about the fault just repaired, not the next one.
             if let Some(x) = self.exercise.as_mut() {
-                x.hints = 0;
+                x.shown = 0;
             }
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
@@ -572,6 +576,7 @@ impl DefectsLive {
             recorder: Recorder::new(),
             started: None,
             last_poles: Some(poles.clone()),
+            loose: false,
         });
     }
 
@@ -592,6 +597,10 @@ impl DefectsLive {
         walk.description = format!(
             "Recorded from the live view: {last} steps. Add Expect steps to make it a check."
         );
+        if rec.loose {
+            walk.description
+                .push_str(" A fault that comes and goes is replayed as a permanent one.");
+        }
         self.walk.push(walk);
         self.dirty = true;
         true
@@ -787,7 +796,8 @@ impl NovoApp {
         };
         let project = doc.project();
         let live = &mut self.wb.live;
-        live.defects.now = ctx.input(|i| i.time);
+        // Bench time: a recording made paused or at x4 replays with the same timing.
+        live.defects.now = live.pace.stamp();
         live.defects.sync(project);
         if live.defects.rec.is_some() {
             let poles = live.poles.clone();
@@ -863,6 +873,12 @@ impl NovoApp {
                             .map(|w| run_walkthrough(doc.project(), w))
                             .collect();
                         defects.report = None;
+                        // "Run all" runs each one: a lesson step waiting for the set ticks.
+                        let names = defects.walk.iter().map(|w| w.name.clone());
+                        defects.ran.extend(names.collect::<Vec<_>>());
+                        if !defects.walk.is_empty() {
+                            self.learn_signal("walkthroughs_all_run");
+                        }
                     }
                 }
                 CardAction::SaveAllReports => self.walkthrough_save_all(),
@@ -1336,9 +1352,10 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
     if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
         if d.loose.next {
-            d.loose.add(defect.clone());
+            d.inject_loose(defect);
+        } else {
+            d.inject(defect);
         }
-        d.inject(defect);
     }
 }
 
@@ -1453,11 +1470,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
             if let Some(defect) = d.set.defects().first() {
-                for which in 1..=x.hints {
+                for which in 1..=x.shown {
                     ui.add(egui::Label::new(exercise::hint(project, defect, which)).wrap());
                 }
                 // A scored practice fault gives no hints: the score is for finding it.
-                if x.practice.is_none() && x.hints < 2 && ui.small_button("Hint").clicked() {
+                if x.practice.is_none() && x.shown < 2 && ui.small_button("Hint").clicked() {
+                    x.shown += 1;
                     x.hints += 1;
                 }
             }
@@ -1888,6 +1906,33 @@ mod tests;
 #[cfg(test)]
 mod missed_line_tests {
     use super::missed_line;
+
+    #[test]
+    fn the_solve_still_counts_hints_after_the_repair() {
+        let mut d = super::DefectsLive::default();
+        let coil = novo_sim::inject::Defect::CoilOpen {
+            device: "-K1".into(),
+        };
+        d.inject(coil.clone());
+        let mut x = super::exercise::Running::default();
+        (x.hints, x.shown) = (2, 2);
+        d.exercise = Some(x);
+        d.repair(&coil);
+        let x = d.exercise.as_mut().unwrap();
+        assert_eq!(x.shown, 0);
+        assert!(x.solved_line().contains("and 2 hints"));
+    }
+
+    #[test]
+    fn a_recording_says_that_a_loose_fault_replays_as_permanent() {
+        let mut d = super::DefectsLive::default();
+        d.start_recording(&novo_sim::PoleState::all_open());
+        d.inject_loose(novo_sim::inject::Defect::CoilOpen {
+            device: "-K1".into(),
+        });
+        assert!(d.stop_recording());
+        assert!(d.walk[0].description.contains("permanent"));
+    }
 
     #[test]
     fn repair_with_nothing_typed_asks_for_the_tag() {

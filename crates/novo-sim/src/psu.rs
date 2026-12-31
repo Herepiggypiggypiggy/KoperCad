@@ -14,6 +14,9 @@ pub struct SupplyLoad {
     pub current: Option<f64>,
     /// Its `output_current_a` (or `rated_current_a`), when stated.
     pub rating: Option<f64>,
+    /// Its own input is live. A supply without mains delivers nothing, though its `L+` may
+    /// carry the potential from a supply beside it.
+    pub powered: bool,
 }
 
 impl SupplyLoad {
@@ -31,6 +34,7 @@ pub fn loading(
     settled: &Settled,
     analysis: &Analysis,
 ) -> Vec<SupplyLoad> {
+    let gates = crate::converter_gates(project, netlist);
     let mut loads: Vec<(PotentialId, SupplyLoad)> = project
         .symbols()
         .filter(|s| s.symbol.0.contains("/supplies/power_supply"))
@@ -45,6 +49,11 @@ pub fn loading(
                 .iter()
                 .find(|f| f.potential == potential)
                 .map(|f| f.current);
+            let powered = gates.iter().find(|g| g.symbol == s.id).is_none_or(|g| {
+                g.inputs
+                    .iter()
+                    .all(|&n| !matches!(settled.solution.nets[n], crate::Live::Dead))
+            });
             Some((
                 potential,
                 SupplyLoad {
@@ -52,14 +61,18 @@ pub fn loading(
                     current,
                     rating: number(project, s, &["output_current_a", "rated_current_a"])
                         .filter(|r| *r > 0.0),
+                    powered,
                 },
             ))
         })
         .collect();
     // Supplies in parallel on one potential share its current, evenly as far as anyone can tell.
     for i in 0..loads.len() {
-        let beside = loads.iter().filter(|(p, _)| *p == loads[i].0).count();
-        loads[i].1.current = loads[i].1.current.map(|c| c / beside as f64);
+        let beside = loads
+            .iter()
+            .filter(|(p, l)| *p == loads[i].0 && l.powered)
+            .count();
+        loads[i].1.current = loads[i].1.current.map(|c| c / beside.max(1) as f64);
     }
     loads.into_iter().map(|(_, load)| load).collect()
 }

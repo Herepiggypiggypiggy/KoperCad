@@ -22,6 +22,9 @@ pub(super) fn ui(ui: &mut egui::Ui, project: &Project, loads: &[SupplyLoad]) {
 }
 
 fn line(name: &str, load: &SupplyLoad) -> String {
+    if !load.powered {
+        return format!("{name} has no mains and delivers nothing.");
+    }
     let Some(current) = load.current else {
         return format!("{name} is powered. Give the potentials voltages to see what it delivers.");
     };
@@ -56,6 +59,7 @@ mod tests {
             symbol: SymbolId(1),
             current: Some(1.0),
             rating: Some(2.5),
+            powered: true,
         };
         assert_eq!(line("-G1", &load), "-G1 delivers 1.0 A of 2.5 A (40 %)");
         load.current = Some(3.2);
@@ -67,5 +71,7 @@ mod tests {
         );
         load.current = None;
         assert!(line("-G1", &load).contains("Give the potentials voltages"));
+        load.powered = false;
+        assert_eq!(line("-G1", &load), "-G1 has no mains and delivers nothing.");
     }
 }
