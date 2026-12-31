@@ -41,6 +41,35 @@ impl Room {
         }
         inside
     }
+
+    /// Whether `p` is in the room or on its outline: a socket sits on a wall.
+    pub fn holds(&self, p: (f64, f64)) -> bool {
+        self.contains(p) || self.on_outline(p)
+    }
+
+    /// Within half a millimetre of page of a side of the room.
+    fn on_outline(&self, p: (f64, f64)) -> bool {
+        self.points.iter().enumerate().any(|(i, &a)| {
+            let b = self.points[(i + 1) % self.points.len()];
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let length = dx * dx + dy * dy;
+            let t = if length > 0.0 {
+                (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / length).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy) <= 0.5
+        })
+    }
+}
+
+/// The room a point is counted in: the one around it, else the first with a
+/// side under it.
+pub fn room_of(rooms: &[Room], at: (f64, f64)) -> Option<usize> {
+    rooms
+        .iter()
+        .position(|r| r.contains(at))
+        .or_else(|| rooms.iter().position(|r| r.holds(at)))
 }
 
 /// The rooms of a page. A damaged property reads as none.
@@ -92,7 +121,8 @@ pub fn summaries(project: &Project) -> Vec<Summary> {
         let Some(scale) = scale_of(page) else {
             continue;
         };
-        for room in rooms(page) {
+        let drawn = rooms(page);
+        for (index, room) in drawn.iter().enumerate() {
             let mut summary = Summary {
                 page: page.id,
                 area_m2: room.area_m2(scale),
@@ -103,7 +133,7 @@ pub fn summaries(project: &Project) -> Vec<Summary> {
             };
             for p in points(project, Some(page.id)) {
                 let at = (p.placement.origin.x, p.placement.origin.y);
-                if !room.contains(at) {
+                if room_of(&drawn, at) != Some(index) {
                     continue;
                 }
                 let path = Pack::path_of(&p.symbol.0);

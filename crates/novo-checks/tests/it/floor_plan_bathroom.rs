@@ -254,8 +254,8 @@ fn each_kind_of_point_hears_the_rule_of_its_zone() {
     one(
         "light_ceiling",
         inside,
-        "P1: in zone 1 only a fixed light made for it, IPX4 or better, SELV or PELV up \
-         to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
+        "P1: in zone 1 only a fixed light, IPX4 or better, made for the zone or on SELV or \
+         PELV up to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
     );
     one(
         "light_ceiling",
@@ -619,6 +619,48 @@ fn a_shower_whose_outlet_sits_on_a_wall_keeps_its_own_room() {
         assert!(
             notes.iter().any(|n| n.starts_with("F1: feeds a bathroom")),
             "{at:?}: {notes:?}"
+        );
+    }
+}
+
+#[test]
+fn a_socket_on_any_wall_of_a_bathroom_is_in_it() {
+    let bath = plan::rooms::Room {
+        name: "Bath".into(),
+        points: vec![(40.0, 40.0), (160.0, 40.0), (160.0, 160.0), (40.0, 160.0)],
+    };
+    // Each far outside zone 2.
+    for (x, y) in [(160.0, 100.0), (100.0, 160.0), (40.0, 100.0), (100.0, 40.0)] {
+        let mut doc = Document::default();
+        let (page, ids) = page_with(&mut doc, "1", &[("socket", "P1", x, y)]);
+        doc.transact("Circuit", |tx| {
+            let q = tx.add_device(DeviceTag::product("F1"), "")?;
+            let q = Value::Int(i64::try_from(q.raw()).unwrap_or_default());
+            tx.set_property(ids[0], plan::KEY_CIRCUIT, Some(q))
+        })
+        .expect("circuit");
+        let tray = wet::Wet::Tray {
+            a: (90.0, 90.0),
+            b: (110.0, 110.0),
+        };
+        doc.execute(wet::set_wet(page, &[tray])).expect("bath");
+        doc.execute(plan::rooms::set_rooms(page, std::slice::from_ref(&bath)))
+            .expect("rooms");
+        let notes: Vec<String> = wet::problems(doc.project())
+            .into_iter()
+            .map(|n| n.0)
+            .collect();
+        assert!(
+            notes.iter().any(|n| n.starts_with("F1: feeds a bathroom")),
+            "{x} {y}: {notes:?}"
+        );
+        let summary = &plan::rooms::summaries(doc.project())[0];
+        assert_eq!(summary.sockets, 1, "{x} {y}");
+        let rows = plan::materials::list(doc.project());
+        assert!(
+            rows.iter().any(|r| r.room.starts_with("Bath")),
+            "{x} {y}: {:?}",
+            rows.iter().map(|r| &r.room).collect::<Vec<_>>()
         );
     }
 }

@@ -931,8 +931,13 @@ fn the_second_click_of_set_scale_opens_the_panel_again() {
 #[test]
 fn removing_a_bath_is_offered_only_when_there_is_one() {
     let (_dir, mut d) = example_with_panel();
-    assert!(!shows(&mut d, "Remove last bath"));
+    assert!(!shows(&mut d, "Remove last bath or shower"));
     assert!(!shows(&mut d, "Zones are judged"));
+    // Two clicks on one line are no bath.
+    d.app
+        .add_tray(&[Point::new(16.0, 100.0), Point::new(50.0, 100.0)]);
+    d.frame();
+    assert!(!shows(&mut d, "Remove last bath or shower"));
     // The Bathroom heading keeps its distance from what stands above it.
     let all = widgets(&mut d);
     let heading = all
@@ -950,7 +955,7 @@ fn removing_a_bath_is_offered_only_when_there_is_one() {
         .add_tray(&[Point::new(16.0, 100.0), Point::new(50.0, 120.0)]);
     d.frame();
     d.frame();
-    assert!(shows(&mut d, "Remove last bath"));
+    assert!(shows(&mut d, "Remove last bath or shower"));
     assert!(shows(&mut d, "Zones are judged"));
 }
 

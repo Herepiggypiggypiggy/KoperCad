@@ -85,32 +85,11 @@ pub fn set_wet(page: PageId, wet: &[Wet]) -> Command {
     }
 }
 
-/// Whether `p` is in the room or on its outline. A shower's outlet usually
-/// sits on a wall, so both rooms of that wall count as its own.
-fn holds(room: &rooms::Room, p: (f64, f64)) -> bool {
-    room.contains(p) || on_outline(room, p)
-}
-
 /// Whether `at` is in another room than the bath or shower at `centre`. A
 /// point on the outline of the bath's own room is still on its side.
 fn walled_off(rooms: &[rooms::Room], centre: (f64, f64), at: (f64, f64)) -> bool {
-    let (home, other): (Vec<_>, Vec<_>) = rooms.iter().partition(|r| holds(r, centre));
-    !home.is_empty() && !home.iter().any(|r| holds(r, at)) && other.iter().any(|r| r.contains(at))
-}
-
-/// Within half a millimetre of page of a side of the room.
-fn on_outline(room: &rooms::Room, p: (f64, f64)) -> bool {
-    room.points.iter().enumerate().any(|(i, &a)| {
-        let b = room.points[(i + 1) % room.points.len()];
-        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-        let length = dx * dx + dy * dy;
-        let t = if length > 0.0 {
-            (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / length).clamp(0.0, 1.0)
-        } else {
-            0.0
-        };
-        (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy) <= 0.5
-    })
+    let (home, other): (Vec<_>, Vec<_>) = rooms.iter().partition(|r| r.holds(centre));
+    !home.is_empty() && !home.iter().any(|r| r.holds(at)) && other.iter().any(|r| r.contains(at))
 }
 
 /// What the zones and the RCD rule say about the plan: text and the points it
@@ -129,7 +108,7 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
         let drawn = rooms::rooms(page);
         let bathrooms: Vec<&rooms::Room> = drawn
             .iter()
-            .filter(|r| wet.iter().any(|w| holds(r, w.centre())))
+            .filter(|r| wet.iter().any(|w| r.holds(w.centre())))
             .collect();
         for point in points(project, Some(page.id)) {
             let at = (point.placement.origin.x, point.placement.origin.y);
@@ -138,7 +117,7 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                 .filter(|w| !walled_off(&drawn, w.centre(), at))
                 .filter_map(|w| w.zone(at, scale))
                 .min();
-            let in_bathroom = zone.is_some() || bathrooms.iter().any(|r| r.contains(at));
+            let in_bathroom = zone.is_some() || bathrooms.iter().any(|r| r.holds(at));
             if in_bathroom && let Some(circuit) = circuit_of(project, point) {
                 bathroom_circuits.insert(circuit);
             }
@@ -159,8 +138,8 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                      (NEN 1010 701.512.102)",
                 ),
                 (_, Some(switching::Kind::Light), 1) => Some(
-                    "in zone 1 only a fixed light made for it, IPX4 or better, SELV or PELV \
-                     up to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
+                    "in zone 1 only a fixed light, IPX4 or better, made for the zone or on SELV or \
+                     PELV up to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
                 ),
                 (_, Some(switching::Kind::Light), _) => {
                     Some("in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)")

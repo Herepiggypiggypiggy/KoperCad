@@ -55,10 +55,7 @@ pub fn list(project: &Project) -> Vec<Line> {
         let outlines = rooms::rooms(page);
         for point in points(project, Some(page.id)) {
             let at = (point.placement.origin.x, point.placement.origin.y);
-            let room = outlines
-                .iter()
-                .find(|r| r.contains(at))
-                .map_or(NO_ROOM, |r| r.name.as_str());
+            let room = rooms::room_of(&outlines, at).map_or(NO_ROOM, |i| outlines[i].name.as_str());
             let key = (page.id, room.to_owned());
             let index = order.iter().position(|r| *r == key).unwrap_or_else(|| {
                 order.push(key);

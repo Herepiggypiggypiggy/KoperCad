@@ -525,7 +525,7 @@ impl NovoApp {
                     {
                         ask = Some(Ask::DrawWet(LineKind::OpenShower));
                     }
-                    if wet_count > 0 && ui.button("Remove last bath").clicked() {
+                    if wet_count > 0 && ui.button("Remove last bath or shower").clicked() {
                         ask = Some(Ask::RemoveWet);
                     }
                 });
@@ -747,6 +747,10 @@ impl NovoApp {
         let [a, b] = corners else {
             return;
         };
+        if (a.x - b.x).abs() < 0.5 || (a.y - b.y).abs() < 0.5 {
+            self.message(Level::Info, "A bath needs two opposite corners");
+            return;
+        }
         let tray = wet::Wet::Tray {
             a: (a.x, a.y),
             b: (b.x, b.y),
@@ -1281,6 +1285,11 @@ fn selected_points(
                 .decimals(0)
                 .width(64.0),
         );
+        if !same {
+            ui.weak("differs");
+        } else if first.is_none() {
+            ui.weak("not set");
+        }
         if novo_theme::kit::number_committed(ui, &r) && value != shown {
             let mm = (value > 0.0).then_some(value);
             *ask = Some(Ask::Edit(
