@@ -499,75 +499,85 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
             );
         });
     }
-    let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: f32| {
-        novo_theme::widgets::section_label(ui, "DEVICES");
-        let shown_list = egui::ScrollArea::vertical()
-                .id_salt("protection_devices")
-                .max_height(list_height)
-                .show(ui, |ui| {
-                    for (i, d) in study.devices.iter().enumerate() {
-                        let mut on = state.shown.contains(&d.id);
-                        ui.horizontal(|ui| {
-                            let swatch = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover()).0;
-                            ui.painter().rect_filled(swatch, 2.0, color_of(i));
-                            if ui.checkbox(&mut on, "").changed() {
-                                if on {
-                                    state.shown.insert(d.id);
-                                } else {
-                                    state.shown.remove(&d.id);
-                                }
-                            }
-                            let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
-                            if !d.assumed.is_empty() {
-                                r.on_hover_text(d.assumed.join("\n"));
-                                ui.weak("(estimate)");
-                            }
-                            if let Some(status) = data.and_then(|p| p.status_of(i)) {
-                                ui.colored_label(status_color(status), status_word(status));
-                            }
-                        });
+    let rows = |ui: &mut egui::Ui, state: &mut ProtectionState| {
+        for (i, d) in study.devices.iter().enumerate() {
+            let mut on = state.shown.contains(&d.id);
+            ui.horizontal(|ui| {
+                let swatch = ui
+                    .allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover())
+                    .0;
+                ui.painter().rect_filled(swatch, 2.0, color_of(i));
+                if ui.checkbox(&mut on, "").changed() {
+                    if on {
+                        state.shown.insert(d.id);
+                    } else {
+                        state.shown.remove(&d.id);
                     }
-                    if let Some(data) = data
-                        && (!data.cables.is_empty() || !data.motors.is_empty())
-                    {
-                        ui.add_space(8.0);
-                        ui.horizontal(|ui| {
-                            novo_theme::widgets::section_label(ui, "ALSO DRAW");
-                            novo_theme::widgets::help_mark(ui, &CoordinationPlot::basis().join("\n\n"));
-                        });
-                        ui.checkbox(&mut state.show_cables, "Cable damage curves");
-                        ui.checkbox(&mut state.show_motors, "Motor starts");
-                        ui.add_space(8.0);
-                        ui.horizontal(|ui| {
+                }
+                let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
+                if !d.assumed.is_empty() {
+                    r.on_hover_text(d.assumed.join("\n"));
+                    ui.weak("(estimate)");
+                }
+                if let Some(status) = data.and_then(|p| p.status_of(i)) {
+                    ui.colored_label(status_color(status), status_word(status));
+                }
+            });
+        }
+        if let Some(data) = data
+            && (!data.cables.is_empty() || !data.motors.is_empty())
+        {
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                novo_theme::widgets::section_label(ui, "ALSO DRAW");
+                novo_theme::widgets::help_mark(ui, &CoordinationPlot::basis().join("\n\n"));
+            });
+            ui.checkbox(&mut state.show_cables, "Cable damage curves");
+            ui.checkbox(&mut state.show_motors, "Motor starts");
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
                             novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR");
                             novo_theme::widgets::help_mark(
                                 ui,
                                 "Band limits, not maker curves. Not a protection design or a safety function. Cable time: heating formula on the section in the diagram.",
                             );
                         });
-                        ui.weak("Estimate from typical values");
-                        for c in &data.checks {
-                            let Some(d) = study.devices.get(c.device) else {
-                                continue;
-                            };
-                            if !state.shown.contains(&d.id) {
-                                continue;
-                            }
-                            ui.horizontal_wrapped(|ui| {
-                                ui.colored_label(status_color(c.status), status_word(c.status));
-                                ui.label(format!("{} \u{2192} {}", d.tag, c.subject))
-                                    .on_hover_text(&c.text);
-                            });
-                        }
-                    }
-                    ui.add_space(6.0);
-                    ui.weak("* assumed, hover");
+            ui.weak("Estimate from typical values");
+            for c in &data.checks {
+                let Some(d) = study.devices.get(c.device) else {
+                    continue;
+                };
+                if !state.shown.contains(&d.id) {
+                    continue;
+                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(status_color(c.status), status_word(c.status));
+                    ui.label(format!("{} \u{2192} {}", d.tag, c.subject))
+                        .on_hover_text(&c.text);
                 });
+            }
+        }
+        ui.add_space(6.0);
+        ui.weak("* assumed, hover");
+    };
+    // `Some(height)`: the list scrolls inside that height (wide windows). `None`: it is drawn
+    // whole and the pane scrolls (the narrow stack), so the verdict lines are never hidden in a
+    // second scroll area.
+    let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: Option<f32>| {
+        novo_theme::widgets::section_label(ui, "DEVICES");
+        let shown = match list_height {
+            Some(h) => {
+                egui::ScrollArea::vertical()
+                    .id_salt("protection_devices")
+                    .max_height(h)
+                    .show(ui, |ui| rows(ui, state))
+                    .inner_rect
+            }
+            None => ui.scope(|ui| rows(ui, state)).response.rect,
+        };
         #[cfg(test)]
-        ui.data_mut(|d| {
-            d.insert_temp(egui::Id::new("protection_list_rect"), shown_list.inner_rect)
-        });
-        let _ = shown_list;
+        ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_list_rect"), shown));
+        let _ = shown;
     };
     let chart = |ui: &mut egui::Ui, state: &mut ProtectionState, label: &'static str| {
         let ik_a = study.supply_ka.map(|k| k * 1000.0);
@@ -624,13 +634,13 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
             chart(ui, state, "Trip curve chart, above the device list");
         });
         ui.separator();
-        list(ui, state, f32::INFINITY);
+        list(ui, state, None);
     } else {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.set_width(230.0);
                 let h = ui.available_height() - 4.0;
-                list(ui, state, h);
+                list(ui, state, Some(h));
             });
             ui.separator();
             chart(ui, state, "Trip curve chart, beside the device list");

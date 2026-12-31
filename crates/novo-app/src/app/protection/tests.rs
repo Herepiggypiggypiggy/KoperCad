@@ -310,16 +310,18 @@ fn narrow_curves_height(
     };
     let _ = ctx.run_ui(input, |ui| {
         eframe::egui::CentralPanel::default().show(ui, |ui| {
-            ui.allocate_ui(eframe::egui::vec2(400.0, 1500.0), |ui| {
-                assert!(ui.available_width() < 560.0, "the pane is narrow");
-                super::curves_tab(ui, state, &study);
-                height = ui
-                    .data(|d| {
-                        d.get_temp::<eframe::egui::Rect>(eframe::egui::Id::new(
-                            "protection_list_rect",
-                        ))
-                    })
-                    .map_or(f32::NAN, |r| r.height());
+            ui.allocate_ui(eframe::egui::vec2(400.0, 300.0), |ui| {
+                eframe::egui::ScrollArea::vertical().show(ui, |ui| {
+                    assert!(ui.available_width() < 560.0, "the pane is narrow");
+                    super::curves_tab(ui, state, &study);
+                    height = ui
+                        .data(|d| {
+                            d.get_temp::<eframe::egui::Rect>(eframe::egui::Id::new(
+                                "protection_list_rect",
+                            ))
+                        })
+                        .map_or(f32::NAN, |r| r.height());
+                });
             });
         });
     });
@@ -327,7 +329,7 @@ fn narrow_curves_height(
 }
 
 #[test]
-fn the_device_list_under_the_chart_stops_at_its_height_limit() {
+fn the_device_list_under_the_chart_is_as_high_as_its_rows_inside_a_short_pane() {
     let (_dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
@@ -335,13 +337,14 @@ fn the_device_list_under_the_chart_stops_at_its_height_limit() {
     d.app.run(&ctx, Action::Protection);
     d.frame();
     let (_, study) = d.app.protection.study.clone().expect("study");
-    // A pane this narrow stacks the list under the chart; the list scrolls instead of
-    // growing, so a longer list does not push the pane down.
-    for devices in [20, 60] {
-        let list = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, devices);
-        assert!(
-            list <= 150.5,
-            "the list is {list} px high with {devices} devices, limit 150"
-        );
-    }
+    // A pane this narrow and short (300 px, as under a lesson card) stacks the list under the
+    // chart. The list has no scroll area of its own: the pane scrolls, so it is as high as
+    // all its rows and the verdict lines at its end can be reached.
+    let few = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 20);
+    let many = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 60);
+    assert!(few > 300.0, "20 devices: the list is {few} px high");
+    assert!(
+        many > few * 2.0,
+        "60 devices: {many} px, 20 devices: {few} px"
+    );
 }
