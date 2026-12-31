@@ -241,10 +241,10 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     let noted = rows.iter().any(|(_, _, note)| !note.is_empty());
     let mut columns = vec![
         Column::new("item", "Item", 28.0),
-        Column::new("value", "Value", 32.0),
+        Column::new("value", "Value", 44.0),
     ];
     if noted {
-        columns.push(Column::new("note", "Note", 30.0));
+        columns.push(Column::new("note", "Note", 20.0));
     }
     let mut s = Section::new(&tag, &format!("{tag}  Enclosure order sheet"), columns);
     for (item, value, note) in rows {

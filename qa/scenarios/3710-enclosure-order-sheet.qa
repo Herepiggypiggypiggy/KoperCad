@@ -10,5 +10,7 @@ click_text "Enclosure order sheet"
 wait 40
 shot enclosure-sheet
 expect "Mounting plate"
-expect "Holes, bottom"
+expect "Cut-out, gland plate gp"
+expect "Holes, gland plate gp"
+expect "150 mm from back to the centre"
 check_layout
