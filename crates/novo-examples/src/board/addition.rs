@@ -191,6 +191,18 @@ pub fn plan_addition(
         }
         plan.circuits.push(c.clone());
     }
+    // Above the planning class the new breakers come from the parts library too, or the addition
+    // is refused: a 6 kA device must not be drawn on a board checked against its 10 kA.
+    if input.short_circuit_ka > super::PLANNING_ICU_KA {
+        for c in plan.circuits[first_new..].iter_mut() {
+            c.breaker = Some(super::pick_breaker(c, input).map_err(|weak| {
+                BoardError(format!(
+                    "the prospective short-circuit current at this board is {:.1} kA. The new circuit cannot be added: {weak} The fault level is never lowered to make a board fit (NEN 1010 434.5.1).",
+                    input.short_circuit_ka
+                ))
+            })?);
+        }
+    }
     plan.demand_a = rules::demand_a(&plan.circuits, input.phases);
     let main_ok = plan.demand_a <= input.main_a;
     if !main_ok {

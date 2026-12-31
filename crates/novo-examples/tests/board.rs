@@ -19,6 +19,7 @@ fn input(phases: Phases, policy: RcdPolicy, earthing: Earthing) -> BoardInput {
         dwelling: true,
         ze_ohm: 0.35,
         electrode_ohm: 30.0,
+        breaker_parts: Vec::new(),
     }
 }
 
@@ -629,6 +630,134 @@ fn a_board_is_planned_at_6_ka_and_refused_at_10_and_20() {
     }
 }
 
+/// The Chint rows of the maker-parts add-on in the shape the board reads (10 kA breakers and
+/// RCBOs, 25 kA breakers from 16 A; RCBOs are one phase and neutral only).
+fn chint_like_parts() -> Vec<novo_examples::board::BreakerPart> {
+    use novo_examples::board::BreakerPart;
+    let part =
+        |poles: usize, curve: &str, a: f64, icu: f64, rcd: Option<(f64, &str)>| BreakerPart {
+            manufacturer: "Chint".into(),
+            order_number: format!("T-{poles}{curve}{a}-{icu}-{}", rcd.map_or(0.0, |r| r.0)),
+            rated_current_a: a,
+            poles,
+            curve: curve.into(),
+            icu_ka: icu,
+            rcd: rcd.map(|(ma, t)| (ma, t.to_owned())),
+            confirmed: false,
+        };
+    let mut out = Vec::new();
+    for curve in ["B", "C", "D"] {
+        for a in [6.0, 10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0] {
+            for poles in [2, 4] {
+                out.push(part(poles, curve, a, 10.0, None));
+                if a >= 16.0 {
+                    out.push(part(poles, curve, a, 25.0, None));
+                }
+            }
+            if a <= 40.0 && curve != "D" {
+                for ma in [30.0, 100.0, 300.0] {
+                    out.push(part(2, curve, a, 10.0, Some((ma, "A"))));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The parts library's breakers lift the 6 kA ceiling: an RCBO board is drawn at 10 kA with parts
+/// that break it, the group-RCD board stays refused (its device has only a conditional rating),
+/// 20 kA is refused naming the weakest circuit, and without parts nothing above 6 kA is drawn.
+#[test]
+fn breakers_are_chosen_from_the_parts_library_for_the_fault_level() {
+    let mut rows = vec![
+        row("Lighting", "lighting", 600.0, 1, 20.0),
+        row("Sockets", "sockets", 2300.0, 1, 18.0),
+    ];
+    rows.push(row("Cooker", "cooking", 3500.0, 1, 10.0));
+    let mut inp = input(Phases::One, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.breaker_parts = chint_like_parts();
+    for ka in [6.0, 10.0] {
+        inp.short_circuit_ka = ka;
+        let p = plan(&rows, &inp).unwrap_or_else(|e| panic!("{ka} kA: {e}"));
+        assert!(p.icu_ka >= ka, "{ka} kA: {}", p.icu_ka);
+        if ka > 6.0 {
+            assert!(
+                p.circuits
+                    .iter()
+                    .all(|c| c.breaker.as_ref().is_some_and(|b| b.icu_ka >= ka)),
+                "every circuit has a part that breaks {ka} kA"
+            );
+            assert!(p.notes.iter().any(|n| n.contains("not confirmed")));
+            let texts = spec_texts(&p).unwrap();
+            assert!(
+                texts.devices.contains("Chint"),
+                "the article names the part"
+            );
+            // The breakers' rating is not the main switch's: no `incoming.rating_ka` is kept, the
+            // note names the switch, and the incoming-supply check says it is not stated.
+            assert!(
+                p.notes
+                    .iter()
+                    .any(|n| n.contains("main switch -Q1") && n.contains("not known")),
+                "{:?}",
+                p.notes
+            );
+            let mut doc = Document::default();
+            novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+            let props = &doc.project().info().properties;
+            assert!(!props.contains_key("incoming.rating_ka"));
+            assert_eq!(
+                props.get("board.breaker_rating_ka"),
+                Some(&novo_core::Value::Float(p.icu_ka))
+            );
+            let said: Vec<String> = novo_checks::check(doc.project())
+                .into_iter()
+                .filter(|f| f.kind == novo_checks::ProblemKind::IncomingSupply)
+                .map(|f| f.message)
+                .collect();
+            assert!(
+                said.iter().any(|m| m.contains("not stated")),
+                "the check must not read the breakers' {ka} kA as the switch's: {said:?}"
+            );
+        }
+    }
+    use novo_examples::board::max_fault_ka;
+    let parts = chint_like_parts();
+    assert_eq!(
+        max_fault_ka(RcdPolicy::Rcbo, Earthing::TnS, Phases::One, &parts),
+        10.0
+    );
+    assert_eq!(
+        max_fault_ka(RcdPolicy::Rcbo, Earthing::TnS, Phases::Three, &parts),
+        6.0
+    );
+    assert_eq!(
+        max_fault_ka(RcdPolicy::Group, Earthing::TnS, Phases::One, &parts),
+        6.0
+    );
+    assert_eq!(
+        max_fault_ka(RcdPolicy::Rcbo, Earthing::TnS, Phases::One, &[]),
+        6.0
+    );
+    inp.short_circuit_ka = 20.0;
+    let e = plan(&rows, &inp).unwrap_err().to_string();
+    assert!(
+        e.contains("weakest device") && e.contains("10 kA") && e.contains("fault current"),
+        "{e}"
+    );
+    inp.short_circuit_ka = 10.0;
+    inp.rcd_policy = RcdPolicy::Group;
+    let e = plan(&rows, &inp).unwrap_err().to_string();
+    assert!(
+        e.contains("group residual current devices") && e.contains("back-up"),
+        "{e}"
+    );
+    inp.rcd_policy = RcdPolicy::Rcbo;
+    inp.breaker_parts.clear();
+    let e = plan(&rows, &inp).unwrap_err().to_string();
+    assert!(e.contains("maker-parts add-on"), "{e}");
+}
+
 /// PW-B-239: a three-phase TT board with a solar inverter passes its own earth fault study.
 #[test]
 fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
@@ -754,4 +883,59 @@ fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
             );
         }
     }
+}
+
+/// An addition to a board drawn above 6 kA takes its breaker from the parts library too, for a
+/// circuit and for a charging point, and is refused when the library has no part for it (strict
+/// review of PR 4738): a 6 kA device must not be drawn on a board checked against 10 kA.
+#[test]
+fn circuits_added_to_a_10_ka_board_get_library_breakers_or_are_refused() {
+    use novo_examples::board::addition::plan_addition;
+    let rows = vec![
+        row("Lighting", "lighting", 600.0, 1, 20.0),
+        row("Sockets", "sockets", 2300.0, 1, 18.0),
+    ];
+    let mut inp = input(Phases::One, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.breaker_parts = chint_like_parts();
+    inp.short_circuit_ka = 10.0;
+    let added = row("Hall sockets", "sockets", 1200.0, 1, 12.0);
+    let add = plan_addition(&rows, &inp, std::slice::from_ref(&added), &[], 0).unwrap();
+    let c = &add.plan.circuits[add.first_new];
+    assert!(
+        c.breaker.as_ref().is_some_and(|b| b.icu_ka >= 10.0),
+        "{:?}",
+        c.breaker
+    );
+    // A charging point needs a type B residual current device, which the library has no RCBO of:
+    // refused, naming the circuit (the same path as "Add charging points").
+    let e = plan_addition(
+        &rows,
+        &inp,
+        &[row("Charger", "charger", 2800.0, 1, 15.0)],
+        &[],
+        0,
+    )
+    .err()
+    .map(|e| e.to_string());
+    assert!(
+        e.as_deref()
+            .is_some_and(|m| m.contains("Charger") && m.contains("parts library")),
+        "{e:?}"
+    );
+    // No part of the right kind in the library: refused, naming the circuit.
+    let mut none = inp.clone();
+    none.breaker_parts.retain(|p| p.rated_current_a != 16.0);
+    let e = plan_addition(
+        &rows,
+        &none,
+        &[row("Hall sockets", "sockets", 1200.0, 1, 12.0)],
+        &[],
+        0,
+    );
+    let e = e.err().map(|e| e.to_string());
+    assert!(
+        e.as_deref()
+            .is_some_and(|m| m.contains("Hall sockets") || m.contains("weakest")),
+        "{e:?}"
+    );
 }

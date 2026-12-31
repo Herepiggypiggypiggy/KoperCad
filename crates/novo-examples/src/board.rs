@@ -139,6 +139,26 @@ pub struct BoardInput {
     pub ze_ohm: f64,
     /// Earth electrode resistance (RA) for a TT supply, ohm. A planning value until measured.
     pub electrode_ohm: f64,
+    /// Breakers read from the parts library (the maker-parts add-on). Empty: only the planning
+    /// breakers of [`PLANNING_ICU_KA`] exist and a board above that is refused.
+    pub breaker_parts: Vec<BreakerPart>,
+}
+
+/// A breaker or RCBO row of the parts library, as far as the board needs it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BreakerPart {
+    pub manufacturer: String,
+    pub order_number: String,
+    pub rated_current_a: f64,
+    /// Poles as the catalogue counts them: 2 is one phase and neutral, 4 is three phases and neutral.
+    pub poles: usize,
+    pub curve: String,
+    /// Breaking capacity Icu in kA (a circuit-breaker value, not a short-circuit condition rating).
+    pub icu_ka: f64,
+    /// Residual current rating in mA and type letter for an RCBO.
+    pub rcd: Option<(f64, String)>,
+    /// A second reader has checked the values against the maker's data.
+    pub confirmed: bool,
 }
 
 /// One row of the room list: a circuit, or several identical ones.
@@ -206,6 +226,8 @@ pub struct Circuit {
     pub own_rcd: Option<Rcd>,
     /// The group RCD (index into [`Plan::groups`]) the circuit hangs on.
     pub group: Option<usize>,
+    /// The part chosen from the parts library for a fault level above the planning class.
+    pub breaker: Option<BreakerPart>,
 }
 
 /// A group RCD.
@@ -236,6 +258,9 @@ pub struct Plan {
     pub spare_ways: usize,
     /// Main RCD of a TT supply (selective, 100 mA).
     pub main_rcd: bool,
+    /// Breaking capacity the board's breakers are drawn with, in kA: the planning class, or the
+    /// lowest of the parts chosen from the parts library.
+    pub icu_ka: f64,
     pub notes: Vec<String>,
 }
 
@@ -357,15 +382,9 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
             feed_in_w / 1000.0
         ));
     }
+    let mut icu_ka = PLANNING_ICU_KA;
     if input.short_circuit_ka > PLANNING_ICU_KA {
-        // No modular breaker above the planning class is in the parts library, and a back-up
-        // combination is only valid with the maker's table, which the program does not hold:
-        // the board is refused rather than drawn with breakers that cannot break the current
-        // (NEN 1010 434.5.1). The fault level is never lowered to make it fit.
-        return Err(BoardError(format!(
-            "the prospective short-circuit current at this board is {:.1} kA, above the {PLANNING_ICU_KA:.0} kA breaking capacity of the breakers in the parts library (it holds no modular breaker with more). Use breakers with a higher breaking capacity or a back-up device whose combination the maker documents (their data sheet), or lower the figure only if a calculation from the supply and the feeder cable gives less (NEN 1010 434.5.1)",
-            input.short_circuit_ka
-        )));
+        icu_ka = choose_breakers(&mut circuits, &groups, input, &mut notes)?;
     }
     if input.earthing == Earthing::Tt {
         notes.push(
@@ -396,6 +415,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
     let _ = total;
     Ok(Plan {
         main_rcd: input.earthing == Earthing::Tt,
+        icu_ka,
         input: input.clone(),
         circuits,
         groups,
@@ -405,6 +425,141 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         spare_ways,
         notes,
     })
+}
+
+/// The highest fault current in kA a board with these answers can be drawn for: the planning
+/// class without parts, and with parts only a board that has an RCBO on every circuit and no group
+/// or main residual current device goes higher, up to the best RCBO of the right poles. A caller
+/// that refuses a site (the Factory builder) reads its limit here.
+pub fn max_fault_ka(
+    policy: RcdPolicy,
+    earthing: Earthing,
+    phases: Phases,
+    parts: &[BreakerPart],
+) -> f64 {
+    if policy != RcdPolicy::Rcbo || earthing == Earthing::Tt {
+        return PLANNING_ICU_KA;
+    }
+    let poles = if phases == Phases::One { 2 } else { 4 };
+    parts
+        .iter()
+        .filter(|p| p.rcd.is_some() && p.poles == poles)
+        .map(|p| p.icu_ka)
+        .fold(PLANNING_ICU_KA, f64::max)
+}
+
+/// The part of the parts library that breaks the board's fault level for one circuit: the
+/// smallest breaking capacity of the right current, poles, curve and residual current rating. The
+/// error names the circuit and what the library best has.
+pub(crate) fn pick_breaker(c: &Circuit, input: &BoardInput) -> Result<BreakerPart, String> {
+    let fault = input.short_circuit_ka;
+    let poles = if c.three_phase { 4 } else { 2 };
+    let rcd = c.own_rcd.as_ref().map(|r| (r.ma, r.kind));
+    let fits = |p: &&BreakerPart| {
+        (p.rated_current_a - c.in_a).abs() < 1e-9
+            && p.poles == poles
+            && p.curve == c.curve
+            && match (&p.rcd, rcd) {
+                (None, None) => true,
+                (Some((ma, t)), Some((rma, rt))) => (ma - rma).abs() < 1e-9 && t == rt,
+                _ => false,
+            }
+    };
+    let best = input
+        .breaker_parts
+        .iter()
+        .filter(fits)
+        .filter(|p| p.icu_ka >= fault)
+        .min_by(|a, b| {
+            a.icu_ka
+                .total_cmp(&b.icu_ka)
+                .then_with(|| a.order_number.cmp(&b.order_number))
+        });
+    best.cloned().ok_or_else(|| {
+        let top = input
+            .breaker_parts
+            .iter()
+            .filter(fits)
+            .map(|p| p.icu_ka)
+            .fold(0.0, f64::max);
+        let kind = if rcd.is_some() { "RCBO" } else { "breaker" };
+        let have = if top > 0.0 {
+            format!("the parts library's best breaks {top:.0} kA")
+        } else {
+            "the parts library holds none of that kind".to_owned()
+        };
+        format!(
+            "circuit {} (-F{}), a {} pole {kind} {} {:.0} A: {have}.",
+            c.name, c.n, poles, c.curve, c.in_a
+        )
+    })
+}
+
+/// Picks, for a fault level above the planning class, the smallest-rated part of the parts library
+/// that breaks it for every circuit. The board is refused, naming the weakest device, when a
+/// device has none: a group or main residual current device (its library figure is a short-circuit
+/// condition rating that depends on the maker's back-up, not a breaking capacity) or a circuit
+/// without a part of the right current, poles, curve and residual current rating.
+fn choose_breakers(
+    circuits: &mut [Circuit],
+    groups: &[Group],
+    input: &BoardInput,
+    notes: &mut Vec<String>,
+) -> Result<f64, BoardError> {
+    let fault = input.short_circuit_ka;
+    let advice = if input.rcd_policy == RcdPolicy::Rcbo {
+        "Enter the real fault current at the board (a feeder cable lowers the value at the supply). The fault level is never lowered to make a board fit (NEN 1010 434.5.1)."
+    } else {
+        "Enter the real fault current at the board (a feeder cable lowers the value at the supply), or choose RCBOs, which the parts library holds up to 10 kA. The fault level is never lowered to make a board fit (NEN 1010 434.5.1)."
+    };
+    let refuse = |weak: String| {
+        BoardError(format!(
+            "the prospective short-circuit current at this board is {fault:.1} kA. The weakest device: {weak} {advice}"
+        ))
+    };
+    if !groups.is_empty() || input.earthing == Earthing::Tt {
+        let what = if groups.is_empty() {
+            "the main residual current device of the TT supply"
+        } else {
+            "the group residual current devices"
+        };
+        return Err(refuse(format!(
+            "{what} have no breaking capacity in the parts library: the 10 kA of the Chint rows is a short-circuit condition rating that holds only with the back-up device the maker names, and that table is not read yet."
+        )));
+    }
+    if input.breaker_parts.is_empty() {
+        return Err(refuse(format!(
+            "the breakers of the planning class break {PLANNING_ICU_KA:.0} kA, and no breaker with more is in the parts library (install the maker-parts add-on for the Chint rows up to 10 kA)."
+        )));
+    }
+    let mut icu = f64::MAX;
+    for c in circuits.iter_mut() {
+        let part = pick_breaker(c, input).map_err(refuse)?;
+        icu = icu.min(part.icu_ka);
+        c.breaker = Some(part);
+    }
+    let makers: std::collections::BTreeSet<&str> = circuits
+        .iter()
+        .filter_map(|c| c.breaker.as_ref())
+        .map(|b| b.manufacturer.as_str())
+        .collect();
+    notes.push(format!(
+        "Breakers for {fault:.1} kA are taken from the parts library ({}): the smallest breaking capacity that covers the fault level, {icu:.0} kA at the lowest.{}",
+        makers.into_iter().collect::<Vec<_>>().join(", "),
+        if circuits
+            .iter()
+            .filter_map(|c| c.breaker.as_ref())
+            .any(|b| !b.confirmed)
+        {
+            " The part values are not confirmed yet (no second reader has checked them against the data sheet): check them there before ordering."
+        } else {
+            ""
+        }
+    ));
+    notes.push(format!(
+        "The main switch -Q1 is a switch-disconnector whose article states no short-circuit withstand: whether it stands a {fault:.1} kA fault is not known. Ask the maker for its Icw, or its conditional rating with the main fuse ahead."
+    ));
+    Ok(icu)
 }
 
 /// The two boards the kit ships as examples: the answers and the room list.
@@ -438,6 +593,7 @@ pub mod presets {
                 dwelling: true,
                 ze_ohm: 0.35,
                 electrode_ohm: 30.0,
+                breaker_parts: Vec::new(),
             },
             vec![
                 row("Lighting living and kitchen", "lighting", 700.0, 1, 18.0),
@@ -469,6 +625,7 @@ pub mod presets {
                 dwelling: true,
                 ze_ohm: 0.35,
                 electrode_ohm: 30.0,
+                breaker_parts: Vec::new(),
             },
             vec![
                 row("Lighting ground floor", "lighting", 800.0, 1, 24.0),

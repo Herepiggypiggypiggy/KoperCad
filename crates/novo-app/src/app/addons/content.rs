@@ -434,7 +434,7 @@ impl NovoApp {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
-        let Some((input, rows)) = kept::from_pairs(text) else {
+        let Some((mut input, rows)) = kept::from_pairs(text) else {
             self.message(
                 Level::Info,
                 "The open project is not a board from the board wizard (it keeps no room list). \
@@ -442,6 +442,7 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        input.breaker_parts = board_breaker_parts();
         let number = |key: &str| get(key).as_f64().unwrap_or(0.0);
         match plan_charging(
             &rows,
@@ -509,7 +510,7 @@ Create the board with the board wizard of the Building kit first.",
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
-        let Some((input, rows)) = kept::from_pairs(text) else {
+        let Some((mut input, rows)) = kept::from_pairs(text) else {
             self.message(
                 Level::Info,
                 "The open project is not a board from the board wizard (it keeps no room list). \
@@ -517,6 +518,7 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        input.breaker_parts = board_breaker_parts();
         let used = used_circuit_number(doc.project());
         let first = match plan_addition(&rows, &input, &added, &[], used) {
             Ok(add) => add,
@@ -1178,6 +1180,43 @@ Create the board with the board wizard of the Building kit first.",
     }
 }
 
+/// The miniature breakers and RCBOs of the parts the add-ons bring (the maker-parts add-on), as the
+/// board planner reads them. Without that add-on the list is empty and a board above the planning
+/// class is refused. A row needs a trip curve, poles, a rated current and a breaking capacity.
+pub(in crate::app) fn board_breaker_parts() -> Vec<novo_examples::board::BreakerPart> {
+    use novo_core::Value as V;
+    let number = |p: &novo_parts::CatalogPart, k: &str| match p.data.get(k) {
+        Some(V::Float(v)) => Some(*v),
+        Some(V::Int(v)) => Some(*v as f64),
+        _ => None,
+    };
+    novo_parts::addon_parts()
+        .iter()
+        .filter_map(|p| {
+            let curve = match p.data.get("trip_curve") {
+                Some(V::Text(t)) => t.clone(),
+                _ => return None,
+            };
+            let icu = number(p, "breaking_capacity_icu_ka")
+                .or_else(|| number(p, "breaking_capacity_ka"))?;
+            let rcd = match (number(p, "rcd_ma"), p.data.get("rcd_type")) {
+                (Some(ma), Some(V::Text(t))) => Some((ma, t.clone())),
+                _ => None,
+            };
+            Some(novo_examples::board::BreakerPart {
+                manufacturer: p.manufacturer.clone(),
+                order_number: p.order_number.clone(),
+                rated_current_a: number(p, "rated_current_a")?,
+                poles: number(p, "poles")? as usize,
+                curve,
+                icu_ka: icu,
+                rcd,
+                confirmed: !p.not_confirmed,
+            })
+        })
+        .collect()
+}
+
 /// The board wizard's answers: the room list and the supply, from the values `get` gives.
 pub(in crate::app) fn board_answers(
     get: &dyn Fn(&str) -> Value,
@@ -1233,6 +1272,7 @@ pub(in crate::app) fn board_answers(
         dwelling: get("dwelling").as_bool().unwrap_or(true),
         ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
         electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
+        breaker_parts: board_breaker_parts(),
     };
     (rows, input)
 }

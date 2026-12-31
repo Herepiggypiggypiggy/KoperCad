@@ -535,13 +535,18 @@ Illustration only, not a verified design.",
             // is what the breakers behind it break, and is kept apart from the switch.
             p.insert(
                 "board.breaker_rating_ka".into(),
-                novo_core::Value::Float(super::PLANNING_ICU_KA),
+                novo_core::Value::Float(plan.icu_ka),
             );
             p.insert(
                 "incoming.rating_basis".into(),
-                novo_core::Value::Text(
-                    "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)".into(),
-                ),
+                novo_core::Value::Text(if plan.icu_ka > super::PLANNING_ICU_KA {
+                    format!(
+                        "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are chosen from the parts library for {:.0} kA (values not confirmed)",
+                        plan.icu_ka
+                    )
+                } else {
+                    "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)".into()
+                }),
             );
             p.insert(
                 "incoming.device".into(),
@@ -796,6 +801,10 @@ fn draw_circuit(
         catalog: None,
     });
     // Device article and data.
+    let icu = c
+        .breaker
+        .as_ref()
+        .map_or(super::PLANNING_ICU_KA, |b| b.icu_ka);
     let (a, desc, loss) = if let Some(r) = &c.own_rcd {
         (
             format!(
@@ -813,7 +822,7 @@ fn draw_circuit(
                 c.in_a,
                 r.ma,
                 r.kind,
-                super::PLANNING_ICU_KA
+                icu
             ),
             2.5 + 0.6 * poles as f64,
         )
@@ -825,15 +834,26 @@ fn draw_circuit(
                 poles_name(poles),
                 c.curve,
                 c.in_a,
-                super::PLANNING_ICU_KA
+                icu
             ),
             1.0 + 0.6 * poles as f64,
         )
     };
+    let icu = c
+        .breaker
+        .as_ref()
+        .map_or(super::PLANNING_ICU_KA, |b| b.icu_ka);
+    let desc = match &c.breaker {
+        Some(b) => format!(
+            "{desc}; part {} {} ({:.0} kA, value not confirmed)",
+            b.manufacturer, b.order_number, b.icu_ka
+        ),
+        None => desc,
+    };
     let article_props = vec![
         ("rated_current_a", c.in_a),
         ("poles", poles as f64),
-        ("breaking_capacity_ka", super::PLANNING_ICU_KA),
+        ("breaking_capacity_ka", icu),
     ];
     s.article(
         &a,

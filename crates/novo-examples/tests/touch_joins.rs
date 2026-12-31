@@ -144,6 +144,7 @@ fn no_generator_wires_parts_that_overlap() {
             dwelling: true,
             ze_ohm: 0.35,
             electrode_ohm: 30.0,
+            breaker_parts: Vec::new(),
         };
         let rows: Vec<CircuitRow> = [
             ("Lighting", "lighting", 600.0),

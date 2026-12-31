@@ -371,6 +371,7 @@ pub fn circuit(
         needs_rcd,
         own_rcd: None,
         group: None,
+        breaker: None,
     })
 }
 

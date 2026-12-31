@@ -129,6 +129,7 @@ pub(in crate::app) fn build(
                 }
                 // The fault current is the site's, not the preset's: breakers are chosen for it.
                 preset_input.short_circuit_ka = input.short_circuit_ka;
+                preset_input.breaker_parts = input.breaker_parts.clone();
                 (preset_input, preset_rows)
             } else {
                 (input, rows)
