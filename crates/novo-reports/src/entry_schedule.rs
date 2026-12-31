@@ -254,6 +254,16 @@ fn section(
     Some(s)
 }
 
+/// "From back mm": the figure itself says when it is the middle of the cabinet, since the note
+/// stands columns away.
+fn from_back(mm: f64, assumed: bool) -> Cell {
+    if assumed {
+        Cell::Text(format!("{} (middle)", (mm * 10.0).round() / 10.0))
+    } else {
+        tenth(mm)
+    }
+}
+
 fn tenth(mm: f64) -> Cell {
     Cell::Number((mm * 10.0).round() / 10.0)
 }
@@ -294,12 +304,16 @@ fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) 
     });
     let cells = match layout.map(|l| hole_place(l, e)) {
         Some(Ok((wall, u, v))) if wall == "left" || wall == "right" => {
-            notes.extend(depth_note(layout, e));
-            [Cell::Empty, tenth(v), tenth(u)]
+            let note = depth_note(layout, e);
+            let back = from_back(u, note.is_some());
+            notes.extend(note);
+            [Cell::Empty, tenth(v), back]
         }
         Some(Ok((_, u, v))) => {
-            notes.extend(depth_note(layout, e));
-            [tenth(u), Cell::Empty, tenth(v)]
+            let note = depth_note(layout, e);
+            let back = from_back(v, note.is_some());
+            notes.extend(note);
+            [tenth(u), Cell::Empty, back]
         }
         Some(Err(NoPlace::NoSuchPlate(name))) => {
             notes = vec![format!("gland plate {name} is not defined")];
@@ -471,7 +485,7 @@ mod tests {
             .unwrap();
         let rows = EntrySchedule.generate(&project).sections[0].text_rows();
         assert_eq!(rows[0][2..5], ["250", "", "120"]);
-        assert_eq!(rows[1][2..5], ["", "650", "150"]);
+        assert_eq!(rows[1][2..5], ["", "650", "150 (middle)"]);
     }
 
     /// Every kind of hole, two rows each, against places worked out by hand. The cabinet is
@@ -548,7 +562,13 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for (name, text, place) in cases {
             let row = rows.iter().find(|r| r[0] == name).expect(name);
-            assert_eq!(row[2..5], place, "{name}");
+            let back = row[4].trim_end_matches(" (middle)");
+            assert_eq!([row[2].as_str(), row[3].as_str(), back], place, "{name}");
+            assert_eq!(
+                row[4].ends_with("(middle)"),
+                !text.contains("depth"),
+                "{name}"
+            );
             // Only a figure that nobody stated says that it is the middle of the cabinet.
             assert_eq!(
                 row[8].contains("depth not stated"),

@@ -12,5 +12,5 @@ shot enclosure-sheet
 expect "Mounting plate"
 expect "Cut-out, gland plate gp"
 expect "Holes, gland plate gp"
-expect "150 mm from back to the centre"
+expect "150 mm from back (middle, not stated) to the centre"
 check_layout

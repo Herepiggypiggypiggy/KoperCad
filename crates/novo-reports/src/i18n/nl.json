@@ -25,6 +25,7 @@
     "Wires routed on the plate": "Draden gerouteerd op de plaat",
     "{n} wires, {m} m": "{n} draden, {m} m",
     "1 wire, {m} m": "1 draad, {m} m",
+    "{d} (middle)": "{d} (midden)",
     "{tag} has no outside diameter, so {name} cannot be checked": "{tag} heeft geen buitendiameter, dus {name} kan niet worden gecontroleerd",
     "{tag} (outside diameter {od} mm) does not fit {name} ({size})": "{tag} (buitendiameter {od} mm) past niet in {name} ({size})",
     "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})": "{tag} (buitendiameter {od} mm, geschat) past niet in {name} ({size})",

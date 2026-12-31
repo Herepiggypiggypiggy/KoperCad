@@ -434,6 +434,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{n} wires, {m} m",
     "1 wire, {m} m",
+    "{d} (middle)",
     "{tag} has no outside diameter, so {name} cannot be checked",
     "{tag} (outside diameter {od} mm) does not fit {name} ({size})",
     "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})",

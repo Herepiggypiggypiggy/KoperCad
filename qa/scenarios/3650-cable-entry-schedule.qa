@@ -9,6 +9,6 @@ wait 40
 click_text "Cable entry schedule"
 wait 40
 shot cable-entry-schedule
-expect "M25"
+expect "EMC M25"
 expect "hole 22.5 mm"
 check_layout
