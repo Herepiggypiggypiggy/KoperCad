@@ -41,8 +41,11 @@ impl Editor {
                 _ => w.aim = None,
             }
         }
+        // Measuring takes the place that was pointed at, not the grid's.
+        let measuring = matches!(&self.tool, Tool::Cable(c) if c.kind == LineKind::Calibrate);
         self.cursor = Some(match self.target {
             Some(t) => t.position(),
+            None if measuring => raw,
             None => snap(raw, self.grid),
         });
     }

@@ -92,3 +92,23 @@ fn one_corner_is_no_wall() {
     editor.click(&mut doc, page, end, TOL);
     assert_eq!(editor.take_route_request().map(|r| r.1.len()), Some(2));
 }
+
+#[test]
+fn set_scale_keeps_the_clicked_places_and_other_lines_stay_on_the_grid() {
+    // A 0.9 m door at 1:50 is 18 mm of page: neither end is on the 4 mm grid.
+    let ends = [Point::new(134.0, 42.0), Point::new(134.0, 60.0)];
+    for (kind, kept) in [
+        (LineKind::Calibrate, ends),
+        (
+            LineKind::Tray,
+            [Point::new(136.0, 44.0), Point::new(136.0, 60.0)],
+        ),
+    ] {
+        let (mut doc, page, mut editor) = setup(kind);
+        for at in ends {
+            editor.click(&mut doc, page, at, TOL);
+        }
+        let points = editor.take_route_request().map(|r| r.1);
+        assert_eq!(points, Some(kept.to_vec()), "{kind:?}");
+    }
+}
