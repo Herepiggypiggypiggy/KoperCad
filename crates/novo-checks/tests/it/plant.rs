@@ -441,3 +441,57 @@ fn the_wire_drop_warning_uses_the_motors_current() {
         );
     }
 }
+
+/// A remote switch's rating is not the cable's current: the smaller protective rating on the
+/// net still counts, and a remote motor on the same wire goes first, whichever way it is drawn.
+#[test]
+fn a_remote_switch_rating_does_not_stand_for_the_cable_current() {
+    for reversed in [false, true] {
+        let (mut doc, ms) = starter();
+        // Run the motor cable from the contactor itself, as with no terminals between.
+        let project = doc.project();
+        let pin = project
+            .wires()
+            .filter(|w| !ms.motor_wires.contains(&w.id))
+            .flat_map(|w| [w.from, w.to])
+            .find(|e| plant::endpoint_device(project, *e) == Some(ms.k1))
+            .expect("a wire on the contactor");
+        let first = project.wire(ms.motor_wires[0]).unwrap().from;
+        let motor_is_from = (plant::endpoint_device(project, first) == Some(ms.m1)) != reversed;
+        doc.transact("Remote switch", |tx| {
+            set_info_property(
+                tx,
+                plant::NETWORKS,
+                Some(Value::Text("Drive; 400; 50; 3".into())),
+            )?;
+            tx.set_property(ms.m1, "network", Some(Value::Text("Drive".into())))?;
+            tx.set_property(ms.m1, "power_kw", None)?;
+            tx.set_property(ms.m1, "rated_current_a", Some(4.6.into()))?;
+            tx.set_property(ms.m1, "distance_m", Some(200.0.into()))?;
+            tx.set_property(ms.k1, "distance_m", Some(200.0.into()))?;
+            tx.set_property(ms.k1, "rated_current_a", Some(25.0.into()))?;
+            for wire in ms.motor_wires {
+                tx.update::<Wire>(wire, |w| {
+                    w.cross_section_mm2 = Some(0.5);
+                    if wire == ms.motor_wires[0] {
+                        if motor_is_from {
+                            w.to = pin;
+                        } else {
+                            w.from = pin;
+                        }
+                    }
+                    if reversed {
+                        std::mem::swap(&mut w.from, &mut w.to);
+                    }
+                })?;
+            }
+            tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+        })
+        .unwrap();
+        let drops = of_kind(&doc, ProblemKind::VoltageDrop);
+        assert!(
+            !drops.is_empty() && drops.iter().all(|p| !p.message.contains("25")),
+            "reversed {reversed}: {drops:#?}"
+        );
+    }
+}
