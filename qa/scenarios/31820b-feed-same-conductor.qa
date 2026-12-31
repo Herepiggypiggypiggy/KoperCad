@@ -28,7 +28,7 @@ key Return
 wait 10
 expect "there is no other potential called L9"
 shot refused
-# The name of the other feed is taken, and is still there after the feed is selected again.
+# The name of the other feed is taken; the picture after selecting the feed again shows it.
 click_anchor inspector.same_conductor
 key ctrl+a
 text "L1"

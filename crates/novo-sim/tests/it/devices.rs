@@ -883,3 +883,38 @@ fn a_statement_that_would_say_nothing_is_refused() {
     let potential = doc.project().potential(b).unwrap();
     assert_eq!(novo_sim::stated_continues(potential), None);
 }
+
+/// A stated second name is still "the supply" when the live view says why a wire carries it.
+#[test]
+fn why_follows_a_stated_second_name_back_to_its_supply() {
+    let mut doc = Document::default();
+    let (contact, _) = doc
+        .transact("Draw", |tx| {
+            let earlier = tx.add_potential("L4", PotentialKind::Line)?;
+            let second = tx.add_potential("L5", PotentialKind::Line)?;
+            let page = tx.add_page("1")?;
+            feed(tx, page, 0.0, earlier);
+            let from = feed(tx, page, 40.0, second);
+            let contact = put(tx, page, "iec/contacts/no", 80.0, &["1", "2"]);
+            tx.update::<novo_core::SymbolInstance>(contact, |s| {
+                s.pass_through = vec![vec![0, 1]];
+            })?;
+            tx.connect(Endpoint::pin(from, 1), Endpoint::pin(contact, 0))?;
+            state_continues(tx, second, earlier);
+            Ok(contact)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let mut poles = novo_sim::rest_state(project);
+    poles.set(contact, 0, true);
+    let settled = settle(project, &netlist, &poles, &none, &none);
+    let net = netlist.net_of(Endpoint::pin(contact, 1)).unwrap();
+    let said = novo_sim::explain::explain_net(project, &netlist, &settled, net, None);
+    assert!(
+        matches!(said.verdict, novo_sim::explain::Verdict::Carries(_)),
+        "{:?}",
+        said.verdict
+    );
+}
