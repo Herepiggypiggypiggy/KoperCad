@@ -274,6 +274,7 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(floated_id(), Vec::<String>::new());
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
+        d.insert_persisted(hand_id(), Vec::<(String, f32)>::new());
         for slot in Slot::ALL {
             d.remove::<bool>(sized_id(slot));
         }
@@ -591,17 +592,6 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
         .map_or_else(|| default_height(ctx, name), |(_, h)| h)
 }
 
-/// What the layout rules ask for pane `name`: the height it opens at, and for a pane the person
-/// sized by hand the same (their height is applied after the rules, so it does not squeeze or
-/// feed the panes beside it).
-fn rule_height(ctx: &egui::Context, name: &str) -> f32 {
-    if is_by_hand(ctx, name) {
-        default_height(ctx, name)
-    } else {
-        pane_height(ctx, name)
-    }
-}
-
 fn default_height(ctx: &egui::Context, name: &str) -> f32 {
     // A pane the person never sized opens as tall as its content
     // needs (up to its slot): a form whose buttons sit below the
@@ -910,33 +900,33 @@ pub(super) fn grow_to(ctx: &egui::Context, name: &str, height: f32) {
 }
 
 fn hand_id() -> egui::Id {
-    egui::Id::new("dock_pane_hand")
+    egui::Id::new("dock_pane_hand_heights")
 }
 
-/// Whether the person dragged the bottom edge of pane `name`: that height is theirs and the
-/// layout rules (needs, the Learn card's room) leave it alone. Persisted with the height.
-fn is_by_hand(ctx: &egui::Context, name: &str) -> bool {
-    let all: Vec<String> = ctx
+/// The height the person gave pane `name` by dragging its bottom edge, if they did. It is kept
+/// apart from [`pane_height`] (what the layout rules are asked for), and applied after the
+/// rules, so the rules never re-balance the panes around it. Persisted.
+fn hand_height(ctx: &egui::Context, name: &str) -> Option<f32> {
+    let all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(hand_id()))
         .unwrap_or_default();
-    all.iter().any(|n| n == name)
+    all.into_iter().find(|(n, _)| n == name).map(|(_, h)| h)
 }
 
 /// The person gave pane `name` `height` by dragging its edge; `None` (a double click) gives
-/// the layout rules back their say.
+/// the layout rules their say again.
 fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
-    let mut all: Vec<String> = ctx
+    let mut all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(hand_id()))
         .unwrap_or_default();
-    all.retain(|n| n != name);
-    if height.is_some() {
-        all.push(name.to_owned());
+    all.retain(|(n, _)| n != name);
+    if let Some(h) = height {
+        all.push((name.to_owned(), h.clamp(PANE_MIN_HEIGHT, PANE_MAX_HEIGHT)));
         if all.len() > MAX_ENTRIES {
             all.remove(0);
         }
     }
     ctx.data_mut(|d| d.insert_persisted(hand_id(), all));
-    set_pane_height(ctx, name, height);
 }
 
 /// The least a pane keeps when the one above it is dragged taller: its header and a strip of
@@ -944,16 +934,15 @@ fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
 const PANE_STRIP: f32 = HEADER + 1.0 + 40.0;
 
 /// Panes the person sized by hand get exactly that height, whatever the rules gave them. A pane
-/// dragged taller takes the room from the open panes below it, down to a strip each, and what is
-/// still missing scrolls the stack; one dragged shorter gives the room to the next open pane, or
-/// leaves it empty at the bottom. `rects` is the layout of the rules: `(top, height)` per pane.
+/// dragged taller takes the room from the open panes below it that were not sized by hand, down
+/// to a strip each, and what is still missing scrolls the stack; one dragged shorter gives the
+/// room to the next such pane, or leaves it empty at the bottom. `rects` is the layout of the rules: `(top, height)` per pane.
 fn apply_hand(rects: &mut [(f32, f32)], folded: &[bool], hand: &[Option<f32>], total: f32) -> f32 {
     let mut heights: Vec<f32> = rects.iter().map(|r| r.1).collect();
     for k in 0..heights.len() {
         let Some(want) = hand.get(k).copied().flatten().filter(|_| !folded[k]) else {
             continue;
         };
-        let want = want.max(PANE_STRIP);
         let mut delta = want - heights[k];
         heights[k] = want;
         let below = |i: &usize| !folded[*i] && hand.get(*i).copied().flatten().is_none();
@@ -1627,8 +1616,8 @@ fn divider(
 }
 
 /// The bottom edge of an unfolded pane of a side slot: dragged, it gives the
-/// pane more or less height (the panes below move with it, nothing else
-/// changes); a double click gives it the default height again.
+/// pane more or less height, whatever the layout rules would give it (the panes below give way
+/// or leave empty space); a double click gives the rules their say again.
 fn resize_handle(
     ui: &mut egui::Ui,
     id: egui::Id,
@@ -1643,14 +1632,21 @@ fn resize_handle(
         ui.painter()
             .rect_filled(grip, 0.0, crate::theme::ui_palette().accent);
     }
+    let start = egui::Id::new(("dock_hand_start", name));
     if response.double_clicked() {
         set_by_hand(ctx, name, None);
+    } else if response.drag_started()
+        && let Some(pos) = ui.input(|i| i.pointer.press_origin())
+    {
+        // The height and the pointer at the start: the edge then follows the distance moved
+        // from there, so the stack's scroll (which moves a pane's top as it shrinks) and egui's
+        // held-back first points of a drag cannot make it run away.
+        ctx.data_mut(|d| d.insert_temp(start, (sub.height(), pos.y)));
     } else if response.dragged()
         && let Some(pos) = response.interact_pointer_pos()
+        && let Some((height, y)) = ctx.data(|d| d.get_temp::<(f32, f32)>(start))
     {
-        // The edge follows the pointer itself, not the distance it has moved: egui holds back
-        // the first few points of a drag, and the edge would trail the mouse by them.
-        set_by_hand(ctx, name, Some(pos.y - sub.top() + DIVIDER / 2.0));
+        set_by_hand(ctx, name, Some(height + pos.y - y));
     }
 }
 
@@ -1843,12 +1839,12 @@ pub(super) fn show_docked<R>(
         // A side slot is a stack from the top: stable order, folded panes
         // are their header in place, an unfolded one grows downward.
         let raw: Vec<(f32, bool, bool)> = if order.is_empty() {
-            vec![(rule_height(ctx, name), false, is_pinned(name))]
+            vec![(pane_height(ctx, name), false, is_pinned(name))]
         } else {
             order
                 .iter()
                 .zip(&folded)
-                .map(|(n, f)| (rule_height(ctx, n), *f, is_pinned(n)))
+                .map(|(n, f)| (pane_height(ctx, n), *f, is_pinned(n)))
                 .collect()
         };
         let pin_want = order
@@ -1958,6 +1954,19 @@ pub(super) fn show_docked<R>(
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
             by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
+        // A pane the person sized by hand is not folded by the rules of a short window: they
+        // made it that tall, and it is what they asked to see.
+        let (mut items, mut auto) = (items, auto);
+        for (i, n) in order.iter().enumerate() {
+            if hand_height(ctx, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
+                if let Some(item) = items.get_mut(i) {
+                    item.1 = false;
+                }
+                if let Some(a) = auto.get_mut(i) {
+                    *a = false;
+                }
+            }
+        }
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
@@ -1966,10 +1975,7 @@ pub(super) fn show_docked<R>(
         let hand: Vec<Option<f32>> = if order.is_empty() {
             vec![None]
         } else {
-            order
-                .iter()
-                .map(|n| is_by_hand(ctx, n).then(|| pane_height(ctx, n)))
-                .collect()
+            order.iter().map(|n| hand_height(ctx, n)).collect()
         };
         if hand.iter().any(Option::is_some) {
             let shut: Vec<bool> = items
@@ -3022,6 +3028,77 @@ mod tests {
             "the last pane is shorter by hand and the slot is not refilled: {last:?}"
         );
         assert!(last.bottom() < after.canvas.bottom() - 250.0, "{last:?}");
+    }
+
+    #[test]
+    fn a_pane_sized_by_hand_is_not_folded_by_a_short_window() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 768.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        h.settle(CARD3);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let out = h.settle(CARD3);
+        // The window is short: the rules fold the panes under the card on their own.
+        assert!(
+            out.panels[1].unwrap().height() <= HEADER + 2.0,
+            "{:?}",
+            heights(&out)
+        );
+        set_by_hand(&h.ctx, "dock_test_a", Some(250.0));
+        let out = h.settle(CARD3);
+        assert!(
+            (heights(&out)[1] - 250.0).abs() < 2.0,
+            "{:?}",
+            heights(&out)
+        );
+    }
+
+    #[test]
+    fn reset_panel_layout_forgets_the_sizes_given_by_hand() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 120.0));
+        h.settle(CARD3);
+        panel::reset_layout(&h.ctx);
+        let mut h2 = Harness::new();
+        let again = card_and_three(&mut h2);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let after = h.settle(CARD3);
+        let (a, b) = (heights(&after), heights(&again));
+        for (x, y) in a.iter().zip(&b) {
+            assert!((x - y).abs() < 2.0, "{a:?} vs a fresh start {b:?}");
+        }
+    }
+
+    #[test]
+    fn a_pane_dragged_shorter_in_a_scrolled_stack_follows_the_mouse() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 700.0);
+        h.body = Some(egui::vec2(200.0, 600.0));
+        let names: &[&'static str] = &["dock_test_a", "dock_test_b", "dock_test_c"];
+        h.settle(names);
+        for n in names {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let first = h.settle(names);
+        // Make the stack taller than the slot and scroll to its end.
+        let at = edge_of(&first, 2);
+        h.drag(names, at, at + egui::vec2(0.0, 300.0));
+        h.settle(names);
+        h.ctx
+            .data_mut(|d| d.insert_temp(scroll_id(Slot::Right), 5000.0f32));
+        let scrolled = h.settle(names);
+        let last = scrolled.panels[2].unwrap();
+        let at = egui::pos2(last.center().x, last.bottom() - DIVIDER / 2.0);
+        let b = last.height();
+        h.drag(names, at, at - egui::vec2(0.0, 10.0));
+        let a = h.settle(names).panels[2].unwrap().height();
+        assert!((a - (b - 10.0)).abs() < 2.0, "{b} -> {a}");
     }
 
     #[test]
