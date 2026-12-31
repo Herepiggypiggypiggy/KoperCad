@@ -189,7 +189,11 @@ pub(super) fn page_lines(site: &Site, inst: &Instance) -> Vec<String> {
             "Circuits not drawn: enter the feeder length. Its breakers break {PLANNING_ICU_KA:.0} kA."
         ));
     }
+    // The summary page draws these in one of two columns; a longer line leaves the sheet.
     lines
+        .iter()
+        .flat_map(|l| super::logic::wrap(l, 90))
+        .collect()
 }
 
 /// An error for each board whose fault current its breakers cannot break, and a warning for
@@ -350,8 +354,10 @@ mod tests {
                 "no circuits are wanted for it"
             );
             let lines = page_lines(&site, &site.instances[&id]);
-            assert!(lines[0].contains("not entered"), "{lines:?}");
-            assert!(lines[1].contains("Circuits not drawn"), "{lines:?}");
+            assert!(lines.iter().all(|l| l.len() <= 90), "{lines:?}");
+            let text = lines.join(" ");
+            assert!(text.contains("not entered"), "{lines:?}");
+            assert!(text.contains("Circuits not drawn"), "{lines:?}");
 
             set(&mut site, id, LENGTH, "2");
             let found = findings(&site, &PlanData::default());
@@ -361,8 +367,10 @@ mod tests {
             assert!(findings(&site, &PlanData::default()).is_empty());
             assert!(!undrawn(&site, &site.instances[&id]));
             let lines = page_lines(&site, &site.instances[&id]);
-            assert_eq!(lines.len(), 1);
-            assert!(lines[0].contains("60.0 m (entered)"), "{lines:?}");
+            assert!(lines.iter().all(|l| l.len() <= 90), "{lines:?}");
+            let text = lines.join(" ");
+            assert!(text.contains("60.0 m (entered)"), "{lines:?}");
+            assert!(!text.contains("not drawn"), "{lines:?}");
             let wizard = super::super::machine::wizard(&site, &site.instances[&id]);
             super::super::machine::build(&wizard["generator"], &wizard)
                 .unwrap_or_else(|e| panic!("{phases} phases: {e}"));

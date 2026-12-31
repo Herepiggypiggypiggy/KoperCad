@@ -44,3 +44,24 @@ wait 10
 expect "Cannot generate yet"
 expect "longer or thinner feeder"
 shot refused
+click_text "Cancel"
+wait 10
+# A long one generates; the board's page wraps its fault current line.
+click 1362 580
+click 1362 580
+wait 5
+key Ctrl+A
+text 60
+key Enter
+wait 10
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait 60
+expect "Generated:"
+# Close the builder to see the pages.
+click 1450 96
+wait 20
+click 148 263
+wait 20
+shot board-page

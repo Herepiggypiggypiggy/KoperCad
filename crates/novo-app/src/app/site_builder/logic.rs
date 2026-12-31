@@ -716,7 +716,7 @@ fn machine_page(site: &Site, inst: &Instance) -> PageText {
     }
 }
 
-fn wrap(text: &str, width: usize) -> Vec<String> {
+pub(super) fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut out = vec![String::new()];
     for word in text.split_whitespace() {
         let line = out.last_mut().expect("never empty");
