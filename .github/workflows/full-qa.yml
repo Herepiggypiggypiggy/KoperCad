@@ -4,12 +4,13 @@ name: Full QA
 # parts with `scripts/qa.sh --shard N/16`, at most four at a time, so that pull request jobs keep their runners.
 # Eight parts no longer fit: the list grew from about 2,100 scenarios (21 December, the last complete run) to 2,900,
 # parts were cancelled at the 330 minute limit and left no result. A part that does not reach its end now writes
-# the failures it had seen into its summary.
+# the failed steps into its summary.
 # A red part names the scenarios that fail on main: the selective gate (docs/testing/selective-gate.md) only runs
 # the areas a change touches, this is the net behind it, including the red-on-main scenarios nobody's change touched.
 #
-#   - every day on main, scheduled 04:00 UTC (GitHub often starts it hours late); four waves of about three hours
-#     (estimate), so it ends in the afternoon, before the next night's work
+#   - every day on main, scheduled 04:00 UTC. GitHub has started this schedule 3 to 9 hours late, and the four waves
+#     take about 13 hours (estimate), so it runs through the day and can reach into the night. A run is never
+#     cancelled for a newer one: the newer one waits
 #   - by hand: Actions > Full QA > Run workflow, on any branch
 #
 # Results: the job summary of each shard and the artifact `full-qa-shard-N` (summary.md, report.md,
@@ -21,7 +22,7 @@ on:
 
 concurrency:
   group: full-qa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -70,7 +71,9 @@ jobs:
             {
               echo "**This part did not reach its end: no full result.**"
               echo
-              echo "Scenario runs started: $(grep -c '^== ' "$log" || true). Steps that had failed by then:"
+              echo "Scenario runs started: $(grep -c '^== ' "$log" || true). Steps that had failed by then are listed below."
+              echo "Only failed steps: a run can also fail without one (the app did not start, a panic in the app log,"
+              echo "a lesson that did not finish). See the job log for those."
               echo
               awk '/^== /{s=$0} /^  failed /{print "- " s; print "      " $0}' "$log"
             } > "$d/summary.md"
