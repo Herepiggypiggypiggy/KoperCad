@@ -488,3 +488,64 @@ fn a_name_past_a_junction_block_goes_with_either_of_two_contactors_fed_through_o
     assert!(live(&[second]));
     assert!(!live(&[]));
 }
+
+/// L1 named at the feed and again behind a main switch, and an L2 load. Returns the switch, the
+/// L2 load pin and the wires before and behind the switch.
+fn named_twice(doc: &mut Document) -> (SymbolId, Endpoint, [WireId; 2], novo_core::PotentialId) {
+    let (out, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let tap = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            let pins = vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)];
+            let at = Placement::at(Point::new(0.0, 40.0));
+            let switch = tx.place_symbol(
+                page,
+                "iec/switches/main_switch_1p",
+                at,
+                pins,
+                SymbolRole::Unassigned,
+            )?;
+            tx.update::<novo_core::SymbolInstance>(switch, |s| s.pass_through = vec![vec![0, 1]])?;
+            let name = symbol(tx, page, 60.0, SymbolRole::PotentialFeed { potential: l1 });
+            let other = symbol(tx, page, 80.0, SymbolRole::PotentialFeed { potential: l2 });
+            let load = symbol(tx, page, 100.0, SymbolRole::Unassigned);
+            let before = tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(tap, 0))?;
+            tx.connect(Endpoint::pin(tap, 0), Endpoint::pin(switch, 0))?;
+            let behind = tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(name, 0))?;
+            tx.connect(Endpoint::pin(other, 1), Endpoint::pin(load, 0))?;
+            Ok((switch, Endpoint::pin(load, 0), [before, behind], l1))
+        })
+        .unwrap();
+    out
+}
+
+/// A live L2 pin shorted to the lost L1: the incoming side carries L2, the side behind the
+/// switch only with the switch closed; an output fed from L1 gives nothing.
+#[test]
+fn a_short_to_a_lost_supply_stops_at_an_open_switch() {
+    let mut doc = Document::default();
+    let (switch, load, wires, l1) = named_twice(&mut doc);
+    let netlist = doc.project().netlist();
+    let mut defects = novo_sim::Defects::default();
+    defects.lost.insert(l1);
+    let live = |state: &PoleState, defects: &novo_sim::Defects, drives: &[_]| {
+        let solution = novo_sim::solve_with(doc.project(), &netlist, state, drives, defects);
+        wires.map(|w| {
+            let net = netlist.net_of_wire(doc.project().wire(w).unwrap()).unwrap();
+            !matches!(solution.net(net), Live::Dead)
+        })
+    };
+    let open = PoleState::all_open();
+    let mut closed = PoleState::all_open();
+    closed.set_all(doc.project(), switch, true);
+    assert_eq!(live(&closed, &defects, &[]), [false, false]);
+    // An output fed from the lost supply puts nothing on the wire.
+    let behind = Endpoint::pin(switch, 1);
+    assert_eq!(live(&open, &defects, &[(behind, l1)]), [false, false]);
+    defects.leaks.push((load, l1));
+    assert_eq!(live(&open, &defects, &[]), [true, false]);
+    assert_eq!(live(&closed, &defects, &[]), [true, true]);
+}

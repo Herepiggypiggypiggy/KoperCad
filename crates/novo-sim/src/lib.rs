@@ -223,6 +223,12 @@ fn settle_supplies(
     defects: &Defects,
     wiring: &Wiring,
 ) -> (Solution, Vec<bool>) {
+    // An output fed from a lost potential gives a drive no run command.
+    let fed_drives: Vec<(Endpoint, PotentialId)> = drives
+        .iter()
+        .copied()
+        .filter(|(_, p)| !defects.lost.contains(p))
+        .collect();
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
@@ -240,7 +246,7 @@ fn settle_supplies(
                 g.inputs
                     .iter()
                     .all(|&n| !matches!(solution.nets[n], Live::Dead))
-                    && g.commanded(project, netlist, state, drives, &solution)
+                    && g.commanded(project, netlist, state, &fed_drives, &solution)
             })
             .map(|g| g.symbol)
             .collect();
@@ -583,6 +589,7 @@ fn solve_pass(
         })
         .collect();
     // A short to a lost potential joins the pin to that conductor.
+    let unfed = vec![false; outlets.len()];
     for &(pin, potential) in &defects.leaks {
         let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
             continue;
@@ -591,7 +598,11 @@ fn solve_pass(
             continue;
         }
         for (i, net) in netlist.nets().iter().enumerate() {
-            if i != pin_net && net.defined.contains(&potential) {
+            // A net named again behind a switch is reached through its own closed pole.
+            if i != pin_net
+                && net.defined.contains(&potential)
+                && outlets.defines(net.id.0 as usize, potential, &unfed)
+            {
                 edges[pin_net].push(i);
                 edges[i].push(pin_net);
             }
