@@ -508,8 +508,9 @@ Illustration only, not a verified design.",
         safety_functions: Vec::new(),
         properties: {
             // What the project check compares: the estimated demand of the busiest phase against the
-            // main fuse, both in A, and the same figures for the incoming-supply check with the
-            // rating of the board's devices (our planning figure, not a data sheet value).
+            // main fuse, both in A, and the same figures for the incoming-supply check. The switch's
+            // own short-circuit rating is not stated (see below); the 6 kA of the breakers behind it
+            // is our planning figure, not a data sheet value, and is kept under its own key.
             let mut p: BTreeMap<String, novo_core::Value> = BTreeMap::new();
             let demand = novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0);
             p.insert("board.demand_a".into(), demand.clone());
@@ -528,13 +529,19 @@ Illustration only, not a verified design.",
                 novo_core::Value::Float(inp.main_a),
             );
             p.insert("incoming.demand_a".into(), demand);
+            // The incoming switch is a switch-disconnector: its article states no short-circuit
+            // withstand (Icw) and no conditional rating with a named fuse or breaker, so no
+            // `incoming.rating_ka` is kept and the check says "not stated" (RR-4329-1). The 6 kA
+            // is what the breakers behind it break, and is kept apart from the switch.
             p.insert(
-                "incoming.rating_ka".into(),
+                "board.breaker_rating_ka".into(),
                 novo_core::Value::Float(super::PLANNING_ICU_KA),
             );
             p.insert(
                 "incoming.rating_basis".into(),
-                novo_core::Value::Text("planning breaking capacity of the board's devices".into()),
+                novo_core::Value::Text(
+                    "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)".into(),
+                ),
             );
             p.insert(
                 "incoming.device".into(),

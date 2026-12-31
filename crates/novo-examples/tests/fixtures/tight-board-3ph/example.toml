@@ -109,6 +109,7 @@ tag = "=HSE+CAB-X2"
 blocks = 4
 
 [properties]
+"board.breaker_rating_ka" = 6.0
 "board.config.circuits" = "13"
 "board.config.earthing" = "tn-c-s"
 "board.config.groups" = "2"
@@ -149,7 +150,6 @@ Vehicle charger;charger;11000;1;16;false"""
 "incoming.demand_a" = 38.7
 "incoming.device" = "Q1"
 "incoming.rated_a" = 40.0
-"incoming.rating_basis" = "planning breaking capacity of the board's devices"
-"incoming.rating_ka" = 6.0
+"incoming.rating_basis" = "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)"
 "plant.earthing" = "TN-C-S"
 "supply.ze_ohm" = 0.35
