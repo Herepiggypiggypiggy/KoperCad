@@ -48,6 +48,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 04-rated-after
 check_layout
 note step 5 length
@@ -57,6 +58,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 05-length-after
 check_layout
 note step 6 load
@@ -66,6 +68,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 06-load-after
 check_layout
 note step 7 read
@@ -79,7 +82,7 @@ wait 12
 note step 8 predict
 expect "A bigger pump"
 shot 08-predict-card
-click_text "Fail, because 9 A is more than the 6.3 A breaker is rated for" Button
+click_text "Fail, because 9 A is more than the 5 A the breaker is set to" Button
 wait 8
 wait 12
 shot 08-predict-after
@@ -93,22 +96,34 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 09-bigger-after
 check_layout
-note step 10 fix
-expect "Fit a breaker that fits the load"
-shot 10-fix-card
+note step 10 part
+expect "Fit a breaker that reaches the load"
+shot 10-part-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
-shot 10-fix-after
+expect_not "I can't do this step for you"
+shot 10-part-after
 check_layout
-note step 11 done
+note step 11 fix
+expect "Set it above the load"
+shot 11-fix-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+expect_not "I can't do this step for you"
+shot 11-fix-after
+check_layout
+note step 12 done
 expect "What you can do now"
-shot 11-done-card
+shot 12-done-card
 wait 12
-shot 11-done-after
+shot 12-done-after
 check_layout
 try click_text "Next"
 wait 12

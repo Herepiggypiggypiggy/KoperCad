@@ -452,13 +452,22 @@ impl NovoApp {
             .find(|d| novo_learn::check::tag_matches(&d.tag, &a.device))
             .ok_or_else(|| format!("nothing named `{}`", a.device))?
             .id;
+        // As the picker does it: a catalog part comes with its figures and replaces what the
+        // device had. A part the built-in catalog does not have is added by name only.
+        let command = novo_parts::Catalog::starter()
+            .find(&a.manufacturer, &a.order_number)
+            .and_then(|part| {
+                novo_parts::assign_part(project, &[device], part, novo_parts::AssignMode::Replace)
+            });
         let doc = self.backend.document_mut().ok_or("no project")?;
-        let (_, changes) = doc
-            .transact("Assign part", |tx| {
+        let (_, changes) = match command {
+            Some(command) => doc.execute(command).map(|done| ((), done.changes)),
+            None => doc.transact("Assign part", |tx| {
                 let part = tx.add_part(&a.manufacturer, &a.order_number)?;
                 tx.assign_part(device, part)
-            })
-            .map_err(|e| e.to_string())?;
+            }),
+        }
+        .map_err(|e| e.to_string())?;
         self.changed_outside_canvas(&changes);
         self.settle();
         Ok(())

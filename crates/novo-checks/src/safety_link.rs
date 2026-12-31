@@ -349,7 +349,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                         Class::Fuse | Class::FuseSwitch | Class::Breaker
                     ) {
                         found = true;
-                        guards.extend(project.rated_current_a(device));
+                        guards.extend(crate::calc_checks::rating_a(project, device));
                     }
                 }
             }
@@ -433,7 +433,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
     out
 }
 
-fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
+pub(crate) fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
     let truthy = |v: &novo_core::Value| match v {
         novo_core::Value::Bool(b) => *b,
         novo_core::Value::Int(i) => *i != 0,

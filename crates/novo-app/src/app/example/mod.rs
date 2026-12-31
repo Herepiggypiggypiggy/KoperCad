@@ -266,6 +266,7 @@ impl NovoApp {
         }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let height = inputs.hoist_height_m;
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
@@ -284,6 +285,14 @@ impl NovoApp {
                     set(tx, "crane3d.span_m", Some(span.into()))?;
                     set(tx, "crane3d.runway_m", Some(runway.into()))?;
                     set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    // The project information pages print these.
+                    use novo_reports::front_keys as front;
+                    let tonnes = (capacity / 1000.0).to_string();
+                    set(tx, front::CRANE_SWL_T, Some(tonnes.into()))?;
+                    set(tx, front::CRANE_SPAN_M, Some(span.to_string().into()))?;
+                    set(tx, front::CRANE_LIFT_M, Some(height.to_string().into()))?;
+                    let duty = format!("A{group} (estimate)");
+                    set(tx, front::CRANE_DUTY, Some(duty.into()))?;
                     for (key, value) in answers {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }
@@ -411,7 +420,12 @@ impl NovoApp {
         let plan = built.plan;
         let spec = built.spec;
         let name = input.name.clone();
-        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        let mut kept: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        kept.extend(novo_examples::board::kept::to_pairs(input, rows));
         self.open_built(
             &name,
             |doc| {
@@ -426,7 +440,7 @@ impl NovoApp {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("board.config.{key}"),
+                            &format!("board.{key}"),
                             Some(value.into()),
                         )?;
                     }
@@ -438,6 +452,21 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // What is drawn now (after the generated pages are in), so a later circuit wizard can tell
+        // a hand edit from none, also after save and reopen. Not an undo step.
+        if let Some(doc) = self.backend.document_mut() {
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(doc.project());
+            let done = doc.transact("Board fingerprint", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.drawing_fingerprint",
+                    Some(fingerprint.into()),
+                )
+            });
+            if done.is_ok() {
+                doc.clear_history();
+            }
+        }
         // The notes first and the summary last: the status line shows the last message, and the
         // summary is what the person asked for.
         for note in &plan.notes {

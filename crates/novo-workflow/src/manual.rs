@@ -107,6 +107,11 @@ const SOURCES: &[Source] = &[
         "Checks at the machine, punch list, revisions, the final set"
     ),
     page!(
+        "factory-builder",
+        "Factory builder: a whole site",
+        "Place machines, link them and read the site report"
+    ),
+    page!(
         "touch",
         "Touch screens and tablets",
         "Gestures, the touch bar and Touch layout"
@@ -137,6 +142,7 @@ const SOURCES: &[Source] = &[
 /// the program picks the topic from what is in front.
 pub const TOPICS: &[(&str, &str)] = &[
     ("start", "first-hour.html"),
+    ("factory", "factory-builder.html"),
     ("schematic", "first-hour.html#draw-a-circuit"),
     ("wiring", "first-hour.html#wires"),
     ("motor-starter", "motor-starter.html"),

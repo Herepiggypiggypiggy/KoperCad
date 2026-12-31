@@ -622,7 +622,14 @@ fn place_body(
                 |ui| {
                     ui.set_width(dims.detail);
                     ui.set_height(dims.height);
-                    pp::detail_pane(ui, rows.get(selected), library, catalog);
+                    // The card is taller than its box for a symbol with a long description and
+                    // several parts: scroll instead of drawing over the lines below (PC2-146).
+                    egui::ScrollArea::vertical()
+                        .id_salt("place_detail")
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            pp::detail_pane(ui, rows.get(selected), library, catalog);
+                        });
                 },
             );
         }

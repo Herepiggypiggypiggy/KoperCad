@@ -220,7 +220,7 @@ impl Issue {
                     .map(|(kind, number)| format!("{kind} {number}"))
                     .collect();
                 format!(
-                    "{} are all on terminal {terminal} of {}: delete the channel symbols and place them again",
+                    "{} are all on terminal {terminal} of {}",
                     names.join(", "),
                     tag(card)
                 )

@@ -190,6 +190,7 @@ description = "Lighting living and kitchen"
 article = "MCB-1PN-B10"
 
 [device.props]
+circuit_length_m = 18.0
 
 [device.text_props]
 "layout.group" = "F101"
@@ -209,6 +210,7 @@ description = "Lighting bedrooms and hall"
 article = "MCB-1PN-B10"
 
 [device.props]
+circuit_length_m = 22.0
 
 [device.text_props]
 "layout.group" = "F102"
@@ -228,6 +230,7 @@ description = "Sockets living room"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 16.0
 
 [device.text_props]
 "layout.group" = "F101"
@@ -247,6 +250,7 @@ description = "Sockets bedrooms"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 20.0
 
 [device.text_props]
 "layout.group" = "F102"
@@ -266,6 +270,7 @@ description = "Sockets kitchen"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 12.0
 
 [device.text_props]
 "layout.group" = "F101"
@@ -285,6 +290,7 @@ description = "Induction hob"
 article = "MCB-1PN-B20"
 
 [device.props]
+circuit_length_m = 10.0
 
 [device.text_props]
 "layout.group" = "F102"
@@ -304,6 +310,7 @@ description = "Washing machine"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 8.0
 
 [device.text_props]
 "layout.group" = "F101"
@@ -323,6 +330,7 @@ description = "Dishwasher"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 9.0
 
 [device.text_props]
 "layout.group" = "F102"
@@ -342,6 +350,7 @@ description = "Bathroom sockets"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 11.0
 
 [device.text_props]
 "layout.group" = "F101"

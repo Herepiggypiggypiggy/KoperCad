@@ -51,11 +51,11 @@ id = "setup"
 title = "The top says what it is"
 title_nl = "De bovenkant zegt wat het is"
 text = """
-The first section reads **Design aid, not a test result.** and counts the wires of each class, the same classes as in the last lesson. Below it, an estimate of the magnetic field where the sensitive devices sit.
+The first section reads **Design aid, not a test result.** It counts the wires of each class, the same classes as in the last lesson. Below it, an estimate of the magnetic field where the sensitive devices sit.
 Nothing here says a machine complies.
 """
 text_nl = """
-Het eerste deel luidt **Design aid, not a test result.** (een ontwerphulp, geen testresultaat) en telt de draden per klasse, dezelfde klassen als in de vorige les. Daaronder een schatting van het magnetische veld waar de gevoelige apparaten zitten.
+Het eerste deel luidt **Design aid, not a test result.** (een ontwerphulp, geen testresultaat). Het telt de draden per klasse, dezelfde klassen als in de vorige les. Daaronder een schatting van het magnetische veld waar de gevoelige apparaten zitten.
 Niets hier zegt dat een machine voldoet.
 """
 
@@ -120,8 +120,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can open the EMC check, read a finding by its rule and level, tell a repair the program makes from one that is yours, and keep the findings as a record. The next lesson repairs the motor cable with a preview.
+You can open the EMC check, read a finding by its rule and level, tell a repair the program makes from one that is yours, and keep the findings as a record. The motor cable can be repaired with a preview; the EMC course shows it.
 """
 text_nl = """
-Je kunt de EMC-controle openen, een bevinding lezen aan de hand van regel en niveau, een reparatie van het programma onderscheiden van een die aan jou is, en de bevindingen bewaren als dossier. De volgende les repareert de motorkabel met een voorbeeld.
+Je kunt de EMC-controle openen, een bevinding lezen aan de hand van regel en niveau, een reparatie van het programma onderscheiden van een die aan jou is, en de bevindingen bewaren als dossier. De motorkabel kun je met een voorbeeld repareren; de EMC-cursus laat het zien.
 """

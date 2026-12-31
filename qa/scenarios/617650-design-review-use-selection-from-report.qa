@@ -1,0 +1,24 @@
+@title Design review: Use selection takes the row clicked in the device list
+@area Learn
+@sizes 1366x768 1920x1080
+# Ledger B7-715, B7-745: a row clicked in a report left the subject empty, or kept an older drawing selection.
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Open flawed project"
+wait 20
+key ctrl+k
+text "device list"
+key enter
+wait 15
+shot report-before
+click_text "=A1+CAB-K1"
+wait 5
+click_anchor review.use_selection
+wait 5
+shot report-used
+expect "=A1+CAB-K1"
+check_layout

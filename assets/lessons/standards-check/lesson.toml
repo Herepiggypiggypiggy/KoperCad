@@ -105,7 +105,7 @@ how_nl = [
 ]
 point = { ui = "standards.inputs" }
 expect = { clicked = "standards.inputs" }
-solve = [ { ui_click = "standards.inputs" } ]
+solve = [ { ui_click = "standards.inputs" }, { key = "Escape" } ]
 
 [[step]]
 id = "assumptions"
@@ -131,7 +131,7 @@ how_nl = [
 ]
 point = { ui = "standards.calculations" }
 expect = { clicked = "standards.calculations" }
-solve = [ { command = "check.electrical_inputs" }, { ui_click = "standards.calculations" } ]
+solve = [ { ui_click = "standards.calculations" } ]
 
 [[step]]
 id = "save"

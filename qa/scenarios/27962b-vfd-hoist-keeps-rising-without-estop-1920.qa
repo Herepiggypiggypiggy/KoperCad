@@ -36,7 +36,7 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 700 -120
+scroll 1750 940 -120
 wait 10
 hold_text "Hoist Up" @0.42
 wait 400

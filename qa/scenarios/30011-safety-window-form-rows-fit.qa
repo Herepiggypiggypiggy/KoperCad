@@ -1,0 +1,32 @@
+@title Safety functions window: every stop form row fits the docked pane (no clipped fields)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text Safety meets the drive
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+key ctrl+k
+wait 4
+text safety functions
+wait 6
+key Enter
+wait 30
+try click_text "Next"
+wait 20
+shot tabs-both-visible
+expect "Functions and calculator"
+expect "Safe distance and stop"
+click_text "Safe distance and stop"
+wait 30
+shot second-tab-left-labels
+expect "Drive stop"
+expect "Friction Nm"
+expect "Brake delay s"
+expect "Output ms"
+expect "Two channels"
+shot rows-top
+check_layout

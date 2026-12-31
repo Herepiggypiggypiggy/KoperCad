@@ -41,8 +41,8 @@ Maak er een ontwerp van dat je kunt overdragen. De engine beoordeelt vijf poorte
 id = "open-safety"
 title = "Open the safety functions"
 title_nl = "Open de veiligheidsfuncties"
-text = "Start from New safety function. It adds a sensor, a logic and an actuator block. Bind the stop button and the three belt contactors by tag and enter their B10d from the data sheet. This circuit has no logic unit and one channel: remove the logic block, set the other two to category 1 and put their DCavg and CCF score at 0 and state stop category 0."
-text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Koppel de stopknop en de drie bandcontactoren op tag en voer hun B10d uit het gegevensblad in. Deze schakeling heeft geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 en zet hun DCavg en CCF-score op 0 en geef stopcategorie 0 aan."
+text = "Start from New safety function. It adds a sensor, a logic and an actuator block. You fill them in at the next step."
+text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Je vult ze in de volgende stap."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
 ]
@@ -65,6 +65,16 @@ text_nl = """
 Jij beoordeelt het risico van deze machine en voert de betrouwbaarheidsgegevens van de gekozen onderdelen in. De poort is gehaald als elke functie haar vereiste niveau bereikt.
 Een poort leest alleen de getallen. Antwoorden die je kiest om hem groen te krijgen halen de poort en zakken voor een review, dus bewaar je redenering voor het technisch dossier.
 """
+how = [
+  "Bind the stop button and the three belt contactors by tag and enter a B10d for each. The parts here carry none: take it from the maker's data sheet, or assume one and record it as assumed.",
+  "There is no logic unit and one channel: remove the logic block, set the other two to category 1 with DCavg and CCF score 0, and state stop category 0.",
+  "Cycle s is how often the function operates, 600 s (every 10 minutes) by default, for the stop button too. Set your machine's real figure.",
+]
+how_nl = [
+  "Koppel de stopknop en de drie bandcontactoren op tag en voer voor elk een B10d in. De onderdelen hier hebben er geen: neem die uit het gegevensblad van de fabrikant, of neem er een aan en noteer dat.",
+  "Er is geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 met DCavg en CCF-score 0 en geef stopcategorie 0 aan.",
+  "Cycle s is hoe vaak de functie werkt, standaard 600 s (elke 10 minuten), ook voor de stopknop. Vul de echte waarde van je machine in.",
+]
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
 

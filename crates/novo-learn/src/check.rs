@@ -612,6 +612,16 @@ impl Check {
         }
     }
 
+    /// Whether the check asks for a meter reading somewhere in it.
+    pub fn has_measured(&self) -> bool {
+        match self {
+            Check::Measured(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_measured),
+            Check::Not(c) => c.has_measured(),
+            _ => false,
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -1356,7 +1366,11 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     };
     let text = match check.name.as_str() {
         "description" => Some(device.description.clone()).filter(|d| !d.is_empty()),
-        "part" => device.parts.first().map(|_| String::from("part")),
+        "part" => device
+            .parts
+            .first()
+            .and_then(|p| project.part(*p))
+            .map(|p| p.order_number.clone()),
         name => device.properties.get(name).map(|v| match v {
             Value::Bool(b) => b.to_string(),
             Value::Int(i) => i.to_string(),

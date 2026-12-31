@@ -123,6 +123,21 @@ fn project_defaults_fill_unmarked_components_and_are_labelled() {
         "ul508a.sccr-components",
         "=A1+CAB-K1 has no short-circuit rating",
     );
+    // The message names the Inspector's field and part property names that
+    // become the keys the check reads.
+    assert_fails(
+        &g,
+        "ul508a.sccr-components",
+        "enter SCCR on the device (Inspector), or add the property “SCCR kA” to its part,",
+    );
+    assert_eq!(
+        novo_parts::property_key("SCCR kA").as_deref(),
+        Some("sccr_ka")
+    );
+    assert_eq!(
+        novo_parts::property_key("Breaking capacity kA").as_deref(),
+        Some("breaking_capacity_ka")
+    );
     g.project_prop(
         "standards.ul508a.default_sccr_ka.contactor",
         Some(5.0.into()),

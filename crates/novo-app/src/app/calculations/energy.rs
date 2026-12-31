@@ -77,7 +77,7 @@ fn project_field(
     edits: &mut Vec<Edit>,
 ) {
     let eid = egui::Id::new(("energy_field", id));
-    if !ui.memory(|m| m.has_focus(eid)) {
+    if !crate::app::inspector::still_typing(ui.ctx(), eid) {
         *buffer = number_text(stored);
     }
     let r = ui.add(

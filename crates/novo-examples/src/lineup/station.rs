@@ -144,6 +144,9 @@ pub struct SignalGroup {
     pub count: usize,
     /// The remote I/O node these signals are wired at; empty for the main cabinet.
     pub node: String,
+    /// The other end is drawn elsewhere (a feeder's run command or feedback): the channel goes
+    /// to a continuation point of this name, with no field device of its own.
+    pub link: Option<String>,
 }
 
 /// A whole station: the signals and how the cards are cut.
@@ -165,6 +168,9 @@ pub struct PlcStation {
     pub ao_per_card: u16,
     /// One-way length of the cable from the main cabinet to each remote node, m (planning value).
     pub remote_cable_m: f64,
+    /// Signals (by name) whose channel is drawn but not wired to the machine it is meant for:
+    /// their pages say so.
+    pub open: Vec<String>,
 }
 
 /// A station with the usual choices: 16 digital channels, 4 analog inputs, 2 analog outputs per
@@ -185,6 +191,7 @@ impl Default for PlcStation {
             ai_per_card: 4,
             ao_per_card: 2,
             remote_cable_m: 20.0,
+            open: Vec::new(),
         }
     }
 }
@@ -361,6 +368,7 @@ struct Signal {
     kind: SignalKind,
     /// 0 for the main cabinet, else the remote node number.
     node: usize,
+    link: Option<String>,
     /// Index of the card among the cards of its family, and the channel on it.
     card: usize,
     channel: usize,
@@ -457,6 +465,7 @@ impl PlcStation {
                             },
                             kind: g.kind,
                             node,
+                            link: g.link.clone(),
                             card: n / size,
                             channel: n % size,
                         });
@@ -655,7 +664,7 @@ impl PlcStation {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(super::control_breaker(self.short_circuit_ka).0.into()),
         );
         let psu = match plan.psu_a {
             5 => ("Phoenix Contact", "2904601"),
@@ -684,7 +693,15 @@ impl PlcStation {
         );
 
         let mut counters = Counters::default();
-        draw_signals(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
+        draw_signals(
+            &mut s,
+            &signals,
+            0,
+            &plan.cards,
+            &card_tags,
+            &mut counters,
+            &self.open,
+        );
         lamps_on_the_door(&mut s);
 
         let main_location = s.cur.clone();
@@ -697,7 +714,15 @@ impl PlcStation {
             branches_page(&mut s, &r.branches, k);
             let card_tags = add_cards(&mut s, &r.cards, &r.name);
             card_supplies(&mut s, &r.cards, &card_tags, k);
-            draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
+            draw_signals(
+                &mut s,
+                &signals,
+                k,
+                &r.cards,
+                &card_tags,
+                &mut counters,
+                &self.open,
+            );
             lamps_on_the_door(&mut s);
         }
         s.cur = main_location;
@@ -792,8 +817,8 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f6
         ],
     );
     s.article(
-        "MCB-2P-C6",
-        &super::control_breaker(supply_ka),
+        super::control_breaker(supply_ka).0,
+        &super::control_breaker(supply_ka).1,
         (36.0, 90.0, 70.0),
         3.0,
         &[
@@ -876,7 +901,8 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f6
         );
     }
     let mut seen: Vec<&'static str> = Vec::new();
-    for sig in signals {
+    // A linked signal's device is drawn (and listed) on the other side.
+    for sig in signals.iter().filter(|g| g.link.is_none()) {
         if let Some((id, desc, loss)) = field_article(sig.kind, &sig.name)
             && !seen.contains(&id)
         {
@@ -1187,8 +1213,14 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
     );
 }
 
-/// A continuation point of the PROFINET line, joined by name to the one on the other page.
-fn link(s: &mut Draft, page: &str, at: (f64, f64), name: &str, leaves_down: bool) -> String {
+/// A continuation point, joined by name to the one on the other page.
+pub(super) fn link(
+    s: &mut Draft,
+    page: &str,
+    at: (f64, f64),
+    name: &str,
+    leaves_down: bool,
+) -> String {
     let mut e = s.base("interruption", 'f', page, at);
     e.name = Some(name.to_owned());
     e.leaves_down = leaves_down;
@@ -1309,6 +1341,7 @@ fn draw_signals(
     cards: &[PlannedStationCard],
     card_tags: &[String],
     counters: &mut Counters,
+    open: &[String],
 ) {
     if !signals.iter().any(|g| g.node == node) {
         return;
@@ -1335,10 +1368,21 @@ fn draw_signals(
             for (j, sig) in chunk.iter().enumerate() {
                 let card = &card_tags[first + sig.card];
                 draw_signal(s, &page, &x1, card, f, j, sig, pots(node)[1], counters);
+                if open.contains(&sig.name) {
+                    let y = if f == Family::Dq { 112.0 } else { 154.0 };
+                    s.text(&page, "NOT WIRED", (32.0 + 36.0 * j as f64, y));
+                }
+            }
+            if chunk.iter().any(|g| open.contains(&g.name)) {
+                let y = if f == Family::Dq { 128.0 } else { 170.0 };
+                s.text(&page, NOT_WIRED, (40.0, y));
             }
         }
     }
 }
+
+/// Said on a page with a channel that does not reach its machine.
+const NOT_WIRED: &str = "NOT WIRED: this channel is not connected to the machine's own circuit, so it does not work as drawn. Wire it there by hand.";
 
 /// Said on every analog output page: the station draws no field device for these (PW-B-236).
 const AO_FIELD_SIDE_OPEN: &str =
@@ -1379,6 +1423,28 @@ fn draw_signal(
     counters: &mut Counters,
 ) {
     let ch_name = format!("{} {}", family.code(), sig.channel);
+    if let Some(name) = &sig.link {
+        let x = 40.0 + 36.0 * j as f64;
+        let output = family == Family::Dq;
+        let symbol = if output {
+            "iec/plc/digital_output"
+        } else {
+            "iec/plc/digital_input"
+        };
+        let (ch_y, to_y) = if output { (40.0, 100.0) } else { (132.0, 72.0) };
+        let ch = s.channel(page, card, &ch_name, symbol, (x, ch_y));
+        s.name_channel(&ch, &sig.name);
+        let to = link(s, page, (x, to_y), name, !output);
+        s.wire(
+            page,
+            &format!("{ch}:1"),
+            &format!("{to}:1"),
+            0.75,
+            &[],
+            None,
+        );
+        return;
+    }
     match sig.kind {
         SignalKind::DiNo | SignalKind::DiNc => {
             let (symbol, p1, p2) = if sig.kind == SignalKind::DiNo {

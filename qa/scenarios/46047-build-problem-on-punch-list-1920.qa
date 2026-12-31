@@ -1,0 +1,31 @@
+@title (1920) Build mode: the text of a raised problem is read on the punch list
+@area Cabinet
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# B7-855: the punch list showed only a cut-off title; the typed text was nowhere on screen.
+open qa/fixtures/door-cutouts.novo
+wait 20
+click_text Reports
+wait 5
+click_text "Build mode..."
+wait 30
+click_text "Done" Button
+wait 10
+click_text "Done" Button
+wait 10
+click_text "Problem…" Button
+wait 10
+text Rail is 4 mm too short for the last breaker
+wait 5
+click_text "Raise problem" Button
+wait 10
+expect "1 problem"
+key Escape
+wait 10
+click_text Commissioning
+wait 25
+click_text Punch
+wait 15
+expect "Rail is 4 mm too short for the last breaker"
+shot punch
+check_layout

@@ -140,6 +140,7 @@ impl Design {
                     kind,
                     count,
                     node: String::new(),
+                    link: None,
                 })
                 .collect(),
             spare_percent: station.spare_percent,
@@ -422,6 +423,7 @@ fn form(ui: &mut egui::Ui, design: &mut Design) {
             kind: SignalKind::DiNo,
             count: 1,
             node: String::new(),
+            link: None,
         });
     }
     ui.add_space(6.0);

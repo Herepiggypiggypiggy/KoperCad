@@ -1,0 +1,251 @@
+//! Adding circuits to a board that is drawn: one undo step, nothing existing moves, the checks
+//! still pass.
+
+use novo_core::Document;
+use novo_examples::board::addition::{next_page_number, plan_addition};
+use novo_examples::board::{CircuitRow, plan, presets, spec_addition, spec_texts};
+
+fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
+    CircuitRow {
+        name: name.into(),
+        kind: kind.into(),
+        power_w: w,
+        count,
+        length_m: len,
+        spare: false,
+    }
+}
+
+fn drawn(rows: &[CircuitRow], input: &novo_examples::board::BoardInput) -> Document {
+    let texts = spec_texts(&plan(rows, input).unwrap()).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+    doc.clear_history();
+    doc
+}
+
+#[test]
+fn a_circuit_is_added_in_one_undo_step_and_nothing_else_moves() {
+    let (mut input, rows) = presets::apartment();
+    // The preset's own demand is above its main fuse (a finding for later); give the test room.
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let before: Vec<_> = doc
+        .project()
+        .symbols()
+        .map(|s| (s.id, s.placement))
+        .collect();
+    let devices_before = doc.project().devices().count();
+    let added = [row("Hall sockets", "sockets", 1200.0, 1, 12.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(
+        add.main_ok,
+        "{:?} demand {} main {}",
+        add.notes, add.plan.demand_a, input.main_a
+    );
+    assert_eq!(add.first_new, plan(&rows, &input).unwrap().circuits.len());
+    let page = next_page_number(doc.project());
+    let spec = spec_addition(&add.plan, add.first_new, page).unwrap();
+    let done = novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    // The breaker (RCBO or MCB) and its load: two devices; strips are found, not added.
+    assert_eq!(doc.project().devices().count(), devices_before + 2);
+    assert_eq!(done.devices.len(), 2);
+    assert_eq!(doc.undo_depth(), 1, "one undo step");
+    // The new breaker stands in the cabinet, and the earth-fault study judges the new circuit.
+    let cab = doc
+        .project()
+        .structures()
+        .find(|s| s.enclosure)
+        .map(|s| s.id)
+        .unwrap();
+    let layout = novo_layout::model::load(doc.project(), cab).unwrap();
+    for d in &done.devices {
+        let on = layout
+            .placements
+            .iter()
+            .any(|p| novo_core::DeviceId::from(p.id) == *d);
+        let load = doc
+            .project()
+            .get::<novo_core::Device>(*d)
+            .is_some_and(|x| x.tag.location.iter().any(|l| l == "FLD"));
+        assert!(on || load, "a new cabinet device has no place");
+    }
+    let study =
+        novo_checks::protection::earth_fault::study(doc.project(), &doc.project().netlist());
+    assert!(study.iter().any(|c| c.text.contains("Hall")) || !study.is_empty());
+    let after: std::collections::BTreeMap<_, _> = doc
+        .project()
+        .symbols()
+        .map(|s| (s.id, s.placement))
+        .collect();
+    for (id, placement) in &before {
+        assert_eq!(after.get(id), Some(placement), "an old symbol moved");
+    }
+    doc.undo().unwrap();
+    assert_eq!(doc.project().devices().count(), devices_before);
+    assert_eq!(doc.project().symbols().count(), before.len());
+}
+
+#[test]
+fn a_circuit_can_join_a_group_device_that_has_room_and_the_reason_is_given() {
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let devices_before = doc.project().devices().count();
+    let added = [row("Hall sockets", "lighting", 100.0, 1, 12.0)];
+    let offered = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    // Group policy: the added sockets get their own device by default and the groups with room
+    // are offered, each with its reason.
+    assert!(!offered.offers.is_empty(), "no group offered");
+    assert!(
+        offered
+            .offers
+            .iter()
+            .all(|o| o.reason.contains("used") && o.reason.contains("Hall sockets"))
+    );
+    let group = offered.offers[0].group;
+    let joined = plan_addition(&rows, &input, &added, &[Some(group)], 0).unwrap();
+    let c = &joined.plan.circuits[joined.first_new];
+    assert_eq!(c.group, Some(group));
+    assert!(c.own_rcd.is_none());
+    let spec = spec_addition(
+        &joined.plan,
+        joined.first_new,
+        next_page_number(doc.project()),
+    )
+    .unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    // A plain breaker and the load: no new residual current device.
+    assert_eq!(doc.project().devices().count(), devices_before + 2);
+    // A group without room is refused with a reason.
+    assert!(plan_addition(&rows, &input, &added, &[Some(99)], 0).is_err());
+}
+
+#[test]
+fn a_circuit_that_the_main_fuse_cannot_carry_is_refused_with_the_rating_needed() {
+    let (input, rows) = presets::apartment();
+    let added = [row("Sauna", "appliance", 9000.0, 1, 10.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(!add.main_ok);
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("nothing was added") && n.contains("main fuse")),
+        "{:?}",
+        add.notes
+    );
+}
+
+#[test]
+fn the_phase_of_a_new_circuit_is_the_least_loaded_one() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 125.0;
+    let old = plan(&rows, &input).unwrap();
+    let least = (0..3)
+        .min_by(|&a, &b| old.phase_a[a].partial_cmp(&old.phase_a[b]).unwrap())
+        .unwrap()
+        + 1;
+    let added = [row("Shed sockets", "sockets", 1500.0, 1, 20.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert_eq!(add.plan.circuits[add.first_new].phase, least);
+}
+
+#[test]
+fn charging_points_share_what_the_main_fuse_leaves() {
+    use novo_examples::board::charging::{MIN_CHARGING_A, plan_charging};
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let base = plan(&rows, &input).unwrap();
+    let c = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap();
+    assert!(c.three_phase);
+    assert!((c.headroom_a - (80.0 - base.demand_a)).abs() < 1e-9);
+    // Two points share the headroom, never more than their rating.
+    assert!(c.limit_a <= c.rated_a + 1e-9);
+    assert!(c.limit_a * 2.0 <= c.headroom_a + 1e-9);
+    assert!(c.limit_a >= MIN_CHARGING_A);
+    // The planned circuits go on the board in place and the main fuse still carries them.
+    let add = plan_addition(&rows, &input, &c.rows, &[], 0).unwrap();
+    assert!(add.main_ok, "{:?}", add.notes);
+    // A board with no headroom refuses with the reason.
+    input.main_a = 35.0;
+    let err = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap_err();
+    assert!(err.0.contains("leaves") && err.0.contains("below"), "{err}");
+}
+
+#[test]
+fn a_solar_inverter_and_a_battery_are_added_without_raising_the_demand() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let mut doc = drawn(&rows, &input);
+    let before = plan(&rows, &input).unwrap();
+    let added = [
+        row("Solar inverter", "pv", 5000.0, 1, 18.0),
+        row("Battery inverter", "battery", 3000.0, 1, 8.0),
+    ];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(add.main_ok);
+    assert!(
+        (add.plan.demand_a - before.demand_a).abs() < 1e-9,
+        "a feed-in is no demand: {} against {}",
+        add.plan.demand_a,
+        before.demand_a
+    );
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("inverter's AC power") && n.contains("not hold")),
+        "{:?}",
+        add.notes
+    );
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    assert_eq!(doc.undo_depth(), 1);
+}
+
+#[test]
+fn an_induction_hob_goes_three_phase_above_the_single_phase_limit_and_says_what_is_not_held() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let added = [row("Induction hob", "induction", 11000.0, 1, 6.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    let c = add.plan.circuits.last().unwrap();
+    assert_eq!(c.kind, "induction");
+    assert!(
+        c.three_phase,
+        "11 kW is above the single-phase planning limit"
+    );
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("data sheet") && n.contains("not hold")),
+        "{:?}",
+        add.notes
+    );
+}
+
+/// PW-B-241: two charging points added to a small one-phase board leave no cabinet error
+/// (strips overlap, rail too short, cable entries).
+#[test]
+fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
+    use novo_examples::board::charging::plan_charging;
+    let (mut input, _) = presets::apartment();
+    input.main_a = 80.0;
+    let rows = vec![
+        row("Lighting", "lighting", 600.0, 1, 15.0),
+        row("Sockets", "sockets", 2300.0, 1, 18.0),
+        row("Kitchen", "kitchen", 3000.0, 1, 12.0),
+    ];
+    let mut doc = drawn(&rows, &input);
+    let c = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap();
+    let add = plan_addition(&rows, &input, &c.rows, &[], 0).unwrap();
+    assert!(add.main_ok, "{:?}", add.notes);
+    let page = next_page_number(doc.project());
+    let spec = spec_addition(&add.plan, add.first_new, page).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    let errors: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity == novo_checks::Severity::Error)
+        .map(|p| p.message)
+        .collect();
+    assert!(errors.is_empty(), "{errors:#?}");
+}

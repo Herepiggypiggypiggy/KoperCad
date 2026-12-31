@@ -38,8 +38,10 @@ click_text "Hint (1 / 3)"
 wait 10
 shot find-hint
 check_layout
-try click_text "Do it for me"
+click_tag -K1 8
 wait 40
+try click_text "Next"
+wait 20
 shot repair
 expect "Repair it"
 check_layout
@@ -60,7 +62,15 @@ wait 40
 shot verify
 expect "Prove the repair"
 check_layout
-try click_text "Do it for me"
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+try click_text "Next"
 wait 40
 shot written
 expect "fault report"

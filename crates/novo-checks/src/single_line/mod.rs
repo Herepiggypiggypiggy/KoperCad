@@ -408,8 +408,7 @@ fn boxes(
         let item = &items[*item_index];
         let device = project.device(item.device);
         let id = nodes.len();
-        let rated = project
-            .rated_current_a(item.device)
+        let rated = crate::calc_checks::rating_a(project, item.device)
             .or_else(|| device_number(project, item.device, crate::calc_checks::SETTING_MAX_A))
             .or_else(|| device_number(project, item.device, keys::FLC_A))
             .or_else(|| {

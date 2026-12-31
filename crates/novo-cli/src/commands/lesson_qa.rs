@@ -13,6 +13,9 @@ use novo_learn::lesson::{Lesson, SolveOp, Step};
 use novo_symbols::Library;
 use novo_workflow::keymap::Keymap;
 
+/// The steps "Do it for me" cannot do, one `lesson/step` a line. The app's test keeps it exact.
+const STUCK: &str = include_str!("../../../../assets/lessons/do-it-for-me-stops.txt");
+
 /// A generated scenario and what it could not do by real input.
 pub(crate) struct Walk {
     pub text: String,
@@ -671,6 +674,16 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
             // Next does not skip the new one.
             let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
+            if !step.solve.is_empty() {
+                // "Do it for me" never skips on its own: at a step it cannot do it stays and
+                // says so. A listed one is skipped by hand; any other fails the walk.
+                let listed = format!("{}/{}", lesson.id, step.id);
+                let _ = if STUCK.lines().any(|l| l == listed) {
+                    writeln!(text, "try click_text \"Skip step\"\nwait 25")
+                } else {
+                    writeln!(text, "expect_not \"I can't do this step for you\"")
+                };
+            }
         } else {
             real += 1;
             text.push_str(&body);

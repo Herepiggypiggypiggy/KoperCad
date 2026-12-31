@@ -41,9 +41,7 @@ fn too_small(doc: &Document) -> (usize, Vec<String>) {
             };
             let size = TERMINAL_SIZES
                 .iter()
-                .find(|s| {
-                    [Some(s.feed_through), s.blue, Some(s.protective_earth)].contains(&Some(order))
-                })
+                .find(|s| [Some(s.feed_through), s.blue, s.protective_earth].contains(&Some(order)))
                 .unwrap_or_else(|| panic!("unknown block {order}"));
             seen += 1;
             if mm2 > size.nominal_mm2 + 1e-9 {

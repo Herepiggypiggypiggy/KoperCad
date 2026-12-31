@@ -56,9 +56,25 @@ wait 24
 note step 6 inject-weld
 expect "Put the welded power contact in"
 shot 06-inject-weld-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 10
+pick_entry defects.kind "Contact welded closed"
+pick_entry defects.device "-K1"
+click_anchor defects.inject
+wait 12
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S0
+wait 12
+wait 12
 shot 06-inject-weld-after
 check_layout
 wait 90

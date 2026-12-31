@@ -405,7 +405,7 @@ fn no_two_channels_of_a_card_share_a_terminal() {
     let found = index.issues().iter().find(|i| shared(i)).expect("reported");
     assert_eq!(
         found.message(doc.project()),
-        "DI 0, DI 1 are all on terminal 1 of -A2: delete the channel symbols and place them again"
+        "DI 0, DI 1 are all on terminal 1 of -A2"
     );
     assert!(!found.is_error());
 }

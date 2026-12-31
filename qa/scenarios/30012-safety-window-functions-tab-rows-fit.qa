@@ -1,0 +1,38 @@
+@title Safety functions window: the Functions tab rows fit a docked pane (no clipped fields)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text Safety meets the drive
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+key ctrl+k
+wait 4
+text safety functions
+wait 6
+key Enter
+wait 30
+click_text "New safety function"
+wait 20
+scroll 1100 550 -400
+wait 10
+shot functions-a
+scroll 1100 550 -400
+wait 10
+shot functions-b
+scroll 1100 550 -400
+wait 10
+shot functions-c
+scroll 1100 550 -400
+wait 10
+shot functions-d
+scroll 1100 550 -400
+wait 10
+shot functions-e
+scroll 1100 550 -400
+wait 10
+shot functions-f
+check_layout

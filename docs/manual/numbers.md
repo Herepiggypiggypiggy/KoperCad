@@ -5,7 +5,7 @@ Some numbers in KoperCAD are exact (counts, tags, lengths you typed, a parts lis
 | Number | Label in the program | What to know |
 | --- | --- | --- |
 | Cable and wire ampacity, voltage drop tables | planning value | From published knowledge, not checked against the licensed standard text. Confirm the clause in your copy before relying on a number. |
-| PFHd, performance level | model, not exact | PFHd for categories 2 to 4 is a closed-form estimate. The ISO 13849-1 Table K.1 values are not used. Check functions that matter with SISTEMA or the standard. |
+| PFHd, performance level | model, not exact | PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent). Check functions that matter with SISTEMA or the standard. |
 | Heat, airflow, device temperatures | model, not validated | A physical model with a stated accuracy. |
 | Motor start speed and current | estimated | Standard induction-motor model from the nameplate. |
 | Wire lengths before routing | ~ estimate | Distance on the schematic plus service loops. |
@@ -35,7 +35,7 @@ The ampacity tables are built-in values for copper PVC and XLPE cables from 1.5 
 
 ## Functional safety
 
-PFHd and performance level for categories 2 to 4 use a closed-form estimate, not the ISO 13849-1 Table K.1 values. For Category B and 1 the numbers follow from the inputs. Treat the result as a first look, and use SISTEMA or the standard's tables for the function you will certify.
+PFHd and performance level for categories 2 to 4 use a closed-form estimate, not the ISO 13849-1 Table K.1 values, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent). For Category B and 1 the numbers follow from the inputs. Treat the result as a first look, and use SISTEMA or the standard's tables for the function you will certify.
 
 ## Motor start
 

@@ -92,6 +92,8 @@ pub(in crate::app) struct Card {
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
+    /// "Do it for me" could not do this step and it is not done yet.
+    stuck: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
     /// The finished version is on the page and the learner's own drawing is kept.
@@ -138,6 +140,7 @@ struct Words {
     stop: String,
     skip: String,
     do_it: String,
+    stuck: String,
     next: String,
     restart: String,
     restart_confirm: String,
@@ -221,6 +224,9 @@ impl NovoApp {
             d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
             d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
         });
+        if self.learn.window {
+            self.learn.cheer = None;
+        }
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -229,6 +235,7 @@ impl NovoApp {
         self.pointer(ctx, canvas);
         self.learn_demo_overlay(ctx, canvas);
         self.lesson_log_pane(ctx, canvas);
+        self.learn_draw_cheer(ctx, canvas);
         let Some(mut card) = self.card() else {
             return;
         };
@@ -424,6 +431,7 @@ impl NovoApp {
             stop: say("demo_stop"),
             skip: say("skip_step"),
             do_it: say("do_it_for_me"),
+            stuck: say("do_it_stuck"),
             next: say("next"),
             restart: say("restart_lesson"),
             restart_confirm: say("restart_confirm"),
@@ -500,6 +508,8 @@ impl NovoApp {
             Vec::new()
         };
         let step = run.step();
+        let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
+        let stuck = stuck && self.learn.stuck_on.is_some() && self.learn.hand.is_none();
         Some(Card {
             header,
             counter,
@@ -570,7 +580,8 @@ impl NovoApp {
             course_done,
             next_course,
             skipped,
-            skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            skip_does_it: !stuck && step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            stuck,
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
                     .learn
@@ -1093,6 +1104,9 @@ impl NovoApp {
                     return None;
                 }
                 let rect = self.target_rect(&t, canvas)?;
+                if !sheet && self.learn.scrolled_away.contains(&rect) {
+                    return None;
+                }
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
                 let end =
@@ -1458,6 +1472,9 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
     // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
     let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
     if !card.can_next && !asking {
+        if card.stuck {
+            ui.label(&card.words.stuck);
+        }
         ui.horizontal(|ui| {
             if ui
                 .button(if card.skip_does_it {
@@ -1503,6 +1520,20 @@ pub(in crate::app) fn chip_button(
 
 /// The right-click menu or the search field, while one is open over the sheet.
 fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    // An open menu (the app menu, a menu of the bar) lies over the sheet as well (B7-381).
+    let menus: Vec<egui::Rect> = if egui::Popup::is_any_open(ctx) {
+        ctx.memory(|m| {
+            m.areas()
+                .visible_layer_ids()
+                .into_iter()
+                .filter(|layer| layer.order == egui::Order::Foreground)
+                .filter_map(|layer| m.area_rect(layer.id))
+                .filter(|r| r.width() >= 150.0 && r.height() >= 100.0)
+                .collect()
+        })
+    } else {
+        Vec::new()
+    };
     ["novo-editor-context", "command_field"]
         .into_iter()
         .map(egui::Id::new)
@@ -1516,6 +1547,7 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
                     .flatten()
             })
         })
+        .chain(menus)
         .collect()
 }
 
@@ -1543,7 +1575,16 @@ fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
 /// One chip of a step's text with what is written against it, as one label, so a full stop or a
 /// comma never starts a line on its own (B7-470). `whole` keeps the chip on one line.
 fn piece(ui: &mut egui::Ui, chip: egui::RichText, tail: &str, whole: bool) -> egui::Response {
-    let wrap = if whole || !tail.is_empty() {
+    // A name longer than the card's line wraps, or it is cut off at the edge (walk FW-4).
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let text = format!("{}{tail}", chip.text());
+    let width = ui
+        .painter()
+        .layout_no_wrap(text, font, ui.visuals().text_color())
+        .size()
+        .x;
+    let too_long = width > ui.max_rect().width();
+    let wrap = if !too_long && (whole || !tail.is_empty()) {
         egui::TextWrapMode::Extend
     } else {
         egui::TextWrapMode::Wrap

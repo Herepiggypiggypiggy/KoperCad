@@ -61,6 +61,7 @@ pub const LET_THROUGH_I2T: &str = "let_through_i2t";
 pub const LET_THROUGH_I2T_SOURCE: &str = "let_through_i2t_source";
 pub const SETTING_MIN_A: &str = "setting_min_a";
 pub const SETTING_MAX_A: &str = "setting_max_a";
+const RATED_CURRENT_A: &str = "rated_current_a";
 pub const AC3_CURRENT_A: &str = "ac3_current_a";
 pub const MAX_SCPD_A: &str = "max_scpd_a";
 pub const INSTANTANEOUS_TRIP_A: &str = "instantaneous_trip_a";
@@ -86,7 +87,8 @@ const DEFAULT_SUPPLY_VOLTAGE: f64 = 400.0;
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     voltage_drop(cx, netlist, out);
     breaking_capacity(cx, netlist, out);
-    disconnection_checks(cx, netlist, out);
+    let circuits = disconnection_checks(cx, netlist, out);
+    not_checked(cx, netlist, &circuits, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
     motor_start_dip(cx, netlist, out);
@@ -109,8 +111,78 @@ pub(crate) fn text<'a>(properties: &'a Properties, key: &str) -> Option<&'a str>
     }
 }
 
-/// A number on a device, else on the first of its parts that has it.
+/// Where the rating of a device came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RatingSource {
+    /// `rated_current_a` on the device or its part.
+    Stated,
+    /// No rating stated: the top of the setting range (an adjustable motor
+    /// breaker or relay states only its range).
+    TopOfRange,
+    /// Only a planning estimate on the device.
+    Estimate,
+}
+
+/// The rating `In` of a device for the checks: what it or its part states,
+/// else a planning estimate on the device, else the top of its setting range.
+/// `None` means a check that needs `In` cannot judge the device, and must say so.
+pub(crate) fn rating(project: &Project, device: DeviceId) -> Option<(f64, RatingSource)> {
+    let valid = |a: &f64| a.is_finite() && *a > 0.0;
+    let data = project.device(device)?;
+    let estimated = is_estimate(&data.properties, RATED_CURRENT_A);
+    let on_device = number(&data.properties, RATED_CURRENT_A).filter(valid);
+    let on_part = data
+        .parts
+        .iter()
+        .filter_map(|p| project.part(*p))
+        .find_map(|p| number(&p.properties, RATED_CURRENT_A))
+        .filter(valid);
+    // A planning estimate never hides a figure that was read from something.
+    let stated = if estimated {
+        on_part
+    } else {
+        on_device.or(on_part)
+    };
+    stated
+        .map(|a| (a, RatingSource::Stated))
+        .or_else(|| on_device.map(|a| (a, RatingSource::Estimate)))
+        .or_else(|| {
+            device_number(project, device, SETTING_MAX_A)
+                .filter(valid)
+                .map(|a| (a, RatingSource::TopOfRange))
+        })
+}
+
+/// [`rating`] without its source.
+pub(crate) fn rating_a(project: &Project, device: DeviceId) -> Option<f64> {
+    rating(project, device).map(|(a, _)| a)
+}
+
+/// The sentence that names the assumption when `In` is the top of the setting
+/// range, for the detail of a finding.
+pub(crate) fn rating_note(project: &Project, device: DeviceId) -> Option<String> {
+    match rating(project, device)? {
+        (a, RatingSource::TopOfRange) => Some(format!(
+            "In taken as {} A, the top of the setting range",
+            crate::calc::num(a)
+        )),
+        _ => None,
+    }
+}
+
+/// A number on a device, else on the first of its parts that has it. The rated
+/// current goes through [`rating`].
 pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
+    if key == RATED_CURRENT_A {
+        return rating_a(project, device);
+    }
+    stored_number(project, device, key)
+}
+
+/// [`device_number`] without the fallback of [`rating`]: only what the device
+/// or its part holds under `key`. For the planner, which writes down what is
+/// missing.
+pub(crate) fn stored_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
     let part = || {
         device
@@ -474,7 +546,7 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .devices_on_net(project, net)
                     .into_iter()
                     .filter(|d| !only_auxiliary_of_protector(project, netlist, net, *d))
-                    .filter_map(|d| project.rated_current_a(d))
+                    .filter_map(|d| crate::calc_checks::rating_a(project, d))
                     .filter(|a| *a > 0.0)
                     .min_by(f64::total_cmp)
             });
@@ -653,7 +725,11 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
 /// Automatic disconnection on an earth fault, one problem per protective
 /// device whose circuit is shown not to disconnect in time, from the loop
 /// study of [`earth_fault`](crate::protection::earth_fault).
-fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+fn disconnection_checks(
+    cx: &Context<'_>,
+    netlist: &Netlist,
+    out: &mut Vec<Problem>,
+) -> Vec<crate::protection::earth_fault::EarthFault> {
     let circuits = crate::protection::earth_fault::study(cx.project, netlist);
     for finding in crate::protection::earth_fault::rcd_findings(cx.project, &circuits) {
         let mut problem = Problem::new(
@@ -668,17 +744,21 @@ fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Probl
         };
         out.push(problem);
     }
-    for circuit in circuits {
+    for circuit in &circuits {
         if circuit.status != crate::calc::circuit::Status::Fail {
             continue;
         }
         // Without a feeder the supply is taken to sit at this device's line
         // side: the real earth-fault current can be lower.
-        let basis = if circuit.includes_feeder {
+        let mut basis = if circuit.includes_feeder {
             "includes the supply and what feeds the device"
         } else {
             "feeder impedance upstream of the device is not included"
-        };
+        }
+        .to_owned();
+        if let Some(note) = rating_note(cx.project, circuit.device) {
+            basis = format!("{basis}; {note}");
+        }
         let mut at = marks(cx, circuit.device);
         if let Some(wire) = circuit.far_wire {
             at.push(AnyId::Wire(wire));
@@ -686,9 +766,211 @@ fn disconnection_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Probl
         let mut problem = Problem::new(
             ProblemKind::DisconnectionTime,
             at,
-            short_disconnection(&circuit),
+            short_disconnection(circuit),
         );
         problem.detail = Some(format!("{} ({basis}) (planning value)", circuit.text));
+        out.push(problem);
+    }
+    circuits
+}
+
+/// The devices one cause left unjudged.
+#[derive(Default)]
+struct Unjudged {
+    tags: BTreeSet<String>,
+    at: Vec<AnyId>,
+    /// What to fill in, then each device's own reason where they differ.
+    why: BTreeSet<String>,
+}
+
+/// What could not be judged, by (check, cause).
+type NotJudged = std::collections::BTreeMap<(&'static str, &'static str), Unjudged>;
+
+fn note(
+    cx: &Context<'_>,
+    found: &mut NotJudged,
+    device: DeviceId,
+    check: &'static str,
+    cause: &'static str,
+    why: String,
+) {
+    let tag = cx
+        .project
+        .device(device)
+        .map(|d| d.tag.to_string())
+        .unwrap_or_default();
+    let group = found.entry((check, cause)).or_default();
+    if group.tags.insert(tag) {
+        group.at.extend(marks(cx, device));
+    }
+    group.why.insert(why);
+}
+
+/// The cause of an unknown earth fault verdict, from its sentence.
+fn earth_fault_cause(text: &str) -> &'static str {
+    if text.contains("fault loop is unknown") {
+        "fault loop unknown"
+    } else if text.contains("trip behaviour") {
+        "trip behaviour unknown"
+    } else if text.contains("electrode") {
+        "earth electrode or first-fault current missing"
+    } else if text.contains("length or cross-section") {
+        "wires without length or cross-section"
+    } else {
+        "data missing"
+    }
+}
+
+/// One line for each cause that left devices unjudged, naming them: a device
+/// left out in silence reads as one that passed, and a line for every device
+/// buries the findings.
+fn not_checked(
+    cx: &Context<'_>,
+    netlist: &Netlist,
+    circuits: &[crate::protection::earth_fault::EarthFault],
+    out: &mut Vec<Problem>,
+) {
+    let project = cx.project;
+    let supply = supply_max_ka(project);
+    let mut found = NotJudged::new();
+    let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !done.insert(device) {
+            continue;
+        }
+        let rated = rating(project, device).is_some();
+        if !rated {
+            note(
+                cx,
+                &mut found,
+                device,
+                "earth fault, cable rating and selectivity",
+                "rated current missing",
+                "Enter Rated current in the Inspector, or choose a part that states a rating or a \
+                 setting range."
+                    .to_owned(),
+            );
+        }
+        for circuit in circuits.iter().filter(|c| c.device == device) {
+            if circuit.status == crate::calc::circuit::Status::Unknown {
+                note(
+                    cx,
+                    &mut found,
+                    device,
+                    "earth fault",
+                    earth_fault_cause(&circuit.text),
+                    circuit.text.clone(),
+                );
+            }
+        }
+        let relay = symbol
+            .symbol
+            .0
+            .rsplit('/')
+            .next()
+            .is_some_and(|n| n.starts_with("overload_relay"));
+        let estimate = project
+            .device(device)
+            .and_then(|d| number(&d.properties, BREAKING_CAPACITY_KA));
+        if supply.is_some()
+            && !relay
+            && estimate.is_none()
+            && breaking_ka(project, device).is_none()
+        {
+            note(
+                cx,
+                &mut found,
+                device,
+                "breaking capacity",
+                "not stated",
+                "Enter it on the device, or choose a part that states it.".to_owned(),
+            );
+        }
+        // Without a rating the first line already names the cable rating.
+        if !rated {
+            continue;
+        }
+        let wires: Vec<_> = device_conductors(cx, netlist, device)
+            .into_iter()
+            .filter_map(|c| project.wire(c.wire))
+            .filter(|w| carries_load(project, netlist, w))
+            .collect();
+        if wires.is_empty() {
+            continue;
+        }
+        let sized: Vec<_> = wires
+            .iter()
+            .filter(|w| wire_section(project, w).is_some())
+            .collect();
+        if sized.is_empty() {
+            note(
+                cx,
+                &mut found,
+                device,
+                "cable rating",
+                "no cross-section on the wires",
+                "Select the wires and enter the cross-section.".to_owned(),
+            );
+        } else if sized
+            .iter()
+            .all(|w| installation_method_text(project, w).is_none())
+        {
+            note(
+                cx,
+                &mut found,
+                device,
+                "cable rating",
+                "no installation method on the wires",
+                "State the installation method on the wires. Until then only a wire that is too \
+                 thin under every method is reported."
+                    .to_owned(),
+            );
+        }
+    }
+    // A motor with neither a current nor a power: its overload and
+    // short-circuit protection are compared with nothing.
+    for Upstream {
+        motor,
+        found: upstream,
+        ..
+    } in upstream_of_motors(project, netlist, true)
+    {
+        if upstream.is_empty()
+            || stated_current(project, motor).is_some()
+            || ["power_kw", "rated_power_kw"]
+                .iter()
+                .any(|k| device_number(project, motor, k).is_some_and(|p| p > 0.0))
+        {
+            continue;
+        }
+        note(
+            cx,
+            &mut found,
+            motor,
+            "overload and starter coordination",
+            "no current or power",
+            "Enter Rated current or power_kw on the motor, or choose a part that states it."
+                .to_owned(),
+        );
+    }
+    for ((check, cause), group) in found {
+        let n = group.tags.len();
+        let tags: Vec<String> = group.tags.into_iter().collect();
+        let mut problem = Problem::new(
+            ProblemKind::NotChecked,
+            group.at,
+            format!(
+                "{n} {} not checked for {check}: {cause}",
+                if n == 1 { "device" } else { "devices" }
+            ),
+        );
+        problem.severity = Severity::Info;
+        // The first line is the devices: the Issues list shows it under the message.
+        let why: Vec<String> = group.why.into_iter().collect();
+        problem.detail = Some(format!("{}\n{}", tags.join(", "), why.join("\n")));
         out.push(problem);
     }
 }
@@ -725,6 +1007,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let feeds = crate::feeding::Feeds::new(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    let first = out.len();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
@@ -848,6 +1131,25 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 }
                 out.push(found);
             }
+        }
+    }
+    name_the_wire_where_rows_repeat(project, &mut out[first..]);
+}
+
+/// Three poles behind one fuse give three findings in the same words: each
+/// then says which wire it means (B7-703).
+fn name_the_wire_where_rows_repeat(project: &Project, rows: &mut [Problem]) {
+    let mut times: std::collections::BTreeMap<String, usize> = Default::default();
+    for row in rows.iter() {
+        *times.entry(row.message.clone()).or_default() += 1;
+    }
+    for row in rows.iter_mut().filter(|r| times[&r.message] > 1) {
+        let number = row.at.iter().find_map(|id| match id {
+            AnyId::Wire(wire) => project.wire(*wire)?.number.clone(),
+            _ => None,
+        });
+        if let Some(number) = number.filter(|n| !n.is_empty()) {
+            row.message.push_str(&format!(" (wire {number})"));
         }
     }
 }
@@ -1181,7 +1483,7 @@ pub(crate) fn assumed_trip_note(message: String, assumed: bool) -> String {
     }
 }
 
-fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
+pub(crate) fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/drives/frequency_converter")
 }
 
@@ -1199,6 +1501,11 @@ fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
 struct Upstream<'a> {
     motor: DeviceId,
     found: BTreeMap<Role, &'a SymbolInstance>,
+    /// Behind an autotransformer every contactor carries the motor's current (line, transformer
+    /// and run contactor), not only the first one met. Empty for every other starter.
+    contactors: Vec<DeviceId>,
+    /// Those of them that switch the autotransformer and are open while the motor runs.
+    on_transformer: BTreeSet<DeviceId>,
 }
 
 fn upstream_of_motors<'a>(
@@ -1242,6 +1549,58 @@ fn upstream_of_motors<'a>(
         nets
     };
 
+    // Tap-side net -> line-side nets, so the walk goes on through an autotransformer starter.
+    // A starter also has a contactor that joins the motor to the line directly; a transformer
+    // that only matches a voltage has none, and the motor's current stops at it.
+    let contactors_onto = |net: NetId| {
+        feeders
+            .get(&net)
+            .into_iter()
+            .flatten()
+            .filter(|s| role_of(s) == Some(Role::Contactor))
+    };
+    let mut through: HashMap<NetId, Vec<NetId>> = HashMap::new();
+    // Nets on the line side of a starter's transformer: a contactor onto one of them switches
+    // the transformer and is open while the motor runs.
+    let mut transformer_inputs: BTreeSet<NetId> = BTreeSet::new();
+    for symbol in project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/transformers/autotransformer"))
+    {
+        let side = |mark: char| -> Vec<NetId> {
+            symbol
+                .pins
+                .iter()
+                .enumerate()
+                .filter(|(_, pin)| pin.name.starts_with(mark))
+                .filter_map(|(i, _)| {
+                    netlist.net_of(Endpoint::pin(symbol.id, u16::try_from(i).ok()?))
+                })
+                .collect()
+        };
+        let line = side('1');
+        // The line side and what stands before the contactor that feeds it.
+        let mut supply: BTreeSet<NetId> = line.iter().copied().collect();
+        supply.extend(
+            line.iter()
+                .flat_map(|&n| contactors_onto(n))
+                .flat_map(|c| nets_of(c, Some(true))),
+        );
+        let taps = side('2');
+        let bypassed = taps.iter().flat_map(|&n| contactors_onto(n)).any(|c| {
+            nets_of(c, Some(true))
+                .iter()
+                .any(|net| supply.contains(net))
+        });
+        if !bypassed {
+            continue;
+        }
+        transformer_inputs.extend(line.iter().copied());
+        for tap in taps {
+            through.entry(tap).or_default().extend(line.iter().copied());
+        }
+    }
+
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
     let mut out = Vec::new();
     for motor in project
@@ -1259,8 +1618,18 @@ fn upstream_of_motors<'a>(
         let mut found: BTreeMap<Role, &SymbolInstance> = BTreeMap::new();
         let mut frontier = nets_of(motor, None);
         let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
+        let mut contactors: Vec<DeviceId> = Vec::new();
+        let mut transformed = false;
         for _ in 0..4 {
             let mut next = Vec::new();
+            let line_side: Vec<NetId> = frontier
+                .iter()
+                .filter_map(|net| through.get(net))
+                .flatten()
+                .copied()
+                .collect();
+            transformed |= !line_side.is_empty();
+            frontier.extend(line_side);
             for net in &frontier {
                 for symbol in feeders.get(net).into_iter().flatten() {
                     if !visited.insert(symbol.id) {
@@ -1268,6 +1637,12 @@ fn upstream_of_motors<'a>(
                     }
                     if let Some(role) = role_of(symbol) {
                         found.entry(role).or_insert(symbol);
+                        if let (Role::Contactor, &SymbolRole::Device { device, .. }) =
+                            (role, &symbol.role)
+                            && !contactors.contains(&device)
+                        {
+                            contactors.push(device);
+                        }
                         // A motor protection breaker is relay and fuse in one.
                         next.extend(nets_of(symbol, Some(true)));
                     }
@@ -1278,9 +1653,25 @@ fn upstream_of_motors<'a>(
             }
             frontier = next;
         }
+        if !transformed {
+            contactors.clear();
+        }
+        let on_transformer = contactors
+            .iter()
+            .copied()
+            .filter(|d| {
+                project
+                    .symbols_of_device(*d)
+                    .iter()
+                    .flat_map(|s| nets_of(s, Some(false)))
+                    .any(|n| transformer_inputs.contains(&n))
+            })
+            .collect();
         out.push(Upstream {
             motor: device,
             found,
+            contactors,
+            on_transformer,
         });
     }
     out
@@ -1293,28 +1684,38 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     let netlist = project.netlist();
     let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
     for feeder in upstream_of_motors(project, &netlist, false) {
-        let current = stated_current(project, feeder.motor).or_else(|| {
-            let kw = device_number(project, feeder.motor, "power_kw")
-                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
-                .filter(|kw| *kw > 0.0)?;
-            Some(novo_parts::rating::motor_current(kw, 400.0))
-        });
+        let current = carried_current(project, feeder.motor);
         let Some(current) = current else {
             continue;
         };
-        for symbol in feeder.found.values() {
-            if let SymbolRole::Device { device, .. } = symbol.role {
-                let load = loads.entry(device).or_insert(current);
-                *load = load.max(current);
-            }
+        let first = feeder.found.values().filter_map(|s| match s.role {
+            SymbolRole::Device { device, .. } => Some(device),
+            _ => None,
+        });
+        for device in first.chain(feeder.contactors.iter().copied()) {
+            let load = loads.entry(device).or_insert(current);
+            *load = load.max(current);
         }
     }
     loads
 }
 
+/// The current a contactor behind `motor` is sized for, and then checked against: the motor's
+/// stated rated current, else its full-load current from its power.
+fn carried_current(project: &Project, motor: DeviceId) -> Option<f64> {
+    stated_current(project, motor).or_else(|| {
+        let kw = device_number(project, motor, "power_kw")
+            .or_else(|| device_number(project, motor, "rated_power_kw"))
+            .filter(|kw| *kw > 0.0)?;
+        Some(novo_parts::rating::motor_current(
+            kw,
+            supply_voltage(project),
+        ))
+    })
+}
+
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
-    project
-        .rated_current_a(motor)
+    crate::calc_checks::rating_a(project, motor)
         .or_else(|| device_number(project, motor, "rated_current_a"))
         .filter(|a| *a > 0.0)
 }
@@ -1328,6 +1729,8 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     for Upstream {
         motor: device,
         found,
+        contactors,
+        on_transformer,
     } in upstream_of_motors(project, netlist, true)
     {
         let drive = project
@@ -1474,6 +1877,52 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+        // An autotransformer starter has further contactors in the motor's current path. From a
+        // stated rating they are held to it; from the power alone they are held to the very
+        // figure their parts are sized with, so an assigned part is never then complained about.
+        let judged = if estimate.is_some() {
+            None
+        } else {
+            contactor_device
+        };
+        let (held_to, from_power_only) = match stated_current(project, device) {
+            Some(a) if !drive => (a, false),
+            _ => (carried_current(project, device).unwrap_or(current), true),
+        };
+        for d in contactors.iter().filter(|d| Some(**d) != judged) {
+            if let Some(ac3) = device_number(project, *d, AC3_CURRENT_A)
+                && ac3 + 1e-9 < held_to
+            {
+                let name = project
+                    .device(*d)
+                    .map(|x| x.tag.to_string())
+                    .unwrap_or_default();
+                let starting_only = on_transformer.contains(d);
+                let message = format!(
+                    "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}{}",
+                    crate::calc::num(ac3),
+                    crate::calc::num(held_to),
+                    if from_power_only {
+                        " (estimated from its power)"
+                    } else {
+                        ""
+                    },
+                    if starting_only {
+                        "; it switches the transformer only while starting, no figure for that duty is worked out, so it is held to the motor's current to be on the safe side"
+                    } else {
+                        ""
+                    }
+                );
+                findings.push(if from_power_only || starting_only {
+                    Finding::warning(Rule::MotorStarter, message)
+                } else {
+                    Finding::error(Rule::MotorStarter, message)
+                });
+                if !chain.contains(d) {
+                    chain.push(*d);
+                }
+            }
+        }
         for mut finding in findings {
             finding.message = format!("{tag}: {}", finding.message);
             let at: Vec<AnyId> = chain.iter().flat_map(|d| marks(cx, *d)).collect();
@@ -1489,6 +1938,7 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
     let project = cx.project;
     let mut study: Option<crate::protection::model::Study> = None;
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    let driven = crate::calc_drive::drive_fed_motors(cx, netlist);
     for motor in project.symbols().filter(|s| is_motor(s)) {
         let SymbolRole::Device { device, .. } = motor.role else {
             continue;
@@ -1496,11 +1946,33 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
         if !seen.insert(device) {
             continue;
         }
+        let drive = driven.get(&device);
+        if let Some(drive) = drive
+            && let Some(text) = device_text(project, device, crate::motor_start::START_METHOD)
+            && let Some(method) = crate::calc::start::Method::parse(&text)
+            && !matches!(method, crate::calc::start::Method::Drive { .. })
+        {
+            let tag = project
+                .device(device)
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            out.push(Problem::new(
+                ProblemKind::MotorStart,
+                marks(cx, device),
+                format!(
+                    "Motor {tag} is set to start {} but is fed by the drive {drive}, which starts it: set {} to drive",
+                    method.label().to_lowercase(),
+                    crate::motor_start::START_METHOD,
+                ),
+            ));
+        }
         // The cable tree is read once, and only when a supply is stated.
         if study.is_none() && supply_source(project).is_some() {
             study = Some(crate::protection::model::Study::read(project, netlist));
         }
-        let Some(entry) = crate::motor_start::motor_start(cx, study.as_ref(), device) else {
+        let Some(entry) =
+            crate::motor_start::motor_start(cx, study.as_ref(), device, drive.map(String::as_str))
+        else {
             continue;
         };
         let o = &entry.chosen;
@@ -1581,6 +2053,7 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
         let hint = match entry.recommended {
             Some(m) if m != o.method => format!("; {} passes", m.label().to_lowercase()),
             Some(_) => String::new(),
+            None if drive.is_some() => String::new(),
             None => "; no starting method passes".to_owned(),
         };
         out.push(Problem::new(
