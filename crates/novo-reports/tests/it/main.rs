@@ -24,6 +24,7 @@ mod live;
 mod packet;
 mod panel_contents;
 mod parallel_lists;
+mod plc_hardware;
 mod plugs_schedule;
 mod query;
 mod reports;

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# What a pull request needs from CI (docs/testing/ci-tiers.md). Writes outputs for GitHub Actions:
+# Which crates a change reaches (docs/testing/ci-tiers.md). The lint job uses it to decide what clippy checks;
+# the nightly run takes everything. Writes outputs for GitHub Actions:
 #   lesson_only  every changed file is a lesson, lesson claims test, QA scenario/fixture, handoff or doc
-#   full         run the whole workspace: main, manual and nightly runs, the `full-ci` label, or a change that
-#                no crate owns (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets outside the lessons, ...)
-#   pkgs         "-p a -p b ...": the changed crates plus every crate that depends on them (novo-cfd left out;
-#                its physics runs have their own job)
-#   app          the packages include novo-app (the big one: three test shards instead of one)
-#   cfd          novo-cfd itself changed, or full: the slow physics shards run on this pull request
-#   addon        add-on parts changed, or full: the add-on jobs run on this pull request
-#   single       one test shard is enough (lesson-only, or the packages leave out novo-app)
+#   full         the whole workspace: nightly and manual runs, the `full-ci` label, or a change that no crate owns
+#                (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets outside the lessons, ...)
+#   pkgs         "-p a -p b ...": the changed crates plus every crate that depends on them (novo-cfd left out)
+#   cfd          novo-cfd itself changed, or full: clippy includes novo-cfd
+#   app, addon, single   no workflow reads them any more
+# Which tests a pull request runs is not decided here: scripts/ci/own-tests.py.
 # Pull requests are scoped, everything else is full. Environment: EVENT (github.event_name), PR (number),
 # REPO (owner/name), GH_TOKEN, FULL_LABEL (true when the pull request carries the label full-ci).
 # Local use: scripts/ci/scope.sh --files FILE [--full]   (FILE lists changed paths, one per line; prints to stdout).
@@ -38,7 +37,7 @@ elif [ "$lesson_only" = false ]; then
   echo "$files" | grep -Eq '^crates/novo-cfd/' && cfd=true
   # Files that are not rust tests' input: docs, handoff, QA, scripts, other workflows, tools. Anything else that is
   # not inside crates/ (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets, ...) is run as the whole workspace.
-  ignore_re='^(assets/lessons/|examples/|docs/|handoff/|qa/|scripts/|tools/|addons/|\.github/(workflows/(restructure-gate|full-qa|perf|express|full-ci|experimental|package-windows|qa-evidence-guard|set-release-notes|tag-release)\.yml|ISSUE_TEMPLATE/|[^/]*\.md)|[^/]*\.md$|LICENSE|\.gitignore$)'
+  ignore_re='^(assets/lessons/|examples/|docs/|handoff/|qa/|scripts/|tools/|addons/|\.github/(workflows/(restructure-gate|full-qa|perf|express|full-ci|experimental|package-windows|qa-evidence-guard|set-release-notes|tag-release|publish-release)\.yml|ISSUE_TEMPLATE/|[^/]*\.md)|[^/]*\.md$|LICENSE|\.gitignore$)'
   other=$(echo "$files" | grep -Ev '^crates/[^/]+/' | grep -Ev "$ignore_re" || true)
   if echo "$files" | grep -q '^scripts/ci/' ; then other="scripts/ci"; fi
   if [ -n "$other" ]; then full=true; cfd=true; addon=true; fi
@@ -81,7 +80,7 @@ print(" ".join("-p " + n for n in sorted(seen)))
   case " $pkgs " in *" novo-app "*) app=true ;; esac
 fi
 [ "$full" = false ] || { pkgs=""; app=true; }
-# One test shard is enough when the pull request is lesson-only or leaves out novo-app (shards 2 and 3 end at once).
+# One test shard is enough when the pull request is lesson-only or leaves out novo-app (the other shards end at once).
 single=false; { [ "$lesson_only" = true ] || { [ "$full" = false ] && [ "$app" = false ]; }; } && single=true
 out() { if [ "$local_mode" = 1 ]; then echo "$1=$2"; else echo "$1=$2" >> "$GITHUB_OUTPUT"; fi; }
 out lesson_only "$lesson_only"; out full "$full"; out pkgs "$pkgs"; out app "$app"; out cfd "$cfd"; out addon "$addon"; out single "$single"

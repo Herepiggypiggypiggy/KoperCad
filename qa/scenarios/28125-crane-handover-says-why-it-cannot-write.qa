@@ -1,0 +1,37 @@
+@title Crane kit handover documents: on a project the configurator did not make, the window stays open and says why
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-257: Write the documents on a crane that keeps no configurator answers closed the window and showed
+# nothing. The window now stays open and names the reason. Fails on main, where nothing is said.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane handover
+wait 8
+expect "Crane handover: Handover documents"
+key Enter
+wait 12
+expect "All three"
+click_text "Write the documents"
+wait 8
+expect "not a configured crane"
+shot says-why
+check_layout
+# PW-B-256: the duty check on a project without crane answers uses the typed ones, and the report says so.
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text Crane check: Duty class
+wait 8
+key Enter
+wait 12
+expect "Use the open crane project"
+click_text "Run the check"
+wait 20
+expect "Answers used: the ones typed"
+shot typed-answers
+check_layout
