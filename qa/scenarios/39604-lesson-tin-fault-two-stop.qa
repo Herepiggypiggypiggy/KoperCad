@@ -76,6 +76,8 @@ key Enter
 wait 8
 wait 8
 # supply off
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 click_anchor live.measure.voltage
@@ -175,6 +177,8 @@ wait 8
 click_anchor defects.repair_device
 wait 10
 # supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 wait 12
@@ -223,6 +227,8 @@ key Enter
 wait 8
 wait 8
 # supply off
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 click_anchor live.measure.voltage
@@ -355,6 +361,8 @@ note step 9 start
 expect "Prove start"
 shot 09-start-card
 # supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 key ctrl+k

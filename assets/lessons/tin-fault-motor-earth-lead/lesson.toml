@@ -147,10 +147,10 @@ id = "continuity"
 title = "Measure continuity"
 title_nl = "Meet de doorgang"
 text = """
-Measure the resistance from the motor's **PE** to the PE terminal of the strip -X1. On a real installation you also lock the switch off, so that nobody can turn it on. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
+Measure the resistance from the motor's **PE** to the PE terminal of the strip -X1. On a real installation you also lock the switch off, so that nobody can turn it on. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure. Prove dead against **-X0:PE**, not against the motor's own **PE**: that conductor is the one you do not know yet.
 """
 text_nl = """
-Meet de weerstand van de **PE** van de motor naar de PE-klem van strook -X1. In een echte installatie schakel je eerst de voeding uit en borg je die; de meterkaart meldt dat hij meet met de voeding geïsoleerd. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
+Meet de weerstand van de **PE** van de motor naar de PE-klem van strook -X1. In een echte installatie schakel je eerst de voeding uit en borg je die; de meterkaart meldt dat hij meet met de voeding geïsoleerd. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna. Toon spanningsloos aan tegen **-X0:PE**, niet tegen de eigen **PE** van de motor: die ader ken je nog niet.
 """
 how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",

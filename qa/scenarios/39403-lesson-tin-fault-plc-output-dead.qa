@@ -46,6 +46,12 @@ click_anchor live.measure.proving
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
 click_pin -G1:L+
 wait 8
 click_pin -G1:L-
@@ -57,6 +63,8 @@ wait 8
 click_pin -X0:PE
 wait 8
 # supply off
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 click_anchor live.measure.voltage
@@ -79,13 +87,37 @@ click_pin -X0:PE
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Digital outputs"
+wait 6
+key Enter
+wait 8
 click_pin -K21:A1
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
 wait 8
 click_pin -X0:PE
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Digital outputs"
+wait 6
+key Enter
+wait 8
 click_pin -K21:A2
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
 wait 8
 click_pin -X0:PE
 wait 8
@@ -157,6 +189,8 @@ note step 8 off
 expect "Switch the output off"
 shot 08-off-card
 # supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 wait 12

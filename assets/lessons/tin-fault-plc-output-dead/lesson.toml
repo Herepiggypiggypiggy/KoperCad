@@ -85,7 +85,7 @@ Ook een kapotte spoel houdt de band stil. Meet erover, **-K21:A1** naar **-K21:A
 """
 how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
-  "Choose {ui:live.measure.voltage}, press Clear leads and click **L+** of **-G1** and **L-** of **-G1**: the supply is there. Clear leads again, then click **L+** of **-G1** and **PE** of **-X0**: a voltage too, so that earth is good.",
+  "Choose {ui:live.measure.voltage}, press Clear leads and click **L+** of **-G1** and **L-** of **-G1**: the supply is there. Clear leads again, then click **L+** of **-G1** and **PE** of **-X0**: a voltage too, so that earth is good. **-G1** and **-X0** are on the page Incoming supply and 24 V: press {key:view.command_palette}, type **Incoming supply** and press Enter. For a pair with a pin on Digital outputs, place one lead there, open this page the same way and place the other; a placed lead stays on.",
   "On the Measure card press {ui:live.supply}.",
   "Now every pair must read 0 V. Press Clear leads before each: **L+** of **-G1** with **L-** of **-G1**. Then each of these to **PE** of **-X0**: **L+** of **-G1**, **L-** of **-G1**, **A1** of **-K21** and **A2** of **-K21**.",
   "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
@@ -94,7 +94,7 @@ how = [
 ]
 how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
-  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op **L+** van **-G1** en **L-** van **-G1**: de spanning is er. Druk weer op Clear leads en klik op **L+** van **-G1** en **PE** van **-X0**: ook spanning, dus die aarde is goed.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op **L+** van **-G1** en **L-** van **-G1**: de spanning is er. Druk weer op Clear leads en klik op **L+** van **-G1** en **PE** van **-X0**: ook spanning, dus die aarde is goed. **-G1** en **-X0** staan op de pagina Incoming supply and 24 V: druk op {key:view.command_palette}, typ **Incoming supply** en druk op Enter. Bij een paar met een pen op Digital outputs: zet daar de ene meetpen, open op dezelfde manier deze pagina en zet de andere; een geplaatste meetpen blijft zitten.",
   "Druk op de kaart Measure op {ui:live.supply}.",
   "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: **L+** van **-G1** met **L-** van **-G1**. Daarna elk van deze naar **PE** van **-X0**: **L+** van **-G1**, **L-** van **-G1**, **A1** van **-K21** en **A2** van **-K21**.",
   "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",

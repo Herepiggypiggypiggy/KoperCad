@@ -155,6 +155,12 @@ click_anchor live.measure.resistance
 wait 8
 click_pin -K1:A1
 wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 8
 click_pin -M1:PE
 wait 8
 wait 12
@@ -167,7 +173,19 @@ expect "Meter the other side of start"
 shot 06-meter-before-card
 click_anchor live.measure.resistance
 wait 8
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
 click_pin -S1:13
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
 wait 8
 click_pin -M1:PE
 wait 8
@@ -216,7 +234,19 @@ expect "Prove the repair"
 shot 09-prove-card
 click_anchor live.measure.resistance
 wait 8
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
 click_pin -K1:A1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
 wait 8
 click_pin -M1:PE
 wait 8
@@ -228,32 +258,14 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
-# supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
-key ctrl+k
-wait 4
-text "Defects and walk-throughs"
-wait 6
-key Enter
-wait 6
-key ctrl+k
-wait 4
-text "defects"
-wait 6
-key Enter
-wait 10
-try scroll_text "Defects and walk-throughs" 800
-wait 4
-try scroll_text "Defects and walk-throughs" -120
-wait 6
-click_anchor defects.guess
+try ensure_visible "Inject a defect" "Defects and walk-throughs"
 wait 8
-key ctrl+a
-text "-K1"
-wait 8
-click_anchor defects.repair_device
-wait 10
+click_text "Reset" Button
+wait 12
 key ctrl+k
 wait 4
 text "Control circuit"

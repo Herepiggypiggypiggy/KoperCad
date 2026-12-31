@@ -89,6 +89,9 @@ impl NovoApp {
                 });
                 if supply_off {
                     ui.label(egui::RichText::new("The incoming supply is off.").strong());
+                    ui.add(egui::Label::new(egui::RichText::new(
+                        "Every source in the drawing is off here, a second supply or a battery too. In a real installation, isolate each source.",
+                    ).weak()).wrap());
                 }
                 ui.separator();
                 if let Some(warning) = &live_warning {

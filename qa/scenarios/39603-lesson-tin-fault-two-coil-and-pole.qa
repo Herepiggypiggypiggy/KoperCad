@@ -76,6 +76,8 @@ key Enter
 wait 8
 wait 8
 # supply off
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 click_anchor live.measure.voltage
@@ -216,6 +218,8 @@ note step 7 retest
 expect "Run the whole function again"
 shot 07-retest-card
 # supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.supply
 wait 8
 key ctrl+k
@@ -235,6 +239,12 @@ note step 8 pole-one
 expect "Meter a closed pole"
 shot 08-pole-one-card
 click_anchor live.measure.voltage
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
 wait 8
 click_pin -K1:1
 wait 8

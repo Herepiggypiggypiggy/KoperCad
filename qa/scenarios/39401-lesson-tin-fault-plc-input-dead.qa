@@ -54,6 +54,12 @@ click_anchor live.measure.proving
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
 click_pin -G1:L+
 wait 8
 click_pin -G1:L-
@@ -87,13 +93,37 @@ click_pin -X0:PE
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Digital inputs: machine"
+wait 6
+key Enter
+wait 8
 click_pin -B4:22
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
 wait 8
 click_pin -X0:PE
 wait 8
 click_anchor live.measure.voltage
 wait 8
+key ctrl+k
+wait 4
+text "Digital inputs: machine"
+wait 6
+key Enter
+wait 8
 click_pin -X1:B4.2
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
 wait 8
 click_pin -X0:PE
 wait 8
@@ -157,7 +187,11 @@ wait 8
 click_anchor defects.repair_device
 wait 10
 # supply on
-click_anchor live.supply
+try click_anchor live.supply
+wait 6
+try click_text "Measure" Button
+wait 6
+try click_anchor live.supply
 wait 8
 wait 12
 shot 08-repair-after
