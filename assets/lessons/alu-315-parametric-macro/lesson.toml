@@ -165,13 +165,14 @@ text_nl = """
 De editor opent op de eerste macro van je bibliotheek. Welke parameter bewaart de motorstarter in zijn eigen bestand?
 """
 how = [
-  "Open the list Macro and pick Motor starter DOL.",
+  "Open the {ui:macros.editor_list} and pick Motor starter DOL.",
   "Pick the answer that names the parameter you see there.",
 ]
 how_nl = [
-  "Open de lijst Macro en kies Motor starter DOL.",
+  "Open de {ui:macros.editor_list} en kies Motor starter DOL.",
   "Kies het antwoord met de parameter die je daar ziet.",
 ]
+point = { ui = "macros.editor_list" }
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
