@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 112 |
 | drawer toolbar | 19 |
 | panel | 24 |
-| palette only | 31 |
+| palette only | 33 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -44,11 +44,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `plc.add_card` | Add PLC card | Draw |  |
 | `plc.overview` | PLC overview (cards, channels, addresses) | Draw |  |
 | `plc.to_plc` | Send signal to PLC | Symbol right-click menu |  |
+| `plc.workbench` | PLC workbench | Keys |  |
 | `proposal.accept` | Accept proposal | Draw | Enter |
 | `proposal.accept_all` | Accept all proposals | Draw |  |
 | `proposal.next` | Next proposal | Keys | Tab |
 | `terminal.custom` | Custom terminal | Keys |  |
-| `tool.cable` | Cable | Draw | C |
+| `tool.cable` | Draw cable | Draw | C |
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
 | `tool.repeat` | Repeat last tool | Keys |  |
@@ -356,6 +357,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
 | `sim.recorder` | Signal recorder | Keys |  |
+| `sim.training_plant` | Training plants | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |
 | `sim.winches` | Simulate winch scenarios | Simulate |  |
 | `simulate.motor-start` | Simulate motor start | Simulate |  |
@@ -414,7 +416,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.background_place` | Move and scale the DXF background | View › Layers |  |
 | `view.cabinet` | Cabinet | View › Workspace | Ctrl+2 |
 | `view.cabinet_table` | Cabinet as table | Tool rail | Ctrl+T |
-| `view.cables_drawer` | Cables | Tool rail | Ctrl+4 |
+| `view.cables_drawer` | Cable list | Tool rail | Ctrl+4 |
 | `view.changes` | Show changes since a revision | View › Layers |  |
 | `view.command_field_here` | Command field at the pointer | Keys | Space |
 | `view.command_palette` | Command field | View | Ctrl+K |

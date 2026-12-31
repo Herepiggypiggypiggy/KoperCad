@@ -275,6 +275,7 @@
     "report.distribution",
     "report.io",
     "report.labels",
+    "report.plc_hardware",
     "report.plugs",
     "report.queries",
     "report.singleline",

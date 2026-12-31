@@ -1,0 +1,49 @@
+@title Draw cable and Cable list: the names in Ctrl+K, a new project's cable report, the Repeat row and the first-cable lesson (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text cable
+wait 8
+shot ctrlk-cable
+key Escape
+wait 5
+key ctrl+k
+wait 6
+text cables
+wait 8
+shot ctrlk-cables
+key Escape
+wait 5
+click 134 725
+wait 10
+key Escape
+wait 5
+click_sheet 250 150 right
+wait 15
+shot repeat-row
+key Escape
+wait 5
+key ctrl+n
+wait 20
+click_text "Reports"
+wait 30
+shot reports
+click_text "Cable schedule"
+wait 30
+expect "Use Draw cable"
+shot empty-cable-report
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The motor cable
+wait 6
+key Enter
+wait 80
+click_text "Next"
+wait 20
+expect "Cable list icon"
+shot lesson-cable-list-icon
