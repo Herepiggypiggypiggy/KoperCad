@@ -50,7 +50,7 @@ jobs:
   budgets:
     name: speed budgets
     needs: night
-    if: "!cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true')"
+    if: "!cancelled() && needs.night.outputs.run != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -84,7 +84,7 @@ jobs:
   soak:
     name: soak test
     needs: night
-    if: "!cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true')"
+    if: "!cancelled() && needs.night.outputs.run != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

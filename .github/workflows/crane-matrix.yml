@@ -48,7 +48,7 @@ jobs:
   matrix:
     name: option matrix
     needs: night
-    if: "!cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true')"
+    if: "!cancelled() && needs.night.outputs.run != 'false'"
     runs-on: ubuntu-latest
     # The matrix was cut off at 90 minutes every night from 2026-12-27 on.
     timeout-minutes: 330

@@ -52,7 +52,7 @@ jobs:
 
   shard:
     needs: night
-    if: "!cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true')"
+    if: "!cancelled() && needs.night.outputs.run != 'false'"
     name: QA shard ${{ matrix.shard }} of 16
     runs-on: ubuntu-latest
     timeout-minutes: 330

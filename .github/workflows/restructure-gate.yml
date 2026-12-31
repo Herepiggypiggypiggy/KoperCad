@@ -61,7 +61,7 @@ jobs:
     name: G3 and G5
     needs: night
     if: >-
-      !cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true') &&
+      !cancelled() && needs.night.outputs.run != 'false' &&
       (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -77,9 +77,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: scripts/gate.sh g3
       # Nightly: the merge base of main with itself is itself, so G5 could never fail. Compare with the head of
-      # the previous scheduled run instead (scripts/gates/nightly-g5-base.sh says how and why).
+      # the previous nightly run instead (scripts/gates/nightly-g5-base.sh says how and why).
       - name: G5 base for the nightly run
-        if: github.event_name == 'schedule'
+        # started by hand or by the fallback schedule: both are the nightly run on main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/gates/nightly-g5-base.sh >> "$GITHUB_ENV"
@@ -101,7 +102,7 @@ jobs:
     name: G4 QA gate
     needs: night
     if: >-
-      !cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true') &&
+      !cancelled() && needs.night.outputs.run != 'false' &&
       (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate'))
     runs-on: ubuntu-latest
     timeout-minutes: 120

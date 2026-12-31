@@ -403,8 +403,8 @@ jobs:
           run=true
           if [ "${{ github.event_name }}" = schedule ]; then
             # the schedule is the fallback: skip when tonight's run was started by hand, or nothing has moved
-            run=$(scripts/ci/nightly.sh tonight ci.yml | cut -d= -f2)
-            last=$(scripts/ci/nightly.sh previous ci.yml success)
+            if [ "$(scripts/ci/nightly.sh tonight ci.yml)" = run=false ]; then run=false; fi
+            last=$(scripts/ci/nightly.sh previous ci.yml success) || last=""
             if [ "$last" = "${{ github.sha }}" ]; then
               run=false
               echo "main has not moved since the last green CI run (${last:0:7})." >> "$GITHUB_STEP_SUMMARY"
