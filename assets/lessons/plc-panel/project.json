@@ -19,7 +19,7 @@
     {
       "id": 3,
       "manufacturer": "Siemens",
-      "order_number": "5SL6 330-7 (3-pole 30 A)",
+      "order_number": "5SY6 330-7 (3-pole 30 A)",
       "type_number": "",
       "description": "",
       "properties": {
@@ -135,7 +135,7 @@
     },
     {
       "id": 21,
-      "manufacturer": "Finder",
+      "manufacturer": "Generic",
       "order_number": "Relay 4-pole on 27 mm base",
       "type_number": "",
       "description": "",
@@ -148,7 +148,7 @@
     },
     {
       "id": 23,
-      "manufacturer": "Finder",
+      "manufacturer": "Generic",
       "order_number": "Relay 4-pole on 27 mm base",
       "type_number": "",
       "description": "",
@@ -161,8 +161,8 @@
     },
     {
       "id": 25,
-      "manufacturer": "Siemens",
-      "order_number": "3RT2026 contactor 11 kW",
+      "manufacturer": "Generic",
+      "order_number": "Contactor 11 kW",
       "type_number": "",
       "description": "",
       "properties": {
@@ -218,7 +218,7 @@
     {
       "id": 2,
       "tag": "=A1+CAB-Q1",
-      "description": "5SL6 330-7 (3-pole 30 A)",
+      "description": "5SY6 330-7 (3-pole 30 A)",
       "kind": "general",
       "parts": [
         3
@@ -328,7 +328,7 @@
     {
       "id": 24,
       "tag": "=A1+CAB-K3",
-      "description": "3RT2026 contactor 11 kW",
+      "description": "Contactor 11 kW",
       "kind": "general",
       "parts": [
         25

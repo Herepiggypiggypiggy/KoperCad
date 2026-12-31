@@ -1,0 +1,25 @@
+@title Water treatment configurator (1920): a flow too large for one pump says what motor it would take
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-A-044: the refusal names the motor the duty needs and the limit of the planning model.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Water treatment configurator"
+wait 12
+double_click 1662 173
+wait 4
+key ctrl+a
+text 900
+key Enter
+wait 10
+click_text "Create water treatment"
+wait 20
+shot refused
+expect "takes a"
+check_layout

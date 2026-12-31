@@ -1,0 +1,66 @@
+@title A step that takes a reading: clicking two pins with no meter out draws no wire (B7-609)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Fault: the flow switch never reaches the PLC"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 2 report
+expect "The report"
+shot 02-report-card
+wait 12
+shot 02-report-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 3 try
+expect "Let the water flow"
+shot 03-try-card
+click_badge -B3
+wait 8
+wait 12
+shot 03-try-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 4 look
+expect "Look at the input"
+shot 04-look-card
+click_text "The dot is empty, although the switch is closed" Button
+wait 8
+wait 12
+shot 04-look-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 5 contact
+expect "Test the switch itself"
+shot 05-contact-card
+click_pin -B3:13
+wait 8
+expect_not "Click a pin to finish"
+shot 01-first-click
+click_pin -B3:14
+wait 8
+expect_not "Click a pin to finish"
+shot 02-second-click

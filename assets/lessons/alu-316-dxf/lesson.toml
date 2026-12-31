@@ -33,20 +33,20 @@ id = "export-plate"
 title = "Export the mounting plate as DXF"
 title_nl = "Exporteer de montageplaat als DXF"
 text = """
-One file per sheet: the plate, and a second file for the door sheet when devices need cut-outs there. The drill table is on the DXF drawing too.
+One file per sheet: the mounting plate first, then one for each other surface with holes or cut-outs, such as the door or the floor. The drill table is on the DXF drawing too.
 """
 text_nl = """
-Eén bestand per blad: de plaat, en een tweede bestand voor het deurblad als apparaten daar uitsparingen nodig hebben. De boortabel staat ook op de DXF-tekening.
+Eén bestand per blad: eerst de montageplaat, dan een voor elk ander vlak met gaten of uitsparingen, zoals de deur of de bodem. De boortabel staat ook op de DXF-tekening.
 """
 how = [
   "Press {key:view.command_palette} and type **plate dxf**.",
   "Pick {ui:cmd.export.plate_dxf} and press Enter.",
-  "The message at the bottom gives the path of the .dxf file.",
+  "The message at the bottom names each .dxf file and what is on it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **plate dxf**.",
   "Kies {ui:cmd.export.plate_dxf} en druk op Enter.",
-  "De melding onderaan geeft het pad van het .dxf-bestand.",
+  "De melding onderaan noemt elk .dxf-bestand en wat erop staat.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "export.plate_dxf" }

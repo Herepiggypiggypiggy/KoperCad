@@ -33,11 +33,11 @@ title = "Names and numbers of wires"
 title_nl = "Namen en nummers van draden"
 text = """
 A wire has two names. Its {tip:potential} (L1, +24 V) comes from the net. Its {tip:wire-number} is what the wire list and the labels print.
-The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets.
+The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets. The drawing leaves out the fuse or breaker a real motor circuit needs.
 """
 text_nl = """
 Een draad heeft twee namen. Zijn {tip:potential} (L1, +24 V) komt van het net. Zijn {tip:wire-number} staat in de draadlijst en op de labels.
-Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten.
+Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 """
 pause = true
 

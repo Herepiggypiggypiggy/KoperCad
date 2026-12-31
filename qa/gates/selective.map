@@ -332,6 +332,7 @@ crates/novo-app/src/app/variants/*        Options Schematic
 crates/novo-app/src/app/electrical.rs     Schematic Check
 crates/novo-app/src/app/electrical_plant.rs  Schematic Check Simulate
 crates/novo-app/src/app/electrical_typed_tests.rs  Schematic Check
+crates/novo-app/src/app/signals_page_tests.rs  Schematic
 crates/novo-app/src/app/model_labels.rs   Schematic Cabinet
 crates/novo-app/src/app/probe.rs          Schematic Simulate
 crates/novo-app/src/app/diagnostics.rs    Start Hostile
