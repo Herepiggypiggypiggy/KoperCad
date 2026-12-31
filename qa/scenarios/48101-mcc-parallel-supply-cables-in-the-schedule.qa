@@ -36,3 +36,11 @@ wait 12
 expect "3 ×"
 shot cable-schedule
 check_layout
+key F8
+wait 4
+click_text "Problems"
+wait 8
+shot problems-open
+expect "beside the ducts"
+shot problems
+check_layout
