@@ -98,7 +98,7 @@ impl Report for MountingHardware {
                 ("Rail fixing screw", rail_screws, &rails),
                 ("Duct fixing screw", duct_screws, &ducts),
             ] {
-                if count > 0 {
+                if count != 0 {
                     section.push(
                         vec![Cell::text(part), Cell::number_or_text(count.to_string())],
                         ids(sources),

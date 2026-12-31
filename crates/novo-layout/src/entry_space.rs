@@ -58,8 +58,9 @@ pub fn overhangs(plates: &[EntryPlate], entries: &[Entry]) -> Vec<String> {
             continue;
         }
         let room = x.min(y).min(p.w - x).min(p.h - y);
-        let over = footprint_mm(e.size) / 2.0 - room;
-        if over > 0.05 {
+        // To a tenth, so that a nut that just fits is not reported for rounding noise.
+        let over = ((footprint_mm(e.size) / 2.0 - room) * 10.0).round() / 10.0;
+        if over > 0.0 {
             out.push(format!(
                 "Entry {}: the lock nut hangs {:.0} mm over the edge of gland plate {} \
                  (typical nut size).",

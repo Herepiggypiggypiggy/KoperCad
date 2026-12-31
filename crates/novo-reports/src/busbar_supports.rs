@@ -56,11 +56,14 @@ fn reaction_factors(spans: usize) -> (f64, Option<f64>) {
         return (0.5, None);
     }
     let unknowns = spans - 1;
-    let (mut up, mut rhs) = (vec![0.0; unknowns], vec![0.0; unknowns]);
-    for i in 0..unknowns {
-        let pivot = 4.0 - if i == 0 { 0.0 } else { up[i - 1] };
-        up[i] = 1.0 / pivot;
-        rhs[i] = (-0.5 - if i == 0 { 0.0 } else { rhs[i - 1] }) / pivot;
+    let (mut up, mut rhs) = (Vec::new(), Vec::new());
+    let (mut last_up, mut last_rhs) = (0.0, 0.0);
+    for _ in 0..unknowns {
+        let pivot = 4.0 - last_up;
+        last_up = 1.0 / pivot;
+        last_rhs = (-0.5 - last_rhs) / pivot;
+        up.push(last_up);
+        rhs.push(last_rhs);
     }
     let mut moment = vec![0.0; spans + 1];
     for i in (0..unknowns).rev() {
@@ -120,9 +123,6 @@ pub fn support_plan(bar: &Rail, ik_ka: f64, spacing_mm: f64) -> Option<SupportPl
         ..BusbarInput::typical()
     };
     let longest = check_busbar(&input).ok()?.max_span_mm;
-    if !(longest.is_finite() && longest > 0.0) {
-        return None;
-    }
     // Spans between supports; the same figure the table prints, so no rounding up hides.
     let spans = (bar.length / longest).ceil().max(1.0);
     input.span_mm = bar.length / spans;

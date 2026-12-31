@@ -131,3 +131,13 @@ fn a_hole_outside_the_plate_is_not_judged_as_an_overhang() {
         assert!(found.is_empty(), "{at}: {found:?}");
     }
 }
+
+/// A hole of 20 mm with its centre 10 mm from the edge just fits; half a millimetre nearer and it
+/// hangs over.
+#[test]
+fn a_nut_that_just_fits_is_not_reported() {
+    let fits = Entry::parse("fits", "bottom 110 750 hole 20 plate gp1").unwrap();
+    assert!(overhangs(&[plate()], &[fits]).is_empty());
+    let over = Entry::parse("over", "bottom 109.5 750 hole 20 plate gp1").unwrap();
+    assert_eq!(overhangs(&[plate()], &[over]).len(), 1);
+}

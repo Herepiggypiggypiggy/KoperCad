@@ -9,6 +9,8 @@ fn a_screw_at_each_end_and_none_further_apart_than_the_spacing() {
     assert_eq!(fixing_screws(201.0, 200.0), 3);
     assert_eq!(fixing_screws(600.0, 200.0), 4);
     assert_eq!(fixing_screws(0.0, 200.0), 0);
+    // The shortest piece there is still needs one screw near each end.
+    assert_eq!(fixing_screws(0.5, 200.0), 2);
 }
 
 /// A spacing that is no length is not used.
