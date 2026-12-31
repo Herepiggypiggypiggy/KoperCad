@@ -9,6 +9,11 @@ use super::{
 /// Standard ratings of modular breakers in A (a planning list; the device standard is not held).
 pub const STANDARD_RATINGS_A: &[f64] = &[6.0, 10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0];
 
+/// Main switch (switch-disconnector) sizes in A: the next size at or above the main fuse.
+pub const MAIN_SWITCH_SIZES_A: &[f64] = &[
+    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
+];
+
 /// Main fuse sizes in A that the add-a-circuit form accepts under "Raise the main fuse to": the
 /// standard ratings from 10 A, the 35 A the board wizard starts at, and the three sizes above 63 A
 /// up to the 125 A the planner accepts.
@@ -519,15 +524,27 @@ pub fn assign_groups(
         }
         for g in groups.iter_mut() {
             g.circuits.sort_unstable();
-            // The RCD rating covers the design current of its circuits; when no device is large
-            // enough the board is refused, never drawn with a smaller one.
+            // The device carries the current of the busiest phase of its circuits, and never
+            // more than the main fuse lets through. When no device is large enough the board is
+            // refused, never drawn with a smaller one.
+            let mut per_phase = [0.0_f64; 3];
+            for &i in &g.circuits {
+                let c = &circuits[i];
+                if c.three_phase {
+                    per_phase.iter_mut().for_each(|p| *p += c.ib_a);
+                } else {
+                    per_phase[c.phase.clamp(1, 3) - 1] += c.ib_a;
+                }
+            }
+            let busiest = per_phase.iter().cloned().fold(0.0, f64::max);
+            let needed = busiest.min(input.main_a);
             g.in_a = [25.0, 40.0, 63.0]
                 .into_iter()
-                .find(|&r| r >= g.sum_ib_a)
+                .find(|&r| r >= needed)
                 .ok_or_else(|| {
                     BoardError(format!(
-                        "Group {} carries {:.0} A of design current, more than the largest (63 A) residual current device; use more RCBOs or a sub-board.",
-                        g.n, g.sum_ib_a
+                        "Group {} carries {busiest:.0} A of design current on its busiest phase, more than the largest (63 A) residual current device; use more RCBOs or a sub-board.",
+                        g.n
                     ))
                 })?;
         }
@@ -548,6 +565,16 @@ mod tests {
     use super::*;
 
     /// The fuse sizes the add form takes under "Raise the main fuse to".
+    #[test]
+    fn the_main_switch_sizes_are_the_switch_series_without_35_a() {
+        assert_eq!(
+            MAIN_SWITCH_SIZES_A,
+            [
+                10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0
+            ]
+        );
+    }
+
     #[test]
     fn the_main_fuse_sizes_are_the_standard_ratings_from_10_a_35_a_and_the_three_above() {
         assert_eq!(

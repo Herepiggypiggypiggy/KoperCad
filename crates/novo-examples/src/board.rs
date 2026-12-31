@@ -27,8 +27,8 @@ mod rules;
 pub use check::{BoardConfig, report as check_report};
 pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
-    CABLE_SECTIONS, Class, MAIN_FUSE_SIZES_A, STANDARD_RATINGS_A, cable_current, class_of,
-    internal_mm2, kinds, standard_rating,
+    CABLE_SECTIONS, Class, MAIN_FUSE_SIZES_A, MAIN_SWITCH_SIZES_A, STANDARD_RATINGS_A,
+    cable_current, class_of, internal_mm2, kinds, standard_rating,
 };
 
 /// Single or three phase board.
@@ -375,7 +375,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
                 .into(),
         );
     }
-    let main_switch_a = rules::MAIN_FUSE_SIZES_A
+    let main_switch_a = rules::MAIN_SWITCH_SIZES_A
         .iter()
         .copied()
         .find(|&a| a >= input.main_a - 1e-9)
