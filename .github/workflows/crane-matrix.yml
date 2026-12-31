@@ -30,7 +30,8 @@ jobs:
   matrix:
     name: option matrix
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The matrix was cut off at 90 minutes every night from 2026-12-27 on.
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

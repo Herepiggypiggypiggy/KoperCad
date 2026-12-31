@@ -3,21 +3,12 @@ name: Windows installer
 on:
   push:
     tags: ["v*"]
-  # Code changes are covered by CI's Windows job and the experimental build;
-  # the installer itself is rebuilt only when its own inputs change.
-  pull_request:
-    paths:
-      - "packaging/windows/**"
-      - "assets/branding/**"
-      - ".github/workflows/package-windows.yml"
+  # Not on pull requests (docs/testing/ci-tiers.md): release tags and by hand only.
   workflow_dispatch:
 
-# A newer push to the same pull request supersedes the running check, so
-# stale runs stop holding runners (and the experimental build's publish job
-# no longer queues behind them). Runs on main are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 # Read-only token for every job: fork pull requests run this workflow too.
 # Only the release job below gets a write token, and it runs for tag pushes

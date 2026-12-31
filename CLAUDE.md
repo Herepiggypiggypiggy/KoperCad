@@ -20,18 +20,18 @@ cargo fmt --all
 scripts/fmt.sh                   # rustfmt on every .rs file (cargo fmt misses the files in app/modules.rs)
 scripts/walks.sh --check         # every generated lesson walk is current; without --check it rewrites them
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo test --workspace   # nightly job's set; for a pull request run only its own tests (below)
 ```
 
-Cloud sessions have a fixed disk allowance. Before the full workspace test run, and whenever a
+Cloud sessions have a fixed disk allowance. Before a large build, and whenever a
 write fails with "no space left", run `scripts/free-disk.sh` (`--deep` removes `target/`). Use one
 shared `CARGO_TARGET_DIR` per session and test only the crates you changed while iterating.
 
-CI is tiered (`docs/testing/ci-tiers.md`): a pull request runs fmt, clippy (warnings are errors) and the tests
-of the crates it changes plus the crates that build on them (a lesson-only pull request runs the lesson tests);
-a push to main runs the whole workspace on Linux; the nightly run on main runs Windows, `novo-cfd`, the add-on
-jobs and performance, and a red night opens an issue. Add the label `full-ci` to a pull request to run all of it
-on that branch (use it for a change that reaches wide). `scripts/ci/scope.sh --files LIST` shows what a change runs.
+Testing is minimal by the owner's decision of 2026-12-31 (`docs/testing/ci-tiers.md`): a pull request builds and lints
+(clippy, warnings are errors) and runs only the tests it adds or changes, locally and on GitHub
+(`scripts/ci/own-tests.py BASE HEAD` lists them); review carries the rest. Nothing runs after a merge; the nightly run
+on main runs everything, and a red night opens an issue. Don't run the whole workspace for a pull request.
+Add the label `full-ci` only when the owner or coordinator asks for the full set on a branch.
 
 ## What a pull request shows as QA evidence
 
@@ -111,7 +111,7 @@ Rules:
   shared dependencies go in `[workspace.dependencies]`.
 - `unsafe` is denied workspace-wide; justify any exception in the pull request.
 - The integration lead thread merges pull requests once the main reviewer says
-  READY on the current head and CI is green. Don't ask the owner to review or
+  READY on the current head and the build and lint are green. Don't ask the owner to review or
   merge.
 - Once a pull request is marked READY, don't push to it again. Follow-up work
   goes in a new pull request from main. After every push, message the reviewer
