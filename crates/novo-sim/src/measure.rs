@@ -446,7 +446,14 @@ pub fn current(
         }
     }
     let wiring = crate::Wiring::of(project, netlist);
-    let is_source = |n: usize| !netlist.nets()[n].defined.is_empty() && !wiring.behind.contains(&n);
+    // A net fed by name from an outlet (a page arrow) is no source: the current comes from there.
+    for (n, out) in edges.iter_mut().enumerate() {
+        out.extend(wiring.outlets.outlets_of(n));
+    }
+    let is_source = |n: usize| {
+        let defined = &netlist.nets()[n].defined;
+        !defined.is_empty() && !wiring.behind.contains(&n) && !wiring.outlets.takes_all(n, defined)
+    };
     let mut sum = 0.0;
     for flow in &analysis.loads {
         if flow.current < 1e-3 {

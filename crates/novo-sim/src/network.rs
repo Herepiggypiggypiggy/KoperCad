@@ -798,10 +798,6 @@ fn solve(
             continue;
         };
         let n = net.id.0 as usize;
-        // A stated name wired to its first name is fed through the contacts between them.
-        if wiring.behind.contains(&n) {
-            continue;
-        }
         if !outlets.defines(n, id, &fed) {
             for from in outlets.feeders(n, id, &fed) {
                 let (a, c) = (b.node(netlist.nets()[from].id), b.node(net.id));

@@ -448,6 +448,27 @@ fn the_meter_sees_one_conductor_as_one() {
                 },
             )?;
             let (mut pins, mut contacts, mut behind) = (Vec::new(), Vec::new(), Vec::new());
+            // A second motor on page 2, fed by the arrows of the stated names.
+            let page2 = tx.add_page("2")?;
+            let device2 = tx.add_device(novo_core::DeviceTag::parse("-M2")?, "")?;
+            tx.update::<novo_core::Device>(device2, |d| {
+                d.properties
+                    .insert("power_kw".to_owned(), novo_core::Value::Float(4.0));
+            })?;
+            let motor2 = tx.place_symbol(
+                page2,
+                "iec/motors/motor_3ph",
+                at(100.0, 160.0),
+                ["U1", "V1", "W1"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect(),
+                SymbolRole::Device {
+                    device: device2,
+                    main: true,
+                },
+            )?;
             for (i, (line, wire)) in [("L1", "U1"), ("L2", "V1"), ("L3", "W1")]
                 .into_iter()
                 .enumerate()
@@ -477,10 +498,13 @@ fn the_meter_sees_one_conductor_as_one() {
                 tx.connect(Endpoint::pin(a, 0), Endpoint::pin(contact, 0))?;
                 tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(b, 0))?;
                 tx.connect(Endpoint::pin(b, 0), Endpoint::pin(motor, i as u16))?;
+                let c = feed(tx, page2, x, second)?;
+                tx.connect(Endpoint::pin(c, 0), Endpoint::pin(motor2, i as u16))?;
                 novo_sim::same::state(tx, second, Some(first))?;
                 pins.push((Endpoint::pin(a, 0), Endpoint::pin(b, 0)));
                 contacts.push(contact);
                 behind.push(Endpoint::pin(motor, i as u16));
+                behind.push(Endpoint::pin(motor2, i as u16));
             }
             Ok((pins, contacts, behind))
         })
@@ -513,7 +537,7 @@ fn the_meter_sees_one_conductor_as_one() {
             .magnitude()
         };
         (
-            [volts(behind[0], behind[1]), volts(pins[1].0, pins[1].1)],
+            [volts(behind[0], behind[2]), volts(pins[1].0, pins[1].1)],
             [amps(pins[0].0), amps(behind[0])],
         )
     };
@@ -522,11 +546,26 @@ fn the_meter_sees_one_conductor_as_one() {
         (volts[0] - 400.0).abs() < 2.0 && volts[1] < 1.0,
         "{volts:?}"
     );
-    assert!(amps[0] > 1.0 && (amps[0] - amps[1]).abs() < 0.1, "{amps:?}");
+    // The contact carries both motors, the one on page 2 too.
+    assert!(
+        amps[1] > 14.0 && (amps[0] - amps[1]).abs() < 0.1,
+        "{amps:?}"
+    );
+    let none = BTreeSet::new();
+    let mut shut = PoleState::default();
+    for &c in &contacts {
+        shut.set(c, 0, true);
+    }
+    let live = novo_sim::settle(project, &netlist, &shut, &none, &none);
+    assert!(
+        behind
+            .iter()
+            .all(|&end| matches!(live.solution.of(&netlist, end), Live::Carries(_))),
+        "page 2 is live too"
+    );
     let (volts, amps) = read(false);
     assert!(volts[0] < 1.0, "dead behind the open contacts: {volts:?}");
     assert!(amps[0] < 0.01 && amps[1] < 0.01, "{amps:?}");
-    let none = BTreeSet::new();
     let settled = novo_sim::settle(project, &netlist, &PoleState::default(), &none, &none);
     assert!(
         behind

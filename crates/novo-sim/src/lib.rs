@@ -246,6 +246,9 @@ fn stated_behind(
     continues: &Continues,
 ) -> std::collections::BTreeSet<usize> {
     let mut behind = std::collections::BTreeSet::new();
+    if continues.is_empty() {
+        return behind;
+    }
     let mut walked: BTreeMap<PotentialId, std::collections::BTreeSet<usize>> = BTreeMap::new();
     for net in netlist.nets() {
         let stated_only = !net.defined.is_empty()
@@ -353,12 +356,12 @@ fn settle_supplies(
         gates,
         outlets,
         continues,
-        behind,
+        ..
     } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues, behind,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -378,7 +381,6 @@ fn settle_supplies(
         (active, fed) = (next, next_fed);
         solution = solve_pass(
             project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
-            behind,
         );
     }
     (solution, fed)
@@ -655,7 +657,6 @@ fn solve_pass(
     outlets: &outlet::Outlets,
     fed: &[bool],
     continues: &Continues,
-    behind: &std::collections::BTreeSet<usize>,
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -698,7 +699,6 @@ fn solve_pass(
             net.defined
                 .iter()
                 .copied()
-                .filter(|_| !behind.contains(&(net.id.0 as usize)))
                 .filter(|&p| outlets.defines(net.id.0 as usize, p, fed))
                 .filter(|&p| {
                     net.sources.iter().any(|s| {
