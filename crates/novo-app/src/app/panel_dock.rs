@@ -275,6 +275,7 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
         d.insert_persisted(hand_id(), Vec::<(String, f32)>::new());
+        d.insert_persisted(yielded_id(), Vec::<String>::new());
         for slot in Slot::ALL {
             d.remove::<bool>(sized_id(slot));
         }
@@ -462,10 +463,43 @@ fn lesson_focus(ctx: &egui::Context) -> Option<String> {
     ctx.data(|d| d.get_temp::<String>(focus_id()))
 }
 
-/// Set when a pane is opened, cleared when the person drags an edge: until then the hand sizes of
-/// the panes above the pane just opened give way, so it keeps the room the rules gave it.
-fn hands_yield_id() -> egui::Id {
-    egui::Id::new("dock_hands_yield")
+/// Panes whose hand size gives way (persisted, per pane). The rule, in full:
+/// - a pane the person sized by hand keeps that height, whatever the others do;
+/// - when another pane is opened below it, the hand sizes above give way: the pane just opened
+///   keeps the room the rules gave it and those panes are marked;
+/// - a mark ends only when the person drags that pane's own edge, double clicks it, or unfolds
+///   it again; dragging another pane's edge changes nothing for it;
+/// - folding keeps the size and the mark; a short window never folds a hand-sized pane that is
+///   not marked; "Reset panel layout" forgets sizes and marks;
+/// - both are persisted, so they survive a restart (panes opened in the first frames of a
+///   start are not "opened by the person" and mark nothing).
+fn yielded_id() -> egui::Id {
+    egui::Id::new("dock_pane_hand_yielded")
+}
+
+fn yielded(ctx: &egui::Context, name: &str) -> bool {
+    let all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(yielded_id()))
+        .unwrap_or_default();
+    all.iter().any(|n| n == name)
+}
+
+fn set_yielded(ctx: &egui::Context, name: &str, on: bool) {
+    let mut all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(yielded_id()))
+        .unwrap_or_default();
+    if all.iter().any(|n| n == name) == on {
+        return;
+    }
+    all.retain(|n| n != name);
+    if on {
+        all.push(name.to_owned());
+    }
+    ctx.data_mut(|d| d.insert_persisted(yielded_id(), all));
+}
+
+fn yield_seen_id() -> egui::Id {
+    egui::Id::new("dock_yield_seen")
 }
 
 fn last_opened_id() -> egui::Id {
@@ -482,10 +516,7 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     // The Inspector docks itself whenever something is selected: that is not the person opening a
     // pane they want room for, so it never counts as the newest pane (it folds first instead).
     if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
-        ctx.data_mut(|d| {
-            d.insert_temp(last_opened_id(), name.to_owned());
-            d.insert_temp(hands_yield_id(), true);
-        });
+        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
         make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
@@ -930,7 +961,7 @@ fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
         .unwrap_or_default();
     all.retain(|(n, _)| n != name);
     if let Some(h) = height {
-        ctx.data_mut(|d| d.insert_temp(hands_yield_id(), false));
+        set_yielded(ctx, name, false);
         all.push((name.to_owned(), h.clamp(PANE_MIN_HEIGHT, PANE_MAX_HEIGHT)));
         if all.len() > MAX_ENTRIES {
             all.remove(0);
@@ -1970,20 +2001,28 @@ pub(super) fn show_docked<R>(
         // with it folded (the Learn card keeps its room); its height comes after them.
         let mut auto = auto;
         let mut by_hand_open = vec![false; items.len()];
-        // The pane opened last keeps the room the rules gave it: hand sizes above it give way
-        // until the person drags an edge again.
-        let yield_to = if ctx.data(|d| d.get_temp(hands_yield_id())).unwrap_or(false) {
-            last_opened(ctx)
-                .and_then(|l| order.iter().position(|n| *n == l))
-                .filter(|i| {
-                    !folded.get(*i).copied().unwrap_or(true)
-                        && hand_height(ctx, &order[*i]).is_none()
-                })
-        } else {
-            None
-        };
-        let hand_of =
-            |i: usize, n: &str| hand_height(ctx, n).filter(|_| yield_to.is_none_or(|l| i > l));
+        // A pane opened by the person marks the hand-sized panes above it (see `yielded_id`).
+        let opened = last_opened(ctx);
+        if opened
+            != ctx
+                .data(|d| d.get_temp::<Option<String>>(yield_seen_id()))
+                .flatten()
+        {
+            ctx.data_mut(|d| d.insert_temp(yield_seen_id(), opened.clone()));
+            let at_open = opened
+                .as_ref()
+                .and_then(|l| order.iter().position(|n| n == l));
+            if let Some(l) = at_open.filter(|l| {
+                ctx.cumulative_frame_nr() > 30 && hand_height(ctx, &order[*l]).is_none()
+            }) {
+                for n in order.iter().take(l) {
+                    if hand_height(ctx, n).is_some() {
+                        set_yielded(ctx, n, true);
+                    }
+                }
+            }
+        }
+        let hand_of = |_: usize, n: &str| hand_height(ctx, n).filter(|_| !yielded(ctx, n));
         for (i, n) in order.iter().enumerate() {
             if hand_of(i, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
                 by_hand_open[i] = true;
@@ -2266,6 +2305,7 @@ pub(super) fn show_docked<R>(
     if fold_clicked {
         if is_fold {
             ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+            set_yielded(ctx, name, false);
         }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
@@ -3019,10 +3059,12 @@ mod tests {
         assert!(a[1] > b[1] + 400.0, "{b:?} -> {a:?}");
     }
 
-    #[test]
-    fn a_pane_opened_after_a_hand_drag_above_it_keeps_the_room_the_rules_gave_it() {
+    const FOUR: &[&str] = &["lesson_card", "dock_test_a", "dock_test_b", "dock_test_c"];
+
+    /// Card, A and B docked; A dragged 250 px taller by hand; then C opened. At both window sizes.
+    fn a_by_hand_then_c_opened(screen: egui::Vec2) -> (Harness, f32) {
         let mut h = Harness::new();
-        h.screen = egui::vec2(1366.0, 1250.0);
+        h.screen = screen;
         h.body = Some(egui::vec2(200.0, 400.0));
         let three: &[&'static str] = &["lesson_card", "dock_test_a", "dock_test_b"];
         h.settle(three);
@@ -3030,21 +3072,117 @@ mod tests {
             set(&h.ctx, n, Some(Slot::Right));
         }
         let o = h.settle(three);
+        for _ in 0..40 {
+            h.frame(three, vec![]);
+        }
         let at = edge_of(&o, 1);
         h.drag(three, at, at + egui::vec2(0.0, 250.0));
-        h.settle(three);
+        let hand = heights(&h.settle(three))[1];
         assert!(hand_height(&h.ctx, "dock_test_a").is_some(), "drag took");
         set(&h.ctx, "dock_test_c", Some(Slot::Right));
-        let o = h.settle(CARD3);
-        let (c, bottom) = (o.panels[3].unwrap(), o.canvas.bottom());
-        assert!(
-            c.height() > 150.0 && c.top() < bottom - 100.0,
-            "the new pane is in view: {c:?}, slot bottom {bottom}"
-        );
-        // The person drags an edge again: their sizes count again.
-        let at = edge_of(&o, 1);
-        h.drag(CARD3, at, at + egui::vec2(0.0, 30.0));
+        (h, hand)
+    }
+
+    fn in_view(o: &Out) -> bool {
+        let c = o.panels[3].unwrap();
+        c.height() > 150.0 && c.top() < o.canvas.bottom() - 100.0
+    }
+
+    const SIZES: [(f32, f32); 2] = [(1366.0, 1250.0), (1920.0, 1500.0)];
+
+    #[test]
+    fn a_pane_opened_after_a_hand_drag_above_it_keeps_the_room_the_rules_gave_it() {
+        for (w, hh) in SIZES {
+            let (mut h, hand) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            assert!(in_view(&o), "{w}: the new pane is in view: {:?}", o.panels);
+            assert!(
+                heights(&o)[1] < hand - 100.0,
+                "{w}: A gave way: {:?}",
+                heights(&o)
+            );
+            assert!(
+                hand_height(&h.ctx, "dock_test_a").is_some(),
+                "{w}: size kept"
+            );
+        }
+    }
+
+    #[test]
+    fn dragging_another_edge_does_not_bring_a_yielded_size_back() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            let before = heights(&o);
+            // The edge above A is the card's, the one below A is A's own, the one below C is C's.
+            for k in [0usize, 2, 3] {
+                let o = h.settle(FOUR);
+                let at = edge_of(&o, k);
+                h.drag(FOUR, at, at + egui::vec2(0.0, 10.0));
+                let o = h.settle(FOUR);
+                assert!(
+                    yielded(&h.ctx, "dock_test_a"),
+                    "{w}: edge {k} left A's mark alone: {before:?} -> {:?}",
+                    heights(&o)
+                );
+                assert!(in_view(&o), "{w}: edge {k}: C stays in view {:?}", o.panels);
+            }
+        }
+    }
+
+    #[test]
+    fn dragging_the_yielded_pane_own_edge_ends_the_mark_and_follows_the_mouse() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            let before_a = heights(&o)[1];
+            let at = edge_of(&o, 1);
+            h.drag(FOUR, at, at + egui::vec2(0.0, 20.0));
+            let o = h.settle(FOUR);
+            assert!(!yielded(&h.ctx, "dock_test_a"), "{w}: mark ended");
+            assert!(
+                (heights(&o)[1] - before_a - 20.0).abs() < 2.0,
+                "{w}: the edge follows the mouse from where A is: {before_a} -> {:?}",
+                heights(&o)
+            );
+        }
+    }
+
+    #[test]
+    fn a_smaller_window_keeps_hand_sizes_and_marks() {
+        let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(1366.0, 1250.0));
+        h.settle(FOUR);
+        h.screen = egui::vec2(1366.0, 900.0);
+        let o = h.settle(FOUR);
         assert!(hand_height(&h.ctx, "dock_test_a").is_some());
+        assert!(yielded(&h.ctx, "dock_test_a"), "mark survives");
+        assert!(o.panels[1].is_some());
+    }
+
+    #[test]
+    fn panes_opened_in_the_first_frames_mark_nothing() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 1250.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        set_by_hand(&h.ctx, "dock_test_a", Some(500.0));
+        h.settle(FOUR);
+        for n in FOUR {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        h.settle(FOUR);
+        assert!(
+            !yielded(&h.ctx, "dock_test_a"),
+            "a start is not the person opening a pane"
+        );
+    }
+
+    #[test]
+    fn reset_panel_layout_forgets_marks() {
+        let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(1366.0, 1250.0));
+        h.frame(FOUR, vec![]);
+        assert!(yielded(&h.ctx, "dock_test_a"));
+        reset(&h.ctx);
+        assert!(!yielded(&h.ctx, "dock_test_a"));
     }
 
     #[test]
