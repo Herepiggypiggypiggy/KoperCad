@@ -13,6 +13,11 @@ use novo_site::model::{Finding, Instance, InstanceId, LinkKind, Severity, Site};
 use novo_site::plan::PlanData;
 use novo_site::plan::route::route_all;
 
+/// The name of the site's fault current field, as it is shown and as refusals point to it.
+pub(super) const SUPPLY_FIELD: &str = "Fault current at the main switchboard";
+/// The field is only on screen in Design; the refusal also shows in Check and Deliver.
+const SUPPLY_WHERE: &str = "(step Design, right panel)";
+
 /// The feeder length taken when the site has no routed connection into the board.
 pub(super) const DEFAULT_FEEDER_M: f64 = 10.0;
 /// The user's answers, kept with the machine.
@@ -150,11 +155,17 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
         .filter(|i| is_board(i))
         .filter_map(|i| {
             let f = feed(&site, &i.wizard);
+            // Only an assumed supply figure can be replaced by the real one.
+            let supply = if site.supply.short_circuit_ka.basis.is_assumed() {
+                format!("Put your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}.")
+            } else {
+                "Its breakers are too weak for the supply you entered.".to_owned()
+            };
             f.refused().then(|| Finding {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. A longer or thinner feeder that is really there lowers it (select the board), or breakers with a higher rating once the parts library has them",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board in step Design)",
                     i.name,
                     f.basis()
                 ),
@@ -242,6 +253,21 @@ mod tests {
     }
 
     #[test]
+    fn an_entered_supply_that_is_still_too_high_is_not_asked_for_again() {
+        let (mut site, _) = board_site("3");
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        let message = &found[0].message;
+        assert!(!message.contains(SUPPLY_FIELD), "{message}");
+        assert!(
+            message.contains("too weak for the supply you entered"),
+            "{message}"
+        );
+        assert!(message.contains("longer or thinner feeder"), "{message}");
+    }
+
+    #[test]
     fn a_connection_on_the_plan_gives_the_length() {
         let (mut site, id) = board_site("3");
         let supply = palette(None)
@@ -261,5 +287,24 @@ mod tests {
         assert_eq!(f.length_from, From::Routed);
         assert!(f.length_m > 15.0, "{}", f.length_m);
         assert!(f.basis().contains("routed on the site plan"));
+    }
+
+    #[test]
+    fn a_refusal_names_the_supply_field_and_the_real_value_clears_it() {
+        let (mut site, _) = board_site("3");
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        assert!(
+            found[0].message.contains(SUPPLY_FIELD),
+            "{}",
+            found[0].message
+        );
+        assert!(
+            found[0].message.contains("step Design, right panel"),
+            "{}",
+            found[0].message
+        );
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
+        assert!(findings(&site, &PlanData::default()).is_empty());
     }
 }

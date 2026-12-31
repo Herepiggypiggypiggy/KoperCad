@@ -571,10 +571,11 @@ impl XrefIndex {
                     .iter()
                     .map(|r| r.target_from(&me.location.structure))
                     .collect();
-                if targets.is_empty() {
-                    Vec::new()
-                } else {
-                    vec![targets.join(" ")]
+                match me.owner {
+                    // A branch's list stands under its arrow, where a long line runs off the sheet.
+                    Owner::Interruption(_) => wrapped(targets, LIST_WIDTH),
+                    _ if targets.is_empty() => Vec::new(),
+                    _ => vec![targets.join(" ")],
                 }
             }
         };
@@ -831,5 +832,42 @@ impl LiveXref {
     /// Whether an index is kept (it is dropped by [`LiveXref::invalidate`]).
     pub fn is_built(&self) -> bool {
         self.index.is_some()
+    }
+}
+
+/// Characters an interruption point's partner list may take on one line.
+const LIST_WIDTH: usize = 20;
+
+/// `targets` joined by spaces into lines of at most `width` characters; a longer target keeps a
+/// line of its own.
+fn wrapped(targets: Vec<String>, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for target in targets {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + target.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(&target);
+            }
+            _ => lines.push(target),
+        }
+    }
+    lines
+}
+
+#[cfg(test)]
+mod wrap_tests {
+    #[test]
+    fn a_partner_list_breaks_between_targets_and_never_inside_one() {
+        let targets = ["2.3", "4.2", "=CRN+HU1+CTL/5.2", "=CRN+HU1+CTL/5.3"];
+        let lines = super::wrapped(targets.map(str::to_owned).to_vec(), super::LIST_WIDTH);
+        assert_eq!(lines, ["2.3 4.2", "=CRN+HU1+CTL/5.2", "=CRN+HU1+CTL/5.3"]);
+        assert!(super::wrapped(Vec::new(), super::LIST_WIDTH).is_empty());
+    }
+
+    #[test]
+    fn a_line_may_be_exactly_as_wide_as_the_limit_and_no_wider() {
+        let targets = vec!["3.12".to_owned(), "5.24".to_owned()];
+        assert_eq!(super::wrapped(targets.clone(), 9), ["3.12 5.24"]);
+        assert_eq!(super::wrapped(targets, 8), ["3.12", "5.24"]);
     }
 }

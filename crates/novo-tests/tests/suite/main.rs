@@ -6,6 +6,7 @@ mod addons_signing_cli;
 mod aml_import_checks;
 mod bench_numbers;
 mod branch_dots;
+mod changed_boxes_places;
 mod circuit_library_clean;
 mod closed_winch_fixture;
 mod compat_edge;

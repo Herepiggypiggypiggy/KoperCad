@@ -1,0 +1,20 @@
+@title (1920x1080) Kit wizard tables: the Paste rows box names the columns in the order a pasted line follows
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-A-060: the Paste rows box did not say the column order or the units. The conveyor configurator's belt table starts with Name, Length [m], Width [mm].
+# Fails on main, which prints no column line under the box.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor line configurator
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+expect "Length [m]; Width [mm]; Speed [m/s]"
+shot paste-box
+check_layout
