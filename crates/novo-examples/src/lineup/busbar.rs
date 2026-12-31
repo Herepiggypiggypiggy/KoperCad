@@ -198,21 +198,22 @@ fn check_input(i: &BusbarInput) -> Result<(), LineupError> {
         return Err(LineupError("one to four bars per phase".into()));
     }
     if i.thickness_mm > i.width_mm {
-        return Err(LineupError(
-            "the bar is wider than it is thick: swap width and thickness".into(),
-        ));
+        return Err(LineupError(format!(
+            "a bar must be at least as wide as it is thick: {:.0} mm wide and {:.0} mm thick was typed",
+            i.width_mm, i.thickness_mm
+        )));
     }
     let room = outline_mm(i) + MIN_AIR_GAP_MM;
     if i.phase_spacing_mm < room {
         return Err(LineupError(format!(
-            "the bars of one phase are {:.0} mm across the phase spacing ({}); with an air gap of {MIN_AIR_GAP_MM:.0} mm to the next phase the phases need {room:.0} mm between their centres, not {:.0} mm",
+            "the phase spacing needs at least {room:.0} mm, not {:.0} mm: the bars of one phase take {:.0} mm ({}) and the next phase needs {MIN_AIR_GAP_MM:.0} mm of air",
+            i.phase_spacing_mm,
             outline_mm(i),
             if i.on_edge {
-                "on edge: the bars and the gaps between them, each gap as thick as a bar"
+                "on edge, with a gap as thick as a bar between them"
             } else {
-                "flat: the width of the bar"
-            },
-            i.phase_spacing_mm
+                "flat"
+            }
         )));
     }
     Ok(())
@@ -306,14 +307,14 @@ pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
     ));
     verdicts.push((
         format!(
-            "Bending stress {bending:.0} N/mm2 against the planning limit {limit:.0} N/mm2 (fault takes {:.0} kA, the bars hold {mech_limit:.0} kA mechanically)",
+            "Bending stress {bending:.0} N/mm2 against the planning limit {limit:.0} N/mm2 (fault takes {:.0} kA, the bars hold {mech_limit:.1} kA mechanically)",
             i.ik_ka
         ),
         bending <= limit,
     ));
     verdicts.push((
         format!(
-            "Bar temperature after {:.1} s at {:.0} kA: {end:.0} C against the planning limit {:.0} C (holds {thermal_limit:.0} kA)",
+            "Bar temperature after {:.1} s at {:.0} kA: {end:.0} C against the planning limit {:.0} C (holds {thermal_limit:.1} kA)",
             i.duration_s,
             i.ik_ka,
             m.fault_limit_c()

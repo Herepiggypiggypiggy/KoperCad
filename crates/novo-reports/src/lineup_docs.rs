@@ -256,7 +256,8 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
                 .map_or(String::new(), |p| p.order_number.clone()),
             cable_mm2: cable.and_then(|c| c.cores.iter().find_map(|k| k.cross_section_mm2)),
             motor_current_a,
-            loss_w,
+            // A sum of floats is shown to 0.1 W, not as 6.960000000000001.
+            loss_w: loss_w.map(|w| (w * 10.0).round() / 10.0),
             loss_missing_parts: loss_missing,
         });
     }

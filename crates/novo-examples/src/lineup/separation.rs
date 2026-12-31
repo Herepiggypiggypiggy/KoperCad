@@ -301,7 +301,7 @@ pub fn report_text(i: &SeparationInput) -> String {
     let _ = writeln!(out, "Form {}: {}", i.form.code(), i.form.meaning());
     let _ = writeln!(
         out,
-        "{} {}, {} units per section, units {}",
+        "{} {}, {} {} per section, units {}",
         i.sections,
         if i.sections == 1 {
             "section"
@@ -309,6 +309,7 @@ pub fn report_text(i: &SeparationInput) -> String {
             "sections"
         },
         i.units,
+        if i.units == 1 { "unit" } else { "units" },
         match i.mounting {
             Mounting::Fixed => "fixed",
             Mounting::PlugIn => "plug-in",

@@ -191,8 +191,13 @@ pub fn report_text(i: &StartInput, p: &StartPlan) -> String {
     out.push_str("Starting the motors one after the other (estimate, planning values)\n");
     let _ = writeln!(
         out,
-        "{} motors, {:.0} V, short circuit {} kA = {:.1} MVA at the bus, dip limit {} %",
+        "{} {}, {:.0} V, short circuit {} kA = {:.1} MVA at the bus, dip limit {} %",
         i.motors.len(),
+        if i.motors.len() == 1 {
+            "motor"
+        } else {
+            "motors"
+        },
         i.volts,
         trimmed(i.ik_ka),
         p.ssc_mva,

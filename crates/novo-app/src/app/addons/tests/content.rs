@@ -1934,6 +1934,39 @@ fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
     assert!(!row_is_named(&why, columns, 2, &rows[2]), "PT10 is not PT1");
 }
 
+#[test]
+fn a_busbar_check_the_bars_do_not_fit_stays_open_with_the_typed_values() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let source = include_str!(
+        "../../../../../../addons/mcc-kit/pack/data/wizards/check-mcc-busbar.wizard.toml"
+    );
+    let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+        source,
+        novo_addons::kit_content::generators::GENERATORS,
+    )
+    .unwrap();
+    let window = super::super::wizard_window::WizardWindow::new(
+        "MCC kit".into(),
+        "Busbar check".into(),
+        wizard,
+        Vec::new(),
+        Vec::new(),
+        &Default::default(),
+    );
+    // Four bars on edge need more than 40 mm between the phases.
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("bars_per_phase".to_owned(), json!(4));
+    params.insert("phase_spacing_mm".to_owned(), json!(40));
+    params.insert("rated_a".to_owned(), json!(630));
+    d.app.submit_wizard(window, &params);
+    d.frame();
+    let window = d.app.wb.addons.wizard.as_ref().expect("still open");
+    let why = window.refused.clone().expect("a reason");
+    assert!(why.contains("needs at least"), "{why}");
+}
+
 /// A 60-circuit board shown whole has rows of 18 mm breakers, whose enlarged tags move to the
 /// side. None may end up under the grip that moves a rail.
 #[test]

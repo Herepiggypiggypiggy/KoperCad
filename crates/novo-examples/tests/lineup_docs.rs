@@ -244,6 +244,36 @@ fn unit_data_sheets_give_each_unit_its_facts_with_their_basis() {
 }
 
 #[test]
+fn the_summed_power_loss_of_a_unit_is_printed_to_a_tenth_of_a_watt() {
+    // A reversing feeder sums three parts (3.0 + 1.98 + 1.98 W): not 6.960000000000001.
+    let rows = vec![row("Gate", 1, 2.2, "reversing", "Gates")];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    let sheet = lineup_docs::unit_data_sheets(&f);
+    let losses: Vec<String> = sheet.sections[0]
+        .rows
+        .iter()
+        .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .filter(|c| c[2] == "Power loss of the parts that state one")
+        .map(|c| c[3].clone())
+        .collect();
+    assert!(!losses.is_empty());
+    for l in &losses {
+        let x: f64 = l.parse().unwrap();
+        assert_eq!(l, &format!("{}", (x * 10.0).round() / 10.0), "{l}");
+        assert!(l.len() <= 6, "{l}");
+    }
+}
+
+#[test]
 fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
     let rows = vec![
         row("Pump", 3, 2.2, "drive", "Pumps"),

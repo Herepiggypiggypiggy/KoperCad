@@ -1918,7 +1918,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 self.wb.addons.sizing_title = Some("Automatic transfer");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -1940,7 +1940,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 self.wb.addons.sizing_title = Some("Power factor correction");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -1951,7 +1951,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         let outgoing = match parse_outgoing(get("outgoing").as_str().unwrap_or("")) {
             Ok(v) => v,
             Err(e) => {
-                self.message(Level::Info, &e.0);
+                self.message(Level::Error, &e.0);
                 return;
             }
         };
@@ -1972,7 +1972,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 self.wb.addons.sizing_title = Some("Main distribution board");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -2038,7 +2038,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 }
                 self.wb.addons.sizing_report = Some(text);
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -2091,7 +2091,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 self.wb.addons.sizing_title = Some("Load profile");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -2179,7 +2179,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 }
                 self.wb.addons.sizing_report = Some(text);
             }
-            Err(e) => self.message(Level::Info, &e.0),
+            Err(e) => self.message(Level::Error, &e.0),
         }
     }
 
@@ -2230,7 +2230,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         let mut text = match check(&input) {
             Ok(r) => report_text(&input, &r),
             Err(e) => {
-                self.message(Level::Info, &e.0);
+                self.message(Level::Error, &e.0);
                 return;
             }
         };
