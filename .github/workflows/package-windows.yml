@@ -10,7 +10,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: false
 
-# Read-only token for every job: fork pull requests run this workflow too.
+# Read-only token for every job.
 # Only the release job below gets a write token, and it runs for tag pushes
 # only and executes no repository code.
 permissions:

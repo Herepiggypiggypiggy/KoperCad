@@ -111,7 +111,7 @@ Rules:
   shared dependencies go in `[workspace.dependencies]`.
 - `unsafe` is denied workspace-wide; justify any exception in the pull request.
 - The integration lead thread merges pull requests once the main reviewer says
-  READY on the current head and the build and lint are green. Don't ask the owner to review or
+  READY on the current head (the review gate), and the build, the lint and the pull request's own tests are green. Don't ask the owner to review or
   merge.
 - Once a pull request is marked READY, don't push to it again. Follow-up work
   goes in a new pull request from main. After every push, message the reviewer

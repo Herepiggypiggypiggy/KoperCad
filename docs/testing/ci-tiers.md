@@ -5,7 +5,7 @@ what work waits for.
 
 | Tier | When | What runs |
 | --- | --- | --- |
-| Pull request | every push to a pull request | **lint**: fmt, `qa-index`, `fmt.sh`, selector test, third-party notices, and clippy on the changed crates plus the crates that build on them (this builds them, tests included). **the pull request's own tests**: only the Rust test functions the pull request adds or changes (`scripts/ci/own-tests.py BASE HEAD` lists them); none changed, none run. The review gate (`review-gate.yml`) is what a merge requires. |
+| Pull request | every push to a pull request | **lint**: fmt, `qa-index`, `fmt.sh`, selector test, third-party notices, and clippy on the changed crates plus the crates that build on them (this type-checks them, tests included; it does not link). **the pull request's own tests**: only the Rust test functions the pull request adds or changes (`scripts/ci/own-tests.py BASE HEAD` lists them; one that should run and does not is a failure), and `lesson lint` when a lesson changed. The review gate (`review-gate.yml`) is what a merge requires. |
 | Merge to main | | nothing |
 | Nightly (02:17 UTC, skipped when main has not moved since the last green nightly run) and "Run workflow" | by hand on any branch | everything: lint, the whole workspace on Linux (eight shards), Windows clippy and tests, `novo-cfd`, the add-on jobs. Performance (`perf.yml`, 03:43 UTC), the full QA gate (`restructure-gate.yml`, 03:00), full QA (`full-qa.yml`) and the crane option matrix (`crane-matrix.yml`, 03:29, `docs/testing/crane-option-matrix.md`) are nightly too. |
 | `full-ci` label | added by hand, only when someone asks for it | `full-ci.yml` starts `ci.yml` on the branch: the nightly set. |
@@ -28,6 +28,7 @@ anything the script does not know) checks the whole workspace. Try it on a file 
 
 - A pull request that breaks an existing test, a doc test, Windows or the installer is found by the nightly run (the
   installer only by a release tag or "Run workflow" on `package-windows.yml`). The nightly issue names the suspects.
+- Tests made by a macro (`fn $name()`) and tests outside `crates/` (the add-on engine) run only at night.
 - A change to a test helper, fixture or golden file that no `#[test]` function body touches runs no test.
 - QA scenarios do not run on GitHub per pull request; the author's evidence folder covers the new and changed ones.
 - Windows on demand: the owner's PC runner (`express` label, `express.yml`).
