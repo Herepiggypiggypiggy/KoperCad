@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-input-stuck-on"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the PLC sees sensors that are not there"
@@ -78,17 +78,54 @@ id = "contact"
 title = "Test the sensor"
 title_nl = "Test de sensor"
 text = """
-Prove that the sensor is not stuck: measure continuity across **-B1**, pin **13** to pin **14**, with nothing in front of it.
+Prove that the sensor is not stuck: measure continuity across **-B1**, pin **13** to pin **14**, with nothing in front of it. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-Bewijs dat de sensor niet hangt: meet de doorgang over **-B1**, pen **13** naar pen **14**, met niets ervoor.
+Bewijs dat de sensor niet hangt: meet de doorgang over **-B1**, pen **13** naar pen **14**, met niets ervoor. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
-how = ["In the Live potentials section press Measure, then Resistance. Click pin -B1:13 and then pin -B1:14 on the drawing."]
-how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B1:13 en daarna op pen -B1:14."]
+how = [
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads and click **L+** of **-G1** and **L-** of **-G1**: the supply is there. Clear leads again, then click **L+** of **-G1** and **PE** of **-X0**: a voltage too, so that earth is good. **-G1** and **-X0** are on the page Incoming supply and 24 V: press {key:view.command_palette}, type **Incoming supply** and press Enter. For a pair with a pin on Digital inputs: machine, place one lead there, open this page the same way and place the other; a placed lead stays on.",
+  "On the Measure card press {ui:live.supply}.",
+  "Now every pair must read 0 V. Press Clear leads before each: **L+** of **-G1** with **L-** of **-G1**. Then each of these to **PE** of **-X0**: **L+** of **-G1**, **L-** of **-G1**, pin **13** of **-B1** and pin **14** of **-B1**.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
+  "Go back to the page Digital inputs: machine. Now measure:",
+  "On the Measure card choose {ui:live.measure.resistance}. Click pin -B1:13 and then pin -B1:14 on the drawing.",
+]
+how_nl = [
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op **L+** van **-G1** en **L-** van **-G1**: de spanning is er. Druk weer op Clear leads en klik op **L+** van **-G1** en **PE** van **-X0**: ook spanning, dus die aarde is goed. **-G1** en **-X0** staan op de pagina Incoming supply and 24 V: druk op {key:view.command_palette}, typ **Incoming supply** en druk op Enter. Bij een paar met een pen op Digital inputs: machine: zet daar de ene meetpen, open op dezelfde manier deze pagina en zet de andere; een geplaatste meetpen blijft zitten.",
+  "Druk op de kaart Measure op {ui:live.supply}.",
+  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: **L+** van **-G1** met **L-** van **-G1**. Daarna elk van deze naar **PE** van **-X0**: **L+** van **-G1**, **L-** van **-G1**, pen **13** van **-B1** en pen **14** van **-B1**.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",
+  "Ga terug naar de pagina Digital inputs: machine. Meet nu:",
+  "Kies op de kaart Measure {ui:live.measure.resistance}. Klik op de tekening op pen -B1:13 en daarna op pen -B1:14.",
+]
 hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
 hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
-expect = { measured = { kind = "resistance", between = ["-B1:13", "-B1:14"], open = true } }
-solve = [ { measure = { kind = "resistance", between = ["-B1:13", "-B1:14"] } } ]
+expect = { all = [
+  { measured = { kind = "voltage", between = ["-G1:L+", "-X0:PE"], at_least = 18, supply_off = false } },
+  { proved_dead = { between = ["-G1:L+", "-G1:L-"] } },
+  { proved_dead = { between = ["-G1:L+", "-X0:PE"] } },
+  { proved_dead = { between = ["-G1:L-", "-X0:PE"] } },
+  { proved_dead = { between = ["-B1:13", "-X0:PE"] } },
+  { proved_dead = { between = ["-B1:14", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-B1:13", "-B1:14"], open = true, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { supply_off = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-G1:L-", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-B1:13", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-B1:14", "-X0:PE"] } },
+  { test_meter = true },
+  { page = "Digital inputs: machine" },
+  { measure = { kind = "resistance", between = ["-B1:13", "-B1:14"] } },
+]
 
 [[step]]
 id = "kind"
@@ -144,12 +181,20 @@ text = """
 text_nl = """
 **Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
 """
-how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
-how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+how = [
+  "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
+  "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device.",
+  "Then switch the supply back on: on the Measure card press Clear leads, then Supply on (click its title first if it is folded).",
+]
+how_nl = [
+  "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
+  "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device.",
+  "Zet daarna de voeding weer aan: druk op de kaart Measure op Clear leads en dan op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
+]
 hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -A2 and press Repair this device."]
 hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -A2 en druk op Repair this device."]
-expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "-A2" } ]
+expect = { all = [{ not = { fault = "*" } }, { supply_off = false }] }
+solve = [ { command = "sim.defects" }, { repair = "-A2" } , { supply_off = false }]
 
 [[step]]
 id = "rest"
@@ -161,11 +206,15 @@ Nothing is operated. Look at the dots of **-B1** and **-B2** again.
 text_nl = """
 Niets is bediend. Kijk opnieuw naar de stipjes van **-B1** en **-B2**.
 """
-how = ["Pick the option that fits what you saw."]
-how_nl = ["Kies de optie die past bij wat je zag."]
+how = [
+  "Pick the option that fits what you saw.",
+]
+how_nl = [
+  "Kies de optie die past bij wat je zag.",
+]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [{ choose = 1 }]
 [step.predict]
 options = ["Still filled, on both open sensors just as before", "Empty, like the grey wires below the switches", "Empty, but only -B1"]
 options_nl = ["Nog steeds gevuld, bij beide open sensoren net als eerst", "Leeg, net als de grijze draden onder de schakelaars", "Leeg, maar alleen -B1"]

@@ -324,6 +324,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "live.measure",
     "live.measure.card",
     "live.measure.current",
+    "live.measure.proving",
     "live.measure.resistance",
     "live.measure.voltage",
     "live.output",
@@ -334,6 +335,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "live.protection.speed",
     "live.protection.test",
     "live.reset",
+    "live.supply",
     "log.pane",
     "macro.place",
     "macro.place_button",
@@ -1691,6 +1693,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
+        facts.supply_off = self.wb.live.defects.supply_off();
         facts.readings = self.wb.live.measure.seen_facts();
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
@@ -1998,7 +2001,7 @@ impl NovoApp {
         // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
         // only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1). What
         // does not depend on the repaired device keeps running.
-        let active = self.wb.live.defects.active();
+        let active = self.wb.live.defects.has_defects();
         if self.learn.faults_were_active
             && !active
             && let Some(doc) = self.backend.document()
@@ -2714,6 +2717,7 @@ impl NovoApp {
         self.learn.log_open = None;
         self.learn.log_marked.clear();
         self.wb.live.measure.reset();
+        self.wb.live.defects.set_supply_off(false);
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
         }
@@ -2944,6 +2948,7 @@ impl NovoApp {
             // A lesson's faults never reach the other project.
             self.learn.faults_dropped |= self.wb.live.defects.any_masked();
             self.wb.live.measure.reset();
+            self.wb.live.defects.set_supply_off(false);
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
             }
@@ -3017,6 +3022,7 @@ impl NovoApp {
         self.learn.log_open = None;
         self.learn.log_marked.clear();
         self.wb.live.measure.reset();
+        self.wb.live.defects.set_supply_off(false);
         if std::mem::take(&mut self.learn.planted_any) {
             self.wb.live.defects.repair_all();
         }

@@ -68,6 +68,8 @@ pub(crate) struct MeasureLive {
     pub(super) live_warning: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
+    /// The display shows the proving unit, not a pair of leads on the circuit.
+    proving: bool,
     /// How many of `taken`, from the start, the person has had in front of them: a lesson
     /// counts only those, so a folded card does not tick a step (B7-625).
     seen: usize,
@@ -88,7 +90,12 @@ pub(super) struct Bench<'a> {
     pub(super) faults: &'a Faults,
     pub(super) forced: &'a BTreeSet<SymbolId>,
     pub(super) defects: u64,
+    /// The incoming supply is off.
+    pub(super) supply_off: bool,
 }
+
+/// What a voltage proving unit puts out, volts.
+pub(super) const PROVING_VOLTS: f64 = 230.0;
 
 impl MeasureLive {
     /// How many probes the reading needs.
@@ -106,6 +113,7 @@ impl MeasureLive {
         self.probes = [None, None];
         self.reading = None;
         self.taken.clear();
+        self.proving = false;
         self.seen = 0;
         self.key = None;
         self.open_pending = 0;
@@ -113,7 +121,9 @@ impl MeasureLive {
 
     /// No reading while the leads are not both on the circuit.
     pub(super) fn idle(&mut self) {
-        self.reading = None;
+        if !self.proving {
+            self.reading = None;
+        }
         self.rotation = None;
         self.live_warning = None;
     }
@@ -121,6 +131,7 @@ impl MeasureLive {
     pub(super) fn clear_probes(&mut self) {
         self.probes = [None, None];
         self.reading = None;
+        self.proving = false;
         self.key = None;
     }
 
@@ -132,6 +143,7 @@ impl MeasureLive {
     pub(super) fn set_quantity(&mut self, quantity: Quantity) {
         if self.quantity != quantity {
             self.quantity = quantity;
+            self.proving = false;
             // A clamp has one lead: keep the red one, drop the black.
             if !quantity.needs_two_pins() {
                 self.probes[1] = None;
@@ -172,6 +184,7 @@ impl MeasureLive {
         }
         let slot = usize::from(self.probes[0].is_some());
         self.probes[slot] = Some(probe);
+        self.proving = false;
         self.key = None;
         // The reading is what the pin was clicked for: unfold a card that was rolled up.
         self.open_pending = OPEN_FRAMES;
@@ -194,6 +207,7 @@ impl MeasureLive {
         }
         self.quantity = quantity;
         self.probes = [None, None];
+        self.proving = false;
         for (i, at) in found.into_iter().enumerate().take(2) {
             let name = endpoint_name(project, at).unwrap_or_default();
             self.probes[i] = Some(Probe { at, name });
@@ -282,27 +296,75 @@ impl MeasureLive {
             b: b.as_ref().map(|p| p.name.clone()),
             value: reading.value,
             open: reading.open,
+            isolated: bench.supply_off,
         };
         let same = self.taken.last().is_some_and(|(t, _)| {
-            t.kind == taken.kind && t.a == taken.a && t.b == taken.b && {
-                // The same display: do not log a flicker.
-                self.reading
-                    .as_ref()
-                    .is_some_and(|r| r.text == reading.text)
-            }
+            t.kind == taken.kind
+                && t.a == taken.a
+                && t.b == taken.b
+                && t.isolated == taken.isolated
+                && {
+                    // The same display: do not log a flicker.
+                    self.reading
+                        .as_ref()
+                        .is_some_and(|r| r.text == reading.text)
+                }
         });
         if !same {
             let line = match &b {
                 Some(b) => format!("{}  {} to {}", reading.text, a.name, b.name),
                 None => format!("{}  at {}", reading.text, a.name),
             };
-            self.taken.push((taken, line));
-            if self.taken.len() > KEEP {
-                self.taken.remove(0);
-                self.seen = self.seen.saturating_sub(1);
-            }
+            self.keep(taken, line);
         }
         self.reading = Some(reading);
+    }
+
+    /// Tests the meter on the proving unit: a known source, so that a later `0 V` can be
+    /// trusted. The unit is a voltage source, so the meter goes to voltage and shows it. It is
+    /// logged with the readings.
+    pub(super) fn prove(&mut self, supply_off: bool) {
+        self.set_quantity(Quantity::Voltage);
+        self.clear_probes();
+        self.proving = true;
+        self.reading = Some(Reading {
+            quantity: Quantity::Voltage,
+            value: PROVING_VOLTS,
+            text: format!("{PROVING_VOLTS:.0} V AC"),
+            open: false,
+            beep: false,
+            note: "On the proving unit, not on the circuit.".to_owned(),
+        });
+        let taken = Taken {
+            kind: "proving".to_owned(),
+            a: String::new(),
+            b: None,
+            value: PROVING_VOLTS,
+            open: false,
+            isolated: supply_off,
+        };
+        self.keep(taken, format!("{PROVING_VOLTS:.1} V  on the proving unit"));
+    }
+
+    /// The supply came back: a place proved dead before is no longer proved.
+    pub(super) fn mark_supply_on(&mut self) {
+        let taken = Taken {
+            kind: "supply_on".to_owned(),
+            a: String::new(),
+            b: None,
+            value: 0.0,
+            open: false,
+            isolated: false,
+        };
+        self.keep(taken, "Supply switched on".to_owned());
+    }
+
+    fn keep(&mut self, taken: Taken, line: String) {
+        self.taken.push((taken, line));
+        if self.taken.len() > KEEP {
+            self.taken.remove(0);
+            self.seen = self.seen.saturating_sub(1);
+        }
     }
 }
 
@@ -520,6 +582,7 @@ mod seen_tests {
             b: Some("-F1:5".into()),
             value: 400.0,
             open: false,
+            isolated: false,
         };
         m.taken.push((taken, "400 V".into()));
         assert_eq!(m.taken_facts().len(), 1);

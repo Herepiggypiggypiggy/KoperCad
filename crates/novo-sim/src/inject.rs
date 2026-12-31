@@ -222,6 +222,9 @@ fn with_pin(device: &str, pin: &Option<String>) -> String {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DefectSet {
     defects: Vec<Defect>,
+    /// The incoming supply is switched off (isolated at the source, ahead of the drawing).
+    /// Not a defect: it is not listed, counted or repaired.
+    supply_off: bool,
 }
 
 impl DefectSet {
@@ -235,6 +238,19 @@ impl DefectSet {
 
     pub fn is_empty(&self) -> bool {
         self.defects.is_empty()
+    }
+
+    /// Whether the plant is exactly as drawn: no defect and the supply on.
+    pub fn is_idle(&self) -> bool {
+        self.defects.is_empty() && !self.supply_off
+    }
+
+    pub fn supply_off(&self) -> bool {
+        self.supply_off
+    }
+
+    pub fn set_supply_off(&mut self, off: bool) {
+        self.supply_off = off;
     }
 
     /// Adds a defect (once).
@@ -265,6 +281,14 @@ impl DefectSet {
             if let Err(why) = resolve(project, defect, &mut faults, &mut cut) {
                 problems.push(format!("{}: {why}", defect.label()));
             }
+        }
+        if self.supply_off {
+            faults.defects.lost.extend(
+                project
+                    .potentials()
+                    .filter(|p| p.kind != novo_core::PotentialKind::ProtectiveEarth)
+                    .map(|p| p.id),
+            );
         }
         let mut cut_project = None;
         if !cut.is_empty() {

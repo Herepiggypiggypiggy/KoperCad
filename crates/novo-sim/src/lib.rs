@@ -755,12 +755,19 @@ fn solve_pass(
         );
     }
     for &(pin, potential) in &defects.leaks {
+        // A fault only passes a supply on: with that supply off or lost it adds nothing.
+        if defects.lost.contains(&potential) {
+            continue;
+        }
         if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize) {
             found[net].push(potential);
             sources.push((potential, net));
         }
     }
     for &(pin, potential) in drives {
+        if defects.lost.contains(&potential) {
+            continue;
+        }
         if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
             && !defines[net]
         {

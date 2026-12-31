@@ -71,6 +71,8 @@ pub struct Facts {
     pub fault_count: usize,
     /// Readings the learner took with the Measure tool since the lesson opened, oldest first.
     pub readings: Vec<Taken>,
+    /// The incoming supply is switched off in the live circuit.
+    pub supply_off: bool,
     /// The id of the lesson log the log pane shows, if it is open.
     pub log_open: Option<String>,
     /// Rows the learner marked in the log pane, as `log/row`.
@@ -187,6 +189,10 @@ pub enum Check {
     Cable(CableCheck),
     /// The learner took a reading with the Measure tool at these pins and it was in range.
     Measured(MeasuredCheck),
+    /// The incoming supply is off (`true`) or on (`false`) now.
+    SupplyOff(bool),
+    /// A dead test with the meter proved before and after it.
+    ProvedDead(ProvedDeadCheck),
     /// The log pane shows the lesson log with this id.
     LogOpen(String),
     /// The learner marked this row of a lesson log.
@@ -430,7 +436,21 @@ pub struct Taken {
     pub value: f64,
     /// The meter showed `OL`: no continuity.
     pub open: bool,
+    /// The incoming supply was switched off when the reading was taken.
+    pub isolated: bool,
 }
+
+/// "Proved dead between A and B" (`proved_dead`): the supply is off, and the learner tested the
+/// meter on the proving unit, then read at most [`DEAD_VOLTS`] between these pins with the supply
+/// off, then tested the meter on the proving unit again.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProvedDeadCheck {
+    pub between: [String; 2],
+}
+
+/// The most a meter may read on a conductor that is proved dead, volts.
+pub const DEAD_VOLTS: f64 = 5.0;
 
 /// "Measured X between A and B" (`measured`): the learner took a reading of this kind at these
 /// pins, in either order, and it was in range.
@@ -452,6 +472,9 @@ pub struct MeasuredCheck {
     /// For a resistance: `true` needs a reading of `OL`, `false` one that is not open.
     #[serde(default)]
     pub open: Option<bool>,
+    /// The reading was taken with the incoming supply off (`true`) or on (`false`).
+    #[serde(default)]
+    pub supply_off: Option<bool>,
 }
 
 /// A row of a lesson log is marked in the log pane.
@@ -554,6 +577,8 @@ impl Check {
                 tag_matches(&cable.tag, &c.name) && cable.cores.len() >= c.cores_at_least
             }),
             Check::Measured(m) => measured_holds(cx.facts, m),
+            Check::SupplyOff(off) => cx.facts.supply_off == *off,
+            Check::ProvedDead(p) => proved_dead(cx.facts, p),
             Check::LogOpen(id) => cx.facts.log_open.as_deref() == Some(id.as_str()),
             Check::LogMarked(m) => cx
                 .facts
@@ -922,7 +947,37 @@ fn measured_holds(facts: &Facts, m: &MeasuredCheck) -> bool {
             && m.at_least.is_none_or(|v| size >= v)
             && m.at_most.is_none_or(|v| size <= v)
             && m.open.is_none_or(|o| r.open == o)
+            && m.supply_off.is_none_or(|o| r.isolated == o)
     })
+}
+
+fn proved_dead(facts: &Facts, p: &ProvedDeadCheck) -> bool {
+    if !facts.supply_off {
+        return false;
+    }
+    let [x, y] = &p.between;
+    let mut proved = false;
+    let mut dead = false;
+    let mut done = false;
+    for r in &facts.readings {
+        if r.kind == "supply_on" {
+            (proved, dead, done) = (false, false, false);
+            continue;
+        }
+        if r.kind == "proving" {
+            done |= dead;
+            proved = true;
+            continue;
+        }
+        let Some(b) = r.b.as_deref() else { continue };
+        let on_pins =
+            (same_pin(&r.a, x) && same_pin(b, y)) || (same_pin(&r.a, y) && same_pin(b, x));
+        if r.kind == "voltage" && on_pins {
+            // A later live reading on the same pins undoes an earlier dead one.
+            dead = proved && r.isolated && r.value.abs() <= DEAD_VOLTS;
+        }
+    }
+    done
 }
 
 /// Whether two `tag:pin` texts name the same pin.
@@ -2066,6 +2121,7 @@ mod tests {
         let mut facts = Facts::default();
         assert!(!holds(&c, &doc, &facts, &[]), "nothing measured yet");
         let taken = |a: &str, b: &str, v: f64| Taken {
+            isolated: false,
             kind: "voltage".into(),
             a: a.into(),
             b: Some(b.into()),
@@ -2106,5 +2162,76 @@ mod tests {
         assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
         assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
         assert!(!Check::SelectedCount(1).asks_to_select());
+    }
+
+    #[test]
+    fn proved_dead_needs_the_meter_proved_before_and_after_an_isolated_reading() {
+        let read = |kind: &str, v: f64, isolated: bool| Taken {
+            kind: kind.to_owned(),
+            a: "=A1+CAB-F3:1".to_owned(),
+            b: Some("=A1+CAB-K1:A2".to_owned()),
+            value: v,
+            open: false,
+            isolated,
+        };
+        let proving = |isolated| Taken {
+            b: None,
+            a: String::new(),
+            ..read("proving", 230.0, isolated)
+        };
+        let check = ProvedDeadCheck {
+            between: ["-F3:1".to_owned(), "-K1:A2".to_owned()],
+        };
+        let holds = |off: bool, readings: Vec<Taken>| {
+            let facts = Facts {
+                supply_off: off,
+                readings,
+                ..Facts::default()
+            };
+            proved_dead(&facts, &check)
+        };
+        let dead = read("voltage", 0.0, true);
+        assert!(holds(
+            true,
+            vec![proving(false), dead.clone(), proving(true)]
+        ));
+        // The supply was on again since: the proof has to be done again.
+        let on = Taken {
+            b: None,
+            a: String::new(),
+            ..read("supply_on", 0.0, false)
+        };
+        assert!(!holds(
+            true,
+            vec![proving(false), dead.clone(), proving(true), on]
+        ));
+        assert!(!holds(
+            false,
+            vec![proving(false), dead.clone(), proving(true)]
+        ));
+        assert!(
+            !holds(true, vec![dead.clone(), proving(true)]),
+            "not proved before"
+        );
+        assert!(
+            !holds(true, vec![proving(true), dead.clone()]),
+            "not proved after"
+        );
+        assert!(
+            !holds(
+                true,
+                vec![proving(false), read("voltage", 0.0, false), proving(false)]
+            ),
+            "0 V with the supply on proves nothing"
+        );
+        assert!(!holds(
+            true,
+            vec![
+                proving(false),
+                dead,
+                read("voltage", 230.0, false),
+                proving(true)
+            ]
+        ));
     }
 }

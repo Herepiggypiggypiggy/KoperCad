@@ -541,6 +541,8 @@ pub enum SolveOp {
     Fault(FaultOp),
     Repair(RepairOp),
     Measure(MeasureOp),
+    Supply(SupplyOp),
+    Proving(ProvingOp),
     MarkLogRow(MarkLogRowOp),
     ShowWhere(ShowWhereOp),
     LiveProcess(LiveProcessOp),
@@ -705,6 +707,20 @@ pub fn measure_kind(word: &str) -> Option<&'static str> {
 #[serde(deny_unknown_fields)]
 pub struct MeasureOp {
     pub measure: MeasureArgs,
+}
+
+/// Switches the incoming supply off or on, as the button on the Measure card does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupplyOp {
+    pub supply_off: bool,
+}
+
+/// Tests the meter on the proving unit, as the button on the Measure card does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProvingOp {
+    pub test_meter: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]

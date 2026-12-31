@@ -111,6 +111,8 @@ impl Drive {
             | SolveOp::Fault(_)
             | SolveOp::Repair(_)
             | SolveOp::Measure(_)
+            | SolveOp::Supply(_)
+            | SolveOp::Proving(_)
             | SolveOp::MarkLogRow(_)
             | SolveOp::ShowWhere(_)
             | SolveOp::LiveProcess(_)

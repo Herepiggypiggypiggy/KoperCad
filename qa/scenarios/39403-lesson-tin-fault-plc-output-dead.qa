@@ -15,7 +15,6 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 2 report
@@ -24,7 +23,6 @@ shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 command
@@ -37,13 +35,99 @@ wait 8
 wait 12
 shot 03-command-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 coil
 expect "Test the coil"
 shot 04-coil-card
 click_anchor live.measure
+wait 10
+click_anchor live.measure.proving
+wait 8
+click_anchor live.measure.voltage
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -G1:L+
+wait 8
+click_pin -G1:L-
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -G1:L+
+wait 8
+click_pin -X0:PE
+wait 8
+# supply off
+try ensure_visible "Voltage" "Measure"
+wait 8
+click_anchor live.supply
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -G1:L+
+wait 8
+click_pin -G1:L-
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -G1:L+
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -G1:L-
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.voltage
+wait 8
+key ctrl+k
+wait 4
+text "Digital outputs"
+wait 6
+key Enter
+wait 8
+click_pin -K21:A1
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.voltage
+wait 8
+key ctrl+k
+wait 4
+text "Digital outputs"
+wait 6
+key Enter
+wait 8
+click_pin -K21:A2
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.proving
+wait 8
+key ctrl+k
+wait 4
+text "Digital outputs"
+wait 6
+key Enter
 wait 10
 click_anchor live.measure.resistance
 wait 8
@@ -54,7 +138,6 @@ wait 8
 wait 12
 shot 04-coil-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 kind
@@ -65,7 +148,6 @@ wait 8
 wait 12
 shot 05-kind-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 find
@@ -76,7 +158,6 @@ wait 8
 wait 12
 shot 06-find-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 repair
@@ -102,18 +183,20 @@ wait 10
 wait 12
 shot 07-repair-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 off
 expect "Switch the output off"
-# The output is already off after the repair: the card says so and Next is live, no click on
-# the drawing is needed.
-expect "This was already so when the step opened"
 shot 08-off-card
+# supply on
+try ensure_visible "Voltage" "Measure"
+wait 8
+click_anchor live.supply
+wait 8
+wait 12
+shot 08-off-after
 check_layout
-wait_s 2
-click_text "Next"
+try click_text "Next"
 wait 12
 expect "Prove the repair"
 note step 9 verify
@@ -124,7 +207,6 @@ wait 8
 wait 12
 shot 09-verify-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 10 done
@@ -133,7 +215,6 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

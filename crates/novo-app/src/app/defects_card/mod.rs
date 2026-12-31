@@ -206,7 +206,7 @@ impl DefectsLive {
 
     /// The defect set resolved against this drawing, when it is current.
     pub(super) fn prepared_for(&self, project: &Project) -> Option<&Prepared> {
-        if self.set.is_empty() {
+        if self.set.is_idle() {
             return None;
         }
         match &self.prepared {
@@ -238,7 +238,7 @@ impl DefectsLive {
     /// nothing is injected. For a PLC program that is scanning: it needs the faulted drawing
     /// and the faults, not a settled circuit.
     pub(super) fn prepare(&mut self, project: &Project) -> Option<&Prepared> {
-        if self.set.is_empty() {
+        if self.set.is_idle() {
             return None;
         }
         let fresh = matches!(&self.prepared, Some((rev, generation, _))
@@ -303,15 +303,36 @@ impl DefectsLive {
         hits.len()
     }
 
-    /// Whether any defect is injected.
+    /// Whether the plant differs from the drawing: a defect is in, or the supply is off.
     pub(super) fn active(&self) -> bool {
+        !self.set.is_idle()
+    }
+
+    /// Whether any defect is in the plant.
+    pub(super) fn has_defects(&self) -> bool {
         !self.set.is_empty()
+    }
+
+    pub(super) fn supply_off(&self) -> bool {
+        self.set.supply_off()
+    }
+
+    /// Switches the incoming supply off or on.
+    pub(super) fn set_supply_off(&mut self, off: bool) {
+        if self.set.supply_off() != off {
+            self.set.set_supply_off(off);
+            self.bump();
+            if off {
+                // The healthy plant loses the supply too: nothing stays sealed in.
+                self.forget_healthy();
+            }
+        }
     }
 
     /// With nothing injected the live plant is the healthy one: the comparison plant
     /// takes over which coils are on and since when.
     pub(super) fn follow(&mut self, energized: &BTreeSet<SymbolId>, clock: &Clock) {
-        if self.set.is_empty() {
+        if self.set.is_idle() {
             self.shadow_held = energized.clone();
             self.shadow_clock = clock.clone();
         }
@@ -417,6 +438,7 @@ impl DefectsLive {
     /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
     /// faults stay until the learner repairs them or the lesson ends (R2B72-5).
     pub(super) fn leave(&mut self) {
+        self.set_supply_off(false);
         if !self.any_masked() {
             self.repair_all();
             return;
@@ -461,7 +483,7 @@ impl DefectsLive {
         held: &BTreeSet<SymbolId>,
         clock: &mut Clock,
     ) -> Option<(Arc<Netlist>, Settled)> {
-        if self.set.is_empty() {
+        if self.set.is_idle() {
             return None;
         }
         let fresh = matches!(&self.prepared, Some((rev, generation, _))
