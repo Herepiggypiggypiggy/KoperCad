@@ -191,9 +191,11 @@ impl Plant<'_> {
             // What a membrane vessel gives between two pressures, at one temperature. A set on
             // drives starts on use and not on its vessel.
             "process.booster" if self.size("setpoint_bar").is_none() => {
-                let air = self.size("vessel_m3")? * (self.size("precharge_bar")? + ATMOSPHERE_BAR);
+                // Below the air pressure the vessel holds no water: its air fills it, at most.
+                let vessel = self.size("vessel_m3")?;
+                let air = vessel * (self.size("precharge_bar")? + ATMOSPHERE_BAR);
                 Some(
-                    air / (self.size("cut_in_bar")? + ATMOSPHERE_BAR)
+                    (air / (self.size("cut_in_bar")? + ATMOSPHERE_BAR)).min(vessel)
                         - air / (self.size("cut_out_bar")? + ATMOSPHERE_BAR),
                 )
             }
@@ -483,5 +485,20 @@ mod tests {
         // On drives the vessel does not set the pace.
         let driven = format!("{sizes}setpoint_bar = 3.6\n");
         assert!(found_in(&project("process.booster", &driven, &devices)).is_empty());
+    }
+
+    /// A cut-in below the air pressure cannot give more water than the vessel holds: 100 l with
+    /// 2.7 bar of air between 2 and 4.5 bar give 100 l * (1 - 3.713 / 5.513) = 32.6 l, not 55.8 l.
+    #[test]
+    fn a_cut_in_below_the_air_pressure_counts_only_the_water_the_vessel_holds() {
+        let sizes = "cut_in_bar = 2.0\ncut_out_bar = 4.5\nlag_bar = 1.8\nvessel_m3 = 0.1\nprecharge_bar = 2.7\nstarts_per_hour = 15.0\npump_flow_m3h = 12.0\n";
+        let devices = [
+            ("=PS+FLD-M11", PUMP_KEY, "booster"),
+            ("=PS+FLD-B1", "process.booster_watch", "inlet"),
+        ];
+        let got = found_in(&project("process.booster", sizes, &devices));
+        // 12 / (4 * 0.0326) = 92 starts an hour; the unclamped 55.8 l would say 54.
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert!(got[0].contains("up to 92 starts"), "{got:?}");
     }
 }

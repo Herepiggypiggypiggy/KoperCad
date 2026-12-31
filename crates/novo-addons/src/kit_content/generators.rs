@@ -1789,6 +1789,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "drive_input_ohm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 500.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
                 name: "monitoring",
                 kind: ParamKind::Bool { default: false },
             },

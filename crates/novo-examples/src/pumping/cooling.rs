@@ -415,7 +415,7 @@ impl Cooling {
 mod tests {
     use super::*;
 
-    /// 300 kW in 48 m3/h between 26 and 30 degrees, wet bulb 21.
+    /// 300 kW with a 4 K range between 26 and 30 degrees, wet bulb 21.
     fn spec() -> CoolingSpec {
         CoolingSpec {
             load_kw: 300.0,

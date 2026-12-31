@@ -129,6 +129,9 @@ pub(crate) struct PumpCurves {
     /// Share of full speed the curves are drawn at.
     speed: f64,
     m3_per_day: f64,
+    /// The design flow of the station when it was last taken up: another project (or a changed station) with
+    /// the same property key starts again, with its own points and its own day.
+    seen_flow_m3h: f64,
     /// Price of a kWh, in the currency of the person.
     price: f64,
     /// The data sheet points being typed.
@@ -147,6 +150,7 @@ impl Default for PumpCurves {
             shown: String::new(),
             speed: 1.0,
             m3_per_day: 0.0,
+            seen_flow_m3h: 0.0,
             price: 0.25,
             points: Vec::new(),
             pasted: String::new(),
@@ -163,6 +167,7 @@ impl PumpCurves {
         self.speed = 1.0;
         self.points.clone_from(station.sizes.curve());
         self.m3_per_day = (station.set.design_flow_m3h * 8.0).round();
+        self.seen_flow_m3h = station.set.design_flow_m3h;
     }
 }
 
@@ -186,7 +191,8 @@ impl NovoApp {
         let mut state = std::mem::take(&mut self.wb.sim_windows.pump_curves);
         if let Ok(stations) = &mut found {
             let at = stations.iter().position(|s| s.key == state.shown);
-            if at.is_none() {
+            let same = at.is_some_and(|i| stations[i].set.design_flow_m3h == state.seen_flow_m3h);
+            if !same {
                 state.show(&mut stations[0]);
             }
             live = now_of(&self.wb.sim_windows, &stations[at.unwrap_or(0)]);

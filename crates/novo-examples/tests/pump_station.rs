@@ -671,8 +671,9 @@ fn a_running_pump_draws_the_current_of_its_motor() {
 
 #[test]
 fn the_pressure_transmitter_of_a_drive_booster_covers_the_cut_out_and_its_loop_budget_is_said() {
-    let build = |cut_out_bar: f64, standby: usize| {
+    let build_ohm = |cut_out_bar: f64, standby: usize, drive_input_ohm: f64| {
         let input = PumpStationInput {
+            drive_input_ohm,
             control: Control::Pressure {
                 cut_in_bar: 3.0,
                 cut_out_bar,
@@ -685,6 +686,7 @@ fn the_pressure_transmitter_of_a_drive_booster_covers_the_cut_out_and_its_loop_b
         let notes: Vec<String> = got.report.notes.iter().map(|n| n.0.clone()).collect();
         (format!("{:?}", got.texts), notes.join("\n"))
     };
+    let build = |cut_out_bar: f64, standby: usize| build_ohm(cut_out_bar, standby, 100.0);
     let (low, notes) = build(4.5, 1);
     assert!(low.contains("0 to 10 bar"), "{low}");
     // Three drives: 300 of 545 ohm.
@@ -697,4 +699,10 @@ fn the_pressure_transmitter_of_a_drive_booster_covers_the_cut_out_and_its_loop_b
     // Four drives (2+2) use 400 of the 545 ohm.
     let (_, four) = build(4.5, 2);
     assert!(four.contains("use 400 of the 545 ohm"), "{four}");
+    // Drive inputs of 250 ohm: three drives need 750 ohm, more than 24 V allows.
+    let (_, over) = build_ohm(4.5, 1, 250.0);
+    assert!(
+        over.contains("Warning: pressure loop") && over.contains("need 750 ohm"),
+        "{over}"
+    );
 }

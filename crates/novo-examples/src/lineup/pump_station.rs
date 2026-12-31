@@ -67,8 +67,6 @@ const PRECHARGE_BELOW_CUT_IN_BAR: f64 = 0.2;
 const ATMOSPHERE_BAR: f64 = 1.013;
 const G: f64 = 9.80665;
 
-/// Input resistance of the analog current input of one drive, ohm (an estimate: the drive's data sheet decides).
-const DRIVE_INPUT_OHM: f64 = 100.0;
 /// The loop of the pressure transmitter: supply V, the least the transmitter needs V, the largest current mA.
 const LOOP_SUPPLY_V: f64 = 24.0;
 const TRANSMITTER_MIN_V: f64 = 12.0;
@@ -117,6 +115,8 @@ pub struct PumpStationInput {
     pub suction_loss_m: f64,
     /// NPSH the pump needs at the duty flow, m; 0 when not known (no check).
     pub npsh_required_m: f64,
+    /// Input resistance of one drive's 4-20 mA input, ohm (an estimate until the data sheet is read).
+    pub drive_input_ohm: f64,
 }
 
 impl Default for PumpStationInput {
@@ -148,6 +148,7 @@ impl Default for PumpStationInput {
             suction_level_m: 0.5,
             suction_loss_m: 0.3,
             npsh_required_m: 0.0,
+            drive_input_ohm: 100.0,
         }
     }
 }
@@ -665,18 +666,19 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
     if i.vfd && matches!(i.control, Control::Pressure { .. }) {
         // Every drive reads the pressure from its own analog input, all in series in one 2-wire 4-20 mA loop.
         let inputs = i.scheme.duty + i.scheme.standby;
-        let used = inputs as f64 * DRIVE_INPUT_OHM;
+        let ohm = i.drive_input_ohm;
+        let used = inputs as f64 * ohm;
         let allowed = (LOOP_SUPPLY_V - TRANSMITTER_MIN_V) / (LOOP_MAX_MA / 1000.0);
         notes.push((
             if used <= allowed {
                 format!(
-                    "Pressure loop: {inputs} drive inputs of {DRIVE_INPUT_OHM:.0} ohm in series use {used:.0} of the \
+                    "Pressure loop: {inputs} drive inputs of {ohm:.0} ohm in series use {used:.0} of the \
                      {allowed:.0} ohm the loop allows ({LOOP_SUPPLY_V:.0} V, transmitter minimum {TRANSMITTER_MIN_V:.0} V, \
                      {LOOP_MAX_MA:.0} mA); the wires come on top. Take the input resistance from the drive's data sheet"
                 )
             } else {
                 format!(
-                    "Pressure loop: {inputs} drive inputs of {DRIVE_INPUT_OHM:.0} ohm in series need {used:.0} ohm, but the \
+                    "Warning: pressure loop: {inputs} drive inputs of {ohm:.0} ohm in series need {used:.0} ohm, but the \
                      loop allows {allowed:.0} ohm ({LOOP_SUPPLY_V:.0} V, transmitter minimum {TRANSMITTER_MIN_V:.0} V, \
                      {LOOP_MAX_MA:.0} mA): the transmitter would not get its voltage. Use a signal splitter or fewer drives \
                      on one transmitter"

@@ -99,15 +99,17 @@ pub fn typical(flow_m3h: f64, head_m: f64) -> Vec<Typical> {
 }
 
 /// Reads a pasted table: a flow in m3/h and a head in m on every line, apart by a space, a tab or a
-/// semicolon, so a decimal comma stays a decimal comma; `flow,head` is read too. A first line of
-/// words is skipped.
+/// semicolon, so a decimal comma stays a decimal comma; `flow,head` is read too.
+/// The first line is skipped when it is words, also after empty lines.
 pub fn read_table(text: &str) -> Result<Vec<(f64, f64)>, String> {
     let mut out = Vec::new();
+    let mut first = true;
     for (i, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
+        let heading_allowed = std::mem::take(&mut first);
         let mut parts: Vec<&str> = line
             .split([';', '\t', ' '])
             .filter(|p| !p.is_empty())
@@ -119,7 +121,7 @@ pub fn read_table(text: &str) -> Result<Vec<(f64, f64)>, String> {
         let values: Vec<Option<f64>> = parts.iter().map(|p| number(p)).collect();
         match values.as_slice() {
             [Some(q), Some(h)] => out.push((*q, *h)),
-            [None, ..] if i == 0 => {}
+            [None, ..] if heading_allowed => {}
             _ => {
                 return Err(format!("line {} is not a flow and a head: {line}", i + 1));
             }
@@ -175,6 +177,11 @@ mod tests {
         ] {
             assert_eq!(read_table(text).as_ref(), Ok(&want), "{text}");
         }
+        // A heading below empty lines is still a heading.
+        assert_eq!(
+            read_table("\n\nQ;H\n0;20,5\n10;18\n20;12").as_ref(),
+            Ok(&want)
+        );
         assert!(read_table("0;10").unwrap_err().contains("two lines"));
         assert!(read_table("0;10\nten;5").unwrap_err().contains("line 2"));
         assert!(read_table("0;5\n10;9").is_err(), "a rising curve");

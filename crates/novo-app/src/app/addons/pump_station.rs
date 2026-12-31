@@ -62,6 +62,7 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
         suction_level_m: num("suction_level_m", defaults.suction_level_m),
         suction_loss_m: num("suction_loss_m", defaults.suction_loss_m),
         npsh_required_m: num("npsh_required_m", defaults.npsh_required_m),
+        drive_input_ohm: num("drive_input_ohm", defaults.drive_input_ohm),
         ..defaults
     }
 }

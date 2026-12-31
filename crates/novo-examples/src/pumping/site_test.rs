@@ -748,7 +748,7 @@ mod tests {
         );
     }
 
-    /// A cut wire shows in the test that needs it, and only there.
+    /// A cut wire fails the test that needs it.
     #[test]
     fn a_missing_wire_fails_the_test_that_needs_it() {
         let (mut project, station) = station(&PumpStationInput::default());
