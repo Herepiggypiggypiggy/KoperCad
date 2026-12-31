@@ -356,6 +356,12 @@ fn a_drive_with_direction_inputs_waits_for_one_of_them() {
 /// Two drives on one command: the contact feeds `U1:FWD`, and the second drive shows that signal
 /// at its own terminal labelled `U2.FWD`. Do the motors of the first and the second have the command?
 fn commanded_together(closed: bool) -> [bool; 2] {
+    commanded_on(["-U1", "-U2"], "-X1", "U2.FWD", closed).0
+}
+
+/// [`commanded_together`] with the drives, the strip and the terminal's label given; also
+/// whether the drawing is called unclear for the first drive.
+fn commanded_on(tags: [&str; 2], strip: &str, label: &str, closed: bool) -> ([bool; 2], bool) {
     let mut doc = Document::default();
     let ((motors, contact), _) = doc
         .transact("Draw", |tx| {
@@ -365,9 +371,9 @@ fn commanded_together(closed: bool) -> [bool; 2] {
                 phases.push(tx.add_potential(name, Line)?);
             }
             let mut motors = Vec::new();
-            for (n, tag) in ["U1", "U2"].iter().enumerate() {
+            for (n, tag) in tags.iter().enumerate() {
                 let x = n as f64 * 200.0;
-                let device = tx.add_device(novo_core::DeviceTag::product(*tag), "")?;
+                let device = tx.add_device(novo_core::DeviceTag::parse(tag).expect("a tag"), "")?;
                 let pins = ["L1", "L2", "L3", "U", "V", "W"]
                     .iter()
                     .enumerate()
@@ -399,8 +405,8 @@ fn commanded_together(closed: bool) -> [bool; 2] {
             let run = feed(tx, page, 40.0, signal);
             tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(contact, 0))?;
             tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(run, 0))?;
-            let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
-            let terminal = tx.add_terminal(strip, "U2.FWD")?;
+            let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse(strip)?)?;
+            let terminal = tx.add_terminal(strip, label)?;
             let block = tx.place_symbol(
                 page,
                 "iec/terminals/terminal",
@@ -421,8 +427,30 @@ fn commanded_together(closed: bool) -> [bool; 2] {
     let mut poles = PoleState::all_open();
     poles.set(contact, 0, closed);
     let settled = settle(project, &netlist, &poles, &none, &none);
-    let idle = device_states(project, &netlist, &settled).idle;
-    motors.map(|m| !idle.contains(&m))
+    let states = device_states(project, &netlist, &settled);
+    (
+        motors.map(|m| !states.idle.contains(&m)),
+        states.unclear.contains(&motors[0]),
+    )
+}
+
+#[test]
+fn a_labelled_terminal_never_leaves_a_shared_tag_drive_running_by_itself() {
+    let drives = ["=A+K1-U1", "=B+K2-U1"];
+    for open in [false, true] {
+        // Its own function and location, and its location alone: it waits for the contact.
+        for strip in ["=A+K1-X1", "=T+K1-X1", "=A+F1-X1", "=T+F1-X1"] {
+            let (runs, unclear) = commanded_on(drives, strip, "U1.FWD", open);
+            if strip.ends_with("+K1-X1") {
+                assert_eq!((runs[0], unclear), (open, false), "{strip} {open}");
+            } else {
+                assert_eq!((runs, unclear), ([false, false], true), "{strip} {open}");
+            }
+        }
+        // Both drives in one cabinet: the location says neither.
+        let (runs, unclear) = commanded_on(["=A+K1-U1", "=B+K1-U1"], "=T+K1-X1", "U1.FWD", open);
+        assert_eq!((runs, unclear), ([false, false], true));
+    }
 }
 
 #[test]
@@ -438,6 +466,13 @@ fn a_drives_own_24_volts_named_as_a_signal_commands_it() {
         "FWD",
         false,
         "24V.U1",
+        PotentialKind::Signal
+    ));
+    // A status that only starts with 24V is no supply.
+    assert!(!commanded_from(
+        "FWD",
+        true,
+        "24V_OK",
         PotentialKind::Signal
     ));
 }

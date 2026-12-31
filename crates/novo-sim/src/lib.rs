@@ -271,6 +271,8 @@ struct Gate {
     command: Vec<usize>,
     /// The drawing does not say which of two drives a drawn command is for: neither runs.
     unclear: bool,
+    /// The drive's short tag (`U21`), to know its own 24 V.
+    tag: String,
 }
 
 impl Gate {
@@ -296,11 +298,12 @@ impl Gate {
         let dc = |p: PotentialId| {
             project.potential(p).is_some_and(|p| {
                 p.kind == novo_core::PotentialKind::DcPositive
-                    || (p.kind == novo_core::PotentialKind::Signal
-                        && p.name
-                            .replace(' ', "")
-                            .split(['.', '_'])
-                            .any(|part| part == "24V" || part == "+24V"))
+                    || (p.kind == novo_core::PotentialKind::Signal && {
+                        // `24V` or `24V.U21`: a status such as `24V_OK` is no supply.
+                        let name = p.name.replace(' ', "");
+                        let (head, rest) = name.split_once(['.', '_']).unwrap_or((&name, ""));
+                        (head == "24V" || head == "+24V") && (rest.is_empty() || rest == self.tag)
+                    })
             })
         };
         reached
@@ -411,12 +414,29 @@ fn run_command_nets(
     let Some(full) = names.drives.get(&symbol) else {
         return (Vec::new(), false);
     };
-    let Some((structure, tag)) = full.rsplit_once('-') else {
+    let Some((_, tag)) = full.rsplit_once('-') else {
         return (Vec::new(), false);
     };
     // Two drives can share a short tag (`U21` in each crane's cabinet). Then the plain name
-    // says neither, and a terminal counts only in the drive's own function and location.
-    let shared_tag = names.tags.get(tag).is_some_and(|all| all.len() > 1);
+    // says neither, and a terminal counts in the drive's own function and location, or in its
+    // location when no other drive of that tag is there.
+    let none = Default::default();
+    let tagged = names.tags.get(tag).unwrap_or(&none);
+    let shared_tag = tagged.len() > 1;
+    let structure_of = |d: &str| d.rsplit_once('-').map_or("", |(at, _)| at).to_owned();
+    let location = |at: &str| at.split_once('+').map(|(_, l)| l.to_owned());
+    // The drive a labelled terminal at `at` belongs to, if the drawing says.
+    let owner = |at: &str| {
+        let mut here = tagged.iter().filter(|d| structure_of(d) == at);
+        if let Some(d) = here.next() {
+            return Some(d);
+        }
+        let place = location(at)?;
+        let mut near = tagged
+            .iter()
+            .filter(|d| location(&structure_of(d)).as_ref() == Some(&place));
+        near.next().filter(|_| near.next().is_none())
+    };
     // The run input, or either direction input on a drive drawn with two.
     const INPUTS: [&str; 3] = ["DI1", "FWD", "REV"];
     let plain = INPUTS.map(|input| format!("{tag}:{input}"));
@@ -440,17 +460,21 @@ fn run_command_nets(
             signal(s).is_some_and(|(_, name)| {
                 whole.contains(name) || !shared_tag && plain.contains(name)
             }) || names.terminals.get(&s.id).is_some_and(|d| {
-                let own = d.rsplit_once('-').is_some_and(|(at, _)| at == structure);
-                labels.iter().any(|l| d.ends_with(l)) && (own || !shared_tag)
+                labels.iter().any(|l| d.ends_with(l))
+                    && (!shared_tag || owner(&structure_of(d)) == Some(full))
             })
         })
         .filter_map(net)
         .collect();
+    // A label no drive can be told to own is as open as the plain name.
     let unclear = nets.is_empty()
         && shared_tag
-        && project
+        && (project
             .symbols()
-            .any(|s| signal(s).is_some_and(|(_, name)| plain.contains(name)));
+            .any(|s| signal(s).is_some_and(|(_, name)| plain.contains(name)))
+            || names.terminals.values().any(|d| {
+                labels.iter().any(|l| d.ends_with(l)) && owner(&structure_of(d)).is_none()
+            }));
     // A second drive on the same command shows the signal of the first at its terminal: the
     // contacts that feed it are wherever that signal is drawn.
     let shared: std::collections::BTreeSet<&String> = project
@@ -526,6 +550,11 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
                 Default::default()
             };
             out.push(Gate {
+                tag: names
+                    .drives
+                    .get(&symbol.id)
+                    .and_then(|d| d.rsplit_once('-'))
+                    .map_or_else(String::new, |(_, tag)| tag.to_owned()),
                 command,
                 unclear,
                 drive,

@@ -383,3 +383,8 @@ contactor and the commands are ordinary devices of the drawing, so the fault inj
 winch through coils and wires. The only engine change is `ClInputs::brake_coil`, which lets the circuit
 decide whether the brake coil is fed. Where the user finds it: motor property sheet section
 "Closed-loop winch", then Simulate > Drive run with Live on.
+
+## Run command in Live
+
+Live takes a drive to have its run command when 24 V reaches a drawn `DI1`, `FWD` or `REV`. `FWD` and
+`REV` fed at once also counts, and the direction is not judged: many real drives stop then.
