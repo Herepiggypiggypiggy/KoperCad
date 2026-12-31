@@ -114,13 +114,15 @@ fn judged(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict>
             } else {
                 format!("{over:.0} K over")
             };
+            // Beside an air limit the figure is the surface, and says so (PW-A-053).
+            let at = at_surface(first);
             Verdict {
                 tone: Tone::TooHot,
                 firm: true,
                 lead: String::from("Too hot: "),
                 device,
                 tail: format!(
-                    " reaches {:.0} °C, {by} {its_limit}{more}.{no_limit_note}",
+                    " reaches {:.0} °C{at}, {by} {its_limit}{more}.{no_limit_note}",
                     first.surface_c
                 ),
             }
@@ -139,14 +141,13 @@ fn judged(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict>
             device,
             tail: {
                 let under = first.margin_k.unwrap_or(0.0);
+                let at = at_surface(first);
                 if under < 0.5 {
-                    format!(" {:.0} °C, at its limit.{no_limit_note}", first.surface_c)
+                    format!(
+                        " {:.0} °C{at}, at {its_limit}.{no_limit_note}",
+                        first.surface_c
+                    )
                 } else {
-                    let at = if first.air_limit {
-                        " at the surface"
-                    } else {
-                        ""
-                    };
                     format!(
                         " {:.0} °C{at}, {under:.0} K under {its_limit}.{no_limit_note}",
                         first.surface_c
@@ -164,6 +165,11 @@ fn judged(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict>
     })
 }
 
+/// Words after a temperature when the limit beside it is the air's, not the surface's.
+fn at_surface(r: &Row) -> &'static str {
+    if r.air_limit { " at the surface" } else { "" }
+}
+
 fn marginal_tail(r: &Row, no_limit_note: &str) -> String {
     let under = r.margin_k.unwrap_or(0.0);
     let its_limit = if r.air_limit {
@@ -172,7 +178,9 @@ fn marginal_tail(r: &Row, no_limit_note: &str) -> String {
         "its limit"
     };
     // Under half a kelvin "0 K under" claims a side it cannot claim.
-    let place = if under < 0.5 {
+    let place = if under < 0.5 && r.air_limit {
+        format!("is at {its_limit} (its surface is {:.0} °C)", r.surface_c)
+    } else if under < 0.5 {
         format!("is at its limit ({:.0} °C)", r.surface_c)
     } else {
         // The air limit is not the surface temperature: say which is which (PW-A-053).
@@ -297,7 +305,7 @@ mod tests {
         let v = with(vec![air(52.0, Status::Over, Some(-3.0), Some(-5.0))]).unwrap();
         assert_eq!(
             v.text(),
-            "Too hot: -F1 reaches 52 °C, 3 K over its air limit."
+            "Too hot: -F1 reaches 52 °C at the surface, 3 K over its air limit."
         );
         let v = with(vec![air(52.0, Status::Marginal, Some(2.0), Some(-3.0))]).unwrap();
         assert!(

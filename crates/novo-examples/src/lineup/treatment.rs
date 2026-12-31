@@ -601,7 +601,7 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
     let dry = ("iec/controllers/output_dry", ("13", "14"));
     let float = ("iec/sensors/float_no", ("13", "14"));
     // Where two part names face each other the rungs stand further apart.
-    let mut x = 40.0;
+    let mut x = 48.0;
     for (n, relay, (symbol, contact), what, article, relay_text, used) in [
         (
             1,
@@ -667,9 +667,10 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
             .relay(s, relay);
         relay_device(s, relay, relay_text);
         x += match n {
-            1 | 3 => 72.0,
-            4 => 60.0,
-            _ => 64.0,
+            1 => 72.0,
+            2 => 56.0,
+            3 => 80.0,
+            _ => 52.0,
         };
     }
     let remote = pins.no(REMOTE);
