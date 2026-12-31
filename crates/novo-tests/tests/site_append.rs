@@ -13,6 +13,7 @@ fn station() -> Document {
             kind: SignalKind::DiNo,
             count: 6,
             node: String::new(),
+            link: None,
         }],
         ..PlcStation::default()
     };

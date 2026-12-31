@@ -178,6 +178,7 @@ fn end_if_still_running(error: String) {
             return;
         }
         log::warn!("The failed start did not finish by itself; ending the program");
+        crate::splash::close();
         let reason = plain_start_reason(&error)
             .unwrap_or("KoperCAD could not open its window. Restart the computer and try again.");
         eprintln!("KoperCAD could not start: {error}\n{reason}");

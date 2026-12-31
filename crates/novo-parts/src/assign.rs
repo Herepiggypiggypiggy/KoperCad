@@ -454,6 +454,12 @@ pub fn missing_parts(project: &Project) -> Vec<AnyId> {
     let mut terminals: Vec<(String, TerminalId)> = project
         .terminals()
         .filter(|t| terminal_part(project, t.id).is_none())
+        // A strip whose cable lands on a device directly (no block holds it) needs no block.
+        .filter(|t| {
+            !project
+                .device(t.strip)
+                .is_some_and(|d| d.properties.contains_key(novo_terminals::DIRECT_CONNECTION))
+        })
         .map(|t| {
             let name = project
                 .terminal_designation(t.id)
@@ -578,7 +584,7 @@ pub fn suggestions_for_device_loaded<'c>(
     }
     if !searching {
         // Stable: equal matches keep the catalog's order.
-        hits.sort_by_key(|h| std::cmp::Reverse(h.fit.percent));
+        hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
     }
     hits.truncate(limit);
     hits
@@ -603,9 +609,15 @@ pub fn suggest_for_terminal<'c>(
         .filter(|p| is_terminal_block(p))
         .collect();
     // A stable sort keeps the catalog's ranking within each group.
-    blocks.sort_by_key(|p| terminal_kind_of(p) != terminal.kind);
+    blocks.sort_by_key(|p| (terminal_kind_of(p) != terminal.kind, is_high_current(p)));
     blocks.truncate(limit);
     blocks
+}
+
+/// A high-current terminal block: the rare one, so it is offered after the
+/// usual blocks however its type sorts.
+fn is_high_current(part: &CatalogPart) -> bool {
+    part.keywords.iter().any(|k| k == "high current")
 }
 
 /// The project part's catalog entry (by manufacturer and order number).

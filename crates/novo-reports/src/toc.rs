@@ -205,7 +205,7 @@ fn contents(
             let output = reports(generator);
             if let Some(output) = output {
                 let sheets = sheets_for(project, page, generator, output);
-                let kind = format!("Generated: {generator}");
+                let kind = "Generated".to_owned();
                 for sheet in &sheets {
                     let shows = sheet.sheet.shows(output);
                     let title: Vec<&str> = [page.title.as_str(), shows.as_str()]
@@ -234,7 +234,7 @@ fn contents(
         let kind = match &page.kind {
             PageKind::Schematic => "Schematic".to_owned(),
             PageKind::Overview => "Overview".to_owned(),
-            PageKind::Generated { generator } => format!("Generated: {generator}"),
+            PageKind::Generated { .. } => "Generated".to_owned(),
         };
         section.push(
             vec![

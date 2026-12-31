@@ -1259,6 +1259,9 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
+    // The last step was behind the person, so the lesson is done and recorded (B7-494).
+    let progress = d.app.learn.progress().of("placing-parts").unwrap();
+    assert!(progress.completed.is_some(), "{progress:?}");
     assert!(d.app.learn.run.is_some(), "the lesson stays open");
     let name = d.doc().project().info().name.clone();
     assert!(name.starts_with("Finished:"), "{name}");
@@ -1668,6 +1671,13 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(!d.app.learn.helped);
     for _ in 0..6 {
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         for _ in 0..3 {
             d.frame();
         }
@@ -2163,8 +2173,28 @@ fn the_last_lesson_of_a_course_says_so() {
             (ids.len() > 1).then_some(ids)
         });
     let ids = course.expect("a shipped course has two lessons");
-    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    let mut lv = lv;
+    let last = ids.last().unwrap();
+    // Nothing of the course is done yet: its last lesson does not finish it (B7-492).
+    assert!(lv.d.app.learn_course_end(last).0.is_none());
+    assert_eq!(
+        lv.d.app.learn_next_in_course(&ids[0]).as_ref(),
+        Some(&ids[1])
+    );
+    for id in &ids {
+        let version = lv.d.app.learn.catalog.get(id).unwrap().lesson.version;
+        lv.d.app.learn.progress.lessons.insert(
+            id.clone(),
+            novo_learn::progress::LessonProgress {
+                version,
+                completed: Some("2026-01-01".into()),
+                ..Default::default()
+            },
+        );
+    }
+    assert!(lv.d.app.learn_course_end(last).0.is_some());
     assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+    assert_eq!(lv.d.app.learn_next_in_course(&ids[0]), None);
 }
 
 /// B5-42: a skipped step can be reached again from the Done card.
@@ -2356,6 +2386,34 @@ fn every_key_in_a_lesson_names_a_command() {
         }
     }
     assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
+}
+
+/// "Do it for me" on a step whose solve starts with Escape does the rest of the step (it used to
+/// stop at the key and only skip the step).
+#[test]
+fn do_it_for_me_does_a_step_that_starts_with_escape() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.start_lesson("calc-load-from-power");
+    d.frame();
+    while d
+        .app
+        .learn
+        .run
+        .as_ref()
+        .and_then(|r| r.step())
+        .is_some_and(|s| s.id != "bigger")
+    {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    let loads: Vec<_> = project
+        .wires()
+        .filter_map(|w| w.properties.get("load_current_a"))
+        .collect();
+    assert_eq!(loads, [&novo_core::Value::Float(8.5)]);
 }
 
 /// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",

@@ -69,11 +69,11 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**), let go and watch the coil **-K1**. Does it stay in?
+Press start (**-S1**), let go and watch the coil **-K1**. Does it stay in? After you let go, the panel only says At rest for the button: read the coil badge yourself, green while it holds and empty once it has dropped out.
 If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
-Druk op start (**-S1**), laat los en kijk naar de spoel **-K1**. Blijft hij aan?
+Druk op start (**-S1**), laat los en kijk naar de spoel **-K1**. Blijft hij aan? Na het loslaten zegt het paneel alleen At rest voor de knop: lees de spoelknop zelf, groen zolang hij houdt en leeg als hij is losgevallen.
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 

@@ -454,17 +454,20 @@ fn test_tab_body(
                     point.number.clone()
                 };
                 let selected = mode.test.selected == Some(point.wire);
-                let reading = mode
-                    .store
-                    .record(Target::Wire(point.wire), CheckKind::Continuity)
-                    .map(|r| {
+                let shown = |kind| {
+                    mode.store.record(Target::Wire(point.wire), kind).map(|r| {
                         if r.value.is_empty() && r.state == novo_commissioning::CheckState::Passed {
                             "ticked on Checks".to_owned()
                         } else {
                             reading_text(&r.value)
                         }
                     })
-                    .unwrap_or_default();
+                };
+                let insulation = mode
+                    .store
+                    .insulation(point.wire)
+                    .map(|r| format!("{} Mohm{}", r.mohm, if r.ok { "" } else { ", too low" }));
+                let reading = row_reading(shown(CheckKind::Continuity), insulation);
                 let row = ui.horizontal(|ui| {
                     ui.label(egui::RichText::new(icon).color(colour));
                     let text = if reading.is_empty() {
@@ -472,12 +475,15 @@ fn test_tab_body(
                     } else {
                         format!("{}.  Wire {name}, {reading}", point.seq)
                     };
-                    ui.selectable_label(selected, text).on_hover_text(format!(
-                        "{} -> {}\nContinuity {}",
-                        point.from,
-                        point.to,
-                        point.expected.continuity_text()
-                    ))
+                    // Cut at the pane edge instead of widening the pane (B7-456);
+                    // the whole row is in the hover text.
+                    ui.add(egui::Button::selectable(selected, &text).truncate())
+                        .on_hover_text(format!(
+                            "{text}\n{} -> {}\nContinuity {}",
+                            point.from,
+                            point.to,
+                            point.expected.continuity_text()
+                        ))
                 });
                 if first_rows.len() < 2 {
                     first_rows.push(row.response.rect.top());
@@ -550,6 +556,20 @@ impl NovoApp {
     }
 }
 
+/// What a wiring order row says was read: continuity, insulation or both.
+fn row_reading(continuity: Option<String>, insulation: Option<String>) -> String {
+    [
+        continuity.filter(|c| !c.is_empty()),
+        insulation
+            .filter(|i| !i.is_empty())
+            .map(|i| format!("insulation {i}")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(", ")
+}
+
 /// The counts of the top line. A wire with one reading of two is not yet
 /// tested: the list shows it amber.
 fn tested_text(p: &novo_commissioning::TestProgress) -> String {
@@ -584,6 +604,20 @@ mod tests {
             d.frame();
         }
         (dir, d)
+    }
+
+    #[test]
+    fn a_row_with_only_an_insulation_reading_shows_it() {
+        let some = |s: &str| Some(s.to_owned());
+        assert_eq!(super::row_reading(None, None), "");
+        assert_eq!(
+            super::row_reading(None, some("0.4 Mohm, too low")),
+            "insulation 0.4 Mohm, too low"
+        );
+        assert_eq!(
+            super::row_reading(some("0.12 ohm"), some("50 Mohm")),
+            "0.12 ohm, insulation 50 Mohm"
+        );
     }
 
     #[test]

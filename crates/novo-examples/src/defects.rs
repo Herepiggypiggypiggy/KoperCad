@@ -289,12 +289,30 @@ fn apply(doc: &mut Document, edit: &Edit) -> Result<(), DefectError> {
             for core in c.cores.iter_mut().filter(|core| !core.shield) {
                 core.cross_section_mm2 = Some(*mm2);
             }
+            // A core's wire states its own size: the wire list shows it, and the app raises a
+            // core that is thinner than its wire when it opens the project. Thin both.
+            let wires: Vec<_> = c
+                .cores
+                .iter()
+                .filter(|core| !core.shield)
+                .filter_map(|core| core.wire.and_then(|w| doc.project().wire(w)).cloned())
+                .collect();
             run(
                 doc,
                 Command::Replace {
                     record: Record::Cable(c),
                 },
-            )
+            )?;
+            for mut w in wires {
+                w.cross_section_mm2 = Some(*mm2);
+                run(
+                    doc,
+                    Command::Replace {
+                        record: Record::Wire(w),
+                    },
+                )?;
+            }
+            Ok(())
         }
         Edit::RemoveWire { from, to } => {
             let id = wire_between(doc.project(), from, to)?;
@@ -370,14 +388,28 @@ fn apply(doc: &mut Document, edit: &Edit) -> Result<(), DefectError> {
     }
 }
 
+/// Project property that marks a project with planted defects; [`crate::calc_inputs`] leaves
+/// such a project's sizes alone.
+pub const PLANTED_PROPERTY: &str = "review_defects_planted";
+
 /// Plants every defect of the file into a project built from the clean example. Stops at the
 /// first edit that does not apply, so a defects file that drifted from its example fails loudly.
 pub fn plant(doc: &mut Document, defects: &Defects) -> Result<(), DefectError> {
+    // The planning values come first, so that no later completion undoes a fault. A build of the
+    // shipped examples already ends with them; an add-on example's build does not.
+    crate::calc_inputs::complete(doc).map_err(DefectError)?;
     for d in &defects.defects {
         for e in &d.edits {
             apply(doc, e).map_err(|x| DefectError(format!("defect {}: {x}", d.id)))?;
         }
     }
+    doc.transact("Mark the planted project", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert(PLANTED_PROPERTY.to_owned(), Value::Bool(true));
+        })
+    })
+    .map_err(|e| DefectError(e.to_string()))?;
     Ok(())
 }
 

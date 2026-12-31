@@ -1,0 +1,24 @@
+@title Load profile without commas is refused with advice and kept (PC2-297)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "A drive or a throttle valve at part flow"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 24
+click 216 450
+wait 30
+click_text "Calculation inputs"
+wait 40
+scroll 1185 600 -90
+wait 60
+click_anchor inspector.load_profile
+wait 12
+text "1000@100 2000@70 1000@50"
+key Enter
+wait 30
+expect "put a comma between the steps"
+shot 01-refused-and-kept

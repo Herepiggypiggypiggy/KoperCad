@@ -7,6 +7,18 @@ use novo_symbols::Pack;
 
 use super::NovoApp;
 
+/// What the NFPA symbol set is called where it is offered. We hold no copy of
+/// NFPA 79 or ANSI Y32.2, so it is not presented as either (CHW-202).
+pub(crate) use novo_symbols::NFPA_LABEL;
+
+/// The same in running text and on buttons.
+fn short_name(pack: Pack) -> &'static str {
+    match pack {
+        Pack::Iec => "IEC",
+        Pack::Nfpa => "NFPA-style",
+    }
+}
+
 impl NovoApp {
     /// The project's drawing standard; IEC when the project does not say.
     pub(super) fn standard(&self) -> Pack {
@@ -16,12 +28,12 @@ impl NovoApp {
             .unwrap_or(Pack::Iec)
     }
 
-    /// " · NFPA" for a project that is not IEC, else nothing: IEC is the
+    /// " · NFPA-style" for a project that is not IEC, else nothing: IEC is the
     /// default and needs no label.
     pub(super) fn standard_suffix(&self) -> String {
         match self.standard() {
             Pack::Iec => String::new(),
-            pack => format!(" \u{b7} {}", pack.id().to_uppercase()),
+            pack => format!(" \u{b7} {}", short_name(pack)),
         }
     }
 
@@ -230,18 +242,13 @@ impl NovoApp {
                     let (changed, segments) = novo_theme::widgets::segmented_with_rects(
                         ui,
                         &mut index,
-                        &["IEC 60617", "NFPA 79 / ANSI Y32.2"],
+                        &["IEC 60617", NFPA_LABEL],
                     );
                     if changed {
                         pack = if index == 1 { Pack::Nfpa } else { Pack::Iec };
                     }
                     if let Some((rect, clicked)) = segments.get(1) {
-                        marks.push((
-                            "settings.standard.nfpa",
-                            *rect,
-                            "NFPA 79 / ANSI Y32.2",
-                            *clicked,
-                        ));
+                        marks.push(("settings.standard.nfpa", *rect, NFPA_LABEL, *clicked));
                     }
                     ui.add_space(8.0);
                     flag_asked = super::flags::shell::flag_row(ui, &mine);
@@ -284,6 +291,10 @@ impl NovoApp {
                             let response =
                                 ui.add(egui::TextEdit::singleline(text).desired_width(field_width));
                             info_changed |= response.lost_focus();
+                            // Tab can land on a field below the edge of the window.
+                            if response.gained_focus() {
+                                response.scroll_to_me(None);
+                            }
                         };
                         if stacked {
                             ui.label(egui::RichText::new(*label).weak());
@@ -396,19 +407,22 @@ fn switch_section(
     if plan.rekey.is_empty() && plan.without_counterpart.is_empty() {
         return false;
     }
-    let name = plan.pack.standard();
+    let name = match plan.pack {
+        Pack::Nfpa => NFPA_LABEL,
+        Pack::Iec => plan.pack.standard(),
+    };
     super::dialog_ui::section(ui, "Placed symbols", false);
     let mut pressed = false;
     if !plan.rekey.is_empty() {
         ui.label(format!(
-            "{} placed symbols are drawn in another standard.",
+            "{} placed symbols are drawn in another symbol set.",
             plan.rekey.len()
         ));
         let button = ui
             .button(format!(
                 "Switch {} placed symbols to {}",
                 plan.rekey.len(),
-                plan.pack.id().to_uppercase()
+                short_name(plan.pack)
             ))
             .on_hover_text(format!(
                 "One undo step. Connections and positions stay. Target: {name}."
@@ -434,7 +448,7 @@ fn switch_section(
         } else {
             ("symbols have", "stay")
         };
-        let pack = plan.pack.id().to_uppercase();
+        let pack = short_name(plan.pack);
         let text = if list.is_empty() {
             format!("{n} {noun} no {pack} drawing and {verb} as drawn.")
         } else {

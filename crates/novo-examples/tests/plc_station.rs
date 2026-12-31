@@ -11,6 +11,7 @@ fn group(name: &str, kind: SignalKind, count: usize) -> SignalGroup {
         kind,
         count,
         node: String::new(),
+        link: None,
     }
 }
 

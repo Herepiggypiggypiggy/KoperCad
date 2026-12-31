@@ -58,46 +58,33 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 04-issue-after
 check_layout
 note step 5 handover
-expect "Start the handover"
-shot 05-handover-card
-key ctrl+k
-wait 4
-text "Export handover package (folder)"
-wait 6
-key Enter
-wait 6
-wait 12
-shot 05-handover-after
-check_layout
-try click_text "Next"
-wait 12
-note step 6 honest
 expect "Hand over with the open problems listed"
-shot 06-honest-card
+shot 05-handover-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Skip step"
 wait 25
-shot 06-honest-after
+shot 05-handover-after
 check_layout
-note step 7 stranger
+note step 6 stranger
 expect "Which file does the stranger open first?"
-shot 07-stranger-card
+shot 06-stranger-card
 click_text "0 Contents: it is written last and names everything that was left out" Button
 wait 8
 wait 12
-shot 07-stranger-after
+shot 06-stranger-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 done
+note step 7 done
 expect "What you can do now"
-shot 08-done-card
+shot 07-done-card
 wait 12
-shot 08-done-after
+shot 07-done-after
 check_layout
 try click_text "Next"
 wait 12

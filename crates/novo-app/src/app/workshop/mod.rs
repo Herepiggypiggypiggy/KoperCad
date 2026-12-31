@@ -179,8 +179,9 @@ impl NovoApp {
                 let file = folder.join(format!("1 Cut-out cards {}.pdf", clean(tag)));
                 if self.workshop_write(&file, &cards.pdf) {
                     done.push(format!(
-                        "cut-out cards {tag} ({} cut-outs, {} pages)",
-                        cards.cutouts, cards.pages
+                        "cut-out cards {tag} ({}, {})",
+                        novo_reports::count_text(cards.cutouts, "cut-outs"),
+                        novo_reports::count_text(cards.pages, "pages")
                     ));
                 }
                 for big in &cards.too_large {

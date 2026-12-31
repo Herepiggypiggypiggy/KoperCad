@@ -383,6 +383,7 @@ structure = "=PRS+CAB11"
 [[strip]]
 tag = "=PRS+CAB1-X0"
 blocks = 5
+direct = true
 
 [[strip]]
 tag = "=PRS+CAB2-X1"

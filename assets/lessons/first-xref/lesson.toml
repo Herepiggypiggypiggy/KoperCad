@@ -75,10 +75,10 @@ id = "read-table"
 title = "Read the contact table"
 title_nl = "Lees de contacttabel"
 text = """
-Beside the coil is a table of its contacts. Each row is one contact with its pin numbers. A row for a contact that is drawn ends in its page and column; a row for an unused contact shows none.
+Beside the coil is a table of its contacts. Each row is one contact with its pin numbers. A drawn contact ends in its page and column, an unused one shows none. The three main poles (1-2, 3-4, 5-6) are one contact and share one address.
 """
 text_nl = """
-Naast de spoel staat een tabel met zijn contacten. Elke rij is één contact met zijn pinnummers Een rij van een getekend contact eindigt op pagina en kolom; een rij van een ongebruikt contact niet.
+Naast de spoel staat een tabel met zijn contacten. Elke rij is één contact met zijn pinnummers. Een getekend contact eindigt op pagina en kolom, een ongebruikt niet. De drie hoofdpolen (1-2, 3-4, 5-6) zijn samen één contact met één adres.
 """
 how = [
   "Look at the table beside the coil. Then press {ui:build_order.next}.",

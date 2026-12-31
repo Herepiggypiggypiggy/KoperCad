@@ -102,6 +102,14 @@ impl DefectsLive {
         all.first().map(|d| (all.len(), self.shown_label(d)))
     }
 
+    /// [`Self::summary`] of what somebody injected: `own`, the states the plant's protective
+    /// devices tripped into by themselves, are not counted.
+    pub(super) fn summary_without(&self, own: &[Defect]) -> Option<(usize, String)> {
+        let mut rest = self.set.defects().iter().filter(|d| !own.contains(d));
+        let first = rest.next()?;
+        Some((1 + rest.count(), self.shown_label(first)))
+    }
+
     /// A defect's label, or a stand-in while a lesson keeps it hidden.
     fn shown_label(&self, d: &Defect) -> String {
         if self.is_masked(d) {
@@ -119,6 +127,21 @@ impl DefectsLive {
             .filter(|d| self.is_masked(d))
             .filter_map(|d| match d {
                 Defect::ContactStuckOpen { device, .. } => Some(device.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The devices of hidden defects that hold a contact where its coil would not put it.
+    pub(in crate::app) fn hidden_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } | Defect::ContactWelded { device, .. } => {
+                    Some(device.as_str())
+                }
                 _ => None,
             })
             .collect()
@@ -335,9 +358,34 @@ impl DefectsLive {
         self.bump();
     }
 
+    /// A protective device tripped by itself; a recording notes it as that, not as a defect
+    /// the operator injected.
+    pub(super) fn trip(&mut self, defect: Defect) {
+        let t = self.since_start();
+        if let Some(rec) = self.rec.as_mut() {
+            rec.recorder.note(
+                t,
+                Action::Trip {
+                    with: defect.clone(),
+                },
+            );
+        }
+        self.set.inject(defect);
+        self.bump();
+    }
+
     /// Whether this exact defect is in the plant.
     pub(super) fn has(&self, defect: &Defect) -> bool {
         self.set.defects().contains(defect)
+    }
+
+    /// Whether a trip of this device is in the plant, however its tag was written: a lesson
+    /// plants `-Q1` on a device whose full tag is `=MCC+CAB-Q1`.
+    pub(super) fn trips(&self, project: &novo_core::Project, device: novo_core::DeviceId) -> bool {
+        self.set.defects().iter().any(|d| {
+            matches!(d, Defect::Tripped { device: tag }
+                if novo_sim::inject::device_by_text(project, tag).is_ok_and(|id| id == device))
+        })
     }
 
     pub(super) fn repair(&mut self, defect: &Defect) {
@@ -1251,6 +1299,14 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
     }
 }
 
+/// The button on a row of "In the plant now": its name and hover text.
+fn button_of(defect: &Defect) -> (&'static str, &'static str) {
+    match defect {
+        Defect::Tripped { .. } => ("Reset", "Reset this protective device"),
+        _ => ("Repair", "Take this defect out again"),
+    }
+}
+
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if let Some(x) = &d.exercise {
@@ -1361,11 +1417,11 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             continue;
         }
         ui.horizontal(|ui| {
-            let button = ui
-                .small_button("Repair")
-                .on_hover_text("Take this defect out again");
+            // A tripped protective device is not something somebody broke: it is reset.
+            let (name, what) = button_of(defect);
+            let button = ui.small_button(name).on_hover_text(what);
             if !anchors.iter().any(|a| a.0 == "defects.repair") {
-                anchors.push(("defects.repair", button.rect, "Repair"));
+                anchors.push(("defects.repair", button.rect, name));
             }
             if button.clicked() {
                 repair = Some(defect.clone());

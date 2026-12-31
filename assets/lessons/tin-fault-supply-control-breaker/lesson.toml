@@ -126,7 +126,7 @@ expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["The breaker contact is open", "The stop button is stuck open", "The coil winding is broken"]
-options_nl = ["De automaat geleidt niet: zijn contact is open", "De stopknop staat vast open", "De spoelwikkeling is onderbroken"]
+options_nl = ["Het contact van de automaat is open", "De stopknop staat vast open", "De spoelwikkeling is onderbroken"]
 answer = 0
 why = "A closed breaker would read near 0 ohm, like the stop button. It reads OL."
 why_nl = "Een gesloten automaat zou bijna 0 ohm geven, net als de stopknop. Hij geeft OL."

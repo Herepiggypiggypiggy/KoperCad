@@ -52,7 +52,6 @@ const LIT_WIDTH: f32 = 4.5;
 /// A tripped device that would not come on, and the reason to show for it.
 struct Refused {
     id: DeviceId,
-    tag: String,
     text: String,
 }
 
@@ -292,7 +291,7 @@ impl LiveView {
             match self.protect.bench.reset(id) {
                 Ok(()) => {}
                 Err(why) => {
-                    self.defects.inject(super::protect_live::trip_defect(&tag));
+                    self.defects.trip(super::protect_live::trip_defect(&tag));
                     self.protect.refused = Some(format!("{tag}: {why}"));
                 }
             }
@@ -335,7 +334,7 @@ impl LiveView {
                     .map(super::protect_live::trip_text)
                     .unwrap_or_default(),
             );
-            self.defects.inject(super::protect_live::trip_defect(&tag));
+            self.defects.trip(super::protect_live::trip_defect(&tag));
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
@@ -913,6 +912,12 @@ impl LiveView {
         self.order.clear();
     }
 
+    /// What the card says about the last switch that would not come on.
+    #[cfg(test)]
+    pub(in crate::app) fn refused_text(&self) -> Option<&str> {
+        self.refused.as_ref().map(|r| r.text.as_str())
+    }
+
     /// Whether a push button is held down right now.
     #[cfg(test)]
     pub(super) fn hold_is_down(&self) -> bool {
@@ -926,6 +931,18 @@ impl LiveView {
             self.held = Some((symbol, self.poles.clone()));
             self.flip_together(project, symbol, group);
         }
+    }
+
+    /// The pushbutton is away from rest without being held down: it was latched by Shift+click.
+    pub(super) fn latched(&self, project: &Project, symbol: SymbolId) -> bool {
+        if self.held.is_some() {
+            return false;
+        }
+        let rest = novo_sim::rest_state(project);
+        together(project, symbol).into_iter().any(|member| {
+            (0..project.symbol(member).map_or(0, |s| s.pass_through.len()))
+                .any(|g| self.poles.is_closed(member, g) != rest.is_closed(member, g))
+        })
     }
 
     /// The pushbutton comes back up and its poles with it.
@@ -988,6 +1005,7 @@ fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
     tripped: &BTreeSet<SymbolId>,
+    latched: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -1027,19 +1045,29 @@ fn operate_rows(
                     ui.weak(if tripped.contains(&op.symbol) {
                         "tripped"
                     } else {
-                        op.state
+                        if latched.contains(&op.symbol) {
+                            "latched"
+                        } else {
+                            op.state
+                        }
                     });
                 }
                 button
             })
             .inner;
         let tip = if op.momentary {
-            "Hold the mouse button down; it springs back when you let go"
+            "Hold the mouse button down; it springs back when you let go. Shift+click keeps it held"
         } else {
             "Click to switch; it stays until you click again"
         };
         let response = response.on_hover_text(tip);
-        if op.momentary {
+        let shift = ui.input(|i| i.modifiers.shift);
+        if op.momentary && shift {
+            // Latched, every contact together, until it is Shift+clicked again.
+            if response.clicked() {
+                *clicked = Some((op.symbol, 0, true));
+            }
+        } else if op.momentary {
             // `clicked` too: a tap inside one frame is never seen held.
             if response.is_pointer_button_down_on() || response.clicked() {
                 *pressed = Some((op.symbol, 0));
@@ -1048,6 +1076,12 @@ fn operate_rows(
             *clicked = Some((op.symbol, 0, true));
         }
     }
+}
+
+/// A click on a contact badge works every contact of the device, with Shift this one only.
+/// A pushbutton has one actuator, so Shift+click latches all of its contacts.
+pub(super) fn flips_every_contact(project: &Project, symbol: SymbolId, shift: bool) -> bool {
+    !shift || is_momentary(project, symbol)
 }
 
 /// The symbols that switch together with `symbol`: the ones drawn for the
@@ -1245,6 +1279,45 @@ pub(super) fn hide_split_poles(
             .any(|&c| project.symbol(c).and_then(|s| s.device()) == device);
         badge.closed = rest.is_closed(badge.symbol, badge.group) != pulled;
         badge.mixed = false;
+    }
+}
+
+/// What the card and a hovered wire say while a metering lesson keeps the live colours off.
+pub(super) const COLOURS_OFF: &str =
+    "Live colours are off in this lesson: a plain wire is not proven dead. Meter it.";
+
+/// Puts the contacts of `devices` in `shown` where a healthy plant with the same coils in
+/// would have them, so a hidden fault in one of them is not drawn.
+fn draw_as_commanded(
+    project: &Project,
+    shown: &mut PoleState,
+    devices: &[&str],
+    hand: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    energized: &BTreeSet<SymbolId>,
+    clock: &Clock,
+) {
+    let devices: BTreeSet<_> = devices
+        .iter()
+        .filter_map(|tag| novo_sim::inject::device_by_text(project, tag).ok())
+        .collect();
+    if devices.is_empty() {
+        return;
+    }
+    let healthy = settle_timed(
+        project,
+        &project.netlist(),
+        hand,
+        forced,
+        energized,
+        &mut clock.clone(),
+    );
+    for symbol in project.symbols() {
+        if symbol.device().is_some_and(|d| devices.contains(&d)) {
+            for group in 0..symbol.pass_through.len() {
+                shown.set(symbol.id, group, healthy.poles.is_closed(symbol.id, group));
+            }
+        }
     }
 }
 
@@ -1539,6 +1612,39 @@ pub(super) fn legend(
     legend
 }
 
+/// What the tooltip of a hovered wire says. A lit wire never says "0 V" (a net
+/// the analysis has no source model for reads that), and a dead one never says
+/// a voltage: "Carries nothing · 24.0 V DC" contradicted itself (B7-583).
+fn wire_tip<C>(
+    live: &Live,
+    colors: &BTreeMap<PotentialId, (String, C)>,
+    reading: Option<String>,
+    on_path: bool,
+) -> String {
+    let text = match live {
+        Live::Dead => "Carries nothing".to_string(),
+        Live::Carries(p) => format!("Carries {}", colors.get(p).map_or("?", |c| c.0.as_str())),
+        Live::Shorted(ps) => format!(
+            "Short: {}",
+            ps.iter()
+                .filter_map(|p| colors.get(p).map(|c| c.0.as_str()))
+                .collect::<Vec<_>>()
+                .join(" meets ")
+        ),
+    };
+    let reading = reading.filter(|r| match live {
+        Live::Carries(_) => r != "0 V",
+        Live::Dead => r == "0 V",
+        Live::Shorted(_) => true,
+    });
+    match (on_path, reading, live) {
+        (true, Some(r), _) => format!("{text} · on a current path · {r}"),
+        (true, None, _) => format!("{text} · on a current path"),
+        (false, Some(_), Live::Shorted(_)) | (false, None, _) => text,
+        (false, Some(r), _) => format!("{text} · {r}"),
+    }
+}
+
 /// The status-bar line when Live switches on: it names only what exists, so
 /// it never points at pole badges or buttons the page does not have.
 fn live_status(supply: bool, badges: bool) -> &'static str {
@@ -1566,6 +1672,8 @@ struct Snap {
     timing: Option<f64>,
     wires: Vec<LitWire>,
     legend: Legend,
+    /// Live colours are off (a metering lesson with a hidden fault).
+    blind: bool,
     badges: Vec<PoleBadge>,
     driven: BTreeSet<SymbolId>,
     energized: BTreeSet<SymbolId>,
@@ -1574,6 +1682,8 @@ struct Snap {
     colors: BTreeMap<PotentialId, (String, egui::Color32)>,
     states: novo_sim::DeviceStates,
     poles: PoleState,
+    /// `poles` as the dots show them: what the contact blades are drawn from.
+    drawn: PoleState,
     story: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
@@ -1954,8 +2064,15 @@ impl NovoApp {
             .run
             .as_ref()
             .is_some_and(|r| r.lesson().kind == novo_learn::Kind::Selfcheck);
+        // A metering lesson keeps the live colours off until its planted fault is repaired.
+        let colours_off = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().hide_live_colours);
         let live = &mut self.wb.live;
-        let why_target = live.why;
+        let blind = colours_off && live.defects.any_masked();
+        let why_target = if blind { None } else { live.why };
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).
         let controller_driven = live.ctl.driven().clone();
@@ -1967,17 +2084,32 @@ impl NovoApp {
         let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
         let wires = lit_wires(project, page, solved);
-        let legend = legend(&wires, project, page, solved);
+        let legend = if blind {
+            Legend::default()
+        } else {
+            legend(&wires, project, page, solved)
+        };
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
         let mut badges = if live.defects.any_masked() {
-            let shown = handle_poles(
+            let mut shown = handle_poles(
                 project,
                 page,
                 &live.poles,
                 &solved.settled.poles,
                 &live.defects.hidden_open_contacts(),
             );
+            if blind {
+                draw_as_commanded(
+                    project,
+                    &mut shown,
+                    &live.defects.hidden_contacts(),
+                    &live.poles,
+                    &live.forced,
+                    &solved.settled.energized,
+                    &live.clock,
+                );
+            }
             pole_badges(project, page, &shown)
         } else {
             pole_badges(project, page, &solved.settled.poles)
@@ -2010,6 +2142,11 @@ impl NovoApp {
         told.waiting.retain(|m| states.waiting.contains(m));
         told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
+        // The blades are drawn as their dots show them, so a hidden fault stays hidden.
+        let mut drawn = poles.clone();
+        for badge in &badges {
+            drawn.set(badge.symbol, badge.group, badge.closed);
+        }
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
@@ -2043,9 +2180,8 @@ impl NovoApp {
         }
         // Gone once the device is no longer tripped, by the breaker itself or by a defect.
         if let Some(r) = live.refused.as_ref().filter(|r| {
-            let trip = super::protect_live::trip_defect(&r.tag);
             let guard = live.protect.bench.guard(r.id);
-            live.defects.has(&trip) || guard.is_some_and(|g| g.tripped.is_some())
+            live.defects.trips(project, r.id) || guard.is_some_and(|g| g.tripped.is_some())
         }) {
             live_drafts.push(super::sim::flags::live_draft(
                 "switch_on",
@@ -2137,7 +2273,7 @@ impl NovoApp {
                 .filter(|s| analysis.load(*s).is_none_or(|f| f.current > 1e-6))
                 .chain(energized.iter().copied())
                 .collect();
-        let flow = if hide_flow_marks {
+        let flow = if hide_flow_marks || blind {
             BTreeSet::new()
         } else {
             flow::flow_nets(
@@ -2154,6 +2290,7 @@ impl NovoApp {
             .map(|b| (b.symbol, symbol_name(project, b.symbol)))
             .collect();
         Some(Snap {
+            blind,
             page,
             viewport,
             dt,
@@ -2168,6 +2305,7 @@ impl NovoApp {
             colors,
             states,
             poles,
+            drawn,
             story,
             supply,
             live_flags,
@@ -2194,7 +2332,7 @@ impl NovoApp {
         let dt = snap.dt;
         let energized = &snap.energized;
         let states = &snap.states;
-        let poles = &snap.poles;
+        let poles = &snap.drawn;
         let timers = &snap.timers;
         let to_screen = to_screen_fn(viewport, canvas);
         // Devices: lamps glow, motors turn, coils pull in.
@@ -2269,6 +2407,7 @@ impl NovoApp {
         let dead_wire = crate::theme::potentials().dead;
         let looks = wires
             .iter()
+            .filter(|_| !snap.blind)
             .map(|wire| {
                 let (color, width) = match &wire.live {
                     Live::Dead => (novo_theme::canvas::to_color32(dead_wire), 2.5),
@@ -2371,32 +2510,15 @@ impl NovoApp {
                 })
             });
             if let Some(wire) = hit {
-                let text = match &wire.live {
-                    Live::Dead => "Carries nothing".to_string(),
-                    Live::Carries(p) => {
-                        format!("Carries {}", colors.get(p).map_or("?", |c| c.0.as_str()))
-                    }
-                    Live::Shorted(ps) => format!(
-                        "Short: {}",
-                        ps.iter()
-                            .filter_map(|p| colors.get(p).map(|c| c.0.as_str()))
-                            .collect::<Vec<_>>()
-                            .join(" meets ")
-                    ),
-                };
-                // A lit wire never says "0 V": a net the analysis has no voltage for (a plain
-                // feed, no source model) is left without a reading instead of a wrong one.
                 let reading = wire
                     .net
-                    .map(|net| super::sim::reading_text(analysis.net(net)))
-                    .filter(|r| !(matches!(wire.live, Live::Carries(_)) && r == "0 V"));
+                    .map(|net| super::sim::reading_text(analysis.net(net)));
                 let on_path = wire.net.is_some_and(|net| flow.contains(&net));
-                let text = match (on_path, reading, &wire.live) {
-                    (true, Some(r), _) => format!("{text} · on a current path · {r}"),
-                    (true, None, _) => format!("{text} · on a current path"),
-                    (false, Some(_), Live::Shorted(_)) => text,
-                    (false, Some(r), _) => format!("{text} · {r}"),
-                    (false, None, _) => text,
+                // With the colours off a reading would give the fault away too.
+                let text = if snap.blind {
+                    COLOURS_OFF.to_string()
+                } else {
+                    wire_tip(&wire.live, colors, reading, on_path)
                 };
                 egui::Area::new(egui::Id::new("live_wire_tip"))
                     .order(egui::Order::Tooltip)
@@ -2571,7 +2693,11 @@ impl NovoApp {
                         )
                     } else if is_momentary(project, badge.symbol) {
                         // Short: a wide tooltip lay over the next contact (R2B53-4).
-                        format!("{name} · hold to press")
+                        if self.wb.live.latched(project, badge.symbol) {
+                            format!("{name} · latched, Shift+click to release")
+                        } else {
+                            format!("{name} · hold to press\nShift+click keeps it held")
+                        }
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2604,7 +2730,8 @@ impl NovoApp {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
                         } else {
-                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                            let all = flips_every_contact(project, badge.symbol, shift);
+                            hands.clicked = Some((badge.symbol, badge.group, all));
                         }
                     }
                 });
@@ -2730,6 +2857,16 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) -> CardOut {
+        let reveal_reset = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| {
+                s.solve.iter().any(|op| {
+                    matches!(op, novo_learn::lesson::SolveOp::UiClick(u) if u.ui_click == "live.reset")
+                })
+            });
         let Some(doc) = self.backend.document() else {
             return CardOut::default();
         };
@@ -2802,6 +2939,12 @@ impl NovoApp {
             .iter()
             .filter(|o| !(masked && o.kind == "fuse"))
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
+            .map(|o| o.symbol)
+            .collect();
+        // Held down by Shift+click: a plain press does not let it up, so the card says so.
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && self.wb.live.latched(project, o.symbol))
             .map(|o| o.symbol)
             .collect();
         let mut go_to: Option<PageId> = None;
@@ -2882,6 +3025,9 @@ impl NovoApp {
                     });
                     ui.add_space(2.0);
                 }
+                if snap.blind {
+                    ui.add(egui::Label::new(egui::RichText::new(COLOURS_OFF).weak()).wrap());
+                }
                 if badges.is_empty() {
                     // What the plant does is still worth reading on a page that only has
                     // lamps and coils (walk, batch 25: a lesson sends the reader there).
@@ -2929,6 +3075,15 @@ impl NovoApp {
                             .small_button("Reset")
                             .on_hover_text("Back to the plant at rest");
                         reset_rect = Some(reset.rect);
+                        // A lesson step asks for Reset: the card may have been scrolled down
+                        // to a Why? answer, so bring the button back once (PC2-229).
+                        let seen = egui::Id::new("live_reset_revealed");
+                        if reveal_reset
+                            && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false))
+                        {
+                            ui.scroll_to_rect(reset.rect, Some(egui::Align::Center));
+                        }
+                        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal_reset));
                         if reset.clicked() {
                             open_all = true;
                         }
@@ -2982,6 +3137,7 @@ impl NovoApp {
                             ui,
                             &operators,
                             &tripped,
+                            &latched,
                             &mut hands.pressed,
                             &mut hands.clicked,
                         );
@@ -3091,6 +3247,10 @@ impl NovoApp {
                 if check.changed() {
                     toggle_flow = true;
                 }
+            } else {
+                // The docked card is anchored at its foot: keep the line's room, or every
+                // button above jumps when the circuit switches on (CHW-39).
+                ui.allocate_space(egui::vec2(1.0, ui.spacing().interact_size.y));
             }
             order.ui(ui);
             egui::CollapsingHeader::new("Details")
@@ -3442,7 +3602,11 @@ impl NovoApp {
 
     /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
-        self.live_select(coil);
+        // As for a pole badge: in a lesson a selection opens the Inspector over the lamp the
+        // step says to watch, so only a step that asks for one gets it (PC2-293).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(coil);
+        }
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
@@ -3465,7 +3629,12 @@ impl NovoApp {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
-            self.wb.live.press(doc.project(), symbol, group);
+            // A button latched by Shift+click is already down: a plain press changes nothing.
+            // It used to open the poles while the mouse was down, so a motor's release step
+            // ticked while the motor ran on (B7-1097).
+            if !self.wb.live.latched(doc.project(), symbol) {
+                self.wb.live.press(doc.project(), symbol, group);
+            }
         }
     }
 
@@ -3479,10 +3648,9 @@ impl NovoApp {
         let name = symbol_name(project, symbol);
         if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
             self.wb.live.protect_reset(project, id);
-            let tag = project.device(id).map(|d| d.tag.to_string());
-            if let (Some(why), Some(tag)) = (self.wb.live.protect.refused.clone(), tag) {
+            if let Some(why) = self.wb.live.protect.refused.clone() {
                 let text = format!("{name} stays off. {why}");
-                self.wb.live.refused = Some(Refused { id, tag, text });
+                self.wb.live.refused = Some(Refused { id, text });
             }
             return true;
         }
@@ -3491,24 +3659,19 @@ impl NovoApp {
             .symbol(symbol)
             .and_then(|s| s.device())
             .and_then(|d| project.device(d));
-        let Some((id, tag)) = device.map(|d| (d.id, d.tag.to_string())) else {
+        let Some(id) = device.map(|d| d.id) else {
             return false;
         };
-        if !self
-            .wb
-            .live
-            .defects
-            .has(&super::protect_live::trip_defect(&tag))
-        {
+        if !self.wb.live.defects.trips(project, id) {
             return false;
         }
         // A lesson that hides the fault must not be told where it is.
         let text = if self.wb.live.defects.any_masked() {
             format!("{name} does not stay on")
         } else {
-            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+            format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
-        self.wb.live.refused = Some(Refused { id, tag, text });
+        self.wb.live.refused = Some(Refused { id, text });
         true
     }
 
@@ -3608,6 +3771,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod blind;
     mod broken;
     mod changeover;
     mod dock_resize;
@@ -3972,6 +4136,13 @@ mod tests {
         assert!(live.poles.is_closed(push, 0));
         live.release(project);
         assert!(!live.poles.is_closed(push, 0));
+        assert!(!live.latched(project, push));
+        // Latched down by Shift+click, and still so after a plain press (B7-1097).
+        live.flip_together(project, push, 0);
+        assert!(live.latched(project, push));
+        live.press(project, push, 0);
+        live.release(project);
+        assert!(live.latched(project, push));
     }
 
     #[test]
@@ -4246,5 +4417,26 @@ mod fuse_card_tests {
         let ops = operators(project, page, &rest);
         let op = &ops[0];
         assert_eq!((op.kind, op.state, op.action), ("fuse", "fitted", "Pull"));
+    }
+}
+
+#[cfg(test)]
+mod wire_tip_tests {
+    use super::*;
+
+    /// B7-583: "Carries nothing · 24.0 V DC" contradicted itself.
+    #[test]
+    fn a_dead_wire_names_no_voltage() {
+        let none: BTreeMap<PotentialId, (String, ())> = BTreeMap::new();
+        let volts = Some("24.0 V DC".to_owned());
+        assert_eq!(
+            wire_tip(&Live::Dead, &none, volts, false),
+            "Carries nothing"
+        );
+        let zero = Some("0 V".to_owned());
+        assert_eq!(
+            wire_tip(&Live::Dead, &none, zero, false),
+            "Carries nothing · 0 V"
+        );
     }
 }

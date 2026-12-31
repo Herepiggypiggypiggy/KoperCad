@@ -296,6 +296,26 @@ fn findings_line(v: &emc::Preview) -> String {
     )
 }
 
+/// The line of the preview banner on the plate. It names every rule the fix clears: naming only
+/// the first left out the one a lesson was about (PC2-256).
+fn banner_line(p: &emc::Preview) -> String {
+    let cleared: std::collections::BTreeSet<&str> = p.cleared.iter().map(|(r, _)| *r).collect();
+    let tail = if cleared.is_empty() {
+        p.eased
+            .first()
+            .map_or_else(String::new, |e| format!("; eases {}", e.rule))
+    } else {
+        format!(
+            "; clears {}",
+            cleared.into_iter().collect::<Vec<_>>().join(", ")
+        )
+    };
+    format!(
+        "Findings {} before, {} after{tail}",
+        p.findings_before, p.findings_after
+    )
+}
+
 /// Whether the plate and 3D views draw the change of this fix: the bonding
 /// and shield layers, which `emc_show_whatif` switches on for it.
 fn drawn_on_plate(fix: &Fix) -> bool {
@@ -572,6 +592,8 @@ impl NovoApp {
                                     ui.label(format!("{} {n}", class.label()));
                                 }
                             });
+                            // The cabinet Legend counts the wires of one plate (walk PC2-237).
+                            ui.weak("Counted over every wire in the project.");
                             crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
                         }
                         ui.add_space(6.0);
@@ -815,18 +837,7 @@ impl NovoApp {
             id: WHATIF_IDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             revision,
             project: std::sync::Arc::new(copy.clone()),
-            summary: format!(
-                "Findings {} before, {} after{}",
-                p.findings_before,
-                p.findings_after,
-                match p.cleared.first() {
-                    Some((rule, _)) => format!("; clears {rule}"),
-                    None => match p.eased.first() {
-                        Some(e) => format!("; eases {}", e.rule),
-                        None => String::new(),
-                    },
-                }
-            ),
+            summary: banner_line(p),
             after: true,
         });
         let result = result.map(|(p, _)| p);
@@ -1033,6 +1044,19 @@ mod findings_line_tests {
                 .collect(),
             scores: Vec::new(),
         }
+    }
+
+    /// PC2-256: the banner names each cleared rule once.
+    #[test]
+    fn the_banner_names_every_cleared_rule() {
+        let mut p = preview(0);
+        p.cleared = ["EMC-04", "EMC-02", "EMC-02"]
+            .map(|r| (r, String::new()))
+            .to_vec();
+        assert_eq!(
+            banner_line(&p),
+            "Findings 5 before, 5 after; clears EMC-02, EMC-04"
+        );
     }
 
     #[test]

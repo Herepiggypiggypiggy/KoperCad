@@ -230,10 +230,10 @@ id = "standards"
 title = "Run the standards check on the whole project"
 title_nl = "Draai de normencheck voor het hele project"
 text = """
-Run the standards check on the whole machine. With IEC 60204-1 ticked it reports errors this teaching example leaves open: no supply disconnector for the motors and no fuse in the 24 V control circuit, besides spare contacts and parts not chosen. It checks the program's rules only; it is not a certification.
+Run the standards check on the whole machine. With IEC 60204-1 ticked it reports what this teaching example leaves open: errors for the missing supply disconnector for the motors, a warning for the missing fuse in the 24 V control circuit, besides spare contacts and parts not chosen. It checks the program's rules only; it is not a certification.
 """
 text_nl = """
-Voer de normencontrole uit op de hele machine. Met IEC 60204-1 aangevinkt meldt ze fouten die dit lesvoorbeeld openlaat: geen werkschakelaar voor de motoren en geen zekering in het 24 V-stuurcircuit, naast reservecontacten en niet gekozen onderdelen. Het zijn de regels van het programma, geen certificering.
+Voer de normencontrole uit op de hele machine. Met IEC 60204-1 aangevinkt meldt ze wat dit lesvoorbeeld openlaat: fouten voor de ontbrekende werkschakelaar voor de motoren, een waarschuwing voor de ontbrekende zekering in het 24 V-stuurcircuit, naast reservecontacten en niet gekozen onderdelen. Het zijn de regels van het programma, geen certificering.
 """
 how = [
   "Press {key:view.command_palette}, type **standards** and press Enter.",

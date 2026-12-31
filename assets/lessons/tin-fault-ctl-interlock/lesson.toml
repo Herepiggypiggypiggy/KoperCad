@@ -1,7 +1,7 @@
 # TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the roller door example.
 format = 1
 id = "tin-fault-ctl-interlock"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the door goes down but not up"
@@ -19,6 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
 needs = ["live-view"]
 next = ["tin-fault-ctl-overload-contact"]
 project = "@example:roller-door"
+hide_live_colours = true
 page = "Control: up, down, stop"
 
 [[step]]
@@ -60,17 +61,34 @@ Hold Door up (**-S1**), then **Door down** (**-S2**). Watch which contactor pull
 text_nl = """
 Houd **Deur omhoog** (**-S1**) ingedrukt en daarna **Deur omlaag** (**-S2**). Kijk welke contactor aantrekt.
 """
-how = ["Press and hold the round badge of **-S1** or **-S2** in the drawing, then let go. Use **-S3** to stop."]
-how_nl = ["Houd de ronde knop van **-S1** of **-S2** in de tekening ingedrukt en laat los. Stop met **-S3**."]
+how = ["Press and hold the round badge of **-S1** or **-S2** in the drawing, then let go. The next step has you stop."]
+how_nl = ["Houd de ronde knop van **-S1** of **-S2** in de tekening ingedrukt en laat los. De volgende stap laat je stoppen."]
 pause = true
 expect = { predicted = true }
-solve = [ { live_pole = { device = "-S1" } }, { live_pole = { device = "-S3" } }, { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { live_pole = { device = "-S2" } }, { choose = 1 } ]
 [step.predict]
 options = ["Neither contactor moves: the control supply is dead", "Only the down contactor -K2 pulls in", "Only the up contactor -K1 pulls in"]
 options_nl = ["Geen van beide beweegt: de stuurvoeding is dood", "Alleen de omlaag-contactor -K2 trekt aan", "Alleen de omhoog-contactor -K1 trekt aan"]
 answer = 1
 why = "Down works, so the 24 V supply and the return are fine. Something in the up path is open."
 why_nl = "Omlaag werkt, dus de 24 V-voeding en de terugweg zijn goed. Iets in het omhoog-pad is open."
+
+[[step]]
+id = "release"
+title = "Release the contactors"
+title_nl = "Laat de contactoren los"
+text = """
+The down contactor **-K2** holds itself in after you let go of the button. The meter steps that follow read contacts with the contactors released, so press stop (**-S3**) first and see **-K2** drop out.
+"""
+text_nl = """
+De omlaag-contactor **-K2** houdt zichzelf vast nadat je de knop loslaat. De meetstappen hierna lezen contacten met losgelaten contactoren, dus druk eerst op stop (**-S3**) en zie **-K2** afvallen.
+"""
+how = ["Press and hold the round badge of **-S3** in the drawing, then let go."]
+how_nl = ["Houd de ronde badge van **-S3** in de tekening ingedrukt en laat los."]
+hints = ["Stop opens only while you hold it; **-K2** stays out after you let go."]
+hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt; **-K2** blijft uit nadat je loslaat."]
+expect = { not = { coil_on = "-K2" } }
+solve = [ { live_pole = { device = "-S3" } } ]
 
 [[step]]
 id = "stop"

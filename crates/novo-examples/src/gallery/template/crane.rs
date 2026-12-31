@@ -263,7 +263,16 @@ pub fn build_crane_template_sized(
                 p.title = title.into();
                 p.structure = tag(structure);
             })?;
-            circuits.place_with(tx, page, circuit, Point::new(20.0, 20.0), values)?;
+            // A motion page keeps its right edge for the restart chains.
+            // The main page keeps room on its left for the phase names and their references.
+            let left = if circuit == ESTOP_CIRCUIT {
+                52.0
+            } else if structure == "=CRN+GIR+DST" {
+                20.0
+            } else {
+                4.0
+            };
+            circuits.place_with(tx, page, circuit, Point::new(left, 20.0), values)?;
             Ok::<_, ModelError>(page)
         };
         let mut add = |tx: &mut Tx<'_>, name: &str, title: &str, structure: &str, circuit: &str| {
@@ -423,7 +432,7 @@ fn connect_supply(
         page: supply,
     };
     // Behind the main switch: with the switch off the control circuit is dead.
-    sheet.bring_down(SWITCHED[0], "", "fuse_2p", "1")?;
+    sheet.bring_down_from(SWITCHED[0], "", "fuse_2p", "1", 20.0)?;
     sheet.bring_down(SWITCHED[1], "", "fuse_2p", "3")?;
     sheet.take_down(RETURN, "", "transformer_1ph_coil", "L-")?;
     sheet.take_down(CONTROL, "", "mcb_1p", "2")?;
@@ -435,10 +444,12 @@ fn connect_supply(
     };
     for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
         sheet.phase(&mains, i, "", "main_switch_3p", up)?;
-        sheet.take_down(BEHIND[i], "", "main_3p", down)?;
+        // Each name stands left of its point, so it runs under the shorter wires left of it.
+        sheet.take_down_to(BEHIND[i], "", "main_3p", down, 12.0 + 8.0 * i as f64)?;
     }
     // The transformer's two phases, tapped on the outer poles so the taps clear the other wires.
-    for (name, pin, aside) in [(SWITCHED[0], "2", -8.0), (SWITCHED[1], "6", 8.0)] {
+    // The second name stands left of its point: far enough right to clear the three poles.
+    for (name, pin, aside) in [(SWITCHED[0], "2", -8.0), (SWITCHED[1], "6", 24.0)] {
         sheet.take_aside(name, "", "main_switch_3p", pin, aside)?;
     }
     sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
@@ -449,11 +460,11 @@ fn connect_supply(
     let contact = sheet.pin("", "contacts/no", "24")?;
     let released = sheet
         .kit
-        .ip(RELEASED, (contact.2.x + 24.0, contact.2.y + 12.0), false);
+        .ip(RELEASED, (contact.2.x + 40.0, contact.2.y + 12.0), false);
     sheet.kit.wire_via(
         (released, "1"),
         (contact.0, "24"),
-        &[(contact.2.x + 24.0, contact.2.y)],
+        &[(contact.2.x + 40.0, contact.2.y)],
     );
 
     for &(page, drive) in motions {
@@ -463,15 +474,19 @@ fn connect_supply(
             page,
         };
         for (i, name) in ["1", "3", "5"].into_iter().enumerate() {
+            // The phases start at three heights, the first highest, so their names stay apart.
+            let rise = 28.0 - 8.0 * i as f64;
             sheet
-                .bring_down(BEHIND[i], "", "protection/mcb_3p", name)
-                .or_else(|_| sheet.bring_down(BEHIND[i], "", "motor_protection_breaker", name))?;
+                .bring_down_from(BEHIND[i], "", "protection/mcb_3p", name, rise)
+                .or_else(|_| {
+                    sheet.bring_down_from(BEHIND[i], "", "motor_protection_breaker", name, rise)
+                })?;
         }
         sheet.earth(&mains, "", "terminal_pe", "1")?;
         match drive {
             Drive::Frequency => {
                 // The brake contactor's supply, the converter's ready contact and the two coils.
-                sheet.bring_down(BEHIND[0], "", "main_2p", "1")?;
+                sheet.bring_down_from(BEHIND[0], "", "main_2p", "1", 20.0)?;
                 sheet.bring_down(BEHIND[1], "", "main_2p", "3")?;
                 sheet.bring_down(RELEASED, "", "device_pin", "RA")?;
                 let project = sheet.kit.tx().project();
@@ -601,5 +616,61 @@ impl Circuits {
         // The circuit's wires carry numbers from the project's scheme, like wires drawn by hand.
         novo_numbering::number_new_wires(tx)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod title_block {
+    use super::*;
+
+    /// The standard title block of an A3 sheet in mm, left and top edge (140 by 36 inside a 10 mm
+    /// frame margin).
+    const LEFT: f64 = 270.0;
+    const TOP: f64 = 251.0;
+
+    /// Every symbol origin and wire end or bend of every page that lies under the title block.
+    fn under(options: CraneOptions) -> Vec<String> {
+        let mut doc = Document::default();
+        build_crane_template_on(&mut doc, "2026-01-02", options).unwrap();
+        let project = doc.project();
+        let page = |id| project.page(id).map_or(String::new(), |p| p.title.clone());
+        let mut out = Vec::new();
+        for s in project.symbols() {
+            let at = s.placement.origin;
+            if at.x >= LEFT && at.y >= TOP {
+                out.push(format!(
+                    "{}: symbol {} at {},{}",
+                    page(s.page),
+                    s.symbol.0,
+                    at.x,
+                    at.y
+                ));
+            }
+        }
+        for w in project.wires() {
+            let ends = [w.from, w.to].map(|e| project.endpoint_position(e));
+            for at in ends.into_iter().flatten().chain(w.route.iter().copied()) {
+                if at.x >= LEFT && at.y >= TOP {
+                    out.push(format!("{}: wire at {},{}", page(w.page), at.x, at.y));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn no_crane_template_page_is_drawn_under_the_title_block() {
+        let mut found = BTreeSet::new();
+        for hoist_drive in [Drive::TwoSpeed, Drive::Frequency] {
+            for travel_drive in [Drive::TwoSpeed, Drive::Frequency] {
+                let options = CraneOptions {
+                    hoist_units: 1,
+                    hoist_drive,
+                    travel_drive,
+                };
+                found.extend(under(options));
+            }
+        }
+        assert_eq!(found, BTreeSet::new());
     }
 }

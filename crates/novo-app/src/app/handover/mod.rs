@@ -345,7 +345,11 @@ impl NovoApp {
             note(
                 &mut files,
                 &file,
-                &format!("Plot set {}: {} pages", set.name, ids.len()),
+                &format!(
+                    "Plot set {}: {}",
+                    set.name,
+                    novo_reports::count_text(ids.len(), "pages")
+                ),
                 r,
             );
         }

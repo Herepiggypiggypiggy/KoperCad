@@ -258,9 +258,9 @@ impl NovoApp {
             .map(|d| open_count(d.project()))
             .filter(|&n| n > 0)?;
         Some(if count == 1 {
-            "1 device without a part".to_owned()
+            "1 device without a part in the project".to_owned()
         } else {
-            format!("{count} devices without a part")
+            format!("{count} devices without a part in the project")
         })
     }
 
@@ -444,7 +444,7 @@ mod tests {
         let (_dir, mut d) = drive();
         d.app.offer_parts_pass();
         let toast = d.app.messages.last().unwrap();
-        assert_eq!(toast.text, "3 devices without a part");
+        assert_eq!(toast.text, "3 devices without a part in the project");
         assert_eq!(toast.action, Some(crate::app::MessageAction::ChooseParts));
         d.app.start_parts_pass();
         assert_eq!(d.app.wb.drawer, Some(Drawer::Devices));

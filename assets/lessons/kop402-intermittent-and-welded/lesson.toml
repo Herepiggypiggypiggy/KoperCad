@@ -8,8 +8,8 @@ version = 1
 status = "ready"
 title = "A fault that comes and goes"
 title_nl = "Een fout die komt en gaat"
-summary = "Test a fault that appears only sometimes by forcing it on and off, and tell a welded holding contact from a stuck stop button by what the coil does before anyone presses anything."
-summary_nl = "Toets een fout die maar soms optreedt door hem aan en uit te zetten, en onderscheid een vastgelast houdcontact van een vastzittende stopknop aan wat de spoel doet voordat iemand iets indrukt."
+summary = "Learn how to test a fault that appears only sometimes (force it in, compare with the report, take it out, compare again), and tell a welded holding contact from a stuck stop button by what the coil does before anyone presses anything."
+summary_nl = "Leer hoe je een fout toetst die maar soms optreedt (hem forceren, vergelijken met het rapport, hem weghalen en weer vergelijken), en onderscheid een vastgelast houdcontact van een vastzittende stopknop aan wat de spoel doet voordat iemand iets indrukt."
 track = "koper"
 paths = [{ id = "kop-402", order = 31 }]
 order = 30
@@ -148,10 +148,10 @@ id = "sometimes"
 title = "It only happens sometimes"
 title_nl = "Het gebeurt maar soms"
 text = """
-The simulator has no sometimes: a defect is in or out. How do you test a suspect that comes and goes?
+The simulator has no sometimes: a defect is in or out, and here the fault is simply always there, so you will not force it in and out yourself. How do you test a suspect that comes and goes on a real machine?
 """
 text_nl = """
-De simulator kent geen soms: een defect zit erin of niet. Hoe toets je een verdachte die komt en gaat?
+De simulator kent geen soms: een defect zit erin of niet, en hier is de fout gewoon altijd aanwezig, dus je forceert hem zelf niet aan en uit. Hoe toets je op een echte machine een verdachte die komt en gaat?
 """
 how = ["Pick the way to test a fault that comes and goes."]
 how_nl = ["Kies hoe je een fout toetst die komt en gaat."]
@@ -281,8 +281,8 @@ id = "report-back"
 title = "Write the report"
 title_nl = "Schrijf het rapport"
 text = """
-A report for a fault that comes and goes names the two clues that were read at rest, the test that forced it on and off, and the proof. Here: contactor in before start, stop dropped it only while held and it came back on release, holding contact of -K1 welded, stop works now.
+A report for a fault that comes and goes names the two clues that were read at rest, the test you ran (stop pressed and held, then let go) and the proof. On a real machine the test would also say how the fault was forced in and out. Here: contactor in before start, stop dropped it only while held and it came back on release, holding contact of -K1 welded, stop works now.
 """
 text_nl = """
-Een rapport over een fout die komt en gaat noemt de twee aanwijzingen die in rust gelezen zijn, de proef die hem aan en uit forceerde en het bewijs. Hier: contactor aan voor start, stop liet hem alleen afvallen zolang hij ingedrukt was en hij kwam terug bij loslaten, houdcontact van -K1 vastgelast, stop werkt nu.
+Een rapport over een fout die komt en gaat noemt de twee aanwijzingen die in rust gelezen zijn, de proef die je deed (stop ingedrukt en weer losgelaten) en het bewijs. Op een echte machine noemt de proef ook hoe de fout aan en uit is geforceerd. Hier: contactor aan voor start, stop liet hem alleen afvallen zolang hij ingedrukt was en hij kwam terug bij loslaten, houdcontact van -K1 vastgelast, stop werkt nu.
 """

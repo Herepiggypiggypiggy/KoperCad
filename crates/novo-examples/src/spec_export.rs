@@ -167,6 +167,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                 tag,
                 blocks,
                 conductor_mm2,
+                direct: false,
             }
         })
         .collect();
@@ -289,6 +290,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .unwrap_or("terminal")
                             .to_owned(),
                         at: [o.x, o.y],
+                        part: None,
                     });
                 }
                 SymbolRole::Interruption { name } => {

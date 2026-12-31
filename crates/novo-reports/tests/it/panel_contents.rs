@@ -123,7 +123,8 @@ fn the_project_list_names_a_panel_list_as_one_page() {
     let mut reports = LiveReports::standard();
     let rows = reports.get(doc.project(), "toc").unwrap().sections[0].text_rows();
     assert!(
-        rows.iter().any(|r| r[4] == "Generated: toc@+K1"),
+        rows.iter()
+            .any(|r| r[4] == "Generated" && r[1] == "Table of contents +K1"),
         "{rows:?}"
     );
 }

@@ -24,13 +24,13 @@ id = "intro"
 title = "What you will have in six minutes"
 title_nl = "Wat je over zes minuten hebt"
 text = """
-An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control circuit of almost every motor starter.
-You will not hunt through menus. You ask for each part by name, and the program numbers it for you.
+An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. Only the core of a motor starter's control circuit: no stop, holding contact or overload, and A2 stays open.
+No hunting through menus: you ask for each part by name and it is numbered for you.
 A step gets a tick when you have done it. Press Next when you are ready to go on.
 """
 text_nl = """
-Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is het stuurcircuit van bijna elke motorstarter.
-Je zoekt niet door menu's. Je vraagt elk onderdeel bij naam en het programma nummert het voor je.
+Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Alleen de kern van een motorstarter-stuurcircuit: geen stop, houdcontact of overbelasting, A2 blijft los.
+Geen menu's doorzoeken: je vraagt elk onderdeel bij naam en het wordt genummerd.
 Een stap krijgt een vinkje als je hem gedaan hebt. Druk op Next als je verder wilt.
 """
 point = { area = { page = "1", x = 80, y = 44, w = 40, h = 100 } }
@@ -92,7 +92,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 60 } }
-expect = { device = { symbol = "iec/protection/mcb_1p" } }
+expect = { all = [ { device = { symbol = "iec/protection/mcb_1p" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 100, y = 60 } } ]
 
 [[step]]
@@ -125,7 +125,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 92 } }
-expect = { all = [
+expect = { all = [ { tool = "select" },
   { device = { symbol = "iec/operators/pushbutton_no" } },
   { count = { kind = "wire", page = "1", at_least = 1 } },
 ] }
@@ -161,7 +161,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 124 } }
-expect = { all = [
+expect = { all = [ { tool = "select" },
   { device = { symbol = "iec/coils/relay" } },
   { count = { kind = "wire", page = "1", at_least = 2 } },
 ] }
@@ -251,7 +251,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 160, y = 92 } }
-expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 160, y = 92 } } ]
 
 [[step]]

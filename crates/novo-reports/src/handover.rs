@@ -280,6 +280,11 @@ pub fn truth_rows(project: &Project, input: &HandoverInput) -> Vec<TruthRow> {
             Truth::NotIncluded,
             "The checks were not run for this package.",
         ),
+        Some(s) if s.is_clean() && s.not_checked > 0 => row(
+            "Design checks",
+            Truth::Incomplete,
+            "No errors or warnings, but some devices could not be checked: see the Issues list.",
+        ),
         Some(s) if s.is_clean() => row(
             "Design checks",
             Truth::Calculated,
@@ -407,7 +412,7 @@ pub fn handover_summary(project: &Project, input: &HandoverInput) -> ReportOutpu
     };
     let mut files = Section::new(
         "files",
-        &format!("Contents, {issue}, {}", input.date),
+        &format!("Contents, {}", input.date),
         vec![
             Column::new("file", "File", 30.0),
             Column::new("what", "What it is", 50.0),

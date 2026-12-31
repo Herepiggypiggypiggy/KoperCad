@@ -59,8 +59,9 @@ const RULES: &[Rule] = &[
             "Color32::GRAY",
         ],
         // Colours of a sheet of paper in a preview are named in
-        // `novo_theme::paper`, not exempted here.
-        exempt: &["theme.rs"],
+        // `novo_theme::paper`, not exempted here. The loading screen is a picture
+        // with its own colours, the same in every theme.
+        exempt: &["theme.rs", "splash/art.rs"],
     },
     Rule {
         name: "raw-number-field",

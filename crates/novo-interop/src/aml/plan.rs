@@ -8,12 +8,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    Cable, CableCore, ChangeSet, DeviceId, DeviceTag, Document, MountingPlate, PageId, Part,
-    PartId, Project, Terminal, TerminalId, Value,
+    Cable, CableCore, CableId, ChangeSet, DeviceId, DeviceTag, Document, MountingPlate, PageId,
+    Part, PartId, Project, Terminal, TerminalId, Tx, Value, WireId,
 };
 
 use super::draw::{draw, is_box};
 use super::read::{Plant, PlantPage};
+use super::write::end_label;
 use crate::report::Report;
 use crate::sheets::ApplyError;
 
@@ -43,8 +44,19 @@ pub struct AmlPlan {
 
 /// Compares `plant` with `project`.
 pub fn plan_import(project: &Project, plant: &Plant) -> AmlPlan {
-    let have_structure: BTreeSet<String> =
-        project.structures().map(|s| s.tag.to_string()).collect();
+    // A function or location that tags already use is there, recorded or not.
+    let have_structure: BTreeSet<String> = project
+        .structures()
+        .map(|s| s.tag.to_string())
+        .chain(
+            project
+                .devices()
+                .map(|d| &d.tag)
+                .chain(project.cables().map(|c| &c.tag))
+                .chain(project.pages().map(|p| &p.structure))
+                .flat_map(used_structures),
+        )
+        .collect();
     let have_device: BTreeSet<String> = project
         .devices()
         .map(|d| d.tag.to_string())
@@ -168,8 +180,80 @@ pub fn plan_import(project: &Project, plant: &Plant) -> AmlPlan {
     }
 }
 
+/// A wire no cable core uses: its two connection points and its number.
+type FreeWire = (WireId, Option<(String, String)>, Option<String>);
+
+/// Puts each added core back on the wire it carried: the unused wire with the
+/// same two connection points, else the only unused wire with its number.
+fn put_cores_on_wires(
+    tx: &mut Tx<'_>,
+    plant: &Plant,
+    added: &[(usize, CableId)],
+) -> novo_core::Result<()> {
+    if added.is_empty() {
+        return Ok(());
+    }
+    let project = tx.project();
+    let used: BTreeSet<WireId> = project
+        .cables()
+        .flat_map(|c| c.cores.iter().filter_map(|k| k.wire))
+        .collect();
+    let pair = |a: String, b: String| if a <= b { (a, b) } else { (b, a) };
+    let mut free: Vec<FreeWire> = project
+        .wires()
+        .filter(|w| !used.contains(&w.id))
+        .map(|w| {
+            let ends = end_label(project, w.from)
+                .zip(end_label(project, w.to))
+                .map(|(a, b)| pair(a, b));
+            (w.id, ends, w.number.clone())
+        })
+        .collect();
+    let mut found: Vec<(CableId, usize, WireId)> = Vec::new();
+    for &(i, id) in added {
+        for (n, core) in plant.cables[i].cores.iter().enumerate() {
+            let ends = core.ends.clone().map(|(a, b)| pair(a, b));
+            let same_ends = |w: &FreeWire| ends.is_some() && w.1 == ends;
+            let same_number = |w: &FreeWire| core.wire_number.is_some() && w.2 == core.wire_number;
+            let at = free
+                .iter()
+                .position(|w| same_ends(w) && same_number(w))
+                .or_else(|| free.iter().position(same_ends))
+                .or_else(|| {
+                    let mut numbered = free.iter().enumerate().filter(|(_, w)| same_number(w));
+                    let first = numbered.next()?.0;
+                    numbered.next().is_none().then_some(first)
+                });
+            if let Some(at) = at {
+                found.push((id, n, free.remove(at).0));
+            }
+        }
+    }
+    for (cable, core, wire) in found {
+        tx.update::<Cable>(cable, |c| c.cores[core].wire = Some(wire))?;
+    }
+    Ok(())
+}
+
 fn new_devices_set(v: &[usize]) -> BTreeSet<usize> {
     v.iter().copied().collect()
+}
+
+/// The structures a tag stands in: its function and location together, and each
+/// alone.
+fn used_structures(tag: &DeviceTag) -> impl Iterator<Item = String> {
+    let of = |function: &[String], location: &[String]| DeviceTag {
+        function: function.to_vec(),
+        location: location.to_vec(),
+        product: Vec::new(),
+    };
+    [
+        of(&tag.function, &tag.location),
+        of(&tag.function, &[]),
+        of(&[], &tag.location),
+    ]
+    .into_iter()
+    .map(|t| t.to_string())
 }
 
 /// A page of the file as the project names it: the structure the label
@@ -274,6 +358,28 @@ impl AmlPlan {
                 "exist"
             },
         );
+        let names: Vec<String> = self
+            .new_structures
+            .iter()
+            .map(|&i| p.structures[i].tag.to_string())
+            .chain(
+                self.new_devices
+                    .iter()
+                    .map(|&i| p.devices[i].tag.to_string()),
+            )
+            .chain(self.new_cables.iter().map(|&i| p.cables[i].tag.to_string()))
+            .collect();
+        if !names.is_empty() {
+            const SHOWN: usize = 8;
+            text.push_str(&format!(
+                " New: {}",
+                names[..names.len().min(SHOWN)].join(", ")
+            ));
+            if names.len() > SHOWN {
+                text.push_str(&format!(" and {} more", names.len() - SHOWN));
+            }
+            text.push('.');
+        }
         if self.new_symbols > 0 {
             text.push_str(&format!(
                 " Would draw {} on {} and wire {} (plus interruption points for nets that cross pages).",
@@ -379,6 +485,7 @@ impl AmlPlan {
                     created += 1;
                 }
             }
+            let mut added_cables: Vec<(usize, CableId)> = Vec::new();
             for &i in &self.new_cables {
                 let c = &plant.cables[i];
                 let cores = c
@@ -391,10 +498,26 @@ impl AmlPlan {
                     })
                     .collect();
                 let id = tx.add_cable(c.tag.clone(), cores)?;
+                let part = if c.order_number.is_empty() {
+                    None
+                } else {
+                    let key = (c.manufacturer.clone(), c.order_number.clone());
+                    Some(match parts.get(&key) {
+                        Some(p) => *p,
+                        None => {
+                            let p = tx.add_part(&c.manufacturer, &c.order_number)?;
+                            parts.insert(key, p);
+                            p
+                        }
+                    })
+                };
                 tx.update::<Cable>(id, |x| {
                     x.description = c.description.clone();
                     x.length_m = c.length_m;
+                    x.part = part;
+                    x.properties.extend(c.properties.clone());
                 })?;
+                added_cables.push((i, id));
                 created += 1;
             }
             // Pages, then what is drawn on them.
@@ -458,6 +581,8 @@ impl AmlPlan {
                 &new_page_names,
             )?
             .records;
+            // After the drawing, so that wires it has just drawn count too.
+            put_cores_on_wires(tx, plant, &added_cables)?;
             Ok(created)
         })?;
         Ok(Some((created, changes)))

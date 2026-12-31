@@ -1,0 +1,1394 @@
+# WAGO power supplies. Read from WAGO product pages and data sheets.
+format = 1
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2134"
+type_number = "2787-2134"
+description = "WAGO power supply Pro 2 2787-2134, 12 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 12.0, output_current_a = 10.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2134 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2134 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2135"
+type_number = "2787-2135"
+description = "WAGO power supply Pro 2 2787-2135, 12 V DC, 15 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 12.0, output_current_a = 15.0, output_power_w = 180.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2135 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2135 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2144"
+type_number = "2787-2144"
+description = "WAGO power supply Pro 2 2787-2144, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2144 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2144 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2146"
+type_number = "2787-2146"
+description = "WAGO power supply Pro 2 2787-2146, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2146 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2146 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2147"
+type_number = "2787-2147"
+description = "WAGO power supply Pro 2 2787-2147, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2147 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2147 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2154"
+type_number = "2787-2154"
+description = "WAGO power supply Pro 2 2787-2154, 48 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 48.0, output_current_a = 2.5, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2154 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2154 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2157"
+type_number = "2787-2157"
+description = "WAGO power supply Pro 2 2787-2157, 48 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 48.0, output_current_a = 10.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2157 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2157 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2344"
+type_number = "2787-2344"
+description = "WAGO power supply Pro 2 2787-2344, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2344 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2344 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2346"
+type_number = "2787-2346"
+description = "WAGO power supply Pro 2 2787-2346, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2346 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2346 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2347"
+type_number = "2787-2347"
+description = "WAGO power supply Pro 2 2787-2347, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2347 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2347 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2348"
+type_number = "2787-2348"
+description = "WAGO power supply Pro 2 2787-2348, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2348 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2348 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2357"
+type_number = "2787-2357"
+description = "WAGO power supply Pro 2 2787-2357, 48 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 48.0, output_current_a = 10.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2357 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2357 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2358"
+type_number = "2787-2358"
+description = "WAGO power supply Pro 2 2787-2358, 48 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 48.0, output_current_a = 20.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2358 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2358 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "2787-2448"
+type_number = "2787-2448"
+description = "WAGO power supply Pro 2 2787-2448, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro 2"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "200-240 V AC, 1-phase" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2787-2448 (product name line; a web page, no page number): https://www.wago.com/global/p/2787-2448 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1001"
+type_number = "787-1001"
+description = "WAGO power supply Compact 787-1001, 12 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 2.0, output_power_w = 24.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1001 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1001 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1002"
+type_number = "787-1002"
+description = "WAGO power supply Compact 787-1002, 24 V DC, 1.3 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 1.3, output_power_w = 31.2, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1002 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1002 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1007"
+type_number = "787-1007"
+description = "WAGO power supply 787-1007, 18 V DC, 1.1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 18.0, output_current_a = 1.1, output_power_w = 19.8, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1007 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1007 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1011"
+type_number = "787-1011"
+description = "WAGO power supply Compact 787-1011, 12 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 4.0, output_power_w = 48.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1011 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1011 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1012"
+type_number = "787-1012"
+description = "WAGO power supply Compact 787-1012, 24 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 2.5, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1012 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1012 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1014"
+type_number = "787-1014"
+description = "WAGO DC/DC converter Compact 787-1014, 24 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 2.0, output_power_w = 48.0, supply_voltage = "110 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1014 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1014 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1017"
+type_number = "787-1017"
+description = "WAGO power supply Compact 787-1017, 18 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 18.0, output_current_a = 2.5, output_power_w = 45.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1017 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1017 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1020"
+type_number = "787-1020"
+description = "WAGO power supply Compact 787-1020, 5 V DC, 5.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 5.0, output_current_a = 5.5, output_power_w = 27.5, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1020 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1020 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1021"
+type_number = "787-1021"
+description = "WAGO power supply Compact 787-1021, 12 V DC, 6.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 6.5, output_power_w = 78.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1021 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1021 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1022"
+type_number = "787-1022"
+description = "WAGO power supply Compact 787-1022, 24 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 4.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1022 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1022 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1122"
+type_number = "787-1122"
+description = "WAGO power supply Compact 787-1122, 24 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 4.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1122 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1122 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1200"
+type_number = "787-1200"
+description = "WAGO power supply Compact 787-1200, 24 V DC, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 0.5, output_power_w = 12.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1200 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1200 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1201"
+type_number = "787-1201"
+description = "WAGO power supply Compact 787-1201, 12 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 2.5, output_power_w = 30.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1201 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1201 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1202"
+type_number = "787-1202"
+description = "WAGO power supply Compact 787-1202, 24 V DC, 1.3 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 1.3, output_power_w = 31.2, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1202 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1202 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1211"
+type_number = "787-1211"
+description = "WAGO power supply Compact 787-1211, 12 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 5.0, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1211 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1211 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1212"
+type_number = "787-1212"
+description = "WAGO power supply Compact 787-1212, 24 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 2.5, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1212 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1212 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1216"
+type_number = "787-1216"
+description = "WAGO power supply Compact 787-1216, 24 V DC, 4.2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 4.2, output_power_w = 100.8, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1216 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1216 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1221"
+type_number = "787-1221"
+description = "WAGO power supply Compact 787-1221, 12 V DC, 8 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 12.0, output_current_a = 8.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1221 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1221 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1226"
+type_number = "787-1226"
+description = "WAGO power supply Compact 787-1226, 24 V DC, 6 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 6.0, output_power_w = 144.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1226 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1226 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1601"
+type_number = "787-1601"
+description = "WAGO power supply Classic 787-1601, 12 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 12.0, output_current_a = 2.0, output_power_w = 24.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1601 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1601 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1602"
+type_number = "787-1602"
+description = "WAGO power supply Classic 787-1602, 24 V DC, 1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 1.0, output_power_w = 24.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1602 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1602 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1606"
+type_number = "787-1606"
+description = "WAGO power supply Classic 787-1606, 24 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 2.0, output_power_w = 48.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1606 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1606 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1611"
+type_number = "787-1611"
+description = "WAGO power supply Classic 787-1611, 12 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 12.0, output_current_a = 4.0, output_power_w = 48.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1611 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1611 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1616"
+type_number = "787-1616"
+description = "WAGO power supply Classic 787-1616, 24 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 4.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1616 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1616 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1621"
+type_number = "787-1621"
+description = "WAGO power supply Classic 787-1621, 12 V DC, 7 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 12.0, output_current_a = 7.0, output_power_w = 84.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1621 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1621 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1622"
+type_number = "787-1622"
+description = "WAGO power supply Classic 787-1622, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1622 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1622 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1623"
+type_number = "787-1623"
+description = "WAGO power supply Classic 787-1623, 48 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 48.0, output_current_a = 2.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1623 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1623 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1628"
+type_number = "787-1628"
+description = "WAGO power supply Classic 787-1628, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "2-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1628 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1628 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1631"
+type_number = "787-1631"
+description = "WAGO power supply Classic 787-1631, 12 V DC, 15 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 12.0, output_current_a = 15.0, output_power_w = 180.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1631 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1631 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1632"
+type_number = "787-1632"
+description = "WAGO power supply Classic 787-1632, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1632 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1632 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1633"
+type_number = "787-1633"
+description = "WAGO power supply Classic 787-1633, 48 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 48.0, output_current_a = 5.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1633 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1633 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1634"
+type_number = "787-1634"
+description = "WAGO power supply Classic 787-1634, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1634 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1634 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1635"
+type_number = "787-1635"
+description = "WAGO power supply Classic 787-1635, 48 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 48.0, output_current_a = 10.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1635 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1635 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1638"
+type_number = "787-1638"
+description = "WAGO power supply Classic 787-1638, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "2-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1638 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1638 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1640"
+type_number = "787-1640"
+description = "WAGO power supply Classic 787-1640, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1640 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1640 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1642"
+type_number = "787-1642"
+description = "WAGO power supply Classic 787-1642, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1642 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1642 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1644"
+type_number = "787-1644"
+description = "WAGO power supply Classic 787-1644, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1644 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1644 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1650"
+type_number = "787-1650"
+description = "WAGO DC/DC converter 787-1650, 12 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 12.0, output_current_a = 4.0, output_power_w = 48.0, supply_voltage = "24 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1650 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1650 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1675"
+type_number = "787-1675"
+description = "WAGO power supply Classic 787-1675, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1675 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1675 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1692"
+type_number = "787-1692"
+description = "WAGO power supply Classic 787-1692, Output voltage: 30.5 VDC, 3 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 30.5, output_current_a = 3.0, output_power_w = 91.5, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1692 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1692 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1701"
+type_number = "787-1701"
+description = "WAGO power supply Eco 787-1701, 12 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 12.0, output_current_a = 2.0, output_power_w = 24.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1701 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1701 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1702"
+type_number = "787-1702"
+description = "WAGO power supply Eco 787-1702, 24 V DC, 1.25 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 1.25, output_power_w = 30.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1702 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1702 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1711"
+type_number = "787-1711"
+description = "WAGO power supply Eco 787-1711, 12 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 12.0, output_current_a = 4.0, output_power_w = 48.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1711 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1711 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1712"
+type_number = "787-1712"
+description = "WAGO power supply Eco 787-1712, 24 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 2.5, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1712 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1712 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1721"
+type_number = "787-1721"
+description = "WAGO power supply Eco 787-1721, 12 V DC, 8 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 12.0, output_current_a = 8.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1721 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1721 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1722"
+type_number = "787-1722"
+description = "WAGO power supply Eco 787-1722, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1722 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1722 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-1732"
+type_number = "787-1732"
+description = "WAGO power supply Eco 787-1732, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-1732 (product name line; a web page, no page number): https://www.wago.com/global/p/787-1732 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2742"
+type_number = "787-2742"
+description = "WAGO power supply Eco 787-2742, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2742 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2742 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2744"
+type_number = "787-2744"
+description = "WAGO power supply Eco 787-2744, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2744 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2744 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2801"
+type_number = "787-2801"
+description = "WAGO DC/DC converter 787-2801, 5 V DC, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 5.0, output_current_a = 0.5, output_power_w = 2.5, supply_voltage = "24 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2801 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2801 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2802"
+type_number = "787-2802"
+description = "WAGO DC/DC converter 787-2802, 10 V DC, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 10.0, output_current_a = 0.5, output_power_w = 5.0, supply_voltage = "24 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2802 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2802 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2803"
+type_number = "787-2803"
+description = "WAGO DC/DC converter 787-2803, 24 V DC, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 24.0, output_current_a = 0.5, output_power_w = 12.0, supply_voltage = "48 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2803 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2803 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2805"
+type_number = "787-2805"
+description = "WAGO DC/DC converter 787-2805, 12 V DC, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 12.0, output_current_a = 0.5, output_power_w = 6.0, supply_voltage = "24 V DC" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2805 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2805 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2810"
+type_number = "787-2810"
+description = "WAGO DC/DC converter 787-2810, adjustable output, 0.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_current_a = 0.5, supply_voltage = "24 V DC" }
+sources = { output_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2810 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2810 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2850"
+type_number = "787-2850"
+description = "WAGO power supply Compact 787-2850, 24 V DC, 1.25 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 24.0, output_current_a = 1.25, output_power_w = 30.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2850 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2850 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2852"
+type_number = "787-2852"
+description = "WAGO power supply 787-2852, 24 V DC, 1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 24.0, output_current_a = 1.0, output_power_w = 24.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2852 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2852 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-2857"
+type_number = "787-2857"
+description = "WAGO power supply Compact 787-2857, 18 V DC, 1.25 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "compact"]
+data = { output_voltage_v = 18.0, output_current_a = 1.25, output_power_w = 22.5, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-2857 (product name line; a web page, no page number): https://www.wago.com/global/p/787-2857 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-602"
+type_number = "787-602"
+description = "WAGO power supply Classic 787-602, 24 V DC, 1.3 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 1.3, output_power_w = 31.2, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-602 (product name line; a web page, no page number): https://www.wago.com/global/p/787-602 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-612"
+type_number = "787-612"
+description = "WAGO power supply Classic 787-612, 24 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "classic"]
+data = { output_voltage_v = 24.0, output_current_a = 2.5, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-612 (product name line; a web page, no page number): https://www.wago.com/global/p/787-612 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-6716"
+type_number = "787-6716"
+description = "WAGO power supply 787-6716, 24 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 24.0, output_current_a = 4.0, output_power_w = 96.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-6716 (product name line; a web page, no page number): https://www.wago.com/global/p/787-6716 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-712"
+type_number = "787-712"
+description = "WAGO power supply Eco 787-712, 24 V DC, 2.5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 2.5, output_power_w = 60.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-712 (product name line; a web page, no page number): https://www.wago.com/global/p/787-712 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-722"
+type_number = "787-722"
+description = "WAGO power supply Eco 787-722, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-722 (product name line; a web page, no page number): https://www.wago.com/global/p/787-722 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-732"
+type_number = "787-732"
+description = "WAGO power supply Eco 787-732, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-732 (product name line; a web page, no page number): https://www.wago.com/global/p/787-732 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-734"
+type_number = "787-734"
+description = "WAGO power supply Eco 787-734, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-734 (product name line; a web page, no page number): https://www.wago.com/global/p/787-734 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-736"
+type_number = "787-736"
+description = "WAGO power supply Eco 787-736, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-736 (product name line; a web page, no page number): https://www.wago.com/global/p/787-736 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-738"
+type_number = "787-738"
+description = "WAGO power supply Eco 787-738, 24 V DC, 6.25 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 6.25, output_power_w = 150.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-738 (product name line; a web page, no page number): https://www.wago.com/global/p/787-738 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-740"
+type_number = "787-740"
+description = "WAGO power supply Eco 787-740, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-740 (product name line; a web page, no page number): https://www.wago.com/global/p/787-740 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-742"
+type_number = "787-742"
+description = "WAGO power supply Eco 787-742, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "eco"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-742 (product name line; a web page, no page number): https://www.wago.com/global/p/787-742 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-818"
+type_number = "787-818"
+description = "WAGO power supply Pro 787-818, 24 V DC, 3 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 3.0, output_power_w = 72.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-818 (product name line; a web page, no page number): https://www.wago.com/global/p/787-818 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-819"
+type_number = "787-819"
+description = "WAGO power supply Pro 787-819, 12 V DC, 6 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 12.0, output_current_a = 6.0, output_power_w = 72.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-819 (product name line; a web page, no page number): https://www.wago.com/global/p/787-819 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-821"
+type_number = "787-821"
+description = "WAGO power supply Pro 787-821, 12 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 12.0, output_current_a = 10.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-821 (product name line; a web page, no page number): https://www.wago.com/global/p/787-821 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-822"
+type_number = "787-822"
+description = "WAGO power supply Pro 787-822, 24 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 5.0, output_power_w = 120.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-822 (product name line; a web page, no page number): https://www.wago.com/global/p/787-822 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-831"
+type_number = "787-831"
+description = "WAGO power supply Pro 787-831, 12 V DC, 15 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 12.0, output_current_a = 15.0, output_power_w = 180.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-831 (product name line; a web page, no page number): https://www.wago.com/global/p/787-831 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-832"
+type_number = "787-832"
+description = "WAGO power supply Pro 787-832, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-832 (product name line; a web page, no page number): https://www.wago.com/global/p/787-832 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-833"
+type_number = "787-833"
+description = "WAGO power supply Pro 787-833, 48 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 48.0, output_current_a = 5.0, output_power_w = 240.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-833 (product name line; a web page, no page number): https://www.wago.com/global/p/787-833 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-834"
+type_number = "787-834"
+description = "WAGO power supply Pro 787-834, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-834 (product name line; a web page, no page number): https://www.wago.com/global/p/787-834 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-835"
+type_number = "787-835"
+description = "WAGO power supply Pro 787-835, 48 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 48.0, output_current_a = 10.0, output_power_w = 480.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-835 (product name line; a web page, no page number): https://www.wago.com/global/p/787-835 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-840"
+type_number = "787-840"
+description = "WAGO power supply Pro 787-840, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-840 (product name line; a web page, no page number): https://www.wago.com/global/p/787-840 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-842"
+type_number = "787-842"
+description = "WAGO power supply Pro 787-842, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-842 (product name line; a web page, no page number): https://www.wago.com/global/p/787-842 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-844"
+type_number = "787-844"
+description = "WAGO power supply Pro 787-844, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-844 (product name line; a web page, no page number): https://www.wago.com/global/p/787-844 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-845"
+type_number = "787-845"
+description = "WAGO power supply Pro 787-845, 48 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 48.0, output_current_a = 10.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-845 (product name line; a web page, no page number): https://www.wago.com/global/p/787-845 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-847"
+type_number = "787-847"
+description = "WAGO power supply Pro 787-847, 48 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 48.0, output_current_a = 20.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-847 (product name line; a web page, no page number): https://www.wago.com/global/p/787-847 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-850"
+type_number = "787-850"
+description = "WAGO power supply Pro 787-850, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-850 (product name line; a web page, no page number): https://www.wago.com/global/p/787-850 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-852"
+type_number = "787-852"
+description = "WAGO power supply Pro 787-852, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-852 (product name line; a web page, no page number): https://www.wago.com/global/p/787-852 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-854"
+type_number = "787-854"
+description = "WAGO power supply Pro 787-854, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail", "pro"]
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-854 (product name line; a web page, no page number): https://www.wago.com/global/p/787-854 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-907"
+type_number = "787-907"
+description = "WAGO power supply 787-907, 30 V DC, 0.9 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 30.0, output_current_a = 0.9, output_power_w = 27.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-907 (product name line; a web page, no page number): https://www.wago.com/global/p/787-907 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-914"
+type_number = "787-914"
+description = "WAGO power supply 787-914, Output voltage: 22 VDC, 1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 22.0, output_current_a = 1.0, output_power_w = 22.0, supply_voltage = "1-phase mains" }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 787-914 (product name line; a web page, no page number): https://www.wago.com/global/p/787-914 Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-601"
+type_number = "787-601"
+description = "WAGO power supply 787-601, 12 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 40, height_mm = 95, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 12.0, output_current_a = 2.0, output_power_w = 24.0, supply_voltage = "100-240 V AC, 140-300 V DC", power_loss_w = 4.8, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-601, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870601_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-611"
+type_number = "787-611"
+description = "WAGO power supply 787-611, 12 V DC, 4 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 51, height_mm = 133, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 12.0, output_current_a = 4.0, output_power_w = 48.0, supply_voltage = "100-240 V AC, 140-300 V DC", power_loss_w = 7.6, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-611, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870611_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-613"
+type_number = "787-613"
+description = "WAGO power supply 787-613, 48 V DC, 1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 56, height_mm = 140, depth_mm = 110 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 48.0, output_current_a = 1.0, output_power_w = 48.0, supply_voltage = "110-240 V AC, 140-300 V DC", power_loss_w = 7.0, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-613, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870613_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-621"
+type_number = "787-621"
+description = "WAGO power supply 787-621, 12 V DC, 8 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 67, height_mm = 133, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 12.0, output_current_a = 8.0, output_power_w = 96.0, supply_voltage = "100-240 V AC, 140-300 V DC", power_loss_w = 12.0, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-621, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870621_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-623"
+type_number = "787-623"
+description = "WAGO power supply 787-623, 48 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 67, height_mm = 133, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 48.0, output_current_a = 2.0, output_power_w = 96.0, supply_voltage = "110-240 V AC, 140-300 V DC", power_loss_w = 8.8, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-623, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870623_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-633"
+type_number = "787-633"
+description = "WAGO power supply 787-633, 48 V DC, 5 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+data = { output_voltage_v = 48.0, output_current_a = 5.0, output_power_w = 240.0, supply_voltage = "110-240 V AC, 140-300 V DC", power_loss_w = 25.9, max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-633, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870633_00000000_0en.pdf Output power is voltage times current (estimated). Power loss is the typical value at 230 V AC and rated load. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-640"
+type_number = "787-640"
+description = "WAGO power supply 787-640, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 118, height_mm = 140, depth_mm = 87 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 240.0, supply_voltage = "3 x 400 V AC", max_ambient_c = 60.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-640, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870640_00000000_0en.pdf Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-642"
+type_number = "787-642"
+description = "WAGO power supply 787-642, 24 V DC, 20 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 205, height_mm = 140, depth_mm = 87 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 20.0, output_power_w = 480.0, supply_voltage = "3 x 400 V AC", max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-642, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870642_00000000_0en.pdf Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-644"
+type_number = "787-644"
+description = "WAGO power supply 787-644, 24 V DC, 40 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 253, height_mm = 145, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 40.0, output_power_w = 960.0, supply_voltage = "3 x 400 V AC", max_ambient_c = 70.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "estimated", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-644, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870644_00000000_0en.pdf Output power is voltage times current (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-903"
+type_number = "787-903"
+description = "WAGO power supply 787-903, 24 V DC, 5.1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 103, height_mm = 138, depth_mm = 114 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 5.1, output_power_w = 125.0, supply_voltage = "85-264 V AC, 90-250 V DC", max_ambient_c = 60.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-903, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870903_00000000_0en.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-904"
+type_number = "787-904"
+description = "WAGO power supply 787-904, 24 V DC, 10 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 103, height_mm = 138, depth_mm = 114 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 10.0, output_power_w = 250.0, supply_voltage = "85-264 V AC, 90-250 V DC", max_ambient_c = 60.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-904, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870904_00000000_0en.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-912"
+type_number = "787-912"
+description = "WAGO power supply 787-912, 24 V DC, 2 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 38, height_mm = 90, depth_mm = 108 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 2.0, output_power_w = 48.0, supply_voltage = "85-264 V AC, 90-250 V DC", max_ambient_c = 50.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-912, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870912_00000000_0en.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "787-913"
+type_number = "787-913"
+description = "WAGO power supply 787-913, 24 V DC, 5.1 A"
+letter_codes = ["T"]
+keywords = ["power supply", "wago", "din rail"]
+dimensions = { width_mm = 103, height_mm = 138, depth_mm = 114 }
+dimensions_source = "maker_datasheet"
+data = { output_voltage_v = 24.0, output_current_a = 5.1, output_power_w = 125.0, supply_voltage = "85-264 V AC, 90-350 V DC", max_ambient_c = 60.0 }
+sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-913, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870913_00000000_0en.pdf No second reader has checked these values: not confirmed." }

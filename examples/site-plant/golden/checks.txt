@@ -1,2 +1,5 @@
+Info check.not_checked: 36 devices not checked for breaking capacity: not stated
+Info check.not_checked: 36 devices not checked for earth fault: wires without length or cross-section
+Info check.not_checked: 37 devices not checked for cable rating: no installation method on the wires
 Info check.same_short_tag: -X1 is used under =SITE+CAB2, =SITE+CAB3, =SITE+CAB4, =SITE+CAB5, =SITE+CAB6, =SITE+CAB7: separate devices
 Info check.same_short_tag: -X2 is used under =SITE+CAB1, =SITE+CAB2, =SITE+CAB3, =SITE+CAB4, =SITE+CAB5, =SITE+CAB6, =SITE+CAB7: separate devices

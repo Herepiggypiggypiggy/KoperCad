@@ -1,7 +1,10 @@
 //! Build mode: the guided plan, the ticks and how they travel.
 
 use novo_commissioning::*;
-use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, StructureId};
+use novo_core::{
+    DeviceTag, Document, Endpoint, MountingPlate, Pin, Placement, Point, RailKind, StructureId,
+    SymbolRole,
+};
 use novo_tests::motor_starter::{MotorStarter, motor_starter};
 
 fn starter() -> (Document, MotorStarter) {
@@ -174,9 +177,20 @@ fn the_instructions_say_cut_and_drill_by_hand() {
     let wire = c
         .steps
         .iter()
-        .find(|s| s.phase == BuildPhase::Wires)
+        .find(|s| s.phase == BuildPhase::Wires && !s.title.starts_with("Connect "))
         .unwrap();
     assert!(wire.title.starts_with("Cut "), "{}", wire.title);
+    // A core is laid with its cable: no cut length for it (B7-637).
+    let cores: Vec<_> = c
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires && s.title.starts_with("Connect "))
+        .collect();
+    assert!(!cores.is_empty(), "the starter has cable cores");
+    for core in cores {
+        assert!(core.title.contains(" from cable "), "{}", core.title);
+        assert!(!core.title.contains(" mm"), "{}", core.title);
+    }
 }
 
 #[test]
@@ -192,7 +206,7 @@ fn power_wires_come_before_control_and_earth_last() {
         .map(|s| {
             ["power", "control", "earth"]
                 .into_iter()
-                .find(|w| s.title.contains(&format!("the {w} wire")))
+                .find(|w| s.title.contains(&format!("{w} wire")))
                 .expect("a circuit in the title")
         })
         .collect();
@@ -792,4 +806,72 @@ fn a_plate_device_has_no_surface_and_moving_a_door_device_changes_the_fingerprin
         door_step(&plan, f2).fingerprint(),
         door_step(&plan_of(&doc2), f2b).fingerprint()
     );
+}
+
+/// B7-1210: a wire with no colour on a pin marked PE was called a control wire.
+#[test]
+fn an_uncoloured_wire_on_a_pe_pin_is_earth_and_comes_last() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    let count = |doc: &Document, kind: &str| {
+        plan_of(doc).cabinets[0]
+            .steps
+            .iter()
+            .filter(|s| s.phase == BuildPhase::Wires && s.title.contains(kind))
+            .count()
+    };
+    let before = (count(&doc, "earth wire"), count(&doc, "the control wire"));
+    doc.transact("Two supplies and their earth", |tx| {
+        let page = tx.add_page("9")?;
+        let mut ends = Vec::new();
+        for (tag, y) in [("+CAB-G1", 40.0), ("+CAB-G2", 80.0)] {
+            let device = tx.add_device(DeviceTag::parse(tag)?, "Supply")?;
+            let pin = Pin {
+                name: "PE".into(),
+                offset: Point::new(0.0, 0.0),
+                direction: None,
+                optional: false,
+            };
+            ends.push(tx.place_symbol(
+                page,
+                "iec/supplies/power_supply_dc",
+                Placement::at(Point::new(40.0, y)),
+                vec![pin],
+                SymbolRole::Device { device, main: true },
+            )?);
+        }
+        tx.connect(Endpoint::pin(ends[0], 0), Endpoint::pin(ends[1], 0))?;
+        Ok(())
+    })
+    .expect("the earth wire draws");
+    let plan = plan_of(&doc);
+    let titles: Vec<&str> = plan.cabinets[0]
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires)
+        .map(|s| s.title.as_str())
+        .collect();
+    let after = (count(&doc, "earth wire"), count(&doc, "the control wire"));
+    assert_eq!(after, (before.0 + 1, before.1), "{titles:?}");
+    assert!(
+        titles.last().is_some_and(|t| t.contains("earth wire")),
+        "earth is last: {titles:?}"
+    );
+}
+
+/// CHW-191: the motor's phase cores were called control wires, and the earth wire had no colour.
+#[test]
+fn motor_phase_cores_are_power_and_earth_is_named_green_yellow() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    let plan = plan_of(&doc);
+    let cores: Vec<&str> = plan.cabinets[0]
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires && s.title.contains("from cable"))
+        .map(|s| s.title.as_str())
+        .collect();
+    let with = |w: &str| cores.iter().filter(|t| t.contains(w)).count();
+    assert_eq!(with("the power wire"), 3, "{cores:?}");
+    assert_eq!(with("the green-yellow earth wire"), 1, "{cores:?}");
 }

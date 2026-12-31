@@ -20,7 +20,7 @@ use novo_wiring::geometry::Target;
 use novo_wiring::pages::{add_page, last_schematic_page};
 use novo_wiring::pinkind::{Verdict, judge};
 
-use crate::card::{ADDRESS_TEXT, CHANNEL, SIGNAL, SPARE, start_key};
+use crate::card::{ADDRESS_TEXT, CHANNEL, Card, SIGNAL, SPARE, name_terminals, start_key};
 use crate::commands::{NewCardLayout, add_card};
 use crate::index::channel_key;
 use crate::layout::{ChannelType, Space};
@@ -213,6 +213,15 @@ fn place_channel(
     item: Option<&IoItem>,
 ) -> Result<SymbolId> {
     let mut pins = pins.to_vec();
+    let layout = tx
+        .project()
+        .device(device)
+        .and_then(|d| Card::read(tx.project(), d))
+        .map(|c| c.channels())
+        .unwrap_or_default();
+    let ordinal = u16::try_from(number)
+        .map_err(|_| refused("import I/O list", "too many channels".into()))?;
+    name_terminals(&layout, kind, ordinal, &mut pins);
     if item.is_none() {
         // A spare channel is meant to stay free.
         for pin in &mut pins {

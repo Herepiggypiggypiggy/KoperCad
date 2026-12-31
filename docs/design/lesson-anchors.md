@@ -67,6 +67,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
 - `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
+- `calc.tab.power_quality`: {ui:calc.tab.power_quality} shows **Power quality tab**
 - `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
 - `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
@@ -179,6 +180,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
 - `inspector.load_profile`: {ui:inspector.load_profile} shows **Load profile field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
+- `inspector.part_change`: {ui:inspector.part_change} shows **Change...**
 - `inspector.power_factor`: {ui:inspector.power_factor} shows **Power factor field**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
 - `inspector.standby_w`: {ui:inspector.standby_w} shows **Standby power field**
@@ -332,7 +334,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.wear`: {ui:safety.wear} shows **Wear %**
-- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
+- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA-style (not verified)**
 - `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
 - `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
 - `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**
@@ -350,12 +352,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
-- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
-- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
-- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
-- `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
-- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic chip**
-- `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
+- `status.page_locked`: {ui:status.page_locked} shows **Page locked**
+- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet**
+- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning**
+- `switcher.learn`: {ui:switcher.learn} shows **Learn**
+- `switcher.reports`: {ui:switcher.reports} shows **Reports**
+- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic**
+- `switcher.view3d`: {ui:switcher.view3d} shows **3D**
 - `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
 - `variants.name`: {ui:variants.name} shows **Name of this choice**

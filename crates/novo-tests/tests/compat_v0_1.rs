@@ -57,7 +57,7 @@ fn golden_project() -> (Project, RevisionId) {
         .execute(Command::IssueRevision {
             index: "A".into(),
             date: "2026-10-17".into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: "First issue".into(),
             note: String::new(),
         })

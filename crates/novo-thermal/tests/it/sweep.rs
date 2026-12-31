@@ -162,3 +162,84 @@ fn show_the_sweep() {
         eprintln!("note: {n}");
     }
 }
+
+/// A cabinet of these outside sizes with one hot device in it.
+fn narrow(width: f64, height: f64, depth: f64) -> Scenario {
+    let mut hot = device(
+        1,
+        0.3 * width,
+        0.4 * height,
+        0.3 * width,
+        0.2 * height,
+        60.0,
+    );
+    hot.rated_max_ambient_c = Some(40.0);
+    let mut sc = scenario(vec![hot]);
+    sc.ambient_c = 35.0;
+    sc.enclosure.width_mm = width;
+    sc.enclosure.height_mm = height;
+    sc.enclosure.depth_mm = depth;
+    sc
+}
+
+/// A small cabinet (the motor starter's is 300 x 400 x 200 mm) stopped the
+/// program: a suggested vent was wider than it could be placed.
+#[test]
+fn small_cabinets_are_swept_with_openings_that_fit() {
+    let settings = Settings {
+        always: true,
+        ..Settings::default()
+    };
+    for (width, height, depth) in [
+        (300.0, 400.0, 200.0),
+        (150.0, 500.0, 120.0),
+        (100.0, 150.0, 80.0),
+        (600.0, 200.0, 90.0),
+    ] {
+        let sc = narrow(width, height, depth);
+        let s = sweep::sweep_with(&sc, &settings, &Control::default()).unwrap();
+        let e = &sc.enclosure;
+        let (w, h, d) = (
+            e.interior_width_mm(),
+            e.interior_height_mm(),
+            e.interior_depth_mm(),
+        );
+        for o in &s.best {
+            for p in [&o.candidate.inlet, &o.candidate.outlet] {
+                let (a, b) = match p.opening.placement {
+                    Placement::Front { .. } => (w, h),
+                    Placement::Top { .. } | Placement::Bottom { .. } => (w, d),
+                    Placement::Left { .. } | Placement::Right { .. } => (h, d),
+                };
+                assert!(
+                    p.opening.width_mm <= a + 0.5 && p.opening.height_mm <= b + 0.5,
+                    "{width}x{height}x{depth}: {:?} on a {a} x {b} wall",
+                    p.opening
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_fan_too_big_for_a_wall_is_named_with_both_sizes() {
+    let settings = Settings {
+        always: true,
+        ..Settings::quick()
+    };
+    let s =
+        sweep::sweep_with(&narrow(300.0, 400.0, 120.0), &settings, &Control::default()).unwrap();
+    let w = narrow(300.0, 400.0, 120.0).enclosure;
+    let roof = format!(
+        "the roof and floor measure {:.0} x {:.0} mm",
+        w.interior_width_mm(),
+        w.interior_depth_mm()
+    );
+    assert!(
+        s.notes
+            .iter()
+            .any(|n| n.contains("120 x 120 mm cut-out") && n.contains(&roof)),
+        "{:?}",
+        s.notes
+    );
+}

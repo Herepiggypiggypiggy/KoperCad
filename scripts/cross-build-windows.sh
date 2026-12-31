@@ -30,7 +30,7 @@ case "${1:-}" in
     trap 'rm -rf "$stage"' EXIT
     release="${CARGO_TARGET_DIR:-target}/$target/release"
     x86_64-w64-mingw32-strip -o "$stage/kopercad.exe" "$release/kopercad.exe"
-    loader=$(find "$release/build" -path '*webview2-com-sys-*/out/x64/WebView2Loader.dll' -print -quit)
+    loader=$(find "$release/build" -path '*webview2-com-sys[-/]*/out/x64/WebView2Loader.dll' -print -quit)
     [ -n "$loader" ] || { echo "WebView2Loader.dll not found under $release/build" >&2; exit 1; }
     cp "$loader" "$stage/WebView2Loader.dll"
     printf 'KoperCAD %s, cross-built on Linux %s.\nNo install needed: unzip anywhere in your user folder and run kopercad.exe.\nCompiled and linked only; not run on Windows by the build.\n' \

@@ -25,7 +25,7 @@ mod validate;
 
 pub use letter::{BreakerCode, ContactorCode, LetterRules, letter_code, letter_code_with};
 pub use library::{Library, LoadError};
-pub use pack::Pack;
+pub use pack::{NFPA_LABEL, Pack};
 pub use pin_template::{
     Deviation, Extra, PinSet, PinTemplate, Renames, check_pins, check_pins_with,
     parse_company_templates, suggest_renames, suggest_renames_with, template_for, template_with,

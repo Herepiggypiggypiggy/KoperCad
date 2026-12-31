@@ -1,0 +1,64 @@
+@title The docked Calculations pane scrolls as a whole in a small window
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "The profile decides, not the plate"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Few pumps run flat out all day"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 profile
+expect "Predict the energy of the profile"
+shot 02-profile-card
+click_text "About 7 310 kWh" Button
+wait 8
+wait 12
+shot 02-profile-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 average
+expect "Average power against the plate"
+shot 03-average-card
+click_text "The worst hour, it is the most the circuit must carry" Button
+wait 8
+wait 12
+shot 03-average-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 type-profile
+expect "Type the profile into -M1"
+shot 04-type-profile-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 04-type-profile-after
+check_layout
+note step 5 open-calc
+expect "Open Calculations"
+shot 05-open-calc-card
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-calc-after
+check_layout
+try click_text "Next"
+wait 12
+click_text "Energy" Button
+wait 20
+shot energy-tab
+check_layout

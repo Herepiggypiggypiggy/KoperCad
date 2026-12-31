@@ -53,6 +53,10 @@ pub struct WireStep {
     pub ferrule_to: Option<String>,
     /// The routed length with service loops, in millimetres.
     pub length_mm: Option<f64>,
+    /// The length the wire is cut to (with the end allowances), and whether
+    /// its route length is only an estimate.
+    pub cut_mm: Option<f64>,
+    pub cut_estimated: bool,
     pub cross_section_mm2: Option<f64>,
     pub colour: String,
     /// Other drawn wires carrying the same number, as `kind` text with the
@@ -115,6 +119,8 @@ impl WirePlan {
                     ferrule_from: job.end_a.ferrule.clone(),
                     ferrule_to: job.end_b.ferrule.clone(),
                     length_mm: Some(job.length_mm),
+                    cut_mm: Some(job.cut_mm),
+                    cut_estimated: novo_reports::is_estimate(&job.basis),
                     cross_section_mm2: job.cross_section_mm2,
                     colour: job.colour.clone(),
                     same_number: Vec::new(),
@@ -128,6 +134,8 @@ impl WirePlan {
                     ferrule_from: None,
                     ferrule_to: None,
                     length_mm: None,
+                    cut_mm: None,
+                    cut_estimated: false,
                     cross_section_mm2: wire.cross_section_mm2,
                     colour: wire.color.clone().unwrap_or_default(),
                     same_number: Vec::new(),

@@ -1,0 +1,24 @@
+@title Factory builder: export the layout of a site as a drawing
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+scroll 500 500 -4000
+wait 10
+click_text "Recycling plant"
+wait 30
+click_text "Use this"
+wait 30
+click_text "Site report"
+wait 30
+click_text "Save layout drawing"
+wait 30
+shot menu
+check_layout

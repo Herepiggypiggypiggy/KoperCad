@@ -2,7 +2,7 @@
 # the resistance to earth of the three phases; the winding adds ohms on the healthy ones. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-motor"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: start trips the overload relay"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault
 needs = ["live-view"]
 next = ["tin-fault-two-coil-and-pole"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -155,8 +156,8 @@ solve = [ { choose = 1 } ]
 options = ["Phase U, at the motor -M1", "Phase V, at the motor -M1", "Phase W, at the motor -M1", "All three, at the contactor -K1"]
 options_nl = ["Fase U, bij de motor -M1", "Fase V, bij de motor -M1", "Fase W, bij de motor -M1", "Alle drie, bij de contactor -K1"]
 answer = 1
-why = "V reads lowest, with almost nothing in the path. U and W read a winding more, so they only reach earth through the motor. The contactor is open and its motor side is what you measured, so the fault is beyond it."
-why_nl = "V leest het laagst, met bijna niets in het pad. U en W lezen een wikkeling meer, ze komen alleen via de motor bij aarde. De contactor is open en je mat zijn motorkant, dus de fout zit daarachter."
+why = "V reads lowest, with almost nothing in the path. U and W read a winding more, so they only reach earth through the motor. The contactor is open and you measured on its motor side, so the fault is on that side of it: in the cable, at a terminal or in the motor. The meter alone cannot tell those three apart; lifting the cable from the motor and reading again would. Here the fault is at the motor -M1."
+why_nl = "V leest het laagst, met bijna niets in het pad. U en W lezen een wikkeling meer, ze komen alleen via de motor bij aarde. De contactor is open en je mat zijn motorkant, dus de fout zit aan die kant: in de kabel, bij een klem of in de motor. Met de meter alleen zie je dat verschil niet; de kabel van de motor losnemen en opnieuw meten wel. Hier zit de fout bij de motor -M1."
 
 [[step]]
 id = "repair"
@@ -225,11 +226,11 @@ manual = "The relay resets only after it cools in protection time, which the rep
 
 [[step]]
 id = "report-back"
-title = "Write the report"
-title_nl = "Schrijf het rapport"
+title = "The fault report"
+title_nl = "Het storingsrapport"
 text = """
-Note: start tripped -F2; phase V touched earth, about 1 ohm against 5.6 ohm on U and W; -M1; repaired, reads OL, pump runs. You now know to compare phases instead of trusting one low reading.
+Note: start tripped -F2; phase V touched earth, about 1 ohm against 5.6 ohm on U and W; -M1; repaired, reads OL, pump runs. You now know to compare phases instead of trusting one low reading. Put it on paper or in your own notes: the program has no box for it, and Next finishes the lesson.
 """
 text_nl = """
-Noteer: start schakelde -F2 uit; fase V raakte aarde, ongeveer 1 ohm tegen 5,6 ohm op U en W; -M1; hersteld, leest OL, pomp draait. Je weet nu dat je fasen vergelijkt in plaats van op een lage waarde af te gaan.
+Noteer: start schakelde -F2 uit; fase V raakte aarde, ongeveer 1 ohm tegen 5,6 ohm op U en W; -M1; hersteld, leest OL, pomp draait. Je weet nu dat je fasen vergelijkt in plaats van op een lage waarde af te gaan. Zet het op papier of in je eigen aantekeningen: het programma heeft er geen vak voor en met Volgende sluit je de les af.
 """

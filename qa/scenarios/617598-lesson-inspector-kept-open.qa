@@ -1,0 +1,29 @@
+@title Lesson step typed in the Inspector keeps it open over Calculations (PC2-298)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Real power, reactive power and the capacitor bank"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 24
+try click_text "Do it for me"
+wait 24
+click_text "About 2.1 kvar"
+wait 12
+try click_text "Next"
+wait 12
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 12
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 30
+expect "State 0.88 for -M1"
+expect "Calculation inputs"
+shot 01-inspector-open
+check_layout

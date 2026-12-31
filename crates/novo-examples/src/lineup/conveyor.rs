@@ -12,7 +12,16 @@
 //! (`spec::Spec::parse`, `build::build_spec`). Illustrative: sizes and ratings are planning values
 //! (estimate), not a verified design.
 
+pub mod accumulation;
 pub mod belt;
+pub mod cell;
+pub mod energy;
+pub mod merge;
+pub mod overview;
+pub mod plan;
+pub mod sorting;
+pub mod transfer;
+pub mod zones;
 
 use super::field::{self, Pins};
 use super::{
@@ -359,6 +368,12 @@ const MPCB_RANGES: &[(f64, f64)] = &[
     (10.0, 16.0),
 ];
 
+/// The generic protector's own breaking capacity, stated only where the supply is within it.
+fn stated_ka(supply_ka: f64) -> Option<(&'static str, f64)> {
+    (supply_ka <= super::CONTROL_BREAKER_KA)
+        .then_some(("breaking_capacity_ka", super::CONTROL_BREAKER_KA))
+}
+
 fn mpcb_range(current_a: f64) -> (f64, f64) {
     MPCB_RANGES
         .iter()
@@ -411,19 +426,21 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         &[],
     );
     s.article(
-        "MCB-2P-C6",
-        &super::control_breaker(line.short_circuit_ka),
+        super::control_breaker(line.short_circuit_ka).0,
+        &super::control_breaker(line.short_circuit_ka).1,
         (36.0, 90.0, 70.0),
         3.0,
-        &[
-            ambient,
-            ("poles", 2.0),
-            ("rated_current_a", 6.0),
-            (
-                "breaking_capacity_ka",
-                super::breaking_class_ka(line.short_circuit_ka),
-            ),
-        ],
+        &[ambient, ("poles", 2.0), ("rated_current_a", 6.0)]
+            .into_iter()
+            .chain(stated_ka(line.short_circuit_ka))
+            .collect::<Vec<_>>(),
+    );
+    s.article(
+        "PHOTO-RET-24VDC",
+        "Photoelectric sensor, retro-reflective, 24 V DC, normally open output (planning article)",
+        (20.0, 32.0, 12.0),
+        0.1,
+        &[ambient],
     );
     s.article(
         "ESTOP-22MM-2NC",
@@ -511,24 +528,27 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
             &[],
         );
     }
-    let icu_ka = super::breaking_class_ka(line.short_circuit_ka);
+    // The generic protector breaks 10 kA. On a stronger supply none is stated, so the check asks
+    // for a real type instead of passing an invented one.
+    let rating = if line.short_circuit_ka <= super::CONTROL_BREAKER_KA {
+        format!("{} kA planning value", super::CONTROL_BREAKER_KA)
+    } else {
+        "high breaking capacity type to be chosen".to_owned()
+    };
     for hi in mpcbs {
         let (lo, hi) = mpcb_range(hi);
         s.article(
             &mpcb_article_id(hi),
             // "planning value": the class of device, not read from a maker's sheet.
             &format!(
-                "Motor protection circuit breaker, {lo} to {hi} A, with trip contact, \
-                 {icu_ka:.0} kA planning value"
+                "Motor protection circuit breaker, {lo} to {hi} A, with trip contact, {rating}"
             ),
             (45.0, 97.0, 97.0),
             3.0 + hi * 0.4,
-            &[
-                ambient,
-                ("poles", 3.0),
-                ("rated_current_a", hi),
-                ("breaking_capacity_ka", icu_ka),
-            ],
+            &[ambient, ("poles", 3.0), ("rated_current_a", hi)]
+                .into_iter()
+                .chain(stated_ka(line.short_circuit_ka))
+                .collect::<Vec<_>>(),
         );
     }
     if c9 {
@@ -625,6 +645,7 @@ impl ConveyorLine {
             page,
             strip: x0,
             mm2: incomer.supply_mm2,
+            protection_a: None,
         });
         s.device(
             s.tag("Q0"),
@@ -634,7 +655,7 @@ impl ConveyorLine {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(super::control_breaker(self.short_circuit_ka).0.into()),
         );
         s.device(
             s.tag("G1"),
@@ -808,7 +829,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
                 s.device(
                     format!("{}+FLD-B{n}", s.plant),
                     format!("{} full", self.belts[i].name),
-                    Part::Catalog(("Generic", "GEN-PHOTO-RET-NO")),
+                    Part::Article("PHOTO-RET-24VDC".into()),
                 );
                 s.device(
                     s.tag(&format!("K{}", 50 + n)),

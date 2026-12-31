@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 7);
+    assert_eq!(p.len(), 9);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 
@@ -130,6 +130,7 @@ fn generate_makes_pages_once_and_keeps_hand_edits() {
             &mut PageGen {
                 pages,
                 projects: build_projects(&site, &plan).unwrap(),
+                cabinets: Default::default(),
             },
         )
         .unwrap();
@@ -214,7 +215,11 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
         let projects = build_projects(&site, &plan).unwrap();
         let accept = Accept::all(&plan);
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap()
     };
     run(&mut doc);
@@ -284,7 +289,11 @@ fn the_warehouse_example_loads_without_errors_and_generates() {
         let (want, pages) = desired(&site);
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
         let projects = build_projects(&site, &plan).unwrap();
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         let accept = Accept::all(&plan);
         store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
         assert!(doc.project().pages().count() > site.instances.len());
@@ -345,7 +354,11 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
     let projects = build_projects(&site, &plan).unwrap();
-    let mut generator = PageGen { pages, projects };
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
     assert!(doc.project().pages().count() > site.instances.len());
@@ -366,7 +379,11 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         let (want, pages) = desired(site);
         let plan = store::plan(doc.project(), &want, &scope(site)).unwrap();
         let projects = build_projects(site, &plan).unwrap();
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         let accept = Accept::all(&plan);
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
         *site = store::load(doc.project()).unwrap().unwrap();
@@ -468,7 +485,11 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
     let projects = build_projects(&site, &plan).unwrap();
-    let mut generator = PageGen { pages, projects };
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
     assert!(doc.project().pages().count() > site.instances.len());
@@ -635,7 +656,7 @@ fn every_walkthrough_step_finds_its_machine() {
 fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
     for t in super::template::TEMPLATES {
         let mut site = Site::new("T");
-        super::template::apply(&mut site, t).unwrap();
+        super::template::apply(&mut site, t, &example_palette()).unwrap();
         assert_eq!(site.areas.len(), t.rooms.len(), "{}", t.name);
         for (i, (_, _, _, a)) in t.rooms.iter().enumerate() {
             for (_, _, _, b) in &t.rooms[i + 1..] {
@@ -648,7 +669,7 @@ fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
             println!("TPL {} {:?} {}", f.code, f.severity, f.message);
             assert!(f.severity != novo_site::model::Severity::Error);
         }
-        assert!(super::template::apply(&mut site, t).is_err());
+        assert!(super::template::apply(&mut site, t, &example_palette()).is_err());
     }
 }
 
@@ -766,6 +787,197 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
     }
 }
 
+#[test]
+fn an_industry_template_is_a_working_site_with_every_motor_fed_controlled_and_stopped() {
+    use novo_site::model::{LinkKind, Severity};
+    let palette = example_palette();
+    let industries: Vec<_> = super::template::TEMPLATES
+        .iter()
+        .filter(|t| !t.machines.is_empty())
+        .collect();
+    assert_eq!(industries.len(), 5);
+    let ratings = super::logic::ratings(None);
+    for t in industries {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t, &palette).unwrap();
+        let plan = super::example::routes(&site);
+        for f in findings(&site, &plan) {
+            assert!(f.severity != Severity::Error, "{}: {}", t.name, f.message);
+        }
+        // The builder's own link checks run on the same site and must pass too.
+        let bad: Vec<_> = all_findings(&site, &plan, &ratings)
+            .into_iter()
+            .filter(|f| f.severity == Severity::Error)
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{}", t.name);
+        let balance = novo_site::report::load::load_balance(&site, &ratings);
+        assert!(balance.unfed.is_empty(), "{}: {:?}", t.name, balance.unfed);
+        assert!(balance.notes.is_empty(), "{}: {:?}", t.name, balance.notes);
+        assert!(
+            site.links.values().any(|l| l.kind == LinkKind::Process),
+            "{}",
+            t.name
+        );
+        let stopped = site
+            .safety
+            .functions
+            .values()
+            .next()
+            .unwrap()
+            .actuations
+            .len();
+        assert_eq!(
+            stopped,
+            site.instances.values().filter(|i| i.needs_estop).count(),
+            "{}",
+            t.name
+        );
+    }
+}
+
+#[test]
+fn the_switchboard_is_drawn_with_a_feeder_for_every_motor() {
+    let mut site = Site::new("Test");
+    let (palette, _) = palette(None);
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+    place(&mut site, pick("core.pump"), 5000.0, 0.0, 100.0).unwrap();
+    place(&mut site, pick("core.belt"), 9000.0, 3000.0, 100.0).unwrap();
+    let ratings = ratings(None);
+    let feeders = super::feeders::plan(&site, &ratings);
+    assert_eq!(feeders.rows.len(), 2, "{:?}", feeders.notes);
+    assert!(
+        feeders
+            .rows
+            .iter()
+            .all(|r| r.length_m > 5.0 && r.power_kw > 0.0)
+    );
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+    let pages = doc.project().pages().count();
+    let devices = doc.project().devices().count();
+    assert!(
+        pages >= 3 && devices >= 8,
+        "{pages} pages, {devices} devices"
+    );
+
+    // Generate puts those drawings into the project, once.
+    use novo_site::model::regen::{Accept, Desired, Owner};
+    use novo_site::model::store;
+    let mut project = novo_core::Document::default();
+    let (mut want, page_texts) = desired(&site);
+    want.push(Desired::new(
+        Owner::Site,
+        super::feeders::KEY,
+        "machines",
+        &super::feeders::hash_text(&feeders),
+    ));
+    project
+        .transact("Store", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let plan = store::plan(project.project(), &want, &scope(&site)).unwrap();
+    let mut generator = PageGen {
+        pages: page_texts,
+        projects: build_projects(&site, &plan).unwrap(),
+        cabinets: [(super::feeders::KEY, (doc, "SB"))].into(),
+    };
+    store::apply(
+        &mut project,
+        "Generate",
+        &plan,
+        &want,
+        &Accept::all(&plan),
+        &mut generator,
+    )
+    .unwrap();
+    assert!(project.project().devices().count() >= devices);
+    let again = store::plan(project.project(), &want, &scope(&site)).unwrap();
+    assert_eq!(again.counts().get("create"), None);
+}
+
+#[test]
+fn the_plc_cabinet_is_drawn_from_the_sites_io_list() {
+    let mut site = Site::new("Test");
+    let entries = example_palette();
+    super::example::warehouse(&mut site, &entries).unwrap();
+    let plan = super::example::routes(&site);
+    let ratings = ratings(None);
+    let signals = super::plc_pages::plan(&site, &plan, &ratings);
+    assert!(!signals.groups.is_empty(), "{:?}", signals.notes);
+    let doc = super::plc_pages::build(&site, &signals).unwrap();
+    let (pages, devices) = (
+        doc.project().pages().count(),
+        doc.project().devices().count(),
+    );
+    assert!(
+        pages >= 2 && devices >= signals.groups.len(),
+        "{pages} pages, {devices} devices"
+    );
+}
+
+#[test]
+fn untouched_drawings_are_replaced_and_worked_on_ones_are_kept() {
+    use novo_site::model::regen::Owner;
+    let mut small = novo_core::Document::default();
+    small
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            write_lines(tx, page, &["first".to_owned()])
+        })
+        .unwrap();
+    let mut doc = novo_core::Document::default();
+    let ids = doc
+        .transact("Append", |tx| {
+            let structure = novo_core::DeviceTag::default();
+            let done = novo_workflow::append::append_project(tx, small.project(), &structure)?;
+            super::replace::stamp(tx, Owner::Site, "k", &done.ids)?;
+            Ok(done.ids)
+        })
+        .unwrap()
+        .0;
+    let found = super::replace::untouched(doc.project(), Owner::Site, "k").expect("untouched");
+    assert_eq!(found.len(), ids.len());
+
+    // A text the user adds on a generated page keeps the whole drawing.
+    let page = doc.project().pages().next().unwrap().id;
+    doc.transact("Mine", |tx| write_lines(tx, page, &["my note".to_owned()]))
+        .unwrap();
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "k").is_none());
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "other").is_none());
+}
+
+#[test]
+fn an_emergency_stop_on_the_site_gives_the_switchboard_a_safety_section() {
+    let mut site = Site::new("Test");
+    let (palette, _) = palette(None);
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+    for i in 0..3 {
+        place(
+            &mut site,
+            pick("core.pump"),
+            5000.0,
+            f64::from(i) * 3000.0,
+            100.0,
+        )
+        .unwrap();
+    }
+    let ratings = ratings(None);
+    let plain = super::feeders::plan(&site, &ratings);
+    place(&mut site, pick("core.e-stop"), 0.0, 6000.0, 100.0).unwrap();
+    let safe = super::feeders::plan(&site, &ratings);
+    assert!(!plain.safety && safe.safety);
+    assert_ne!(
+        super::feeders::hash_text(&plain),
+        super::feeders::hash_text(&safe)
+    );
+    let count = |f: &super::feeders::Feeders| {
+        let doc = super::feeders::build(&site, f).unwrap();
+        doc.project().devices().count()
+    };
+    assert!(count(&safe) > count(&plain));
+}
+
 /// Every kit machine Generate draws, with what its drawings hold.
 fn designs() -> Vec<(String, Vec<String>)> {
     use novo_core::TextContent;
@@ -824,6 +1036,9 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
     assert_eq!(
         ids,
         [
+            "building.board-1ph",
+            "building.board-3ph",
+            "building.subboard",
             "conveyor.belt",
             "conveyor.heavy-roller",
             "crane.overhead",
@@ -838,7 +1053,7 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
             assert_ne!(x, y, "{a} and {b} are drawn the same");
         }
     }
-    let roller = &drawn[1].1.join("\n");
+    let roller = &drawn[4].1.join("\n");
     assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
     assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
 }
@@ -1103,7 +1318,7 @@ fn a_machine_that_cannot_be_drawn_stops_generate_with_its_name() {
         .unwrap();
     let (want, _) = desired(&site);
     let plan = novo_site::model::store::plan(doc.project(), &want, &scope(&site)).unwrap();
-    let mut work = machine_work(&site, &plan);
+    let mut work = machine_work(&site, &plan, &[]);
     assert_eq!(work.len(), 1);
     work[0].generator = "generate.nothing_here".into();
     let why = draw(&work, |_, _| true).err().unwrap();
@@ -1168,19 +1383,15 @@ fn an_undo_while_the_machines_are_drawn_writes_nothing() {
     assert_eq!(devices(&d), before);
 }
 
+/// The drawings state the site's fault current. A rating is never made up to suit it
+/// (PW-B-041): where the generic breaker is too weak, none is stated and Check says which
+/// breakers it could not judge.
 #[test]
 fn generate_picks_breakers_for_the_sites_fault_current() {
     use novo_site::model::regen::Accept;
     use novo_site::model::store;
-    // A weak supply, the usual ones, a strong one and one no planning breaker can break.
-    for (ka, class) in [
-        (6.0, 10.0),
-        (10.0, 10.0),
-        (20.0, 25.0),
-        (30.0, 36.0),
-        (50.0, 50.0),
-        (120.0, 100.0),
-    ] {
+    // The generic breakers break 10 kA. On a stronger supply nothing is claimed for them.
+    for ka in [6.0, 10.0, 20.0, 50.0, 120.0] {
         let mut site = Site::new("T");
         super::example::water_bottling(&mut site, &example_palette()).unwrap();
         site.supply.short_circuit_ka.value = ka;
@@ -1191,7 +1402,11 @@ fn generate_picks_breakers_for_the_sites_fault_current() {
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
         let projects = build_projects(&site, &plan).unwrap();
         let accept = Accept::all(&plan);
-        let mut g = PageGen { pages, projects };
+        let mut g = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut g).unwrap();
         assert_eq!(
             doc.project()
@@ -1207,23 +1422,31 @@ fn generate_picks_breakers_for_the_sites_fault_current() {
             .filter_map(|q| q.properties.get("breaking_capacity_ka"))
             .map(|v| format!("{v:?}"))
             .collect();
-        assert_eq!(
-            rated,
-            [format!("{:?}", novo_core::Value::Float(class))].into(),
-            "{ka} kA"
-        );
-        let under: Vec<String> = novo_checks::check(doc.project())
+        let said: Vec<String> = novo_checks::check(doc.project())
             .into_iter()
             .map(|p| p.message)
-            .filter(|m| m.contains("only breaks"))
+            .filter(|m| m.contains("break"))
             .collect();
-        println!("{ka} kA: {class} kA breakers, {} findings", under.len());
-        if ka > class {
-            // Above the largest planning class Check says so, device by device.
-            assert!(!under.is_empty(), "{ka} kA");
-            println!("{}", under[0]);
+        if ka <= 10.0 {
+            assert_eq!(
+                rated,
+                [format!("{:?}", novo_core::Value::Float(10.0))].into(),
+                "{ka} kA"
+            );
+            assert!(said.iter().all(|m| !m.contains("only breaks")), "{said:?}");
         } else {
-            assert!(under.is_empty(), "{ka} kA: {under:?}");
+            assert!(rated.is_empty(), "{ka} kA: {rated:?}");
+            assert!(
+                doc.project().parts().any(|q| q
+                    .description
+                    .contains("high breaking capacity type to be chosen")),
+                "{ka} kA"
+            );
+            assert!(
+                said.iter()
+                    .any(|m| m.contains("not checked for breaking capacity")),
+                "{ka} kA: {said:?}"
+            );
         }
     }
 }
@@ -1304,4 +1527,429 @@ fn low_or_high_water_pressure_is_a_warning() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(found[0].0, Severity::Warning);
     assert!(found[0].1.contains("rated for 4 bar"), "{}", found[0].1);
+}
+
+#[test]
+fn a_held_start_does_not_restart_a_switchboard_motor_after_the_site_stop() {
+    use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
+    let palette = example_palette();
+    let t = super::template::TEMPLATES
+        .iter()
+        .find(|t| t.name == "Woodworking shop")
+        .unwrap();
+    let mut site = Site::new("T");
+    super::template::apply(&mut site, t, &palette).unwrap();
+    let feeders = super::feeders::plan(&site, &super::logic::ratings(None));
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let motor = |t: f64, is: MotorIs| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Motor {
+                device: "=SITE+FLD-M11".into(),
+                is,
+            },
+        },
+        note: String::new(),
+    };
+    let (reset, start, stop) = ("=SITE+CAB3-S51", "=SITE+CAB2-S112", "=SITE+FLD-S41");
+    let steps = vec![
+        op(1.0, reset, true),
+        op(1.3, reset, false),
+        op(2.0, start, true),
+        motor(10.0, MotorIs::Running),
+        // Start stays held through the stop and the reset.
+        op(11.0, stop, true),
+        motor(16.0, MotorIs::Stopped),
+        op(17.0, stop, false),
+        op(18.0, reset, true),
+        op(18.3, reset, false),
+        motor(30.0, MotorIs::Stopped),
+        // Let go and press again.
+        op(31.0, start, false),
+        op(32.0, start, true),
+        motor(40.0, MotorIs::Running),
+    ];
+    let report = run(
+        doc.project(),
+        &Walkthrough {
+            format: 1,
+            name: "held start".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        },
+    );
+    let failed: Vec<f64> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| s.t)
+        .collect();
+    assert_eq!(failed, Vec::<f64>::new());
+}
+
+#[test]
+fn the_plc_starts_the_switchboard_motors_and_reads_their_contactors() {
+    use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
+    let palette = example_palette();
+    let ratings = super::logic::ratings(None);
+    let mut linked = Vec::new();
+    for t in super::template::TEMPLATES
+        .iter()
+        .filter(|t| !t.machines.is_empty())
+    {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t, &palette).unwrap();
+        let routes = super::example::routes(&site);
+        let mut feeders = super::feeders::plan(&site, &ratings);
+        let signals = super::plc_pages::plan(&site, &routes, &ratings);
+        feeders.connect(&signals.groups);
+        // A plant whose motors all have their own generator has no switchboard feeder to link.
+        if feeders.remote.is_empty() {
+            continue;
+        }
+        linked.push(t.name);
+        let board = super::feeders::build(&site, &feeders).unwrap();
+        let plc = super::plc_pages::build(&site, &signals).unwrap();
+        // Every signal between them has its continuation point on both sides.
+        let points = |doc: &novo_core::Document| -> Vec<String> {
+            let mut v: Vec<String> = doc
+                .project()
+                .symbols()
+                .filter_map(|x| match &x.role {
+                    novo_core::SymbolRole::Interruption { name } if name.starts_with("PLC.") => {
+                        Some(name.clone())
+                    }
+                    _ => None,
+                })
+                .collect();
+            v.sort();
+            v
+        };
+        assert!(
+            !points(&board).is_empty(),
+            "{} pages {:?} roles {:?}",
+            t.name,
+            board
+                .project()
+                .pages()
+                .map(|p| p.title.clone())
+                .collect::<Vec<_>>(),
+            board
+                .project()
+                .symbols()
+                .filter(|x| matches!(x.role, novo_core::SymbolRole::Interruption { .. }))
+                .map(|x| format!("{:?}", x.role))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(points(&board), points(&plc), "{}", t.name);
+        for (doc, which) in [(&board, "switchboard"), (&plc, "PLC cabinet")] {
+            let errors: Vec<String> = novo_checks::check(doc.project())
+                .into_iter()
+                .filter(|p| p.severity == novo_checks::Severity::Error)
+                .map(|p| p.message)
+                .collect();
+            assert_eq!(errors, Vec::<String>::new(), "{} {which}", t.name);
+        }
+    }
+
+    assert!(linked.len() >= 3, "{linked:?}");
+
+    // A pump station draws its own control: the PLC's relay to it goes nowhere, and both the
+    // builder's checks and the PLC page say so.
+    let mut site = Site::new("T");
+    super::example::water_bottling(&mut site, &palette).unwrap();
+    let routes = super::example::routes(&site);
+    let signals = super::plc_pages::plan(&site, &routes, &ratings);
+    assert!(!signals.open.is_empty());
+    let told: Vec<_> = super::logic::all_findings(&site, &routes, &ratings)
+        .into_iter()
+        .filter(|f| f.code == "SB-06")
+        .collect();
+    assert_eq!(told.len(), signals.open.len());
+    let station = super::plc_pages::build(&site, &signals).unwrap();
+    let marks = station
+        .project()
+        .texts()
+        .filter(|t| matches!(&t.content, novo_core::TextContent::Literal { text } if text == "NOT WIRED"))
+        .count();
+    assert_eq!(marks, signals.open.len());
+
+    // On Auto the hold contact is out: the Start button only jogs, the controller's relay holds.
+    let t = super::template::TEMPLATES
+        .iter()
+        .find(|t| t.name == "Woodworking shop")
+        .unwrap();
+    let mut site = Site::new("T");
+    super::template::apply(&mut site, t, &palette).unwrap();
+    let mut feeders = super::feeders::plan(&site, &ratings);
+    let signals = super::plc_pages::plan(&site, &super::example::routes(&site), &ratings);
+    feeders.connect(&signals.groups);
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+
+    // Appended to the project the PLC cabinet is =PLC+CAB, not =PLC=PLC+CAB.
+    let mut project = novo_core::Document::default();
+    let station = super::plc_pages::build(&site, &signals).unwrap();
+    project
+        .transact("append", |tx| {
+            novo_workflow::append::append_project(tx, station.project(), &Default::default())
+                .map(|_| ())
+        })
+        .unwrap();
+    let tags: Vec<String> = project
+        .project()
+        .structures()
+        .map(|x| x.tag.to_string())
+        .collect();
+    assert!(tags.iter().all(|t| !t.contains("=PLC=PLC")), "{tags:?}");
+
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let motor = |t: f64, is: MotorIs| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Motor {
+                device: "=SITE+FLD-M11".into(),
+                is,
+            },
+        },
+        note: String::new(),
+    };
+    let (reset, start, auto) = ("=SITE+CAB3-S51", "=SITE+CAB2-S112", "=SITE+CAB2-S113");
+    let steps = vec![
+        op(1.0, reset, true),
+        op(1.3, reset, false),
+        op(2.0, auto, true),
+        op(3.0, start, true),
+        motor(10.0, MotorIs::Running),
+        op(11.0, start, false),
+        motor(20.0, MotorIs::Stopped),
+    ];
+    let report = run(
+        doc.project(),
+        &Walkthrough {
+            format: 1,
+            name: "auto".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        },
+    );
+    let failed: Vec<f64> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| s.t)
+        .collect();
+    assert_eq!(failed, Vec::<f64>::new(), "{:?}", report.problems);
+}
+
+#[test]
+fn a_board_generates_with_untouched_defaults() {
+    use novo_site::interface::ModuleDescriptor;
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    let mut entries = palette(None).0;
+    let mut descriptors = Vec::new();
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                let text = std::fs::read_to_string(path).unwrap();
+                let descriptor = ModuleDescriptor::from_toml(&text).unwrap();
+                entries.push(entry_of(&descriptor));
+                descriptors.push(descriptor);
+            }
+        }
+    }
+    let ratings = novo_site::report::ratings_of(descriptors);
+    let mut boards = 0;
+    for entry in &entries {
+        let mut site = Site::new("T");
+        let id = place(&mut site, entry, 1000.0, 1000.0, 100.0).unwrap();
+        let inst = &site.instances[&id];
+        let module = inst.snapshot.module_id.clone();
+        let still = module.starts_with("building.")
+            || module.starts_with("plc.")
+            || ["core.board", "core.plc", "core.tank", "tank.process"].contains(&module.as_str());
+        if !still {
+            continue;
+        }
+        boards += 1;
+        assert!(!inst.needs_estop, "{module} cannot take an emergency stop");
+        let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.severity == novo_site::model::Severity::Error)
+            .collect();
+        assert_eq!(blocked_reason(&bad), None, "{module}: {bad:?}");
+        if super::machine::draws(inst) {
+            super::machine::build(&inst.wizard["generator"], &inst.wizard)
+                .unwrap_or_else(|e| panic!("{module}: {e}"));
+        }
+    }
+    assert!(boards >= 9, "{boards}");
+
+    // A machine that does ask for one says what blocks Generate and what to do.
+    let mut site = Site::new("T");
+    let belt = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "conveyor.belt")
+        .unwrap();
+    place(&mut site, belt, 1000.0, 1000.0, 100.0).unwrap();
+    let why = blocked_reason(&all_findings(&site, &Default::default(), &ratings)).unwrap();
+    assert!(
+        why.contains("no emergency stop") && why.contains("untick"),
+        "{why}"
+    );
+}
+
+#[test]
+fn a_board_appended_to_the_site_project_keeps_its_cables_in_their_entries() {
+    for phases in ["1", "3"] {
+        let mut wizard = std::collections::BTreeMap::new();
+        wizard.insert("phases".to_string(), phases.to_string());
+        let source = super::machine::build("generate.board_from_room_list", &wizard).unwrap();
+        let mut doc = novo_core::Document::default();
+        let tag = novo_core::DeviceTag {
+            function: vec!["C1".into()],
+            ..Default::default()
+        };
+        doc.transact("Append", |tx| {
+            novo_workflow::append::append_project(tx, source.project(), &tag)
+        })
+        .unwrap();
+        let loose: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.message.contains("entry"))
+            .map(|p| p.message)
+            .collect();
+        assert!(loose.is_empty(), "{phases} phases: {loose:?}");
+    }
+}
+
+#[test]
+fn a_hand_linked_e_stop_reaches_a_machine_of_every_moving_kit() {
+    use novo_site::interface::ModuleDescriptor;
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    let mut entries = palette(None).0;
+    let mut descriptors = Vec::new();
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                let text = std::fs::read_to_string(path).unwrap();
+                let descriptor = ModuleDescriptor::from_toml(&text).unwrap();
+                entries.push(entry_of(&descriptor));
+                descriptors.push(descriptor);
+            }
+        }
+    }
+    descriptors.extend(novo_site::standin::catalog::core_descriptors());
+    let ratings = novo_site::report::ratings_of(descriptors);
+    let estop = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "core.e-stop")
+        .unwrap();
+    let errors = |site: &Site| -> Vec<String> {
+        all_findings(site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.severity == novo_site::model::Severity::Error)
+            .map(|f| format!("{} {}", f.code, f.message))
+            .collect()
+    };
+    let mut bad = Vec::new();
+    for entry in entries.iter().filter(|e| takes_estop(&e.snapshot)) {
+        let module = entry.snapshot.module_id.clone();
+        if module.starts_with("core.") {
+            continue;
+        }
+        let mut site = Site::new("T");
+        let chain = place(&mut site, estop, 1000.0, 1000.0, 100.0).unwrap();
+        let machine = place(&mut site, entry, 9000.0, 1000.0, 100.0).unwrap();
+        let port = ratings[&module]
+            .ports
+            .iter()
+            .find(|p| {
+                matches!(
+                    &p.spec,
+                    novo_site::interface::PortSpec::Safety(s) if matches!(
+                        s.function,
+                        novo_site::interface::SafetyFunction::EStop
+                            | novo_site::interface::SafetyFunction::ZoneStop
+                    )
+                )
+            })
+            .unwrap_or_else(|| panic!("{module}: no stop input"));
+        let link = link_by_hand(
+            &mut site,
+            &ratings,
+            PortRef::new(chain, "chain"),
+            PortRef::new(machine, port.id.as_str()),
+        )
+        .unwrap();
+        let after = errors(&site);
+        if !after.is_empty() {
+            bad.push(format!("{module}: {after:?}"));
+        }
+        unlink(&mut site, &ratings, link).unwrap();
+        assert!(site.safety.functions.is_empty(), "{module}");
+        assert!(
+            errors(&site).iter().any(|e| e.starts_with("SAF-03")),
+            "{module}"
+        );
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// PW-B-269: a board drawn for a site takes the site's fault current (the preset's own 6 kA was
+/// used before). The breakers in the parts library break 6 kA, so a site at 10 or 20 kA refuses the
+/// board with the reason, and is never drawn with breakers that cannot break it.
+#[test]
+fn a_building_board_takes_the_sites_fault_current_and_refuses_what_its_breakers_cannot_break() {
+    for (ka, ok) in [("6", true), ("10", false), ("20", false)] {
+        for phases in ["1", "3"] {
+            let mut wizard = std::collections::BTreeMap::new();
+            wizard.insert(
+                "generator".to_owned(),
+                "generate.board_from_room_list".to_owned(),
+            );
+            wizard.insert("phases".to_owned(), phases.to_owned());
+            wizard.insert("short_circuit_ka".to_owned(), ka.to_owned());
+            let got = super::machine::build("generate.board_from_room_list", &wizard);
+            if ok {
+                let doc = got.unwrap_or_else(|e| panic!("{ka} kA, {phases} phase: {e}"));
+                assert!(doc.project().devices().count() > 0);
+            } else {
+                let e = got.err().unwrap_or_else(|| panic!("{ka} kA was drawn"));
+                assert!(
+                    e.contains(&format!("{ka}.0 kA")) && e.contains("parts library"),
+                    "{e}"
+                );
+            }
+        }
+    }
 }

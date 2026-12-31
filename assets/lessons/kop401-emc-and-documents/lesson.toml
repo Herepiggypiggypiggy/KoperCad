@@ -29,16 +29,16 @@ text_nl = """
 De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+  "Press {key:view.command_palette}, type **design review** and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+  "Druk op {key:view.command_palette}, typ **design review** en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, under the lesson list.",
+  "Without a lesson open, the same button sits under All lessons.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+  "Zonder open les staat dezelfde knop onder All lessons.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]
@@ -104,11 +104,11 @@ text_nl = """
 Dien de kabel in waarvan het scherm aan de motorkant niet is aangesloten, met de soort EMC.
 """
 how = [
-  "Click the device, then press {ui:review.use_selection}.",
+  "Click the cable, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Klik de kabel aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
@@ -140,7 +140,7 @@ id = "bom"
 title = "Read the device list"
 title_nl = "Lees de apparatenlijst"
 text = """
-Open the device list and read down the description column for a row that says nothing about what the device is for.
+Open the device list and read down the description column for a switching device whose row says nothing about what it is for. Blank terminal strips do not count.
 """
 text_nl = """
 Open de apparatenlijst en lees de kolom met omschrijvingen af. Zoek een regel die niet zegt waar het apparaat voor dient.
@@ -195,11 +195,11 @@ text_nl = """
 Dien de kabel van de afzuigventilator in, die te dun is voor wat hij voedt, met de soort Calculation.
 """
 how = [
-  "Click the device, then press {ui:review.use_selection}.",
+  "Click the cable, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Klik de kabel aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [

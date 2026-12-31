@@ -98,7 +98,7 @@ pub(in crate::app) fn gather(
                 tag: name(p.id),
                 description: device.map(|d| d.description.clone()).unwrap_or_default(),
                 part,
-                size: format!("{} x {} mm", f.w, f.h),
+                size: format!("{} mm", super::mm_pair(f.w, f.h)),
                 guessed: p.size.guessed,
                 position: format!("{:.0}, {:.0} mm", f.x, f.y),
                 rotated: p.rotated,

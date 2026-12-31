@@ -3,6 +3,7 @@ kind = "supply"
 page = "1"
 strip = "=PS+CAB-X0"
 mm2 = 10.0
+protection_a = 40.0
 
 [[element]]
 kind = "feed"

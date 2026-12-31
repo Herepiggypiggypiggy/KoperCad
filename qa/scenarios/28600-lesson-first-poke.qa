@@ -88,3 +88,9 @@ wait 12
 shot 08-done-after
 check_layout
 expect "What you can do now"
+# The last card finishes the lesson only when Next is pressed.
+try click_text "Next"
+wait 12
+expect "Done"
+shot 99-finished
+check_layout

@@ -187,8 +187,8 @@ id = "done"
 title = "A drawing check is not a proof"
 title_nl = "Een tekeningcontrole is geen bewijs"
 text = """
-The check reads the drawing. It does not see a mechanical interlock on the contactors or an interlock in a program; for those the message says to state mechanical_interlock on the device, and then it stays quiet. A stated interlock is your claim, and the real one still has to be tested on the machine.
+The check reads the drawing. It does not see a mechanical interlock on the contactors or an interlock in a program; for a mechanical one, tick Mechanical interlock in the Inspector of either contactor, and the check stays quiet. A stated interlock is your claim, and the real one still has to be tested on the machine.
 """
 text_nl = """
-De controle leest de tekening. Hij ziet geen mechanische vergrendeling op de contactoren en geen vergrendeling in een programma; daarvoor zegt de melding dat je mechanical_interlock bij het apparaat moet opgeven, waarna hij zwijgt. Een opgegeven vergrendeling is jouw bewering, en de echte moet nog op de machine worden beproefd.
+De controle leest de tekening. Hij ziet geen mechanische vergrendeling op de contactoren en geen vergrendeling in een programma; voor een mechanische vink je in de Inspector van een van beide magneetschakelaars Mechanical interlock aan, waarna de controle zwijgt. Een opgegeven vergrendeling is jouw bewering, en de echte moet nog op de machine worden beproefd.
 """

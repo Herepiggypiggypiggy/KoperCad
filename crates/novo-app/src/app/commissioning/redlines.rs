@@ -292,7 +292,10 @@ impl NovoApp {
         if applied > 0 || !notes.is_empty() {
             self.message(
                 Level::Info,
-                format!("Applied {applied} redlines to the drawing"),
+                format!(
+                    "Applied {applied} redline{} to the drawing",
+                    if applied == 1 { "" } else { "s" }
+                ),
             );
         }
         if failed.is_empty() {

@@ -226,6 +226,9 @@ pub struct SchematicView {
     /// The drawing is being worked, not edited (the live view): a press and drag moves no
     /// object. A drag from a pin still draws a wire, to repair one.
     pub no_drag_edits: bool,
+    /// What is being worked on asks for a reading and the meter is not out: a click on a pin
+    /// says so instead of starting a wire (B7-609).
+    pub meter_wanted: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -297,6 +300,9 @@ const CONNECT_FLASH: Duration = Duration::from_millis(350);
 const REFUSAL_SHOWN: Duration = Duration::from_millis(6000);
 /// The last part of that time over which the mark fades out.
 const REFUSAL_FADE: Duration = Duration::from_millis(150);
+
+/// What a click on a pin says while a reading is asked for and the meter is not out.
+const METER_FIRST: &str = "This step takes a reading: press Measure on the Live card first";
 
 /// Where a click was refused, why, and when.
 struct RefusalMark {
@@ -501,6 +507,7 @@ impl SchematicView {
             swallow: false,
             probing: false,
             no_drag_edits: false,
+            meter_wanted: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -998,6 +1005,11 @@ impl SchematicView {
         changes
     }
 
+    /// Whether the right-click menu of the drawing is showing.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
+    }
+
     fn popup_open(&self) -> bool {
         self.insert.is_some() || self.rename.is_some() || self.menu.is_some()
     }
@@ -1189,6 +1201,10 @@ impl SchematicView {
             short.map_or(radius, |length| radius.min(length / 4.0))
         };
         let tolerance = reach(self, out.cursor_raw);
+        // A new press while a drag still runs means its release was lost.
+        if ui.input(|i| i.pointer.primary_pressed()) {
+            self.drop_lost_drag();
+        }
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1463,6 +1479,19 @@ impl SchematicView {
             }
         } else if response.clicked_by(egui::PointerButton::Primary)
             && !self.swallow
+            && self.meter_wanted
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && self.editor.pin_hovered()
+            && let Some(at) = out.cursor_raw
+        {
+            self.refusal = Some(RefusalMark {
+                at,
+                reason: METER_FIRST.to_string(),
+                since: Instant::now(),
+                clash: None,
+            });
+        } else if response.clicked_by(egui::PointerButton::Primary)
+            && !self.swallow
             && !on_flag
             && !on_text
             && !selecting_more
@@ -1502,6 +1531,10 @@ impl SchematicView {
         }
 
         self.part_drag_step(document, &out, &response, ui);
+        // The button is up and no release was handled: the drag is lost.
+        if !ui.input(|i| i.pointer.primary_down()) {
+            self.drop_lost_drag();
+        }
         let wire_tol = self
             .canvas
             .viewport

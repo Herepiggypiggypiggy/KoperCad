@@ -49,10 +49,10 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ design review en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, under the lesson list.",
+  "Without a lesson open, the same button sits under All lessons.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+  "Zonder open les staat dezelfde knop onder All lessons.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]

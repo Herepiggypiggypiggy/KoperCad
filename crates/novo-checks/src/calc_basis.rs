@@ -237,8 +237,7 @@ fn device_current(
     supply: f64,
 ) -> Option<(f64, &'static str)> {
     if key.contains("/motors/") {
-        if let Some(a) = project
-            .rated_current_a(device)
+        if let Some(a) = crate::calc_checks::rating_a(project, device)
             .or_else(|| device_number(project, device, keys::FLC_A))
             .filter(|a| *a > 0.0)
         {
@@ -251,7 +250,7 @@ fn device_current(
         // standard motor, so the current is on the high side.
         return full_load_current(kw, supply, 0.8, 0.8).map(|a| (a, "motor, estimated from kW"));
     }
-    if let Some(a) = project.rated_current_a(device).filter(|a| *a > 0.0) {
+    if let Some(a) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) {
         return Some((a, "rated"));
     }
     device_number(project, device, SETTING_MAX_A)

@@ -1,0 +1,36 @@
+@title Reports: the cut list of the project before is not shown
+@area Cabinet
+@env KOPERCAD_MENU_NAMES=1
+@sizes 1366x768 1920x1080
+# Ledger PC2-347: the table and its counts were kept by revision, which two projects share.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: Roller door
+wait 8
+key Enter
+wait 40
+click_text "Reports"
+wait 20
+click_text "Cut list"
+wait 30
+shot roller-door-cut-list
+expect "=DOR"
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+click_text "Reports"
+wait 20
+click_text "Cut list"
+wait 30
+shot plc-cabinet-cut-list
+expect "Cut list"
+expect_not "=DOR"
+expect_shots_differ roller-door-cut-list plc-cabinet-cut-list
+check_layout

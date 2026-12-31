@@ -1,0 +1,21 @@
+@title Live view: resistance on a live point warns that the circuit is live
+@area Schematic
+key ctrl+k
+wait 4
+text live view
+wait 6
+click_text "The live view"
+wait 40
+key shift+l
+wait 20
+click_text "Measure" Button
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -F1:1
+wait 8
+click_pin -K1:A2
+wait 10
+expect "-F1:1 is live"
+shot 01-warning-on-a-live-point
+check_layout
