@@ -132,19 +132,9 @@ fn is_drive(symbol: &str) -> bool {
     })
 }
 
-/// Motor efficiency assumed for a drive's input current, by the motor's power.
-fn motor_efficiency(kw: f64) -> f64 {
-    if kw <= 5.5 {
-        0.85
-    } else if kw <= 22.0 {
-        0.90
-    } else {
-        0.93
-    }
-}
-
-/// Whether the drive is fed from one line and the neutral.
-fn single_phase(project: &Project, netlist: &Netlist, device: DeviceId) -> bool {
+/// The voltage the input power of a drive is divided by: the phase voltage for one line and the
+/// neutral, the line voltage for two lines without it, else the three-phase √3 U.
+fn feed_volts(project: &Project, netlist: &Netlist, device: DeviceId, line_voltage: f64) -> f64 {
     let mut lines = BTreeSet::new();
     let mut neutral = false;
     for symbol in project.symbols_of_device(device) {
@@ -169,7 +159,11 @@ fn single_phase(project: &Project, netlist: &Netlist, device: DeviceId) -> bool 
             }
         }
     }
-    neutral && lines.len() == 1
+    match (lines.len(), neutral) {
+        (1, true) => line_voltage / 3.0_f64.sqrt(),
+        (2, false) => line_voltage,
+        _ => 3.0_f64.sqrt() * line_voltage,
+    }
 }
 
 /// `line_voltage` is the supply the drives hang on, V.
@@ -194,12 +188,8 @@ pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
             let kw = stated("power_kw").or_else(|| stated("rated_power_kw"))?;
             (line_voltage > 0.0).then(|| {
                 // The power is the motor's shaft power: its losses come on top.
-                let watts = kw * 1000.0 / motor_efficiency(kw);
-                let volts = if single_phase(project, &netlist, device) {
-                    line_voltage / 3.0_f64.sqrt()
-                } else {
-                    3.0_f64.sqrt() * line_voltage
-                };
+                let watts = kw * 1000.0 / novo_parts::rating::typical_efficiency(kw);
+                let volts = feed_volts(project, &netlist, device, line_voltage);
                 let a = watts / (volts * DRIVE_PF_EFFICIENCY);
                 (a, true)
             })

@@ -582,6 +582,7 @@ fn a_drive_drawn_with_nfpa_symbols_or_on_one_phase_is_counted_as_drawn() {
         for (i, (tag, key)) in [
             ("T1", "nfpa/drives/frequency_converter"),
             ("T2", "iec/drives/frequency_converter"),
+            ("T3", "iec/drives/frequency_converter"),
         ]
         .into_iter()
         .enumerate()
@@ -601,15 +602,23 @@ fn a_drive_drawn_with_nfpa_symbols_or_on_one_phase_is_counted_as_drawn() {
                     tx.set_pin_feed(symbol, pin, Some(potential))?;
                 }
             }
+            // -T3 from two lines without the neutral.
+            if i == 2 {
+                for (pin, potential) in [(0, pots[0]), (1, pots[1])] {
+                    tx.set_pin_feed(symbol, pin, Some(potential))?;
+                }
+            }
         }
         Ok(())
     })
     .unwrap();
     let found = project_drives(doc.project(), 400.0);
     let of = |tag: &str| found.drives.iter().find(|d| d.0.contains(tag)).unwrap().1;
-    // 1.1 / 0.85 kW over √3 · 400 · 0.95 = 1.97 A; over 230.9 · 0.95 = 5.90 A.
-    assert!((of("T1") - 1.966).abs() < 0.01, "{found:?}");
-    assert!((of("T2") - 5.899).abs() < 0.01, "{found:?}");
+    // 1.1 / 0.841 kW = 1308 W. Three-phase: over √3 · 400 · 0.95 = 1.99 A. One line and the
+    // neutral: over 230.9 · 0.95 = 5.96 A. Two lines without it: over 400 · 0.95 = 3.44 A.
+    assert!((of("T1") - 1.987).abs() < 0.01, "{found:?}");
+    assert!((of("T2") - 5.962).abs() < 0.01, "{found:?}");
+    assert!((of("T3") - 3.442).abs() < 0.01, "{found:?}");
 }
 
 #[test]

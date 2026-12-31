@@ -17,6 +17,6 @@ expect "Use the project's drives"
 shot drives-before
 click_text "Use the project's drives"
 wait 10
-expect "7.86"
+expect "7.71"
 shot drives-filled
 check_layout

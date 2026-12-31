@@ -213,6 +213,15 @@ fn the_report_of_a_drive_output_says_what_is_not_stated_and_gives_each_rule() {
     let text = novo_checks::calc_report::calculation_report(&s);
     assert!(text.contains("| Device rating In | not stated |"), "{text}");
     assert!(text.contains("| Cable rating Iz |"), "{text}");
+    // A drive output has no short-circuit levels: no heading over nothing.
+    let drive_part = text
+        .split("\n## Circuit ")
+        .find(|part| part.contains("| Device rating In | not stated |"))
+        .unwrap();
+    assert!(
+        !drive_part.contains("Short-circuit currents"),
+        "{drive_part}"
+    );
     for c in s.circuits.iter().filter_map(|c| c.report.as_ref()) {
         for row in &c.rows {
             assert!(

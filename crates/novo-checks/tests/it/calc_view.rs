@@ -507,9 +507,9 @@ fn the_drives_of_a_project_give_the_harmonic_source_current() {
     })
     .unwrap();
     let found = project_drives(doc.project(), 400.0);
-    // 5.5 kW and a 2.2 kW rating are shaft power: each over an efficiency of
-    // 0.85 and (√3 · 400 · 0.95), 9.83 and 3.93 A on top of the stated 20 A.
-    assert!((found.input_a - 33.77).abs() < 0.01, "{found:?}");
+    // 5.5 kW and a 2.2 kW rating are shaft power: over their typical efficiencies
+    // (0.896 and 0.867) and (√3 · 400 · 0.95), 9.33 and 3.86 A on top of the stated 20 A.
+    assert!((found.input_a - 33.18).abs() < 0.01, "{found:?}");
     assert_eq!(found.drives.len(), 3);
     assert_eq!(found.unknown.len(), 1);
 }
@@ -526,4 +526,23 @@ fn the_report_names_what_was_not_checked() {
         "{text}"
     );
     assert!(text.contains("is not passing"), "{text}");
+}
+
+#[test]
+fn the_report_of_a_failing_circuit_says_which_section_passes_and_why() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 1.5, 200.0);
+    let s = sheet(&doc);
+    let failing = s
+        .circuits
+        .iter()
+        .find(|c| c.decided_by.is_some())
+        .expect("200 m of 1.5 mm² fails");
+    let size = failing.smallest_section_mm2.flatten().unwrap();
+    let text = novo_checks::calc_report::calculation_report(&s);
+    assert!(
+        text.contains(&format!("Smallest passing section: {size} mm²")),
+        "{text}"
+    );
+    assert!(text.contains("Decided by "), "{text}");
 }

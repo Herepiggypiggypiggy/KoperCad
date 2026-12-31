@@ -81,6 +81,7 @@ fn circuit(out: &mut String, c: &CircuitEntry) {
         }
         _ => out.push_str("Not judged.\n"),
     }
+    smallest(out, c);
     for m in &c.missing {
         let _ = writeln!(out, "- Missing: {m}");
     }
@@ -160,7 +161,31 @@ fn inputs(out: &mut String, d: &CircuitDesign, report: &CircuitReport, rating_st
     }
 }
 
+/// The smallest listed section that passes a failing circuit, and the check that decides it.
+fn smallest(out: &mut String, c: &CircuitEntry) {
+    match c.smallest_section_mm2 {
+        Some(Some(s)) => {
+            let _ = writeln!(out, "\nSmallest passing section: {} mm²", num(s));
+            if let Some((below, failed)) = &c.decided_by {
+                let _ = writeln!(
+                    out,
+                    "Decided by {}: {} mm² would still fail it",
+                    failed.join(" and ").to_lowercase(),
+                    num(*below)
+                );
+            }
+        }
+        Some(None) => out
+            .push_str("\nNo listed section passes: change the device, the length or the method\n"),
+        None => {}
+    }
+}
+
 fn faults(out: &mut String, report: &CircuitReport) {
+    // A drive output has neither level: no heading over nothing.
+    if report.at_device.is_none() && report.at_load.is_none() {
+        return;
+    }
     out.push_str("\nShort-circuit currents (IEC 60909 method):\n\n");
     fault_line(out, "At the device", &report.at_device);
     fault_line(out, "At the cable end", &report.at_load);
