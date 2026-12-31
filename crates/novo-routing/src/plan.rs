@@ -31,6 +31,9 @@ pub enum Problem {
     StubThroughDevice { job: u64, devices: Vec<u64> },
     /// The wire has no known size; a default was used.
     GuessedWire { job: u64 },
+    /// The wire is thicker than [`CABLE_COMPARTMENT_MM`]: it is planned beside the ducts (cable
+    /// compartment) and takes no room in a duct's fill.
+    BesideDucts { job: u64 },
     /// A duct without a known cross-section carries wires, so its fill
     /// cannot be checked.
     UnsizedDuct { duct: u64, jobs: Vec<u64> },
@@ -82,17 +85,13 @@ fn wire_area(job: &Job) -> (f64, bool) {
 }
 
 /// Outer diameter above which a wire or a group of cables in parallel runs in the cable
-/// compartment beside the ducts, not in a wiring duct, mm (a planning figure: a wiring duct is
-/// 30 to 60 mm wide and one wire of 20 mm or more would take most of it).
+/// compartment beside the ducts, not in a wiring duct, mm (a planning figure: a wiring duct
+/// takes wires of control size, and one cable above 20 mm would fill much of a typical one).
 pub const CABLE_COMPARTMENT_MM: f64 = 20.0;
 
-/// The jobs thicker than [`CABLE_COMPARTMENT_MM`]: the supply of a large board, several cables in
-/// parallel counted as one wire of their summed area.
-pub(crate) fn too_thick_for_a_duct(jobs: &[Job]) -> Vec<u64> {
-    jobs.iter()
-        .filter(|j| j.diameter_mm.is_some_and(|d| d > CABLE_COMPARTMENT_MM))
-        .map(|j| j.id)
-        .collect()
+/// True for a wire thicker than [`CABLE_COMPARTMENT_MM`].
+fn beside_ducts(job: &Job) -> bool {
+    job.diameter_mm.is_some_and(|d| d > CABLE_COMPARTMENT_MM)
 }
 
 /// Routes all jobs, longest direct distance first (then job id), so the long
@@ -158,6 +157,10 @@ pub fn plan_constrained(
         if was_guessed {
             guessed.push(i);
         }
+        // A cable too thick for a wiring duct runs beside the ducts: it takes no duct room, but
+        // keeps its way, its bends and its clearances like any other wire.
+        let beside = beside_ducts(job);
+        let area = if beside { 0.0 } else { area };
         let avoided = avoid.get(&job.id).map_or(&[][..], Vec::as_slice);
         // Ducts too close to a partner that is already routed.
         let mut forbid: Vec<u64> = Vec::new();
@@ -190,8 +193,10 @@ pub fn plan_constrained(
                 && !seen.contains(&ix)
             {
                 seen.push(ix);
-                used[ix] += area;
-                through[ix].push(job.id);
+                if !beside {
+                    used[ix] += area;
+                    through[ix].push(job.id);
+                }
             }
         }
         routes[i] = Some(route);
@@ -239,6 +244,11 @@ pub fn plan_constrained(
                         .map_or([Facing::Any; 2], |j| [j.from.facing, j.to.facing]),
                 ),
             }),
+    );
+    problems.extend(
+        jobs.iter()
+            .filter(|j| beside_ducts(j))
+            .map(|j| Problem::BesideDucts { job: j.id }),
     );
     guessed.sort();
     problems.extend(

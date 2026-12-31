@@ -769,7 +769,7 @@ give some of its rows another section"
             if main.rated_a > 400 && main.cable.starts_with("BUSDUCT") {
                 format!("; the supply is busbar trunking {} A (planning: more than {MAX_PARALLEL_CABLES} cables in parallel are not a sensible supply)", main.rated_a)
             } else if main.rated_a > 400 {
-                format!("; the supply is {} cables 5G150 mm2 in parallel (planning), drawn as one line; the cable list and the bill of materials carry all {}", parallel_cables(main.rated_a), parallel_cables(main.rated_a))
+                format!("; the supply is {} cables 5G150 mm2 in parallel (planning), drawn as one line; the cable list and the bill of materials carry all {}; each cable is too thick for a wiring duct, so it is planned beside the ducts and the duct fill check does not count it", parallel_cables(main.rated_a), parallel_cables(main.rated_a))
             } else {
                 String::new()
             }

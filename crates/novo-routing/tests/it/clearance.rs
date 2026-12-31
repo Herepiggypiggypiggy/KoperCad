@@ -106,3 +106,18 @@ fn no_clearance_is_the_plain_plan() {
         plan(&net(), &jobs, &RULES)
     );
 }
+
+#[test]
+fn a_cable_too_thick_for_a_duct_takes_no_fill_but_keeps_its_clearance() {
+    // Job 1 is 30 mm thick: beside the ducts, yet job 2 still keeps 100 mm away from it.
+    let jobs = [job(1, 200.0, 30.0), job(2, 200.0, 3.0)];
+    let p = plan_constrained(&net(), &jobs, &RULES, &BTreeMap::new(), &keep(2, 1, 100.0));
+    assert_eq!(p.routes[0].ducts, vec![1]);
+    assert_eq!(p.routes[1].ducts, vec![2]);
+    assert_eq!(p.problems, vec![Problem::BesideDucts { job: 1 }]);
+    assert!(
+        p.fill.iter().all(|f| !f.jobs.contains(&1)),
+        "the thick cable is in no duct's fill: {:?}",
+        p.fill
+    );
+}
