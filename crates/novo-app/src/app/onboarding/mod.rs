@@ -48,7 +48,7 @@ pub(crate) const STEPS: [Step; 7] = [
     },
     Step {
         id: "cable",
-        title: "Cable",
+        title: "Draw cable",
         command: "tool.cable",
         text: "{key}, click a line over the wires that belong together, then Enter.",
     },

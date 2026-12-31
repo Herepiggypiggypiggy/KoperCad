@@ -157,6 +157,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.plc_hardware",
+            "PLC hardware",
+            "View",
+            &[
+                "plc",
+                "hardware configuration",
+                "rack",
+                "slots",
+                "order numbers",
+            ],
+            Needs::Project,
+        ),
+        &["hardware list", "rack layout"],
+    ),
+    verb(
+        cmd(
             "report.plugs",
             "Plug connection list",
             "View",

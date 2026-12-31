@@ -103,6 +103,16 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
             "Fault scenarios",
             "Inject faults and see what trips",
         ),
+        "tool.cable" => (
+            Glyph::Drawn(&novo_theme::drawn::CABLE),
+            "Draw cable",
+            "Draw a line across the wires; each wire it crosses becomes a core of one cable",
+        ),
+        "view.cables_drawer" => (
+            Glyph::Drawn(&novo_theme::drawn::CABLE_LIST),
+            "Cable list",
+            "Show every cable and its cores in the drawer under the drawing",
+        ),
         "rail.show" => (
             Glyph::Phosphor(novo_theme::icons::EYE),
             "Show",
@@ -460,7 +470,7 @@ impl NovoApp {
                 "dock.select" => "Select",
                 "dock.place" => "Place",
                 "dock.connect" => "Connect",
-                "dock.cable" => "Cable",
+                "dock.cable" => "Draw cable",
                 "dock.live" => "Live view",
                 "dock.undo" => "Undo",
                 "dock.redo" => "Redo",

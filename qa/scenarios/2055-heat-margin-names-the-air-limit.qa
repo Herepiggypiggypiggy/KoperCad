@@ -23,7 +23,8 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait_s 60
+# The verdict stays withheld until the result has settled; the run takes longer on a slow machine, so wait for the sentence itself.
+wait_text "under its air limit" 300
 expect "under its air limit"
 shot verdict-names-the-air-limit
 check_layout
