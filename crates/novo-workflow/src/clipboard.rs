@@ -159,6 +159,15 @@ impl Clip {
             .filter_map(|&t| project.terminal(t).cloned())
             .collect();
         potentials.extend(terminals.iter().filter_map(|t| t.feed));
+        // A name that states what it continues brings that potential along.
+        let mut stating: Vec<PotentialId> = potentials.iter().copied().collect();
+        while let Some(id) = stating.pop() {
+            if let Some(earlier) = project.potential(id).and_then(novo_wiring::clash::stated)
+                && potentials.insert(earlier)
+            {
+                stating.push(earlier);
+            }
+        }
         let mut strips: BTreeMap<DeviceId, Device> = BTreeMap::new();
         for t in &terminals {
             if let Some(d) = project.device(t.strip) {
@@ -488,12 +497,14 @@ pub(crate) fn paste_on(
 
     // Potentials and parts the target may lack.
     let mut potentials: BTreeMap<PotentialId, PotentialId> = BTreeMap::new();
+    let mut brought = Vec::new();
     for p in &clip.potentials {
         let found = tx
             .project()
             .potentials()
             .find(|q| q.name == p.name && q.kind == p.kind)
             .map(|q| q.id);
+        let added = found.is_none();
         let id = match found {
             Some(id) => id,
             None => {
@@ -502,7 +513,9 @@ pub(crate) fn paste_on(
             }
         };
         potentials.insert(p.id, id);
+        brought.push((p, id, added));
     }
+    novo_wiring::clash::bring_continues(tx, &brought)?;
     let mut parts: BTreeMap<PartId, PartId> = BTreeMap::new();
     for p in &clip.parts {
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());

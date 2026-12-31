@@ -8,11 +8,11 @@
 //! refusal names each potential and where it is defined, and the editor
 //! offers to merge one into the other or to show where it comes from.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    AnyId, NetId, PotentialId, PotentialSource, Project, Result, SymbolInstance, SymbolRole,
-    Terminal, Tx, Value, Wire,
+    AnyId, NetId, Potential, PotentialId, PotentialSource, Project, Result, SymbolId,
+    SymbolInstance, SymbolRole, Terminal, Tx, Value, Wire,
 };
 
 use crate::geometry::Target;
@@ -194,48 +194,170 @@ fn id_value(id: PotentialId) -> Value {
     Value::Int(i64::try_from(id.raw()).unwrap_or(-1))
 }
 
+/// The potential that `potential` states it continues.
+pub fn stated(potential: &Potential) -> Option<PotentialId> {
+    match potential.properties.get(CONTINUES_KEY) {
+        Some(Value::Int(raw)) => u64::try_from(*raw).ok().map(PotentialId),
+        _ => None,
+    }
+}
+
+fn state(tx: &mut Tx<'_>, id: PotentialId, earlier: Option<PotentialId>) -> Result<()> {
+    let Some(now) = tx.project().potential(id) else {
+        return Ok(());
+    };
+    let unchanged = match earlier {
+        Some(_) => stated(now) == earlier,
+        None => !now.properties.contains_key(CONTINUES_KEY),
+    };
+    if unchanged {
+        return Ok(());
+    }
+    tx.update::<Potential>(id, |p| match earlier {
+        Some(earlier) => {
+            p.properties
+                .insert(CONTINUES_KEY.to_owned(), id_value(earlier));
+        }
+        None => {
+            p.properties.remove(CONTINUES_KEY);
+        }
+    })
+}
+
 /// Everything that stated it is a further name of `from` states that of `into`.
 fn retarget_continues(tx: &mut Tx<'_>, from: PotentialId, into: PotentialId) -> Result<()> {
-    let gone = id_value(from);
     let further: Vec<_> = tx
         .project()
         .potentials()
-        .filter(|p| p.properties.get(CONTINUES_KEY) == Some(&gone))
+        .filter(|p| stated(p) == Some(from))
         .map(|p| p.id)
         .collect();
     for id in further {
-        tx.update::<novo_core::Potential>(id, |p| {
-            if p.id == into {
-                p.properties.remove(CONTINUES_KEY);
-            } else {
-                p.properties
-                    .insert(CONTINUES_KEY.to_owned(), id_value(into));
-            }
-        })?;
+        state(tx, id, (id != into).then_some(into))?;
     }
     Ok(())
 }
 
-/// A feed was renamed and `new` was made for the name: it states what `old` stated, and once
-/// nothing names `old` any more, what continued `old` continues `new`.
-pub(crate) fn carry_continues(tx: &mut Tx<'_>, old: PotentialId, new: PotentialId) -> Result<()> {
-    let project = tx.project();
-    let stated = project
-        .potential(old)
-        .and_then(|p| p.properties.get(CONTINUES_KEY).cloned());
-    let still_named = project.wires().any(|w| w.potential == Some(old))
-        || project.terminals().any(|t| t.feed == Some(old))
-        || project.symbols().any(|s| {
-            matches!(s.role, SymbolRole::PotentialFeed { potential } if potential == old)
-                || s.feeds.iter().any(|f| f.potential == old)
-        });
-    if let Some(stated) = stated {
-        tx.update::<novo_core::Potential>(new, |p| {
-            p.properties.insert(CONTINUES_KEY.to_owned(), stated);
-        })?;
+/// Which name every potential feed carried and which statements stood, taken before feeds are
+/// renamed, so that [`Named::carry`] can move the statements along with the names.
+pub(crate) struct Named {
+    feeds: BTreeMap<SymbolId, PotentialId>,
+    stated: BTreeMap<PotentialId, PotentialId>,
+}
+
+fn feed_names(project: &Project) -> BTreeMap<SymbolId, PotentialId> {
+    project
+        .symbols()
+        .filter_map(|s| match s.role {
+            SymbolRole::PotentialFeed { potential } => Some((s.id, potential)),
+            _ => None,
+        })
+        .collect()
+}
+
+impl Named {
+    pub(crate) fn of(project: &Project) -> Self {
+        Self {
+            feeds: feed_names(project),
+            stated: project
+                .potentials()
+                .filter_map(|p| Some((p.id, stated(p)?)))
+                .collect(),
+        }
     }
-    if !still_named {
-        retarget_continues(tx, old, new)?;
+
+    /// A name was renamed when all of its feeds now carry one other name. Then what continued
+    /// it continues the new one, and the new name takes its statement: in place of its own when
+    /// its own feeds left it too (a swap), otherwise only when it states nothing. A name split
+    /// over several names, or renamed in part, keeps everything: nothing says which part is
+    /// the same conductor, and a short that shows is better than one that doesn't.
+    pub(crate) fn carry(&self, tx: &mut Tx<'_>) -> Result<()> {
+        let now = feed_names(tx.project());
+        let mut moved: BTreeMap<PotentialId, BTreeSet<PotentialId>> = BTreeMap::new();
+        for (symbol, &old) in &self.feeds {
+            if let Some(&new) = now.get(symbol) {
+                moved.entry(old).or_default().insert(new);
+            }
+        }
+        let renamed: BTreeMap<PotentialId, PotentialId> = moved
+            .into_iter()
+            .filter_map(|(old, new)| {
+                let new = (new.len() == 1).then(|| new.first().copied()).flatten()?;
+                (new != old).then_some((old, new))
+            })
+            .collect();
+        if renamed.is_empty() {
+            return Ok(());
+        }
+        let mut after = self.stated.clone();
+        after.retain(|name, _| !renamed.contains_key(name));
+        for &target in renamed.values() {
+            let carried: BTreeSet<Option<PotentialId>> = renamed
+                .iter()
+                .filter(|&(_, &new)| new == target)
+                .map(|(old, _)| self.stated.get(old).copied())
+                .collect();
+            let carried = (carried.len() == 1)
+                .then(|| carried.first().copied().flatten())
+                .flatten();
+            if let Some(carried) = carried
+                && !after.contains_key(&target)
+            {
+                after.insert(target, carried);
+            }
+        }
+        for earlier in after.values_mut() {
+            if let Some(&new) = renamed.get(earlier) {
+                *earlier = new;
+            }
+        }
+        let touched: BTreeSet<PotentialId> =
+            self.stated.keys().chain(after.keys()).copied().collect();
+        for id in touched {
+            let earlier = after.get(&id).copied().filter(|&e| e != id);
+            state(tx, id, earlier)?;
+        }
+        Ok(())
+    }
+}
+
+/// Potentials copied from another project (append, paste, library clips): `brought` holds each
+/// source potential, the potential it became here and whether it was newly added. A statement
+/// holds the source's id, so it is put through the same map as the potentials. A newly added
+/// potential states the mapped one, or nothing. One that was already here keeps its statement;
+/// if it has none it takes the source's, unless that would make names continue each other.
+pub fn bring_continues(tx: &mut Tx<'_>, brought: &[(&Potential, PotentialId, bool)]) -> Result<()> {
+    let map: BTreeMap<PotentialId, PotentialId> =
+        brought.iter().map(|&(p, here, _)| (p.id, here)).collect();
+    let wanted = |p: &Potential, here: PotentialId| {
+        stated(p)
+            .and_then(|earlier| map.get(&earlier).copied())
+            .filter(|&earlier| earlier != here)
+    };
+    // The new ones first: their raw copies still hold the source's numbers.
+    for &(p, here, added) in brought {
+        if added {
+            state(tx, here, wanted(p, here))?;
+        }
+    }
+    for &(p, here, added) in brought {
+        let Some(earlier) = wanted(p, here) else {
+            continue;
+        };
+        if added || tx.project().potential(here).and_then(stated).is_some() {
+            continue;
+        }
+        let mut passed = BTreeSet::new();
+        let mut at = Some(earlier);
+        while let Some(id) = at
+            && id != here
+            && passed.insert(id)
+        {
+            at = tx.project().potential(id).and_then(stated);
+        }
+        if at != Some(here) {
+            state(tx, here, Some(earlier))?;
+        }
     }
     Ok(())
 }

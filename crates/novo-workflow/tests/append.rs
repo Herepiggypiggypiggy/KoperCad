@@ -246,3 +246,73 @@ fn a_project_gets_one_set_of_front_matter() {
     assert_eq!(front.len(), 1);
     assert_eq!(front[0].structure, DeviceTag::default());
 }
+
+// "Same conductor as" holds the id of a potential, which is another number in another project.
+
+fn named(doc: &mut Document, names: &[&str], stated: &[(&str, &str)]) {
+    doc.transact("Potentials", |tx| {
+        let mut ids = std::collections::BTreeMap::new();
+        for &name in names {
+            ids.insert(name, tx.add_potential(name, PotentialKind::Line)?);
+        }
+        for &(name, earlier) in stated {
+            let earlier = Value::Int(i64::try_from(ids[earlier].raw()).unwrap());
+            tx.update::<Potential>(ids[name], |p| {
+                p.properties.insert("continues".to_owned(), earlier);
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+/// What the potential named `name` states it continues, by name.
+fn stated(doc: &Document, name: &str) -> Option<String> {
+    let project = doc.project();
+    let potential = project.potentials().find(|p| p.name == name)?;
+    let earlier = novo_wiring::clash::stated(potential)?;
+    Some(
+        project
+            .potential(earlier)
+            .expect("points at a potential")
+            .name
+            .clone(),
+    )
+}
+
+#[test]
+fn an_appended_statement_points_at_the_same_names_not_the_same_numbers() {
+    let mut source = Document::default();
+    named(&mut source, &["MA1", "MB1"], &[("MB1", "MA1")]);
+    // In the target the source's number for MA1 belongs to another phase.
+    let mut target = Document::default();
+    named(&mut target, &["L1", "L2", "L3"], &[]);
+    append(&mut target, &source, "=A2");
+    assert_eq!(stated(&target, "MB1").as_deref(), Some("MA1"));
+}
+
+#[test]
+fn a_rail_the_target_has_takes_a_statement_only_when_it_has_none() {
+    let mut source = Document::default();
+    named(
+        &mut source,
+        &["MA1", "MB1", "MC1"],
+        &[("MB1", "MA1"), ("MC1", "MA1")],
+    );
+    let mut target = Document::default();
+    named(&mut target, &["MB1", "Q", "MC1"], &[("MC1", "Q")]);
+    append(&mut target, &source, "=A2");
+    assert_eq!(stated(&target, "MB1").as_deref(), Some("MA1"));
+    assert_eq!(stated(&target, "MC1").as_deref(), Some("Q"));
+}
+
+#[test]
+fn an_appended_statement_never_makes_names_continue_each_other() {
+    let mut source = Document::default();
+    named(&mut source, &["MA1", "MB1"], &[("MB1", "MA1")]);
+    let mut target = Document::default();
+    named(&mut target, &["MB1", "MA1"], &[("MA1", "MB1")]);
+    append(&mut target, &source, "=A2");
+    assert_eq!(stated(&target, "MB1"), None);
+    assert_eq!(stated(&target, "MA1").as_deref(), Some("MB1"));
+}

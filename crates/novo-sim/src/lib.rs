@@ -248,6 +248,7 @@ pub fn can_continue(
     }
     let mut at = earlier;
     let mut passed = BTreeSet::new();
+    let mut chain = vec![own];
     while passed.insert(at) {
         if at == potential {
             return Err(format!(
@@ -255,7 +256,18 @@ pub fn can_continue(
                 first.name, own.name
             ));
         }
-        let Some(next) = project.potential(at).and_then(stated_continues) else {
+        let Some(p) = project.potential(at) else {
+            break;
+        };
+        // The whole chain must be able to be one conductor, not only its links.
+        if let Some(other) = chain.iter().find(|q| !kinds_can_be_one(q.kind, p.kind)) {
+            return Err(format!(
+                "{} and {} can't be one conductor: they are different kinds of potential",
+                other.name, p.name
+            ));
+        }
+        chain.push(p);
+        let Some(next) = stated_continues(p) else {
             break;
         };
         at = next;

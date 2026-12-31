@@ -1739,9 +1739,6 @@ pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<(
     Ok(())
 }
 
-/// What the app's finishing step does before the cabinet, without filing the pages through the
-/// outline (every spec page names its structure): declares the sources, numbers the wires and gives
-/// the parts their catalog data.
 /// Puts the spec's `[continues]` table on the potentials, by id: after the sources are
 /// declared, because a converter's output name exists only from then on.
 fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
@@ -1751,9 +1748,16 @@ fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .map(|p| (p.name.clone(), p.id))
         .collect();
     for (name, earlier) in &spec.example.continues {
-        if let (Some(&id), Some(&earlier)) = (ids.get(name), ids.get(earlier))
-            && let Ok(earlier) = i64::try_from(earlier.raw())
-        {
+        let id_of = |wanted: &str| {
+            ids.get(wanted)
+                .copied()
+                .ok_or_else(|| novo_core::ModelError::Refused {
+                    what: "example".into(),
+                    reason: format!("[continues] names no potential: {wanted}"),
+                })
+        };
+        let (id, earlier) = (id_of(name)?, id_of(earlier)?);
+        if let Ok(earlier) = i64::try_from(earlier.raw()) {
             tx.update::<novo_core::Potential>(id, |p| {
                 p.properties.insert(
                     novo_sim::CONTINUES_KEY.to_owned(),
@@ -1765,6 +1769,9 @@ fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     Ok(())
 }
 
+/// What the app's finishing step does before the cabinet, without filing the pages through the
+/// outline (every spec page names its structure): declares the sources, numbers the wires and gives
+/// the parts their catalog data.
 fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     let catalog = novo_editor::Catalog::builtin();
     novo_editor::sources::declare_all(tx, &catalog)?;

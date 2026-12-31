@@ -80,14 +80,11 @@ pub fn rename_label(
                 ),
                 _ => (kind, voltage),
             };
-            let made = !tx.project().potentials().any(|p| p.name == name);
+            let named = crate::clash::Named::of(tx.project());
             let id = find_or_add_potential(tx, name, kind, voltage).map_err(fail)?;
             tx.set_role(symbol, SymbolRole::PotentialFeed { potential: id })
                 .map_err(fail)?;
-            if made {
-                crate::clash::carry_continues(tx, potential, id).map_err(fail)?;
-            }
-            Ok(())
+            named.carry(tx).map_err(fail)
         }
         SymbolRole::Interruption { .. } => tx
             .set_role(

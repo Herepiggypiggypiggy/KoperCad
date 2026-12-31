@@ -445,6 +445,7 @@ pub fn set_feed_potential(
     spec: &PotentialSpec,
     symbols: &FeedSymbols,
 ) -> Result<Vec<SymbolId>> {
+    let named = crate::clash::Named::of(tx.project());
     let potential = find_or_add_potential(tx, &spec.name, spec.kind, spec.voltage)?;
     let key = symbols.for_kind(spec.kind);
     let mut changed = Vec::new();
@@ -467,6 +468,7 @@ pub fn set_feed_potential(
         }
         changed.push(feed);
     }
+    named.carry(tx)?;
     if !changed.is_empty() {
         // A terminal already on the wire becomes a PE terminal when the net
         // turns into PE, as it would have been had the PE feed come first.
@@ -505,6 +507,7 @@ pub fn renumber_feeds(tx: &mut Tx<'_>, feeds: &[SymbolId]) -> Result<usize> {
             .then(a.2.total_cmp(&b.2))
             .then(a.3.cmp(&b.3))
     });
+    let named = crate::clash::Named::of(tx.project());
     let mut changed = 0;
     for (n, (_, _, _, feed)) in picked.into_iter().enumerate() {
         let name = format!("L{}", n + 1);
@@ -525,6 +528,7 @@ pub fn renumber_feeds(tx: &mut Tx<'_>, feeds: &[SymbolId]) -> Result<usize> {
         tx.set_property(feed, crate::feed_name::PROVISIONAL, None)?;
         changed += 1;
     }
+    named.carry(tx)?;
     Ok(changed)
 }
 

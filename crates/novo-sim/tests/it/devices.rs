@@ -850,6 +850,18 @@ fn a_statement_that_would_say_nothing_is_refused() {
     assert!(novo_sim::can_continue(project, a, b).is_err(), "a circle");
     assert!(novo_sim::can_continue(project, a, a).is_err(), "itself");
     assert!(novo_sim::can_continue(project, n, a).is_err(), "a neutral");
+    // Each link may be possible while the chain is not: a signal between a phase and a neutral.
+    let (signal, _) = doc
+        .transact("Chain", |tx| {
+            let s = tx.add_potential("S", PotentialKind::Signal)?;
+            state_continues(tx, s, n);
+            Ok(s)
+        })
+        .unwrap();
+    assert!(
+        novo_sim::can_continue(doc.project(), a, signal).is_err(),
+        "a phase into N"
+    );
     doc.transact("Text", |tx| {
         tx.update::<novo_core::Potential>(b, |p| {
             p.properties.insert(

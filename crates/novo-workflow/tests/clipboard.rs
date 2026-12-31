@@ -500,3 +500,60 @@ fn pasted_terminals_with_a_numbered_name_do_not_join_the_originals() {
         .unwrap();
     assert!(other.project().terminals().any(|t| t.name == "11U"));
 }
+
+/// "Same conductor as" holds the id of a potential: pasted into another project it must point at
+/// the potential of that name, not at whatever has that number there. The potential it names
+/// travels with the copy even when nothing copied uses it.
+#[test]
+fn a_pasted_statement_points_at_the_same_name_in_another_project() {
+    let mut source = Document::default();
+    let ((page, feed), _) = source
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let ma = tx.add_potential("MA1", PotentialKind::Line)?;
+            let mb = tx.add_potential("MB1", PotentialKind::Line)?;
+            tx.update::<Potential>(mb, |p| {
+                let earlier = Value::Int(i64::try_from(ma.raw()).unwrap());
+                p.properties.insert("continues".to_owned(), earlier);
+            })?;
+            let feed = tx.place_symbol(
+                page,
+                "feed",
+                Placement::at(Point::new(10.0, 10.0)),
+                pins(),
+                SymbolRole::PotentialFeed { potential: mb },
+            )?;
+            Ok((page, feed))
+        })
+        .unwrap();
+    let _ = page;
+    let clip = Clip::capture(source.project(), &[feed.into()], "source", false).unwrap();
+    let Parsed::Clip(clip) = Clip::parse(&clip.to_text()) else {
+        panic!("the clip reads back");
+    };
+    let mut target = Document::default();
+    let (page, _) = target
+        .transact("Page", |tx| {
+            for name in ["L1", "L2", "L3"] {
+                tx.add_potential(name, PotentialKind::Line)?;
+            }
+            tx.add_page("1")
+        })
+        .unwrap();
+    target
+        .transact("Paste", |tx| {
+            paste(
+                tx,
+                &clip,
+                page,
+                Point::new(0.0, 0.0),
+                TagMode::NextFree,
+                "target",
+            )
+        })
+        .unwrap();
+    let project = target.project();
+    let mb = project.potentials().find(|p| p.name == "MB1").unwrap();
+    let earlier = novo_wiring::clash::stated(mb).expect("still states something");
+    assert_eq!(project.potential(earlier).unwrap().name, "MA1");
+}

@@ -50,3 +50,27 @@ a distribution block behind the main contactor still shows a short until the fie
 rail or the project is generated again. That is what main does today.
 The private template source of the crane module sets needs the same `continues` lines, or the next
 `scripts/sync-crane-kit-data.sh` drops them.
+
+## Where a potential is created, copied, renamed, merged or removed
+
+A statement holds the id of the potential it names. Every place that can change which id a name has,
+or copy a potential elsewhere, and what happens to a statement there:
+
+| Place | What happens to a statement | Test |
+| --- | --- | --- |
+| Append a project; site builder (`append_stamped`) | put through the same id map as the potentials; a rail already there takes it only if it states nothing and no circle would form | novo-workflow `append.rs`: three tests |
+| Paste, library clips, insert pages from another project | the named potential travels in the clip; same map and rule | novo-workflow `clipboard.rs`: `a_pasted_statement_points_at_the_same_name_in_another_project` |
+| Copy, paste, duplicate inside one project | names match, nothing changes | same rule as above |
+| Rename a feed's label | when the last feed leaves a name, followers move to the new name; the new name takes the statement if it has none | novo-editor `feed_names.rs`: renamed rail, two feeds, existing name |
+| Set potential on feeds | same | `set_potential_on_all_feeds_of_a_rail_moves_the_statements`, `a_rail_split_over_two_names_moves_nothing` |
+| Number automatically (phases), including swaps | same; in a swap each statement moves with its conductor | `number_automatically_takes_statements_with_the_conductors_when_names_swap` |
+| A provisional feed name gives way and is removed | same | `a_provisional_name_that_gives_way_takes_its_followers_along` |
+| Merge two potentials | followers move to the kept one; its own statement stays | `a_merge_moves_the_followers` |
+| Rename in place (find and replace, a source's name following its device) | id stays, nothing to do | novo-tests `power_up_no_short.rs` rename test |
+| New potential (wiring, sources, placing, supply feeds, scripts, examples) | states nothing | no change |
+| Example spec `[continues]` | ids put on after the sources are declared; an unknown name stops the build | novo-examples `spec.rs` |
+| Delete a feed | the potential stays, so does the statement | no change |
+| Revisions restore, save and reopen | whole project, ids kept | no change |
+
+A name split over several names keeps the statement on the old name. It then joins nothing, so two
+names meeting show as a short and the user states it again.

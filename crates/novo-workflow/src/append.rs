@@ -204,6 +204,7 @@ pub fn append_project(
 
     carry_supply(tx, source)?;
 
+    let mut brought = Vec::new();
     for p in source.potentials() {
         let found = tx
             .project()
@@ -212,13 +213,16 @@ pub fn append_project(
         match found.map(|q| q.id) {
             Some(id) => {
                 out.map.insert(p.id.into(), id.into());
+                brought.push((p, id, false));
             }
             None => {
                 let id = tx.insert(|id| Potential { id, ..p.clone() })?;
                 out.note(p.id, id);
+                brought.push((p, id, true));
             }
         }
     }
+    novo_wiring::clash::bring_continues(tx, &brought)?;
 
     for s in source.potential_systems() {
         let members = s

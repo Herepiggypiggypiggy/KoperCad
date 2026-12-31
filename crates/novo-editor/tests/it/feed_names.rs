@@ -4,12 +4,15 @@
 //! wired by the facing-pin rule and renamed the way a person would see it.
 
 use novo_core::{
-    Document, Endpoint, PageId, Placement, Point, PotentialKind, Rotation, SymbolId, SymbolRole,
+    Document, Endpoint, PageId, Placement, Point, Potential, PotentialId, PotentialKind, Rotation,
+    SymbolId, SymbolRole, Value,
 };
 use novo_editor::Editor;
 use novo_editor::EditorKey;
 use novo_editor::edit::{self, PlaceOptions};
-use novo_editor::potential::{FEED_PE_SYMBOL, FEED_SYMBOL};
+use novo_editor::potential::{
+    FEED_PE_SYMBOL, FEED_SYMBOL, FeedSymbols, PotentialSpec, renumber_feeds, set_feed_potential,
+};
 use novo_editor::tool::ConnectMode;
 
 const TOL: f64 = 1.5;
@@ -424,4 +427,173 @@ fn a_feed_renamed_n_is_a_neutral() {
         carried(&doc, feed),
         ("N".to_owned(), PotentialKind::Neutral)
     );
+}
+
+// "Same conductor as" holds the id of a potential; whatever renames feeds moves it along.
+
+/// The potential named `name`, made when missing.
+fn line(doc: &mut Document, name: &str) -> PotentialId {
+    doc.transact("name", |tx| {
+        edit::find_or_add_potential(tx, name, PotentialKind::Line, None)
+    })
+    .unwrap()
+    .0
+}
+
+fn state(doc: &mut Document, name: &str, earlier: &str) {
+    let (id, earlier) = (line(doc, name), line(doc, earlier));
+    doc.transact("state", |tx| {
+        tx.update::<Potential>(id, |p| {
+            let earlier = Value::Int(i64::try_from(earlier.raw()).unwrap());
+            p.properties.insert("continues".to_owned(), earlier);
+        })
+    })
+    .unwrap();
+}
+
+/// What the potential named `name` states it continues, by name.
+fn stated(doc: &Document, name: &str) -> Option<String> {
+    let project = doc.project();
+    let potential = project.potentials().find(|p| p.name == name)?;
+    let earlier = novo_editor::clash::stated(potential)?;
+    Some(
+        project
+            .potential(earlier)
+            .expect("points at a potential")
+            .name
+            .clone(),
+    )
+}
+
+fn rails(names: &[&str]) -> (Document, Vec<SymbolId>) {
+    let (mut doc, page, _) = setup();
+    let feeds = names
+        .iter()
+        .zip(0u32..)
+        .map(|(name, n)| {
+            let at = p(40.0 * f64::from(n), 40.0);
+            declared_feed(&mut doc, page, at, name, PotentialKind::Line, None)
+        })
+        .collect();
+    (doc, feeds)
+}
+
+fn retype(doc: &mut Document, feed: SymbolId, name: &str) {
+    doc.transact("rename", |tx| {
+        edit::rename_label(tx, feed, name).map_err(|reason| novo_core::ModelError::Refused {
+            what: "rename".into(),
+            reason,
+        })
+    })
+    .unwrap();
+}
+
+fn give(doc: &mut Document, feeds: &[SymbolId], name: &str) {
+    let spec = PotentialSpec::new(name, PotentialKind::Line, None);
+    doc.transact("set", |tx| {
+        set_feed_potential(tx, feeds, &spec, &FeedSymbols::default())
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_renamed_rail_keeps_its_statement_and_its_followers() {
+    let (mut doc, feeds) = rails(&["MB1", "MA1"]);
+    state(&mut doc, "MB1", "MA1");
+    retype(&mut doc, feeds[0], "MB9");
+    assert_eq!(stated(&doc, "MB9").as_deref(), Some("MA1"));
+    retype(&mut doc, feeds[1], "MA9");
+    assert_eq!(stated(&doc, "MB9").as_deref(), Some("MA9"));
+}
+
+#[test]
+fn a_rail_on_two_feeds_renamed_one_at_a_time_moves_with_the_last_one() {
+    let (mut doc, feeds) = rails(&["MB1", "MB1", "MA1", "MA1", "MC1"]);
+    state(&mut doc, "MB1", "MA1");
+    state(&mut doc, "MC1", "MA1");
+    retype(&mut doc, feeds[2], "MA9");
+    assert_eq!(
+        stated(&doc, "MB1").as_deref(),
+        Some("MA1"),
+        "MA1 still on a feed"
+    );
+    retype(&mut doc, feeds[3], "MA9");
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("MA9"));
+    assert_eq!(stated(&doc, "MC1").as_deref(), Some("MA9"));
+    retype(&mut doc, feeds[0], "MB9");
+    retype(&mut doc, feeds[1], "MB9");
+    assert_eq!(stated(&doc, "MB9").as_deref(), Some("MA9"));
+}
+
+#[test]
+fn renaming_to_a_name_that_exists_moves_the_followers_and_keeps_its_statement() {
+    let (mut doc, feeds) = rails(&["MA1", "X", "MB1"]);
+    state(&mut doc, "MB1", "MA1");
+    retype(&mut doc, feeds[0], "X");
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("X"));
+    assert_eq!(stated(&doc, "X"), None);
+    state(&mut doc, "X", "Y");
+    retype(&mut doc, feeds[2], "X");
+    assert_eq!(stated(&doc, "X").as_deref(), Some("Y"), "its own stays");
+}
+
+#[test]
+fn set_potential_on_all_feeds_of_a_rail_moves_the_statements() {
+    let (mut doc, feeds) = rails(&["MA1", "MA1", "MB1"]);
+    state(&mut doc, "MB1", "MA1");
+    give(&mut doc, &feeds[..2], "MA9");
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("MA9"));
+}
+
+#[test]
+fn a_rail_split_over_two_names_moves_nothing() {
+    let (mut doc, feeds) = rails(&["MA1", "MA1", "MB1"]);
+    state(&mut doc, "MB1", "MA1");
+    give(&mut doc, &feeds[..1], "MA8");
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("MA1"));
+    assert_eq!(stated(&doc, "MA8"), None);
+}
+
+#[test]
+fn number_automatically_takes_statements_with_the_conductors_when_names_swap() {
+    // Left to right L2, L1, MB1 (not a phase number to begin with).
+    let (mut doc, feeds) = rails(&["L2", "L1", "MB1"]);
+    state(&mut doc, "MB1", "L2");
+    doc.transact("number", |tx| renumber_feeds(tx, &feeds[..2]))
+        .unwrap();
+    // The conductor that was L2 is now L1.
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("L1"));
+}
+
+#[test]
+fn a_merge_moves_the_followers() {
+    let (mut doc, _) = rails(&["MA1", "X", "MB1"]);
+    state(&mut doc, "MB1", "MA1");
+    let (from, into) = (line(&mut doc, "MA1"), line(&mut doc, "X"));
+    doc.transact("merge", |tx| {
+        novo_editor::clash::merge_potential(tx, from, into)
+    })
+    .unwrap();
+    assert_eq!(stated(&doc, "MB1").as_deref(), Some("X"));
+}
+
+#[test]
+fn a_provisional_name_that_gives_way_takes_its_followers_along() {
+    let (mut doc, page, _) = setup();
+    let coil = place(&mut doc, page, "iec/coils/contactor", p(80.0, 80.0), false);
+    let feed = place(&mut doc, page, FEED_SYMBOL, p(240.0, 240.0), true);
+    state(&mut doc, "MB1", "L1");
+    let (a2, now) = (pin_pos(&doc, coil, "A2"), pin_pos(&doc, feed, "1"));
+    doc.transact("move", |tx| {
+        edit::transform(
+            tx,
+            &[novo_core::AnyId::Symbol(feed)],
+            edit::Transform::Move(p(a2.x - now.x, a2.y - now.y)),
+        )?;
+        edit::settle(tx, &[feed])
+    })
+    .unwrap();
+    let new = carried(&doc, feed).0;
+    assert_ne!(new, "L1");
+    assert_eq!(stated(&doc, "MB1"), Some(new));
 }
