@@ -452,7 +452,10 @@ fn a_statement_that_cannot_be_followed_is_reported() {
             let l1 = tx.add_potential("L1", Line)?;
             let f = feed(tx, page, 0.0, l1);
             tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, 0))?;
-            tx.add_potential("24V", DcPositive)?;
+            let dc = tx.add_potential("24V", DcPositive)?;
+            feed(tx, page, 40.0, dc);
+            // A name left behind by a rename: the potential is there, nothing draws it.
+            tx.add_potential("24V.old", DcPositive)?;
             tx.add_potential("N", novo_core::PotentialKind::Neutral)?;
             Ok(())
         })
@@ -464,8 +467,12 @@ fn a_statement_that_cannot_be_followed_is_reported() {
     };
     assert_eq!(problems(DRIVE, "24V"), []);
     assert_eq!(
-        problems(DRIVE, "24V, 24V.X, N"),
-        [UnknownName("24V.X".to_owned()), UnknownName("N".to_owned())]
+        problems(DRIVE, "24V, 24V.X, 24V.old, N"),
+        [
+            UnknownName("24V.X".to_owned()),
+            UnknownName("24V.old".to_owned()),
+            UnknownName("N".to_owned())
+        ]
     );
     assert_eq!(problems("iec/signalling/lamp", "24V"), [NotADrive]);
 }

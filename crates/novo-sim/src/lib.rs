@@ -64,7 +64,7 @@ pub use loads::{is_load, loads_on};
 
 use std::collections::{HashSet, VecDeque};
 
-use novo_core::{DeviceId, Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
+use novo_core::{DeviceId, Endpoint, NetId, Netlist, PotentialId, Project, SymbolId, SymbolRole};
 
 /// Which switched poles are closed: `(symbol, group index into
 /// `SymbolInstance::pass_through`)`. Everything not listed is open, so the
@@ -542,13 +542,22 @@ pub fn own_supply_problems(project: &Project) -> Vec<(DeviceId, OwnSupplyProblem
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
             if !project
                 .potentials()
-                .any(|p| p.name == name && can_be_own_supply(p.kind))
+                .any(|p| p.name == name && can_be_own_supply(p.kind) && is_drawn(project, p.id))
             {
                 out.push((device, OwnSupplyProblem::UnknownName(name.to_owned())));
             }
         }
     }
     out
+}
+
+/// Whether anything in the drawing still gives a net this potential.
+fn is_drawn(project: &Project, id: PotentialId) -> bool {
+    project.symbols().any(|s| {
+        matches!(&s.role, SymbolRole::PotentialFeed { potential } if *potential == id)
+            || s.feeds.iter().any(|f| f.potential == id)
+    }) || project.wires().any(|w| w.potential == Some(id))
+        || project.terminals().any(|t| t.feed == Some(id))
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired

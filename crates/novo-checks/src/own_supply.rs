@@ -15,7 +15,7 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
         let tag = tag_of(project, device);
         let message = match problem {
             OwnSupplyProblem::UnknownName(name) => format!(
-                "{tag} states `{name}` as its own supply, but the project has no supply of that \
+                "{tag} states `{name}` as its own supply, but the drawing has no supply of that \
                  name. The simulation ignores it: correct the {key} property or name the \
                  potential.",
                 key = novo_sim::OWN_SUPPLY_KEY
