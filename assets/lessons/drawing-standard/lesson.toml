@@ -19,7 +19,7 @@
 
 format = 1
 id = "drawing-standard"
-version = 1
+version = 2
 status = "early"
 title = "IEC or NFPA-style symbols: the symbol set of a project"
 title_nl = "IEC- of NFPA-stijl symbolen: de symboolset van een project"

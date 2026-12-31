@@ -1301,7 +1301,14 @@ fn outputs_of_the_starter() {
         .into_iter()
         .map(|pr| format!("{:?}: {}", pr.kind, pr.message))
         .collect();
-    assert!(problems.is_empty(), "{problems:?}");
+    // The starter has no cable data, so two checks are listed as not done; nothing else is found.
+    assert_eq!(
+        problems,
+        [
+            "NotChecked: 1 device not checked for earth fault: fault loop unknown",
+            "NotChecked: 2 devices not checked for cable rating: no cross-section on the wires",
+        ]
+    );
 
     for device in p.devices() {
         let refs = p.cross_references(device.id);

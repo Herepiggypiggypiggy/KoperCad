@@ -21,7 +21,7 @@ fn issuing_proposes_the_index_and_keeps_a_snapshot() {
         &mut session,
         IndexRule::Letters,
         "2026-10-15",
-        "TV",
+        "AB",
         "First",
     )
     .unwrap();
@@ -39,7 +39,7 @@ fn issuing_proposes_the_index_and_keeps_a_snapshot() {
         &mut session,
         IndexRule::Letters,
         "2026-10-16",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();
@@ -60,7 +60,7 @@ fn a_typed_index_and_a_taken_index() {
         &mut session,
         "Rev 1".into(),
         "2026-10-15",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();
@@ -71,7 +71,7 @@ fn a_typed_index_and_a_taken_index() {
         &mut session,
         IndexRule::Letters,
         "2026-10-16",
-        "TV",
+        "AB",
         "",
     )
     .unwrap_err();
@@ -82,7 +82,7 @@ fn a_typed_index_and_a_taken_index() {
         &mut session,
         "Rev 1".into(),
         "2026-10-16",
-        "TV",
+        "AB",
         "",
     )
     .unwrap_err();
@@ -99,7 +99,7 @@ fn a_note_is_kept_with_the_revision_and_blank_keeps_none() {
         &mut session,
         "A".into(),
         "2026-10-15",
-        "TV",
+        "AB",
         "First",
         "Customer asked for a second motor",
     )
@@ -109,7 +109,7 @@ fn a_note_is_kept_with_the_revision_and_blank_keeps_none() {
         &mut session,
         "B".into(),
         "2026-10-16",
-        "TV",
+        "AB",
         "Second",
         "  ",
     )

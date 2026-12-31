@@ -336,7 +336,7 @@ pub(super) fn branch_protector(
             continue;
         }
         let device = symbol_device(x)?;
-        if let Some(rated) = e.project.rated_current_a(device).filter(|a| *a > 0.0) {
+        if let Some(rated) = crate::calc_checks::rating_a(e.project, device).filter(|a| *a > 0.0) {
             return Some((id, device, rated));
         }
     }

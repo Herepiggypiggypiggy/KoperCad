@@ -35,7 +35,11 @@ impl Plant {
 
     /// The window title and the heading of the count choice.
     pub fn window_title(self) -> &'static str {
-        self.project_name()
+        match self {
+            // Short enough for a docked pane's header (PW-C-057).
+            Plant::ControlCentre => "New MCC project",
+            Plant::PumpStation => self.project_name(),
+        }
     }
 
     pub fn count_label(self) -> &'static str {

@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui;
 
-use super::NovoApp;
+use super::{Level, NovoApp};
 
 /// The view a frame was spent in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +46,17 @@ pub(crate) const LOG_GAP: Duration = Duration::from_secs(30);
 /// Frames at the start of a run that are not counted: fonts and the first
 /// layout make them slow on every computer.
 const WARM_UP: u64 = 10;
+
+/// After this many slow frames in one run the program says once, ever, what
+/// can lighten the load.
+const SUGGEST_AFTER: u64 = 60;
+
+/// The key the suggestion is remembered under, with the other hints ("Show
+/// hints again" brings it back).
+const SUGGESTED: &str = "slow_computer";
+
+const SUGGESTION: &str = "This computer draws slowly here. Preferences > Animations: Light \
+                          redraws moving things half as often, and Reduce motion stops them.";
 
 /// The budget of `view`.
 pub(crate) fn budget(view: Screen) -> Duration {
@@ -112,6 +123,11 @@ impl FrameLog {
         v.logged = Some(now);
         v.unlogged = 0;
         Some(line)
+    }
+
+    /// The slow frames of this run, over all views.
+    fn slow_total(&self) -> u64 {
+        self.views.iter().map(|v| v.slow).sum()
     }
 
     /// The lines of the problem report; empty when no frame was slow.
@@ -212,17 +228,50 @@ impl NovoApp {
             });
     }
 
+    /// How big the open project is, for a slow-frame line: a slow view on a
+    /// small project is another problem than on a large one. Names nothing.
+    fn project_size(&self) -> String {
+        let Some(document) = self.backend.document() else {
+            return String::new();
+        };
+        let project = document.project();
+        format!(
+            "; project of {} pages and {} symbols",
+            project.pages().count(),
+            project.symbols().count()
+        )
+    }
+
     /// Counts the UI pass that took `took`.
     pub(crate) fn note_frame(&mut self, took: Duration) {
         let view = self.frame_view();
         if self.wb.shell.frame_readout.on {
             self.wb.shell.frame_readout.note(view, took);
         }
-        if let Ok(mut log) = LOG.lock()
-            && let Some(line) = log.note(view, took, Instant::now())
-        {
-            log::warn!("{line}");
+        let mut slow = 0;
+        if let Ok(mut log) = LOG.lock() {
+            if let Some(line) = log.note(view, took, Instant::now()) {
+                log::warn!("{line}{}", self.project_size());
+            }
+            slow = log.slow_total();
         }
+        // An unoptimised build is slow on any computer, and a scripted run is
+        // not a person.
+        if !cfg!(debug_assertions) && !crate::control::still_pictures() {
+            self.suggest_lighter_drawing(slow);
+        }
+    }
+
+    fn suggest_lighter_drawing(&mut self, slow_frames: u64) {
+        if slow_frames < SUGGEST_AFTER
+            || self.settings.light_animation
+            || self.settings.reduce_motion
+            || self.settings.hints_seen.contains_key(SUGGESTED)
+        {
+            return;
+        }
+        self.settings.hints_seen.insert(SUGGESTED.to_owned(), 1);
+        self.message(Level::Warning, SUGGESTION);
     }
 }
 
@@ -292,5 +341,33 @@ mod tests {
             log.summary(),
             "Slow frames in Reports: 1 over 50 ms, worst 200 ms\n"
         );
+    }
+
+    #[test]
+    fn the_size_of_the_project_is_counts_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        assert_eq!(d.app.project_size(), "");
+        d.app.open_example();
+        d.frame();
+        let size = d.app.project_size();
+        assert!(size.starts_with("; project of "), "{size}");
+        assert!(size.ends_with(" symbols"), "{size}");
+    }
+
+    #[test]
+    fn a_slow_computer_is_told_once_and_not_while_already_light() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        let said = |app: &NovoApp| app.messages.iter().filter(|m| m.text == SUGGESTION).count();
+        d.app.suggest_lighter_drawing(SUGGEST_AFTER - 1);
+        assert_eq!(said(&d.app), 0);
+        d.app.settings.light_animation = true;
+        d.app.suggest_lighter_drawing(SUGGEST_AFTER);
+        assert_eq!(said(&d.app), 0);
+        d.app.settings.light_animation = false;
+        d.app.suggest_lighter_drawing(SUGGEST_AFTER);
+        d.app.suggest_lighter_drawing(SUGGEST_AFTER + 1);
+        assert_eq!(said(&d.app), 1);
     }
 }

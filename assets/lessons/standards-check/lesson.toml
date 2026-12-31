@@ -105,7 +105,7 @@ how_nl = [
 ]
 point = { ui = "standards.inputs" }
 expect = { clicked = "standards.inputs" }
-solve = [ { ui_click = "standards.inputs" } ]
+solve = [ { ui_click = "standards.inputs" }, { key = "Escape" } ]
 
 [[step]]
 id = "assumptions"
@@ -131,7 +131,7 @@ how_nl = [
 ]
 point = { ui = "standards.calculations" }
 expect = { clicked = "standards.calculations" }
-solve = [ { command = "check.electrical_inputs" }, { ui_click = "standards.calculations" } ]
+solve = [ { ui_click = "standards.calculations" } ]
 
 [[step]]
 id = "save"
@@ -141,11 +141,11 @@ text = "{ui:standards.save_pdf} writes the report next to the project file (in D
 text_nl = "{ui:standards.save_pdf} schrijft het rapport naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Er is ook een webpagina die op A4 print en Copy as Markdown voor een mail. De mededeling bovenaan zegt dat het de ingenieur helpt en niets certificeert. Laat die zin staan."
 how = [
   "Press {ui:standards.save_pdf}. A toast names the file.",
-  "Open the PDF and check the notice on the first page.",
+  "Open the PDF and check the notice under What this report is.",
 ]
 how_nl = [
   "Druk op {ui:standards.save_pdf}. Een melding noemt het bestand.",
-  "Open de pdf en controleer de mededeling op de eerste pagina.",
+  "Open de pdf en controleer de mededeling onder What this report is.",
 ]
 point = { ui = "standards.save_pdf" }
 expect = { clicked = "standards.save_pdf" }

@@ -1908,7 +1908,7 @@ impl NovoApp {
             mode.save_view = false;
             mode.notice = Some(
                 if views::save(&mut self.settings.camera_views, &mode.view.camera) {
-                    "View saved: Views menu in the 3D toolbar"
+                    "View saved: Views menu in the 3D view pane"
                 } else {
                     "The Views menu holds twelve views: forget one first"
                 },
@@ -2397,7 +2397,8 @@ impl NovoApp {
             };
             mode.menu = Some(PlateMenu::new(Face::View3d, target, pos));
         }
-        if let Some(command) = super::cabinet::menu::show(ui.ctx(), &mut mode.menu) {
+        if let Some(command) = super::cabinet::menu::show(ui.ctx(), &mut mode.menu, &self.wb.keymap)
+        {
             self.wb.queued.push(command);
         }
         if let Some(items) = &out.marquee {
@@ -2813,6 +2814,12 @@ fn heat_strip_placeholder(ui: &mut egui::Ui) {
                     );
                     ui.add_space(14.0);
                 }
+                // Empty bars alone read as a broken legend (PW-C-085).
+                ui.label(
+                    egui::RichText::new("The scales fill when a run finishes")
+                        .small()
+                        .color(pal.text_secondary),
+                );
             });
         });
 }

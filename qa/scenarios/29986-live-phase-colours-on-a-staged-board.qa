@@ -5,7 +5,7 @@ fresh
 wait 10
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
 wait 20
 key ctrl+k
 wait 6

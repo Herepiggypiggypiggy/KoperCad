@@ -67,8 +67,8 @@ The motor lands on strip -X1; External is the field side.
 text_nl = """
 De motor komt aan op strook -X1; External is de veldzijde.
 """
-how = ["If the drawer is closed, open {ui:menu.View} and choose {ui:cmd.view.terminals_drawer}. Choose **=A1+CAB-X1** in the box at the top left of the drawer.", "Read row 1 and pick where it goes in the field."]
-how_nl = ["Is de lade dicht, open dan {ui:menu.View} en kies {ui:cmd.view.terminals_drawer}. Kies **=A1+CAB-X1** in het vak linksboven in de lade.", "Lees regel 1 en kies waar hij in het veld heen gaat."]
+how = ["If the drawer is closed, press {key:view.terminals_drawer}, or click the Terminals icon in the bar at the bottom. Choose **=A1+CAB-X1** in the box at the top left of the drawer.", "Read row 1 and pick where it goes in the field."]
+how_nl = ["Is de lade dicht, druk dan op {key:view.terminals_drawer} of klik op het icoon Terminals in de balk onderin. Kies **=A1+CAB-X1** in het vak linksboven in de lade.", "Lees regel 1 en kies waar hij in het veld heen gaat."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]

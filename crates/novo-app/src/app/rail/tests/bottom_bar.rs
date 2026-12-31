@@ -195,3 +195,16 @@ fn show_switches_part_numbers_and_cross_references_and_brings_them_back() {
     d.app.rail_click(&ctx, "rail.show_part_numbers");
     assert_eq!(d.app.settings.part_numbers_off, !was);
 }
+
+#[test]
+fn a_lesson_can_point_at_a_button_that_left_the_menus() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let (_dir, d) = open(size);
+        let id = "cmd.view.terminals_drawer";
+        let at = d
+            .app
+            .learn_anchor(id)
+            .unwrap_or_else(|| panic!("{size:?} no anchor for {id}"));
+        assert!(at.top() > size.y - 80.0, "{size:?} {id} {at:?}");
+    }
+}

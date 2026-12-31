@@ -139,6 +139,10 @@ pub struct PageSpec {
 pub struct StripSpec {
     pub tag: String,
     pub blocks: usize,
+    /// No terminal block holds the cable of this strip: it lands on the device, so the strip gets
+    /// no block part (the Problems list then says so, rather than a block that is too small).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
     /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
     /// than the usual UT 2,5.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -346,6 +350,10 @@ pub enum Element {
         #[serde(default = "default_terminal")]
         symbol: String,
         at: [f64; 2],
+        /// Order number of the Phoenix Contact block this terminal is made of, where it differs
+        /// from the strip's (a larger cable needs a larger block).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        part: Option<String>,
     },
     Junction {
         page: String,
@@ -475,6 +483,11 @@ pub enum Block {
         /// The section (`+CAB2`) the supply sits in; the example's own cabinet when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         location: Option<String>,
+        /// Rating in A of the main switch behind the terminals. When given, the supply terminals
+        /// are the block that holds the cable and this current (`novo_parts::pick_terminal`),
+        /// not the strip's standard block.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        protection_a: Option<f64>,
     },
     /// A direct-on-line motor feeder in a column of a page: motor protection breaker `Q{n}`,
     /// contactor `K{n}`, motor terminals `{n}U..{n}PE` on `strip`, the motor `M{n}` in the field and

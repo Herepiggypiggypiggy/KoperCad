@@ -17,9 +17,9 @@ Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH
 1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
-The whole list (about 1,500 runs, roughly 9 hours on one 4-core machine) runs every night on main as eight shards
-(`.github/workflows/full-qa.yml`, `--slow --shard N/8`, so the sweeps too; by hand: Actions > Full QA). A red shard names scenarios that fail
-on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
+The whole list (2,900 scenarios, more than 45 hours on one 4-core machine by estimate) runs every day on main as
+sixteen shards, at most four at a time, sweeps too (`.github/workflows/full-qa.yml`, `--slow --shard N/16`; by hand:
+Actions > Full QA). A red shard names scenarios that fail on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
 `--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
 `wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
 and the run prints a warning. The run deletes its profile and project-copy folders in the
@@ -109,6 +109,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `click_row cable.list "=PLC-W4"` | a click on the middle of the row of a list a lesson names by its anchor id (`list_row` in a lesson, left click), whose text holds the words given, read from `learn_rows` in the scene dump. Fails when no such row is on screen |
 | `move_text "Label" [Role] [#n]` | put the pointer on the widget with that label (the same lookup as `click_text`) and leave it there, so a `shot` or `expect_scene` sees the hover (a tag, a tooltip) |
 | `hold_text "Label" [Role] [#n] [@0.8]`, `release` | press at the enabled widget with that label (the same lookup as `click_text`) and keep the button down; `release` lets go at the same point. For the Live card's "Hold to press" buttons, which move when the card docks, floats or steps aside: aim by label, not by window point. `@0.8` presses at that fraction of the widget's height instead of its centre (a Controller rocker stack, labelled "Hoist Up": 0.42 is its first zone, 0.81 its second). The button must be on screen and not under another window |
+| `click_wire -F1:2 -K1:1 [shift]` | click the wire drawn between two pins on the open page, in the middle of its longest run (from the scene dump's `page_wires`) |
 | `click_badge -K1 [coil\|output\|shift\|N]`, `hold_badge -S1 [N]` | click or hold a live-view badge by device tag: the pole badge (group `N`, default 0; `shift` for one pole), the `coil` badge or a PLC `output` badge. Found in the scene dump's `live_badges` (page millimetres to window points), so it needs the live view on. `hold_badge` keeps the button down like `hold_text`, `release` lets go. The generated lesson walks use `click_badge` for `live_pole` (non-button) and `live_coil`; a held button keeps `hold_device` |
 | `ensure_visible "Label" "Header"` | when no enabled widget has the first label, click the second (the header of a folded section, for the Live card's "Hold to press" buttons); does nothing when the label is already on screen |
 | `double_click X Y` | two quick clicks at a window point |

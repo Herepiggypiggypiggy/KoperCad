@@ -5,6 +5,7 @@ mod assign_ratings;
 mod cadmatch_real;
 mod catalog_ratings;
 mod catalog_roles;
+mod catalog_twice;
 mod circuit_library;
 mod dataportal;
 mod describe;

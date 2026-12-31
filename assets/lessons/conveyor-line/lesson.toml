@@ -6,6 +6,11 @@
 #   -K6 star timer, -M2, -S4 stop, -S5 start. Safety: -S6 e-stop (2 channels),
 #   -S7 reset, -K7 safety relay, -K8 and -K9 contactors. PLC inputs: -A1 supply,
 #   -A2 input card, -S8 start, -S9 stop, -S10 key switch, -B1 float switch.
+# Safety stop: -K8 and -K9 have their three main contacts in series in the one supply of both
+#   motor pages (L1S, L2S, L3S), a 13-14 contact each in series in the control supply (LS, behind
+#   the breaker -F7) and a
+#   21-22 contact each in series before -S7, so the emergency stop stops both motors, neither
+#   release nor reset restarts them, and a welded contactor blocks the reset.
 # Faults: -S1:12 to -F2:95 (conveyor), -K4:22 to -K5:A1 (mixer), -S7:14 to -K7:S34 (safety).
 format = 1
 id = "conveyor-line"
@@ -17,8 +22,8 @@ title = "A whole machine: the conveyor line"
 title_nl = "Een hele machine: de transportlijn"
 summary = "A reversing conveyor, a star-delta mixer, an emergency stop and a PLC input card on four pages. Three faults hide on three pages: find them with the problem list, repair them, try the machine and check it before you hand it over."
 summary_nl = "Een omkeerbare transportband, een ster-driehoekmixer, een noodstop en een PLC-ingangskaart op vier pagina's. Drie fouten zitten op drie pagina's: vind ze met de probleemlijst, herstel ze, probeer de machine en controleer hem voor je hem overdraagt."
-explain = "Real machines are the same small circuits you met one at a time, on several pages, sharing a supply. Faults show up first as open pins in the problem list, then in the live view. The three repairs here were: the stop button was not wired to the overload contact on the conveyor (no control supply), the delta contactor's interlock was not wired to the star coil on the mixer, and the reset button was not wired to the safety relay. The Standards check and the handover gate are what you run last, because they look at the whole project."
-explain_nl = "Echte machines zijn dezelfde kleine schema's die je een voor een zag, op meerdere pagina's met een gedeelde voeding. Fouten verschijnen eerst als open pennen in de probleemlijst, daarna in de live-weergave. De drie herstellingen hier waren: de stopknop was niet met het overbelastingscontact verbonden op de transportband (geen stuurspanning), de blokkering van de driehoekcontactor was niet met de sterspoel verbonden op de mixer, en de resetknop was niet met het veiligheidsrelais verbonden. De normencontrole en de overdrachtscontrole voer je als laatste uit, omdat ze naar het hele project kijken."
+explain = "Real machines are the same small circuits you met one at a time, on several pages, sharing a supply. Faults show up first as open pins in the problem list, then in the live view. The three repairs here were: the stop button was not wired to the overload contact on the conveyor (no control supply), the delta contactor's interlock was not wired to the star coil on the mixer, and the reset button was not wired to the safety relay. The emergency stop works because the contacts of -K8 and -K9 sit in the supply of both motors, not just because their coils drop out. The Standards check and the handover gate are what you run last, because they look at the whole project."
+explain_nl = "Echte machines zijn dezelfde kleine schema's die je een voor een zag, op meerdere pagina's met een gedeelde voeding. Fouten verschijnen eerst als open pennen in de probleemlijst, daarna in de live-weergave. De drie herstellingen hier waren: de stopknop was niet met het overbelastingscontact verbonden op de transportband (geen stuurspanning), de blokkering van de driehoekcontactor was niet met de sterspoel verbonden op de mixer, en de resetknop was niet met het veiligheidsrelais verbonden. De noodstop werkt doordat de contacten van -K8 en -K9 in de voeding van beide motoren zitten, niet alleen doordat hun spoelen afvallen. De normencontrole en de overdrachtscontrole voer je als laatste uit, omdat ze naar het hele project kijken."
 track = "machines"
 paths = [{ id = "machine-builder", order = 50 }]
 order = 100
@@ -35,10 +40,10 @@ id = "tour"
 title = "The machine on four pages"
 title_nl = "De machine op vier pagina's"
 text = """
-Open the page list. “Conveyor” has a reversing starter, “Mixer” a star-delta starter, “Safety” a two-channel emergency stop on a safety relay and “PLC inputs” a 24 V input card with four field devices. Every page is fed from its own supply points. This project was assembled from the program's own starter macros, so you can place the same circuits in your own projects.
+Open the page list. “Conveyor” has a reversing starter, “Mixer” a star-delta starter, “Safety” an emergency stop on a safety relay with two contactors, and “PLC inputs” a 24 V input card with four field devices (a normally closed stop button, so a broken wire stops the machine). Both motor pages are fed through **-K8** and **-K9**: L1S, L2S, L3S and LS lead back to Safety.
 """
 text_nl = """
-Open de paginalijst. “Conveyor” heeft een omkeerstarter, “Mixer” een ster-driehoekstarter, “Safety” een tweekanaals noodstop op een veiligheidsrelais en “PLC inputs” een 24 V-ingangskaart met vier veldapparaten. Elke pagina wordt gevoed vanuit zijn eigen voedingspunten. Dit project is samengesteld uit de eigen startermacro's van het programma, dus je kunt dezelfde schema's in je eigen projecten plaatsen.
+Open de paginalijst. “Conveyor” heeft een omkeerstarter, “Mixer” een ster-driehoekstarter, “Safety” een noodstop op een veiligheidsrelais met twee contactoren en “PLC inputs” een 24 V-ingangskaart met vier veldapparaten (de stopknop is een verbreekcontact, zodat een draadbreuk de machine stopt). Beide motorpagina's worden via de contactoren **-K8** en **-K9** gevoed: de namen L1S, L2S, L3S en LS leiden terug naar de pagina Safety.
 """
 
 [[step]]
@@ -82,6 +87,32 @@ pause = true
 solve = [ { command = "check.next_problem" } ]
 
 [[step]]
+id = "safety"
+title = "Safety: the relay cannot reset"
+title_nl = "Veiligheid: het relais kan niet resetten"
+text = """
+**Goal:** on the Safety page the reset button **-S7** must reach the relay **-K7** at its reset input S34. That link is missing, so the relay can never be armed and no motor can run. Draw the wire from **-S7** pin 14 to **-K7** pin S34. The button is fed through contacts of **-K8** and **-K9**: a contactor that stuck closed would block the reset. Never bridge a channel of the relay.
+"""
+text_nl = """
+**Doel:** op de pagina Safety moet de resetknop **-S7** het relais **-K7** bereiken op zijn reset-ingang S34. Die schakel ontbreekt, dus het relais kan nooit worden ingeschakeld en geen motor kan draaien. Teken de draad van **-S7** pen 14 naar **-K7** pen S34. De knop wordt gevoed via contacten van **-K8** en **-K9**: een vastgelaste contactor zou de reset blokkeren. Overbrug nooit een kanaal van het relais.
+"""
+hints = [
+  "Open the Safety page. The reset button has one wire; its other side is open.",
+  "-S7 pin 14 and -K7 pin S34 are both open.",
+  "Draw a wire from -S7 pin 14 to -K7 pin S34.",
+]
+hints_nl = [
+  "Open de pagina Safety. De resetknop heeft een draad; zijn andere kant is open.",
+  "-S7 pen 14 en -K7 pen S34 zijn allebei open.",
+  "Trek een draad van -S7 pen 14 naar -K7 pen S34.",
+]
+point = { at = { device = "-K7", pin = "S34" } }
+how = ["Drag from **-S7** pin 14 to **-K7** pin S34."]
+how_nl = ["Sleep van **-S7** pen 14 naar **-K7** pen S34."]
+expect = { wire = { from = "-S7:14", to = "-K7:S34" } }
+solve = [ { page = "Safety" }, { wire = ["-S7:14", "-K7:S34"] } ]
+
+[[step]]
 id = "conveyor"
 title = "Conveyor: no control supply"
 title_nl = "Transportband: geen stuurspanning"
@@ -110,22 +141,24 @@ id = "forward"
 title = "Run the conveyor"
 title_nl = "Laat de band lopen"
 text = """
-**Goal:** switch the live view on, then press forward (**-S2**) and let go: **-K1** holds itself in. The reverse button **-S3** would now do nothing until you press stop, because of the interlock you know from the reversing lesson.
+**Goal:** switch the live view on. Nothing can run until the safety relay is reset: click **-S7** on the Safety page. Then, on the Conveyor page, press forward (**-S2**) and let go: **-K1** holds itself in. The reverse button **-S3** would now do nothing until you press stop, because of the interlock you know from the reversing lesson.
 """
 text_nl = """
-**Doel:** zet de live-weergave aan, druk op vooruit (**-S2**) en laat los: **-K1** houdt zichzelf vast. De omkeerknop **-S3** doet nu niets tot je op stop drukt, vanwege de blokkering die je kent van de omkeerles.
+**Doel:** zet de live-weergave aan. Niets kan draaien voordat het veiligheidsrelais gereset is: klik op **-S7** op de pagina Safety. Druk dan op de pagina Conveyor op vooruit (**-S2**) en laat los: **-K1** houdt zichzelf vast. De omkeerknop **-S3** doet nu niets tot je op stop drukt, vanwege de blokkering die je kent van de omkeerles.
 """
 how = [
   "Press {key:sim.live}. The live view works on the page you are looking at.",
-  "Press **-S2** and let go.",
+  "Open the Safety page and press **-S7**.",
+  "Open the Conveyor page, press **-S2** and let go.",
 ]
 how_nl = [
   "Druk op {key:sim.live}. De live-weergave werkt op de pagina waar je naar kijkt.",
-  "Druk op **-S2** en laat los.",
+  "Open de pagina Safety en druk op **-S7**.",
+  "Open de pagina Conveyor, druk op **-S2** en laat los.",
 ]
 point = { at = { device = "-S2" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { coil_on = "-K2" } }, { not = { pole_closed = "-S2" } } ] }
-solve = [ { command = "sim.live" }, { live_pole = { device = "-S2" } } ]
+solve = [ { command = "sim.live" }, { page = "Safety" }, { live_pole = { device = "-S7" } }, { page = "Conveyor" }, { live_pole = { device = "-S2" } } ]
 
 [[step]]
 id = "mixer"
@@ -158,65 +191,49 @@ id = "mixer-start"
 title = "Start the mixer in star"
 title_nl = "Start de mixer in ster"
 text = """
-**Goal:** press and hold start (**-S5**). The line contactor **-K3** and the star contactor **-K5** pull in, the delta contactor **-K4** stays out until the timer has counted.
+**Goal:** switch the live view on, reset the relay with **-S7** again, then on the Mixer page press and hold start (**-S5**). The line contactor **-K3** and the star contactor **-K5** pull in, the delta contactor **-K4** stays out until the timer has counted.
 """
 text_nl = """
-**Doel:** houd start (**-S5**) ingedrukt. De lijncontactor **-K3** en de stercontactor **-K5** trekken aan, de driehoekcontactor **-K4** blijft uit tot de timer geteld heeft.
+**Doel:** zet de live-weergave aan, reset het relais opnieuw met **-S7** en houd dan op de pagina Mixer start (**-S5**) ingedrukt. De lijncontactor **-K3** en de stercontactor **-K5** trekken aan, de driehoekcontactor **-K4** blijft uit tot de timer geteld heeft.
 """
 point = { at = { device = "-S5" } }
-how = ["Press {key:sim.live} to switch the live view on again.", "Press and hold start (**-S5**)."]
-how_nl = ["Druk op {key:sim.live} om de live-weergave weer aan te zetten.", "Houd start (**-S5**) ingedrukt."]
+how = ["Press {key:sim.live} to switch the live view on again.", "Open the Safety page and press **-S7**.", "Open the Mixer page, then press and hold start (**-S5**)."]
+how_nl = ["Druk op {key:sim.live} om de live-weergave weer aan te zetten.", "Open de pagina Safety en druk op **-S7**.", "Open de pagina Mixer en houd start (**-S5**) ingedrukt."]
 expect = { all = [ { coil_on = "-K3" }, { coil_on = "-K5" }, { not = { coil_on = "-K4" } } ] }
-solve = [ { command = "sim.live" }, { live_pole = { device = "-S5" } } ]
+solve = [ { command = "sim.live" }, { page = "Safety" }, { live_pole = { device = "-S7" } }, { page = "Mixer" }, { live_pole = { device = "-S5" } } ]
 
 [[step]]
-id = "safety"
-title = "Safety: the relay cannot reset"
-title_nl = "Veiligheid: het relais kan niet resetten"
+id = "estop"
+title = "Press the emergency stop"
+title_nl = "Druk op de noodstop"
 text = """
-**Goal:** on the Safety page the reset button **-S7** must reach the relay **-K7** at its reset input S34. The link is missing, so the relay can never be armed. Draw the wire from **-S7** pin 14 to **-K7** pin S34. Do not bridge any of the relay's channels.
+**Goal:** with the mixer running, press the emergency stop **-S6** on the Safety page. The relay drops **-K8** and **-K9**, which cut the phases and the control supply of both motor pages. Then release it and reset with **-S7**: the two contactors pull in, but no motor starts until you press a start button again. A reset must never restart a machine.
 """
 text_nl = """
-**Doel:** op de pagina Safety moet de resetknop **-S7** het relais **-K7** bereiken op zijn reset-ingang S34. De schakel ontbreekt, dus het relais kan nooit worden ingeschakeld. Teken de draad van **-S7** pen 14 naar **-K7** pen S34. Overbrug nooit een kanaal van het relais.
+**Doel:** terwijl de mixer draait, druk je op de noodstop **-S6** op de pagina Safety. Het relais schakelt **-K8** en **-K9** af, die de fasen en de stuurspanning van beide motorpagina's onderbreken. Ontgrendel hem dan en reset met **-S7**: de twee contactoren trekken aan, maar geen motor start tot je weer op een startknop drukt. Een reset mag een machine nooit herstarten.
 """
-hints = [
-  "Open the Safety page. The reset button has one wire; its other side is open.",
-  "-S7 pin 14 and -K7 pin S34 are both open.",
-  "Draw a wire from -S7 pin 14 to -K7 pin S34.",
+point = { at = { device = "-S6" } }
+how = [
+  "Open the Safety page and press **-S6**.",
+  "To see that nothing restarts, press **-S6** again to release it, then press **-S7** and open the Mixer page.",
 ]
-hints_nl = [
-  "Open de pagina Safety. De resetknop heeft een draad; zijn andere kant is open.",
-  "-S7 pen 14 en -K7 pen S34 zijn allebei open.",
-  "Trek een draad van -S7 pen 14 naar -K7 pen S34.",
+how_nl = [
+  "Open de pagina Safety en druk op **-S6**.",
+  "Om te zien dat niets herstart: druk nog eens op **-S6** om hem te ontgrendelen, druk dan op **-S7** en open de pagina Mixer.",
 ]
-point = { at = { device = "-K7", pin = "S34" } }
-how = ["Press {key:sim.live} to switch the live view off again.", "Drag from **-S7** pin 14 to **-K7** pin S34."]
-how_nl = ["Druk op {key:sim.live} om de live-weergave weer uit te zetten.", "Sleep van **-S7** pen 14 naar **-K7** pen S34."]
-expect = { wire = { from = "-S7:14", to = "-K7:S34" } }
-solve = [ { command = "sim.live" }, { page = "Safety" }, { wire = ["-S7:14", "-K7:S34"] } ]
-
-[[step]]
-id = "plc"
-title = "The PLC inputs"
-title_nl = "De PLC-ingangen"
-text = """
-Open the “PLC inputs” page: a start button, a stop button (wired normally closed so a broken wire stops the machine), a key switch and a float switch feed four inputs of the card **-A2**. Reading step: the program that uses these inputs is not part of this project.
-"""
-text_nl = """
-Open de pagina “PLC inputs”: een startknop, een stopknop (verbreekcontact, zodat een draadbreuk de machine stopt), een sleutelschakelaar en een vlotterschakelaar voeden vier ingangen van de kaart **-A2**. Leesstap: het programma dat deze ingangen gebruikt maakt geen deel uit van dit project.
-"""
-expect = { page = "PLC inputs" }
-solve = [ { page = "PLC inputs" } ]
+expect = { all = [ { live = true }, { not = { coil_on = "-K8" } }, { not = { coil_on = "-K3" } } ] }
+pause = true
+solve = [ { page = "Safety" }, { live_pole = { device = "-S6" } } ]
 
 [[step]]
 id = "standards"
 title = "Run the standards check on the whole project"
 title_nl = "Draai de normencheck voor het hele project"
 text = """
-Run the standards check on the whole machine. With IEC 60204-1 ticked it reports errors this teaching example leaves open: no supply disconnector for the motors and no fuse in the 24 V control circuit, besides spare contacts and parts not chosen. It checks the program's rules only; it is not a certification.
+Run the standards check on the whole machine. With IEC 60204-1 ticked it reports what this teaching example leaves open: errors for the missing supply disconnector for the motors, a warning for the missing fuse in the 24 V control circuit, besides spare contacts and parts not chosen. It checks the program's rules only; it is not a certification.
 """
 text_nl = """
-Voer de normencontrole uit op de hele machine. Met IEC 60204-1 aangevinkt meldt ze fouten die dit lesvoorbeeld openlaat: geen werkschakelaar voor de motoren en geen zekering in het 24 V-stuurcircuit, naast reservecontacten en niet gekozen onderdelen. Het zijn de regels van het programma, geen certificering.
+Voer de normencontrole uit op de hele machine. Met IEC 60204-1 aangevinkt meldt ze wat dit lesvoorbeeld openlaat: fouten voor de ontbrekende werkschakelaar voor de motoren, een waarschuwing voor de ontbrekende zekering in het 24 V-stuurcircuit, naast reservecontacten en niet gekozen onderdelen. Het zijn de regels van het programma, geen certificering.
 """
 how = [
   "Press {key:view.command_palette}, type **standards** and press Enter.",
@@ -261,10 +278,10 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You found three missing wires from the problem list, tried the repairs live, ran a standards check and looked at the handover gate. You can do the same on any line project.
+You found three missing wires from the problem list, tried the repairs live, saw the emergency stop cut both motors, ran a standards check and looked at the handover gate. You can do the same on any line project.
 """
 text_nl = """
-Je vond drie ontbrekende draden via de probleemlijst, probeerde de reparaties live uit, deed een normencontrole en bekeek de overdrachtscontrole. Dat kun je op elk bandproject.
+Je vond drie ontbrekende draden via de probleemlijst, probeerde de reparaties live uit, zag de noodstop beide motoren uitschakelen, deed een normencontrole en bekeek de overdrachtscontrole. Dat kun je op elk bandproject.
 """
 pause = true
 manual = "A reading step: the learner reads what they can do now, then presses Next."

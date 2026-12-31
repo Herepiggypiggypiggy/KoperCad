@@ -64,3 +64,5 @@ click_text "Next"
 wait 4
 expect "What you can do now"
 shot 08-done
+try click_text "Next"
+wait 12

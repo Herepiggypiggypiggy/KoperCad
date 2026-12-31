@@ -42,6 +42,8 @@ mod duplicate;
 mod dxf;
 mod electrical;
 mod electrical_plant;
+#[cfg(test)]
+mod electrical_typed_tests;
 mod emc;
 mod empty_export;
 mod enclosure_pick;

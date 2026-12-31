@@ -1124,7 +1124,7 @@ part proposals run on the members' sizing, automatic where one part fits.
 ### Revisions
 
 A **revision** is a deliberate issue of the drawing set: index, date,
-author and a one-line description ("B · 2026-10-15 · TV · Motor M3 added").
+author and a one-line description ("B · 2026-10-15 · AB · Motor M3 added").
 It is the checkpoint that saving is not (§3).
 
 **Making one.** "Issue revision" is one command and one undo step. It

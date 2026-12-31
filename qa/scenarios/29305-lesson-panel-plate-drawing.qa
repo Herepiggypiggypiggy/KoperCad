@@ -24,6 +24,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 02-select-t1-after
 check_layout
 note step 3 select-s0
@@ -33,6 +34,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 03-select-s0-after
 check_layout
 note step 4 rail-holes
@@ -80,6 +82,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 08-turn-t1-after
 check_layout
 note step 9 turn-back

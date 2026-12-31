@@ -1,0 +1,27 @@
+@title Windows check rows: "field sheet" is found, and PLC export says why it cannot run without cards
+@area Workflow
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# B7-799: the command search found nothing for "field sheet". B7-801: a PLC export with no cards
+# closed the Export screen with only a status line.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text field sheet
+wait 6
+expect "Commissioning"
+shot search
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text export centre
+wait 6
+key Enter
+wait 10
+text plc
+wait 8
+expect "Export PLC I/O list (CSV)"
+shot export-centre
+check_layout

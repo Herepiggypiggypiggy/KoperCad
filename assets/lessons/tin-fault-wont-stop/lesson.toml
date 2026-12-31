@@ -164,8 +164,8 @@ options_nl = [
   "De startknop -S1",
 ]
 answer = 3
-why = "The start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-S1: the tag is the short part."
+why_nl = "De fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-S1: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -258,8 +258,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which device, and why a fault like this goes unseen until someone tries to stop the machine.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it on paper for this one: which device, and why a fault like this goes unseen until someone tries to stop the machine.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welk apparaat, en waarom zo'n fout onopgemerkt blijft tot iemand de machine wil stoppen.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het op papier voor deze fout: welk apparaat, en waarom zo'n fout onopgemerkt blijft tot iemand de machine wil stoppen.
 """

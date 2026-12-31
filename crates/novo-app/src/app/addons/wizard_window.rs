@@ -341,7 +341,7 @@ pub(super) fn draw(
     } else {
         super::super::panel::modal(ctx, "addon_wizard", title, size, &mut run)
     };
-    (!modal.should_close(), done)
+    (!modal.should_close_keeping_clicks_outside(), done)
 }
 
 fn draw_body(

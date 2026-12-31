@@ -137,10 +137,10 @@ id = "add-shield"
 title = "Add the shield core"
 title_nl = "Voeg de schermader toe"
 text = """
-In the Shield row of **=PLC-W4** press {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
+In the Shield row of **=PLC-W4** press the {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. The cable list still counts four cores, because the screen carries no signal. One undo step undoes it.
 """
 text_nl = """
-Druk in de rij Shield van **=PLC-W4** op {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
+Druk in de rij Shield van **=PLC-W4** op de {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. De kabellijst telt nog steeds vier aders, omdat het scherm geen signaal voert. Eén undo-stap maakt het ongedaan.
 """
 how = [
   "Click **=PLC-W4** in the {ui:cable.list}.",
@@ -221,9 +221,11 @@ Open de EMC-controle nog eens. De bevinding **EMC-14** voor de analoge draad is 
 """
 how = [
   "Press {key:view.command_palette}, type emc check and press Enter.",
+  "Scroll the window to the row of rule buttons: **EMC-14** is no longer one of them.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ emc check en druk op Enter.",
+  "Scrol het venster naar de rij regelknoppen: **EMC-14** staat er niet meer bij.",
 ]
 point = { ui = "cmd.check.emc" }
 expect = { command = "check.emc" }

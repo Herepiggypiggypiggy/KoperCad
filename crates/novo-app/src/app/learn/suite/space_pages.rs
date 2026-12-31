@@ -42,11 +42,11 @@ pub(in crate::app) fn map_drawn_line() -> String {
 fn map_count(slot: usize, by: usize) {
     MAP_DRAWN[slot].fetch_add(by, std::sync::atomic::Ordering::Relaxed);
 }
-const NODE_R: f32 = 15.0;
+pub(in crate::app::learn) const NODE_R: f32 = 15.0;
 
 /// A circle of the path in one of its states.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Dot {
+pub(in crate::app::learn) enum Dot {
     Done,
     Current,
     Todo,
@@ -83,7 +83,13 @@ fn clipped(
     painter.galley(rect.min, galley, color);
 }
 
-fn paint_dot(painter: &egui::Painter, c: egui::Pos2, m: &Metal, dot: Dot, selected: bool) {
+pub(in crate::app::learn) fn paint_dot(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    m: &Metal,
+    dot: Dot,
+    selected: bool,
+) {
     match dot {
         Dot::Done => {
             painter.circle_filled(c, NODE_R, m.accent);

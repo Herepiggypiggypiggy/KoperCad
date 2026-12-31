@@ -17,6 +17,8 @@ fn input(phases: Phases, policy: RcdPolicy, earthing: Earthing) -> BoardInput {
         rcd_policy: policy,
         spare_share: 0.2,
         dwelling: true,
+        ze_ohm: 0.35,
+        electrode_ohm: 30.0,
     }
 }
 
@@ -493,5 +495,206 @@ fn a_residual_current_device_and_its_breakers_share_a_layout_group() {
     assert_eq!(
         group_of(&format!("-F{}", p.circuits[first].n)),
         Some(format!("F{}", 100 + g.n))
+    );
+}
+
+/// The Issues of a board built with this main fuse, only the incoming-supply ones.
+fn incoming_findings(main_a: f64) -> Vec<novo_checks::Problem> {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = main_a;
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+        .collect()
+}
+
+#[test]
+fn a_board_whose_demand_is_above_its_main_fuse_says_so_in_the_issues() {
+    let (inp, rows) = tight_input();
+    let demand = plan(&rows, &inp).unwrap().demand_a;
+    // The figure is kept to a tenth of an ampere: just above it passes, a whole ampere under warns.
+    let fits = incoming_findings(((demand * 10.0).ceil() / 10.0).max(10.0));
+    assert!(
+        fits.iter()
+            .all(|p| p.severity == novo_checks::Severity::Info),
+        "{fits:?}"
+    );
+    let short = incoming_findings((demand - 1.0).floor().max(10.0));
+    assert!(
+        short.iter().any(
+            |p| p.severity == novo_checks::Severity::Warning && p.message.contains("above the")
+        ),
+        "{short:?}"
+    );
+}
+
+#[test]
+fn the_two_example_boards_say_the_main_switch_rating_is_not_stated() {
+    for (inp, rows) in [
+        novo_examples::board::presets::apartment(),
+        novo_examples::board::presets::house_ev(),
+    ] {
+        let p = plan(&rows, &inp).unwrap();
+        let spec = novo_examples::board::spec(&p).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let got: Vec<_> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+            .collect();
+        // RR-4329-1: the main switch article states no short-circuit withstand, so the check says
+        // "not stated" (an information) and never compares the 6 kA of the breakers with it.
+        assert!(
+            got.iter()
+                .all(|p| p.severity == novo_checks::Severity::Info),
+            "{}: {got:?}",
+            inp.id
+        );
+        assert_eq!(got.len(), 1, "{}: {got:?}", inp.id);
+        assert!(
+            got[0]
+                .message
+                .starts_with("Short-circuit rating not stated")
+                && got[0].message.contains("no short-circuit withstand"),
+            "{}: {}",
+            inp.id,
+            got[0].message
+        );
+    }
+}
+
+/// The program's earth-fault study (disconnection times and the residual current rules) on the
+/// drawn boards: every circuit passes and the RCD rules find nothing, for both TN presets
+/// (a TT supply is not asserted: the study does not see a group RCD through the potential feeds the circuit sheets hang from, so it asks for an RCD in front: finding KQ-11). Ze and RA are planning values, so this proves the drawing carries
+/// what the study needs, not that a real supply is fine.
+#[test]
+fn the_earth_fault_study_passes_on_the_boards() {
+    use novo_checks::calc::circuit::Status;
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    use novo_examples::board::presets;
+    let (a, a_rows) = presets::apartment();
+    let (h, h_rows) = presets::house_ev();
+    for (inp, rows) in [(a, a_rows), (h, h_rows)] {
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let st = study(project, &project.netlist());
+        assert!(!st.is_empty(), "{}", inp.id);
+        for c in &st {
+            assert_eq!(
+                c.status,
+                Status::Pass,
+                "{} {}: {} (rcds {:?})",
+                inp.id,
+                c.tag,
+                c.text,
+                c.rcds
+                    .iter()
+                    .map(|r| (r.tag.clone(), r.idn_ma))
+                    .collect::<Vec<_>>()
+            );
+        }
+        let findings = rcd_findings(project, &st);
+        assert!(
+            findings.iter().all(|f| !f.error),
+            "{}: {:?}",
+            inp.id,
+            findings.iter().map(|f| &f.text).collect::<Vec<_>>()
+        );
+    }
+}
+
+/// PW-B-269: breakers are chosen for the fault current at the board. The parts library holds no
+/// modular breaker above 6 kA, so a higher figure refuses with the reason; it is never lowered.
+#[test]
+fn a_board_is_planned_at_6_ka_and_refused_at_10_and_20() {
+    for ka in [6.0, 10.0, 20.0] {
+        let mut inp = input(Phases::Three, RcdPolicy::Group, Earthing::TnS);
+        inp.short_circuit_ka = ka;
+        let got = plan(&house(), &inp);
+        if ka <= 6.0 {
+            assert!(got.is_ok(), "{ka} kA: {:?}", got.err());
+        } else {
+            let e = got.unwrap_err().to_string();
+            assert!(
+                e.contains(&format!("{ka:.1} kA")) && e.contains("parts library"),
+                "{ka} kA: {e}"
+            );
+        }
+    }
+}
+
+/// PW-B-239: a three-phase TT board with a solar inverter passes its own earth fault study.
+#[test]
+fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
+    use novo_checks::calc::circuit::Status;
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    for policy in [RcdPolicy::Group, RcdPolicy::Rcbo, RcdPolicy::Mixed] {
+        let mut rows = house();
+        rows.push(row("Solar inverter", "pv", 4000.0, 1, 12.0));
+        let inp = input(Phases::Three, policy, Earthing::Tt);
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let st = study(project, &project.netlist());
+        let bad: Vec<_> = st
+            .iter()
+            .filter(|c| c.status != Status::Pass)
+            .map(|c| format!("{} {:?}: {}", c.tag, c.status, c.text))
+            .collect();
+        assert!(bad.is_empty(), "{policy:?}: {bad:?}");
+        let findings = rcd_findings(project, &st);
+        assert!(
+            findings.iter().all(|f| !f.error),
+            "{policy:?}: {:?}",
+            findings.iter().map(|f| &f.text).collect::<Vec<_>>()
+        );
+    }
+}
+
+/// The wire inside the board comes from one table (the check's): 80 A gets 35 mm2, 100 and 125 A
+/// get 70 mm2 (rows above 35 mm2 are calculated by us), each carries at least the fuse, and above
+/// the last row there is no wire (the board is refused, not drawn with a smaller one).
+#[test]
+fn the_internal_wire_carries_the_main_fuse_and_stops_at_the_table() {
+    use novo_examples::board::internal_mm2;
+    for (fuse, mm2) in [(63.0, 25.0), (80.0, 35.0), (100.0, 70.0), (125.0, 70.0)] {
+        assert_eq!(internal_mm2(fuse), Some(mm2), "{fuse} A");
+        let carries = novo_checks::ampacity(mm2).unwrap();
+        assert!(
+            carries >= fuse,
+            "{mm2} mm2 carries {carries} A for {fuse} A"
+        );
+    }
+    assert_eq!(internal_mm2(125.5), None);
+    // A board with a 125 A main fuse is drawn with that wire and says to check the terminals.
+    let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.main_a = 125.0;
+    let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+    assert!(
+        p.notes
+            .iter()
+            .any(|n| n.contains("70 mm2") && n.contains("terminals")),
+        "{:?}",
+        p.notes
+    );
+    let spec = spec_texts(&p).unwrap().parse().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let main_wires: Vec<f64> = doc
+        .project()
+        .wires()
+        .filter_map(|w| w.cross_section_mm2)
+        .filter(|s| *s > 35.0)
+        .collect();
+    assert!(
+        !main_wires.is_empty() && main_wires.iter().all(|s| (*s - 70.0).abs() < 1e-9),
+        "{main_wires:?}"
     );
 }

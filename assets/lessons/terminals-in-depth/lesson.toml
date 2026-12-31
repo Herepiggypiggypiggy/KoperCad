@@ -1,6 +1,6 @@
 format = 1
 id = "terminals-in-depth"
-version = 1
+version = 2
 status = "early"
 title = "Tidy a terminal strip"
 summary = "Rename and renumber terminals with a preview, join duplicates, add spares, see where a terminal's kind and level are set, and bring back a proposal you declined."
@@ -49,35 +49,37 @@ solve = [ { command = "view.terminals_drawer" } ]
 id = "rename"
 title = "Rename with find and replace"
 title_nl = "Hernoem met zoeken en vervangen"
-text = "**Rename terminals** is a find and replace across the strip with a preview of every old and new name before it is applied. Use it to turn L1, L2, L3 into 1L1, 1L2, 1L3 for a new supply, or to fix a typo that ran through a whole row."
-text_nl = "**Rename terminals** is zoeken en vervangen over de strook met een voorbeeld van elke oude en nieuwe naam voordat het wordt toegepast. Gebruik het om L1, L2, L3 te veranderen in 1L1, 1L2, 1L3 voor een nieuwe voeding, of een typefout te herstellen die door een hele rij liep."
+text = "**Rename terminals** is a find and replace across the strip, with a preview of every old and new name before it is applied. Suppose the last terminal of -X1 must carry the number 9 instead of 7, because two terminals will go in before it later."
+text_nl = "**Rename terminals** is zoeken en vervangen over de strook, met een voorbeeld van elke oude en nieuwe naam voordat het wordt toegepast. Stel dat de laatste klem van -X1 nummer 9 moet dragen in plaats van 7, omdat er later twee klemmen voor komen."
 how = [
   "Press {key:view.command_palette}, type **rename terminals** and choose {ui:cmd.terminal.rename}.",
-  "Close the window without applying anything, once you have read the preview.",
+  "Type **7** in the box after Find and **9** in the box after Replace with. Read the preview, 7 -> 9, then press the Rename 1 button.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **rename terminals** en kies {ui:cmd.terminal.rename}.",
-  "Sluit het venster zonder iets toe te passen, nadat je het voorbeeld hebt gelezen.",
+  "Typ **7** in het vak na Find en **9** in het vak na Replace with. Lees het voorbeeld, 7 -> 9, en druk dan op de knop Rename 1.",
 ]
 point = { ui = "cmd.terminal.rename" }
-expect = { command = "terminal.rename" }
-solve = [ { command = "terminal.rename" } ]
+expect = { terminal = { strip = "-X1", name = "9" } }
+solve = [ { command = "terminal.rename" }, { rename = { target = "+CAB-X1:7", to = "9" } } ]
 
 [[step]]
 id = "renumber"
 title = "Close the gaps"
 title_nl = "Sluit de gaten"
-text = "After deleting and adding, a strip reads 1, 2, 5, 6, 9. **Renumber terminals** puts 1, 2, 3, 4, 5 in the order of the strip, again with a preview. Wires and cross references follow because they point at the terminal, not at its number."
-text_nl = "Na verwijderen en toevoegen leest een strook 1, 2, 5, 6, 9. **Renumber terminals** zet 1, 2, 3, 4, 5 in de volgorde van de strook, weer met een voorbeeld. Draden en kruisverwijzingen volgen omdat ze naar de klem wijzen, niet naar zijn nummer."
+text = "Deleting, adding and renaming leave gaps: -X1 now reads 1 to 6 and then 9. **Renumber terminals** numbers the strip in its own order, again with a preview, here 9 -> 7. Wires and cross references follow because they point at the terminal, not at its number."
+text_nl = "Verwijderen, toevoegen en hernoemen laten gaten achter: -X1 leest nu 1 tot 6 en dan 9. **Renumber terminals** nummert de strook in zijn eigen volgorde, weer met een voorbeeld, hier 9 -> 7. Draden en kruisverwijzingen volgen omdat ze naar de klem wijzen, niet naar zijn nummer."
 how = [
   "Press {key:view.command_palette}, type **renumber terminals** and choose {ui:cmd.terminal.renumber}.",
+  "Read the preview, 9 -> 7, then press the Renumber 1 button.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber terminals** en kies {ui:cmd.terminal.renumber}.",
+  "Lees het voorbeeld, 9 -> 7, en druk dan op de knop Renumber 1.",
 ]
 point = { ui = "cmd.terminal.renumber" }
-expect = { command = "terminal.renumber" }
-solve = [ { command = "terminal.renumber" } ]
+expect = { terminal = { strip = "-X1", name = "7" } }
+solve = [ { command = "terminal.renumber" }, { rename = { target = "+CAB-X1:9", to = "7" } } ]
 
 [[step]]
 id = "join"

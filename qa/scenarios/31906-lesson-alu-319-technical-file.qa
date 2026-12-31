@@ -16,7 +16,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 2 export-centre
-expect "Open the Export centre"
+expect "Open the Export window"
 shot 02-export-centre-card
 key ctrl+k
 wait 4

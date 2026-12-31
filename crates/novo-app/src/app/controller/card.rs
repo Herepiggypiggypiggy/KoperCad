@@ -692,7 +692,7 @@ fn instance_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, _actions: &mut Vec<
                 // A long name is cut so the tab and the Pop out mark fit the card; the hover has it all.
                 let mut text = tab_text(label);
                 if popped {
-                    text.push_str(" ⧉");
+                    text.push_str(" ↗");
                 }
                 let mut response = ui
                     .selectable_label(ctl.selected.as_deref() == Some(id), text)

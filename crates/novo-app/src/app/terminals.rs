@@ -699,6 +699,21 @@ impl NovoApp {
             );
             return;
         }
+        if id == "terminal.reset_pe"
+            && self.backend.document().is_some_and(|d| {
+                terminals.iter().all(|&t| {
+                    d.project()
+                        .terminal(t)
+                        .is_some_and(|t| t.pe_override == novo_core::PeOverride::Auto)
+                })
+            })
+        {
+            self.message(
+                Level::Info,
+                "Nothing to reset: the picked terminals have no PE override",
+            );
+            return;
+        }
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

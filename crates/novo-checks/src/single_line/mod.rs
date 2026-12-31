@@ -109,7 +109,26 @@ pub fn single_line(
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
 ) -> SingleLine {
-    build(project, netlist, tables, proposed, BTreeSet::new())
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
+    single_line_with(project, netlist, tables, proposed, &grouping)
+}
+
+/// [`single_line`] with the circuits bunched with each wire already counted.
+pub(crate) fn single_line_with(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+    grouping: &BTreeMap<WireId, u32>,
+) -> SingleLine {
+    build(
+        project,
+        netlist,
+        tables,
+        proposed,
+        BTreeSet::new(),
+        grouping,
+    )
 }
 
 /// The diagram as the report shows it: every circuit, generic consumers included (PW-A-065).
@@ -119,8 +138,9 @@ pub fn single_line_diagram(
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
 ) -> SingleLine {
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
     let consumers = collect::consumer_reach(project, netlist);
-    build(project, netlist, tables, proposed, consumers)
+    build(project, netlist, tables, proposed, consumers, &grouping)
 }
 
 /// Builds the single-line diagram of the project.
@@ -134,9 +154,11 @@ fn build(
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
     consumers: BTreeSet<NetId>,
+    grouping: &BTreeMap<WireId, u32>,
 ) -> SingleLine {
     let nets = Nets::new(project, netlist);
-    let sheet = calc_view::calc_sheet(project, netlist, StarterChoice::default(), tables);
+    let sheet =
+        calc_view::calc_sheet_with(project, netlist, StarterChoice::default(), tables, grouping);
     let voltage = supply_voltage(project);
     let props = &project.info().properties;
     let drop_limit_stated = number(props, crate::calc_checks::VOLTAGE_DROP_PCT)
@@ -149,6 +171,7 @@ fn build(
         tables,
         proposed,
         voltage,
+        grouping,
     };
     let Collected {
         items,
@@ -385,8 +408,7 @@ fn boxes(
         let item = &items[*item_index];
         let device = project.device(item.device);
         let id = nodes.len();
-        let rated = project
-            .rated_current_a(item.device)
+        let rated = crate::calc_checks::rating_a(project, item.device)
             .or_else(|| device_number(project, item.device, crate::calc_checks::SETTING_MAX_A))
             .or_else(|| device_number(project, item.device, keys::FLC_A))
             .or_else(|| {

@@ -192,7 +192,9 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
-pub use terminal_pick::{TERMINAL_SIZES, TerminalSize, pick_terminal};
+pub use terminal_pick::{
+    PE_STUD, TERMINAL_SIZES, TerminalSize, ladder_block, ladder_width_mm, pick_terminal,
+};
 
 /// Wall-clock budget helper shared with the integration tests (`tests/common`).
 #[cfg(test)]

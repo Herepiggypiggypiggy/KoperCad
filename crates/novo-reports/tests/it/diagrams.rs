@@ -308,7 +308,7 @@ fn the_contents_list_names_what_each_sheet_shows() {
     let last = toc.sections[0].text_rows().pop().expect("rows");
     assert_eq!(last[0], "30");
     assert_eq!(last[1], "Terminals · =A1+CAB-X1");
-    assert_eq!(last[4], "Generated: terminals");
+    assert_eq!(last[4], "Generated");
 }
 
 #[test]
@@ -553,7 +553,7 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
     doc.execute(novo_core::Command::IssueRevision {
         index: "A".into(),
         date: "2026-10-21".into(),
-        author: "TV".into(),
+        author: "AB".into(),
         description: "first".into(),
         note: String::new(),
     })

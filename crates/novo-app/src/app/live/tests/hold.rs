@@ -87,6 +87,16 @@ impl Rig {
         }
         None
     }
+
+    /// Where `needle` is painted in the next frame, without waiting for it to appear.
+    fn painted(&mut self, needle: &str) -> Option<()> {
+        let output = self.frame(Vec::new());
+        output
+            .shapes
+            .iter()
+            .any(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.text().contains(needle)))
+            .then_some(())
+    }
 }
 
 fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
@@ -206,4 +216,61 @@ fn a_tap_inside_one_frame_presses_the_button() {
     assert!(rig.d.app.wb.live.hold_is_down(), "the tap pressed it");
     rig.frame(Vec::new());
     assert!(!rig.d.app.wb.live.hold_is_down(), "and it sprang back");
+}
+
+/// CHW-39: "Current paths" comes and goes with the circuit. The card keeps its room, so what is
+/// above and below it stays put (docked at the pane's foot, any growth moves every button).
+#[test]
+fn the_live_card_keeps_its_height_when_the_circuit_switches_on() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let mut rig = Rig::new(size);
+        rig.find("Hold to press").expect("a Hold to press button");
+        for _ in 0..10 {
+            rig.frame(Vec::new());
+        }
+        let at = rig.find("Hold to press").unwrap();
+        let foot = rig.find("Order of switching").unwrap();
+        assert!(rig.painted("Current paths").is_none(), "on at rest");
+        rig.frame(vec![egui::Event::PointerMoved(at)]);
+        rig.frame(vec![press(at, true)]);
+        for _ in 0..30 {
+            rig.frame(Vec::new());
+        }
+        assert!(
+            rig.painted("Current paths").is_some(),
+            "nothing switched on"
+        );
+        assert_eq!(rig.find("Order of switching"), Some(foot), "{size:?}");
+        rig.frame(vec![press(at, false)]);
+    }
+}
+
+/// B7-1097: a plain click on a button latched by Shift+click let it up while the mouse was down,
+/// long enough for a lesson to tick "let go". It stays down through the whole click.
+#[test]
+fn a_plain_click_on_a_latched_button_never_lets_it_up() {
+    let mut rig = Rig::new(egui::vec2(1366.0, 768.0));
+    rig.find("Hold to press").expect("a Hold to press button");
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
+    let at = rig.find("Hold to press").unwrap();
+    let rest = rig.d.app.wb.live.poles.clone();
+    // Which button that is: the one a press here moves.
+    rig.frame(vec![egui::Event::PointerMoved(at)]);
+    rig.frame(vec![press(at, true)]);
+    let down = rig.d.app.wb.live.poles.clone();
+    let button = rig.d.app.wb.live.held.as_ref().expect("held").0;
+    rig.frame(vec![press(at, false)]);
+    rig.frame(Vec::new());
+    assert!(rig.d.app.wb.live.poles == rest, "let go");
+
+    let project = rig.d.app.backend.document().unwrap().project();
+    rig.d.app.wb.live.flip_together(project, button, 0);
+    rig.frame(Vec::new());
+    assert!(rig.d.app.wb.live.poles == down, "latched");
+    for event in [Some(true), None, None, Some(false), None] {
+        rig.frame(event.map(|p| press(at, p)).into_iter().collect());
+        assert!(rig.d.app.wb.live.poles == down, "{event:?}");
+    }
 }

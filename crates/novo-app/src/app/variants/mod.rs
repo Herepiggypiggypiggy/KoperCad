@@ -719,7 +719,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         let mut open = true;
         let has_problems = matches!(win.result, Some(Err(_)));
 
-        super::panel::dialog(ctx, "Generate pages from a spec sheet", [560.0, 560.0])
+        super::panel::dialog(ctx, "Pages from a spec sheet", [560.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 super::window_help::add(

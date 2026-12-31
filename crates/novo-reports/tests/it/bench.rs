@@ -178,6 +178,24 @@ fn a_standard_that_does_not_read_falls_back_to_the_default() {
     assert!(!twice.is_valid());
 }
 
+/// "Add size" gives a row with no cross-section yet: the list must not vanish (PC2-14).
+#[test]
+fn a_size_just_added_does_not_spoil_the_standard() {
+    let mut standard = FerruleStandard::default();
+    let added = FerruleSize {
+        mm2: 0.0,
+        colour: String::new(),
+        length_mm: 10.0,
+        crimp: Default::default(),
+        die: String::new(),
+        total_mm: None,
+    };
+    standard.sizes.push(added.clone());
+    standard.sizes.push(added);
+    assert!(standard.is_valid());
+    assert_eq!(standard.lookup(1.5).map(|s| s.mm2), Some(1.5));
+}
+
 #[test]
 fn lookup_takes_the_next_larger_size_for_an_odd_conductor() {
     let s = FerruleStandard::default();

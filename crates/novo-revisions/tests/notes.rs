@@ -63,18 +63,18 @@ const T1: &str = "2026-10-23T09:30:00Z";
 fn a_note_has_a_number_an_author_and_starts_open() {
     let mut notes = ReviewNotes::default();
     let a = notes
-        .add(NoteTarget::Project, " TV ", T0, "  Check the PE  ")
+        .add(NoteTarget::Project, " AB ", T0, "  Check the PE  ")
         .unwrap();
     let b = notes.add(NoteTarget::Project, "KV", T0, "Second").unwrap();
     assert_eq!((a, b), (1, 2));
     let first = notes.get(a).unwrap();
     assert_eq!(first.text, "Check the PE");
-    assert_eq!(first.author, "TV");
+    assert_eq!(first.author, "AB");
     assert_eq!(first.status, NoteStatus::Open);
     assert_eq!(first.name(), "N1");
     assert_eq!(first.date(), "2026-10-22");
     assert_eq!(
-        notes.add(NoteTarget::Project, "TV", T0, "  "),
+        notes.add(NoteTarget::Project, "AB", T0, "  "),
         Err(NoteError::Empty)
     );
 }
@@ -82,10 +82,10 @@ fn a_note_has_a_number_an_author_and_starts_open() {
 #[test]
 fn numbers_are_never_reused_after_a_delete_and_restore_keeps_the_place() {
     let mut notes = ReviewNotes::default();
-    let a = notes.add(NoteTarget::Project, "TV", T0, "one").unwrap();
-    let b = notes.add(NoteTarget::Project, "TV", T0, "two").unwrap();
+    let a = notes.add(NoteTarget::Project, "AB", T0, "one").unwrap();
+    let b = notes.add(NoteTarget::Project, "AB", T0, "two").unwrap();
     let removed = notes.remove(b).unwrap();
-    let c = notes.add(NoteTarget::Project, "TV", T0, "three").unwrap();
+    let c = notes.add(NoteTarget::Project, "AB", T0, "three").unwrap();
     assert_eq!(c, 3, "N2 is not handed out again");
     notes.restore(removed);
     let ids: Vec<_> = notes.iter().map(|n| n.id).collect();
@@ -96,7 +96,7 @@ fn numbers_are_never_reused_after_a_delete_and_restore_keeps_the_place() {
 #[test]
 fn resolve_reopen_and_a_reply_to_a_resolved_note() {
     let mut notes = ReviewNotes::default();
-    let id = notes.add(NoteTarget::Project, "TV", T0, "Fix").unwrap();
+    let id = notes.add(NoteTarget::Project, "AB", T0, "Fix").unwrap();
     notes.resolve(id, "KV", T1).unwrap();
     let n = notes.get(id).unwrap();
     assert_eq!(n.status, NoteStatus::Resolved);
@@ -104,7 +104,7 @@ fn resolve_reopen_and_a_reply_to_a_resolved_note() {
     assert_eq!(notes.counts().open, 0);
     assert_eq!(notes.counts().resolved, 1);
 
-    notes.reply(id, "TV", T1, "Not fixed yet").unwrap();
+    notes.reply(id, "AB", T1, "Not fixed yet").unwrap();
     let n = notes.get(id).unwrap();
     assert_eq!(n.status, NoteStatus::Open, "a reply opens it again");
     assert!(n.resolved_by.is_none() && n.resolved_at.is_none());
@@ -113,7 +113,7 @@ fn resolve_reopen_and_a_reply_to_a_resolved_note() {
     notes.resolve(id, "KV", T1).unwrap();
     notes.reopen(id).unwrap();
     assert!(notes.get(id).unwrap().is_open());
-    assert_eq!(notes.authors(), ["TV"]);
+    assert_eq!(notes.authors(), ["AB"]);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn the_notes_survive_json_and_an_empty_document_reads() {
     let d = draw();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::object(d.k1), "TV", T0, "Rating?")
+        .add(NoteTarget::object(d.k1), "AB", T0, "Rating?")
         .unwrap();
     notes
         .add(
@@ -132,7 +132,7 @@ fn the_notes_survive_json_and_an_empty_document_reads() {
         )
         .unwrap();
     notes.reply(1, "KV", T1, "16 A").unwrap();
-    notes.resolve(2, "TV", T1).unwrap();
+    notes.resolve(2, "AB", T1).unwrap();
     let back = ReviewNotes::from_json(&notes.to_json()).unwrap();
     assert_eq!(back, notes);
     assert!(ReviewNotes::from_json("{}").unwrap().is_empty());
@@ -187,7 +187,7 @@ fn filters_combine_status_author_page_and_words() {
     let p = d.doc.project();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::object(d.k1), "TV", T0, "Rating too low")
+        .add(NoteTarget::object(d.k1), "AB", T0, "Rating too low")
         .unwrap();
     notes
         .add(NoteTarget::page(d.p1), "KV", T0, "Title block")
@@ -195,8 +195,8 @@ fn filters_combine_status_author_page_and_words() {
     notes
         .add(NoteTarget::Project, "KV", T0, "Revision text")
         .unwrap();
-    notes.resolve(3, "TV", T1).unwrap();
-    notes.reply(2, "TV", T1, "Done in the template").unwrap();
+    notes.resolve(3, "AB", T1).unwrap();
+    notes.reply(2, "AB", T1, "Done in the template").unwrap();
 
     let ids = |f: &NoteFilter| {
         notes
@@ -213,7 +213,7 @@ fn filters_combine_status_author_page_and_words() {
     assert_eq!(ids(&NoteFilter::open()), [2, 1]);
     assert_eq!(
         ids(&NoteFilter {
-            author: Some("TV".into()),
+            author: Some("AB".into()),
             ..Default::default()
         }),
         [2, 1],
@@ -248,8 +248,8 @@ fn resolve_all_touches_only_what_the_filter_shows() {
     let d = draw();
     let p = d.doc.project();
     let mut notes = ReviewNotes::default();
-    notes.add(NoteTarget::page(d.p1), "TV", T0, "a").unwrap();
-    notes.add(NoteTarget::page(d.p2), "TV", T0, "b").unwrap();
+    notes.add(NoteTarget::page(d.p1), "AB", T0, "a").unwrap();
+    notes.add(NoteTarget::page(d.p2), "AB", T0, "b").unwrap();
     let n = notes.resolve_all(
         p,
         &NoteFilter {
@@ -270,11 +270,11 @@ fn open_notes_on_a_page_are_what_the_canvas_marks() {
     let p = d.doc.project();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::object(d.coil), "TV", T0, "x")
+        .add(NoteTarget::object(d.coil), "AB", T0, "x")
         .unwrap();
-    notes.add(NoteTarget::page(d.p2), "TV", T0, "y").unwrap();
-    notes.add(NoteTarget::page(d.p1), "TV", T0, "z").unwrap();
-    notes.resolve(2, "TV", T1).unwrap();
+    notes.add(NoteTarget::page(d.p2), "AB", T0, "y").unwrap();
+    notes.add(NoteTarget::page(d.p1), "AB", T0, "z").unwrap();
+    notes.resolve(2, "AB", T1).unwrap();
     let ids: Vec<_> = notes.open_on_page(p, d.p2).iter().map(|n| n.id).collect();
     assert_eq!(ids, [1]);
 }
@@ -285,23 +285,23 @@ fn pdf_markers_sit_at_the_point_beside_an_object_or_down_the_margin() {
     let p = d.doc.project();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::page(d.p2), "TV", T0, "page one")
+        .add(NoteTarget::page(d.p2), "AB", T0, "page one")
         .unwrap();
     notes
-        .add(NoteTarget::object(d.k1), "TV", T0, "device")
+        .add(NoteTarget::object(d.k1), "AB", T0, "device")
         .unwrap();
     notes
         .add(
             NoteTarget::point(d.p2, Point::new(120.0, 30.0)),
-            "TV",
+            "AB",
             T0,
             "point",
         )
         .unwrap();
     notes
-        .add(NoteTarget::page(d.p2), "TV", T0, "page two")
+        .add(NoteTarget::page(d.p2), "AB", T0, "page two")
         .unwrap();
-    notes.add(NoteTarget::Project, "TV", T0, "no page").unwrap();
+    notes.add(NoteTarget::Project, "AB", T0, "no page").unwrap();
     notes.resolve(4, "KV", T1).unwrap();
 
     let all = notes_pdf_markers(p, &notes, &NoteFilter::default());
@@ -327,10 +327,10 @@ fn the_printed_list_names_place_author_replies_and_who_resolved() {
     let mut d = draw();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::object(d.k1), "TV", T0, "Rating?")
+        .add(NoteTarget::object(d.k1), "AB", T0, "Rating?")
         .unwrap();
     notes.reply(1, "KV", T1, "16 A").unwrap();
-    notes.resolve(1, "TV", T1).unwrap();
+    notes.resolve(1, "AB", T1).unwrap();
     notes
         .add(NoteTarget::object(d.wire), "KV", T0, "Number missing")
         .unwrap();
@@ -345,9 +345,9 @@ fn the_printed_list_names_place_author_replies_and_who_resolved() {
         text.contains(&"N1  Device -K1, page 2  [Resolved]".to_owned()),
         "{text:?}"
     );
-    assert!(text.contains(&"TV 2026-10-22: Rating?".to_owned()));
+    assert!(text.contains(&"AB 2026-10-22: Rating?".to_owned()));
     assert!(text.contains(&"  > KV 2026-10-23: 16 A".to_owned()));
-    assert!(text.contains(&"  Resolved by TV 2026-10-23".to_owned()));
+    assert!(text.contains(&"  Resolved by AB 2026-10-23".to_owned()));
     assert!(
         text.contains(&"N2  target deleted  [Open]".to_owned()),
         "{text:?}"
@@ -368,10 +368,10 @@ fn the_notes_table_has_a_row_per_note_with_replies_and_resolution() {
     let d = draw();
     let mut notes = ReviewNotes::default();
     notes
-        .add(NoteTarget::object(d.k1), "TV", T0, "Rating?")
+        .add(NoteTarget::object(d.k1), "AB", T0, "Rating?")
         .unwrap();
     notes.reply(1, "KV", T1, "16 A").unwrap();
-    notes.resolve(1, "TV", T1).unwrap();
+    notes.resolve(1, "AB", T1).unwrap();
     notes
         .add(NoteTarget::Project, "KV", T0, "Cover page")
         .unwrap();
@@ -387,7 +387,7 @@ fn the_notes_table_has_a_row_per_note_with_replies_and_resolution() {
     assert_eq!(cells[1], "Resolved");
     assert_eq!(cells[2], "Device -K1, page 2");
     assert!(cells[5].contains("KV 2026-10-23: 16 A"), "{cells:?}");
-    assert!(cells[5].contains("Resolved by TV 2026-10-23"), "{cells:?}");
+    assert!(cells[5].contains("Resolved by AB 2026-10-23"), "{cells:?}");
     assert_eq!(
         notes_table(d.doc.project(), &notes, &NoteFilter::open()).row_count(),
         1

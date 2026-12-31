@@ -26,11 +26,11 @@ wait 4
 scroll 1740 850 -300 line
 wait 6
 shot 03-inputs-open
-click 1785 571
+click_anchor inspector.rated_current
 key ctrl+a
-text "10"
+text "5"
 key Enter
-wait 12
+wait 14
 shot 03-rated-typed
 try click_text "Next"
 wait 12
@@ -75,7 +75,15 @@ shot 08-row-open
 click_text "Next"
 wait 4
 note step 9 long run 400 m
-click 1710 917
+# Take wire 17 again.
+click 433 380
+wait 4
+shot 09-long-card
+scroll 1740 500 1000 line
+wait 4
+scroll 1740 500 -300 line
+wait 6
+click_anchor wire.length
 key ctrl+a
 text "400"
 key Enter
@@ -86,17 +94,26 @@ wait 4
 try click_text "Next"
 wait 12
 note step 10 section 4
-scroll 1740 850 300 line
+scroll 1740 500 1000 line
 wait 6
-shot 10-inspector-up
-click 1728 647
+click_anchor wire.section
 key ctrl+a
 text "4"
 key Enter
 wait 120
 shot 10-section-typed
+key ctrl+k
+wait 4
+text "Calculations"
+wait 4
+key Enter
+wait 12
 expect "4.47 / 5 %"
+shot 10-calc-after-section
 click_text "Next"
 wait 4
 expect "What you can do now"
 shot 11-done
+try click_text "Next"
+wait 12
+expect "Done"

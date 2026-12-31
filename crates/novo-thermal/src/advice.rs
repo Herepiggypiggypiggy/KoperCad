@@ -14,6 +14,7 @@ use crate::model::*;
 use crate::report;
 use crate::result::*;
 use crate::setup::Error;
+use crate::sweep::{fan_fits, fan_side_mm};
 use crate::thermal::State;
 
 /// Cell size of the advice runs, mm.
@@ -136,13 +137,15 @@ pub fn recommend(scn: &Scenario, res: &ThermalResult) -> Result<Vec<Recommendati
         scn.enclosure.interior_width_mm(),
         scn.enclosure.interior_height_mm(),
     );
-    for flow in FAN_SIZES.iter().copied().filter(|f| *f >= need).take(3) {
-        let size = match flow as u32 {
-            0..=100 => 92.0,
-            101..=250 => 120.0,
-            251..=400 => 150.0,
-            _ => 200.0,
-        };
+    // Only fans whose cut-out goes into both the door and the roof.
+    let depth = scn.enclosure.interior_depth_mm();
+    for flow in FAN_SIZES
+        .iter()
+        .copied()
+        .filter(|f| *f >= need && fan_fits(*f, (w, h)) && fan_fits(*f, (w, depth)))
+        .take(3)
+    {
+        let size = fan_side_mm(flow);
         let fan = |placement, mode| Fan {
             opening: Opening {
                 placement,

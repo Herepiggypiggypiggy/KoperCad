@@ -383,6 +383,7 @@ text_props = { mounting_site = "field" }
 tag = "=V1CRB+A1P1-Q08b"
 description = "one breaker for all motors of the drive, setting from the Decision, shows its setting"
 article = "GEN-breaker.mpcb"
+props = { setting_a = 12.0 }
 
 [[device]]
 tag = "=V1CRB+A1P1-Q08b2"
@@ -477,6 +478,7 @@ text_props = { mounting_site = "field" }
 tag = "=V1HST+A1P1-Q15b"
 description = "one breaker for the hoist motors, setting from the Decision, shows its setting"
 article = "GEN-breaker.mpcb"
+props = { setting_a = 12.0 }
 
 [[device]]
 tag = "=V1HST+A1P1-Q15b2"
@@ -564,6 +566,7 @@ article = "GEN-relay.loadcell"
 tag = "=WTRV+A1P1-Q22b"
 description = "one breaker for all motors of the drive, setting from the Decision, shows its setting"
 article = "GEN-breaker.mpcb"
+props = { setting_a = 24.0 }
 
 [[device]]
 tag = "=WTRV+A1P1-Q22b2"

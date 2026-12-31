@@ -72,6 +72,9 @@ pub(in crate::app) struct LiveParts {
     stamp: u64,
     story: Option<String>,
     supply: bool,
+    /// A metering lesson with a hidden fault: no wire carries a colour, and only devices that
+    /// run or have tripped are marked.
+    pub(in crate::app) colours_off: bool,
 }
 
 impl LiveParts {
@@ -98,6 +101,9 @@ impl LiveParts {
 
     /// The wire's state in words, for hover texts.
     pub(in crate::app) fn wire_words(&self, id: u64) -> String {
+        if self.colours_off {
+            return super::COLOURS_OFF.to_owned();
+        }
         match self.wire(id) {
             WireState::Dead => "carries nothing".to_owned(),
             WireState::Carries(p) => format!(
@@ -112,8 +118,20 @@ impl LiveParts {
         matches!(state, WireState::Carries(p) if self.potentials.get(&p).is_some_and(|p| p.2))
     }
 
+    /// Takes off the plate and the 3D view what would answer a hidden fault: wire states,
+    /// potentials, and the "live" and "off" marks on devices.
+    fn hide_colours(&mut self) {
+        self.colours_off = true;
+        self.wires.clear();
+        self.potentials.clear();
+        self.devices
+            .retain(|_, s| matches!(s, PartState::On | PartState::Fault));
+        self.seal();
+    }
+
     fn seal(&mut self) {
         let mut h = DefaultHasher::new();
+        self.colours_off.hash(&mut h);
         self.wires.hash(&mut h);
         self.devices.hash(&mut h);
         self.lamps.hash(&mut h);
@@ -211,7 +229,7 @@ fn tint(scene: &Scene, parts: &LiveParts, devices: bool) -> Scene {
     out.revision = scene
         .revision
         .wrapping_add(parts.stamp.wrapping_mul(0x9E37_79B9) | 1);
-    for w in &mut out.wires {
+    for w in out.wires.iter_mut().filter(|_| !parts.colours_off) {
         let state = parts.wire(w.id.raw);
         w.tint = Some(rgb(parts.wire_colour(w.id.raw)));
         // Protective earth keeps its green and yellow bands.
@@ -348,6 +366,11 @@ impl NovoApp {
             dt,
             running,
         );
+        let colours_off = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().hide_live_colours);
         let live = &mut self.wb.live;
         let masked = live.defects.any_masked();
         live.solved(project, solve_dt);
@@ -381,6 +404,9 @@ impl NovoApp {
             masked,
         );
         parts.supply = novo_sim::explain::has_supply(&solved.netlist);
+        if colours_off && masked {
+            parts.hide_colours();
+        }
         let timing = solved.settled.timing;
         live.cabinet.parts = parts;
         if timing || running || live.plc.is_running() || live.cogs.running() {
@@ -416,6 +442,11 @@ impl NovoApp {
             .solved_parts()
             .map_or_else(|| live.poles.clone(), |(_, poles)| poles);
         let operators = live.cabinet.operators(project, &poles);
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && live.latched(project, o.symbol))
+            .map(|o| o.symbol)
+            .collect();
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
             .filter(|o| live.tripped_guard(project, o.symbol).is_some())
@@ -462,6 +493,9 @@ impl NovoApp {
                 let said = parts.story.as_deref().unwrap_or("Nothing running");
                 ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap());
             }
+            if parts.colours_off {
+                ui.add(egui::Label::new(egui::RichText::new(super::COLOURS_OFF).weak()).wrap());
+            }
             if !operators.is_empty() {
                 ui.add_space(2.0);
                 egui::ScrollArea::vertical()
@@ -469,12 +503,22 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        operate_rows(ui, &operators, &tripped, &mut pressed, &mut clicked);
+                        operate_rows(
+                            ui,
+                            &operators,
+                            &tripped,
+                            &latched,
+                            &mut pressed,
+                            &mut clicked,
+                        );
                     });
             }
             ui.add_space(4.0);
             let p = crate::theme::ui_palette();
             ui.horizontal_wrapped(|ui| {
+                if parts.colours_off {
+                    return;
+                }
                 for (colour, text) in [
                     (p.success, "on"),
                     (p.warning, "live"),

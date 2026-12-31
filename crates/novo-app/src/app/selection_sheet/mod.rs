@@ -135,7 +135,16 @@ fn row_ui(
             Some(unit) => format!("{} ({unit})", row.label),
             None => row.label.clone(),
         };
-        ui.add_sized([96.0, 18.0], egui::Label::new(label).truncate());
+        // Wrapped, not cut: two cut labels read the same (PW-C-053).
+        // `add_sized` would justify a wrapped label and space its letters out.
+        ui.allocate_ui_with_layout(
+            egui::vec2(96.0, 18.0),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_width(96.0);
+                ui.add(egui::Label::new(label).wrap());
+            },
+        );
         if !row.editable {
             let text = match &row.value {
                 RowValue::Same(v) => v.clone(),

@@ -229,7 +229,7 @@ pub(super) fn draw(
     let mut done = None;
     let mut run = |ui: &mut egui::Ui| body(ctx, ui, window, &mut done);
     let modal = super::super::panel::modal_fill(ctx, "addon_wizard", title, size, &mut run);
-    (!modal.should_close(), done)
+    (!modal.should_close_keeping_clicks_outside(), done)
 }
 
 fn body(
@@ -256,6 +256,7 @@ fn body(
     let to_check = match &preview {
         Ok(p) => {
             p.problems.len()
+                + p.checks.len()
                 + p.items
                     .iter()
                     .filter(|i| dot_of(i.basis) == Dot::Check)
@@ -271,6 +272,10 @@ fn body(
         .show_separator_line(false)
         .show(ui, |ui| {
             ui.add_space(6.0);
+            // What the last Create found wrong with the project it made (a short circuit).
+            if let Some(why) = &window.refused {
+                ui.label(egui::RichText::new(why).color(pal.error));
+            }
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new(format!("From {}", window.addon_name))
@@ -558,7 +563,10 @@ fn sheet_view(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Pre
             .show(ui, |ui| parts_list(ui, ws, project, &rows));
     }
     let area = ui.available_rect_before_wrap();
-    let response = ui.allocate_rect(area, egui::Sense::click_and_drag());
+    ui.advance_cursor_after_rect(area);
+    // A fixed identity, so a panel opening or closing does not lose a drag.
+    let id = egui::Id::new("crane_ws_sheet");
+    let response = ui.interact(area, id, egui::Sense::click_and_drag());
     match ws.sheet(project, number) {
         None => {
             ui.put(
@@ -820,7 +828,24 @@ fn problems_strip(
             for t in p.problems.iter().take(3) {
                 ui.label(egui::RichText::new(t).color(pal.warning));
             }
-            let flagged = to_check.saturating_sub(p.problems.len());
+            if !p.checks.is_empty() {
+                // The generated project fails its own design checks: say so, with the first few.
+                ui.label(
+                    egui::RichText::new(format!(
+                        "The generated project has {} design check warning{}: {}{}",
+                        p.checks.len(),
+                        if p.checks.len() == 1 { "" } else { "s" },
+                        p.checks[0],
+                        if p.checks.len() > 1 {
+                            " and more, see Check > Problems after creating"
+                        } else {
+                            ""
+                        }
+                    ))
+                    .color(pal.warning),
+                );
+            }
+            let flagged = to_check.saturating_sub(p.problems.len() + p.checks.len());
             if flagged > 0 {
                 ui.label(
                     egui::RichText::new(format!(

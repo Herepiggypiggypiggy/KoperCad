@@ -191,14 +191,14 @@ pub(in crate::app) fn card(
         .iter()
         .filter(|p| p.rail == Some(id))
         .count();
+    // The name Duct runs and the drawings give it ("Duct 2"), not its internal number.
+    let name = project
+        .all::<novo_core::Rail>()
+        .find(|r| r.id.raw() == id)
+        .and_then(|r| novo_layout::marks::structure_names(project, r.structure).remove(&id))
+        .unwrap_or_default();
     let title = format!(
-        "{} {}{}{}",
-        match kind {
-            RailKind::Duct => "Duct",
-            RailKind::Busbar => "Busbar",
-            _ => "DIN rail",
-        },
-        id,
+        "{name}{}{}",
         if vertical { " (down)" } else { "" },
         match on {
             0 => String::new(),
@@ -258,7 +258,11 @@ pub(in crate::app) fn card(
                 }
                 if ui
                     .small_button("Turn")
-                    .on_hover_text("Swap between along and down the plate (R)")
+                    .on_hover_text(crate::app::tips::hover(
+                        ui.ctx(),
+                        "Swap between along and down the plate",
+                        "edit.rotate",
+                    ))
                     .clicked()
                 {
                     ask = Some(RailAsk::Turn(id));

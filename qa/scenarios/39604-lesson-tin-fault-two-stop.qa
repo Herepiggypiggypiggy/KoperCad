@@ -1,4 +1,5 @@
 @title Lesson walk by real input: Two faults: stop does nothing, then it starts again (tin-fault-two-stop)
+@auto_next
 @area Learn
 # Started from `kopercad-cli lesson qa tin-fault-two-stop`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
@@ -172,7 +173,7 @@ wait 12
 shot 10-stop-after
 check_layout
 note step 11 report-back
-expect "Write the report"
+expect "The fault report"
 shot 11-report-back-card
 wait 12
 shot 11-report-back-after

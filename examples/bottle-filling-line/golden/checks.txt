@@ -1,3 +1,6 @@
+Info check.not_checked: 5 devices not checked for earth fault: wires without length or cross-section
+Info check.not_checked: 8 devices not checked for breaking capacity: not stated
+Info check.not_checked: 9 devices not checked for cable rating: no installation method on the wires
 Info check.unplaced_device: =FIL+OP-H1 is not placed on a mounting plate
 Info check.unplaced_device: =FIL+OP-S0 is not placed on a mounting plate
 Info check.unplaced_device: =FIL+OP-S1 is not placed on a mounting plate

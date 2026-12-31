@@ -751,8 +751,14 @@ pub(in crate::app) fn show_window(
                 .id_salt("cabinet_rails_table")
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
+                    // Tight cells: a docked pane shows Left to Across without
+                    // scrolling (PW-C-087).
+                    ui.spacing_mut().button_padding.x = 1.0;
+                    ui.spacing_mut().interact_size.x = 32.0;
+                    let gap = ui.spacing().item_spacing.y;
                     egui::Grid::new("cabinet_rails_grid")
                         .striped(true)
+                        .spacing([3.0, gap])
                         .num_columns(10)
                         .show(ui, |ui| {
                             for h in [

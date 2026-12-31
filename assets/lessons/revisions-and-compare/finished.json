@@ -222,6 +222,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "frozen": {
         "revision": "B",
         "name": "2",
@@ -260,8 +261,7 @@
           ]
         ]
       },
-      "properties": {},
-      "structure": "=A1+CAB"
+      "properties": {}
     }
   ],
   "devices": [
@@ -1821,7 +1821,7 @@
       "id": 81,
       "index": "A",
       "date": "2026-10-01",
-      "author": "TV",
+      "author": "AB",
       "description": "First issue",
       "properties": {}
     },
@@ -1829,7 +1829,7 @@
       "id": 82,
       "index": "B",
       "date": "2026-10-15",
-      "author": "TV",
+      "author": "AB",
       "description": "Larger pump motor",
       "properties": {}
     }

@@ -1,6 +1,6 @@
 Bill of materials
 Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
-1,1,Generic,CABLE-4G0.75-SCREENED,CABLE-4G0.75-SCREENED,"Signal cable 4x0.75 mm², screened",18,"=""=PLC-W4"""
+1,1,Generic,CABLE-4X0.75,CABLE-4X0.75,Signal cable 4x0.75 mm²,18,"=""=PLC-W4"""
 2,1,Generic,CABLE-8X0.75,CABLE-8X0.75,Control cable 8x0.75 mm²,20,"=""=PLC-W3"""
 3,2,Generic,CABLE-12X0.75,CABLE-12X0.75,Control cable 12x0.75 mm²,50,"=""=PLC-W1, =PLC-W2"""
 4,2,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A, coil 24 V DC",,"=""=PLC+CAB-K21, =PLC+CAB-K22"""

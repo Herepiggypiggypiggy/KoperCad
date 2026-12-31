@@ -23,6 +23,8 @@ In the running program a pass over budget is written to the log (at most one lin
 
 `app/frame_budget_tests.rs` draws every view of the shipped motor starter headlessly and fails when the median of 11 frames is over the budget times 4 (the test build is not optimised) or times 2 in a release test run. On the reference container each view measured under 5 ms, so the test only catches work that runs away; it says nothing about large projects or the graphics card.
 
+The same file checks that an idle view stops drawing: after settling, each view of the example must ask for its next frame no sooner than 100 ms later (measured: seconds), so a laptop on battery is not kept busy. Views that move on purpose (the live view, a running simulation) are not part of it.
+
 Preferences > Animations > Light draws moving things (fans, live flow, the 3D spin) 15 times a second instead of 30, for slow computers.
 
 ## Soak test

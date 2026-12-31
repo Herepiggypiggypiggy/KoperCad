@@ -5,7 +5,7 @@
 # No norm value is quoted: the 5 % drop limit is the program's own default (Electrical inputs, Voltage-drop limit).
 format = 1
 id = "tin208-cable-drop"
-version = 1
+version = 2
 status = "early"
 title = "Does the cable behind the breaker hold up?"
 title_nl = "Houdt de kabel achter de automaat het uit?"
@@ -52,19 +52,19 @@ solve = [ { select = "-Q1" } ]
 id = "rated"
 title = "Tell it the rated current"
 title_nl = "Vul de nominale stroom in"
-text = "The breaker part in this example states no rated current, so the Calculations cannot judge it. Scroll the Inspector to **Calculation inputs**, type 10 in the Rated current box and press Enter."
-text_nl = "Het onderdeel van de automaat in dit voorbeeld geeft geen nominale stroom, dus de berekeningen kunnen hem niet beoordelen. Scrol de Inspector naar **Calculation inputs**, typ 10 in het vak Rated current en druk op Enter."
+text = "The breaker part in this example states a setting range of 3.5 to 5 A but no rated current, so the Calculations cannot judge it. Scroll the Inspector to **Calculation inputs**, type 5, the top of the range, in the Rated current box and press Enter."
+text_nl = "Het onderdeel van de automaat in dit voorbeeld geeft een instelbereik van 3,5 tot 5 A maar geen nominale stroom, dus de berekeningen kunnen hem niet beoordelen. Scrol de Inspector naar **Calculation inputs**, typ 5, de bovenkant van het bereik, in het vak Rated current en druk op Enter."
 how = [
   "Scroll the Inspector down until Calculation inputs shows. Click that header to unfold it, then click the Rated current box.",
-  "Type 10 and press Enter. A blank box means unknown, never guessed.",
+  "Type 5 and press Enter. A blank box means unknown, never guessed.",
 ]
 how_nl = [
   "Scrol de Inspector omlaag tot Calculation inputs verschijnt. Klik op die kop om hem uit te klappen en klik dan op het vak Rated current.",
-  "Typ 10 en druk op Enter. Een leeg vak betekent onbekend, nooit geraden.",
+  "Typ 5 en druk op Enter. Een leeg vak betekent onbekend, nooit geraden.",
 ]
 hints = ["Calculation inputs is a section of the Inspector, below Part and Relations."]
 hints_nl = ["Calculation inputs is een onderdeel van de Inspector, onder Part en Relations."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 5 } }
 manual = "typed into an Inspector box; no script types into a box"
 
 [[step]]
@@ -133,11 +133,11 @@ id = "read-drop"
 title = "Read the voltage drop"
 title_nl = "Lees de spanningsval"
 text = """
-The Voltage drop row says 0.71 % (2.86 V) over 40 m at 5 A, against a limit of 5 %. The Overload row compares the load, the breaker and what the cable carries: 5 A, 10 A and 24 A.
-These rest on planning values for copper, and the window says so.
+The Voltage drop row says 0.71 % (2.86 V) over 40 m at 5 A, against a limit of 5 %. The Overload row reads Ib 5 A ≤ In 5 A ≤ Iz 16.8 A: the load, the breaker and what the cable carries. On its own this 2.5 mm² wire would carry 24 A. Wire 17 shares a wiring duct with two other circuits, so KoperCAD takes 0.70 of that.
+These are planning values for copper, as the window says.
 """
 text_nl = """
-De rij Voltage drop meldt 0,71 % (2,86 V) over 40 m bij 5 A, tegen een grens van 5 %. De rij Overload vergelijkt de belasting, de automaat en wat de kabel draagt: 5 A, 10 A en 24 A.
+De rij Voltage drop meldt 0,71 % (2,86 V) over 40 m bij 5 A, tegen een grens van 5 %. De rij Overload meldt Ib 5 A ≤ In 5 A ≤ Iz 16,8 A: de belasting, de automaat en wat de kabel draagt. Alleen zou deze draad van 2,5 mm² 24 A dragen. Draad 17 deelt een draadgoot met twee andere groepen, dus KoperCAD neemt daar 0,70 van. Het telt ze uit de draadroutes in de kast.
 Dit rust op planningswaarden voor koper, en het venster zegt dat.
 """
 manual = "reading step: the verdict rows sit in the Calculations pane and have no anchors"

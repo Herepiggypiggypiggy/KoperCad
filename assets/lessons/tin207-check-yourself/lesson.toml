@@ -104,7 +104,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["That the emergency stop works as built on the machine", "That the drawing meets the rules it can check", "That the machine is safe to run"]
-options_nl = ["Dat de noodstop zoals gebouwd op de machine werkt", "Dat de tekening voldoet aan de regels die ze kan controleren", "Dat de machine veilig te gebruiken is"]
+options_nl = ["Dat de noodstop zoals gebouwd op de machine werkt", "Dat de tekening haar controleregels haalt", "Dat de machine veilig te gebruiken is"]
 answer = 1
 why = "The rules read the drawing: a break contact, nothing across it, a station, a label. They do not see the wiring on the machine, the stopping time, the logic of a safety relay or the risk. A passing report is a good sign about the drawing and nothing more. It does not prove the stop works on the machine, and it does not make the machine safe."
 why_nl = "De regels lezen de tekening: een verbreekcontact, niets erover, een station, een label. Ze zien de bedrading op de machine niet, de stoptijd, de logica van een veiligheidsrelais of het risico. Een geslaagd rapport is een goed teken over de tekening en niets meer. Het bewijst niet dat de stop op de machine werkt en het maakt de machine niet veilig."

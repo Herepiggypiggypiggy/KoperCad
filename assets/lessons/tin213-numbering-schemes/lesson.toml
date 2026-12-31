@@ -136,19 +136,19 @@ expect = { signal = "wire_numbers_applied" }
 title = "Press Renumber"
 title_nl = "Druk op Renumber"
 text = """
-The button at the foot applies the plan and saves the scheme in the same step. The wire numbers on both pages now read 1.1 to 1.13 and 2.1 to 2.6.
+The button under the scheme heading applies the plan and saves the scheme in the same step. The wire numbers on both pages now read 1.1 to 1.13 and 2.1 to 2.6.
 """
 text_nl = """
-De knop onderaan voert het plan uit en bewaart het schema in dezelfde stap. De draadnummers op beide pagina's lopen nu van 1.1 tot 1.13 en van 2.1 tot 2.6.
+De knop onder de kop van het schema voert het plan uit en bewaart het schema in dezelfde stap. De draadnummers op beide pagina's lopen nu van 1.1 tot 1.13 en van 2.1 tot 2.6.
 """
 how = [
-  "Press Renumber at the foot of the window.",
+  "Press Renumber, the blue button under the scheme heading, above the Numbers and Preview tabs.",
 ]
 how_nl = [
-  "Druk onderaan het venster op Renumber.",
+  "Druk op Renumber, de blauwe knop onder de kop van het schema, boven de tabbladen Numbers en Preview.",
 ]
-hints = ["The Renumber button is the blue one at the foot of the window."]
-hints_nl = ["De knop Renumber is de blauwe onderaan het venster."]
+hints = ["The Renumber button is the blue one under the scheme heading."]
+hints_nl = ["De knop Renumber is de blauwe onder de kop van het schema."]
 manual = "The window has no anchors, so a script cannot press Renumber; the replay lists this step."
 
 [[step]]

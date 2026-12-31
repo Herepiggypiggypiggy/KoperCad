@@ -43,7 +43,7 @@ symbol = [
   { id = "k1m", key = "iec/contactors/main_3p", at = [40, 72], device = "k1", main = false },
   { id = "k2m", key = "iec/contactors/main_3p", at = [72, 72], device = "k2", main = false },
   { id = "k3m", key = "iec/contactors/main_3p", at = [104, 112], device = "k3", main = false },
-  { id = "k4m", key = "iec/contactors/main_3p", at = [136, 112], device = "k4", main = false },
+  { id = "k4m", key = "iec/contactors/main_3p", at = [148, 112], device = "k4", main = false },
   { id = "m1s", key = "iec/motors/motor_3ph_dahlander", at = [104, 150], device = "m1" },
   { id = "pe1", key = "iec/terminals/terminal_pe", at = [128, 132] },
   # Brake
@@ -66,14 +66,14 @@ symbol = [
   # Slow rung: either direction contactor in, K4 lock, K3 coil
   { id = "k1a", key = "iec/contacts/no", at = [288, 104], device = "k1", main = false },
   { id = "k2a", key = "iec/contacts/no", at = [304, 104], device = "k2", main = false },
-  { id = "k4i", key = "iec/contacts/nc", at = [288, 192], device = "k4", main = false },
-  { id = "k3c", key = "iec/coils/contactor", at = [288, 216], device = "k3", main = true },
+  { id = "k4i", key = "iec/contacts/nc", at = [288, 172], device = "k4", main = false },
+  { id = "k3c", key = "iec/coils/contactor", at = [288, 196], device = "k3", main = true },
   # Fast rung: S2 with the slow-down limit, or S4; K3 lock, K4 coil
   { id = "s2s", key = "iec/operators/pushbutton_no", at = [336, 104], device = "s2" },
   { id = "b4s", key = "iec/contacts/position_nc", at = [336, 128], device = "b4" },
   { id = "s4s", key = "iec/operators/pushbutton_no", at = [352, 104], device = "s4" },
-  { id = "s2b", key = "iec/operators/pushbutton_nc", at = [288, 144], device = "s2", main = false },
-  { id = "s4b", key = "iec/operators/pushbutton_nc", at = [288, 168], device = "s4", main = false },
+  { id = "s2b", key = "iec/operators/pushbutton_nc", at = [288, 132], device = "s2", main = false },
+  { id = "s4b", key = "iec/operators/pushbutton_nc", at = [288, 152], device = "s4", main = false },
   { id = "k3i", key = "iec/contacts/nc", at = [336, 168], device = "k3", main = false },
   { id = "k4c", key = "iec/coils/contactor", at = [336, 192], device = "k4", main = true },
 ]
@@ -82,11 +82,11 @@ junction = [
   # Breaker output fans to the up contactor straight and to the down contactor swapped
   { id = "u0", at = [40, 68] }, { id = "u1", at = [48, 64] }, { id = "u2", at = [56, 60] },
   # Motor phase rails U, V, W (rows 100, 104, 108): up, down, slow, fast, rectifier
-  { id = "a0", at = [40, 100] }, { id = "b0", at = [72, 100] }, { id = "c0", at = [104, 100] }, { id = "d0", at = [136, 100] }, { id = "e0", at = [176, 100] },
-  { id = "a1", at = [48, 104] }, { id = "b1", at = [80, 104] }, { id = "c1", at = [112, 104] }, { id = "d1", at = [144, 104] }, { id = "e1", at = [184, 104] },
-  { id = "a2", at = [56, 108] }, { id = "b2", at = [88, 108] }, { id = "c2", at = [120, 108] }, { id = "d2", at = [152, 108] },
+  { id = "a0", at = [40, 100] }, { id = "b0", at = [72, 100] }, { id = "c0", at = [104, 100] }, { id = "d0", at = [148, 100] }, { id = "e0", at = [176, 100] },
+  { id = "a1", at = [48, 104] }, { id = "b1", at = [80, 104] }, { id = "c1", at = [112, 104] }, { id = "d1", at = [156, 104] }, { id = "e1", at = [184, 104] },
+  { id = "a2", at = [56, 108] }, { id = "b2", at = [88, 108] }, { id = "c2", at = [120, 108] }, { id = "d2", at = [164, 108] },
   # Merge of the two parallel contacts in the slow and fast rungs
-  { id = "jc0", at = [288, 136] }, { id = "jc1", at = [304, 136] },
+  { id = "jc0", at = [288, 124] }, { id = "jc1", at = [304, 124] },
   { id = "jd0", at = [336, 160] }, { id = "jd1", at = [352, 160] },
 ]
 
@@ -104,9 +104,9 @@ wire = [
   { from = "d0", to = "k4m.1" }, { from = "d1", to = "k4m.3" }, { from = "d2", to = "k4m.5" },
   # Slow winding on top, fast winding from below
   { from = "k3m.2", to = "m1s.1U" }, { from = "k3m.4", to = "m1s.1V" }, { from = "k3m.6", to = "m1s.1W" },
-  { from = "k4m.2", to = "m1s.2U", via = [[136, 192], [104, 192]] },
-  { from = "k4m.4", to = "m1s.2V", via = [[144, 196], [112, 196]] },
-  { from = "k4m.6", to = "m1s.2W", via = [[152, 200], [120, 200]] },
+  { from = "k4m.2", to = "m1s.2U", via = [[148, 192], [104, 192]] },
+  { from = "k4m.4", to = "m1s.2V", via = [[156, 196], [112, 196]] },
+  { from = "k4m.6", to = "m1s.2W", via = [[164, 200], [120, 200]] },
   { from = "pe1.2", to = "m1s.PE" },
   # Brake: rectifier across phases U and V, after the direction contactors
   { from = "e0", to = "v1s.~1" }, { from = "e1", to = "v1s.~2" },
@@ -125,7 +125,7 @@ wire = [
 # Top control rail (after F1 and the thermal contact) and the 0 V return rail
 bus = [
   { y = 96, taps = ["b1s.22", "s1s.13", "s3s.13", "k1a.13", "k2a.13", "s2s.13", "s4s.13"] },
-  { y = 248, taps = ["n1.2", "k1c.A2", "k2c.A2", "k3c.A2", "k4c.A2"] },
+  { y = 224, taps = ["n1.2", "k1c.A2", "k2c.A2", "k3c.A2", "k4c.A2"] },
 ]
 
 [plate]

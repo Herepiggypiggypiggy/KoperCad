@@ -58,6 +58,15 @@ pub(in crate::app) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
             action: Some(("Run heat", Ask::Run)),
             progress: None,
         },
+        SimStatus::Saved => Chip {
+            marker: "▶",
+            short: "Heat saved result".into(),
+            words: "A saved heat result is open".into(),
+            detail: "Run heat to show temperatures on the cabinet".into(),
+            tone: Tone::Quiet,
+            action: Some(("Run heat", Ask::Run)),
+            progress: None,
+        },
         SimStatus::Running {
             fraction,
             label,

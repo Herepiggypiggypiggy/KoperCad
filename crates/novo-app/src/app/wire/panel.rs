@@ -425,7 +425,9 @@ impl NovoApp {
             self.wire_fields_clear();
         }
         let panel = &mut self.wb.wire_panel;
-        if panel.wire != Some(first) {
+        // Another wire: every box is filled afresh, whatever was in it.
+        let fresh = panel.wire != Some(first);
+        if fresh {
             *panel = WirePanel {
                 wire: Some(first),
                 ..WirePanel::default()
@@ -436,7 +438,6 @@ impl NovoApp {
             .document()
             .is_some_and(|d| novo_numbering::is_locked(d.project(), first));
         let panel = &mut self.wb.wire_panel;
-        let focused = ctx.memory(|m| m.focused());
         for (id, field, value) in [
             ("wire_number", &mut panel.number, &shown.number),
             ("wire_colour", &mut panel.colour, &shown.colour),
@@ -448,7 +449,7 @@ impl NovoApp {
             ("wire_size_a", &mut panel.size_a, &term_size(&shown.term_a)),
             ("wire_size_b", &mut panel.size_b, &term_size(&shown.term_b)),
         ] {
-            if focused != Some(egui::Id::new(id)) {
+            if fresh || !crate::app::inspector::still_typing(ctx, egui::Id::new(id)) {
                 field.clone_from(value);
             }
         }

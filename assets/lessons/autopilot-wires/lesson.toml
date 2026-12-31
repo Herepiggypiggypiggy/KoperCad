@@ -21,11 +21,11 @@ id = "why"
 title = "A drawing that implies more than it says"
 title_nl = "Een tekening die meer impliceert dan ze zegt"
 text = """
-A fresh drawing has wires with no cross-section, no colour and no number, yet the drawing already implies most of it: the breaker behind a wire says how much current it may carry, the ampacity table says which section carries that, the standard says what colour an earth or a neutral wire has.
+A fresh drawing has wires with no cross-section, no colour and often no number, yet the drawing already implies most of it: the breaker behind a wire says how much current it may carry, the ampacity table says which section carries that, the standard says what colour an earth or a neutral wire has.
 {ui:autopilot.window} works that out and shows it; it writes nothing until you accept.
 """
 text_nl = """
-Een verse tekening heeft draden zonder doorsnede, kleur en nummer, terwijl de tekening het meeste al impliceert: de automaat achter een draad zegt hoeveel stroom hij mag voeren, de stroomtabel zegt welke doorsnede dat draagt, de norm zegt welke kleur een aarde- of nuldraad heeft.
+Een verse tekening heeft draden zonder doorsnede en kleur, en vaak zonder nummer, terwijl de tekening het meeste al impliceert: de automaat achter een draad zegt hoeveel stroom hij mag voeren, de stroomtabel zegt welke doorsnede dat draagt, de norm zegt welke kleur een aarde- of nuldraad heeft.
 {ui:autopilot.window} rekent dat uit en toont het; het schrijft niets tot jij accepteert.
 """
 
@@ -33,14 +33,14 @@ Een verse tekening heeft draden zonder doorsnede, kleur en nummer, terwijl de te
 id = "open"
 title = "Open Autopilot"
 title_nl = "Open Autopilot"
-text = "It is in the Edit menu, and a button in the Bench output's “Before you print” list opens it too when wires are missing a size."
-text_nl = "Het staat in het menu Edit, en een knop in de lijst “Before you print” van de werkbankuitvoer opent het ook als draden een maat missen."
+text = "It is in the Draw menu under Arrange and has a button in the bar at the bottom, and a button in the Bench output's “Before you print” list opens it too when wires are missing a size."
+text_nl = "Het staat in het menu Draw onder Arrange en heeft een knop in de balk onderin, en een knop in de lijst “Before you print” van de werkbankuitvoer opent het ook als draden een maat missen."
 how = [
-  "Open {ui:menu.Edit} and choose {ui:cmd.wires.autopilot}.",
+  "Open {ui:menu.Draw}, click Arrange, scroll the menu down and choose Autopilot.",
   "Or press {key:view.command_palette}, type autopilot and press Enter.",
 ]
 how_nl = [
-  "Open {ui:menu.Edit} en kies {ui:cmd.wires.autopilot}.",
+  "Open {ui:menu.Draw}, klik op Arrange, scroll het menu omlaag en kies Autopilot.",
   "Of druk op {key:view.command_palette}, typ autopilot en druk op Enter.",
 ]
 point = { ui = "cmd.wires.autopilot" }
@@ -73,8 +73,8 @@ point = { ui = "autopilot.window" }
 id = "groups"
 title = "Grouped by protective device"
 title_nl = "Gegroepeerd per beveiliging"
-text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. **Needs your decision** lists what the program could not settle, such as a wire not behind any protective device, and **left to you** names what it will never decide."
-text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. **Needs your decision** noemt wat het programma niet kon beslissen, zoals een draad achter geen enkele beveiliging, en **left to you** noemt wat het nooit beslist."
+text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. A wire with no breaker or fuse in front of it is in the group Not behind a protective device: its size comes from the rated devices on the circuit and it is ticked like the rest, so read those rows. **left to you** counts what it never decides; names: ? in the Autopilot title bar."
+text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. Een draad zonder automaat of zekering ervoor staat in de groep Not behind a protective device: de maat komt van de componenten in de kring en hij staat aangevinkt zoals de rest, dus lees die rijen. **left to you** telt wat het nooit beslist; de namen staan onder het ? in de titelbalk van Autopilot."
 
 [[step]]
 id = "rules"
@@ -88,11 +88,11 @@ id = "accept"
 title = "Accept"
 title_nl = "Accepteer"
 text = """
-**Accept all** takes every row except the assumed ones, closes the window and shows the new **Wires ready to build** meter. **Accept ticked** takes just what you ticked and keeps the list open.
+**Accept all** (it reads Accept all except assumed when some rows are assumed) takes the other rows, closes the window and says what it filled in. The **Wires ready to build** meter is in Autopilot and the Bench output. **Accept ticked** takes just what you ticked and keeps the list open.
 Either way it is **one undo step**.
 """
 text_nl = """
-**Accept all** neemt elke rij behalve de aangenomen, sluit het venster en toont de nieuwe meter **Wires ready to build**. **Accept ticked** neemt alleen wat je aanvinkte en laat de lijst open.
+**Accept all** (de knop heet Accept all except assumed als er aangenomen rijen zijn) neemt de andere rijen, sluit het venster en meldt wat is ingevuld. De meter **Wires ready to build** staat in Autopilot en de werkbankuitvoer. **Accept ticked** neemt alleen wat je aanvinkte en laat de lijst open.
 In beide gevallen is het **één undo-stap**.
 """
 how = [
@@ -111,8 +111,8 @@ solve = [ { ui_click = "autopilot.accept_all" } ]
 id = "undo"
 title = "Take it back in one step"
 title_nl = "Draai het terug in een stap"
-text = "Everything Autopilot wrote is one entry in the history. Undo it, look at what changed, and redo it if you like the result."
-text_nl = "Alles wat Autopilot schreef is een regel in de geschiedenis. Maak het ongedaan, kijk wat er veranderde en herhaal het als je het resultaat goed vindt."
+text = "Everything Autopilot wrote is one entry in the history. Undo it, and redo it if you like the result. The drawing itself shows no sizes or colours: open Autopilot after Undo and the same rows are listed again."
+text_nl = "Alles wat Autopilot schreef is een regel in de geschiedenis. Maak het ongedaan en herhaal het als je het resultaat goed vindt. De tekening zelf toont geen maten of kleuren: open Autopilot na Undo en dezelfde rijen staan er weer."
 how = [
   "Press {key:edit.undo}. The wires lose their sizes again.",
   "Press {key:edit.redo} to bring them back.",

@@ -1,0 +1,32 @@
+@title The pre-test Start with box keeps the commas typed in it (CHW-89)
+@area Check
+@sizes 1366x768
+# "S1, S2" came out as "S1S2": the box was rebuilt from the stored list on every key.
+click_text "Open example"
+wait 20
+click_text "Open safety machine example"
+wait 5
+try click_text "Open" Button
+wait 40
+key ctrl+k
+text Safety functions
+wait 3
+key Enter
+wait 10
+scroll 360 400 -2000
+wait 3
+click_text "Validation plan"
+wait 5
+scroll 360 400 -2000
+wait 3
+click 264 167
+wait 5
+text "S1"
+wait 5
+text ", "
+wait 5
+text "S2"
+wait 10
+expect "S1, S2"
+shot start-list
+check_layout

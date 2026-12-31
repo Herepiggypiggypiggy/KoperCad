@@ -120,6 +120,10 @@ kind = "signal"
 name = "U22:FAST"
 kind = "signal"
 
+[[potential]]
+name = "DRIVE_24V"
+kind = "dc_positive"
+
 [[page]]
 name = "1"
 title = "Supply, main contactor and 48 V"
@@ -148,6 +152,11 @@ structure = "=CRN+CAB"
 [[page]]
 name = "6"
 title = "Drive commands: hoist and travel"
+structure = "=CRN+CAB"
+
+[[page]]
+name = "7"
+title = "Drive safe torque off"
 structure = "=CRN+CAB"
 
 [[strip]]

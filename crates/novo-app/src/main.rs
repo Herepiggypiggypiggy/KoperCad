@@ -8,6 +8,10 @@ fn main() -> eframe::Result {
     if let Some(code) = novo_app::supplier_browser::run_if_requested() {
         std::process::exit(code);
     }
+    // The loading screen is this program started with a flag, too.
+    if let Some(code) = novo_app::splash::run_if_requested() {
+        std::process::exit(code);
+    }
     // `--dump-lesson-registry <file>` writes what lessons may name and exits (no window).
     if let Some(code) = novo_app::dump_lesson_registry_if_requested() {
         std::process::exit(code);
@@ -35,7 +39,10 @@ fn main() -> eframe::Result {
             novo_app::startup::Answer::Normal
         }
     });
+    novo_app::splash::show();
     let result = novo_app::run();
+    // Nothing may stay over an error message, or after the program.
+    novo_app::splash::close();
     novo_app::diag::window_loop_ended();
     // The program came back by itself (closed early, or an error it reports
     // below): that is not a start that died.

@@ -326,8 +326,8 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn solve_pin(&self, text: &str) -> Result<(PageId, Point), String> {
+        let found = self.solve_pins_named(text)?;
         let project = self.solve_doc()?.project();
-        let found = novo_learn::check::pins_named(project, text);
         let pin = found
             .first()
             .ok_or_else(|| format!("no pin `{text}` in the project"))?;
@@ -336,6 +336,18 @@ impl NovoApp {
             .pin_position(pin.pin)
             .ok_or_else(|| format!("pin `{text}` has no position"))?;
         Ok((symbol.page, at))
+    }
+
+    /// The pins a lesson's `tag:pin` names. A `feed:NAME` is on several pages:
+    /// the one on the page being shown comes first.
+    fn solve_pins_named(&self, text: &str) -> Result<Vec<novo_core::PinRef>, String> {
+        let shown = self.current_page();
+        let project = self.solve_doc()?.project();
+        let mut found = novo_learn::check::pins_named(project, text);
+        if text.starts_with("feed:") {
+            found.sort_by_key(|p| project.symbol(p.symbol).map(|s| s.page) != shown);
+        }
+        Ok(found)
     }
 
     pub(in crate::app) fn solve_click(&mut self, page: PageId, at: Point) -> Result<(), String> {
@@ -440,13 +452,22 @@ impl NovoApp {
             .find(|d| novo_learn::check::tag_matches(&d.tag, &a.device))
             .ok_or_else(|| format!("nothing named `{}`", a.device))?
             .id;
+        // As the picker does it: a catalog part comes with its figures and replaces what the
+        // device had. A part the built-in catalog does not have is added by name only.
+        let command = novo_parts::Catalog::starter()
+            .find(&a.manufacturer, &a.order_number)
+            .and_then(|part| {
+                novo_parts::assign_part(project, &[device], part, novo_parts::AssignMode::Replace)
+            });
         let doc = self.backend.document_mut().ok_or("no project")?;
-        let (_, changes) = doc
-            .transact("Assign part", |tx| {
+        let (_, changes) = match command {
+            Some(command) => doc.execute(command).map(|done| ((), done.changes)),
+            None => doc.transact("Assign part", |tx| {
                 let part = tx.add_part(&a.manufacturer, &a.order_number)?;
                 tx.assign_part(device, part)
-            })
-            .map_err(|e| e.to_string())?;
+            }),
+        }
+        .map_err(|e| e.to_string())?;
         self.changed_outside_canvas(&changes);
         self.settle();
         Ok(())
@@ -627,14 +648,15 @@ impl NovoApp {
         if let Some((a, b)) = text.split_once('~') {
             return self.solve_select_wire(a.trim(), b.trim(), add).map(|_| ());
         }
+        let named = if text.contains(':') {
+            self.solve_pins_named(text)?
+        } else {
+            Vec::new()
+        };
         let project = self.solve_doc()?.project();
         let mut found: Vec<SymbolId> = Vec::new();
         if text.contains(':') {
-            found.extend(
-                novo_learn::check::pins_named(project, text)
-                    .first()
-                    .map(|p| p.symbol),
-            );
+            found.extend(named.first().map(|p| p.symbol));
         } else {
             for symbol in project.symbols() {
                 let tag = novo_editor::edit::device_of(project, AnyId::Symbol(symbol.id))

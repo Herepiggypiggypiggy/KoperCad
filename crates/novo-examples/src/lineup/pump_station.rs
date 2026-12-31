@@ -489,6 +489,7 @@ fn draw(
     for g in &lineup.groups {
         for i in 0..g.count {
             feeders.push(Feeder {
+                plan: None,
                 name: format!("{} {}", g.name, i + 1),
                 kind: g.kind.clone(),
                 length_m: g.cable_length_m,
@@ -504,7 +505,15 @@ fn draw(
             first + chunk.len()
         ));
         for (j, f) in chunk.iter().enumerate() {
-            power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
+            power_feeder(
+                s,
+                &page,
+                40.0 + 110.0 * j as f64,
+                first + j + 11,
+                &x1,
+                f,
+                None,
+            )?;
         }
     }
 

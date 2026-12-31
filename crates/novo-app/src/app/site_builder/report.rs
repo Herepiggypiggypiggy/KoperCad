@@ -21,15 +21,29 @@ pub(in crate::app) enum Tab {
     Throughput,
     Energy,
     Cost,
+    Io,
+    Network,
+    Causes,
+    Sheets,
+    Faults,
+    Variants,
+    Gaps,
 }
 
-const TABS: [(Tab, &str); 6] = [
+const TABS: [(Tab, &str); 13] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
     (Tab::SingleLine, "Single line"),
     (Tab::Throughput, "Throughput"),
     (Tab::Energy, "Energy"),
     (Tab::Cost, "Cost"),
+    (Tab::Io, "I/O list"),
+    (Tab::Network, "Bus layout"),
+    (Tab::Causes, "Cause and effect"),
+    (Tab::Sheets, "Test sheets"),
+    (Tab::Faults, "What if"),
+    (Tab::Variants, "Variants"),
+    (Tab::Gaps, "Wire the gaps"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -42,10 +56,31 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
         .id(egui::Id::new("site_report_window"))
         .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for (t, label) in TABS {
                     ui.selectable_value(&mut tab, t, label);
                 }
+                ui.separator();
+                if ui
+                    .button("Save site dossier…")
+                    .on_hover_text("Every report of the site in one printable page")
+                    .clicked()
+                {
+                    let page = super::dossier::build(win, &balance);
+                    save = Some(("site-dossier.html".into(), page));
+                }
+                ui.menu_button("Save layout drawing", |ui| {
+                    if ui.button("DXF for CAD…").clicked() {
+                        let text = super::drawing::dxf(&win.site, &win.plan);
+                        save = Some(("site-layout.dxf".into(), text));
+                        ui.close();
+                    }
+                    if ui.button("SVG picture…").clicked() {
+                        let text = super::drawing::svg(&win.site, &win.plan);
+                        save = Some(("site-layout.svg".into(), text));
+                        ui.close();
+                    }
+                });
             });
             ui.separator();
             match tab {
@@ -58,6 +93,58 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                                 save = Some(file);
                             }
                         });
+                }
+                Tab::Io | Tab::Network => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            let file = if tab == Tab::Io {
+                                super::io::list(ui, win, &s)
+                            } else {
+                                super::io::network(ui, win, &s)
+                            };
+                            save = file.or(save.take());
+                        });
+                }
+                Tab::Causes => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::causes::show(ui, win) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Sheets => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::commissioning::show(ui, win, &s) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Faults => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| super::faults::show(ui, win));
+                }
+                Tab::Variants => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::compare::show(ui, win, &balance, &s) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Gaps => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| super::autowire::show(ui, win));
                 }
                 Tab::Energy => {
                     egui::ScrollArea::both()
@@ -288,6 +375,10 @@ impl NovoApp {
             .add_filter(
                 if name.ends_with(".svg") {
                     "SVG drawing"
+                } else if name.ends_with(".dxf") {
+                    "DXF drawing"
+                } else if name.ends_with(".html") {
+                    "Web page"
                 } else {
                     "CSV"
                 },

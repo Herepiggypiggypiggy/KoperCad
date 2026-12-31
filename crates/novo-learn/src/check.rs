@@ -9,7 +9,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, Value};
+use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, SymbolRole, Value};
 use serde::Deserialize;
 
 /// Something the person did, reported by the application.
@@ -612,6 +612,16 @@ impl Check {
         }
     }
 
+    /// Whether the check asks for a meter reading somewhere in it.
+    pub fn has_measured(&self) -> bool {
+        match self {
+            Check::Measured(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_measured),
+            Check::Not(c) => c.has_measured(),
+            _ => false,
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -835,6 +845,9 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
     let Some((tag, pin)) = text.rsplit_once(':') else {
         return Vec::new();
     };
+    if tag == "feed" {
+        return feed_pins(project, pin);
+    }
     let mut found = Vec::new();
     for symbol in project.symbols() {
         for index in 0..symbol.pins.len() {
@@ -854,6 +867,19 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
         }
     }
     found
+}
+
+/// The pins of every potential feed that supplies `name` (written `feed:+24V`):
+/// a feed has no device tag to name it by.
+fn feed_pins(project: &Project, name: &str) -> Vec<PinRef> {
+    project
+        .symbols()
+        .filter(|symbol| {
+            matches!(&symbol.role, SymbolRole::PotentialFeed { potential }
+                if project.potential(*potential).is_some_and(|p| p.name == name))
+        })
+        .map(|symbol| PinRef::new(symbol.id, 0))
+        .collect()
 }
 
 fn measured_args(m: &MeasuredCheck) -> crate::lesson::MeasureArgs {
@@ -1340,7 +1366,11 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     };
     let text = match check.name.as_str() {
         "description" => Some(device.description.clone()).filter(|d| !d.is_empty()),
-        "part" => device.parts.first().map(|_| String::from("part")),
+        "part" => device
+            .parts
+            .first()
+            .and_then(|p| project.part(*p))
+            .map(|p| p.order_number.clone()),
         name => device.properties.get(name).map(|v| match v {
             Value::Bool(b) => b.to_string(),
             Value::Int(i) => i.to_string(),
@@ -1821,6 +1851,24 @@ mod tests {
             &Facts::default(),
             &[]
         ));
+    }
+
+    #[test]
+    fn a_feed_is_named_by_the_potential_it_supplies() {
+        let doc = starter();
+        let feed = doc
+            .project()
+            .symbols()
+            .find_map(|s| match &s.role {
+                novo_core::SymbolRole::PotentialFeed { potential } => {
+                    Some((s.id, doc.project().potential(*potential)?.name.clone()))
+                }
+                _ => None,
+            })
+            .expect("the starter has a potential feed");
+        let named = pins_named(doc.project(), &format!("feed:{}", feed.1));
+        assert!(named.iter().any(|p| p.symbol == feed.0 && p.pin == 0));
+        assert!(pins_named(doc.project(), "feed:no-such-potential").is_empty());
     }
 
     #[test]

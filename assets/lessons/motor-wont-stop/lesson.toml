@@ -3,7 +3,7 @@
 # cross-references/finished.json with wire 45 moved. Goal checks use the live view.
 format = 1
 id = "motor-wont-stop"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "The motor will not stop"
@@ -19,7 +19,7 @@ level = "intermediate"
 minutes = 5
 topics = ["simulation", "live", "troubleshooting"]
 needs = ["live-view"]
-next = ["time-savers"]
+next = ["fault-wont-stop"]
 project = "project.json"
 finished = "finished.json"
 page = "Control circuit"
@@ -68,12 +68,12 @@ text_nl = """
 **Doel:** houd stop (**-S1**) ingedrukt en de contactor **-K1** valt af en blijft af. Nu blijft de pomp draaien. Zoek uit waarom, herstel de tekening en houd dan stop ingedrukt.
 """
 hints = [
-  "Press stop and watch the coil -K1. If nothing changes, current must reach the coil another way. Look at the stop button and what is drawn around it.",
+  "Press start first so the pump runs, then press stop and watch the coil -K1. If nothing changes, current must reach the coil another way. Look at the stop button and what is drawn around it.",
   "Follow both wires of the holding contact of -K1. One of them starts above the stop button, so the current goes round stop. A button that is bypassed cannot stop anything.",
   "Click the wire from -K1 pin 13 to pin 11 of -S1 and press Delete. Switch the live view off, draw a new wire from -K1 pin 13 to the upper pin of -S2, switch the live view on again and press stop.",
 ]
 hints_nl = [
-  "Druk op stop en kijk naar de spoel -K1. Als er niets verandert, moet de stroom de spoel op een andere manier bereiken. Kijk naar de stopknop en wat eromheen getekend is.",
+  "Druk eerst op start zodat de pomp draait, druk dan op stop en kijk naar de spoel -K1. Als er niets verandert, moet de stroom de spoel op een andere manier bereiken. Kijk naar de stopknop en wat eromheen getekend is.",
   "Volg beide draden van het houdcontact van -K1. Een ervan begint boven de stopknop, dus de stroom gaat om stop heen. Een knop die omzeild wordt kan niets stoppen.",
   "Klik op de draad van pen 13 van -K1 naar pen 11 van -S1 en druk op Delete. Zet de live-weergave uit, trek een nieuwe draad van pen 13 van -K1 naar de bovenste pen van -S2, zet de live-weergave weer aan en druk op stop.",
 ]

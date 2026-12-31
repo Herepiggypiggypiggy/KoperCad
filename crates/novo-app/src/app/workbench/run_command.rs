@@ -168,6 +168,12 @@ impl NovoApp {
                         self.cabinet.heat.on = true;
                     }
                     self.cabinet.heat.command(id);
+                    if id == "heat.contours" && self.cabinet.heat.solution.is_none() {
+                        self.message(
+                            Level::Info,
+                            "Contours show after a heat run: press Simulate",
+                        );
+                    }
                 }
             }
             "heat.show" if self.is_open() => {
@@ -261,8 +267,28 @@ impl NovoApp {
             "help.context" => self.open_manual(Some(self.help_topic())),
             "help.open_log_folder" => self.open_log_folder(),
             "help.copy_problem_report" => self.copy_problem_report(ctx),
-            "wire.end_on_part" => self.editor_key(EditorKey::EndOnPart),
+            "wire.end_on_part" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if wiring {
+                    self.editor_key(EditorKey::EndOnPart);
+                } else {
+                    self.message(Level::Info, "Start a wire first, then point at a part");
+                }
+            }
             "wire.next_pin" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if !wiring {
+                    self.message(
+                        Level::Info,
+                        "Start a wire first, then press Tab for the next point",
+                    );
+                }
                 // Tab must not leave the drawing: egui's own focus move to
                 // the next widget is undone, as for the next proposal.
                 ctx.memory_mut(|m| {
@@ -325,10 +351,12 @@ impl NovoApp {
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
                 let step = if id == "nav.next_page" { 1 } else { -1 };
-                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page)
-                    && let Some(to) = novo_editor::pages::neighbour(doc.project(), page, step)
-                {
-                    self.show_page(to);
+                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page) {
+                    match novo_editor::pages::neighbour(doc.project(), page, step) {
+                        Some(to) => self.show_page(to),
+                        None if step < 0 => self.message(Level::Info, "This is the first page"),
+                        None => self.message(Level::Info, "This is the last page"),
+                    }
                 }
             }
             "part.numbers_show" => self.set_all_part_numbers(true, false),
@@ -361,6 +389,9 @@ impl NovoApp {
                     })
                     .unwrap_or(false);
                 if !moved {
+                    if self.page_proposals().is_empty() {
+                        self.message(Level::Info, "No proposals on this page");
+                    }
                     self.next_proposal();
                 }
             }
@@ -485,6 +516,9 @@ impl NovoApp {
             // rows all go through it.
             _ if id != "heat.toggle" && ViewOption::from_command(id).is_some() => {
                 if let Some(option) = ViewOption::from_command(id) {
+                    if option == ViewOption::Lineup && self.cabinet_sections() < 2 {
+                        self.message(Level::Info, "The lineup needs two or more cabinet sections");
+                    }
                     self.switch_workspace(Workspace::View3d);
                     self.toggle_view3d_option(option);
                 }
@@ -561,7 +595,9 @@ impl NovoApp {
                 // Live itself also shows on the Cabinet and 3D views, so it stays there.
                 let in_cabinet = id == "sim.live"
                     && matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d);
-                if self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet {
+                let elsewhere =
+                    self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet;
+                if elsewhere {
                     self.switch_workspace(Workspace::Schematic);
                     self.message(
                         Level::Info,
@@ -569,7 +605,11 @@ impl NovoApp {
                     );
                 }
                 if id == "sim.live" {
-                    self.toggle_live();
+                    // Coming from another workspace, a live view that was left on
+                    // stays on: the person asked to see it, not to stop it.
+                    if !(elsewhere && self.wb.live.on) {
+                        self.toggle_live();
+                    }
                     // Switching Live on shows its card, also when it was folded up in an
                     // earlier session: a lesson says that the card opens (B7-23).
                     if self.wb.live.on {
@@ -884,6 +924,7 @@ impl NovoApp {
             "view.reduce_motion" => self.toggle_reduce_motion(),
             "view.density_next" => self.next_density(),
             "view.frame_time" => self.wb.shell.frame_readout.toggle(),
+            "view.drawing_text_next" => self.next_drawing_text_size(),
             "view.high_contrast" => self.toggle_high_contrast(),
             "view.interface_larger" => self.step_interface_size(1),
             "view.interface_smaller" => self.step_interface_size(-1),
@@ -906,6 +947,8 @@ impl NovoApp {
             "parts.import_eplan" => self.import_eplan_parts(),
             "parts.import_table" => self.import_parts_table(),
             "plc.overview" => self.wb.plc.overview = true,
+            "plc.workbench" => self.open_plc_workbench(),
+            "sim.training_plant" => self.wb.live.plc.plant.open = true,
             "parts.import_folder" => self.import_parts_folder(),
             "parts.auto_assign" => self.start_auto_assign(),
             "edit.shared_properties" => self.open_selection_sheet(),

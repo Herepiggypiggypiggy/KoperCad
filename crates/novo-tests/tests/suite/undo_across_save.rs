@@ -136,7 +136,7 @@ fn heavy_edit(doc: &mut Document, rng: &mut Rng) -> Option<ChangeSet> {
         2 => {
             let index = format!("R{}", rng.below(6));
             doc.transact("Issue revision", |tx| {
-                tx.issue_revision(index, "2026-10-21", "TV", "Random run")
+                tx.issue_revision(index, "2026-10-21", "AB", "Random run")
                     .map(|_| ())
             })
         }

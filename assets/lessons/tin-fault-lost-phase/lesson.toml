@@ -152,8 +152,8 @@ options_nl = [
   "Het overstroomrelais -F2",
 ]
 answer = 2
-why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-K1: the tag is the short part."
+why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-K1: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -216,8 +216,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which pole of which device, and why a motor that hums on two phases is stopped at once instead of left running.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it on paper for this one: which pole of which device, and why a motor that hums on two phases is stopped at once instead of left running.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welke pool van welk apparaat, en waarom een motor die op twee fasen bromt meteen wordt gestopt in plaats van doorgelaten.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het op papier voor deze fout: welke pool van welk apparaat, en waarom een motor die op twee fasen bromt meteen wordt gestopt in plaats van doorgelaten.
 """

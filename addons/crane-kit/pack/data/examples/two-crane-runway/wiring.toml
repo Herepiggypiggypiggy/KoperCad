@@ -3577,3 +3577,125 @@ page = "8"
 from = "c2_sto2:A2"
 to = "c2_sto2g:1"
 mm2 = 0.75
+
+[[wire]]
+page = "15"
+from = "c1_stop1:V24"
+to = "c1_stojv"
+potential = "C1.DRIVE_24V"
+mm2 = 0.75
+via = [[48.0, 52.0]]
+
+[[wire]]
+page = "15"
+from = "c1_stojv"
+to = "c1_stoka:13"
+mm2 = 0.75
+
+[[wire]]
+page = "15"
+from = "c1_stojv"
+to = "c1_stokb:13"
+mm2 = 0.75
+via = [[120.0, 52.0]]
+
+[[wire]]
+page = "15"
+from = "c1_stoka:14"
+to = "c1_stojka1"
+mm2 = 0.75
+via = [[80.0, 96.0], [56.0, 96.0]]
+
+[[wire]]
+page = "15"
+from = "c1_stojka1"
+to = "c1_stop1:STO_A"
+mm2 = 0.75
+
+[[wire]]
+page = "15"
+from = "c1_stojka1"
+to = "c1_stop2:STO_A"
+mm2 = 0.75
+via = [[176.0, 112.0]]
+
+[[wire]]
+page = "15"
+from = "c1_stokb:14"
+to = "c1_stojkb1"
+mm2 = 0.75
+via = [[120.0, 104.0], [64.0, 104.0]]
+
+[[wire]]
+page = "15"
+from = "c1_stojkb1"
+to = "c1_stop1:STO_B"
+mm2 = 0.75
+
+[[wire]]
+page = "15"
+from = "c1_stojkb1"
+to = "c1_stop2:STO_B"
+mm2 = 0.75
+via = [[184.0, 120.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stop1:V24"
+to = "c2_stojv"
+potential = "C2.DRIVE_24V"
+mm2 = 0.75
+via = [[48.0, 52.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stojv"
+to = "c2_stoka:13"
+mm2 = 0.75
+
+[[wire]]
+page = "16"
+from = "c2_stojv"
+to = "c2_stokb:13"
+mm2 = 0.75
+via = [[120.0, 52.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stoka:14"
+to = "c2_stojka1"
+mm2 = 0.75
+via = [[80.0, 96.0], [56.0, 96.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stojka1"
+to = "c2_stop1:STO_A"
+mm2 = 0.75
+
+[[wire]]
+page = "16"
+from = "c2_stojka1"
+to = "c2_stop2:STO_A"
+mm2 = 0.75
+via = [[176.0, 112.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stokb:14"
+to = "c2_stojkb1"
+mm2 = 0.75
+via = [[120.0, 104.0], [64.0, 104.0]]
+
+[[wire]]
+page = "16"
+from = "c2_stojkb1"
+to = "c2_stop1:STO_B"
+mm2 = 0.75
+
+[[wire]]
+page = "16"
+from = "c2_stojkb1"
+to = "c2_stop2:STO_B"
+mm2 = 0.75
+via = [[184.0, 120.0]]

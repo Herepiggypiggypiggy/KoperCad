@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/modules/safety_relay_2ch"
-name = "Safety relay, two channels"
-description = "Generic module box with its connection pins, for generated crane schematics. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+name = "Safety relay, module box"
+description = "Plain module box with its connection pins, used by the generated crane schematics. For a safety relay you draw yourself pick \"Safety relay, 2-channel\". Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "modules"
 function = "module.box"

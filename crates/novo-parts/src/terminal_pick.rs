@@ -63,8 +63,9 @@ pub struct TerminalSize {
     /// Order number of the blue block for a neutral, where this ladder has
     /// one; without it the neutral takes the grey block.
     pub blue: Option<&'static str>,
-    /// Order number of the green-yellow PE block.
-    pub protective_earth: &'static str,
+    /// Order number of the green-yellow PE block; none for the high-current
+    /// blocks, whose PE conductor lands on a PE stud ([`PE_STUD`]).
+    pub protective_earth: Option<&'static str>,
 }
 
 impl TerminalSize {
@@ -74,7 +75,7 @@ impl TerminalSize {
         match kind {
             TerminalKind::Feedthrough => Some(self.feed_through),
             TerminalKind::Neutral => Some(self.blue.unwrap_or(self.feed_through)),
-            TerminalKind::ProtectiveEarth => Some(self.protective_earth),
+            TerminalKind::ProtectiveEarth => self.protective_earth,
             TerminalKind::Fuse | TerminalKind::Disconnect => None,
         }
     }
@@ -82,7 +83,7 @@ impl TerminalSize {
 
 macro_rules! size {
     ($t:literal, $nom:literal, $min:literal, $max:literal, $a:literal, $w:literal,
-     $grey:literal, $blue:expr, $pe:literal) => {
+     $grey:literal, $blue:expr, $pe:expr) => {
         TerminalSize {
             type_number: $t,
             nominal_mm2: $nom,
@@ -108,24 +109,116 @@ pub const TERMINAL_SIZES: &[TerminalSize] = &[
         5.2,
         "3044076",
         Some("3044089"),
-        "3044092"
+        Some("3044092")
     ),
     size!(
-        "UT 4", 4.0, 0.14, 6.0, 32.0, 6.2, "3044102", None, "3044128"
+        "UT 4",
+        4.0,
+        0.14,
+        6.0,
+        32.0,
+        6.2,
+        "3044102",
+        None,
+        Some("3044128")
     ),
     size!(
-        "UT 6", 6.0, 0.2, 10.0, 41.0, 8.2, "3044131", None, "3044157"
+        "UT 6",
+        6.0,
+        0.2,
+        10.0,
+        41.0,
+        8.2,
+        "3044131",
+        None,
+        Some("3044157")
     ),
     size!(
-        "UT 10", 10.0, 0.5, 16.0, 57.0, 10.2, "3044160", None, "3044173"
+        "UT 10",
+        10.0,
+        0.5,
+        16.0,
+        57.0,
+        10.2,
+        "3044160",
+        None,
+        Some("3044173")
     ),
     size!(
-        "UT 16", 16.0, 1.5, 25.0, 76.0, 12.2, "3044199", None, "3044212"
+        "UT 16",
+        16.0,
+        1.5,
+        25.0,
+        76.0,
+        12.2,
+        "3044199",
+        None,
+        Some("3044212")
     ),
     size!(
-        "UT 35", 35.0, 1.5, 35.0, 125.0, 16.0, "3044225", None, "3044241"
+        "UT 35",
+        35.0,
+        1.5,
+        35.0,
+        125.0,
+        16.0,
+        "3044225",
+        None,
+        Some("3044241")
+    ),
+    // High-current blocks, from the maker's data sheets (see the catalogue).
+    size!(
+        "UKH 95", 95.0, 25.0, 95.0, 232.0, 25.0, "3010013", None, None
+    ),
+    size!(
+        "UKH 150", 150.0, 35.0, 150.0, 309.0, 31.0, "3010110", None, None
     ),
 ];
+
+/// The PE landing for a conductor larger than any PE block of the ladder: a
+/// generic stud to the main earthing terminal, with estimated figures.
+pub const PE_STUD: (&str, &str) = ("Generic", "GEN-PE-STUD-150");
+
+/// The width on the rail of a block of the ladder, by its order number.
+pub fn ladder_width_mm(manufacturer: &str, order_number: &str) -> Option<f64> {
+    if (manufacturer, order_number) == PE_STUD {
+        return Some(40.0);
+    }
+    let (block, ..) = ladder_block(manufacturer, order_number)?;
+    TERMINAL_SIZES
+        .iter()
+        .find(|s| s.type_number == block)
+        .map(|s| s.width_mm)
+}
+
+/// A block of the ladder as ordered, for the design checks: its type, the
+/// largest conductor it takes and its rated current. `None` for any other
+/// part.
+pub fn ladder_block(manufacturer: &str, order_number: &str) -> Option<(&'static str, f64, f64)> {
+    if (manufacturer, order_number) == PE_STUD {
+        return Some(("PE stud", 150.0, 309.0));
+    }
+    if !manufacturer.eq_ignore_ascii_case("Phoenix Contact") {
+        return None;
+    }
+    // The blue 2.5 mm² block is the same size as the grey one.
+    let order = if order_number == "3044089" {
+        "3044076"
+    } else {
+        order_number
+    };
+    TERMINAL_SIZES.iter().find_map(|s| {
+        if Some(order) == s.protective_earth {
+            Some((s.type_number, s.max_mm2, s.rated_a))
+        } else if order == s.feed_through || Some(order) == s.blue {
+            // The grey UT 35 takes more than its PE block.
+            let max = if order == "3044225" { 50.0 } else { s.max_mm2 };
+            Some((s.type_number, max, s.rated_a))
+        } else {
+            None
+        }
+    })
+}
 
 /// The smallest block for a conductor of `conductor_mm2` on a circuit whose
 /// protective device is rated `protection_a` (`None` for a PE conductor, or
@@ -170,8 +263,11 @@ mod tests {
         // The current is larger than the cable's own size would suggest.
         assert_eq!(picked(4.0, Some(63.0)), Some("UT 16"));
         assert_eq!(picked(1.5, None), Some("UT 2,5"));
-        assert_eq!(picked(50.0, None), None);
-        assert_eq!(picked(35.0, Some(125.0)), None);
+        assert_eq!(picked(50.0, None), Some("UKH 95"));
+        assert_eq!(picked(120.0, None), Some("UKH 150"));
+        assert_eq!(picked(185.0, None), None);
+        // Annex A asks up to 50 mm² at 125 A, more than UT 35 takes.
+        assert_eq!(picked(35.0, Some(125.0)), Some("UKH 95"));
         assert_eq!(picked(0.0, Some(10.0)), None);
     }
 

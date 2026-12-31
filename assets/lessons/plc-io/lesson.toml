@@ -204,10 +204,10 @@ id = "renumber"
 title = "Close the gap in the addresses"
 title_nl = "Sluit het gat in de adressen"
 text = """
-The analog card starts at byte 4 and -A1 at byte 12, so bytes 0 to 3 and 5 to 11 are wasted. Renumber I/O previews every card start address that moves (-K1 %I4 to %I0, -A1 %I12 to %I8); Enter applies it, Esc cancels. Afterwards the button reads %IX8.0.
+The analog card takes bytes 4 to 11 (four channels of two bytes each) and -A1 starts at byte 12, so only bytes 0 to 3 are wasted. Renumber I/O previews every card start address that moves (-K1 %I4 to %I0, -A1 %I12 to %I8); Enter applies it, Esc cancels. Afterwards the button reads %IX8.0.
 """
 text_nl = """
-De analoge kaart begint op byte 4 en -A1 op byte 12, dus de bytes 0 tot 3 en 5 tot 11 gaan verloren. Renumber I/O toont vooraf elk startadres dat verschuift (-K1 %I4 naar %I0, -A1 %I12 naar %I8); Enter past toe, Esc annuleert. Daarna staat de knop op %IX8.0.
+De analoge kaart neemt byte 4 tot en met 11 (vier kanalen van elk twee bytes) en -A1 begint op byte 12, dus alleen byte 0 tot en met 3 gaan verloren. Renumber I/O toont vooraf elk startadres dat verschuift (-K1 %I4 naar %I0, -A1 %I12 naar %I8); Enter past toe, Esc annuleert. Daarna staat de knop op %IX8.0.
 """
 how = [
   "Press {key:view.command_palette}, type **renumber io** and press Enter",

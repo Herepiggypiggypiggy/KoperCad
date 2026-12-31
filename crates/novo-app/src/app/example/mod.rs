@@ -11,6 +11,15 @@ fn complete_calc_inputs(doc: &mut Document) {
     let _ = novo_examples::calc_inputs::complete(doc);
 }
 
+/// The hand-written builders draw some terminals with the supply or the field cable on the
+/// cabinet side. Every built project passes here, so its terminal plans read cabinet inside.
+/// A failure leaves the project as drawn.
+fn face_terminals_to_cabinet(doc: &mut Document) -> Option<novo_core::ChangeSet> {
+    doc.transact("Open example", novo_terminals::face_cabinet)
+        .ok()
+        .map(|(_, changes)| changes)
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -257,6 +266,7 @@ impl NovoApp {
         }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
+        let height = inputs.hoist_height_m;
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
@@ -275,6 +285,14 @@ impl NovoApp {
                     set(tx, "crane3d.span_m", Some(span.into()))?;
                     set(tx, "crane3d.runway_m", Some(runway.into()))?;
                     set(tx, "crane.config.capacity_kg", Some(capacity.into()))?;
+                    // The project information pages print these.
+                    use novo_reports::front_keys as front;
+                    let tonnes = (capacity / 1000.0).to_string();
+                    set(tx, front::CRANE_SWL_T, Some(tonnes.into()))?;
+                    set(tx, front::CRANE_SPAN_M, Some(span.to_string().into()))?;
+                    set(tx, front::CRANE_LIFT_M, Some(height.to_string().into()))?;
+                    let duty = format!("A{group} (estimate)");
+                    set(tx, front::CRANE_DUTY, Some(duty.into()))?;
                     for (key, value) in answers {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }
@@ -330,6 +348,7 @@ impl NovoApp {
         };
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
+        let incoming = got.config.incoming_pairs();
         let mut notes = vec![format!(
             "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
             got.demand_a_estimate
@@ -352,6 +371,11 @@ impl NovoApp {
                             &format!("mcc.config.{key}"),
                             Some(value.into()),
                         )?;
+                    }
+                    // What the Issues list compares: the incoming switch with the demand and the
+                    // supply (`novo_checks::ProblemKind::IncomingSupply`).
+                    for (key, value) in incoming {
+                        novo_checks::standards::set_info_property(tx, &key, Some(value))?;
                     }
                     // The front matter of the reports reads the control voltage from here; the
                     // lineup's control supply is 24 V DC (PW-A-028).
@@ -396,7 +420,12 @@ impl NovoApp {
         let plan = built.plan;
         let spec = built.spec;
         let name = input.name.clone();
-        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        let mut kept: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        kept.extend(novo_examples::board::kept::to_pairs(input, rows));
         self.open_built(
             &name,
             |doc| {
@@ -411,7 +440,7 @@ impl NovoApp {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("board.config.{key}"),
+                            &format!("board.{key}"),
                             Some(value.into()),
                         )?;
                     }
@@ -423,6 +452,21 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // What is drawn now (after the generated pages are in), so a later circuit wizard can tell
+        // a hand edit from none, also after save and reopen. Not an undo step.
+        if let Some(doc) = self.backend.document_mut() {
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(doc.project());
+            let done = doc.transact("Board fingerprint", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.drawing_fingerprint",
+                    Some(fingerprint.into()),
+                )
+            });
+            if done.is_ok() {
+                doc.clear_history();
+            }
+        }
         // The notes first and the summary last: the status line shows the last message, and the
         // summary is what the person asked for.
         for note in &plan.notes {
@@ -642,6 +686,7 @@ impl NovoApp {
     ) {
         self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             complete_calc_inputs(doc);
             Ok(())
         });
@@ -667,6 +712,7 @@ impl NovoApp {
         }
         self.start_build_job(name, welcome.to_owned(), notes, false, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             // As `open_built`: a failure leaves the project as built.
             let _ = novo_examples::calc_inputs::complete_tracked(doc);
             Ok(())
@@ -706,6 +752,7 @@ impl NovoApp {
         let started =
             self.start_build_job(name, welcome.to_owned(), Vec::new(), saved, move |doc| {
                 build(doc).map_err(|e| e.to_string())?;
+                face_terminals_to_cabinet(doc);
                 // As `open_built`: a failure leaves the project as built.
                 let _ = novo_examples::calc_inputs::complete_tracked(doc);
                 Ok(())
@@ -849,6 +896,9 @@ impl NovoApp {
         // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
         let built = self.backend.document_mut().map(|doc| {
             build(doc).map(|mut changes| {
+                if let Some(more) = face_terminals_to_cabinet(doc) {
+                    changes.merge(&more);
+                }
                 // A failure leaves the project as built; the sheet then lists what is open.
                 if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
                     changes.merge(&more);

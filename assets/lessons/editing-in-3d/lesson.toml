@@ -117,10 +117,12 @@ Het is één groepsbewerking, één undo-stap, en de kastcontroles melden wat de
 how = [
   "Select two devices with Shift+click.",
   "Press {key:view.command_palette}, type **align** and pick one of the Align rows.",
+  "If one device lands inside the other with a red cross, that is the Cabinet check at work: press {key:edit.undo} to put it back.",
 ]
 how_nl = [
   "Selecteer twee apparaten met Shift+klik.",
   "Druk op {key:view.command_palette}, typ **align** en kies een van de Align-rijen.",
+  "Komt het ene apparaat in het andere te staan met een rood kruis, dan is dat de kastcontrole aan het werk: druk op {key:edit.undo} om het terug te zetten.",
 ]
 manual = "needs a selection made with the pointer in the 3D view"
 
@@ -172,8 +174,17 @@ Alleen het deel **binnen** de kast wordt getekend. Vanaf het ingangspunt naar bu
 id = "fill"
 title = "An over-full duct is visible from across the panel"
 title_nl = "Een overvol kanaal is zichtbaar van over het paneel"
-text = "Each duct body takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. This example has no red duct. In a project that has one, move a wire or widen that duct until the red turns green."
-text_nl = "Elk kanaal neemt de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Dit voorbeeld heeft geen rood kanaal. Heeft een project er wel een, verplaats dan een draad of verbreed dat kanaal tot het rood groen wordt."
+text = "The duct bodies stay grey until you switch duct fill on. Then each takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. This example has no red duct. In a project that has one, move a wire or widen that duct until the red turns green."
+text_nl = "De kanalen blijven grijs tot je de kanaalvulling aanzet. Dan neemt elk kanaal de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Dit voorbeeld heeft geen rood kanaal. Heeft een project er wel een, verplaats dan een draad of verbreed dat kanaal tot het rood groen wordt."
+how = [
+  "Press {key:view.command_palette}, type **duct fill** and choose {ui:cmd.view.3d_duct_fill}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **duct fill** en kies {ui:cmd.view.3d_duct_fill}.",
+]
+point = { ui = "cmd.view.3d_duct_fill" }
+expect = { command = "view.3d_duct_fill" }
+solve = [ { command = "view.3d_duct_fill" } ]
 
 [[step]]
 id = "section"

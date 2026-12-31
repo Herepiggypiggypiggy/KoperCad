@@ -7,8 +7,6 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{Value, json};
-
 use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
@@ -37,24 +35,63 @@ pub(in crate::app) fn draws(inst: &Instance) -> bool {
         && inst.wizard.get("generator").is_some_and(|g| runnable(g))
 }
 
-/// A module's answer, as typed in its descriptor, as the generator reads it.
-fn answer(text: &str) -> Value {
-    serde_json::from_str::<Value>(text)
-        .ok()
-        .filter(|v| v.is_boolean() || v.is_number())
-        .unwrap_or_else(|| json!(text))
+const FAULT_CURRENT: &str = "short_circuit_ka";
+const FAULT_BASIS: &str = "short_circuit_basis";
+
+/// The machine's answers as its generator gets them: the user's, and the fault current of the
+/// site's supply, which breakers are picked for.
+pub(in crate::app) fn wizard(site: &Site, inst: &Instance) -> BTreeMap<String, String> {
+    let mut all = inst.wizard.clone();
+    let mut ka = site.supply.short_circuit_ka.value;
+    // A board is judged at the board, behind its feeder cable.
+    if super::board_feed::is_board(inst) {
+        let feed = super::board_feed::feed(site, &inst.wizard);
+        ka = feed.ik_ka;
+        all.insert(FAULT_BASIS.to_owned(), feed.basis());
+    }
+    all.insert(FAULT_CURRENT.to_owned(), format!("{ka:.2}"));
+    all
 }
 
-/// The project generator `id` makes for a machine with these answers; the generator's
-/// defaults fill in the rest.
+/// The machine's answers to the generator's questions, typed as the questions are; a question
+/// it does not answer takes the generator's default.
+fn values(
+    spec: &generators::GeneratorSpec,
+    wizard: &BTreeMap<String, String>,
+) -> BTreeMap<String, serde_json::Value> {
+    wizard
+        .iter()
+        // Every generator is told the site's fault current, though none asks the user for it.
+        .filter(|(k, _)| spec.param(k).is_some() || *k == FAULT_CURRENT || *k == FAULT_BASIS)
+        .map(|(k, v)| {
+            let value = match serde_json::from_str::<serde_json::Value>(v) {
+                Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,
+                _ => serde_json::Value::String(v.clone()),
+            };
+            (k.clone(), value)
+        })
+        .collect()
+}
+
+/// What tells one set of drawings from another: the generator and the answers it gets.
+pub(in crate::app) fn answers(id: &str, wizard: &BTreeMap<String, String>) -> String {
+    let mut text = id.to_owned();
+    if let Some(spec) = generators::generator(id) {
+        for (k, v) in values(spec, wizard) {
+            text.push_str(&format!("\n{k}={v}"));
+        }
+    }
+    text
+}
+
+/// The project generator `id` makes with the machine's answers.
 pub(in crate::app) fn build(
     id: &str,
     wizard: &BTreeMap<String, String>,
 ) -> Result<Document, String> {
     let spec = generators::generator(id).ok_or_else(|| format!("no generator {id}"))?;
-    let answers: BTreeMap<String, Value> =
-        wizard.iter().map(|(k, v)| (k.clone(), answer(v))).collect();
-    let get = |key: &str| param_value(spec, &answers, key);
+    let given = values(spec, wizard);
+    let get = |key: &str| param_value(spec, &given, key);
     let mut doc = Document::default();
     let spec = match id {
         "generate.pump_station" => {
@@ -71,6 +108,34 @@ pub(in crate::app) fn build(
             novo_examples::lineup::conveyor_from_rows(&[row], &input)
                 .map_err(|e| e.to_string())
                 .and_then(|got| got.line.build_spec().map_err(|e| e.to_string()))
+        }
+        "generate.board_from_room_list" => {
+            // Default answers draw a preset: a site has no room list to ask for. The phases pick
+            // the preset (one phase: the apartment, three phases: the house), and a module that
+            // names `preset_rows` keeps only that many of its circuits (a sub-board).
+            let (rows, input) = crate::app::addons::content::board_answers(&get);
+            let (input, rows) = if rows.is_empty() {
+                let (mut preset_input, mut preset_rows) =
+                    if input.phases == novo_examples::board::Phases::Three {
+                        novo_examples::board::presets::house_ev()
+                    } else {
+                        novo_examples::board::presets::apartment()
+                    };
+                if let Some(n) = wizard
+                    .get("preset_rows")
+                    .and_then(|v| v.parse::<usize>().ok())
+                {
+                    preset_rows.truncate(n.max(1));
+                }
+                // The fault current is the site's, not the preset's: breakers are chosen for it.
+                preset_input.short_circuit_ka = input.short_circuit_ka;
+                (preset_input, preset_rows)
+            } else {
+                (input, rows)
+            };
+            novo_examples::board::build_clean(&rows, &input)
+                .map(|built| built.spec)
+                .map_err(|e| e.to_string())
         }
         _ => return template(id, doc, &get),
     }?;

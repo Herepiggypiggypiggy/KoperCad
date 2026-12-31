@@ -1,0 +1,33 @@
+@title Build order: the duct a step adds is blue (FW-62)
+@area Learn
+# Ledger FW-62: the duct a build order step adds is clearly blue.
+key ctrl+k
+wait 4
+text "Build order: watch the cabinet go together"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 24
+try click_text "Do it for me"
+wait 40
+try click_text "Next"
+wait 24
+try click_text "Do it for me"
+wait 40
+try click_text "Next"
+wait 24
+click_anchor build_order.next
+wait 10
+click_anchor build_order.next
+wait 10
+click_anchor build_order.next
+wait 10
+click_anchor build_order.next
+wait 10
+click_anchor build_order.next
+wait 10
+click_anchor build_order.next
+wait 60
+expect "Duct 1"
+shot 01-duct-blue
