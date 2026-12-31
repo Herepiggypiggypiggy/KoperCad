@@ -57,6 +57,18 @@ fn bad_input_is_refused() {
     ] {
         assert!(p.generate().is_err(), "{p:?}");
     }
+    // Over the limit, the message names the limit that really applies and where it comes from.
+    let why = panel(3, 55.0, 1, true, false)
+        .generate()
+        .err()
+        .unwrap()
+        .to_string();
+    assert!(
+        why.starts_with("55.0 A is more than the 50.4 A this panel takes"),
+        "{why}"
+    );
+    assert!(why.contains("1.25 times") && why.contains("63 A"), "{why}");
+    assert!(panel(3, 50.0, 1, true, false).generate().is_ok());
 }
 
 #[test]

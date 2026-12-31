@@ -58,6 +58,9 @@ const PER_PAGE: usize = 6;
 const CONTROL_A: f64 = 1.0;
 const MCB_A: &[f64] = &[6.0, 10.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0];
 
+/// The breaker is at least this many times the supply current (planning value).
+const BREAKER_MARGIN: f64 = 1.25;
+
 struct Sized {
     breaker_a: f64,
     mm2: f64,
@@ -77,11 +80,15 @@ impl MachinePanel {
         let breaker_a = MCB_A
             .iter()
             .copied()
-            .find(|a| *a >= 1.25 * s.current_a)
+            .find(|a| *a >= BREAKER_MARGIN * s.current_a)
             .ok_or_else(|| {
+                let largest = MCB_A[MCB_A.len() - 1];
                 LineupError(format!(
-                    "{:.0} A is above the 63 A breakers here: use the MCC kit for this supply",
-                    s.current_a
+                    "{:.1} A is more than the {:.1} A this panel takes: its breaker is sized at \
+                     {BREAKER_MARGIN} times the current (planning value) and the largest here is \
+                     {largest:.0} A. Use the MCC kit for this supply",
+                    s.current_a,
+                    largest / BREAKER_MARGIN
                 ))
             })?;
         let mm2 = sizing::conductor_mm2(breaker_a)
