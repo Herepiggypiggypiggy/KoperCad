@@ -815,7 +815,16 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
     s.devices.retain(|d| !manual.contains(&d.tag));
 
     let mut pins = Pins::default();
-    level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
+    // Drives hold a pressure below the cut-out, so a lag latch that lets go only at the cut-out would
+    // stay on for good after the first dip; with drives the lag call follows the pressure itself.
+    let lag_latches = !(input.vfd && matches!(control, Control::Pressure { .. }));
+    level_page(
+        s,
+        lineup.groups[0].cable_length_m,
+        control,
+        lag_latches,
+        &mut pins,
+    );
     if input.vfd && matches!(control, Control::Pressure { .. }) {
         // Each drive reads the pressure itself, so the set goes on when one of them is off.
         // The transmitter's range covers the cut-out pressure with room to spare.
@@ -1097,7 +1106,7 @@ fn sensor_word(control: Control) -> &'static str {
 
 /// Level sensing: the dry-run float holds K90; the stop float feeds the lead latch K91 (set by the
 /// start float) and the lag latch K92 (set by the high float); K92 lights the high level alarm.
-fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
+fn level_page(s: &mut Draft, cable_m: f64, control: Control, lag_latches: bool, pins: &mut Pins) {
     let page = s.page(match control {
         Control::Level => "Level sensing: float switches",
         Control::Pressure { .. } => "Pressure sensing: pressure switches",
@@ -1136,13 +1145,15 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
         w(s, &head, &i, &[]);
         let j2 = s.junction(page, (x, 208.0));
         w(s, &o, &j2, &[]);
-        let (p13, p14) = pins.no(relay);
-        let hold = s.sym(page, "iec/contacts/no", (x + 32.0, 152.0), s.tag(relay));
-        let tee = s.junction(page, (x + 32.0, 112.0));
-        w(s, &head, &tee, &[]);
-        w(s, &tee, &format!("{hold}:{p13}"), &[]);
-        head_tee = Some(tee);
-        w(s, &format!("{hold}:{p14}"), &j2, &[(x + 32.0, 208.0)]);
+        if relay != "K92" || lag_latches {
+            let (p13, p14) = pins.no(relay);
+            let hold = s.sym(page, "iec/contacts/no", (x + 32.0, 152.0), s.tag(relay));
+            let tee = s.junction(page, (x + 32.0, 112.0));
+            w(s, &head, &tee, &[]);
+            w(s, &tee, &format!("{hold}:{p13}"), &[]);
+            head_tee = Some(tee);
+            w(s, &format!("{hold}:{p14}"), &j2, &[(x + 32.0, 208.0)]);
+        }
         let coil = s.sym(page, "iec/coils/relay", (x, 224.0), s.tag(relay));
         w(s, &j2, &format!("{coil}:A1"), &[]);
         let z = s.feed_dir(page, "0V", (x, 248.0), false, true);

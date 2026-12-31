@@ -261,7 +261,7 @@ impl Faults {
             return;
         }
         for gone in self.overloads.iter().filter(|d| !wanted.contains(d)) {
-            live.defects.repair(gone);
+            live.defects.withdraw(gone);
         }
         for new in wanted.iter().filter(|d| !self.overloads.contains(d)) {
             if self.hunt.is_some() {
@@ -276,7 +276,7 @@ impl Faults {
     /// Takes the starting currents off when the process stops; they come back with it.
     pub fn unload_motors(&mut self, live: &mut LiveView) {
         for gone in self.overloads.drain(..) {
-            live.defects.repair(&gone);
+            live.defects.withdraw(&gone);
         }
     }
 

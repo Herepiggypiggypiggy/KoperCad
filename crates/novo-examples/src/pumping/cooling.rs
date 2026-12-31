@@ -363,7 +363,8 @@ impl Cooling {
             // Towards the temperature where the tower carries the load away, with the time constant
             // of the basin. Water already below the wet bulb takes heat up.
             let end = self.wet_bulb_c + self.load_kw / stream;
-            self.temp_c = end + (was - end) * (-stream * dt_s / basin).exp();
+            // The water boils at 100 C here too: a weak tower cannot hold it any hotter.
+            self.temp_c = (end + (was - end) * (-stream * dt_s / basin).exp()).min(100.0);
         } else {
             // The basin warms up with no pump running, but the water boils at 100 C.
             self.temp_c = (self.temp_c + self.load_kw * dt_s / basin).min(100.0);
@@ -525,6 +526,20 @@ mod tests {
         assert!(settled(|c| c.wet_bulb_c = 26.0) > sound + 4.0);
         assert!(settled(|c| c.fan = false) > sound + 10.0);
         assert!(settled(|c| c.dirt = 0.9) > sound + 1.0);
+    }
+
+    #[test]
+    fn the_water_never_gets_hotter_than_it_boils_with_a_standing_fan_and_a_clogged_strainer() {
+        for load in [300.0, 450.0] {
+            let mut c = Cooling::new(spec(), 1);
+            c.load_kw = load;
+            c.fan = false;
+            c.dirt = 0.95;
+            for _ in 0..40_000 {
+                c.step(1.0, &[1.0]);
+                assert!(c.temp_c <= 100.0 + 1e-9, "{load} kW: {} C", c.temp_c);
+            }
+        }
     }
 
     #[test]

@@ -192,14 +192,27 @@ impl PitSpec {
 
     /// Power one pump takes at the shaft at flow `q` and this share of full speed (planning).
     pub fn shaft_kw(&self, q: f64, speed: f64) -> f64 {
-        let design = shaft_power_kw(
-            self.pump_flow_m3h,
-            self.pump_head_m,
-            self.efficiency,
-            self.fluid().density(self.temp_c),
-        );
-        let x = q / (self.pump_flow_m3h * speed.max(1e-6));
-        design * planning_power_share(x) * speed.powi(3)
+        let density = self.fluid().density(self.temp_c);
+        let s = speed.max(1e-6);
+        // With a data sheet curve the head is the curve's, not the planning duty head: the power
+        // follows the head the pump really delivers at this flow (affinity laws for the speed).
+        let sheet = (!self.curve.is_empty())
+            .then(|| self.curve())
+            .filter(|c| c.head(self.pump_flow_m3h).is_some());
+        let duty_head = sheet
+            .as_ref()
+            .and_then(|c| c.head(self.pump_flow_m3h))
+            .unwrap_or(self.pump_head_m);
+        let design = shaft_power_kw(self.pump_flow_m3h, duty_head, self.efficiency, density);
+        let x = q / (self.pump_flow_m3h * s);
+        let planned = design * planning_power_share(x) * speed.powi(3);
+        match sheet.and_then(|c| c.head(q / s)) {
+            Some(h) => {
+                let hydraulic = shaft_power_kw(q, h * s * s, self.efficiency, density);
+                hydraulic.max(0.5 * design * speed.powi(3))
+            }
+            None => planned,
+        }
     }
 
     /// The pipe as the pumps see it with the water at `level_m`.
@@ -580,5 +593,25 @@ mod tests {
             }
         );
         assert!(again.is_up(Float::Stop) && !again.is_up(Float::Start));
+    }
+    #[test]
+    fn with_a_data_sheet_curve_the_power_follows_the_curve_head_not_the_planning_head() {
+        let mut s = spec();
+        s.curve = vec![(0.0, 35.0), (60.0, 28.0)];
+        let q = 50.0;
+        let kw = s.shaft_kw(q, 1.0);
+        // Hydraulic power at the curve's own head, divided by the efficiency: never below it.
+        let h = s.curve().head(q).unwrap();
+        let rho = s.fluid().density(s.temp_c);
+        let hydraulic = rho * 9.80665 * (q / 3600.0) * h / 1000.0;
+        assert!(
+            kw >= hydraulic,
+            "{kw} kW below the hydraulic {hydraulic} kW"
+        );
+        assert!(
+            (kw - hydraulic / s.efficiency).abs() < 0.05 * kw,
+            "{kw} vs {}",
+            hydraulic / s.efficiency
+        );
     }
 }

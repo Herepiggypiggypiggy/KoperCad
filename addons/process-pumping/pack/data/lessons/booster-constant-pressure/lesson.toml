@@ -191,11 +191,13 @@ De opnemer **-B20** meet de druk en stuurt die als een stroom tussen 4 en 20 mA 
 """
 how = [
   "Press {ui:booster.time} in the window, so time runs ten times faster.",
-  "Watch the pressure reach the flat line and stay on it.",
+  "Wait until the pressure line reaches the flat line and stays on it.",
+  "Drag the **Water used** slider up and down: the drives speed up and slow down, and the pressure stays on the flat line.",
 ]
 how_nl = [
   "Druk op {ui:booster.time} in het venster, dan loopt de tijd tien keer sneller.",
-  "Zie de druk de vlakke lijn bereiken en erop blijven.",
+  "Wacht tot de drukcurve de vlakke lijn bereikt en erop blijft.",
+  "Sleep de schuif **Water used** omhoog en omlaag: de regelaars versnellen en vertragen, en de druk blijft op de vlakke lijn.",
 ]
 point = { ui = "booster.time" }
 expect = { clicked = "booster.time" }
@@ -231,10 +233,12 @@ text_nl = """
 In de nacht drupt er alleen een kraan. De regelaars zetten het vat iets hoger op druk en stoppen, en het vat geeft het water tot de startdruk. Haal de lucht eruit en die rust is weg.
 """
 how = [
-  "Clear the check mark at {ui:booster.air}.",
+  "First set **Water used** to 0.5 m³/h, a dripping tap: the pumps slow down, the drives press the vessel a little higher and the pumps rest.",
+  "Then clear the check mark at {ui:booster.air}. The pumps start and stop all the time.",
 ]
 how_nl = [
-  "Haal het vinkje weg bij {ui:booster.air}.",
+  "Zet eerst **Water used** op 0,5 m³/h, een druppelende kraan: de pompen vertragen, de regelaars zetten het vat iets hoger op druk en de pompen rusten.",
+  "Haal dan het vinkje weg bij {ui:booster.air}. De pompen starten en stoppen steeds opnieuw.",
 ]
 point = { ui = "booster.air" }
 expect = { clicked = "booster.air" }

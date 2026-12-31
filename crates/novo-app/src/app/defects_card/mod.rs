@@ -396,6 +396,15 @@ impl DefectsLive {
         })
     }
 
+    /// Takes a defect that a process window put on itself away again without a word: no
+    /// "Repaired" line and no reveal of a hidden one (the learner did not repair anything).
+    pub(super) fn withdraw(&mut self, defect: &Defect) {
+        if self.set.clear(defect) {
+            self.masked.retain(|d| d != defect);
+            self.bump();
+        }
+    }
+
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
@@ -1685,5 +1694,20 @@ mod missed_line_tests {
             "Type the tag of the device first, as the drawing writes it."
         );
         assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
+    }
+    #[test]
+    fn a_defect_the_window_withdraws_is_neither_repaired_nor_revealed() {
+        let overload = novo_sim::inject::Defect::Overload {
+            device: "-Q11".into(),
+            percent: 600,
+        };
+        let mut d = super::DefectsLive::default();
+        d.inject_hidden(overload.clone());
+        assert!(d.has(&overload));
+        d.withdraw(&overload);
+        assert!(!d.has(&overload));
+        assert!(d.take_repaired().is_empty(), "no Repaired line");
+        assert!(d.revealed.is_empty(), "nothing revealed");
+        assert!(!d.any_masked());
     }
 }

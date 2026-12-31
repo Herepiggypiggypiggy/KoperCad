@@ -75,3 +75,38 @@ fn the_alarm_list_reads_its_causes_from_the_circuit() {
         ]
     );
 }
+
+/// A booster on drives holds its pressure below the cut-out, so the lag latch K92 (which lets go
+/// only at the cut-out) would keep the low pressure lamp and the second pump on for good: with
+/// drives K92 has no hold contact, with pressure switches it keeps it.
+#[test]
+fn the_lag_relay_of_a_drive_booster_does_not_hold_itself_and_that_of_a_switch_booster_does() {
+    use novo_examples::lineup::Control;
+    let hold_contacts = |vfd: bool| {
+        let got = pump_station(&PumpStationInput {
+            control: Control::Pressure {
+                cut_in_bar: 3.0,
+                cut_out_bar: 4.5,
+            },
+            vfd,
+            ..PumpStationInput::default()
+        })
+        .unwrap();
+        let spec = got.texts.parse().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        // K92's normally open contacts anywhere in the project: the alarm lamp's and, with
+        // pressure switches, the one that holds the latch.
+        let project = doc.project();
+        project
+            .symbols()
+            .filter(|s| s.symbol.0.as_str().contains("contacts/no"))
+            .filter(|s| {
+                s.device()
+                    .and_then(|d| project.device(d))
+                    .is_some_and(|d| d.tag.to_string().ends_with("-K92"))
+            })
+            .count()
+    };
+    assert_eq!(hold_contacts(true) + 1, hold_contacts(false));
+}
