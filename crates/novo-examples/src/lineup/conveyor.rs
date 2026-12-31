@@ -855,7 +855,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             ("13".to_owned(), "14".to_owned()),
         )];
         let mut note = if self.plc.run.is_some() {
-            "Auto: the controller starts and stops the belt. After a stop, an emergency stop or the return of the supply, and after the selector is turned to Auto, the run command has to drop before the belt can start from it: the auto enabled relay K6 holds that back. In Hand the Start button works whatever the command is.".to_owned()
+            "Auto: the controller starts and stops the belt. After a stop, an emergency stop or the return of the supply, and after the selector is turned to Auto, the run command has to drop before the belt can start from it: the auto enabled relay K6 holds that back. In Hand the Start button works whatever the command is; if the selector is turned from Auto to Hand while the belt runs, it keeps running until Stop. The restart lock reads the controller's output: after the controller itself lost its supply, holding the command off while it starts is the controller program's job.".to_owned()
         } else {
             "The controller only reads the belt's running feedback; it does not start or stop the belt.".to_owned()
         };

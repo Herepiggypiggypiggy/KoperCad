@@ -355,6 +355,20 @@ fn the_belt_starts_from_the_command_only_after_it_was_released_and_in_hand_from_
                 false,
                 "reset with the command on does not enable",
             ),
+            // Back in Auto, released and called again: the belt runs. Turning the selector to Hand
+            // then leaves it running until Stop (the page note says so).
+            op(7.2, "S3", true),
+            op(7.6, "S9", false),
+            coil(8.2, "K6", true, "released in auto: enabled"),
+            op(8.6, "S9", true),
+            coil(9.2, "K10", true, "the command runs the belt in auto again"),
+            op(9.6, "S3", false),
+            coil(
+                10.2,
+                "K10",
+                true,
+                "turned to Hand while running: it runs on until Stop",
+            ),
         ],
     };
     let report = run(doc.project(), &w);
