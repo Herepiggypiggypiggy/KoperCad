@@ -538,10 +538,21 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     for device in project.devices() {
         if device.kind == DeviceKind::TerminalStrip {
-            // A strip whose cable lands on a device directly has no blocks to name.
+            // A strip whose cable lands on a device directly has no blocks to name; say so
+            // once, so a parts list without those terminals is not a surprise (PW-B-280).
             let direct = device
                 .properties
                 .contains_key(novo_terminals::DIRECT_CONNECTION);
+            if direct {
+                out.push(Problem::new(
+                    ProblemKind::MissingPart,
+                    vec![device_mark(cx, device.id)],
+                    format!(
+                        "{}: the cable lands directly on its device, so no terminals are ordered; our planning terminal ladder ends at 35 mm2, a high-current block (for example the Phoenix Contact UKH 150) would hold it",
+                        device.tag
+                    ),
+                ));
+            }
             let bare: Vec<String> = project
                 .terminals_of_strip(device.id)
                 .iter()
@@ -574,12 +585,22 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// The first row of [`AMPACITY_B2`] that is our own calculation and not a value of IEC 60204-1.
+const FIRST_OWN_ROW_MM2: f64 = 50.0;
+
 /// Current-carrying capacity of copper conductors with PVC insulation, in
 /// amperes, by cross-section in mm²: IEC 60204-1 (Table 6), installation
 /// method B2 (cable in conduit or a wiring duct, the usual case in a
 /// cabinet), 40 °C ambient. Smaller sections than listed scale down from
-/// the smallest; larger ones are not checked.
-const AMPACITY_B2: [(f64, f64); 10] = [
+/// the smallest; larger ones are not judged (the check says so).
+///
+/// The rows above 35 mm² are not IEC 60204-1 values: they are calculated by us. The base is the
+/// NEN 1010 annex 52.D formula I = a * S^m for PVC, three loaded conductors, method B2, 30 °C
+/// (a = 11.65, m = 0.6005, S = 47.5 for the nominal 50 mm² cable), brought to 40 °C with
+/// sqrt((70 - 40) / (70 - 30)) = 0.866 (the losses go with I², PVC limit 70 °C), and then scaled
+/// by 83 / (the same calculation at 35 mm²) = 0.973, so that the new rows keep the caution of the
+/// IEC 60204-1 rows below them. Rounded down: 50 mm² 99 A, 70 mm² 125 A.
+const AMPACITY_B2: [(f64, f64); 12] = [
     (0.75, 7.6),
     (1.0, 9.6),
     (1.5, 12.2),
@@ -590,6 +611,8 @@ const AMPACITY_B2: [(f64, f64); 10] = [
     (16.0, 53.0),
     (25.0, 67.0),
     (35.0, 83.0),
+    (50.0, 99.0),
+    (70.0, 125.0),
 ];
 
 /// What a conductor of `mm2` carries (see [`AMPACITY_B2`]): the value for
@@ -667,6 +690,9 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         bool,
     );
     let mut by_device: BTreeMap<DeviceId, Found> = BTreeMap::new();
+    // Devices with a wire thicker than the table goes: (symbols, wires, thickest mm²).
+    let mut beyond: BTreeMap<DeviceId, (BTreeSet<SymbolId>, BTreeSet<novo_core::WireId>, f64)> =
+        BTreeMap::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
@@ -689,7 +715,19 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
                     continue;
                 };
                 let Some(mm2) = section(wire) else { continue };
-                let Some(amps) = ampacity(mm2) else { continue };
+                let Some(amps) = ampacity(mm2) else {
+                    // Above the last row of the table: not judged, and said so, but only when the
+                    // rating is above what the last row carries (a thicker wire than needed is
+                    // fine behind a device the last row already carries).
+                    if rated <= AMPACITY_B2[AMPACITY_B2.len() - 1].1 + EPS {
+                        continue;
+                    }
+                    let entry = beyond.entry(device).or_default();
+                    entry.0.insert(symbol.id);
+                    entry.1.insert(wire.id);
+                    entry.2 = entry.2.max(mm2);
+                    continue;
+                };
                 if amps + EPS < rated {
                     let entry = by_device.entry(device).or_default();
                     entry.0.insert(symbol.id);
@@ -705,6 +743,27 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         .flat_map(|f| f.1.iter().copied())
         .collect();
     undersized_for_load(project, netlist, &flagged, out);
+    for (device, (symbols, wires, thickest)) in beyond {
+        let Some(d) = project.device(device) else {
+            continue;
+        };
+        let rated = crate::calc_checks::rating_a(project, device).unwrap_or_default();
+        let mut at: Vec<AnyId> = symbols.into_iter().map(AnyId::from).collect();
+        at.extend(wires.into_iter().map(AnyId::from));
+        let mut problem = Problem::new(
+            ProblemKind::UndersizedWire,
+            at,
+            format!(
+                "{} is rated {} A, and a wire of {} mm² on it is thicker than the basic table goes ({} mm²): the wire is not judged against the rating",
+                d.tag,
+                number(rated),
+                number(thickest),
+                number(AMPACITY_B2[AMPACITY_B2.len() - 1].0)
+            ),
+        );
+        problem.severity = Severity::Info;
+        out.push(problem);
+    }
     for (device, (symbols, wires, thinnest, adjustable)) in by_device {
         let Some(d) = project.device(device) else {
             continue;
@@ -724,16 +783,22 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         );
         // A supply net (L+, L1) can hold many wires: count them rather
         // than leave the reader to guess from the marks.
+        // The row that judged the wire: the largest listed section not above it.
+        let ours = if thinnest >= FIRST_OWN_ROW_MM2 - EPS {
+            "; the rows above 35 mm² are calculated by us, not IEC 60204-1 values"
+        } else {
+            ""
+        };
         let message = if count == 1 {
             format!(
-                "{} is {rated}, but a {} mm² wire on it carries about {} A in the basic table (planning value)",
+                "{} is {rated}, but a {} mm² wire on it carries about {} A in the basic table (planning value{ours})",
                 d.tag,
                 number(thinnest),
                 number(carries)
             )
         } else {
             format!(
-                "{} is {rated}, but {count} wires on it are too thin; the thinnest, {} mm², carries about {} A in the basic table (planning value)",
+                "{} is {rated}, but {count} wires on it are too thin; the thinnest, {} mm², carries about {} A in the basic table (planning value{ours})",
                 d.tag,
                 number(thinnest),
                 number(carries)

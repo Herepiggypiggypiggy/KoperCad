@@ -1,0 +1,25 @@
+@title Ctrl+click and Shift+click add wires to the selection (CHW-181)
+@area Schematic
+# A click picks a run of one wire; a modified click must add the next wire, not replace it.
+click_text "Open example"
+wait 20
+click_text "Open motor starter example"
+wait 5
+try click_text "Open" Button
+wait 40
+click_sheet 40 84
+wait 20
+click_sheet 48 84 ctrl
+wait 20
+click_sheet 56 84 ctrl
+wait 20
+expect "3 wires"
+shot 01-three-by-ctrl
+click_sheet 56 84 ctrl
+wait 20
+expect "2 wires"
+click_sheet 56 84 shift
+wait 20
+expect "3 wires"
+shot 02-three-again-by-shift
+check_layout

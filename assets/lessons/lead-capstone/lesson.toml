@@ -28,11 +28,11 @@ title = "The order"
 title_nl = "De opdracht"
 text = """
 A customer orders one motor starter, drawn from an empty page and issued. Main circuit: supply L1, L2, L3, a motor protection breaker **-Q1**, a contactor **-K1**, a motor **-M1** and its earth PE. Control circuit on the same page: a breaker **-F1**, a stop button **-S1**, a start button **-S2**, the coil and a self-hold contact of **-K1**, fed from L1 and N.
-There is no click-by-click here. The engine checks each result, and Skip cannot finish this lesson.
+There is no click-by-click here (How lines name tools only). The engine checks each result, and Skip cannot finish this lesson.
 """
 text_nl = """
 Een klant bestelt één motorstarter, vanaf een lege pagina getekend en uitgegeven. Hoofdstroom: voeding L1, L2, L3, een motorbeveiligingsschakelaar **-Q1**, een contactor **-K1**, een motor **-M1** en zijn aarde PE. Stuurstroom op dezelfde pagina: een automaat **-F1**, een stopknop **-S1**, een startknop **-S2**, de spoel en een houdcontact van **-K1**, gevoed uit L1 en N.
-Klik-voor-klik-aanwijzingen zijn er niet. De engine controleert elk resultaat en Overslaan rondt deze les niet af.
+Klik-voor-klik-aanwijzingen zijn er niet (How noemt alleen gereedschappen). De engine controleert elk resultaat en Overslaan rondt deze les niet af.
 """
 pause = true
 

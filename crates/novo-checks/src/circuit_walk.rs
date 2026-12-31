@@ -46,7 +46,7 @@ fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
 }
 
 /// A fuse or breaker: the circuit ends at its line pins.
-fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
+pub(crate) fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
     protects_against_overload(symbol) && !overload_relay(symbol)
 }
 

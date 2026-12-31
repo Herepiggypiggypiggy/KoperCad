@@ -73,6 +73,9 @@ struct Harness {
     page: PageId,
     /// Everything `show` reported, for the shell's save path.
     reported: ChangeSet,
+    /// Shows a panel beside the canvas while something is selected, as the
+    /// app's Inspector does: it narrows the canvas and goes mid-gesture.
+    side_panel: bool,
 }
 
 impl Harness {
@@ -85,6 +88,7 @@ impl Harness {
             doc,
             page,
             reported: ChangeSet::default(),
+            side_panel: false,
         };
         h.frame(Vec::new());
         h.frame(Vec::new());
@@ -102,9 +106,15 @@ impl Harness {
         };
         let (view, doc, page) = (&mut self.view, &mut self.doc, self.page);
         let mut changes = ChangeSet::default();
-        let mut out = self
-            .ctx
-            .run_ui(input, |ui| changes = view.show(ui, doc, page));
+        let panel = self.side_panel && !view.canvas.selection.is_empty();
+        let mut out = self.ctx.run_ui(input, |ui| {
+            if panel {
+                egui::Panel::right("test_inspector")
+                    .exact_size(360.0)
+                    .show(ui, |ui| ui.label("Inspector"));
+            }
+            changes = view.show(ui, doc, page);
+        });
         self.reported.merge(&changes);
         out.textures_delta.clear();
     }
@@ -879,6 +889,230 @@ fn the_pin_hint_goes_when_the_pointer_leaves() {
     assert!(h.view.editor.pin_hovered());
     h.frame(vec![egui::Event::PointerGone]);
     assert!(!h.view.editor.pin_hovered());
+}
+
+/// A drag that begins with something selected closes the Inspector, so the
+/// canvas widens mid-gesture. The release must still reach it: otherwise the
+/// wire stays on the pointer and the next drag's release ends it, wiring the
+/// first pin to the second drag's end.
+#[test]
+fn a_drag_that_closes_the_side_panel_connects_the_pins_it_was_drawn_between() {
+    // Zoom factor and page offset in points, on top of the first view.
+    for (zoom, pan) in [
+        (1.0, 0.0),
+        (0.6, 0.0),
+        (1.8, 0.0),
+        (1.0, 90.0),
+        (1.4, -60.0),
+    ] {
+        let mut h = Harness::new();
+        h.side_panel = true;
+        h.view.editor.auto_connect = false;
+        h.view.editor.begin_place("iec/coils/relay", None);
+        h.click(60.0, 60.0, egui::PointerButton::Primary);
+        h.click(140.0, 120.0, egui::PointerButton::Primary);
+        h.view.editor.leave_tool();
+        h.view.canvas.viewport.zoom *= zoom;
+        h.view.canvas.viewport.center.x += pan / h.view.canvas.viewport.zoom;
+        h.view.canvas.viewport.center.y += pan / h.view.canvas.viewport.zoom;
+        h.frame(Vec::new());
+        let at = |h: &Harness, x, name| pin_at(&h.doc, Point::new(x, x), name);
+        let pairs = [
+            (
+                at(&h, 60.0, "A2"),
+                pin_at(&h.doc, Point::new(140.0, 120.0), "A1"),
+            ),
+            (
+                at(&h, 60.0, "A1"),
+                pin_at(&h.doc, Point::new(140.0, 120.0), "A2"),
+            ),
+        ];
+        for (a, b) in pairs {
+            // What placing leaves behind: a selected symbol, so the panel shows.
+            let first = h.view.scene.as_ref().unwrap();
+            let id = item_id(h.doc.project().symbols().next().unwrap().id);
+            assert!(first.scene().contains(id));
+            h.view.canvas.selection.apply(vec![id], SelectOp::Replace);
+            h.frame(Vec::new());
+            h.frame(Vec::new());
+            let narrow = h.view.rect.width();
+            h.drag((a.x, a.y), (b.x, b.y));
+            assert!(h.view.rect.width() > narrow, "the panel did not close");
+            assert!(
+                !h.view.editor.tool_active(),
+                "zoom {zoom}: the release was lost"
+            );
+        }
+        let project = h.doc.project();
+        let mut drawn: Vec<_> = project
+            .wires()
+            .map(|w| {
+                (
+                    project.endpoint_position(w.from).unwrap(),
+                    project.endpoint_position(w.to).unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(drawn.len(), 2, "zoom {zoom}");
+        for (a, b) in pairs {
+            let i = drawn
+                .iter()
+                .position(|&(f, t)| (f, t) == (a, b) || (f, t) == (b, a))
+                .unwrap_or_else(|| panic!("zoom {zoom}: no wire from {a:?} to {b:?}: {drawn:?}"));
+            drawn.remove(i);
+        }
+    }
+}
+
+/// The other way round: dragging an unselected device selects it, the
+/// Inspector opens and the canvas narrows. The release must still drop it.
+#[test]
+fn a_drag_that_opens_the_side_panel_drops_the_device_on_release() {
+    let mut h = Harness::new();
+    h.side_panel = true;
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    h.view.canvas.selection.clear();
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    let wide = h.view.rect.width();
+    let symbol = h.doc.project().symbols().next().unwrap().id;
+    let grab = body_point(&h, symbol);
+    h.drag(grab, (grab.0 + 40.0, grab.1 + 20.0));
+    assert!(h.view.rect.width() < wide, "the panel did not open");
+    assert!(!h.view.editor.tool_active(), "the release was lost");
+    let at = h.doc.project().symbol(symbol).unwrap().placement.origin;
+    assert_eq!((at.x, at.y), (100.0, 80.0));
+}
+
+/// However a drag was broken off, the next one connects only its own pins.
+#[test]
+fn a_broken_off_drag_never_joins_the_next_one() {
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    for broken in ["release lost", "window left", "focus lost", "escape"] {
+        let mut h = Harness::new();
+        h.view.editor.auto_connect = false;
+        h.view.editor.begin_place("iec/coils/relay", None);
+        h.click(60.0, 60.0, egui::PointerButton::Primary);
+        h.click(140.0, 120.0, egui::PointerButton::Primary);
+        h.view.editor.leave_tool();
+        let near = |h: &Harness, x, y, n| pin_at(&h.doc, Point::new(x, y), n);
+        let (a, b) = (near(&h, 60.0, 60.0, "A2"), near(&h, 140.0, 120.0, "A1"));
+        let (c, d) = (near(&h, 60.0, 60.0, "A1"), near(&h, 140.0, 120.0, "A2"));
+        let (from, to) = (h.screen(a.x, a.y), h.screen(b.x, b.y));
+        h.frame(vec![egui::Event::PointerMoved(from)]);
+        h.frame(vec![button(from, true)]);
+        for i in 1..=8 {
+            let t = i as f32 / 8.0;
+            h.frame(vec![egui::Event::PointerMoved(from + (to - from) * t)]);
+        }
+        assert!(h.view.editor.dragging(), "{broken}: no drag to break");
+        match broken {
+            // The release never arrives.
+            "release lost" => {}
+            "window left" => {
+                let out = egui::pos2(-50.0, -50.0);
+                h.frame(vec![
+                    egui::Event::PointerMoved(out),
+                    button(out, false),
+                    egui::Event::PointerGone,
+                ]);
+            }
+            "focus lost" => h.frame(vec![egui::Event::WindowFocused(false)]),
+            _ => {
+                h.key(Key::Escape);
+                h.frame(vec![button(to, false)]);
+                // The wire tool stays armed after a cancelled drag.
+                h.key(Key::Escape);
+            }
+        }
+        h.frame(Vec::new());
+        h.drag((c.x, c.y), (d.x, d.y));
+        let project = h.doc.project();
+        let wires: Vec<_> = project
+            .wires()
+            .map(|w| {
+                (
+                    project.endpoint_position(w.from).unwrap(),
+                    project.endpoint_position(w.to).unwrap(),
+                )
+            })
+            .collect();
+        if broken == "release lost" || broken == "focus lost" {
+            // Where no release comes, the toolkit takes the second press for
+            // the first drag still going, so
+            // nothing may be drawn; what must not happen is a joined wire.
+            assert!(
+                wires.is_empty() || wires == vec![(c, d)],
+                "{broken}: {wires:?}"
+            );
+        } else {
+            assert_eq!(wires, vec![(c, d)], "{broken}");
+        }
+        assert!(!h.view.editor.tool_active(), "{broken}");
+    }
+}
+
+/// A drag from `from` to `to` whose release never arrives, then a click
+/// elsewhere: the lost drag must be dropped, not finished by that release.
+fn lose_a_drag_then_click(h: &mut Harness, from: (f64, f64), to: (f64, f64)) {
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    let (from, to) = (h.screen(from.0, from.1), h.screen(to.0, to.1));
+    let elsewhere = to + egui::vec2(90.0, 90.0);
+    h.frame(vec![egui::Event::PointerMoved(from)]);
+    h.frame(vec![button(from, true)]);
+    for i in 1..=8 {
+        let t = i as f32 / 8.0;
+        h.frame(vec![egui::Event::PointerMoved(from + (to - from) * t)]);
+    }
+    h.frame(vec![egui::Event::PointerMoved(elsewhere)]);
+    h.frame(vec![button(elsewhere, true)]);
+    h.frame(vec![button(elsewhere, false)]);
+    h.frame(Vec::new());
+}
+
+#[test]
+fn a_lost_text_move_is_dropped() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let sym = h.doc.project().symbols().next().unwrap().id;
+    let depth = h.doc.undo_depth();
+    let scene = h.view.scene.as_ref().unwrap().scene();
+    let tag = scene.get(item_id(AnyId::Symbol(sym))).unwrap().labels[0].clone();
+    let grab = tag.bounds().center();
+    let grab = (f64::from(grab.x), f64::from(grab.y));
+    lose_a_drag_then_click(&mut h, grab, (grab.0 + 20.0, grab.1 + 10.0));
+    assert_eq!(h.doc.undo_depth(), depth);
+}
+
+#[test]
+fn a_lost_wire_corner_move_is_dropped() {
+    let mut h = Harness::new();
+    let (wire, corner) = wire_with_a_corner(&mut h);
+    let route = h.doc.project().wire(wire).unwrap().route.clone();
+    let depth = h.doc.undo_depth();
+    lose_a_drag_then_click(
+        &mut h,
+        (corner.x, corner.y),
+        (corner.x - 20.0, corner.y - 20.0),
+    );
+    assert_eq!(h.doc.undo_depth(), depth);
+    assert_eq!(h.doc.project().wire(wire).unwrap().route, route);
 }
 
 #[test]
@@ -1737,4 +1971,79 @@ fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
     let wire = h.doc.project().wires().next().map(|w| w.id);
     assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
     assert!(h.view.selection().is_empty(), "not the coil beside it");
+}
+
+/// Three wires of their own, side by side; returns them with a point on each.
+fn three_wires(h: &mut Harness) -> [(novo_core::WireId, f64, f64); 3] {
+    let page = h.page;
+    let at = |i: usize| (120.0 + 20.0 * i as f64, 60.0);
+    let (wires, _) = h
+        .doc
+        .transact("Wires", |tx| {
+            let mut wires = Vec::new();
+            for i in 0..3 {
+                let (x, y) = at(i);
+                wires.push(tx.connect_on(
+                    page,
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y - 20.0),
+                    },
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y + 20.0),
+                    },
+                )?);
+            }
+            Ok(wires)
+        })
+        .unwrap();
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    std::array::from_fn(|i| (wires[i], at(i).0, at(i).1))
+}
+
+fn click_held(h: &mut Harness, x: f64, y: f64, modifiers: Modifiers) {
+    // Old clicks age out, or two in a row count as a double click.
+    for _ in 0..60 {
+        h.frame(Vec::new());
+    }
+    let pos = h.screen(x, y);
+    let press = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers,
+    };
+    h.frame(vec![egui::Event::PointerMoved(pos)]);
+    h.frame(vec![press(true)]);
+    h.frame(vec![press(false)]);
+    h.frame(Vec::new());
+}
+
+fn selected(h: &Harness, wire: novo_core::WireId) -> bool {
+    h.view
+        .canvas
+        .selection
+        .contains(item_id(novo_core::AnyId::Wire(wire)))
+}
+
+/// CHW-181: a modified click on a wire kept only the last wire picked.
+#[test]
+fn ctrl_and_shift_clicks_gather_wires() {
+    for modifiers in [Modifiers::COMMAND, Modifiers::SHIFT] {
+        let mut h = Harness::new();
+        let [a, b, c] = three_wires(&mut h);
+        click_held(&mut h, a.1, a.2, Modifiers::NONE);
+        click_held(&mut h, b.1, b.2, modifiers);
+        click_held(&mut h, c.1, c.2, modifiers);
+        assert!(
+            selected(&h, a.0) && selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+        // A second modified click takes a wire out again.
+        click_held(&mut h, b.1, b.2, modifiers);
+        assert!(
+            selected(&h, a.0) && !selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+    }
 }

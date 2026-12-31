@@ -1383,19 +1383,15 @@ fn an_undo_while_the_machines_are_drawn_writes_nothing() {
     assert_eq!(devices(&d), before);
 }
 
+/// The drawings state the site's fault current. A rating is never made up to suit it
+/// (PW-B-041): where the generic breaker is too weak, none is stated and Check says which
+/// breakers it could not judge.
 #[test]
 fn generate_picks_breakers_for_the_sites_fault_current() {
     use novo_site::model::regen::Accept;
     use novo_site::model::store;
-    // A weak supply, the usual ones, a strong one and one no planning breaker can break.
-    for (ka, class) in [
-        (6.0, 10.0),
-        (10.0, 10.0),
-        (20.0, 25.0),
-        (30.0, 36.0),
-        (50.0, 50.0),
-        (120.0, 100.0),
-    ] {
+    // The generic breakers break 10 kA. On a stronger supply nothing is claimed for them.
+    for ka in [6.0, 10.0, 20.0, 50.0, 120.0] {
         let mut site = Site::new("T");
         super::example::water_bottling(&mut site, &example_palette()).unwrap();
         site.supply.short_circuit_ka.value = ka;
@@ -1426,23 +1422,31 @@ fn generate_picks_breakers_for_the_sites_fault_current() {
             .filter_map(|q| q.properties.get("breaking_capacity_ka"))
             .map(|v| format!("{v:?}"))
             .collect();
-        assert_eq!(
-            rated,
-            [format!("{:?}", novo_core::Value::Float(class))].into(),
-            "{ka} kA"
-        );
-        let under: Vec<String> = novo_checks::check(doc.project())
+        let said: Vec<String> = novo_checks::check(doc.project())
             .into_iter()
             .map(|p| p.message)
-            .filter(|m| m.contains("only breaks"))
+            .filter(|m| m.contains("break"))
             .collect();
-        println!("{ka} kA: {class} kA breakers, {} findings", under.len());
-        if ka > class {
-            // Above the largest planning class Check says so, device by device.
-            assert!(!under.is_empty(), "{ka} kA");
-            println!("{}", under[0]);
+        if ka <= 10.0 {
+            assert_eq!(
+                rated,
+                [format!("{:?}", novo_core::Value::Float(10.0))].into(),
+                "{ka} kA"
+            );
+            assert!(said.iter().all(|m| !m.contains("only breaks")), "{said:?}");
         } else {
-            assert!(under.is_empty(), "{ka} kA: {under:?}");
+            assert!(rated.is_empty(), "{ka} kA: {rated:?}");
+            assert!(
+                doc.project().parts().any(|q| q
+                    .description
+                    .contains("high breaking capacity type to be chosen")),
+                "{ka} kA"
+            );
+            assert!(
+                said.iter()
+                    .any(|m| m.contains("not checked for breaking capacity")),
+                "{ka} kA: {said:?}"
+            );
         }
     }
 }
@@ -1841,6 +1845,84 @@ fn a_board_appended_to_the_site_project_keeps_its_cables_in_their_entries() {
             .collect();
         assert!(loose.is_empty(), "{phases} phases: {loose:?}");
     }
+}
+
+#[test]
+fn a_hand_linked_e_stop_reaches_a_machine_of_every_moving_kit() {
+    use novo_site::interface::ModuleDescriptor;
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    let mut entries = palette(None).0;
+    let mut descriptors = Vec::new();
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                let text = std::fs::read_to_string(path).unwrap();
+                let descriptor = ModuleDescriptor::from_toml(&text).unwrap();
+                entries.push(entry_of(&descriptor));
+                descriptors.push(descriptor);
+            }
+        }
+    }
+    descriptors.extend(novo_site::standin::catalog::core_descriptors());
+    let ratings = novo_site::report::ratings_of(descriptors);
+    let estop = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "core.e-stop")
+        .unwrap();
+    let errors = |site: &Site| -> Vec<String> {
+        all_findings(site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.severity == novo_site::model::Severity::Error)
+            .map(|f| format!("{} {}", f.code, f.message))
+            .collect()
+    };
+    let mut bad = Vec::new();
+    for entry in entries.iter().filter(|e| takes_estop(&e.snapshot)) {
+        let module = entry.snapshot.module_id.clone();
+        if module.starts_with("core.") {
+            continue;
+        }
+        let mut site = Site::new("T");
+        let chain = place(&mut site, estop, 1000.0, 1000.0, 100.0).unwrap();
+        let machine = place(&mut site, entry, 9000.0, 1000.0, 100.0).unwrap();
+        let port = ratings[&module]
+            .ports
+            .iter()
+            .find(|p| {
+                matches!(
+                    &p.spec,
+                    novo_site::interface::PortSpec::Safety(s) if matches!(
+                        s.function,
+                        novo_site::interface::SafetyFunction::EStop
+                            | novo_site::interface::SafetyFunction::ZoneStop
+                    )
+                )
+            })
+            .unwrap_or_else(|| panic!("{module}: no stop input"));
+        let link = link_by_hand(
+            &mut site,
+            &ratings,
+            PortRef::new(chain, "chain"),
+            PortRef::new(machine, port.id.as_str()),
+        )
+        .unwrap();
+        let after = errors(&site);
+        if !after.is_empty() {
+            bad.push(format!("{module}: {after:?}"));
+        }
+        unlink(&mut site, &ratings, link).unwrap();
+        assert!(site.safety.functions.is_empty(), "{module}");
+        assert!(
+            errors(&site).iter().any(|e| e.starts_with("SAF-03")),
+            "{module}"
+        );
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
 }
 
 /// PW-B-269: a board drawn for a site takes the site's fault current (the preset's own 6 kA was

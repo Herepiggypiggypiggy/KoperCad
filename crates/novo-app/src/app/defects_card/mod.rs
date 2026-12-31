@@ -379,6 +379,15 @@ impl DefectsLive {
         self.set.defects().contains(defect)
     }
 
+    /// Whether a trip of this device is in the plant, however its tag was written: a lesson
+    /// plants `-Q1` on a device whose full tag is `=MCC+CAB-Q1`.
+    pub(super) fn trips(&self, project: &novo_core::Project, device: novo_core::DeviceId) -> bool {
+        self.set.defects().iter().any(|d| {
+            matches!(d, Defect::Tripped { device: tag }
+                if novo_sim::inject::device_by_text(project, tag).is_ok_and(|id| id == device))
+        })
+    }
+
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
@@ -1290,6 +1299,14 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
     }
 }
 
+/// The button on a row of "In the plant now": its name and hover text.
+fn button_of(defect: &Defect) -> (&'static str, &'static str) {
+    match defect {
+        Defect::Tripped { .. } => ("Reset", "Reset this protective device"),
+        _ => ("Repair", "Take this defect out again"),
+    }
+}
+
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
     if let Some(x) = &d.exercise {
@@ -1400,11 +1417,11 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             continue;
         }
         ui.horizontal(|ui| {
-            let button = ui
-                .small_button("Repair")
-                .on_hover_text("Take this defect out again");
+            // A tripped protective device is not something somebody broke: it is reset.
+            let (name, what) = button_of(defect);
+            let button = ui.small_button(name).on_hover_text(what);
             if !anchors.iter().any(|a| a.0 == "defects.repair") {
-                anchors.push(("defects.repair", button.rect, "Repair"));
+                anchors.push(("defects.repair", button.rect, name));
             }
             if button.clicked() {
                 repair = Some(defect.clone());

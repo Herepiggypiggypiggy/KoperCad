@@ -14,7 +14,7 @@ try click_text "Do it for me"
 wait 30
 shot step3-ring-on-nfpa
 expect "Choose the NFPA-style symbols"
-click_text "NFPA 79 / ANSI Y32.2"
+click_text "NFPA-style (not verified)"
 wait 30
 shot step3-after-click
 expect_not "Choose the NFPA-style symbols"

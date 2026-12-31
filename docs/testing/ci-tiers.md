@@ -1,15 +1,17 @@
 # CI tiers: what a pull request runs
 
-Owner decision 2026-12-17. GitHub's runners are the bottleneck of the project (a personal repository gets a limited number
-of jobs at once, and every pull request used to start about ten of them, each building the whole workspace). A pull
-request now runs what it can break; the rest runs every night on main.
+Owner decision 2026-12-31: reviewing carries the checking, and testing is as small as it can be, so that it is never
+what work waits for.
 
 | Tier | When | What runs |
 | --- | --- | --- |
-| Pull request | every push to a pull request | **lint**: fmt, `qa-index`, `fmt.sh`, selector test, third-party notices, and clippy on the changed crates plus the crates that build on them. **test**: nextest for those same crates (three shards when that includes `novo-app`, one shard otherwise), doc tests of those crates. A lesson-only pull request (lessons, claims tests, QA scenarios, handoff, docs) runs just the lesson tests and the quality ratchet. `novo-cfd` physics runs only when `crates/novo-cfd` itself changed; the add-on jobs only when add-on parts changed. |
-| Main push | every merge | lint (whole workspace clippy) and the whole workspace on Linux, three shards. |
-| Nightly (02:17 UTC, skipped when main has not moved since the last green run) and "Run workflow" | by hand on any branch | everything: Windows clippy and tests, `novo-cfd`, the add-on jobs. Performance (`perf.yml`, budgets and soak, 03:43 UTC), the full QA gate (`restructure-gate.yml`, 03:00), full QA (`full-qa.yml`, 22:00 the evening before, so its 4 to 5 hours on eight runners end before the nightly runs) and the crane option matrix (`crane-matrix.yml`, 03:29, `docs/testing/crane-option-matrix.md`) are nightly too. |
-| `full-ci` label | a reviewer or owner adds it to a pull request | `full-ci.yml` starts `ci.yml` by hand on the branch: the nightly set, shown as checks on the pull request. The ordinary pull request run also runs the whole Linux workspace while the label is on. Use it for a change that reaches wide (a shared crate, Cargo.toml, a build or packaging change), or when a reviewer is unsure. |
+| Pull request | every push to a pull request | **lint**: fmt, `qa-index`, `fmt.sh`, selector test, third-party notices, and clippy on the changed crates plus the crates that build on them (this type-checks them, tests included; it does not link). **the pull request's own tests**: only the Rust test functions the pull request adds or changes (`scripts/ci/own-tests.py BASE HEAD` lists them; one that should run and does not is a failure), and `lesson lint` when a lesson changed. The review gate (`review-gate.yml`) is what a merge requires. |
+| Merge to main | | nothing |
+| Nightly (02:17 UTC, skipped when main has not moved since the last green nightly run) and "Run workflow" | by hand on any branch | everything: lint, the whole workspace on Linux (eight shards), Windows clippy and tests, `novo-cfd`, the add-on jobs. Performance (`perf.yml`, 03:43 UTC), the full QA gate (`restructure-gate.yml`, 03:00), full QA (`full-qa.yml`, 04:00, sixteen parts on at most four runners, about 13 hours by estimate after GitHub's late start, so it runs through the day) and the crane option matrix (`crane-matrix.yml`, 03:29, `docs/testing/crane-option-matrix.md`) are nightly too. |
+| `full-ci` label | added by hand, only when someone asks for it | `full-ci.yml` starts `ci.yml` on the branch: the nightly set. |
+
+A test that a change breaks without editing it is found by the nightly run, not by the pull request. That is the trade,
+and why the nightly result is read every morning.
 
 A red nightly opens an issue ("Nightly CI red", "Nightly performance red", "Nightly gate red", dated) with the failing
 jobs, the pull requests merged since the last green night and the run link. The owner of the suspect change fixes it
@@ -17,24 +19,25 @@ the next morning; a second red run the same night comments on the same issue.
 
 ## How "the crates it changes" is decided
 
-`scripts/ci/scope.sh` (the lint, test and changes jobs all run it). A changed file under `crates/<name>/` makes `<name>`
-affected. Then every crate that builds on an affected crate (normal and build dependencies, transitively) is affected, and
-every crate that only dev-depends on one (its tests use it) is affected, without its own dependents. So a change in
-`novo-app` runs `novo-app` and `novo-tests`; a change in `novo-core` runs nearly everything. A change that no crate
-owns (`Cargo.toml`, `Cargo.lock`, the toolchain, `ci.yml`, assets outside the lessons, anything the script does not
-know) runs the whole workspace, and so does a run where GitHub gave no file list. Docs, handoff, QA, scripts and the other
-workflows do not run Rust tests. Try it on a file list: `scripts/ci/scope.sh --files LIST [--full]`.
+`scripts/ci/scope.sh` (the lint job runs it, for clippy). A changed file under `crates/<name>/` makes `<name>` affected,
+and every crate that builds on it. A change that no crate owns (`Cargo.toml`, `Cargo.lock`, the toolchain, `ci.yml`,
+anything the script does not know) checks the whole workspace. Try it on a file list:
+`scripts/ci/scope.sh --files LIST [--full]`.
 
 ## What this does not cover
 
-- A pull request that changes `novo-core` but breaks only `novo-cfd` or Windows is found by the nightly run, not by the
-  pull request. That is the trade for throughput: the issue names the suspects.
-- Windows: the experimental build is the Windows build of open pull requests, and the owner's PC runner (`express` label,
-  `express.yml`) runs a pull request on Windows on demand. `windows-pr.yml` is gone.
+- A pull request that breaks an existing test, a doc test, Windows or the installer is found by the nightly run (the
+  installer only by a release tag or "Run workflow" on `package-windows.yml`). The nightly issue names the suspects.
+- A changed test that is ignored, compiled only for Windows or macOS, or behind the `python` feature is not run; the job
+  names it in a warning. Windows-only tests run in the nightly Windows job.
+- Tests made by a macro (`fn $name()`) and tests outside `crates/` (the add-on engine) run only at night.
+- A change to a test helper, fixture or golden file that no `#[test]` function body touches runs no test.
+- QA scenarios do not run on GitHub per pull request; the author's evidence folder covers the new and changed ones.
+- Windows on demand: the owner's PC runner (`express` label, `express.yml`).
 
 ## Build cache
 
-- Hosted jobs keep `Swatinem/rust-cache`: main saves it (from one shard), pull requests restore it.
+- Hosted jobs keep `Swatinem/rust-cache`: the nightly run on main saves it (from one shard), pull requests restore it.
 - The PC runner (`express.yml`) built from scratch on every run, because `actions/checkout` cleans the workspace and
   with it `target/`. It now builds into `../kopercad-target`, next to the workspace, so the next pull request starts from the last build.
 - sccache was considered and not added: its GitHub backend has no read-only mode that is documented, so every pull
