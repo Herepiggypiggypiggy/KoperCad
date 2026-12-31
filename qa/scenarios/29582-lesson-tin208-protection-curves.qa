@@ -56,7 +56,7 @@ wait 4
 note step 7 thinner cable: wire 19 to 0.75 gives Check
 key Home
 wait 10
-click 143 405
+click 148 405
 wait 6
 shot before-inspector-click
 click_text "Inspector"
