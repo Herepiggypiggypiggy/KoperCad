@@ -918,6 +918,22 @@ impl Draft {
         });
     }
 
+    /// A device at `+FLD` is out on the machine. Motors and actuators are
+    /// read so from their letter code; a switch or a reactor there has to say
+    /// it, or it is listed and placed as a part of the cabinet. Pilot devices
+    /// (S, H, P) are left to the door rules.
+    fn field_devices_stay_in_the_field(&mut self) {
+        for d in &mut self.devices {
+            let code = d.tag.rsplit('-').next().unwrap_or("");
+            if d.tag.contains("+FLD-")
+                && !code.starts_with(['M', 'Y', 'S', 'H', 'P'])
+                && !d.text_props.iter().any(|(k, _)| *k == "mounting_site")
+            {
+                d.text_props.push(("mounting_site", "field"));
+            }
+        }
+    }
+
     fn device(&mut self, tag: String, description: String, part: Part) {
         self.devices.push(Device {
             tag,
@@ -2081,6 +2097,7 @@ impl Lineup {
         ));
 
         draw(&mut s)?;
+        s.field_devices_stay_in_the_field();
 
         Ok(SpecTexts {
             example: self.example_text(&s, cabinet_loc),
