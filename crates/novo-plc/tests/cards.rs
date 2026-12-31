@@ -1,10 +1,10 @@
 //! Cards read from a project, and where a new card's addresses start.
 
 use novo_core::{DeviceId, DeviceKind, DeviceTag, Document, Value};
-use novo_plc::card::{ADDRESS_STYLE, CHANNELS, SLOT, STATION, start_key};
+use novo_plc::card::{ADDRESS_STYLE, CHANNELS, ONE_CPU, SLOT, STATION, start_key};
 use novo_plc::{
-    AddressStyle, CardLayout, ChannelType, LayoutError, LayoutSource, Space, address_style,
-    allocate, cards,
+    AddressStyle, CardLayout, ChannelType, LayoutError, LayoutSource, PlcIndex, Space,
+    address_style, allocate, cards,
 };
 
 /// Adds a PLC card with a layout on its part, a slot, and the starts
@@ -154,4 +154,47 @@ fn a_safety_part_marks_its_card_and_the_card_can_overrule_it() {
     })
     .unwrap();
     assert!(!safe(&doc));
+}
+
+#[test]
+fn the_nodes_of_one_cpu_share_its_addresses() {
+    let mut doc = Document::default();
+    let rack = add_card(&mut doc, "-K1", "DI16", 1);
+    let node = doc
+        .transact("Card at a remote node", |tx| {
+            let card = tx.add_device_of_kind(DeviceTag::parse("-K2")?, "", DeviceKind::Plc)?;
+            tx.set_property(card, STATION, Some(Value::from("Filler")))?;
+            tx.set_property(card, CHANNELS, Some(Value::from("DI8")))?;
+            tx.set_property(card, start_key(Space::Input), Some(Value::Int(0)))?;
+            tx.set_info(|info| {
+                info.properties.insert(ONE_CPU.into(), "yes".into());
+            })?;
+            Ok(card)
+        })
+        .unwrap()
+        .0;
+    // Both at byte 0 is a clash, although the cards are in different stations.
+    let overlap = |p: &novo_core::Project| {
+        PlcIndex::build(p, &novo_symbols::Library::builtin().unwrap())
+            .issues()
+            .iter()
+            .any(|i| matches!(i, novo_plc::index::Issue::Overlap { .. }))
+    };
+    assert!(overlap(doc.project()));
+    // One renumbering, whichever station is asked for, puts the node after the rack.
+    let plan = novo_plc::commands::renumber_plan(doc.project(), "Filler");
+    assert_eq!(plan.moves.len(), 1);
+    assert_eq!((plan.moves[0].card, plan.moves[0].to), (node, 2));
+    doc.transact("Renumber", |tx| {
+        novo_plc::commands::apply_renumber(tx, &plan)
+    })
+    .unwrap();
+    assert!(!overlap(doc.project()));
+    assert_eq!(cards(doc.project())[0].device, rack);
+    // A new card starts after every card of the CPU.
+    let layout: CardLayout = "DI8".parse().unwrap();
+    assert_eq!(
+        allocate(doc.project(), "Other", &layout, None),
+        vec![(start_key(Space::Input), Value::Int(3))]
+    );
 }

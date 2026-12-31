@@ -177,6 +177,9 @@ pub struct CardSpec {
     pub channels: String,
     /// The order number of the card's part.
     pub order: String,
+    /// The maker of a real module: the part is the catalogue's, not a planning article.
+    #[serde(default)]
+    pub maker: String,
     #[serde(default)]
     pub part_description: String,
     #[serde(default)]
@@ -395,6 +398,9 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// A spare channel: drawn, left unwired on purpose.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        spare: bool,
         /// The signal text of the channel (the I/O list's name for it); empty takes the name of
         /// what is wired to it.
         #[serde(default, skip_serializing_if = "String::is_empty")]

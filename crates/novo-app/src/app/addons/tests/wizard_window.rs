@@ -72,6 +72,7 @@ fn window() -> WizardWindow {
         w,
         Vec::new(),
         Vec::new(),
+        Vec::new(),
         &Default::default(),
     )
 }
@@ -163,6 +164,7 @@ fn the_catalogue_offers_parts_of_a_kind_narrowed_by_an_attribute_and_sorted_by_p
     let picks = CataloguePicks(Lookup {
         parts: &parts,
         profiles: &[],
+        families: &[],
     });
     let values = |f: serde_json::Value| -> Vec<String> {
         let filters = f.as_object().unwrap().clone().into_iter().collect();
@@ -229,6 +231,7 @@ options = [
         w,
         Vec::new(),
         Vec::new(),
+        Vec::new(),
         &Default::default(),
     );
     win.set_answer("travel", json!("two_speed"));
@@ -278,6 +281,7 @@ fn the_standard_profile_query_lists_the_installed_profiles() {
     let picks = CataloguePicks(Lookup {
         parts: &[],
         profiles: &profiles,
+        families: &[],
     });
     let got = picks.pick("standard-profile", &Default::default()).unwrap();
     assert_eq!(got[0].value, "basic");
@@ -291,7 +295,15 @@ fn the_window_starts_from_the_answers_a_project_kept() {
         ("travel_drive".to_owned(), json!("two_speed")),
     ]
     .into();
-    let win = WizardWindow::new("Kit".into(), "T".into(), w, Vec::new(), Vec::new(), &kept);
+    let win = WizardWindow::new(
+        "Kit".into(),
+        "T".into(),
+        w,
+        Vec::new(),
+        Vec::new(),
+        Vec::new(),
+        &kept,
+    );
     assert_eq!(win.answers["units"], json!(2));
     assert_eq!(win.answers["travel"], json!("two_speed"));
     assert_eq!(

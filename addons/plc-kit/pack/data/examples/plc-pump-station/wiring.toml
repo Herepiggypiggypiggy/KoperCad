@@ -1,0 +1,697 @@
+[[wire]]
+page = "2"
+from = "f1:1"
+to = "s2:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s2:2"
+to = "f3:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "f4:1"
+to = "s5:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s5:2"
+to = "f6:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "f7:1"
+to = "s8:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s8:2"
+to = "f9:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "f10:1"
+to = "s11:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s11:2"
+to = "f12:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f13:1"
+to = "s16:L+"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f14:1"
+to = "s16:M"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f15:1"
+to = "s16:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s16:A"
+to = "t17:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t17:2"
+to = "f18:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:B"
+to = "t19:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t19:2"
+to = "f20:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:SH"
+to = "t21:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t21:2"
+to = "f22:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:P1"
+to = "f23:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:P2"
+to = "f24:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "f25:1"
+to = "s27:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f26:1"
+to = "s27:M"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f28:1"
+to = "s30:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f29:1"
+to = "s30:M"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f31:1"
+to = "s33:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f32:1"
+to = "s33:M"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f34:1"
+to = "s36:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f35:1"
+to = "s36:M"
+mm2 = 1.0
+
+[[wire]]
+page = "5"
+from = "f37:1"
+to = "t38:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t38:2"
+to = "s39:21"
+mm2 = 0.75
+cable = "=PLC-W301"
+
+[[wire]]
+page = "5"
+from = "s39:22"
+to = "t40:1"
+mm2 = 0.75
+cable = "=PLC-W301"
+
+[[wire]]
+page = "5"
+from = "t40:2"
+to = "s41:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f42:1"
+to = "t43:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t43:2"
+to = "s44:21"
+mm2 = 0.75
+cable = "=PLC-W302"
+
+[[wire]]
+page = "5"
+from = "s44:22"
+to = "t45:1"
+mm2 = 0.75
+cable = "=PLC-W302"
+
+[[wire]]
+page = "5"
+from = "t45:2"
+to = "s46:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f47:1"
+to = "t48:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t48:2"
+to = "s49:21"
+mm2 = 0.75
+cable = "=PLC-W303"
+
+[[wire]]
+page = "5"
+from = "s49:22"
+to = "t50:1"
+mm2 = 0.75
+cable = "=PLC-W303"
+
+[[wire]]
+page = "5"
+from = "t50:2"
+to = "s51:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f52:1"
+to = "t53:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t53:2"
+to = "s54:21"
+mm2 = 0.75
+cable = "=PLC-W304"
+
+[[wire]]
+page = "5"
+from = "s54:22"
+to = "t55:1"
+mm2 = 0.75
+cable = "=PLC-W304"
+
+[[wire]]
+page = "5"
+from = "t55:2"
+to = "s56:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f57:1"
+to = "t58:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t58:2"
+to = "s59:13"
+mm2 = 0.75
+cable = "=PLC-W305"
+
+[[wire]]
+page = "5"
+from = "s59:14"
+to = "t60:1"
+mm2 = 0.75
+cable = "=PLC-W305"
+
+[[wire]]
+page = "5"
+from = "t60:2"
+to = "s61:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f62:1"
+to = "t63:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t63:2"
+to = "s64:13"
+mm2 = 0.75
+cable = "=PLC-W306"
+
+[[wire]]
+page = "5"
+from = "s64:14"
+to = "t65:1"
+mm2 = 0.75
+cable = "=PLC-W306"
+
+[[wire]]
+page = "5"
+from = "t65:2"
+to = "s66:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f67:1"
+to = "t68:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t68:2"
+to = "s69:21"
+mm2 = 0.75
+cable = "=PLC-W307"
+
+[[wire]]
+page = "5"
+from = "s69:22"
+to = "t70:1"
+mm2 = 0.75
+cable = "=PLC-W307"
+
+[[wire]]
+page = "5"
+from = "t70:2"
+to = "s71:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f72:1"
+to = "t73:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t73:2"
+to = "s74:21"
+mm2 = 0.75
+cable = "=PLC-W308"
+
+[[wire]]
+page = "5"
+from = "s74:22"
+to = "t75:1"
+mm2 = 0.75
+cable = "=PLC-W308"
+
+[[wire]]
+page = "5"
+from = "t75:2"
+to = "s76:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s86:A1"
+to = "s85:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s86:A2"
+to = "f87:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s89:A1"
+to = "s88:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s89:A2"
+to = "f90:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s91:1"
+to = "t92:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t92:2"
+to = "s93:A1"
+mm2 = 0.75
+cable = "=PLC-W309"
+
+[[wire]]
+page = "7"
+from = "s93:A2"
+to = "t94:1"
+mm2 = 0.75
+cable = "=PLC-W309"
+
+[[wire]]
+page = "7"
+from = "t94:2"
+to = "f95:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s96:1"
+to = "t97:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t97:2"
+to = "s98:A1"
+mm2 = 0.75
+cable = "=PLC-W310"
+
+[[wire]]
+page = "7"
+from = "s98:A2"
+to = "t99:1"
+mm2 = 0.75
+cable = "=PLC-W310"
+
+[[wire]]
+page = "7"
+from = "t99:2"
+to = "f100:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s101:1"
+to = "t102:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t102:2"
+to = "s103:A1"
+mm2 = 0.75
+cable = "=PLC-W311"
+
+[[wire]]
+page = "7"
+from = "s103:A2"
+to = "t104:1"
+mm2 = 0.75
+cable = "=PLC-W311"
+
+[[wire]]
+page = "7"
+from = "t104:2"
+to = "f105:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s106:1"
+to = "t107:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t107:2"
+to = "s108:A1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "7"
+from = "s108:A2"
+to = "t109:1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "7"
+from = "t109:2"
+to = "f110:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s112:X1"
+to = "s111:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s112:X2"
+to = "f113:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s115:X1"
+to = "s114:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s115:X2"
+to = "f116:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "s118:X1"
+to = "s117:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "s118:X2"
+to = "f119:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "s121:X1"
+to = "s120:1"
+mm2 = 0.75
+
+[[wire]]
+page = "8"
+from = "s121:X2"
+to = "f122:1"
+mm2 = 0.75
+
+[[wire]]
+page = "9"
+from = "f129:1"
+to = "t130:1"
+mm2 = 0.75
+
+[[wire]]
+page = "9"
+from = "t130:2"
+to = "s131:+"
+mm2 = 0.75
+cable = "=PLC-W313"
+
+[[wire]]
+page = "9"
+from = "s131:-"
+to = "t132:1"
+mm2 = 0.75
+via = [[68.0, 68.0], [84.0, 68.0]]
+cable = "=PLC-W313"
+
+[[wire]]
+page = "9"
+from = "t132:2"
+to = "s133:1"
+mm2 = 0.75
+
+[[wire]]
+page = "9"
+from = "f134:1"
+to = "t135:1"
+mm2 = 0.75
+
+[[wire]]
+page = "9"
+from = "t135:2"
+to = "s136:+"
+mm2 = 0.75
+cable = "=PLC-W314"
+
+[[wire]]
+page = "9"
+from = "s136:-"
+to = "t137:1"
+mm2 = 0.75
+via = [[148.0, 68.0], [164.0, 68.0]]
+cable = "=PLC-W314"
+
+[[wire]]
+page = "9"
+from = "t137:2"
+to = "s138:1"
+mm2 = 0.75
+
+[[cable]]
+tag = "=PLC-W301"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Level switch 1"
+
+[[cable]]
+tag = "=PLC-W302"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Level switch 2"
+
+[[cable]]
+tag = "=PLC-W303"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Level switch 3"
+
+[[cable]]
+tag = "=PLC-W304"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Level switch 4"
+
+[[cable]]
+tag = "=PLC-W305"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Pump running 1"
+
+[[cable]]
+tag = "=PLC-W306"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Pump running 2"
+
+[[cable]]
+tag = "=PLC-W307"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Pump fault 1"
+
+[[cable]]
+tag = "=PLC-W308"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Pump fault 2"
+
+[[cable]]
+tag = "=PLC-W309"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Valve 1"
+
+[[cable]]
+tag = "=PLC-W310"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Valve 2"
+
+[[cable]]
+tag = "=PLC-W311"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Valve 3"
+
+[[cable]]
+tag = "=PLC-W312"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Valve 4"
+
+[[cable]]
+tag = "=PLC-W313"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Tank level 1"
+
+[[cable]]
+tag = "=PLC-W314"
+cores = ["1", "2"]
+mm2 = 0.75
+length_m = 10.0
+description = "Field cable to Tank level 2"

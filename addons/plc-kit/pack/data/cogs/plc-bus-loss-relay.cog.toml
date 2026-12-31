@@ -1,0 +1,14 @@
+# Output enable behind a bus link: supply A1-A2, the link is the outside path B1-B2 (a contact
+# that opens when the bus is lost), reset button S11-S12. Contact 13-14 closes after a reset
+# while the link holds, and drops at once when it is lost. It does not restart by itself.
+[behavior]
+kind = "plc_program"
+program = "plc-bus-loss-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["B1", "B2"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"]], rest = "open" }

@@ -216,6 +216,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
             description: d.description.clone(),
             channels,
             order: part.order_number.clone(),
+            maker: if part.manufacturer == "Generic" {
+                String::new()
+            } else {
+                part.manufacturer.clone()
+            },
             part_description: part.description.clone(),
             loss_w: part
                 .properties
@@ -326,6 +331,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Rotation::R180 => 180,
                             Rotation::R270 => 270,
                         },
+                        spare: s.properties.contains_key(novo_plc::card::SPARE),
                         signal: match s.properties.get(novo_plc::card::SIGNAL) {
                             Some(Value::Text(t)) => t.clone(),
                             _ => String::new(),

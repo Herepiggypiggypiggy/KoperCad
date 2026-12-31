@@ -186,6 +186,11 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_analog_loops" {
             params.insert("loops".to_owned(), json!([{"name": "Level"}]));
         }
+        if spec.id == "generate.plc_io_import" {
+            let file = _dir.path().join("io.csv");
+            std::fs::write(&file, "Tag;Description;Type\nS1;Limit;DI\nY1;Valve;DQ\n").unwrap();
+            params.insert("file".to_owned(), json!(file.to_string_lossy()));
+        }
         if spec.id == "generate.plc_instruments" {
             params.insert("instruments".to_owned(), json!([{"tag": "LT101"}]));
         }
@@ -1827,6 +1832,7 @@ fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
         "PLC kit".into(),
         "Loops".into(),
         wizard,
+        Vec::new(),
         Vec::new(),
         Vec::new(),
         &Default::default(),

@@ -536,7 +536,7 @@ impl NovoApp {
             }
         };
         let name = station.name.clone();
-        self.open_built(
+        let opened = self.open_built(
             &name,
             |doc| {
                 novo_examples::build::build_spec(doc, &spec)
@@ -546,9 +546,16 @@ impl NovoApp {
                         reason: e.to_string(),
                     })
             },
-            "New PLC cabinet from your signal list. Card sizes, losses and the 24 V load are planning values; no maker modules are chosen.",
+            if station.family.is_some() {
+                "New PLC cabinet from your signal list with maker modules. The 24 V budget and cables are planning values."
+            } else {
+                "New PLC cabinet from your signal list. Card sizes, losses and the 24 V load are planning values; no maker modules are chosen."
+            },
             false,
         );
+        if let Some(topology) = plan.topology().filter(|_| opened) {
+            self.keep_topology(&topology);
+        }
         for note in plan.notes {
             self.message(Level::Info, note);
         }

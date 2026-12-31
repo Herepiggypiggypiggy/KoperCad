@@ -1,0 +1,32 @@
+@title PLC kit: the address rules move a drawn cabinet's analog cards to their own start byte
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the program has no address rules, only packing from byte 0.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: Compact machine
+wait 8
+key Enter
+wait 30
+key ctrl+k
+wait 6
+text Set address rules
+wait 8
+key Enter
+wait 10
+click 1108 228
+wait 4
+key ctrl+a
+text 64
+wait 4
+click_text "8 bytes"
+wait 4
+click_text "Readdress the cards"
+wait 20
+expect "Start addresses changed"
+shot readdressed
+check_layout

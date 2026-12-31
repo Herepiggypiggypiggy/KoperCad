@@ -1,0 +1,22 @@
+@title PLC kit start card with a remote I/O box: the wizard opens with its rows filled and draws the second cabinet (1920)
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: there is no such card and a wizard card cannot preset rows.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text PLC cabinet with a remote I/O box
+wait 8
+key Enter
+wait 10
+expect "Signals"
+shot wizard-prefilled
+click_text "Create PLC cabinet"
+wait 40
+expect "Remote nodes (estimate)"
+expect_scene "=PLC"
+shot cabinet
+check_layout

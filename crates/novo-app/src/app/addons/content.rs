@@ -110,7 +110,9 @@ impl NovoApp {
                         when: None,
                     })
                     .collect();
-                let kept = self.kept_answers(&found.wizard.generator);
+                let mut kept = self.kept_answers(&found.wizard.generator);
+                // what the card presets wins over what the open project kept
+                kept.extend(t.params.clone());
                 let workspace = found.wizard.generator == super::crane_workspace::GENERATOR;
                 let mut window = super::wizard_window::WizardWindow::new(
                     entry.addon_name.clone(),
@@ -118,6 +120,7 @@ impl NovoApp {
                     found.wizard,
                     parts,
                     profiles,
+                    self.plc_family_options(),
                     &kept,
                 );
                 if workspace {
@@ -344,6 +347,9 @@ impl NovoApp {
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
+            "generate.plc_topology" => self.run_plc_topology(&get),
+            "generate.plc_io_import" => self.run_plc_io_import(&get),
+            "generate.plc_address_rules" => self.run_plc_address_rules(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.board_documents" => self.run_board_documents(),
             "generate.board_inspection" => self.run_board_inspection(&get),
@@ -787,11 +793,25 @@ Create the board with the board wizard of the Building kit first.",
                 link: None,
             });
         }
+        let family = match get("family").as_str() {
+            None | Some("") | Some("generic") => None,
+            Some(id) => match self.station_family(id) {
+                Ok(f) => Some(f),
+                // the part library no longer has them: draw the planning station and say so
+                Err(e) => {
+                    self.message(Level::Warning, format!("Drawn with planning values: {e}"));
+                    None
+                }
+            },
+        };
         let station = PlcStation {
+            family,
             name: "PLC cabinet (configured)".into(),
             id: "plc-station".into(),
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
             spare_percent: get("spare_percent").as_f64().unwrap_or(20.0),
+            output_groups: get("output_supply").as_str() == Some("per_card"),
+            pages_by_card: get("page_style").as_str() == Some("by_card"),
             di_per_card: per_card("di_per_card", 16),
             dq_per_card: per_card("dq_per_card", 8),
             ai_per_card: per_card("ai_per_card", 4),
@@ -801,6 +821,59 @@ Create the board with the board wizard of the Building kit first.",
             ..PlcStation::default()
         };
         self.new_plc_station(&station);
+    }
+
+    /// The installed family profiles that have a module list for the I/O wizard.
+    fn plc_families(&self) -> Vec<novo_plc::family::FamilyProfile> {
+        self.wb
+            .addons
+            .content
+            .kit_texts("plc-family")
+            .into_iter()
+            .filter_map(|t| novo_plc::family::parse_family(t).ok())
+            .filter(|p| p.station.is_some())
+            .collect()
+    }
+
+    /// The parts a station may be built from: the built-in, add-on and the user's own.
+    fn station_parts() -> Vec<novo_parts::CatalogPart> {
+        match novo_parts::Catalog::load_default() {
+            Ok(c) => c.parts().to_vec(),
+            Err(_) => novo_parts::addon_parts(),
+        }
+    }
+
+    /// The "PLC family" choices: planning values, then each family the part library can build.
+    pub(super) fn plc_family_options(&self) -> Vec<OptionDecl> {
+        let parts = Self::station_parts();
+        let option = |value: String, label: String| OptionDecl {
+            value,
+            label,
+            when: None,
+        };
+        let mut out = vec![option("generic".into(), "Planning values".into())];
+        let mut makers: Vec<OptionDecl> = self
+            .plc_families()
+            .iter()
+            .filter_map(|p| {
+                novo_examples::lineup::StationFamily::from_profile(p, &parts)
+                    .ok()
+                    .map(|f| option(f.id, f.name))
+            })
+            .collect();
+        makers.sort_by(|a, b| a.label.cmp(&b.label));
+        out.extend(makers);
+        out
+    }
+
+    /// The modules of an installed PLC family, from its profile and the part library.
+    fn station_family(&self, id: &str) -> Result<novo_examples::lineup::StationFamily, String> {
+        let profile = self
+            .plc_families()
+            .into_iter()
+            .find(|p| p.id == id)
+            .ok_or_else(|| format!("no installed add-on has the family {id}"))?;
+        novo_examples::lineup::StationFamily::from_profile(&profile, &Self::station_parts())
     }
 
     /// The PLC kit's 24 V budget of the open project, from its PLC cards and drawn channels.
@@ -1030,6 +1103,165 @@ Create the board with the board wizard of the Building kit first.",
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// The PLC kit's address rules, applied to every station of the open project.
+    fn run_plc_address_rules(&mut self, get: &dyn Fn(&str) -> Value) {
+        let number = |name: &str| get(name).as_f64().map_or(0.0, |v| v.max(0.0)) as u32;
+        let analog = number("analog_start");
+        let rules = novo_plc::AddressRules {
+            digital_start: number("digital_start"),
+            analog_start: (analog > 0).then_some(analog),
+            align: get("align")
+                .as_str()
+                .and_then(|a| a.parse().ok())
+                .unwrap_or(1),
+        };
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The address rules need an open project.");
+            return;
+        };
+        let project = doc.project();
+        let cards = novo_plc::cards(project);
+        if cards.is_empty() {
+            self.message(
+                Level::Info,
+                "This project has no PLC card, so there is nothing to address.",
+            );
+            return;
+        }
+        // Stations of one CPU are planned in one run, so it is asked for once.
+        let shared = novo_plc::card::one_cpu(project);
+        let stations: std::collections::BTreeSet<&str> = cards
+            .iter()
+            .map(|c| if shared { "" } else { c.station.as_str() })
+            .collect();
+        let plans: Vec<novo_plc::RenumberPlan> = stations
+            .iter()
+            .map(|s| novo_plc::commands::renumber_plan_with(project, s, &rules))
+            .filter(|p| !p.is_empty())
+            .collect();
+        let moved: usize = plans.iter().map(|p| p.moves.len()).sum();
+        let skipped: usize = plans.iter().map(|p| p.skipped.len()).sum();
+        let mut report = if moved == 0 {
+            "Every card already has the address these rules give.".to_owned()
+        } else {
+            format!("Start addresses changed: {moved}. Undo puts the old ones back.")
+        };
+        for m in plans.iter().flat_map(|p| &p.moves) {
+            let tag = project
+                .device(m.card)
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            let analog = cards.iter().any(|c| {
+                c.device == m.card && c.layout.as_ref().is_ok_and(|l| l.has_analog(m.space))
+            });
+            report.push_str(&format!("\n{tag}: {}", start_text(m.space, analog, m.to)));
+        }
+        if skipped > 0 {
+            report.push_str(&format!(
+                "\n{skipped} cards were left alone because their channel layout cannot be read."
+            ));
+        }
+        if moved > 0 {
+            self.apply_renumber_plans(&plans);
+        }
+        self.wb.addons.sizing_title = Some("I/O address rules");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's cabinet from a machine's I/O list file, read the way the program's own
+    /// I/O list import reads it, then drawn like the wizard's signals.
+    fn run_plc_io_import(&mut self, get: &dyn Fn(&str) -> Value) {
+        let path = get("file")
+            .as_str()
+            .unwrap_or("")
+            .trim()
+            .trim_matches('"')
+            .to_owned();
+        if path.is_empty() {
+            self.message(Level::Info, "Type the path of the I/O list file first.");
+            return;
+        }
+        let list = std::fs::read(&path)
+            .map_err(|e| format!("could not read {path}: {e}"))
+            .and_then(|b| novo_plc::generate::read_list(&b).map_err(|e| e.to_string()));
+        let list = match list {
+            Ok(list) if !list.items.is_empty() => list,
+            Ok(_) => {
+                self.message(Level::Error, format!("{path} has no usable signal rows"));
+                return;
+            }
+            Err(why) => {
+                self.message(
+                    Level::Error,
+                    format!("The I/O list could not be used: {why}"),
+                );
+                return;
+            }
+        };
+        let family = match get("family").as_str() {
+            None | Some("") | Some("generic") => None,
+            Some(id) => match self.station_family(id) {
+                Ok(f) => Some(f),
+                Err(e) => {
+                    self.message(
+                        Level::Error,
+                        format!("The PLC cabinet could not be made: {e}"),
+                    );
+                    return;
+                }
+            },
+        };
+        let station = novo_examples::lineup::PlcStation {
+            family,
+            name: "PLC cabinet (from I/O list)".into(),
+            id: "plc-station".into(),
+            spare_percent: get("spare_percent").as_f64().unwrap_or(20.0),
+            output_groups: get("output_supply").as_str() == Some("per_card"),
+            pages_by_card: get("page_style").as_str() == Some("by_card"),
+            groups: novo_examples::lineup::signal_groups(&list),
+            ..Default::default()
+        };
+        let report = novo_examples::lineup::import_notes(&list);
+        self.new_plc_station(&station);
+        if !report.is_empty() {
+            self.wb.addons.sizing_title = Some("I/O list: what to check");
+            self.wb.addons.sizing_report = Some(report.join("\n"));
+        }
+    }
+
+    /// The PLC kit's fieldbus topology: the rows are kept in the open project and drawn. It
+    /// needs no project; without one the drawing is only shown.
+    fn run_plc_topology(&mut self, get: &dyn Fn(&str) -> Value) {
+        let rows = get("devices").as_array().cloned().unwrap_or_default();
+        let topology = match novo_examples::lineup::Topology::from_rows(&rows) {
+            Ok(t) => t,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The topology could not be drawn: {e}"),
+                );
+                return;
+            }
+        };
+        self.keep_topology(&topology);
+        self.wb.addons.topology_view = Some(topology);
+    }
+
+    /// Keeps the topology rows in the open project, for the wizard and the other readers.
+    pub(in crate::app) fn keep_topology(&mut self, topology: &novo_examples::lineup::Topology) {
+        if self.backend.document().is_none() {
+            return;
+        }
+        let text = topology.to_property();
+        self.edit_project("Fieldbus topology", |tx| {
+            novo_checks::standards::set_info_property(
+                tx,
+                novo_examples::lineup::TOPOLOGY_PROPERTY,
+                Some(text.into()),
+            )
+        });
+    }
+
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
     /// Called every frame.
     pub(super) fn addon_content_windows(&mut self, ctx: &egui::Context) {
@@ -1045,6 +1277,22 @@ Create the board with the board wizard of the Building kit first.",
         if let Some((addon, id)) = self.wb.addons.pending_example.take() {
             self.wb.shell.centre = None;
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
+        }
+        if let Some(topology) = self.wb.addons.topology_view.take() {
+            let modal = super::super::panel::modal_fill(
+                ctx,
+                "addon_topology_view",
+                "Fieldbus topology".to_owned(),
+                [novo_theme::dialog_width::LARGE, 560.0],
+                |ui| {
+                    super::super::panel::fill_above(ui, 0.0, |ui| {
+                        super::topology_view::show(ui, &topology);
+                    });
+                },
+            );
+            if !modal.should_close() {
+                self.wb.addons.topology_view = Some(topology);
+            }
         }
         if let Some(report) = self.wb.addons.sizing_report.take() {
             let modal = super::super::panel::modal_fill(
@@ -1291,6 +1539,13 @@ struct CardEntry {
     name: String,
     description: String,
     pick: Pick,
+}
+
+/// A card's start address as the address rules report it: a word for an analog card
+/// (`%IW64`), else its first byte (`%QB2`).
+fn start_text(space: novo_plc::Space, analog: bool, byte: u32) -> String {
+    let size = if analog { 'W' } else { 'B' };
+    format!("%{}{size}{byte}", space.letter())
 }
 
 /// One template card; `true` when it was clicked.
@@ -2272,5 +2527,15 @@ fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
         },
         shield_both_ends: get("shield").as_str() == Some("both_ends"),
         ..defaults
+    }
+}
+
+#[cfg(test)]
+mod start_text_tests {
+    #[test]
+    fn analog_starts_are_words_and_digital_starts_bytes() {
+        use novo_plc::Space;
+        assert_eq!(super::start_text(Space::Input, true, 64), "%IW64");
+        assert_eq!(super::start_text(Space::Output, false, 2), "%QB2");
     }
 }

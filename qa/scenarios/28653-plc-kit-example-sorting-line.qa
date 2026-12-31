@@ -1,0 +1,17 @@
+@title PLC kit example: the sorting line with two I/O nodes opens
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the PLC kit carries no examples.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: Sorting line
+wait 8
+key Enter
+wait 30
+expect_scene "=PLC"
+shot first-page
+check_layout

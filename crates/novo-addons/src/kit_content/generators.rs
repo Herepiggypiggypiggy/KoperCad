@@ -2159,11 +2159,33 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         into_site: false,
         params: &[
             ParamSpec {
+                name: "family",
+                // a family id, or "generic": the wizard offers only what the part library can build
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "generic",
+                },
+            },
+            ParamSpec {
                 name: "short_circuit_ka",
                 kind: ParamKind::Number {
                     min: 1.0,
                     max: 100.0,
                     default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "page_style",
+                kind: ParamKind::Choice {
+                    values: &["by_type", "by_card"],
+                    default: "by_type",
+                },
+            },
+            ParamSpec {
+                name: "output_supply",
+                kind: ParamKind::Choice {
+                    values: &["one", "per_card"],
+                    default: "one",
                 },
             },
             ParamSpec {
@@ -2685,6 +2707,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     values: &[
                         "profinet",
                         "ethercat",
+                        "ethernet_ip",
+                        "ethernet",
                         "modbus_rtu",
                         "profibus_dp",
                         "io_link",
@@ -2786,6 +2810,102 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: false,
         into_site: false,
         params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.plc_topology",
+        makes: "The fieldbus topology of lines and their devices, kept in the open project and shown as a drawing with addresses, segments and cable limits (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "devices",
+            kind: ParamKind::Rows {
+                columns: &[
+                    ("line", ColumnKind::Text),
+                    ("bus", ColumnKind::Text),
+                    ("baud_kbit", ColumnKind::Number),
+                    ("name", ColumnKind::Text),
+                    ("cable_m", ColumnKind::Number),
+                    ("in_bytes", ColumnKind::Number),
+                    ("out_bytes", ColumnKind::Number),
+                ],
+                max_rows: 126,
+            },
+        }],
+    },
+    GeneratorSpec {
+        id: "generate.plc_address_rules",
+        makes: "Readdresses the open project's PLC cards by your rules: where digital and analog addresses start and the boundary each card starts on, undone with Undo (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "digital_start",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "analog_start",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 4000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "align",
+                kind: ParamKind::Choice {
+                    values: &["1", "2", "4", "8"],
+                    default: "1",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_io_import",
+        makes: "A new PLC cabinet drawn from a machine's I/O list in Excel or CSV (the same headings the program's I/O list import reads)",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "file",
+                kind: ParamKind::Text {
+                    max_len: 400,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "family",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "page_style",
+                kind: ParamKind::Choice {
+                    values: &["by_type", "by_card"],
+                    default: "by_type",
+                },
+            },
+            ParamSpec {
+                name: "output_supply",
+                kind: ParamKind::Choice {
+                    values: &["one", "per_card"],
+                    default: "one",
+                },
+            },
+            ParamSpec {
+                name: "spare_percent",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+        ],
     },
     GeneratorSpec {
         id: "generate.mcc_lineup_documents",
@@ -3113,6 +3233,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
 pub fn kept_prefix(generator_id: &str) -> Option<&'static str> {
     match generator_id {
         "generate.crane_std" => Some("crane.std"),
+        "generate.plc_topology" => Some("plc.topology"),
         _ => None,
     }
 }

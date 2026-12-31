@@ -18,6 +18,7 @@ pub mod conveyor;
 mod docs;
 mod field;
 mod import;
+mod io_list;
 mod plc;
 mod pump_station;
 mod rebalance;
@@ -27,6 +28,8 @@ mod safety;
 pub mod sizing;
 mod star_delta;
 mod station;
+mod station_family;
+mod topology;
 mod treatment;
 mod ventilation;
 
@@ -36,6 +39,7 @@ pub use conveyor::{
 };
 pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
+pub use io_list::{import_notes, signal_groups};
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};
 pub use rows::{
@@ -43,6 +47,8 @@ pub use rows::{
     SupplyInput, lineup_from_rows,
 };
 pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
+pub use station_family::{StationFamily, StationModule};
+pub use topology::{PROPERTY as TOPOLOGY_PROPERTY, Topology, TopologyDevice, TopologyLine};
 pub use treatment::{
     Dosing, WaterTreatment, WaterTreatmentInput, WaterTreatmentReport, water_treatment,
 };
@@ -568,6 +574,8 @@ struct Elem {
     down: bool,
     leaves_down: bool,
     pe: bool,
+    /// A PLC channel left unwired on purpose.
+    spare: bool,
 }
 
 struct Wire {
@@ -590,6 +598,8 @@ struct Article {
 enum Part {
     Article(String),
     Catalog(Catalog),
+    /// A catalogue part named at run time: maker and order number.
+    Named(String, String),
 }
 
 struct Device {
@@ -616,8 +626,10 @@ struct Card {
     station: String,
     description: String,
     channels: &'static str,
-    order: &'static str,
-    part_description: &'static str,
+    /// The maker of a real module; empty for a planning card.
+    maker: String,
+    order: String,
+    part_description: String,
     loss_w: f64,
     slot: usize,
     /// First input and output byte where the generator sets them (remote nodes).
@@ -643,6 +655,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// Plain texts: page, position, words.
+    texts: Vec<(String, (f64, f64), String)>,
     /// Strips whose cable no terminal block holds: it lands on the device.
     direct_strips: Vec<String>,
     /// The rating of the protection in front of the feeder being drawn, A.
@@ -686,6 +700,7 @@ impl Draft {
             feeder_a: None,
             strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
+            texts: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
             articles: Vec::new(),
@@ -710,6 +725,11 @@ impl Draft {
         self.pages
             .push((name.clone(), title.to_owned(), self.cur.clone()));
         name
+    }
+
+    /// A line of plain text on a page.
+    fn plain_text(&mut self, page: &str, at: (f64, f64), text: String) {
+        self.texts.push((page.to_owned(), at, text));
     }
 
     fn potential(&mut self, name: &str, kind: &str) {
@@ -751,6 +771,7 @@ impl Draft {
             down: false,
             leaves_down: false,
             pe: false,
+            spare: false,
         }
     }
 
@@ -841,6 +862,21 @@ impl Draft {
         let id = e.id.clone();
         self.elements.push(e);
         id
+    }
+
+    /// A spare channel of a card: drawn but not wired, and not a fault.
+    fn spare_channel(
+        &mut self,
+        page: &str,
+        card: &str,
+        channel: &str,
+        symbol: &str,
+        at: (f64, f64),
+    ) {
+        self.channel(page, card, channel, symbol, at);
+        if let Some(e) = self.elements.last_mut() {
+            e.spare = true;
+        }
     }
 
     /// Gives the channel drawn as `id` its signal name, shown on the page with its address.
@@ -2448,6 +2484,7 @@ fn part_line(part: &Part) -> String {
     match part {
         Part::Article(a) => format!("article = {}", q(a)),
         Part::Catalog((maker, order)) => format!("catalog = [{}, {}]", q(maker), q(order)),
+        Part::Named(maker, order) => format!("catalog = [{}, {}]", q(maker), q(order)),
     }
 }
 
@@ -2506,12 +2543,15 @@ fn devices_text(s: &Draft) -> String {
             format!("tag = {}", q(&c.tag)),
             format!("description = {}", q(&c.description)),
             format!("channels = {}", q(c.channels)),
-            format!("order = {}", q(c.order)),
-            format!("part_description = {}", q(c.part_description)),
+            format!("order = {}", q(&c.order)),
+            format!("part_description = {}", q(&c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
             format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
         ]);
+        if !c.maker.is_empty() {
+            out.push(format!("maker = {}", q(&c.maker)));
+        }
         for (key, start) in ["start_input", "start_output"].iter().zip(c.start) {
             if let Some(start) = start {
                 out.push(format!("{key} = {start}"));
@@ -2556,6 +2596,9 @@ fn drawing_text(s: &Draft) -> String {
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
         }
+        if e.spare {
+            out.push("spare = true".to_owned());
+        }
         if let Some(v) = &e.text {
             out.push(format!("text = {}", q(v)));
         }
@@ -2595,6 +2638,16 @@ fn drawing_text(s: &Draft) -> String {
             out.push("pe = true".into());
         }
         out.push(String::new());
+    }
+    for (page, at, text) in &s.texts {
+        out.extend([
+            "[[element]]".into(),
+            "kind = \"text\"".into(),
+            format!("page = {}", q(page)),
+            format!("text = {}", q(text)),
+            format!("at = [{}, {}]", num(at.0), num(at.1)),
+            String::new(),
+        ]);
     }
     out.join("\n")
 }

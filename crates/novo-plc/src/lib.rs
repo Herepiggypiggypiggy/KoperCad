@@ -46,7 +46,7 @@ pub mod link;
 
 pub use address::{Address, AddressStyle};
 pub use card::{Card, LayoutSource, address_style, allocate, cards, next_start};
-pub use commands::{RenumberPlan, StartMove};
+pub use commands::{AddressRules, RenumberPlan, StartMove};
 pub use index::{
     DrawnChannel, FromKey, Functions, Issue, LooseChannel, PlcIndex, READS, channel_key,
     parse_channel, stale_address_texts, sync_address_texts,

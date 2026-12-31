@@ -1,0 +1,24 @@
+@title PLC kit: a whole cabinet with a remote node is drawn from an I/O list file (1920)
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the PLC kit draws no cabinet from a list.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text PLC cabinet from I/O list
+wait 8
+key Enter
+wait 10
+click 1700 171
+wait 4
+text qa/fixtures/plc-io-list.csv
+wait 4
+shot typed
+click_text "Draw the cabinet"
+wait 40
+expect_scene "=PLC"
+shot drawn
+check_layout

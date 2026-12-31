@@ -1,0 +1,8 @@
+Tag;Description;Type;Station
+S1;Start button;DI;
+S2;Stop button NC;DI;
+K1;Belt motor;DQ;
+H1;Run lamp;DQ;
+B1;Tank level;AI;
+S3;Far sensor;DI;Filler
+Y1;Far valve;DQ;Filler

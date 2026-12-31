@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-io-import"
+name = "PLC cabinet from an I/O list"
+description = "A complete cabinet drawn from a machine's I/O list in Excel or CSV: supply, cards, every channel, remote nodes."
+verb = "Cabinet from I/O list"
+wizard = "plc-io-import"
+keywords = ["plc", "io", "list", "import", "excel", "csv"]
