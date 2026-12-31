@@ -44,7 +44,8 @@ pub use extras::{
 };
 pub use params::{ParamDraft, ParamKind, param_drafts, validate_parameters};
 pub use starter::{
-    STARTER_FOLDER, estop_relay_lesson_drawing, heater_thermostat_before_earth, starter_macros,
+    STARTER_FOLDER, estop_relay_lesson_drawing, heater_thermostat_before_earth,
+    heater_thermostat_closing_when_hot, starter_macros,
 };
 
 /// The `format` value of a macro file.

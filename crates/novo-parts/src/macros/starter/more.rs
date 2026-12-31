@@ -753,15 +753,25 @@ fn pump_float() -> Result<MacroFile> {
 /// safety limit thermostat. Open points: L1 L2 L3 and PE above the breaker,
 /// the control supply, N below the coil.
 fn heater_thermostat() -> Result<MacroFile> {
-    heater_thermostat_drawing(false)
+    heater_thermostat_drawing(false, true)
 }
 
-/// The drawing earlier builds installed: no PE terminal, and a control thermostat that closed
-/// when hot. The heater symbol in it had three pins; see `starter.rs`, which compares an
-/// installed copy against this one.
+/// The drawing the first builds installed: no PE terminal and a control thermostat that closed
+/// when hot, so the heater switched on when it was warm. The heater symbol in it had three pins.
+#[doc(hidden)]
+pub fn heater_thermostat_closing_when_hot() -> Result<MacroFile> {
+    old_heater_drawing(true)
+}
+
+/// The drawing of the builds in between: the control thermostat opens when hot, but no PE
+/// terminal and a heater symbol of three pins. `starter.rs` renews an untouched copy of either.
 #[doc(hidden)]
 pub fn heater_thermostat_before_earth() -> Result<MacroFile> {
-    let mut file = heater_thermostat_drawing(true)?;
+    old_heater_drawing(false)
+}
+
+fn old_heater_drawing(closes_when_hot: bool) -> Result<MacroFile> {
+    let mut file = heater_thermostat_drawing(closes_when_hot, false)?;
     for member in &mut file.definition.members {
         if let Record::Symbol(s) = member
             && s.symbol.0.as_str() == "iec/passive/heater_3ph"
@@ -772,7 +782,7 @@ pub fn heater_thermostat_before_earth() -> Result<MacroFile> {
     Ok(file)
 }
 
-fn heater_thermostat_drawing(old: bool) -> Result<MacroFile> {
+fn heater_thermostat_drawing(closes_when_hot: bool, earth: bool) -> Result<MacroFile> {
     capture(
         "Heater with thermostat",
         "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
@@ -800,11 +810,11 @@ fn heater_thermostat_drawing(old: bool) -> Result<MacroFile> {
             for p in 0..3u16 {
                 s.wire((k1m, 2 * p + 1), (e1s, p))?;
             }
-            if !old {
+            if earth {
                 s.pe_entry(64.0, 40.0, (e1s, 3))?;
             }
             let f2s = s.put("iec/protection/mcb_1p", 100.0, 40.0, f2, true)?;
-            let control = if old {
+            let control = if closes_when_hot {
                 "iec/sensors/temperature_no"
             } else {
                 "iec/sensors/temperature_nc"

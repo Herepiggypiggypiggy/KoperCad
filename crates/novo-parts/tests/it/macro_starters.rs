@@ -407,25 +407,31 @@ fn the_heater_control_thermostat_opens_when_hot() {
     assert!(!keys.contains(&"iec/sensors/temperature_no"));
 }
 
-/// Earlier builds installed "Heater with thermostat" with a three-pin heater and no PE terminal,
-/// and an installed starter is never written again: an untouched copy is renewed, a changed one
-/// is the user's.
+/// Earlier builds installed "Heater with thermostat" without a PE terminal, with a three-pin
+/// heater: first with a control thermostat that closed when hot, then one that opens. An installed
+/// starter is never written again: an untouched copy of either is renewed, a changed one stays.
 #[test]
 fn an_untouched_heater_circuit_without_earth_is_brought_up_to_date() {
     let path = "Starter/Heater with thermostat.kcmacro";
-    let dir = tempfile::tempdir().unwrap();
-    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
-    lib.install_starters().unwrap();
-    let old = novo_parts::heater_thermostat_before_earth().unwrap();
-    assert_eq!(count(&old, "iec/terminals/terminal_pe"), 0);
-    lib.replace(path, &old).unwrap();
-    lib.install_starters().unwrap();
-    let now = lib.load(path).unwrap();
-    assert_eq!(count(&now, "iec/terminals/terminal_pe"), 1);
+    let old_versions = [
+        novo_parts::heater_thermostat_closing_when_hot().unwrap(),
+        novo_parts::heater_thermostat_before_earth().unwrap(),
+    ];
+    for old in old_versions {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+        lib.install_starters().unwrap();
+        assert_eq!(count(&old, "iec/terminals/terminal_pe"), 0);
+        lib.replace(path, &old).unwrap();
+        lib.install_starters().unwrap();
+        let now = lib.load(path).unwrap();
+        assert_eq!(count(&now, "iec/terminals/terminal_pe"), 1);
+        assert_eq!(count(&now, "iec/sensors/temperature_nc"), 2);
 
-    let mut edited = old.clone();
-    edited.definition.members.pop();
-    lib.replace(path, &edited).unwrap();
-    lib.install_starters().unwrap();
-    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+        let mut edited = old.clone();
+        edited.definition.members.pop();
+        lib.replace(path, &edited).unwrap();
+        lib.install_starters().unwrap();
+        assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+    }
 }
