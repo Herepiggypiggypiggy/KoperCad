@@ -195,14 +195,15 @@ pub(super) fn page_lines(site: &Site, inst: &Instance) -> Vec<String> {
     let f = feed(site, inst);
     let mut lines = vec![format!("Fault current: {}.", f.basis())];
     if undrawn(site, inst) {
-        let to_do = if f.length_from == From::Unknown {
-            "enter the feeder length. "
+        lines.push(if f.length_from == From::Unknown {
+            format!(
+                "Circuits not drawn: enter the feeder length. Its breakers break {PLANNING_ICU_KA:.0} kA."
+            )
         } else {
-            ""
-        };
-        lines.push(format!(
-            "Circuits not drawn: {to_do}Its breakers break {PLANNING_ICU_KA:.0} kA."
-        ));
+            format!(
+                "Circuits not drawn: the breakers here break {PLANNING_ICU_KA:.0} kA, less than the fault current."
+            )
+        });
     }
     // The summary page draws these in one of two columns; a longer line leaves the sheet.
     lines
@@ -235,10 +236,16 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
             } else {
                 "Its breakers are too weak for the supply you entered.".to_owned()
             };
+            // Without a feeder, stronger protection is all that is left to do.
+            let stronger = if assumed || f.length_from != From::Mains {
+                ""
+            } else {
+                " Use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)."
+            };
             let (severity, message, basis) = if undrawn(&site, i) {
                 let why = if f.length_from == From::Mains {
                     format!(
-                        "The site's mains comes in here, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. {supply}",
+                        "The site's mains comes in here, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. {supply}{stronger}",
                         f.ik_ka
                     )
                 } else {
@@ -265,7 +272,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 (
                     Severity::Error,
                     format!(
-                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and the site's mains comes in here with {:.1} kA. Nothing is generated while that is so. {supply} If the mains does not come in here, untick that on the board (step Design).",
+                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and the site's mains comes in here with {:.1} kA. Nothing is generated while that is so. {supply}{stronger} If the mains does not come in here, untick that on the board (step Design).",
                         i.name, f.ik_ka
                     ),
                     "NEN 1010 434.5.1; the formulas of the project's short circuit check",
@@ -297,6 +304,7 @@ mod tests {
     use super::*;
     use novo_site::interface::ModuleDescriptor;
     use novo_site::model::PortRef;
+    use novo_site::model::regen::Mark;
 
     fn board_site(phases: &str) -> (Site, InstanceId) {
         let text = match phases {
@@ -453,6 +461,34 @@ mod tests {
         site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
         assert!(findings(&site, &PlanData::default()).is_empty());
         assert!(!undrawn(&site, &site.instances[&id]));
+    }
+
+    /// A board drawn for a 6 kA supply that is then entered as 20 kA holds Generate back, and
+    /// the message names what is left to do.
+    #[test]
+    fn a_drawn_mains_board_that_becomes_too_weak_is_an_error() {
+        let (mut site, id) = board_site("3");
+        site.instance_mut(id).unwrap().fed_by_mains = true;
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+        site.ownership.set(
+            (
+                Owner::Instance(id),
+                super::super::logic::PROJECT_KEY.to_owned(),
+            ),
+            Mark {
+                id: novo_core::DeviceId(1).into(),
+                group: "machines".to_owned(),
+                content_hash: 0,
+                object_hash: 0,
+            },
+        );
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].severity, Severity::Error);
+        let message = &found[0].message;
+        for part in ["mains comes in here", "back-up device", "untick"] {
+            assert!(message.contains(part), "{message}");
+        }
     }
 
     #[test]
