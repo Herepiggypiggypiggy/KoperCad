@@ -95,7 +95,7 @@ pub(in crate::standards) fn earth_fault(e: &Env<'_>, s: &mut Sink, id: &'static 
             None => s.unknown(
                 id,
                 at_symbols(e, d),
-                format!("{tag}: the machine has drives; add the property “rcd type” (AC, A, F or B) to the device"),
+                format!("{tag}: the machine has drives; set the device's RCD type (AC, A, F or B) in the Inspector"),
             ),
         }
     }

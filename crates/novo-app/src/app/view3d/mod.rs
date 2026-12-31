@@ -268,6 +268,14 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
 }
 
 impl View3dMode {
+    /// Sets the selection from outside the view (split view), so the view does
+    /// not report it back as a click of its own. `cabinet` is the Cabinet's selection
+    /// revision the items already take account of, so the next frame keeps them.
+    pub(in crate::app) fn select_without_telling(&mut self, items: BTreeSet<ItemId>, cabinet: u64) {
+        self.view.state.selection = items;
+        self.synced = (cabinet, self.view.state.selection.clone());
+    }
+
     #[cfg(test)]
     /// Whether a scene build is running on the worker thread.
     pub(in crate::app) fn building_in_background(&self) -> bool {
@@ -787,6 +795,16 @@ impl NovoApp {
         // The Cabinet's selection reaches the 3D view when it changed there.
         let cabinet_rev = self.cabinet.view.selection.revision();
         if cabinet_rev != mode.synced.0 {
+            // In a split a followed wire stays picked: the Cabinet knows devices only.
+            let split = self.split.active();
+            let wires: Vec<ItemId> = mode
+                .view
+                .state
+                .selection
+                .iter()
+                .filter(|i| split && i.kind == ItemKind::Wire)
+                .copied()
+                .collect();
             mode.view.state.selection = self
                 .cabinet
                 .view
@@ -795,6 +813,7 @@ impl NovoApp {
                 .iter()
                 .filter_map(|i| novo_canvas::cabinet::box_of(*i))
                 .map(|d| ItemId::new(ItemKind::Device, d))
+                .chain(wires)
                 .collect();
             mode.synced = (cabinet_rev, mode.view.state.selection.clone());
             // A selection that came from another workspace is flown to, not
@@ -1727,6 +1746,27 @@ impl NovoApp {
                 let at = heat_view::whatif_pos(view_rect);
                 let room = heat_view::whatif_room(view_rect);
                 heat.whatif.left_out = any_left_out;
+                // Not while a run is going on or its result is out of date: the
+                // same guard as the cooling advice comparison.
+                let current = crate::app::heat::sweep::three_d_rows(heat).is_some();
+                let stopped = heat
+                    .notice
+                    .as_deref()
+                    .is_some_and(|n| n.starts_with("Stopped"));
+                heat.whatif.run_over = heat.solution().filter(|_| current).map(|sol| {
+                    let devices = sol.snapshot.devices.iter();
+                    // By the margin, as the labels word it: an unfinished run
+                    // marks a device over its limit as only marginal.
+                    let over = devices
+                        .filter(|d| d.loss_w > 0.0 && d.margin_k.is_some_and(|m| m < 0.0))
+                        .count();
+                    crate::app::heat::whatif::ThreeD {
+                        over,
+                        ambient_c: ambient,
+                        finished: sol.snapshot.progress.converged,
+                        stopped,
+                    }
+                });
                 heat.whatif.show(ui.ctx(), 2, now_key, ambient, at, room);
             }
         }
