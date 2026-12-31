@@ -586,20 +586,32 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
     let all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(heights_id()))
         .unwrap_or_default();
-    all.into_iter().find(|(n, _)| n == name).map_or_else(
-        || {
-            // A pane the person never sized opens as tall as its content
-            // needs (up to its slot): a form whose buttons sit below the
-            // fold used to end at the default height with them cut off.
-            let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
-            if CONTENT_SIZED.contains(&name) && want > 0.0 {
-                // A short card takes only what it needs, so the pane under it gets the rest.
-                return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
-            }
-            PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
-        },
-        |(_, h)| h,
-    )
+    all.into_iter()
+        .find(|(n, _)| n == name)
+        .map_or_else(|| default_height(ctx, name), |(_, h)| h)
+}
+
+/// What the layout rules ask for pane `name`: the height it opens at, and for a pane the person
+/// sized by hand the same (their height is applied after the rules, so it does not squeeze or
+/// feed the panes beside it).
+fn rule_height(ctx: &egui::Context, name: &str) -> f32 {
+    if is_by_hand(ctx, name) {
+        default_height(ctx, name)
+    } else {
+        pane_height(ctx, name)
+    }
+}
+
+fn default_height(ctx: &egui::Context, name: &str) -> f32 {
+    // A pane the person never sized opens as tall as its content
+    // needs (up to its slot): a form whose buttons sit below the
+    // fold used to end at the default height with them cut off.
+    let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+    if CONTENT_SIZED.contains(&name) && want > 0.0 {
+        // A short card takes only what it needs, so the pane under it gets the rest.
+        return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
+    }
+    PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
 }
 
 /// Panes that open as tall as their content (not the default height) until the person sizes them.
@@ -895,6 +907,72 @@ pub(super) fn grow_to(ctx: &egui::Context, name: &str, height: f32) {
     if pane_height(ctx, name) < height {
         set_pane_height(ctx, name, Some(height));
     }
+}
+
+fn hand_id() -> egui::Id {
+    egui::Id::new("dock_pane_hand")
+}
+
+/// Whether the person dragged the bottom edge of pane `name`: that height is theirs and the
+/// layout rules (needs, the Learn card's room) leave it alone. Persisted with the height.
+fn is_by_hand(ctx: &egui::Context, name: &str) -> bool {
+    let all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(hand_id()))
+        .unwrap_or_default();
+    all.iter().any(|n| n == name)
+}
+
+/// The person gave pane `name` `height` by dragging its edge; `None` (a double click) gives
+/// the layout rules back their say.
+fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
+    let mut all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(hand_id()))
+        .unwrap_or_default();
+    all.retain(|n| n != name);
+    if height.is_some() {
+        all.push(name.to_owned());
+        if all.len() > MAX_ENTRIES {
+            all.remove(0);
+        }
+    }
+    ctx.data_mut(|d| d.insert_persisted(hand_id(), all));
+    set_pane_height(ctx, name, height);
+}
+
+/// The least a pane keeps when the one above it is dragged taller: its header and a strip of
+/// its body (it scrolls).
+const PANE_STRIP: f32 = HEADER + 1.0 + 40.0;
+
+/// Panes the person sized by hand get exactly that height, whatever the rules gave them. A pane
+/// dragged taller takes the room from the open panes below it, down to a strip each, and what is
+/// still missing scrolls the stack; one dragged shorter gives the room to the next open pane, or
+/// leaves it empty at the bottom. `rects` is the layout of the rules: `(top, height)` per pane.
+fn apply_hand(rects: &mut [(f32, f32)], folded: &[bool], hand: &[Option<f32>], total: f32) -> f32 {
+    let mut heights: Vec<f32> = rects.iter().map(|r| r.1).collect();
+    for k in 0..heights.len() {
+        let Some(want) = hand.get(k).copied().flatten().filter(|_| !folded[k]) else {
+            continue;
+        };
+        let want = want.max(PANE_STRIP);
+        let mut delta = want - heights[k];
+        heights[k] = want;
+        let below = |i: &usize| !folded[*i] && hand.get(*i).copied().flatten().is_none();
+        if delta > 0.0 {
+            for i in (k + 1..heights.len()).filter(below) {
+                let take = delta.min((heights[i] - PANE_STRIP).max(0.0));
+                heights[i] -= take;
+                delta -= take;
+            }
+        } else if let Some(i) = (k + 1..heights.len()).find(below) {
+            heights[i] -= delta;
+        }
+    }
+    let mut top = 0.0;
+    for (r, h) in rects.iter_mut().zip(&heights) {
+        *r = (top, *h);
+        top += h;
+    }
+    (top - total).max(0.0)
 }
 
 fn set_pane_height(ctx: &egui::Context, name: &str, height: Option<f32>) {
@@ -1566,9 +1644,13 @@ fn resize_handle(
             .rect_filled(grip, 0.0, crate::theme::ui_palette().accent);
     }
     if response.double_clicked() {
-        set_pane_height(ctx, name, None);
-    } else if response.dragged() {
-        set_pane_height(ctx, name, Some(sub.height() + response.drag_delta().y));
+        set_by_hand(ctx, name, None);
+    } else if response.dragged()
+        && let Some(pos) = response.interact_pointer_pos()
+    {
+        // The edge follows the pointer itself, not the distance it has moved: egui holds back
+        // the first few points of a drag, and the edge would trail the mouse by them.
+        set_by_hand(ctx, name, Some(pos.y - sub.top() + DIVIDER / 2.0));
     }
 }
 
@@ -1761,12 +1843,12 @@ pub(super) fn show_docked<R>(
         // A side slot is a stack from the top: stable order, folded panes
         // are their header in place, an unfolded one grows downward.
         let raw: Vec<(f32, bool, bool)> = if order.is_empty() {
-            vec![(pane_height(ctx, name), false, is_pinned(name))]
+            vec![(rule_height(ctx, name), false, is_pinned(name))]
         } else {
             order
                 .iter()
                 .zip(&folded)
-                .map(|(n, f)| (pane_height(ctx, n), *f, is_pinned(n)))
+                .map(|(n, f)| (rule_height(ctx, n), *f, is_pinned(n)))
                 .collect()
         };
         let pin_want = order
@@ -1880,7 +1962,23 @@ pub(super) fn show_docked<R>(
             is_fold = true;
             auto_folded = true;
         }
-        let (rects, over) = stack_layout(slot_area.height(), &items);
+        let (mut rects, mut over) = stack_layout(slot_area.height(), &items);
+        let hand: Vec<Option<f32>> = if order.is_empty() {
+            vec![None]
+        } else {
+            order
+                .iter()
+                .map(|n| is_by_hand(ctx, n).then(|| pane_height(ctx, n)))
+                .collect()
+        };
+        if hand.iter().any(Option::is_some) {
+            let shut: Vec<bool> = items
+                .iter()
+                .enumerate()
+                .map(|(i, (_, f))| *f || auto.get(i).copied().unwrap_or(false))
+                .collect();
+            over = apply_hand(&mut rects, &shut, &hand, slot_area.height());
+        }
         overflow = over;
         let scroll = stack_scroll(ctx, slot).clamp(0.0, over);
         let (top, height) = rects.get(at).copied().unwrap_or((0.0, slot_area.height()));
@@ -2827,6 +2925,118 @@ mod tests {
         let after = h.settle(TWO);
         let (a0, a1) = (before.panels[0].unwrap(), after.panels[0].unwrap());
         assert!((a0.height() - a1.height()).abs() < 3.0, "{a0:?} {a1:?}");
+    }
+
+    const CARD3: &[&str] = &["lesson_card", "dock_test_a", "dock_test_b", "dock_test_c"];
+
+    /// A lesson card and three panes docked at the right of a tall window, each with a body
+    /// taller than it gets.
+    fn card_and_three(h: &mut Harness) -> Out {
+        h.screen = egui::vec2(1920.0, 1800.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        h.settle(CARD3);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        h.settle(CARD3)
+    }
+
+    fn heights(o: &Out) -> Vec<f32> {
+        o.panels.iter().map(|r| r.unwrap().height()).collect()
+    }
+
+    fn edge_of(o: &Out, k: usize) -> egui::Pos2 {
+        let r = o.panels[k].unwrap();
+        egui::pos2(r.center().x, r.bottom() - DIVIDER / 2.0)
+    }
+
+    #[test]
+    fn a_divider_follows_the_mouse_one_to_one_both_ways_under_a_lesson_card() {
+        for dy in [100.0f32, -100.0, 30.0, -30.0] {
+            let mut h = Harness::new();
+            let before = card_and_three(&mut h);
+            let at = edge_of(&before, 1);
+            h.drag(CARD3, at, at + egui::vec2(0.0, dy));
+            let (b, a) = (heights(&before), heights(&h.settle(CARD3)));
+            assert!((a[1] - b[1] - dy).abs() < 2.0, "dy {dy}: {b:?} -> {a:?}");
+            assert!((a[2] - b[2] + dy).abs() < 2.0, "dy {dy}: {b:?} -> {a:?}");
+            assert!((a[0] - b[0]).abs() < 1.0, "card unchanged: {b:?} -> {a:?}");
+            assert!(
+                (a[3] - b[3]).abs() < 1.0,
+                "pane below unchanged: {b:?} -> {a:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn dragging_a_pane_far_down_squeezes_the_next_to_a_strip_then_the_one_after() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 800.0));
+        let a = heights(&h.settle(CARD3));
+        let b = heights(&before);
+        assert!((a[2] - PANE_STRIP).abs() < 2.0, "next pane: {a:?}");
+        assert!(
+            (a[3] - PANE_STRIP).abs() < 2.0,
+            "the one after gives way too: {a:?}"
+        );
+        assert!(a[1] > b[1] + 400.0, "{b:?} -> {a:?}");
+    }
+
+    #[test]
+    fn a_size_given_by_hand_stays_when_a_pane_body_changes() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 80.0));
+        let first = heights(&h.settle(CARD3));
+        h.body = Some(egui::vec2(200.0, 900.0));
+        let later = heights(&h.settle(CARD3));
+        assert!((first[1] - later[1]).abs() < 1.0, "{first:?} -> {later:?}");
+        h.body = Some(egui::vec2(200.0, 40.0));
+        let small = heights(&h.settle(CARD3));
+        assert!(
+            (first[1] - small[1]).abs() < 1.0,
+            "empty space, not a smaller pane: {first:?} -> {small:?}"
+        );
+    }
+
+    #[test]
+    fn a_pane_made_longer_than_its_content_leaves_empty_space_below_it() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1920.0, 1800.0);
+        h.body = Some(egui::vec2(200.0, 60.0));
+        let names: &[&'static str] = &["dock_test_a", "dock_test_b"];
+        h.settle(names);
+        for n in names {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let before = h.settle(names);
+        let at = edge_of(&before, 1);
+        h.drag(names, at, at - egui::vec2(0.0, 300.0));
+        let after = h.settle(names);
+        let last = after.panels[1].unwrap();
+        assert!(
+            last.height() < before.panels[1].unwrap().height() - 250.0,
+            "the last pane is shorter by hand and the slot is not refilled: {last:?}"
+        );
+        assert!(last.bottom() < after.canvas.bottom() - 250.0, "{last:?}");
+    }
+
+    #[test]
+    fn a_double_click_on_a_hand_sized_edge_gives_the_rules_their_say_again() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 90.0));
+        let moved = h.settle(CARD3);
+        let at = edge_of(&moved, 1);
+        h.click(CARD3, at);
+        h.click(CARD3, at);
+        let after = heights(&h.settle(CARD3));
+        let b = heights(&before);
+        assert!((after[1] - b[1]).abs() < 2.0, "{b:?} -> {after:?}");
     }
 
     const THREE: &[&str] = &["dock_test_a", "dock_test_b", "dock_test_c"];
