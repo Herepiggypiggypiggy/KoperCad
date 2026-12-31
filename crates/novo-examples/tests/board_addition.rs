@@ -284,7 +284,7 @@ fn a_new_gland_is_put_beside_the_existing_entries() {
 }
 
 /// The report of an addition names new entries to drill, and says when one has no free room (it
-/// touches another): the drilling plan leaves it out (strict review of PR 4782).
+/// touches another): the drilling plan keeps both holes and notes the overlap (strict review of PR 4782).
 #[test]
 fn the_addition_reports_new_entries_and_a_gland_with_no_room() {
     use novo_layout::entry_project as ep;
@@ -304,6 +304,22 @@ fn the_addition_reports_new_entries_and_a_gland_with_no_room() {
     let changes = cabinet_changes(&before, doc.project());
     assert_eq!(changes.new_entries.len(), 1, "{changes:?}");
     assert!(changes.new_entries[0].starts_with("e9 "), "{changes:?}");
+    // The place is on the enclosure wall: the plate's own x plus the plate's offset in the wall
+    // (the plate is narrower than the enclosure, so the two differ).
+    let layout = novo_layout::model::load(doc.project(), cab).unwrap();
+    let off = layout.enclosure.as_ref().unwrap().plate_left(&layout.plate);
+    assert!(
+        off > 1.0,
+        "the plate must be offset in the enclosure: {off}"
+    );
+    let (_, u, _) =
+        novo_layout::entry_work::on_wall(&layout, on_top.side, on_top.x, on_top.y, on_top.depth_mm)
+            .unwrap();
+    assert!((u - (off + on_top.x)).abs() < 1e-9, "{u} {off}");
+    assert!(
+        changes.new_entries[0].contains(&format!("{u:.0} mm")),
+        "{changes:?}"
+    );
     assert_eq!(changes.touching.len(), 1, "{changes:?}");
     assert!(!changes.is_empty());
     assert!(cabinet_changes(&before, &before).is_empty());

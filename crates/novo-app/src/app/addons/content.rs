@@ -687,8 +687,8 @@ Create the board with the board wizard of the Building kit first.",
             self.message(
                 Level::Warning,
                 format!(
-                    "There is no free room on the wall for the new entries: {} The drilling plan leaves them out.",
-                    changes.touching.join("; ")
+                    "There is no free room on the wall for the new entries: {} Both holes are in the drilling plan, which notes the overlap: move one entry before drilling.",
+                    changes.touching.join(" ")
                 ),
             );
         }

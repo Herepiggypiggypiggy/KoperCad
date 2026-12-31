@@ -907,7 +907,12 @@ fn notes(sheet: &Sheet, problems: &[String]) -> Vec<String> {
         ));
     }
     for p in problems {
-        out.push(format!("Not read, not in this plan: {p}"));
+        if p.ends_with("so they touch.") {
+            // Both holes are in the plan; the overlap is a fault to settle before drilling.
+            out.push(format!("Check before drilling: {p}"));
+        } else {
+            out.push(format!("Not read, not in this plan: {p}"));
+        }
     }
     out
 }

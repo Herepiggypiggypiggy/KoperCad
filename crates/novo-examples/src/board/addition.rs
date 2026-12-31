@@ -262,12 +262,12 @@ pub fn used_circuit_number(project: &novo_core::Project) -> usize {
 /// their rail).
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct CabinetChanges {
-    /// New entries, each with its size and place, e.g. `e3 M20 at x 175 mm on the bottom wall`.
+    /// New entries, each with its size and place, e.g. `e3 M20 on the floor, 175 mm across and 60 mm from the back wall`.
     pub new_entries: Vec<String>,
     /// The tags of devices that were on the plate before and stand somewhere else now.
     pub moved: Vec<String>,
     /// New entries whose lock nuts touch another entry (no free room on the wall); the drilling
-    /// plan leaves them out.
+    /// plan keeps both holes and notes the overlap.
     pub touching: Vec<String>,
 }
 
@@ -291,13 +291,22 @@ pub fn cabinet_changes(before: &novo_core::Project, after: &novo_core::Project) 
             .collect();
         for e in ep::read(after, s.id).0 {
             if !old.contains(&e.name) {
-                out.new_entries.push(format!(
-                    "{} {} at x {:.0} mm on the {} wall",
-                    e.name,
-                    ep::size_label(e.size),
-                    e.x,
-                    format!("{:?}", e.side).to_lowercase()
-                ));
+                // Position on the enclosure wall (surface frame), not on the mounting plate.
+                let at = novo_layout::model::load(after, s.id)
+                    .and_then(|l| {
+                        novo_layout::entry_work::on_wall(&l, e.side, e.x, e.y, e.depth_mm)
+                    })
+                    .map(|(wall, u, v)| match wall {
+                        "floor" | "roof" => format!(
+                            "on the {wall}, {u:.0} mm across and {v:.0} mm from the back wall"
+                        ),
+                        _ => format!(
+                            "on the {wall}, {u:.0} mm from the back wall and {v:.0} mm down"
+                        ),
+                    })
+                    .unwrap_or_else(|| format!("at x {:.0} mm on the plate ({:?})", e.x, e.side));
+                out.new_entries
+                    .push(format!("{} {} {at}", e.name, ep::size_label(e.size)));
                 new_names.push(e.name);
             }
         }
