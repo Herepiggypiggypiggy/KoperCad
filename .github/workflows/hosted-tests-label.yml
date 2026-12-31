@@ -22,4 +22,10 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/hosted-tests"
+        # "Label does not exist" means someone else removed it first, which is what this job wants. Anything
+        # else stays an error.
+        run: |
+          if ! out=$(gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/hosted-tests" 2>&1); then
+            echo "$out"
+            grep -q 'Label does not exist (HTTP 404)' <<<"$out"
+          fi
