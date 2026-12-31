@@ -951,4 +951,292 @@ mod tests {
         apply_decision(&mut state, &catalog, Some(&path), &keys, true);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "garbage");
     }
+
+    // The panels and buttons of the three views, laid out without the app.
+
+    /// One window that keeps its egui state from frame to frame.
+    struct Bench {
+        ctx: egui::Context,
+        size: egui::Vec2,
+    }
+
+    impl Bench {
+        fn new(width: f32, height: f32) -> Self {
+            Bench {
+                ctx: egui::Context::default(),
+                size: egui::vec2(width, height),
+            }
+        }
+
+        /// Draws one frame and returns every text on it with its place.
+        fn frame(
+            &self,
+            events: Vec<egui::Event>,
+            mut draw: impl FnMut(&mut egui::Ui),
+        ) -> Vec<(String, egui::Rect)> {
+            fn texts(shape: &egui::Shape, out: &mut Vec<(String, egui::Rect)>) {
+                match shape {
+                    egui::Shape::Text(t) => out.push((
+                        t.galley.text().to_owned(),
+                        t.galley.rect.translate(t.pos.to_vec2()),
+                    )),
+                    egui::Shape::Vec(all) => all.iter().for_each(|s| texts(s, out)),
+                    _ => {}
+                }
+            }
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, self.size)),
+                events,
+                ..Default::default()
+            };
+            let mut out = self.ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, &mut draw);
+            });
+            out.textures_delta.clear();
+            let mut found = Vec::new();
+            for clipped in &out.shapes {
+                texts(&clipped.shape, &mut found);
+            }
+            found
+        }
+
+        fn settle(&self, mut draw: impl FnMut(&mut egui::Ui)) -> Vec<(String, egui::Rect)> {
+            for _ in 0..4 {
+                self.frame(Vec::new(), &mut draw);
+            }
+            self.frame(Vec::new(), &mut draw)
+        }
+
+        /// Presses at `from`, moves to `to` and lets go.
+        fn drag(&self, from: egui::Pos2, to: egui::Pos2, mut draw: impl FnMut(&mut egui::Ui)) {
+            let button = |pos, pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            self.frame(vec![egui::Event::PointerMoved(from)], &mut draw);
+            self.frame(vec![button(from, true)], &mut draw);
+            self.frame(vec![egui::Event::PointerMoved(to)], &mut draw);
+            self.frame(vec![egui::Event::PointerMoved(to)], &mut draw);
+            self.frame(vec![button(to, false)], &mut draw);
+        }
+
+        fn click(&self, label: &str, mut draw: impl FnMut(&mut egui::Ui)) {
+            let found = self.settle(&mut draw);
+            let (_, rect) = found
+                .iter()
+                .find(|(t, _)| t == label)
+                .unwrap_or_else(|| panic!("no text `{label}`"));
+            self.drag(rect.center(), rect.center(), &mut draw);
+        }
+
+        fn panel(&self, id: egui::Id) -> egui::Rect {
+            egui::containers::panel::PanelState::load(&self.ctx, id)
+                .expect("the panel was drawn")
+                .outer_rect
+        }
+    }
+
+    fn close(found: f32, expected: f32) {
+        assert!((found - expected).abs() <= 1.5, "{found} is not {expected}");
+    }
+
+    fn lone_panel(ui: &mut egui::Ui) {
+        detail_panel(ui, "t", 340.0, 260.0, |ui| {
+            ui.label("x");
+        });
+    }
+
+    #[test]
+    fn the_detail_panel_stands_beside_from_520_points_and_under_below() {
+        let beside = |width: f32| {
+            let b = Bench::new(width, 600.0);
+            b.settle(lone_panel);
+            b.panel(egui::Id::new("t"))
+        };
+        close(beside(1000.0).width(), 340.0);
+        close(beside(700.0).width(), 280.0);
+        close(beside(520.0).width(), 260.0);
+        let b = Bench::new(519.0, 600.0);
+        b.settle(lone_panel);
+        let under = b.panel(egui::Id::new(("t", "under")));
+        close(under.width(), 519.0);
+        close(under.height(), 210.0);
+    }
+
+    #[test]
+    fn the_detail_panel_can_be_dragged_between_its_limits() {
+        let id = egui::Id::new("t");
+        let b = Bench::new(1000.0, 600.0);
+        b.settle(lone_panel);
+        let edge = |b: &Bench| egui::pos2(b.panel(id).left(), 300.0);
+        b.drag(edge(&b), egui::pos2(5.0, 300.0), lone_panel);
+        b.settle(lone_panel);
+        close(b.panel(id).width(), 600.0);
+        b.drag(edge(&b), egui::pos2(995.0, 300.0), lone_panel);
+        b.settle(lone_panel);
+        close(b.panel(id).width(), 260.0);
+
+        let id = egui::Id::new(("t", "under"));
+        // The scroll area keeps 64 points, so a tall window never gets it under 69.
+        for (height, most, least) in [(600.0, 360.0, 69.0), (80.0, 60.0, 60.0)] {
+            let b = Bench::new(500.0, height);
+            b.settle(lone_panel);
+            let edge = |b: &Bench| egui::pos2(250.0, b.panel(id).top());
+            b.drag(edge(&b), egui::pos2(250.0, 1.0), lone_panel);
+            b.settle(lone_panel);
+            close(b.panel(id).height(), most);
+            b.drag(edge(&b), egui::pos2(250.0, height - 2.0), lone_panel);
+            b.settle(lone_panel);
+            close(b.panel(id).height(), least);
+        }
+    }
+
+    /// Two parts that share an order number, one of them imported and waiting.
+    fn twin_catalog() -> Catalog {
+        let mut c = imported_catalog();
+        let mut a = CatalogPart::new("ABB", "S201-B16");
+        a.description = "Breaker B16".into();
+        a.data.insert("rated_current_a".into(), 16.0.into());
+        let mut b = CatalogPart::new("ABB Stotz", "S201-B16");
+        b.description = "Circuit breaker".into();
+        b.data.insert("rated_current_a".into(), 10.0.into());
+        b.provenance = Some(novo_parts::Provenance {
+            source: "import:bmecat".into(),
+            file: "abb.xml".into(),
+            imported: "2026-01-02".into(),
+            ..Default::default()
+        });
+        c.upsert(a);
+        c.upsert(b);
+        c
+    }
+
+    /// The largest empty height between texts that stand in the right panel.
+    fn widest_gap(found: &[(String, egui::Rect)], panel: egui::Rect) -> f32 {
+        let mut rows: Vec<egui::Rect> = found
+            .iter()
+            .map(|(_, r)| *r)
+            .filter(|r| r.left() >= panel.left() && r.height() > 0.0)
+            .collect();
+        rows.sort_by(|a, b| a.top().total_cmp(&b.top()));
+        let mut bottom = rows[0].bottom();
+        let mut gap: f32 = 0.0;
+        for r in rows {
+            gap = gap.max(r.top() - bottom);
+            bottom = bottom.max(r.bottom());
+        }
+        gap
+    }
+
+    #[test]
+    fn each_view_gives_its_detail_panel_its_own_width() {
+        let catalog = twin_catalog();
+        let b = Bench::new(1000.0, 600.0);
+        let mut tab = QualityTab::default();
+        b.settle(|ui| {
+            quality_ui(ui, &mut tab, &catalog);
+        });
+        close(
+            b.panel(egui::Id::new("parts_quality_detail")).width(),
+            300.0,
+        );
+        b.settle(|ui| {
+            duplicates_ui(ui, &mut tab, &catalog);
+        });
+        close(
+            b.panel(egui::Id::new("parts_duplicates_detail")).width(),
+            340.0,
+        );
+        tab.review.ensure(&catalog, None);
+        b.settle(|ui| {
+            review_ui(ui, &mut tab.review, &catalog, None);
+        });
+        close(b.panel(egui::Id::new("parts_review_detail")).width(), 320.0);
+    }
+
+    #[test]
+    fn a_picked_group_lists_its_parts_without_holes() {
+        let catalog = twin_catalog();
+        let b = Bench::new(1000.0, 700.0);
+        let mut tab = QualityTab::default();
+        // The first frame builds the groups and forgets any pick.
+        b.settle(|ui| {
+            duplicates_ui(ui, &mut tab, &catalog);
+        });
+        tab.group = Some(0);
+        let found = b.settle(|ui| {
+            duplicates_ui(ui, &mut tab, &catalog);
+        });
+        let panel = b.panel(egui::Id::new("parts_duplicates_detail"));
+        assert!(found.iter().any(|(t, _)| t.starts_with("S201-B16: ")));
+        let gap = widest_gap(&found, panel);
+        assert!(gap <= 24.0, "{gap}");
+    }
+
+    #[test]
+    fn a_picked_review_item_shows_its_source_and_both_decisions_work() {
+        let catalog = twin_catalog();
+        let picked = catalog
+            .parts()
+            .iter()
+            .find(|p| p.manufacturer == "ABB Stotz")
+            .unwrap()
+            .key();
+        for (label, word) in [("Approve", "Approved"), ("Reject", "Rejected")] {
+            let b = Bench::new(1000.0, 700.0);
+            let mut state = ReviewState {
+                picked: Some(picked.clone()),
+                ..Default::default()
+            };
+            state.ensure(&catalog, None);
+            let found = b.settle(|ui| {
+                review_ui(ui, &mut state, &catalog, None);
+            });
+            for text in [
+                "Circuit breaker",
+                "From import:bmecat abb.xml",
+                "Imported 2026-01-02",
+            ] {
+                assert!(found.iter().any(|(t, _)| t == text), "no `{text}`");
+            }
+            let panel = b.panel(egui::Id::new("parts_review_detail"));
+            let gap = widest_gap(&found, panel);
+            assert!(gap <= 30.0, "{gap}");
+            b.click(label, |ui| {
+                review_ui(ui, &mut state, &catalog, None);
+            });
+            assert!(
+                state.note.as_deref().is_some_and(|n| n.starts_with(word)),
+                "{:?}",
+                state.note
+            );
+        }
+    }
+
+    #[test]
+    fn refresh_and_export_on_the_quality_view_do_their_work() {
+        let catalog = twin_catalog();
+        let b = Bench::new(1000.0, 700.0);
+        let mut tab = QualityTab::default();
+        let mut draw = |ui: &mut egui::Ui, tab: &mut QualityTab, catalog: &Catalog| {
+            quality_ui(ui, tab, catalog);
+        };
+        let mut changed = twin_catalog();
+        let mut p = changed.parts()[0].clone();
+        p.description = "Renamed since".into();
+        changed.upsert(p);
+        b.settle(|ui| draw(ui, &mut tab, &catalog));
+        let stale = b.settle(|ui| draw(ui, &mut tab, &changed));
+        assert!(!stale.iter().any(|(t, _)| t.contains("Renamed since")));
+        b.click("Refresh", |ui| draw(ui, &mut tab, &changed));
+        let fresh = b.settle(|ui| draw(ui, &mut tab, &changed));
+        assert!(fresh.iter().any(|(t, _)| t.contains("Renamed since")));
+        assert_eq!(tab.note, None);
+        b.click("Export missing data", |ui| draw(ui, &mut tab, &changed));
+        assert!(tab.note.is_some());
+    }
 }
