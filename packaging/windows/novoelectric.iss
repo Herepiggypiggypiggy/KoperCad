@@ -210,13 +210,14 @@ begin
   { usUninstall: the tool is still installed. }
   if (CurUninstallStep = usUninstall) and (not UninstallSilent) and HasUserData then
     if MsgBox('Also remove KoperCAD data from this PC?' + #13#10 + #13#10 +
-              'Removed: your settings and key bindings, parts catalog, ETIM model, macros, report designs, ' +
-              'custom devices, controller profiles, crane configurations, enclosure and cooling ' +
-              'lists, placing rules, pin templates, lesson progress, installed add-ons, the saved ' +
-              'AI key, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +
-              'Kept: your project files, recovery copies and unsaved projects, signing keys, your ' +
-              'parts library of 3D models and drawings, your own fonts, lessons and cogs, your ' +
-              'list of trusted publishers and suppliers, and every file KoperCAD did not make.' + #13#10 + #13#10 +
+              'Removed: your settings and key bindings, installed add-ons, the saved AI and TraceParts ' +
+              'keys, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +
+              'Kept: your project files, recovery copies and unsaved projects, and what you made: ' +
+              'your parts, macros, custom devices, report designs, controller profiles, crane ' +
+              'configurations, lists, placing rules, pin templates, ETIM model, lesson progress, fonts, ' +
+              'lessons and cogs. Also your signing keys, 3D models and drawings, the publishers, ' +
+              'suppliers and cogs you trust, and every file KoperCAD did not make.' + #13#10 + #13#10 +
+              'To delete what is kept, open %APPDATA%\KoperCAD and %LOCALAPPDATA%\KoperCAD.' + #13#10 + #13#10 +
               'The preselected button keeps everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
     begin
       Ran := Exec(ExpandConstant('{app}\kopercad-cli.exe'),
