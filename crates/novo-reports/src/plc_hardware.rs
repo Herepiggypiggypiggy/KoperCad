@@ -7,7 +7,8 @@ use novo_plc::{Address, AddressStyle, ChannelType, LayoutSource, PlcIndex, Space
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
 
-/// One section per PLC station, one row per card in slot order.
+/// The CPU and interface modules first, then one section per PLC station, one row per I/O card
+/// in slot order.
 ///
 /// Columns: slot, card, maker, order number, channel layout, the first and last input and
 /// output address in the project's style, spare channels, and "Safety" when a card of the
@@ -41,13 +42,26 @@ impl Report for PlcHardware {
         let index = PlcIndex::build(project, &novo_plc::FromKey);
         let style = novo_plc::address_style(project);
         let mut all = cards(project);
-        all.sort_by_cached_key(|c| {
-            (
-                c.station.clone(),
-                c.slot.unwrap_or(u16::MAX),
-                tag(project, c.device),
-            )
+        // The CPU and the interface modules carry no channels, but they are configured and
+        // ordered with the cards.
+        let heads: Vec<DeviceId> = heads(project)
+            .into_iter()
+            .filter(|&d| {
+                all.iter()
+                    .all(|c| c.device != d || c.channels().channels().is_empty())
+            })
+            .collect();
+        all.retain(|c| !heads.contains(&c.device));
+        all.sort_by(|a, b| {
+            natural(&a.station)
+                .cmp(&natural(&b.station))
+                .then_with(|| a.slot.unwrap_or(u16::MAX).cmp(&b.slot.unwrap_or(u16::MAX)))
+                .then_with(|| by_tag(project, a.device, b.device))
         });
+        let shared: Vec<(String, u16)> = all
+            .iter()
+            .filter_map(|c| Some((c.station.clone(), c.slot?)))
+            .collect();
         let safety = all.iter().any(|c| c.safe);
         let columns = || {
             let mut list = vec![
@@ -66,19 +80,48 @@ impl Report for PlcHardware {
             list
         };
         let mut sections: Vec<Section> = Vec::new();
+        if !heads.is_empty() {
+            let mut section = Section::new("heads", "CPU and interface modules", columns());
+            for device in heads {
+                let part = project
+                    .device(device)
+                    .and_then(|d| d.parts.first().copied())
+                    .and_then(|id| project.part(id));
+                let mut cells = vec![Cell::text(""); columns().len()];
+                cells[1] = Cell::text(tag(project, device));
+                cells[2] = Cell::text(part.map(|p| p.manufacturer.clone()).unwrap_or_default());
+                cells[3] = Cell::text(part.map(|p| p.order_number.clone()).unwrap_or_default());
+                section.push(cells, vec![AnyId::from(device)]);
+            }
+            sections.push(section);
+        }
         for card in all {
             let key = card.station.as_str();
             if sections.last().is_none_or(|s| s.key != key) {
-                let title = if key.is_empty() { "PLC" } else { key };
-                sections.push(Section::new(key, title, columns()));
+                // the same heading as the I/O list
+                let title = if key.is_empty() {
+                    "PLC".to_owned()
+                } else {
+                    format!("PLC station {key}")
+                };
+                sections.push(Section::new(key, &title, columns()));
             }
             let section = sections.last_mut().expect("just pushed");
             // the article the channels come from; a front connector assigned first is not the card
             let part = match card.layout_source {
                 LayoutSource::Part(id) => Some(id),
-                _ => project
-                    .device(card.device)
-                    .and_then(|d| d.parts.first().copied()),
+                // channels typed on the card: its part that knows channels, else its first
+                _ => project.device(card.device).and_then(|d| {
+                    d.parts
+                        .iter()
+                        .find(|&&id| {
+                            project.part(id).is_some_and(|p| {
+                                p.properties.contains_key(novo_plc::card::CHANNELS)
+                            })
+                        })
+                        .or_else(|| d.parts.first())
+                        .copied()
+                }),
             }
             .and_then(|id| project.part(id));
             let layout = card.channels();
@@ -114,6 +157,15 @@ impl Report for PlcHardware {
                     .collect::<Vec<_>>()
                     .join(", ")
             };
+            let range = |space: Space| {
+                let text = range(space);
+                // channels without a start address: a question mark instead of a gap
+                if text.is_empty() && style != AddressStyle::Rockwell && layout.bytes(space) > 0 {
+                    "?".to_owned()
+                } else {
+                    text
+                }
+            };
             let text = ChannelType::ALL
                 .iter()
                 .filter(|&&k| layout.count(k) > 0)
@@ -121,12 +173,28 @@ impl Report for PlcHardware {
                 .collect::<Vec<_>>()
                 .join(" ");
             let mut cells = vec![
-                card.slot
-                    .map_or_else(|| Cell::text(""), |s| Cell::Int(i64::from(s))),
+                card.slot.map_or_else(
+                    || Cell::text(""),
+                    |s| {
+                        let same = shared
+                            .iter()
+                            .filter(|(station, n)| *station == card.station && *n == s)
+                            .count();
+                        if same > 1 {
+                            Cell::text(format!("{s} ({same}x)"))
+                        } else {
+                            Cell::Int(i64::from(s))
+                        }
+                    },
+                ),
                 Cell::text(tag(project, card.device)),
                 Cell::text(part.map(|p| p.manufacturer.clone()).unwrap_or_default()),
                 Cell::text(part.map(|p| p.order_number.clone()).unwrap_or_default()),
-                Cell::text(text),
+                Cell::text(if card.layout.is_err() {
+                    "?".to_owned()
+                } else {
+                    text
+                }),
                 Cell::text(range(Space::Input)),
                 Cell::text(range(Space::Output)),
                 Cell::text(if channels.is_empty() {
@@ -154,4 +222,45 @@ fn tag(project: &Project, device: DeviceId) -> String {
         .device(device)
         .map(|d| d.tag.to_string())
         .unwrap_or_default()
+}
+
+/// The devices drawn as a CPU or as the interface module of a remote node.
+fn heads(project: &Project) -> Vec<DeviceId> {
+    let mut list: Vec<DeviceId> = project
+        .symbols()
+        .filter(|s| s.symbol.0.ends_with("/plc/cpu") || s.symbol.0.ends_with("/plc/remote_io"))
+        .filter_map(|s| match s.role {
+            novo_core::SymbolRole::Device { device, .. } => Some(device),
+            _ => None,
+        })
+        .collect();
+    list.sort_by(|&a, &b| by_tag(project, a, b));
+    list.dedup();
+    list
+}
+
+fn by_tag(project: &Project, a: DeviceId, b: DeviceId) -> std::cmp::Ordering {
+    match (project.device(a), project.device(b)) {
+        (Some(a), Some(b)) => crate::order::tag_cmp(&a.tag, &b.tag),
+        _ => a.cmp(&b),
+    }
+}
+
+/// A name with its numbers as numbers, so ET2 stands before ET10.
+fn natural(name: &str) -> Vec<(String, u64)> {
+    let mut out = Vec::new();
+    let mut rest = name;
+    while !rest.is_empty() {
+        let digits = rest
+            .find(|c: char| c.is_ascii_digit())
+            .unwrap_or(rest.len());
+        let (text, tail) = rest.split_at(digits);
+        let end = tail
+            .find(|c: char| !c.is_ascii_digit())
+            .unwrap_or(tail.len());
+        let (number, tail) = tail.split_at(end);
+        out.push((text.to_owned(), number.parse().unwrap_or(0)));
+        rest = tail;
+    }
+    out
 }

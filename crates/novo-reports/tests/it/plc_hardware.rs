@@ -40,6 +40,23 @@ fn cards_are_listed_by_station_and_slot_with_their_addresses() {
     assert_eq!(out.sections[1].text_rows()[0][col("inputs")], "%IX10.0");
 }
 
+#[test]
+fn stations_and_tags_sort_by_their_numbers_and_a_shared_slot_is_marked() {
+    let mut doc = Document::default();
+    card(&mut doc, "-K1", "ET10", 1, "DI8", 0);
+    card(&mut doc, "-K10", "ET2", 1, "DI8", 0);
+    card(&mut doc, "-K2", "ET2", 1, "DI8", 1);
+    let out = PlcHardware.generate(doc.project());
+    let titles: Vec<&str> = out.sections.iter().map(|s| s.title.as_str()).collect();
+    assert_eq!(titles, ["PLC station ET2", "PLC station ET10"]);
+    let section = &out.sections[0];
+    let col = |key: &str| section.column(key).expect(key);
+    let rows = section.text_rows();
+    assert_eq!(rows[0][col("card")], "-K2");
+    assert_eq!(rows[1][col("card")], "-K10");
+    assert_eq!(rows[0][col("slot")], "1 (2x)");
+}
+
 /// A compact CPU's card: its analog channels start at their own address.
 #[test]
 fn digital_and_analog_channels_get_a_range_each() {
