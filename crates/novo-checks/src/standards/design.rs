@@ -172,6 +172,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::TooManyContacts,
             ProblemKind::LoneInterruption,
             ProblemKind::AmbiguousInterruption,
+            ProblemKind::OwnSupplyIgnored,
             ProblemKind::PotentialConflict,
             ProblemKind::SourceInterlock,
             ProblemKind::ZeroLengthWire,

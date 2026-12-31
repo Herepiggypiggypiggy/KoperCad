@@ -579,10 +579,8 @@ pub fn pending(project: &Project, catalog: &Catalog) -> Pending {
 pub fn refresh(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> {
     let todo = pending(tx.project(), catalog);
     for f in &todo.stale {
-        tx.update::<novo_core::Potential>(f.potential, |p| {
-            p.name = f.name.clone();
-            p.voltage = f.voltage;
-        })?;
+        crate::edit::rename_potential(tx, f.potential, &f.name)?;
+        tx.update::<novo_core::Potential>(f.potential, |p| p.voltage = f.voltage)?;
     }
     for &(symbol, pin) in &todo.yields {
         tx.set_pin_feed(symbol, pin, None)?;

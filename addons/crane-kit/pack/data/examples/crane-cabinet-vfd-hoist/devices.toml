@@ -308,6 +308,7 @@ catalog = [ "Siemens", "3RT2016-1AH02",]
 tag = "=CRN+CAB-U21"
 description = "Bridge travel drive 3 kW"
 article = "VFD-3KW-400V"
+text_props = { "own_supply" = "24V.U21" }
 
 [[device]]
 tag = "=CRN+FLD-M21"
@@ -348,6 +349,7 @@ catalog = [ "Siemens", "3RT2016-1AH02",]
 tag = "=CRN+CAB-U22"
 description = "Crab travel drive 3 kW"
 article = "VFD-3KW-400V"
+text_props = { "own_supply" = "24V.U22" }
 
 [[device]]
 tag = "=CRN+FLD-M22"
@@ -503,6 +505,7 @@ article = "LAMP-22-R-48VAC"
 tag = "=CRN+CAB-U11"
 description = "Hoist drive 5.5 kW"
 article = "VFD-5K5-400V"
+text_props = { "own_supply" = "24V.U11, DRIVE_24V" }
 
 [[cable_part]]
 tag = "=CRN-W0"

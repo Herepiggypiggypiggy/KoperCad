@@ -377,6 +377,7 @@ catalog = ["Siemens", "3RT2016-1AH02"]
 tag = "=GNT+CAB-U21"
 description = "Long travel leg A drive 3 kW"
 article = "VFD-3KW-400V"
+text_props = { "own_supply" = "24V.U21, DRIVE_24V" }
 
 
 [[device]]
@@ -425,6 +426,7 @@ catalog = ["Siemens", "3RT2016-1AH02"]
 tag = "=GNT+CAB-U22"
 description = "Trolley travel drive 3 kW"
 article = "VFD-3KW-400V"
+text_props = { "own_supply" = "24V.U22" }
 
 
 [[device]]

@@ -1,5 +1,7 @@
 //! Renaming, potentials by name, and finding what is under a point.
 
+use novo_core::Value;
+
 use super::*;
 use crate::potential_menu::{chips, new_spec};
 
@@ -81,8 +83,18 @@ pub fn rename_label(
                 _ => (kind, voltage),
             };
             let id = find_or_add_potential(tx, name, kind, voltage).map_err(fail)?;
+            let taken = is_drawn(tx.project(), id);
             tx.set_role(symbol, SymbolRole::PotentialFeed { potential: id })
-                .map_err(fail)
+                .map_err(fail)?;
+            // The last feed of a name takes a drive's statement of it along, but not into a
+            // name already drawn: that is another supply, not this one renamed.
+            if id != potential && !taken && !is_drawn(tx.project(), potential) {
+                let old = tx.project().potential(potential).map(|p| p.name.clone());
+                if let Some(old) = old {
+                    follow_statements(tx, &old, name).map_err(fail)?;
+                }
+            }
+            Ok(())
         }
         SymbolRole::Interruption { .. } => tx
             .set_role(
@@ -121,6 +133,62 @@ pub fn find_or_add_potential(
     Ok(id)
 }
 
+/// Device property in which a frequency drive lists the supplies it makes itself, by potential
+/// name (`novo_sim::OWN_SUPPLY_KEY`).
+pub const SUPPLY_STATEMENT_KEY: &str = "own_supply";
+
+/// Renames a potential. A device statement that names it follows, unless another potential
+/// still has the old name or the new name is already drawn.
+pub fn rename_potential(tx: &mut Tx<'_>, id: PotentialId, name: &str) -> Result<()> {
+    let Some(old) = tx.project().potential(id).map(|p| p.name.clone()) else {
+        return Ok(());
+    };
+    let taken = tx
+        .project()
+        .potentials()
+        .any(|p| p.id != id && p.name == name && is_drawn(tx.project(), p.id));
+    tx.update::<novo_core::Potential>(id, |p| name.clone_into(&mut p.name))?;
+    if taken || old == name || tx.project().potentials().any(|p| p.name == old) {
+        return Ok(());
+    }
+    follow_statements(tx, &old, name)
+}
+
+/// Rewrites every device statement that lists `old` to list `new`.
+fn follow_statements(tx: &mut Tx<'_>, old: &str, new: &str) -> Result<()> {
+    let follow: Vec<(DeviceId, String)> = tx
+        .project()
+        .devices()
+        .filter_map(|d| match d.properties.get(SUPPLY_STATEMENT_KEY) {
+            Some(Value::Text(list)) if list.split(',').any(|n| n.trim() == old) => {
+                let renamed: Vec<&str> = list
+                    .split(',')
+                    .map(str::trim)
+                    .map(|n| if n == old { new } else { n })
+                    .collect();
+                Some((d.id, renamed.join(", ")))
+            }
+            _ => None,
+        })
+        .collect();
+    for (device, list) in follow {
+        tx.update::<novo_core::Device>(device, |d| {
+            d.properties
+                .insert(SUPPLY_STATEMENT_KEY.to_owned(), Value::Text(list));
+        })?;
+    }
+    Ok(())
+}
+
+/// Whether anything in the drawing still gives a net this potential.
+fn is_drawn(project: &Project, id: PotentialId) -> bool {
+    project.symbols().any(|s| {
+        matches!(&s.role, SymbolRole::PotentialFeed { potential } if *potential == id)
+            || s.feeds.iter().any(|f| f.potential == id)
+    }) || project.wires().any(|w| w.potential == Some(id))
+        || project.terminals().any(|t| t.feed == Some(id))
+}
+
 /// Renames a device after checking the new tag, so a refused rename never
 /// reaches the model. Contacts and references follow automatically: they
 /// point at the device, not at its tag.
@@ -150,5 +218,119 @@ pub fn device_of(project: &Project, id: AnyId) -> Option<DeviceId> {
         AnyId::Device(d) => project.device(d).map(|d: &Device| d.id),
         AnyId::Symbol(s) => project.symbol(s)?.device(),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_core::Document;
+
+    /// A device states `stated`; potentials of the names `drawn` exist; the first is renamed to
+    /// `24V.T1`. The statement afterwards.
+    fn after_rename(stated: &str, drawn: &[&str]) -> Option<Value> {
+        let mut doc = Document::default();
+        doc.transact("rename", |tx| {
+            let device = tx.add_device(DeviceTag::product("U21"), "")?;
+            tx.update::<novo_core::Device>(device, |d| {
+                d.properties.insert(
+                    SUPPLY_STATEMENT_KEY.to_owned(),
+                    Value::Text(stated.to_owned()),
+                );
+            })?;
+            let mut first = None;
+            for name in drawn {
+                let id = tx.add_potential(*name, PotentialKind::Signal)?;
+                first.get_or_insert(id);
+            }
+            rename_potential(tx, first.unwrap(), "24V.T1")?;
+            Ok(())
+        })
+        .unwrap();
+        let device = doc.project().devices().next().unwrap();
+        device.properties.get(SUPPLY_STATEMENT_KEY).cloned()
+    }
+
+    #[test]
+    fn a_statement_follows_the_rename_and_leaves_other_names_alone() {
+        let text = |t: &str| Some(Value::Text(t.to_owned()));
+        assert_eq!(after_rename("24V", &["24V", "0V"]), text("24V.T1"));
+        assert_eq!(
+            after_rename("24V, DRIVE_24V", &["24V", "0V"]),
+            text("24V.T1, DRIVE_24V")
+        );
+        assert_eq!(after_rename("DRIVE_24V", &["24V"]), text("DRIVE_24V"));
+    }
+
+    #[test]
+    fn a_statement_follows_the_last_feed_of_a_name_when_it_is_renamed() {
+        let stated_after = |feeds: usize| {
+            let mut doc = Document::default();
+            doc.transact("rename", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(DeviceTag::product("U21"), "")?;
+                tx.update::<novo_core::Device>(device, |d| {
+                    d.properties.insert(
+                        SUPPLY_STATEMENT_KEY.to_owned(),
+                        Value::Text("24V.U21".to_owned()),
+                    );
+                })?;
+                let supply = tx.add_potential("24V.U21", PotentialKind::Signal)?;
+                let mut first = None;
+                for i in 0..feeds {
+                    let at = Placement::at(Point::new(i as f64 * 16.0, 0.0));
+                    let role = SymbolRole::PotentialFeed { potential: supply };
+                    let key = crate::potential::FEED_SYMBOL;
+                    let id = tx.place_symbol(page, key, at, vec![], role)?;
+                    first.get_or_insert(id);
+                }
+                rename_label(tx, first.unwrap(), "24V.T1").unwrap();
+                Ok(())
+            })
+            .unwrap();
+            let device = doc.project().devices().next().unwrap();
+            device.properties.get(SUPPLY_STATEMENT_KEY).cloned()
+        };
+        assert_eq!(stated_after(1), Some(Value::Text("24V.T1".to_owned())));
+        assert_eq!(stated_after(2), Some(Value::Text("24V.U21".to_owned())));
+    }
+
+    #[test]
+    fn a_statement_stays_behind_when_the_new_name_is_already_drawn() {
+        let mut doc = Document::default();
+        doc.transact("rename", |tx| {
+            let page = tx.add_page("1")?;
+            let device = tx.add_device(DeviceTag::product("U21"), "")?;
+            tx.update::<novo_core::Device>(device, |d| {
+                d.properties.insert(
+                    SUPPLY_STATEMENT_KEY.to_owned(),
+                    Value::Text("24V.U21".to_owned()),
+                );
+            })?;
+            let mut feeds = Vec::new();
+            for (i, name) in ["24V.U21", "24V"].into_iter().enumerate() {
+                let potential = tx.add_potential(name, PotentialKind::Signal)?;
+                let at = Placement::at(Point::new(i as f64 * 16.0, 0.0));
+                let role = SymbolRole::PotentialFeed { potential };
+                let key = crate::potential::FEED_SYMBOL;
+                feeds.push(tx.place_symbol(page, key, at, vec![], role)?);
+            }
+            rename_label(tx, feeds[0], "24V").unwrap();
+            Ok(())
+        })
+        .unwrap();
+        let device = doc.project().devices().next().unwrap();
+        assert_eq!(
+            device.properties.get(SUPPLY_STATEMENT_KEY),
+            Some(&Value::Text("24V.U21".to_owned()))
+        );
+    }
+
+    #[test]
+    fn a_statement_stays_while_another_potential_keeps_the_old_name() {
+        assert_eq!(
+            after_rename("24V", &["24V", "24V"]),
+            Some(Value::Text("24V".to_owned()))
+        );
     }
 }

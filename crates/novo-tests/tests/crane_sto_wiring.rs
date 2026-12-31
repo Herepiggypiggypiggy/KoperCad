@@ -186,3 +186,45 @@ fn the_safe_torque_off_inputs_are_fed_when_on_and_dead_after_the_emergency_stop(
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// PW-B-167: each drive of the crane examples states the 24 V it makes, so Live view can take it
+/// away with the drive's mains. Nothing else ties the two together.
+#[test]
+fn every_drives_own_24v_is_stated_on_the_drive() {
+    for id in [
+        "crane-cabinet-vfd-hoist",
+        "crane-cabinet",
+        "crane-simulation",
+        "gantry-crane",
+        "jib-crane",
+        "monorail-hoist",
+        "two-crane-runway",
+    ] {
+        let project = built(id);
+        let stated: std::collections::BTreeSet<String> = project
+            .devices()
+            .filter_map(|d| match d.properties.get(novo_sim::OWN_SUPPLY_KEY) {
+                Some(novo_core::Value::Text(t)) => Some(t),
+                _ => None,
+            })
+            .flat_map(|t| t.split(',').map(|n| n.trim().to_owned()))
+            .collect();
+        let drawn: std::collections::BTreeSet<String> = project
+            .potentials()
+            .filter(|p| p.name.contains("24V.U") || p.name == "DRIVE_24V")
+            .map(|p| p.name.clone())
+            .collect();
+        assert!(!drawn.is_empty(), "{id}");
+        assert_eq!(stated, drawn, "{id}");
+        assert_eq!(novo_sim::own_supply_problems(&project), [], "{id}");
+    }
+}
+
+/// What a user types in the inspector's "Add property" box is the key that Live view reads.
+#[test]
+fn own_supply_can_be_typed_in_the_inspector() {
+    assert_eq!(
+        novo_parts::property_key("Own supply").as_deref(),
+        Some(novo_sim::OWN_SUPPLY_KEY)
+    );
+}

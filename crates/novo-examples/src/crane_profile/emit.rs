@@ -996,6 +996,56 @@ fn stagger_feeds(below: &mut BTreeMap<String, (f64, f64)>) {
     }
 }
 
+/// Per drive box tag, the potentials that a drive's own pins make and a wire of the drawing
+/// takes (the drives' 24 V): the statement the simulation needs to take them away with the mains.
+/// A crane's drives share the potential's name, and a drive's control side is drawn under a tag
+/// of its own, so every drive box of the crane states what any drive of the crane makes.
+fn own_supplies(
+    project: &CraneProject,
+    map: &SymbolMap,
+    potential_name: &dyn Fn(u32, &str) -> String,
+) -> BTreeMap<String, BTreeSet<String>> {
+    let mut made: BTreeMap<u32, BTreeSet<String>> = BTreeMap::new();
+    let mut boxes: Vec<(u32, String)> = Vec::new();
+    for page in &project.pages {
+        for d in &page.devices {
+            let Some(entry) = map.0.get(&d.symbol) else {
+                continue;
+            };
+            if entry.library == "iec/modules/drive_vfd_brake" {
+                let tag = match &d.home {
+                    Some((f, l)) => format!("{f}{l}{}", d.tag),
+                    None => full_tag(page, &d.tag),
+                };
+                boxes.push((page.crane, tag));
+            }
+            // Only a drive's supply goes with its mains; a safety relay's test outputs or a
+            // receiver's common are not followed.
+            if !entry.library.starts_with("iec/modules/drive_vfd") {
+                continue;
+            }
+            for (pin, name) in &entry.sources {
+                let used = page.wires.iter().any(|w| {
+                    w.potential.is_none()
+                        && [&w.from, &w.to].iter().flat_map(|e| e.split('&')).any(|e| {
+                            e.trim().trim_end_matches(":f").split_once('.')
+                                == Some((d.id.as_str(), pin.as_str()))
+                        })
+                });
+                if used {
+                    made.entry(page.crane)
+                        .or_default()
+                        .insert(potential_name(page.crane, name));
+                }
+            }
+        }
+    }
+    boxes
+        .into_iter()
+        .filter_map(|(crane, tag)| Some((tag, made.get(&crane)?.clone())))
+        .collect()
+}
+
 /// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
 /// templates name the coil row `switching` and the condition row `relay-or-plc-in`, which lies at
 /// the foot of the sheet (under the title block), so on a sheet that holds only loads on the coil
@@ -1123,6 +1173,7 @@ pub fn emit(
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
+    let own_supplies = own_supplies(project, map, &potential_name);
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
     let mut cable_mm2: BTreeMap<String, f64> = BTreeMap::new();
     // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
@@ -1189,6 +1240,14 @@ pub fn emit(
                 let mut text_props = Vec::new();
                 if carrier {
                     text_props.push("\"crane.neutral\" = \"carrier\"".to_owned());
+                }
+                if let Some(names) = own_supplies.get(&tag) {
+                    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+                    text_props.push(format!(
+                        "{} = {}",
+                        q(novo_sim::OWN_SUPPLY_KEY),
+                        q(&names.join(", "))
+                    ));
                 }
                 if field {
                     text_props.push(format!("{} = \"field\"", novo_layout::site::SITE_KEY));
