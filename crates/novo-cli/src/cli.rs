@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::{addons, audit, eplan, macros, parts, qa, testuser};
+use crate::{addons, audit, eplan, macros, parts, qa, testuser, userdata};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -43,6 +43,10 @@ pub(crate) enum Cmd {
     /// export.
     #[command(subcommand)]
     Eplan(eplan::Eplan),
+    /// Remove KoperCAD's own settings, caches, logs and add-ons for this user, as the
+    /// uninstaller does when asked. Project files, recovery copies, unsaved projects, signing
+    /// keys and every file KoperCAD did not make are kept.
+    RemoveUserData(userdata::Options),
     /// An MCP server that lets an AI assistant use the real KoperCAD window
     /// (screenshots, mouse, keyboard) as a first-time user. See
     /// docs/testing/visual-test-user.md.

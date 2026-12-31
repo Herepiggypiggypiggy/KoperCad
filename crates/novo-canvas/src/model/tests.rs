@@ -3605,3 +3605,45 @@ fn a_top_pin_with_no_room_below_keeps_its_number_further_up() {
     let number = number.unwrap_or_else(|| panic!("number lost: {:?}", item.labels));
     assert!(number.pos.y < 100.0 - 0.6 - 1e-3, "{:?}", number.pos);
 }
+
+/// A wire drawn later through a part number moves it: the edit does not draw the symbol again,
+/// so it is the change next to it that says to place it again.
+#[test]
+fn a_wire_drawn_through_a_part_number_moves_it() {
+    let mut doc = Document::default();
+    let (page, _) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("1")?;
+            let device = tx.add_device(DeviceTag::parse("-B1")?, "Switch")?;
+            let part = tx.add_part("", "THERMO-NC-12")?;
+            tx.assign_part(device, part)?;
+            tx.place_symbol(
+                page,
+                "iec/no",
+                MPlacement::at(Point::new(100.0, 100.0)),
+                vec![Pin::new("1", 0.0, -5.0), Pin::new("2", 0.0, 5.0)],
+                SymbolRole::Device { device, main: true },
+            )?;
+            Ok(page)
+        })
+        .unwrap();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    ps.style.part_numbers_default = true;
+    ps.rebuild(doc.project(), &PlaceholderArt);
+    let part = |ps: &PageScene| {
+        let labels = ps.scene().iter().flat_map(|(_, i)| &i.labels);
+        labels
+            .into_iter()
+            .find(|l| l.text.replace('\n', "").starts_with("THERMO"))
+            .map(Label::bounds)
+    };
+    let before = part(&ps).expect("the part number is drawn");
+    let x = before.center().x;
+    let (_, changes) = wire_at(&mut doc, page, x);
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    let after = part(&ps).expect("the part number still has a place");
+    assert!(
+        after.max.x < x || after.min.x > x,
+        "still under the wire at {x}: {after:?}"
+    );
+}
