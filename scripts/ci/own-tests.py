@@ -84,6 +84,7 @@ def check(log, wanted):
 
 
 def main(base, head):
+    raise RuntimeError("planted crash")
     found, wanted = {}, []
     for path, numbers in changed_lines(base, head).items():
         for name, first, last, must_run in tests_in(git("show", f"{head}:{path}")):
