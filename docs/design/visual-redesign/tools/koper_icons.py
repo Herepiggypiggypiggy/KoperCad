@@ -63,6 +63,8 @@ ICONS = {
     # ---- wiring and data
     "cable": ("wiring", "Cable",
         '<path d="M2.5 8.5H9M2.5 12H9M2.5 15.5H9M9 6.5h7.5a4.5 4.5 0 0 1 0 11H9zM12.5 6.5v11"/>'),
+    "cable-list": ("wiring", "Cable list",
+        '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><path d="M10 6h10.5M10 12h10.5M10 18h10.5"/>'),
     "cable-section": ("wiring", "Cable cores",
         '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/>'),
     "xref": ("wiring", "Cross reference",

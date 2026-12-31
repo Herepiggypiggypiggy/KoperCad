@@ -166,7 +166,8 @@ how_nl = ["Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een 
 hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
 hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
 expect = { not = { coil_on = "-K21" } }
-solve = [ { live_coil = { device = "-A3", output = true } }, { live_coil = { device = "-A3", output = true } } ]
+state_goal = true
+solve = [ { live_coil = { device = "-A3", output = true } } ]
 
 [[step]]
 id = "verify"
