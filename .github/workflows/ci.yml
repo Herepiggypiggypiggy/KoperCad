@@ -130,7 +130,7 @@ jobs:
           cargo nextest run --no-tests=pass $PKGS --no-fail-fast --color never -E "$FILTER" 2>&1 | tee "$RUNNER_TEMP/own-tests.log"
           python3 -I scripts/ci/own-tests.py --check "$RUNNER_TEMP/own-tests.log" "$WANTED"
       - name: lesson lint
-        if: steps.own.outputs.lessons == 'true'
+        if: ${{ !cancelled() && steps.own.outputs.lessons == 'true' }}
         run: cargo run -q -p novo-cli -- lesson lint --warnings
 
   # All tests except novo-cfd, nightly and by hand: unit and integration tests under nextest, doc
