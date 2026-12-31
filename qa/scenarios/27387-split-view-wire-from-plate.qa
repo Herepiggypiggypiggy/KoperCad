@@ -1,0 +1,30 @@
+@title Split view: a wire picked on the plate is picked in the drawing
+@area Workspaces
+@sizes 1366x768
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+# Give the plate room, open the routes and click a run on it.
+drag 700 405 700 640
+wait 20
+click_text "Route all"
+wait 30
+click 570 306
+wait 20
+# The pointer off the plate, so what stays lit is what is picked.
+move 300 700
+wait 10
+shot wire-picked-on-plate
+# The drawing turned to the wire's page and has it picked.
+drag 500 605 500 330
+wait 20
+# Bring the drawing forward: its inspector names the wire it has picked.
+click 400 346
+wait 20
+expect "Wire 6"
+shot wire-in-drawing
+check_layout

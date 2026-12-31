@@ -211,11 +211,9 @@ fn a_trigger_stops_the_recording_after_the_event() {
         kind: SignalKind::Coil,
         symbol: bench.symbol("-K2", "contactor"),
     };
-    bench.recorder.set_trigger(Some(Trigger {
-        signal: delta,
-        edge: Edge::Rise,
-        after: 1.0,
-    }));
+    bench
+        .recorder
+        .set_trigger(Some(Trigger::on_edge(delta, Edge::Rise, 1.0)));
     bench.run(1.0);
     bench.press("-S2");
     bench.run(20.0);
@@ -228,6 +226,28 @@ fn a_trigger_stops_the_recording_after_the_event() {
     bench.run(1.0);
     assert!(bench.recorder.now() > at + 0.9);
     assert_eq!(bench.recorder.breaks(), [at]);
+}
+
+#[test]
+fn a_new_or_removed_trigger_drops_the_marks_of_the_one_before() {
+    let mut bench = Bench::new(star_delta());
+    let delta = SignalKey {
+        kind: SignalKind::Coil,
+        symbol: bench.symbol("-K2", "contactor"),
+    };
+    let marking = Trigger {
+        stop: false,
+        ..Trigger::on_edge(delta, Edge::Rise, 0.0)
+    };
+    bench.recorder.set_trigger(Some(marking.clone()));
+    bench.run(1.0);
+    bench.press("-S2");
+    bench.run(20.0);
+    assert_eq!(bench.recorder.marks().len(), 1);
+    bench.recorder.set_trigger(Some(marking.clone()));
+    assert!(bench.recorder.marks().is_empty(), "armed again");
+    bench.recorder.set_trigger(None);
+    assert!(bench.recorder.marks().is_empty(), "removed");
 }
 
 #[test]
