@@ -366,4 +366,12 @@ mod tests {
             "{again:?}"
         );
     }
+
+    #[test]
+    fn a_number_with_a_point_stays_a_number_and_green_yellow_is_read() {
+        let line = parse_line("K1:A1 K2:A1 12.3 GN/YE 1.5");
+        assert_eq!(line.number.as_deref(), Some("12.3"));
+        assert_eq!(line.color.as_deref(), Some("GNYE"));
+        assert_eq!(line.cross_section_mm2, Some(1.5));
+    }
 }

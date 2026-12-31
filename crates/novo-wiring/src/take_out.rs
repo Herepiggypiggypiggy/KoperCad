@@ -180,4 +180,39 @@ mod tests {
         }
         assert_eq!(doc.project().wires().count(), 2);
     }
+
+    #[test]
+    fn a_seal_in_contact_is_not_replaced_by_a_wire() {
+        use crate::text_circuit::{draw_all, parse};
+        let c = Catalog::builtin();
+        let mut doc = Document::new(Project::new("P"));
+        let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let pieces = parse(
+            doc.project(),
+            &c,
+            "L1, S1 pushbutton_no, K1 contactor coil, N",
+        );
+        let line = vec![pieces.into_iter().map(|p| p.1.unwrap()).collect()];
+        let drawn = doc
+            .transact("text", |tx| draw_all(tx, &c, page, &line))
+            .unwrap()
+            .0;
+        let button = *drawn
+            .iter()
+            .find(|&&s| {
+                doc.project()
+                    .symbol(s)
+                    .is_some_and(|s| s.symbol.0.contains("pushbutton"))
+            })
+            .unwrap();
+        let tag = novo_core::DeviceTag::parse("-K1").unwrap();
+        let seal = doc
+            .transact("seal", |tx| {
+                crate::parallel::add(tx, &c, &[button], "iec/contacts/no", &tag)
+            })
+            .unwrap()
+            .0;
+        let e = doc.transact("out", |tx| take_out(tx, &[seal])).unwrap_err();
+        assert!(e.to_string().contains("parallel"), "{e}");
+    }
 }
