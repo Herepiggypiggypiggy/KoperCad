@@ -309,10 +309,10 @@ pub fn cabinet_changes(before: &novo_core::Project, after: &novo_core::Project) 
         else {
             continue;
         };
-        if (old.x - p.x).abs() > 1e-6 || (old.y - p.y).abs() > 1e-6 {
-            if let Some(d) = after.device(p.device) {
-                out.moved.push(d.tag.to_string());
-            }
+        if ((old.x - p.x).abs() > 1e-6 || (old.y - p.y).abs() > 1e-6)
+            && let Some(d) = after.device(p.device)
+        {
+            out.moved.push(d.tag.to_string());
         }
     }
     out.moved.sort();
