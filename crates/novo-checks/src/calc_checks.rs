@@ -1789,6 +1789,7 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
     let project = cx.project;
     let mut study: Option<crate::protection::model::Study> = None;
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    let driven = crate::calc_drive::drive_fed_motors(cx, netlist);
     for motor in project.symbols().filter(|s| is_motor(s)) {
         let SymbolRole::Device { device, .. } = motor.role else {
             continue;
@@ -1796,11 +1797,33 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
         if !seen.insert(device) {
             continue;
         }
+        let drive = driven.get(&device);
+        if let Some(drive) = drive
+            && let Some(text) = device_text(project, device, crate::motor_start::START_METHOD)
+            && let Some(method) = crate::calc::start::Method::parse(&text)
+            && !matches!(method, crate::calc::start::Method::Drive { .. })
+        {
+            let tag = project
+                .device(device)
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            out.push(Problem::new(
+                ProblemKind::MotorStart,
+                marks(cx, device),
+                format!(
+                    "Motor {tag} is set to start {} but is fed by the drive {drive}, which starts it: set {} to drive",
+                    method.label().to_lowercase(),
+                    crate::motor_start::START_METHOD,
+                ),
+            ));
+        }
         // The cable tree is read once, and only when a supply is stated.
         if study.is_none() && supply_source(project).is_some() {
             study = Some(crate::protection::model::Study::read(project, netlist));
         }
-        let Some(entry) = crate::motor_start::motor_start(cx, study.as_ref(), device) else {
+        let Some(entry) =
+            crate::motor_start::motor_start(cx, study.as_ref(), device, drive.map(String::as_str))
+        else {
             continue;
         };
         let o = &entry.chosen;
@@ -1881,6 +1904,7 @@ fn motor_start_dip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) 
         let hint = match entry.recommended {
             Some(m) if m != o.method => format!("; {} passes", m.label().to_lowercase()),
             Some(_) => String::new(),
+            None if drive.is_some() => String::new(),
             None => "; no starting method passes".to_owned(),
         };
         out.push(Problem::new(

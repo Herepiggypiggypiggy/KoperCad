@@ -345,3 +345,203 @@ fn the_pre_test_start_list_can_be_typed_with_commas() {
         "nothing typed was taken out again"
     );
 }
+
+/// The text boxes of a window, top one first.
+fn boxes_in(d: &mut Drive, window: &str) -> Vec<egui::Rect> {
+    let area = d
+        .ctx
+        .memory(|m| m.area_rect(egui::Id::new(Some(window))))
+        .expect("the window is shown");
+    d.ctx.enable_accesskit();
+    let mut update = None;
+    for _ in 0..3 {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE)),
+            ..Default::default()
+        };
+        let app = &mut d.app;
+        let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
+        update = out.platform_output.accesskit_update.or(update);
+    }
+    let mut boxes: Vec<egui::Rect> = update
+        .expect("accesskit")
+        .nodes
+        .iter()
+        .filter(|(_, n)| {
+            use egui::accesskit::Role;
+            matches!(n.role(), Role::TextInput | Role::MultilineTextInput)
+        })
+        .filter_map(|(_, n)| n.bounds())
+        .map(|r| {
+            egui::Rect::from_min_max(
+                egui::pos2(r.x0 as f32, r.y0 as f32),
+                egui::pos2(r.x1 as f32, r.y1 as f32),
+            )
+        })
+        .filter(|r| area.contains(r.center()))
+        .collect();
+    boxes.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+    boxes
+}
+
+/// The window is drawn after the drawing, which had already cleared the selection (PW-C-094).
+#[test]
+fn properties_of_the_selection_keeps_the_value_when_the_drawing_is_clicked() {
+    let (_dir, mut d) = on_a_motor();
+    let id = d.app.wb.inspector.device.expect("a device");
+    d.app.open_selection_sheet();
+    settle(&mut d);
+    let open = boxes_in(&mut d, "Properties of the selection");
+    // The filter, the tag, then the description.
+    let description = open[2];
+    click(&mut d, description.center());
+    d.frame_sized(SIZE, vec![egui::Event::Text("Feed pump".into())]);
+    settle(&mut d);
+    click(&mut d, EMPTY_SHEET);
+    let device = d.doc().project().device(id).expect("the device");
+    assert!(
+        format!("{device:?}").contains("Feed pump"),
+        "the value was thrown away: {device:?}"
+    );
+}
+
+/// The window's close button: a value being typed is an unsaved change like any other.
+#[test]
+fn the_close_button_takes_the_value_in_first() {
+    let (_dir, mut d) = on_a_motor();
+    let id = d.app.wb.inspector.device.expect("a device");
+    let rect = rect_of(&d, egui::Id::new("inspector_description"));
+    click(&mut d, rect.center());
+    d.frame_sized(SIZE, vec![egui::Event::Text("Feed pump".into())]);
+    settle(&mut d);
+    let frame = |d: &mut Drive, close: bool| {
+        let mut input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE)),
+            ..Default::default()
+        };
+        if close {
+            let root = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+            root.events.push(egui::ViewportEvent::Close);
+        }
+        let app = &mut d.app;
+        let mut out = d.ctx.run_ui(input, |ui| {
+            app.answer_the_close_button(ui.ctx());
+            app.show(ui);
+        });
+        out.textures_delta.clear();
+        out.viewport_output[&egui::ViewportId::ROOT]
+            .commands
+            .clone()
+    };
+    assert!(frame(&mut d, true).contains(&egui::ViewportCommand::CancelClose));
+    let device = d.doc().project().device(id).expect("the device");
+    assert!(format!("{device:?}").contains("Feed pump"));
+    assert!(frame(&mut d, false).contains(&egui::ViewportCommand::Close));
+}
+
+#[test]
+fn a_command_key_waits_until_the_box_is_left() {
+    let (_dir, mut d) = on_a_motor();
+    let id = d.app.wb.inspector.device.expect("a device");
+    let rect = rect_of(&d, egui::Id::new("inspector_description"));
+    click(&mut d, rect.center());
+    d.frame_sized(SIZE, vec![egui::Event::Text("Feed pump".into())]);
+    settle(&mut d);
+    d.frame_sized(
+        SIZE,
+        vec![egui::Event::Key {
+            key: egui::Key::S,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    // The frame the key arrives in takes the value in; the key runs the frame after.
+    let device = d.doc().project().device(id).expect("the device");
+    assert!(format!("{device:?}").contains("Feed pump"), "{device:?}");
+    let left = d.ctx.memory(|m| m.focused());
+    assert_ne!(left, Some(egui::Id::new("inspector_description")));
+}
+
+/// Every place where a box hears that it was left, which is where a typed value is taken or
+/// lost: the file, how many, and how the value is taken.
+///
+/// All of them are covered by one rule, `hold_what_would_take_the_box_away`: whatever would
+/// take a box away (a press outside it, a command key, the close button) waits until the box
+/// has been drawn once more. So a box that takes its value when it is left cannot lose it.
+/// A box takes its value when it is left (Tab, Enter, a click elsewhere) unless marked: those
+/// marked keep the text in the box until a button or Enter. A new box adds itself here.
+const BOXES: &[(&str, usize)] = &[
+    ("app/assembly_doc/mod.rs", 1),
+    ("app/cabinet/busbar_card.rs", 1),
+    ("app/cabinet/door.rs", 1),
+    ("app/cabinet/panel.rs", 2),
+    ("app/cabinet/rails.rs", 3),
+    ("app/cabinet/routes.rs", 7),
+    ("app/cabinet/rules_panel.rs", 2),
+    ("app/cable/controls.rs", 1),
+    ("app/cable/cores.rs", 1),
+    ("app/calculations/energy.rs", 1),
+    ("app/centre/mod.rs", 1),        // by a button or Enter
+    ("app/commissioning/mod.rs", 1), // by a button or Enter
+    ("app/controller/card.rs", 2),
+    ("app/custom_device/mod.rs", 1), // by a button or Enter
+    ("app/design_review/mod.rs", 1), // by a button or Enter
+    ("app/drawers.rs", 1),           // by a button or Enter
+    ("app/electrical.rs", 1),
+    ("app/electrical_plant.rs", 3),
+    ("app/eplan/import.rs", 1),
+    ("app/eplan/parts.rs", 1),
+    ("app/floor_plan/mod.rs", 1),
+    ("app/inspector.rs", 2),
+    ("app/languages/drawings.rs", 1),
+    ("app/languages/mod.rs", 1),
+    ("app/learn/suite/space_pages.rs", 1), // by a button or Enter
+    ("app/macros/actions.rs", 1),          // by a button or Enter
+    ("app/macros/browser.rs", 1),          // by a button or Enter
+    ("app/numbering/mod.rs", 2),
+    ("app/outline/mod.rs", 2),
+    ("app/potentials.rs", 1),
+    ("app/project_settings.rs", 1),
+    ("app/protection/mod.rs", 1),
+    ("app/revisions.rs", 2), // by a button or Enter
+    ("app/shapes.rs", 1),
+    ("app/sizing.rs", 1),
+    ("app/terminal_edit.rs", 1), // by a button or Enter
+    ("app/title_block.rs", 1),
+    ("app/variants/mod.rs", 2),
+    ("app/view3d/nudge.rs", 1),
+    ("app/wire/panel.rs", 3),
+];
+
+fn boxes_found(dir: &std::path::Path, root: &std::path::Path, found: &mut Vec<(String, usize)>) {
+    for entry in std::fs::read_dir(dir).expect("the source folder") {
+        let path = entry.expect("an entry").path();
+        if path.is_dir() {
+            boxes_found(&path, root, found);
+            continue;
+        }
+        let name = path.strip_prefix(root).expect("inside").to_string_lossy();
+        let name = name.replace('\\', "/");
+        if !name.ends_with(".rs") || name.contains("test") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).expect("a source file");
+        let count = text.matches(concat!("lost_focus", "()")).count();
+        if count > 0 {
+            found.push((name, count));
+        }
+    }
+}
+
+#[test]
+fn every_box_that_takes_a_value_is_listed() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut found = Vec::new();
+    boxes_found(&root, &root, &mut found);
+    found.sort();
+    let listed: Vec<(String, usize)> = BOXES.iter().map(|b| (b.0.to_owned(), b.1)).collect();
+    assert_eq!(found, listed, "add the new box to BOXES");
+}

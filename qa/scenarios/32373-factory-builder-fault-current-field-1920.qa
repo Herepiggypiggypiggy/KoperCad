@@ -1,0 +1,37 @@
+@title Factory builder: the site's fault current has a field, and the refusal points to it
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-273: the builder took 20 kA with no way to change it.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Design"
+wait 10
+click_text "Distribution board, three phases"
+wait 5
+click 420 330
+wait 10
+expect "Fault current at the main switchboard"
+expect "Assumed: a typical value"
+shot assumed
+click_text "Generate…"
+wait 10
+expect "Cannot generate yet"
+expect "Put your supply's real value in Fault current at the main switchboard"
+shot refused
+click_text "Cancel"
+wait 10
+click_text "Deliver"
+wait 10
+click_text "Generate…"
+wait 10
+expect "step Design, right panel"
+shot refused_in_deliver

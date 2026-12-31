@@ -27,11 +27,14 @@ click_anchor switcher.commissioning
 wait 10
 shot 02-open
 check_layout
+try click_text "Next"
+wait 8
 expect "Open the By menu"
 click_anchor commissioning.who
 wait 8
 shot 03-by-menu
 check_layout
+wait_s 3
 expect "Type your name"
 # A plain click in the name box keeps the menu open.
 click_anchor commissioning.who_name
@@ -50,6 +53,8 @@ click_anchor commissioning.next_open
 wait 8
 shot 05-next-open
 check_layout
+try click_text "Next"
+wait 8
 expect "Choose how you walk"
 shot 06-order-card
 click_text "Have both on: Wires only and By place"
@@ -63,6 +68,8 @@ click_anchor commissioning.pass
 wait 8
 shot 07-pass
 check_layout
+try click_text "Next"
+wait 8
 expect "Fail the next one"
 click_anchor commissioning.next_open
 wait 6
@@ -70,6 +77,8 @@ click_anchor commissioning.fail
 wait 8
 shot 08-fail
 check_layout
+try click_text "Next"
+wait 8
 expect "Say why it failed"
 shot 09-reason-card
 wait 4
@@ -78,6 +87,8 @@ key Enter
 wait 8
 shot 09-reason-after
 check_layout
+try click_text "Next"
+wait 8
 expect "What you can do now"
 shot 10-done
 check_layout

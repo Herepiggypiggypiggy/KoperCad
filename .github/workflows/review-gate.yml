@@ -1,0 +1,55 @@
+name: Review gate
+
+# Records a review pass on a pull request head as the commit status "review-gate", which a merge into main
+# requires. Cloud sessions cannot write statuses themselves, so a lead starts this by hand with the result
+# of the merge gate, or with "docs" for a diff of documents and CI files only, which it checks itself.
+on:
+  workflow_dispatch:
+    inputs:
+      pr: { description: Pull request number, required: true }
+      sha: { description: Full head commit that was reviewed, required: true }
+      kind: { description: "gate (merge gate PASS) or docs (documents and CI files only)", required: true, type: choice, options: [gate, docs] }
+      by: { description: Lead who records the pass, required: true }
+      seal: { description: "Seal of the gate pack (kind gate only)", required: false }
+
+permissions: {}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          SHA: ${{ inputs.sha }}
+          KIND: ${{ inputs.kind }}
+          BY: ${{ inputs.by }}
+          SEAL: ${{ inputs.seal }}
+        run: |
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "bad pull request number"; exit 1; }
+          have=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.head.sha) \(.state) \(.changed_files)"')
+          count=${have##* }
+          [ "${have% *}" = "$SHA open" ] || { echo "PR $PR is at $have, not open at $SHA"; exit 1; }
+          if [ "$KIND" = docs ]; then
+            listed=""
+            for page in $(seq 1 30); do
+              batch=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[] | "\(.filename)\t\(.previous_filename // "")"')
+              [ -n "$batch" ] || break
+              listed+="$batch"$'\n'
+            done
+            got=$(printf '%s' "$listed" | grep -c . || true)
+            [ "$got" -gt 0 ] && [ "$got" = "$count" ] || { echo "listed $got of $count changed files"; exit 1; }
+            # Documents and CI only. Anything the program or a test reads counts as code, also under docs/.
+            files=$(printf '%s' "$listed" | tr '\t' '\n' | grep . )
+            other=$(printf '%s\n' "$files" | grep -Ev '^(docs/|handoff/|plans/|\.github/|(README|CLAUDE|RELEASE_NOTES)\.md$)' || true)
+            read_by_code=$(printf '%s\n' "$files" | grep -E '^docs/(manual/|examples/|design/visual-redesign/icons/|design/(crane-checks|crane-kit|information-architecture|lesson-anchors|lesson-ui-names)\.md$|TESTER-README\.md$)|^handoff/problem-triangles/ceilings/' || true)
+            [ -z "$other$read_by_code" ] || { echo "not docs or CI only:"; printf '%s\n' $other $read_by_code; exit 1; }
+            text="docs/CI only, whole diff read by $BY"
+          else
+            [[ "$SEAL" =~ ^[0-9a-f]{64}$ ]] || { echo "a gate pass needs the pack seal"; exit 1; }
+            text="merge gate PASS, pack ${SEAL:0:8}, recorded by $BY"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success -f context=review-gate -f description="${text:0:140}"
