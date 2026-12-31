@@ -263,10 +263,10 @@ id = "test-point"
 title = "Where would a test point have helped?"
 title_nl = "Waar had een meetpunt geholpen?"
 text = """
-You went from the supply to the coil one wire at a time. Pick the design change that would have made this search shortest, so the next person needs one measurement instead of five.
+You followed the path from the supply to the coil and measured along it. Pick the design change that would have made this search shortest, so the next person needs fewer measurements.
 """
 text_nl = """
-Je ging van de voeding naar de spoel, draad voor draad. Kies de ontwerpwijziging die deze zoektocht het kortst had gemaakt, zodat de volgende één meting nodig heeft in plaats van vijf.
+Je volgde het pad van de voeding naar de spoel en mat onderweg. Kies de ontwerpwijziging die deze zoektocht het kortst had gemaakt, zodat de volgende minder metingen nodig heeft.
 """
 how = ["Pick the option you would defend in a design review."]
 how_nl = ["Kies de optie die je in een designreview zou verdedigen."]

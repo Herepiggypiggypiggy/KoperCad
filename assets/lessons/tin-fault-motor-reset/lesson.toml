@@ -210,10 +210,10 @@ id = "repair"
 title = "Repair the cause"
 title_nl = "Herstel de oorzaak"
 text = """
-**Goal:** remove the cause of the high current, for instance a blocked pump. In this view you repair the hidden fault on the motor.
+**Goal:** remove the cause of the high current, for instance a blocked pump. In this view you repair the hidden fault on the motor. The repair stops the pump; you start it again in the next step.
 """
 text_nl = """
-**Doel:** neem de oorzaak van de hoge stroom weg, bijvoorbeeld een geblokkeerde pomp. In deze weergave herstel je de verborgen fout op de motor.
+**Doel:** neem de oorzaak van de hoge stroom weg, bijvoorbeeld een geblokkeerde pomp. In deze weergave herstel je de verborgen fout op de motor. Het herstel stopt de pomp; je start hem in de volgende stap weer.
 """
 how = [
   "Press {key:view.command_palette}, type **defects** and press Enter.",
@@ -245,11 +245,11 @@ text_nl = """
 Meet dezelfde draad weer. Zonder de oorzaak ligt de stroom onder de instelling en laat geen enkele tijd op de relaisklok hem afschakelen.
 """
 how = [
-  "If the pump has stopped, reset -F2 in the Protective devices card and hold **-S1** again on the page Control circuit.",
+  "If the pump has stopped, hold **-S1** again on the page Control circuit; if the Protective devices card still says Tripped, reset -F2 there first.",
   "On the page Main circuit, with {ui:live.measure.current} chosen, click pin **2** of -F2.",
 ]
 how_nl = [
-  "Is de pomp gestopt, reset dan -F2 in de kaart Protective devices en houd **-S1** weer ingedrukt op de pagina Control circuit.",
+  "Is de pomp gestopt, houd dan **-S1** weer ingedrukt op de pagina Control circuit; zegt de kaart Protective devices nog Tripped, reset dan eerst -F2 daar.",
   "Klik op de pagina Main circuit, met {ui:live.measure.current} gekozen, op pin **2** van -F2.",
 ]
 hints = [
@@ -266,8 +266,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-You can now say why an overload relay must not just be reset: a reset does not change the current. Write down the trip, the clamp readings before and after, the cause, and that the setting was left at 4.8 A.
+You can now say why an overload relay must not just be reset: a reset does not change the current. Write down the trip, the clamp readings before and after, the cause, and that the setting was left at 4.8 A. There is no box for it, so write it on paper.
 """
 text_nl = """
-Je kunt nu uitleggen waarom je een overstroomrelais niet zomaar reset: een reset verandert de stroom niet. Schrijf de afschakeling op, de stroommetingen voor en na, de oorzaak en dat de instelling op 4,8 A is gebleven.
+Je kunt nu uitleggen waarom je een overstroomrelais niet zomaar reset: een reset verandert de stroom niet. Schrijf de afschakeling op, de stroommetingen voor en na, de oorzaak en dat de instelling op 4,8 A is gebleven. Er is geen vak voor, dus schrijf het op papier.
 """

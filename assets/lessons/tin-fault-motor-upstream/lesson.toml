@@ -6,8 +6,8 @@ status = "ready"
 kind = "challenge"
 title = "Fault: the phase is lost before the contactor"
 title_nl = "Fout: de fase is al voor de contactor weg"
-explain = "The wire from the supply terminal to the input of fuse -F1 pole 5 was open, like a loose wire end in the fuse holder. Everything after it, contactor, relay and motor, was healthy. Walking upstream found it: the fuse output was dead because its input was already dead, and the supply terminal -X0:L3 still had voltage. No voltage across a fuse does not tell you the fuse is healthy or blown until you know its input is live."
-explain_nl = "De draad van de voedingsklem naar de ingang van zekering -F1 pool 5 was onderbroken, zoals een los draadeinde in de zekeringhouder. Alles erna, contactor, relais en motor, was gezond. Stroomopwaarts meten vond het: de uitgang van de zekering was dood omdat de ingang al dood was, en op voedingsklem -X0:L3 stond nog spanning. Geen spanning over een zekering zegt pas iets over de zekering als je weet dat de ingang onder spanning staat."
+explain = "The wire from the supply terminal to the input of fuse -F1 (pin 5) was open, like a loose wire end in the fuse holder. Everything after it, contactor, relay and motor, was healthy. Walking upstream found it: the fuse output was dead because its input was already dead, and the supply terminal -X0:L3 still had voltage. No voltage across a fuse does not tell you the fuse is healthy or blown until you know its input is live."
+explain_nl = "De draad van de voedingsklem naar de ingang van zekering -F1 (pen 5) was onderbroken, zoals een los draadeinde in de zekeringhouder. Alles erna, contactor, relais en motor, was gezond. Stroomopwaarts meten vond het: de uitgang van de zekering was dood omdat de ingang al dood was, en op voedingsklem -X0:L3 stond nog spanning. Geen spanning over een zekering zegt pas iets over de zekering als je weet dat de ingang onder spanning staat."
 summary = "The motor hums and the fault is upstream of it. Walk from the motor side to the supply with the meter, find where the phase is lost, repair it and prove it."
 summary_nl = "De motor bromt en de fout zit ervoor. Loop met de meter van de motorkant naar de voeding, zoek waar de fase verloren gaat, herstel het en bewijs het."
 track = "fault-finding"
@@ -306,8 +306,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-You can now walk a lost phase back to its source instead of replacing parts. Write it down: the readings at the relay, the fuse input and -X0, the loose wire at -F1:5, the repair, and that the new motor can be cancelled.
+You can now walk a lost phase back to its source instead of replacing parts. Write it down: the readings at the relay, the fuse input and -X0, the loose wire at -F1:5, the repair, and that the new motor can be cancelled. There is no box for it, so write it on paper.
 """
 text_nl = """
-Je kunt nu een verloren fase terug tot aan de bron volgen in plaats van onderdelen te vervangen. Schrijf op: de metingen bij het relais, de zekeringingang en -X0, de losse draad bij -F1:5, het herstel en dat de nieuwe motor geannuleerd kan worden.
+Je kunt nu een verloren fase terug tot aan de bron volgen in plaats van onderdelen te vervangen. Schrijf op: de metingen bij het relais, de zekeringingang en -X0, de losse draad bij -F1:5, het herstel en dat de nieuwe motor geannuleerd kan worden. Er is geen vak voor, dus schrijf het op papier.
 """

@@ -141,10 +141,10 @@ id = "percent"
 title = "How far over the setting?"
 title_nl = "Hoeveel boven de instelling?"
 text = """
-The Inspector and the Protective devices card give the relay a setting of **4.8 A**. The clamp reads **6.42 A**. Work out how the two compare.
+The Protective devices card gives the relay a setting of **4.8 A** (the Inspector has it only as the raw key setting_a under All properties). The clamp reads **6.42 A**. Work out how the two compare.
 """
 text_nl = """
-De instelling van het relais is **4,8 A**. De stroomtang meet **6,42 A**. Reken uit hoe die twee zich verhouden.
+De kaart Protective devices geeft het relais een instelling van **4,8 A** (in de Inspector staat ze alleen als ruwe sleutel setting_a onder All properties). De stroomtang meet **6,42 A**. Reken uit hoe die twee zich verhouden.
 """
 how = [
   "Divide the current by the setting and pick the option.",
@@ -323,8 +323,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-You can now tell a real overload from a relay fault: current, setting, trip time, cause, reset, current again. Write those numbers down for this pump, so the next technician can see whether it is getting worse.
+You can now tell a real overload from a relay fault: current, setting, trip time, cause, reset, current again. Write those numbers down for this pump, so the next technician can see whether it is getting worse. There is no box for it, so write it on paper.
 """
 text_nl = """
-Je kunt nu een echte overbelasting onderscheiden van een fout in het relais: stroom, instelling, afschakeltijd, oorzaak, reset, weer de stroom. Schrijf die getallen voor deze pomp op, zodat de volgende monteur ziet of het erger wordt.
+Je kunt nu een echte overbelasting onderscheiden van een fout in het relais: stroom, instelling, afschakeltijd, oorzaak, reset, weer de stroom. Schrijf die getallen voor deze pomp op, zodat de volgende monteur ziet of het erger wordt. Er is geen vak voor, dus schrijf het op papier.
 """
