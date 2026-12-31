@@ -693,13 +693,28 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
     // Devices with a wire thicker than the table goes: (symbols, wires, thickest mm²).
     let mut beyond: BTreeMap<DeviceId, (BTreeSet<SymbolId>, BTreeSet<novo_core::WireId>, f64)> =
         BTreeMap::new();
-    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+    // A board from the building kit keeps its main fuse in `board.main_a`: the wires on its main
+    // switch-disconnector hang on that fuse, which is not drawn.
+    let main_fuse_a = match project.info().properties.get("board.main_a") {
+        Some(novo_core::Value::Float(a)) if *a > 0.0 => Some(*a),
+        _ => None,
+    };
+    for symbol in project.symbols() {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
         };
-        let Some(rated) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) else {
-            continue;
+        let rated = if protects_against_overload(symbol) {
+            crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0)
+        } else if symbol.symbol.0.contains("/switch_disconnector")
+            && project
+                .device(device)
+                .is_some_and(|d| d.description == "Main switch")
+        {
+            main_fuse_a
+        } else {
+            None
         };
+        let Some(rated) = rated else { continue };
         for (index, pin) in symbol.pins.iter().enumerate() {
             let Ok(index) = u16::try_from(index) else {
                 break;

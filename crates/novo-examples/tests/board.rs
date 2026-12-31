@@ -698,3 +698,41 @@ fn the_internal_wire_carries_the_main_fuse_and_stops_at_the_table() {
         "{main_wires:?}"
     );
 }
+
+/// A board drawn before the wire table grew (50 mm2 behind a 100 or 125 A main fuse) is flagged
+/// when it is opened: the wires hang on the main switch-disconnector, and the check compares them
+/// with the main fuse the board keeps.
+#[test]
+fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
+    for main_a in [100.0, 125.0] {
+        let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::TnS);
+        inp.main_a = main_a;
+        let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+        let spec = spec_texts(&p).unwrap().parse().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let undersized = |doc: &Document| {
+            novo_checks::check(doc.project())
+                .into_iter()
+                .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
+                .filter(|p| p.severity != novo_checks::Severity::Info)
+                .count()
+        };
+        assert_eq!(undersized(&doc), 0, "{main_a} A as drawn now");
+        let ids: Vec<_> = doc
+            .project()
+            .wires()
+            .filter(|w| w.cross_section_mm2.is_some_and(|s| s > 35.0))
+            .map(|w| w.id)
+            .collect();
+        assert!(!ids.is_empty());
+        doc.transact("old wires", |tx| {
+            for id in &ids {
+                tx.update::<novo_core::Wire>(*id, |w| w.cross_section_mm2 = Some(50.0))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(undersized(&doc), 1, "{main_a} A with 50 mm2");
+    }
+}
