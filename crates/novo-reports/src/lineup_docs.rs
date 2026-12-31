@@ -156,8 +156,11 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
         // (its description says which); a second contactor `-K<n>1` is the reverse contactor, or
         // with `-K<n>2` as well the star contactor of a star-delta starter.
         let drive = get(format!("U{n}"));
-        let star = get(format!("K{n}1")).is_some() && get(format!("K{n}2")).is_some();
-        let reversing = get(format!("K{n}1")).is_some() && !star;
+        // `K<n>1` is the main contactor of feeder `<n>1` when that feeder has its own motor
+        // protection (above ten feeders: K111 is feeder 111's, not a second contactor of 11).
+        let second = |k: u8| get(format!("K{n}{k}")).is_some() && get(format!("Q{n}{k}")).is_none();
+        let star = second(1) && second(2);
+        let reversing = second(1) && !star;
         let starter = if let Some(u) = drive {
             if u.description.ends_with("soft starter") {
                 Starter::SoftStarter
@@ -221,7 +224,10 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             format!("K{n}2"),
             format!("U{n}"),
         ] {
-            let d = get(code);
+            let d = get(code.clone()).filter(|_| {
+                // A second contactor counts only where the same tag is no other feeder's main one.
+                !(code == format!("K{n}1") && !second(1) || code == format!("K{n}2") && !second(2))
+            });
             if d.is_none() {
                 continue;
             }

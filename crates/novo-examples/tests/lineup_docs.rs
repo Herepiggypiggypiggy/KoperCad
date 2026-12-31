@@ -274,6 +274,35 @@ fn the_summed_power_loss_of_a_unit_is_printed_to_a_tenth_of_a_watt() {
 }
 
 #[test]
+fn above_a_hundred_feeders_a_main_contactor_is_not_taken_for_a_second_one() {
+    // Feeder 11 is direct on line: its contactor is K11. Feeders 111 and 112 have their own motor
+    // protection, so K111 and K112 are their main contactors, not a star-delta pair of feeder 11.
+    use novo_core::DeviceTag;
+    let mut doc = Document::new(Project::default());
+    doc.transact("devices", |tx| {
+        for n in [11, 111, 112] {
+            tx.add_device(
+                DeviceTag::parse(&format!("=MCC-Q{n}")).unwrap(),
+                format!("Pump {n} motor protection"),
+            )?;
+            tx.add_device(
+                DeviceTag::parse(&format!("=MCC-K{n}")).unwrap(),
+                "Contactor",
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let f = lineup_docs::feeders(doc.project());
+    assert_eq!(f.len(), 3);
+    assert!(
+        f.iter().all(|f| f.starter == Starter::DirectOnLine),
+        "{:?}",
+        f.iter().map(|f| (&f.name, f.starter)).collect::<Vec<_>>()
+    );
+}
+
+#[test]
 fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
     let rows = vec![
         row("Pump", 3, 2.2, "drive", "Pumps"),

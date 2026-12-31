@@ -378,7 +378,11 @@ pub fn propose(i: &BusbarInput) -> Option<(BusbarInput, BusbarReport)> {
                 continue;
             }
             let area = r.area_mm2;
-            if best.as_ref().is_none_or(|(a, _, _)| area < *a) {
+            // The smaller cross-section wins; at an equal one, fewer bars (one 100 x 10 mm rather
+            // than four 50 x 5 mm).
+            if best.as_ref().is_none_or(|(a, b, _)| {
+                area < *a - 1e-9 || (area < *a + 1e-9 && cand.bars_per_phase < b.bars_per_phase)
+            }) {
                 best = Some((area, cand, r));
             }
         }
@@ -451,6 +455,38 @@ pub fn report_text(i: &BusbarInput, r: &BusbarReport) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_equal_cross_section_is_proposed_with_the_fewest_bars() {
+        let i = BusbarInput {
+            rated_a: 1600.0,
+            phase_spacing_mm: 300.0,
+            ..BusbarInput::default()
+        };
+        let (got, _) = propose(&i).expect("a bar holds");
+        for (w, t) in BAR_SIZES {
+            for bars in 1..=4 {
+                let cand = BusbarInput {
+                    width_mm: *w,
+                    thickness_mm: *t,
+                    bars_per_phase: bars,
+                    ..i.clone()
+                };
+                let Ok(r) = check(&cand) else { continue };
+                if !r.ok() {
+                    continue;
+                }
+                let (mine, theirs) = (
+                    got.width_mm * got.thickness_mm * got.bars_per_phase as f64,
+                    w * t * bars as f64,
+                );
+                assert!(mine <= theirs + 1e-9, "{w} x {t} x {bars}");
+                if (mine - theirs).abs() < 1e-9 {
+                    assert!(got.bars_per_phase <= bars, "{w} x {t} x {bars}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn force_matches_the_textbook_value() {

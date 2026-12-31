@@ -17,5 +17,6 @@ shot form
 click_text "Check the faults"
 wait 8
 expect "Check the faults"
+expect "keeps no short-circuit current"
 shot refused
 check_layout

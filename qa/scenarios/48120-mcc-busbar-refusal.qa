@@ -39,4 +39,5 @@ key Tab
 click_text "Check the busbar"
 wait 8
 expect "Check the busbar"
+expect "needs at least"
 shot refusal
