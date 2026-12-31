@@ -18,14 +18,14 @@ click_text "Drawing standard"
 wait 10
 click_text "Open"
 wait 15
-click_text "NFPA 79 / ANSI Y32.2"
+click_text "NFPA-style (not verified)"
 wait 10
 shot 01-standard-nfpa
-expect "26 placed symbols are drawn in another standard"
-click_text "placed symbols to NFPA"
+expect "26 placed symbols are drawn in another symbol set"
+click_text "placed symbols to NFPA-style"
 wait 15
 shot 02-after-switch
-expect_not "placed symbols are drawn in another standard"
+expect_not "placed symbols are drawn in another symbol set"
 click_text "Done"
 wait 15
 shot 03-drawing

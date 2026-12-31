@@ -1,0 +1,20 @@
+@title Standards findings name the Inspector's field, not the property key (B7-364)
+@area Reports
+@sizes 1366x768
+# A motor without a full-load current is reported with the name the Inspector gives that field.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "UL 508A" #1
+wait 15
+expect "Full-load current"
+expect_not "flc a"
+expect "enter SCCR on the device"
+expect_not "sccr ka” to the device"
+shot standards
+check_layout
