@@ -117,7 +117,7 @@ impl MachinePanel {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(super::control_breaker(self.short_circuit_ka).0.into()),
         );
         s.device(
             s.tag("G1"),
@@ -596,9 +596,10 @@ fn articles(s: &mut Draft, incomer: &Incomer, supply_ka: f64) {
     ] {
         s.article(id, description, size, loss, &[ambient]);
     }
+    let (breaker, description) = super::control_breaker(supply_ka);
     s.article(
-        "MCB-2P-C6",
-        &super::control_breaker(supply_ka),
+        breaker,
+        &description,
         (36.0, 90.0, 70.0),
         3.0,
         &[ambient, ("poles", 2.0), ("rated_current_a", 6.0)],
