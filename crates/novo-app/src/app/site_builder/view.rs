@@ -1462,8 +1462,8 @@ mod supply_field_tests {
         })
     }
 
-    #[test]
-    fn dragging_the_supply_field_moves_it_a_tenth_of_a_ka_per_point() {
+    /// Presses on the field and drags to each point in turn; the value after each.
+    fn drag(points: &[f32]) -> Vec<novo_site::model::Quantity> {
         let ctx = egui::Context::default();
         let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
         frame(&ctx, &mut win, Vec::new());
@@ -1476,17 +1476,59 @@ mod supply_field_tests {
             modifiers: egui::Modifiers::NONE,
         };
         frame(&ctx, &mut win, vec![to(0.0), press]);
-        frame(&ctx, &mut win, vec![to(20.0)]);
-        let first = win.site.supply.short_circuit_ka;
-        frame(&ctx, &mut win, vec![to(120.0)]);
-        let second = win.site.supply.short_circuit_ka;
-        assert!(!second.basis.is_assumed(), "a dragged value is the user's");
-        let moved = second.value - first.value;
+        points
+            .iter()
+            .map(|x| {
+                frame(&ctx, &mut win, vec![to(*x)]);
+                win.site.supply.short_circuit_ka
+            })
+            .collect()
+    }
+
+    #[test]
+    fn dragging_the_supply_field_moves_it_a_tenth_of_a_ka_per_point() {
+        let got = drag(&[20.0, 120.0]);
+        assert!(!got[1].basis.is_assumed(), "a dragged value is the user's");
+        let moved = got[1].value - got[0].value;
+        assert!((moved - 10.0).abs() < 0.5, "{got:?}");
+    }
+
+    #[test]
+    fn the_supply_field_runs_from_half_a_ka_to_a_hundred() {
+        assert_eq!(drag(&[20.0, -3000.0])[1].value, 0.5);
+        assert_eq!(drag(&[20.0, 3000.0])[1].value, 100.0);
+    }
+
+    #[test]
+    fn the_supply_field_leaves_a_small_gap_below_it() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let mut gap = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+                ..Default::default()
+            };
+            let mut below = 0.0;
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    supply_panel(ui, &mut win);
+                    below = ui.label("next").rect.top();
+                });
+            });
+            out.textures_delta.clear();
+            let note = out.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().starts_with("Assumed") => {
+                    Some(t.pos.y + t.galley.size().y)
+                }
+                _ => None,
+            });
+            gap = below - note.expect("the note is drawn");
+        }
+        let spacing = ctx.global_style().spacing.item_spacing.y;
         assert!(
-            (moved - 10.0).abs() < 0.5,
-            "{} to {}",
-            first.value,
-            second.value
+            (gap - spacing - 8.0).abs() < 4.0,
+            "{gap}, spacing {spacing}"
         );
     }
 }
