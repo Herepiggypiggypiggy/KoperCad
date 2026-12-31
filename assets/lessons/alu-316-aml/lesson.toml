@@ -64,10 +64,12 @@ Om te zien wat een import toevoegt, maak je eerst iets ontbrekend. **Delete cabl
 how = [
   "Press {key:view.command_palette} and type **delete cable**.",
   "Pick {ui:cmd.cable.delete} and press Enter.",
+  "The first run only opens the Cables drawer. If the message at the bottom says to run it again, repeat both steps.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **delete cable**.",
   "Kies {ui:cmd.cable.delete} en druk op Enter.",
+  "De eerste keer opent alleen de kabellade. Staat er onderaan dat je het opnieuw moet doen, herhaal dan beide stappen.",
 ]
 point = { ui = "palette.button" }
 expect = { not = { count = { kind = "cable", at_least = 2 } } }

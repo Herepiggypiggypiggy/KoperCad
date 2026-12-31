@@ -1,7 +1,7 @@
 @title Lesson walk by real input: Ask Claude: what it sends, what it may change (alu-316-ask-claude)
 @area Learn
 # Real-input walk (hand-finished; coordinates are for 1366x768).
-@sizes 1366x768
+
 key ctrl+k
 wait 4
 text "Ask Claude: what it sends, what it may change"

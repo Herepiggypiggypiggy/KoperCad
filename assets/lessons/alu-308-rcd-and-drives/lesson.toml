@@ -4,8 +4,8 @@
 # rule come from standards KoperCAD does not hold, so the lesson quotes no type letters, no fraction and no mA budget.
 # The app now has a part of this: protection/rcd.rs and earth_fault.rs read `rcd_type`, `rcd_ma` and `leakage_ma` and the
 # leakage behind one RCD is judged; the IEC 60204 machine check asks for the RCD type when the machine has drives. Not used
-# here: the pump station has no RCD, and the Inspector offers `leakage_ma` only on tags starting X or E (app/inspector.rs,
-# about line 290), not on drives (-U1), so a lesson cannot yet set it on a drive by real input.
+# here: the pump station has no RCD. The Inspector offers `leakage_ma` on tags starting X, E, T or U (app/inspector.rs), so it
+# can be set on a drive (-U1) by real input now; this lesson still leaves that step out.
 
 format = 1
 id = "alu-308-rcd-and-drives"

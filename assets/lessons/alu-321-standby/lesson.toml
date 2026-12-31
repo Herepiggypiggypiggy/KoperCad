@@ -74,7 +74,7 @@ how = [
   "Click the drive -U1 on page 2. In the Inspector (its card is short on a small screen: open it large with the corners button in its header), open Calculation inputs, scroll to Standby power, type 60 and press Enter.",
 ]
 how_nl = [
-  "Klik op de aandrijving -U1 op pagina 2. Open in de Inspector (de kaart is laag op een klein scherm: open haar groot met de hoekjesknop in de kop) Calculation inputs, scrol naar Standby power, typ 60 en druk op Enter.",
+  "Klik op de regelaar -U1 op pagina 2. Open in de Inspector (de kaart is laag op een klein scherm: open haar groot met de hoekjesknop in de kop) Calculation inputs, scrol naar Standby power, typ 60 en druk op Enter.",
 ]
 point = { at = { device = "-U1" } }
 expect = { field = { device = "-U1", name = "standby_w", equals = "60" } }
