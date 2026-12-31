@@ -1,0 +1,36 @@
+@title A part the catalog lacks is named in Compare parts and in Alternatives
+@area Parts
+fresh
+answer_dialog qa/fixtures/part-outside-catalog.kopercad
+key ctrl+k
+wait 4
+text "read-only"
+wait 6
+key Enter
+wait 30
+key ctrl+a
+wait 8
+key ctrl+k
+wait 4
+text "compare parts"
+wait 6
+key Enter
+wait 12
+expect "is not in the parts catalog, so it cannot be compared."
+shot 01-compare
+check_layout
+key Escape
+wait 8
+key Escape
+wait 8
+key ctrl+a
+wait 8
+key ctrl+k
+wait 4
+text "alternatives for a part"
+wait 6
+key Enter
+wait 12
+expect "is not in the parts catalog, so no alternatives can be looked up."
+shot 02-alternatives
+check_layout
