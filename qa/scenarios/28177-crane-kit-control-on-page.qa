@@ -2,8 +2,8 @@
 @area Schematic
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Page 7 of the jib crane example: -Q11, -Q12, -Q21, -Q23 and the phase monitor stand as make contacts in
-# front of the Control on relay.
+# Page 7 of the jib crane example: the make contacts of -Q11, -Q21, -Q12 and -Q23 stand in front of the
+# Control on relay.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
