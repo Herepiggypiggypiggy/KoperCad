@@ -87,18 +87,17 @@ fn the_supply_page_carries_the_supply_section_for_every_supply_choice() {
             .filter(|w| w["page"].as_str() == Some("1"))
             .map(|w| {
                 let ends = format!("{} {}", w["from"], w["to"]);
-                let mm2 = w.get("mm2").and_then(|v| {
-                    v.as_float()
-                        .or_else(|| v.as_integer().map(|i| i as f64))
-                });
+                let mm2 = w
+                    .get("mm2")
+                    .and_then(|v| v.as_float().or_else(|| v.as_integer().map(|i| i as f64)));
                 (ends, mm2)
             })
             .collect();
-        let phase = page
-            .iter()
-            .filter_map(|(_, mm2)| *mm2)
-            .fold(0.0, f64::max);
-        assert!(phase >= 16.0, "{phases} {cable_m} m: supply section {phase}");
+        let phase = page.iter().filter_map(|(_, mm2)| *mm2).fold(0.0, f64::max);
+        assert!(
+            phase >= 16.0,
+            "{phases} {cable_m} m: supply section {phase}"
+        );
         thickest = thickest.max(phase);
         let earth = match phase {
             p if p <= 16.0 => p,
@@ -115,7 +114,13 @@ fn the_supply_page_carries_the_supply_section_for_every_supply_choice() {
             let want = if is_earth { earth } else { phase };
             assert_eq!(*mm2, Some(want), "{phases} {cable_m} m: {ends}");
         }
-        assert!(page.len() >= if phases == "3PN" { 19 } else { 14 }, "{page:#?}");
+        assert!(
+            page.len() >= if phases == "3PN" { 19 } else { 14 },
+            "{page:#?}"
+        );
     }
-    assert!(thickest > 35.0, "no case reached the halved earth: {thickest}");
+    assert!(
+        thickest > 35.0,
+        "no case reached the halved earth: {thickest}"
+    );
 }
