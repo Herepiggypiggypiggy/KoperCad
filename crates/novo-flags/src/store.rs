@@ -164,13 +164,23 @@ impl FlagStore {
     /// Flags in F8 order: red before yellow, then area, then source, title, id.
     /// Waived flags only when `show_waived`.
     pub fn list(&self, show_waived: bool) -> Vec<&Flag> {
-        let mut v: Vec<&Flag> = self
-            .flags
-            .values()
-            .filter(|f| show_waived || !self.is_waived(f))
-            .collect();
+        self.list_where(show_waived, |_| true)
+    }
+
+    /// The flags of [`list`](FlagStore::list) that `keep` accepts, in the same
+    /// order. Only those are sorted, which matters to what a window asks every
+    /// frame.
+    pub fn list_where(&self, show_waived: bool, keep: impl Fn(&Flag) -> bool) -> Vec<&Flag> {
+        let mut v: Vec<&Flag> = self.iter(show_waived).filter(|f| keep(f)).collect();
         v.sort_by_key(|f| order_key(f));
         v
+    }
+
+    /// The flags in no particular order, for counting.
+    pub fn iter(&self, show_waived: bool) -> impl Iterator<Item = &Flag> {
+        self.flags
+            .values()
+            .filter(move |f| show_waived || !self.is_waived(f))
     }
 
     /// The one count (waived flags left out).
@@ -184,13 +194,7 @@ impl FlagStore {
     /// sorts only the matches: sorting all flags first made one frame of a
     /// large project take seconds.
     pub fn at(&self, anchor: &Anchor, show_waived: bool) -> Vec<&Flag> {
-        let mut v: Vec<&Flag> = self
-            .flags
-            .values()
-            .filter(|f| f.anchors.contains(anchor) && (show_waived || !self.is_waived(f)))
-            .collect();
-        v.sort_by_key(|f| order_key(f));
-        v
+        self.list_where(show_waived, |f| f.anchors.contains(anchor))
     }
 
     /// Worst severity and count over a set of anchors; a flag with several

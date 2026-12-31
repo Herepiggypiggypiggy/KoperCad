@@ -536,6 +536,13 @@ impl NovoApp {
     }
 
     /// Flips the option; what a command or a key does.
+    /// How many cabinet sections the 3D lineup would have.
+    pub(crate) fn cabinet_sections(&self) -> usize {
+        self.backend.document().map_or(0, |d| {
+            novo_view3d::build::model::sections(d.project()).len()
+        })
+    }
+
     pub(crate) fn toggle_view3d_option(&mut self, option: ViewOption) {
         let on = !self.view3d_option(option);
         self.set_view3d_option(option, on);

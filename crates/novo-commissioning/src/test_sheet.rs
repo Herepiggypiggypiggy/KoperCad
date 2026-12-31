@@ -565,9 +565,14 @@ pub fn test_sheet_report(
             .clone()
             .unwrap_or_else(|| "Wires outside a cabinet plan".into());
         let title = if i == 0 {
+            // A wire with one reading of two is not tested yet: said apart, as the pane does.
+            let part = match progress.part {
+                0 => String::new(),
+                n => format!("{n} part read, "),
+            };
             format!(
-                "Test sheet {name}: {} of {} wires tested, {} missed. {DISCLAIMER}",
-                progress.total - progress.not_tested,
+                "Test sheet {name}: {} of {} wires tested, {part}{} missed. {DISCLAIMER}",
+                progress.complete + progress.miss,
                 progress.total,
                 progress.miss
             )

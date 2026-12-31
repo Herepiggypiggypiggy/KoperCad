@@ -32,6 +32,7 @@ use serde_json::{Value, json};
 use super::{Level, NovoApp};
 
 mod adds;
+mod board_documents;
 mod catalogue_net;
 pub(super) mod content;
 mod crane_configs;
@@ -617,10 +618,9 @@ impl NovoApp {
                     if live {
                         self.wb.addons.closed_cards.remove(panel);
                         if !self.wb.live.on {
-                            self.message(
-                                Level::Info,
-                                format!("{} shows in the live view (Shift+L)", cmd.label),
-                            );
+                            let text = format!("{} shows in the live view", cmd.label);
+                            let text = self.with_key(&text, "sim.live");
+                            self.message(Level::Info, text);
                         }
                     } else if !self.wb.addons.open_panels.remove(panel) {
                         self.wb.addons.open_panels.insert(panel.clone());
@@ -1380,6 +1380,8 @@ pub(super) struct Kept {
 pub(super) fn kept_in(project: &novo_core::Project, set: &AddonSet) -> Vec<Kept> {
     let data = &project.info().addon_data;
     data.addons()
+        // The lesson's own mark is not an add-on's data.
+        .filter(|id| *id != crate::app::learn::LESSON_MARK)
         .map(|id| Kept {
             id: id.to_owned(),
             installed: set.get(id).map(|e| e.display_name().to_owned()),
@@ -1549,12 +1551,19 @@ fn list_ui(
                 let name = entry.display_name().to_owned();
                 let response = widgets::row(ui, selected, |ui| {
                     ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
-                    ui.label(egui::RichText::new(&name).color(p.text_primary));
-                    ui.label(egui::RichText::new(entry.active.to_string()).color(p.text_tertiary));
+                    // From the right first, so a long name is cut short and the version
+                    // never runs under the status.
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             egui::RichText::new(format!("{glyph} {pill}")).color(tone.color(p)),
                         );
+                        ui.label(
+                            egui::RichText::new(entry.active.to_string()).color(p.text_tertiary),
+                        );
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            let text = egui::RichText::new(&name).color(p.text_primary);
+                            ui.add(egui::Label::new(text).truncate());
+                        });
                     });
                 });
                 if response.clicked() {

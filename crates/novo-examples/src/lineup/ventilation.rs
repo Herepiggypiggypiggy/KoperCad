@@ -518,6 +518,7 @@ fn draw(
         .groups
         .iter()
         .map(|g| Feeder {
+            plan: None,
             name: g.name.clone(),
             kind: g.kind.clone(),
             length_m: g.cable_length_m,
@@ -562,7 +563,7 @@ fn draw(
         "Power: supply fan"
     });
     for (j, f) in fans.iter().enumerate() {
-        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f)?;
+        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f, None)?;
     }
     if electric {
         let page = s.page("Power: electric heater");

@@ -169,6 +169,11 @@ pub struct Lesson {
     /// to a learner as if they were theirs.
     #[serde(default)]
     pub show_problems: bool,
+    /// A lesson that teaches metering: while its planted fault is unrepaired the live view
+    /// shows no wire colours and draws contacts as their coils command, so the drawing does not
+    /// give the answer away. Lessons that teach reading the colours leave this off.
+    #[serde(default)]
+    pub hide_live_colours: bool,
     /// For a capstone or a self-check: the engine gates the project is graded
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]

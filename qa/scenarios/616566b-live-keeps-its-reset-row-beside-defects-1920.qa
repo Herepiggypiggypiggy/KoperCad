@@ -1,0 +1,15 @@
+@title Live potentials keeps its Reset row when the Defects card opens beside it and the Inspector (walk C)
+@sizes 1920x1080
+@area Panes
+open_starter_example
+wait 30
+click_sheet 48 104
+wait 6
+key ctrl+k
+text Defects and walk-throughs
+wait 6
+key Enter
+wait 30
+shot live-defects
+expect_scene "live_card 20"
+expect_scene_not "live_card 12"

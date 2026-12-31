@@ -878,6 +878,12 @@ fn make_input_card(tx: &mut Tx<'_>) -> Result<()> {
     channels.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (i, (_, id)) in channels.into_iter().enumerate() {
         tx.set_property(id, novo_plc::card::CHANNEL, Some(format!("DI {i}").into()))?;
+        // The macro draws the library box, terminal "1": each channel gets its own.
+        let number = u16::try_from(i).expect("four channels");
+        tx.update::<novo_core::SymbolInstance>(id, |s| {
+            let kind = novo_plc::ChannelType::DigitalInput;
+            novo_plc::card::name_terminals(&layout, kind, number, &mut s.pins);
+        })?;
     }
     Ok(())
 }

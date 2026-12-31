@@ -61,7 +61,7 @@ pub(crate) struct ReportsView {
     /// Put the cursor row in view on the next frame.
     reveal: bool,
     /// The object the clicked row describes, for the status bar.
-    picked: Option<AnyId>,
+    pub(in crate::app) picked: Option<AnyId>,
     /// Name of the report template the PDF button prints through; `None`
     /// is the plain report layout.
     pub(in crate::app) template: Option<String>,
@@ -354,7 +354,12 @@ impl NovoApp {
         // A lesson card or docked panel leaves a narrow centre. Nothing is laid
         // out wider than what shows: the controls take their own row, notes
         // wrap, and a table too wide scrolls under a bar that stays visible.
-        ui.scope(|ui| {
+        // Room between the report list and the title and first column (FW-59).
+        let room = egui::Frame::new().inner_margin(egui::Margin {
+            left: 8,
+            ..Default::default()
+        });
+        room.show(ui, |ui| {
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             if ui.available_width() >= LEAST_WIDTH {
                 self.reports_centre_content(ui);
@@ -559,13 +564,19 @@ impl NovoApp {
             None
         } else {
             egui::ScrollArea::both()
+                // Each report keeps its own place: scrolling the device list sideways must
+                // not open the wire list at its far end (PC2-283).
+                .id_salt(("report_rows", &id))
                 .auto_shrink(false)
                 .show(ui, |ui| {
                     let mut jump = None;
                     for (section, order) in output.sections.iter().zip(&orders) {
-                        if let Some(source) =
+                        // Keyed by the report: sections of two reports may share a key, and a
+                        // table's sideways place belongs to its own report.
+                        let cell = ui.push_id(id.as_str(), |ui| {
                             self.section_table(ui, section, order, &lit, output.sections.len() > 1)
-                        {
+                        });
+                        if let Some(source) = cell.inner {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
@@ -1458,6 +1469,71 @@ mod tests {
         let second = counts_of(&mut d, &b);
         assert_eq!(second, sync(&d));
         assert_ne!(second, first, "the two projects have the same counts");
+    }
+
+    /// PC2-347: the table and the counts above it were kept by revision alone,
+    /// so another file at the same revision showed the previous one's wires.
+    #[test]
+    fn opening_another_file_at_the_same_revision_does_not_keep_the_old_table() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let shown = |d: &mut Drive| {
+            let output = d.app.report_output("cutlist").expect("a cut list");
+            let set = d.app.wire_set().expect("a wire set");
+            (format!("{output:?}"), format!("{set:?}"))
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = shown(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = shown(&mut d);
+        assert_ne!(second.0, first.0, "the first file's table is shown");
+        assert_ne!(second.1, first.1, "the first file's wire counts are shown");
+    }
+
+    /// PC2-347, the live view's half: the solved circuit is kept by revision
+    /// too, so it must not be read for another file.
+    #[test]
+    fn opening_another_file_does_not_keep_the_old_solved_circuit() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let solved = |d: &mut Drive| {
+            let project = d.doc().project().clone();
+            let netlist = project.netlist();
+            let poles = Default::default();
+            let kept = d.app.wb.sim.analysis(&project, &netlist, &poles).nets.len();
+            let fresh = novo_sim::network::analyse(&project, &netlist, &poles)
+                .nets
+                .len();
+            (kept, fresh)
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = solved(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = solved(&mut d);
+        assert_ne!(second.1, first.1, "the two files solve the same");
+        assert_eq!(second.0, second.1, "the first file's circuit is read");
     }
 
     #[test]

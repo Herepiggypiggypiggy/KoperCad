@@ -353,3 +353,27 @@ fn parameter_headers_ignore_case() {
         .expect("motor");
     assert!(motor.description.contains("15"), "{}", motor.description);
 }
+
+#[test]
+fn a_column_another_row_asked_for_shows_the_default_and_regenerates_the_same() {
+    // The last row leaves the power empty: the block takes its default, 4 kW.
+    let sheet = SpecSheet::from_csv("Macro,Page,power\nstarter,Pumps,7.5\nstarter,Pumps,\n");
+    let mut doc = empty();
+    let (r, _) = doc
+        .transact("Generate", |tx| {
+            generate(tx, &sheet, &lookup, &assignment(), Mode::Add)
+        })
+        .unwrap();
+    r.unwrap();
+    let back = spec_from_project(doc.project());
+    assert_eq!(back.headers, vec!["Macro", "Page", "Structure", "power"]);
+    assert_eq!(back.rows[0][3], "7.5");
+    assert_eq!(back.rows[1][3], "4");
+    let (r, _) = doc
+        .transact("Regenerate", |tx| {
+            generate(tx, &back, &lookup, &assignment(), Mode::Replace)
+        })
+        .unwrap();
+    r.unwrap();
+    assert_eq!(spec_from_project(doc.project()), back);
+}

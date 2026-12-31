@@ -104,9 +104,16 @@ pub fn generated_page_spec(project: &Project, id: &str) -> Result<GeneratedPageS
         .filter_map(|p| leading_number(&p.name))
         .max()
         .unwrap_or(0);
+    // The cover pages lead the set, as in the shipped templates: numbered "00",
+    // not after the last drawing (B7-484).
+    let front = id == novo_core::FRONT_GENERATOR && !project.pages().any(|p| p.name == "00");
     Ok(GeneratedPageSpec {
         generator: id.to_owned(),
-        name: ((highest / 10 + 1) * 10).to_string(),
+        name: if front {
+            "00".to_owned()
+        } else {
+            ((highest / 10 + 1) * 10).to_string()
+        },
         title: report.title(),
     })
 }
@@ -134,6 +141,15 @@ fn leading_number(name: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn front_matter_added_by_hand_is_numbered_before_the_drawings() {
+        let mut doc = novo_core::Document::default();
+        doc.transact("Page", |tx| tx.add_page("7").map(|_| ()))
+            .unwrap();
+        let spec = generated_page_spec(doc.project(), novo_core::FRONT_GENERATOR).unwrap();
+        assert_eq!(spec.name, "00");
+    }
 
     #[test]
     fn leading_numbers() {

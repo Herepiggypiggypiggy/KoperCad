@@ -88,6 +88,11 @@ PRESETS = {
 }
 
 
+def feeders_title(what, first, count):
+    """"Power: feeders 11 to 13", or "Power: feeder 11" when the page holds one."""
+    return f"{what}: feeder {first}" if count == 1 else f"{what}: feeders {first} to {first + count - 1}"
+
+
 def main(preset, out):
     p = PRESETS[preset]
     if "sections" in p:
@@ -127,7 +132,7 @@ def main(preset, out):
     per = p.get("power_per_page", 3)
     for chunk in range(0, len(feeders), per):  # power pages
         group = feeders[chunk:chunk + per]
-        page = s.page(f"Power: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        page = s.page(feeders_title("Power", chunk + 11, len(group)))
         for j, (kind, name, mp, kont, motor, cab, drive, mm2m, length) in enumerate(group):
             n = chunk + j + 11  # tags from 11: Q0, Q10 and G1 belong to the supply page
             mm2_in = 2.5 if mm2m < 4 else 6.0
@@ -149,7 +154,7 @@ def main(preset, out):
 
     for chunk in range(0, len(feeders), 3):  # control pages: one emergency stop per page
         group = feeders[chunk:chunk + 3]
-        page = s.page(f"Control: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        page = s.page(feeders_title("Control", chunk + 11, len(group)))
         zone = f"S0{chunk // 3 + 1}"
         s.device(s.tag(zone), f"Emergency stop bay {chunk // 3 + 1}", article="ESTOP-22MM-2NC")
         for j, f in enumerate(group):

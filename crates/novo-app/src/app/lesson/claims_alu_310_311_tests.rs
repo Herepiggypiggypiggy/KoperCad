@@ -150,13 +150,13 @@ fn alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail() {
 fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
-    // "The PLC CPU sits in a field of about 85 uT, the planning value is 12.6 uT, rule EMC-19."
+    // "The PLC CPU sits in a field of about 105 uT, the planning value is 12.6 uT, rule EMC-19."
     let f = report
         .findings
         .iter()
         .find(|f| f.rule == "EMC-19" && f.message.contains("=A1+CAB-A1"))
         .expect("the PLC CPU has a field finding");
-    assert!(f.message.contains("about 85.3 µT"), "{}", f.message);
+    assert!(f.message.contains("about 105 µT"), "{}", f.message);
     assert!(
         f.message.contains("planning value is 12.6 µT"),
         "{}",

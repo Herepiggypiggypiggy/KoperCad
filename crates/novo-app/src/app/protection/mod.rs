@@ -1183,9 +1183,9 @@ fn limiter_credit(
                             (model::WITHSTAND_I2T, &row.i2t, 90.0, ""),
                         ] {
                             let id = egui::Id::new(("protection_limiter", row.id, key));
-                            let focused = ui.memory(|m| m.has_focus(id));
+                            let typing = crate::app::inspector::still_typing(ui.ctx(), id);
                             let buffer = buffers.entry((row.id, key)).or_default();
-                            if !focused {
+                            if !typing {
                                 buffer.clone_from(shown);
                             }
                             let response = ui
@@ -1195,7 +1195,13 @@ fn limiter_credit(
                                         .hint_text(hint)
                                         .desired_width(width),
                                 )
-                                .on_hover_text(key);
+                                // The field's name as the Inspector has it, not its key (B7-382).
+                                .on_hover_text(
+                                    crate::app::inspector::DEVICE_INPUTS
+                                        .iter()
+                                        .find(|(k, ..)| *k == key)
+                                        .map_or(key, |(_, label, ..)| *label),
+                                );
                             if response.lost_focus() && buffer.trim() != shown.trim() {
                                 pending.push(Edit::Device(row.id, key, buffer.clone()));
                             }

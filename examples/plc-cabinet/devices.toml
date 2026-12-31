@@ -9,8 +9,8 @@ reason = "exported from a built project: replace with a catalogue part"
 [article.props]
 
 [[article]]
-id = "CABLE-4G0.75-SCREENED"
-description = "Signal cable 4x0.75 mm², screened"
+id = "CABLE-4X0.75"
+description = "Signal cable 4x0.75 mm²"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -403,7 +403,7 @@ article = "CABLE-8X0.75"
 
 [[cable_part]]
 tag = "=PLC-W4"
-article = "CABLE-4G0.75-SCREENED"
+article = "CABLE-4X0.75"
 
 [[card]]
 tag = "=PLC+CAB-A2"

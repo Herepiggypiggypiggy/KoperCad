@@ -410,15 +410,21 @@ impl NovoApp {
         };
         let (mut written, mut kept) = (0, 0);
         let mut names: Vec<String> = Vec::new();
+        let mut already: Vec<String> = Vec::new();
         for c in self.wb.addons.cogs.clone() {
-            if !names.contains(&c.addon_name) {
-                names.push(c.addon_name.clone());
-            }
             if folder.join(&c.file).exists() {
+                if !already.contains(&c.addon_name) {
+                    already.push(c.addon_name.clone());
+                }
                 kept += 1;
             } else if let Ok(cog) = Cog::from_texts(&c.file, &c.toml, &c.st) {
                 match write_cog(&folder, &cog) {
-                    Ok(()) => written += 1,
+                    Ok(()) => {
+                        written += 1;
+                        if !names.contains(&c.addon_name) {
+                            names.push(c.addon_name.clone());
+                        }
+                    }
                     Err(e) => {
                         self.wb.live.cogs.note = clean(&format!("{}: {e}", c.file));
                         return;
@@ -426,15 +432,7 @@ impl NovoApp {
                 }
             }
         }
-        let noun = if written == 1 { "cog" } else { "cogs" };
-        self.wb.live.cogs.note = if kept == 0 {
-            format!("{written} {noun} added from {}", names.join(", "))
-        } else {
-            format!(
-                "{written} {noun} added from {}, {kept} already there",
-                names.join(", ")
-            )
-        };
+        self.wb.live.cogs.note = added_note(written, kept, &names, &already);
         self.wb.live.cogs.reload();
     }
 
@@ -823,5 +821,47 @@ fn monitor(
         });
 }
 
+/// What "Add from add-ons" did. Only an add-on that brought a new cog is named as its source.
+fn added_note(written: usize, kept: usize, names: &[String], already: &[String]) -> String {
+    let noun = |n: usize| if n == 1 { "cog" } else { "cogs" };
+    match (written, kept) {
+        (0, 0) => "No running add-on brings a cog".to_owned(),
+        (0, _) => format!(
+            "Nothing new: {kept} {} from {} already there",
+            noun(kept),
+            already.join(", ")
+        ),
+        (_, 0) => format!(
+            "{written} {} added from {}",
+            noun(written),
+            names.join(", ")
+        ),
+        _ => format!(
+            "{written} {} added from {}, {kept} already there",
+            noun(written),
+            names.join(", ")
+        ),
+    }
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod added_note_tests {
+    use super::added_note;
+
+    #[test]
+    fn only_add_ons_that_brought_a_new_cog_are_named() {
+        let new = ["Slow pickup kit".to_owned()];
+        let old = ["Crane kit".to_owned()];
+        assert_eq!(
+            added_note(1, 2, &new, &old),
+            "1 cog added from Slow pickup kit, 2 already there"
+        );
+        assert_eq!(
+            added_note(0, 2, &[], &old),
+            "Nothing new: 2 cogs from Crane kit already there"
+        );
+    }
+}

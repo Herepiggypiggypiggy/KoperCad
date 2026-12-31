@@ -203,7 +203,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["At the terminals of each drive, because that is where the pulses are made", "At the point of common coupling, where you meet the shared supply", "At the motor terminals"]
-options_nl = ["Op de klemmen van elke aandrijving, want daar worden de pulsen gemaakt", "Op het gemeenschappelijke aansluitpunt (PCC), waar je de gedeelde voeding raakt", "Op de motorklemmen"]
+options_nl = ["Op de klemmen van elke aandrijving, want daar worden de pulsen gemaakt", "Op het aansluitpunt (PCC), waar je de gedeelde voeding raakt", "Op de motorklemmen"]
 answer = 1
 why = "The limit is for the whole installation at the point of common coupling, not for one drive. Several small drives add up there. A stricter row of the limit table applies when the supply is weak compared with your load."
 why_nl = "De grens geldt voor de hele installatie op het gemeenschappelijke aansluitpunt, niet voor één aandrijving. Meerdere kleine aandrijvingen tellen daar op. Een strengere rij van de grenstabel geldt als de voeding zwak is ten opzichte van je belasting."
@@ -255,7 +255,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["The lower reading, because it is the useful current", "The true-RMS reading: it includes harmonic heating", "Either, they agree on a sine"]
-options_nl = ["De lagere waarde, want dat is de nuttige stroom", "De true-RMS-waarde: die bevat de verwarming door harmonischen", "Beide, ze komen overeen bij een sinus"]
+options_nl = ["De lagere waarde, want dat is de nuttige stroom", "De true-RMS-waarde, met harmonischen", "Beide, ze komen overeen bij een sinus"]
 answer = 1
 why = "An average-reading meter is calibrated for a sine and reads low on pulsed current. Breakers, fuses and cables heat with the true RMS value, so derate for harmonic heating and measure with a true-RMS meter at full load."
 why_nl = "Een gemiddeldewaardemeter is voor een sinus geijkt en leest te laag op gepulste stroom. Automaten, smeltveiligheden en kabels verwarmen met de echte RMS-waarde, dus dimensioneer ruimer voor harmonische verwarming en meet met een true-RMS-meter bij volle last."

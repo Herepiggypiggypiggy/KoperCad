@@ -15,10 +15,10 @@
     },
     "properties": {}
   },
-  "next_id": 47,
+  "next_id": 48,
   "parts": [
     {
-      "id": 37,
+      "id": 38,
       "manufacturer": "Siemens",
       "order_number": "5SY6106-7",
       "type_number": "5SY6106",
@@ -26,7 +26,7 @@
       "properties": {}
     },
     {
-      "id": 38,
+      "id": 39,
       "manufacturer": "Siemens",
       "order_number": "3SU1100-0AB20-1CA0",
       "type_number": "3SU1100",
@@ -34,7 +34,7 @@
       "properties": {}
     },
     {
-      "id": 39,
+      "id": 40,
       "manufacturer": "Siemens",
       "order_number": "3SU1100-0AB40-1BA0",
       "type_number": "3SU1100",
@@ -42,7 +42,7 @@
       "properties": {}
     },
     {
-      "id": 40,
+      "id": 41,
       "manufacturer": "Siemens",
       "order_number": "3RU2116-1FB0",
       "type_number": "3RU2116",
@@ -50,7 +50,7 @@
       "properties": {}
     },
     {
-      "id": 41,
+      "id": 42,
       "manufacturer": "Siemens",
       "order_number": "3RT2016-1AP01",
       "type_number": "3RT2016",
@@ -58,7 +58,7 @@
       "properties": {}
     },
     {
-      "id": 42,
+      "id": 43,
       "manufacturer": "Siemens",
       "order_number": "3SU1106-6AA40-1AA0",
       "type_number": "3SU1106",
@@ -99,7 +99,7 @@
       "properties": {}
     },
     {
-      "id": 43,
+      "id": 44,
       "name": "0",
       "title": "Table of contents",
       "kind": {
@@ -114,7 +114,7 @@
       "properties": {}
     },
     {
-      "id": 44,
+      "id": 45,
       "name": "10",
       "title": "Bill of materials",
       "kind": {
@@ -129,7 +129,7 @@
       "properties": {}
     },
     {
-      "id": 45,
+      "id": 46,
       "name": "20",
       "title": "Device list",
       "kind": {
@@ -144,7 +144,7 @@
       "properties": {}
     },
     {
-      "id": 46,
+      "id": 47,
       "name": "30",
       "title": "Wire list",
       "kind": {
@@ -166,7 +166,7 @@
       "description": "Control circuit breaker",
       "kind": "general",
       "parts": [
-        37
+        38
       ],
       "properties": {}
     },
@@ -176,7 +176,7 @@
       "description": "Stop",
       "kind": "general",
       "parts": [
-        38
+        39
       ],
       "properties": {}
     },
@@ -186,7 +186,7 @@
       "description": "Start",
       "kind": "general",
       "parts": [
-        39
+        40
       ],
       "properties": {}
     },
@@ -196,7 +196,7 @@
       "description": "Overload relay, auxiliary contact",
       "kind": "general",
       "parts": [
-        40
+        41
       ],
       "properties": {}
     },
@@ -206,17 +206,17 @@
       "description": "Pump contactor",
       "kind": "general",
       "parts": [
-        41
+        42
       ],
       "properties": {}
     },
     {
-      "id": 31,
+      "id": 32,
       "tag": "=A1+CAB-H1",
       "description": "Pump running lamp",
       "kind": "general",
       "parts": [
-        42
+        43
       ],
       "properties": {}
     }
@@ -540,36 +540,7 @@
       "properties": {}
     },
     {
-      "id": 29,
-      "page": 1,
-      "symbol": "nfpa/connectivity/potential_feed",
-      "placement": {
-        "origin": {
-          "x": 104.0,
-          "y": 40.0
-        },
-        "rotation": "0",
-        "mirrored": false
-      },
-      "role": {
-        "type": "potential_feed",
-        "potential": 2
-      },
-      "pins": [
-        {
-          "name": "1",
-          "offset": {
-            "x": 0.0,
-            "y": 8.0
-          },
-          "direction": "down"
-        }
-      ],
-      "bridges": [],
-      "properties": {}
-    },
-    {
-      "id": 30,
+      "id": 31,
       "page": 1,
       "symbol": "nfpa/contacts/no",
       "placement": {
@@ -613,7 +584,7 @@
       "properties": {}
     },
     {
-      "id": 32,
+      "id": 33,
       "page": 1,
       "symbol": "nfpa/signalling/lamp_green",
       "placement": {
@@ -626,7 +597,7 @@
       },
       "role": {
         "type": "device",
-        "device": 31,
+        "device": 32,
         "main": true
       },
       "pins": [
@@ -651,7 +622,7 @@
       "properties": {}
     },
     {
-      "id": 33,
+      "id": 34,
       "page": 1,
       "symbol": "nfpa/connectivity/potential_feed",
       "placement": {
@@ -696,6 +667,14 @@
         "x": 40.0,
         "y": 128.0
       }
+    },
+    {
+      "id": 20,
+      "page": 1,
+      "position": {
+        "x": 40.0,
+        "y": 60.0
+      }
     }
   ],
   "wires": [
@@ -719,12 +698,29 @@
       "properties": {}
     },
     {
-      "id": 20,
+      "id": 21,
       "page": 1,
       "from": {
         "type": "pin",
         "symbol": 6,
         "pin": 1
+      },
+      "to": {
+        "type": "junction",
+        "junction": 20
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 22,
+      "page": 1,
+      "from": {
+        "type": "junction",
+        "junction": 20
       },
       "to": {
         "type": "pin",
@@ -738,7 +734,7 @@
       "properties": {}
     },
     {
-      "id": 21,
+      "id": 23,
       "page": 1,
       "from": {
         "type": "pin",
@@ -756,7 +752,7 @@
       "properties": {}
     },
     {
-      "id": 22,
+      "id": 24,
       "page": 1,
       "from": {
         "type": "junction",
@@ -774,7 +770,7 @@
       "properties": {}
     },
     {
-      "id": 23,
+      "id": 25,
       "page": 1,
       "from": {
         "type": "junction",
@@ -797,7 +793,7 @@
       "properties": {}
     },
     {
-      "id": 24,
+      "id": 26,
       "page": 1,
       "from": {
         "type": "pin",
@@ -815,7 +811,7 @@
       "properties": {}
     },
     {
-      "id": 25,
+      "id": 27,
       "page": 1,
       "from": {
         "type": "pin",
@@ -838,7 +834,7 @@
       "properties": {}
     },
     {
-      "id": 26,
+      "id": 28,
       "page": 1,
       "from": {
         "type": "junction",
@@ -856,7 +852,7 @@
       "properties": {}
     },
     {
-      "id": 27,
+      "id": 29,
       "page": 1,
       "from": {
         "type": "pin",
@@ -875,7 +871,7 @@
       "properties": {}
     },
     {
-      "id": 28,
+      "id": 30,
       "page": 1,
       "from": {
         "type": "pin",
@@ -911,35 +907,15 @@
       "properties": {}
     },
     {
-      "id": 34,
-      "page": 1,
-      "from": {
-        "type": "pin",
-        "symbol": 29,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 30,
-        "pin": 0
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
       "id": 35,
       "page": 1,
       "from": {
-        "type": "pin",
-        "symbol": 30,
-        "pin": 1
+        "type": "junction",
+        "junction": 20
       },
       "to": {
         "type": "pin",
-        "symbol": 32,
+        "symbol": 31,
         "pin": 0
       },
       "route": [],
@@ -953,12 +929,31 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 32,
+        "symbol": 31,
         "pin": 1
       },
       "to": {
         "type": "pin",
         "symbol": 33,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 37,
+      "page": 1,
+      "from": {
+        "type": "pin",
+        "symbol": 33,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 34,
         "pin": 0
       },
       "route": [

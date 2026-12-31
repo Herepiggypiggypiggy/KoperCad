@@ -78,3 +78,5 @@ try click_text "Next" #2
 wait 12
 shot 99-finished
 check_layout
+try click_text "Next"
+wait 12

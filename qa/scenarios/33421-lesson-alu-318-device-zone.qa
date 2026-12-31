@@ -1,4 +1,5 @@
 @title Lesson walk by real input: Hazardous areas: zone and marking on the devices (alu-318-device-zone)
+@auto_next
 @area Learn
 # Started from `kopercad-cli lesson qa alu-318-device-zone`, then hand-finished: the three Inspector entries are typed by hand (AL-22).
 click_text "Learn…"

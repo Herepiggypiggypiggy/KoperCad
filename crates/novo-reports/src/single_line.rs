@@ -771,9 +771,10 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
             Some(k) => format!("Ik max {} kA", fmt(k)),
             None => "Ik max n/a".to_owned(),
         };
+        // Below the name, which takes two lines for a long project.
         c.text(
             x + pad,
-            y + 0.6 + 2.0 * line_h,
+            y + 0.6 + below * line_h,
             tw,
             line_h,
             &ik,
@@ -783,7 +784,7 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
         );
         c.text(
             x + pad,
-            y + 0.6 + 3.0 * line_h,
+            y + 0.6 + (below + 1.0) * line_h,
             tw,
             line_h,
             &current_line(node),
@@ -847,10 +848,9 @@ fn link_lines(link: &Link) -> Vec<String> {
     } else {
         format!("{cable} {section}")
     });
-    let length = link
-        .length_m
-        .value
-        .map_or("no length".to_owned(), |l| format!("{} m", fmt(l)));
+    let length = link.length_m.value.map_or("no length".to_owned(), |l| {
+        format!("{} m{}", fmt(l), mark(link.length_m.origin))
+    });
     out.push(match link.iz_a.value {
         Some(iz) => format!("{length}  Iz {} A{}", fmt(iz), mark(link.iz_a.origin)),
         None => length,

@@ -441,6 +441,35 @@ enum End {
     Unsupported,
 }
 
+/// The motion a page belongs to, as its design names it.
+fn motion_of(page: &Page) -> Option<&'static str> {
+    ["bridge", "crab", "hoist"]
+        .into_iter()
+        .find(|m| page.module.contains(m))
+}
+
+/// The current a motion's motor breaker is set to, for the breaker that protects the whole motion:
+/// the figure its design decided. A page with a second motor breaker (main and fine-lift motor) is
+/// left unstated, because the design does not give each breaker its own figure.
+fn motor_setting(project: &CraneProject, page: &Page, device: &Device) -> Option<f64> {
+    if device.slot != "breaker.mpcb" || !["Q1", "Qd", "Qh"].contains(&device.id.as_str()) {
+        return None;
+    }
+    if page.devices.iter().any(|d| d.id == "Q2") {
+        return None;
+    }
+    let motion = motion_of(page)?;
+    let decision = &project
+        .decisions
+        .iter()
+        .find(|d| d.crane == page.crane && d.motion == motion)?
+        .decision;
+    decision
+        .get("protection_setting_a")
+        .or_else(|| decision.get("feed_breaker_setting_a"))?
+        .number
+}
+
 /// The section of a motion's power wire, from the wire size its design derived from the protection
 /// setting (our estimate): the wire has a power pin of a breaker, contactor, drive, main switch or
 /// motor at one end and a power pin or a terminal, rail or interruption at the other. Control wires
@@ -1169,9 +1198,12 @@ pub fn emit(
                 } else {
                     format!("text_props = {{ {} }}\n", text_props.join(", "))
                 };
+                let props = motor_setting(project, page, d)
+                    .map(|a| format!("props = {{ setting_a = {a:?} }}\n"))
+                    .unwrap_or_default();
                 let _ = writeln!(
                     devices,
-                    "[[device]]\ntag = {}\ndescription = {}\n{article}{connector}{text_props}",
+                    "[[device]]\ntag = {}\ndescription = {}\n{article}{connector}{text_props}{props}",
                     q(&tag),
                     q(&d.note)
                 );
@@ -1343,8 +1375,14 @@ pub fn emit(
             let cable_tag = w.cable.as_deref().and_then(|key| {
                 let class = key.split(':').next().unwrap_or_default();
                 let of_class: Vec<_> = page_cables.iter().filter(|c| c.class == class).collect();
-                let c = of_class
-                    .get((w.cable_n.max(1) - 1) as usize)
+                // Several cables of one class on a page (two motors of one hoist): a wire that
+                // names the terminal device of one of them (`M:Xm2`) is a core of that cable.
+                let by_device = key
+                    .split_once(':')
+                    .filter(|_| w.cable_n == 0)
+                    .and_then(|(_, dev)| of_class.iter().find(|c| c.from == dev));
+                let c = by_device
+                    .or_else(|| of_class.get((w.cable_n.max(1) - 1) as usize))
                     .or(of_class.last())?;
                 (!c.name.is_empty()).then(|| {
                     (

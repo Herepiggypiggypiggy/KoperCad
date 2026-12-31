@@ -82,3 +82,54 @@ fn a_generated_project_runs_its_follow_up_once_it_has_landed() {
     }
     assert!(landed.get());
 }
+
+/// A kit build that fails or panics on the worker says so, leaves the open project as it was and
+/// does not run what was meant to follow.
+#[test]
+fn a_failed_or_panicking_build_keeps_the_open_project_and_says_so() {
+    type Build = fn(&mut novo_core::Document) -> novo_core::Result<novo_core::ChangeSet>;
+    let fails: Build = |_| Err(novo_core::ModelError::InfoConflict);
+    let panics: Build = |_| panic!("a builder bug");
+    for (build, said) in [
+        (fails, "no longer matches the project"),
+        (panics, "the build stopped without an answer"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app
+            .start_example_job("Roller door", door::build_door_example, "Welcome");
+        land(&mut d, &ctx);
+        let pages = d.doc().project().pages().count();
+
+        let followed = std::rc::Rc::new(std::cell::Cell::new(false));
+        let seen = followed.clone();
+        crate::app::example::FORCE_BACKGROUND.with(|f| f.set(true));
+        d.app
+            .open_built_then("Generated", build, "Welcome", false, move |_| {
+                seen.set(true)
+            });
+        crate::app::example::FORCE_BACKGROUND.with(|f| f.set(false));
+        land(&mut d, &ctx);
+
+        assert_eq!(d.doc().project().pages().count(), pages);
+        assert!(!followed.get(), "nothing follows a build that did not land");
+        let last = d.app.messages().last().expect("a message");
+        assert!(
+            last.text.starts_with("Could not draw Generated:") && last.text.contains(said),
+            "{}",
+            last.text
+        );
+    }
+}
+
+fn land(d: &mut Drive, ctx: &eframe::egui::Context) {
+    for _ in 0..600 {
+        d.app.poll_example_job(ctx);
+        if d.app.example_job.is_none() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    panic!("the build never finished");
+}

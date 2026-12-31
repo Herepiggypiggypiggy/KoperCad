@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use novo_core::{Document, Endpoint, Project};
 use novo_sim::inject::{Defect, DefectSet};
 use novo_sim::measure::{Quantity, Reading, take};
+use novo_sim::walkthrough::{Action, Check, Verdict, Walkthrough, run};
 use novo_sim::{Clock, PoleState, rest_state};
 
 fn example(id: &str) -> Project {
@@ -96,6 +97,47 @@ fn the_interlock_lesson_says_only_the_interlock_reads_open() {
     assert!(!read(&p, fault(), Quantity::Resistance, "-S3:11", "-S3:12").open);
     assert!(!read(&p, fault(), Quantity::Resistance, "-Q1:11", "-Q1:12").open);
     assert!(read(&p, fault(), Quantity::Resistance, "-K2:11", "-K2:12").open);
+}
+
+/// B7-673: after the down button, -K2 holds itself in until stop, so the interlock lesson has the
+/// learner press stop before it meters the contacts "with -K2 released".
+#[test]
+fn the_interlock_lesson_says_down_holds_itself_in_until_stop_drops_it() {
+    let p = example("roller-door");
+    let press = |device: &str, operated: bool| Action::Operate {
+        device: device.into(),
+        pin: None,
+        operated,
+    };
+    let coil = |on: bool| Action::Expect {
+        check: Check::Coil {
+            device: "-K2".into(),
+            on,
+        },
+    };
+    let w = Walkthrough::new("down seals in")
+        .at(
+            0.1,
+            Action::Inject {
+                with: stuck("-K2", Some("11")),
+            },
+        )
+        .at(0.3, press("-S2", true))
+        .at(0.7, press("-S2", false))
+        .at(1.2, coil(true))
+        .at(1.5, press("-S3", true))
+        .at(1.9, press("-S3", false))
+        .at(2.5, coil(false));
+    let report = run(&p, &w);
+    for step in &report.steps {
+        assert_ne!(
+            step.verdict,
+            Verdict::Fail,
+            "{}: {}",
+            step.label,
+            step.detail
+        );
+    }
 }
 
 #[test]

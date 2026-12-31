@@ -36,16 +36,16 @@ check_layout
 note step 4 excluded
 expect "What does the picture exclude?"
 shot 04-excluded
-click_text "The stop button is open"
+click_text "The overload relay has tripped"
 wait 12
 check_layout
 wait_s 2
 try click_text "Next"
 wait 12
-note step 5 relay
-expect "What would separate the relay?"
-shot 05-relay
-click_text "The position of the relay's trip indicator and reset button"
+note step 5 dark wire
+expect "What if wire 18 had been dark?"
+shot 05-dark-wire
+click_text "At the overload relay -F2: its contact 95-96 and trip indicator"
 wait 12
 check_layout
 wait_s 2
@@ -63,7 +63,7 @@ wait 12
 note step 7 conclusion
 expect "Write only what you can support"
 shot 07-conclusion
-click_text "The path is open at or just before the coil; coil, terminal and relay are not yet told apart"
+click_text "Voltage reaches the coil on wire 18; winding and terminal are not yet told apart"
 wait 12
 check_layout
 wait_s 2
@@ -86,12 +86,18 @@ click 1061 72
 wait 8
 ensure_visible "Repair this device" "Defects and walk-throughs"
 wait 6
+# Fold Live potentials so the Defects card has room for its field.
+click_text "Live potentials"
+wait 8
+scroll 1200 640 -150
+wait 8
+shot 08-field
 click_anchor defects.guess
 wait 6
 text "-K1"
 wait 6
 wait 6
-click_text "Repair this device"
+click_anchor defects.repair_device
 wait 20
 shot 08-repaired
 note step 9 prove

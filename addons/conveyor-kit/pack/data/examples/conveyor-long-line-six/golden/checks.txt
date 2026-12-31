@@ -1,1 +1,2 @@
-
+Info check.not_checked: 6 devices not checked for earth fault: wires without length or cross-section
+Info check.not_checked: 7 devices not checked for cable rating: no installation method on the wires

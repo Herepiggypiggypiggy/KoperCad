@@ -69,11 +69,11 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**), then stop (**-S0**). Watch the coil **-K1** and then the voltage on the motor **-M1**.
+Press start (**-S1**), then stop (**-S0**). Watch the coil **-K1** and then the voltage on the motor **-M1** (printed **=A1+FLD-M1**).
 If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
-Druk op start (**-S1**) en dan op stop (**-S0**). Kijk naar de spoel **-K1** en daarna naar de spanning op de motor **-M1**.
+Druk op start (**-S1**) en dan op stop (**-S0**). Kijk naar de spoel **-K1** en daarna naar de spanning op de motor **-M1** (afgedrukt als **=A1+FLD-M1**).
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 

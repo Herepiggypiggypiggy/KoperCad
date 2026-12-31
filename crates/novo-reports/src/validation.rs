@@ -158,7 +158,7 @@ mod tests {
                         expected: "The machine stops.".into(),
                         pre_test: "The safe state is reached.".into(),
                         status: "Passed".into(),
-                        by: "TV".into(),
+                        by: "AB".into(),
                         date: "2026-12-10".into(),
                         measured: "38 ms".into(),
                         note: String::new(),
@@ -193,7 +193,7 @@ mod tests {
         for needle in [
             "1. Trigger",
             "Operate -S0 while the machine runs",
-            "by TV on 2026-12-10; measured 38 ms",
+            "by AB on 2026-12-10; measured 38 ms",
             "Outdated, test again",
             "1 of 2 tests passed or explained",
             "Not complete",

@@ -230,7 +230,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["Yes: it is only a contact, so the hub input reads it like any other", "No: IO-Link is no safety bus, keep safety on safety channels", "Yes, as long as the cable is shielded and short"]
-options_nl = ["Ja: het is maar een contact, dus de hubingang leest het als elk ander", "Nee: IO-Link is geen veiligheidsbus, houd veiligheid op veiligheidskanalen", "Ja, zolang de kabel afgeschermd en kort is"]
+options_nl = ["Ja: het is maar een contact, dus de hubingang leest het als elk ander", "Nee: IO-Link is geen veiligheidsbus, gebruik veiligheidskanalen", "Ja, zolang de kabel afgeschermd en kort is"]
 answer = 1
 why = "IO-Link as such carries no safety rating. Emergency stop, guard doors and other safety signals stay on their own safe channels (the safety courses show how). Use IO-Link for plain sensors, smart sensors and valve blocks that are not part of a safety function."
 why_nl = "IO-Link als zodanig heeft geen veiligheidswaardering. Noodstop, afschermingen en andere veiligheidssignalen blijven op hun eigen veilige kanalen (de veiligheidscursussen laten zien hoe). Gebruik IO-Link voor gewone sensoren, slimme sensoren en ventielblokken die geen deel van een veiligheidsfunctie zijn."

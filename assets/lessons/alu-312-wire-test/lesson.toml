@@ -69,10 +69,10 @@ id = "count"
 title = "The count and the dead wires"
 title_nl = "De telling en de dode draden"
 text = """
-The top line counts the wires of the drawing: tested and missed. A red line under it names the wires nobody measured yet, the dead wire check. The sheet is finished only when that line turns green.
+The top line counts the wires of the drawing: tested and missed. A red line under it counts the wires nobody measured yet, the dead wire check. The sheet is finished only when that line turns green.
 """
 text_nl = """
-De bovenste regel telt de draden van de tekening: getest en afwijkend. Een rode regel eronder noemt de draden die nog niemand mat, de dode-draadcontrole. Het blad is pas klaar als die regel groen wordt.
+De bovenste regel telt de draden van de tekening: getest en afwijkend. Een rode regel eronder telt de draden die nog niemand mat, de dode-draadcontrole. Het blad is pas klaar als die regel groen wordt.
 """
 point = { ui = "commissioning.test" }
 

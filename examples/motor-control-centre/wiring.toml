@@ -468,19 +468,19 @@ via = [[116.0, 78.0]]
 page = "3"
 from = "s178:2"
 to = "s190:1"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"
 from = "s178:4"
 to = "s192:1"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"
 from = "s178:6"
 to = "s194:1"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"

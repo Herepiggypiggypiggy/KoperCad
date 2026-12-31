@@ -2,10 +2,10 @@ schema = 1
 
 [module]
 id = "building.meter-cabinet"
-version = "0.1.0"
+version = "0.3.0"
 name = "Meter and main switch cabinet"
 kit = "building-kit"
-kit_version = "0.1.0"
+kit_version = "0.3.0"
 domain = "building"
 
 [module.wizard_defaults]

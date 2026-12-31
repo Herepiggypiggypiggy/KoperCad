@@ -72,6 +72,7 @@ const DATA_GAPS: &[ProblemKind] = &[
     ProblemKind::UnsizedDuct,
     ProblemKind::DepthUnknown,
     ProblemKind::UnplacedDevice,
+    ProblemKind::NotChecked,
 ];
 
 /// Every family. The last one takes whatever no other family names, so no
@@ -91,7 +92,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::GuessedWire,
             ProblemKind::CableText,
         ],
-        source: "Wire and cable properties (cross-section, installation method, insulation, grouping, ambient), device ratings, and the ampacity tables built into KoperCAD (IEC 60364-5-52 layout, and a separate IEC 60204-1 Table 6 style table for the thinner-than-device check).",
+        source: "Wire and cable properties (cross-section, installation method, insulation, grouping, ambient), device ratings, and the ampacity tables built into KoperCAD (IEC 60364-5-52 layout, and a separate IEC 60204-1 Table 6 style table for the thinner-than-device check; its rows for 50 and 70 mm2 are our own calculation).",
         assumptions: "The ampacity tables are planning values entered without the licensed text. A wire with no stated cross-section is routed with a default size and flagged, never judged. Installation method defaults to the project setting; where none is stated the table check says not checkable. Voltage drop uses the project limit (default 5 %), the nominal voltage of the device's network and the distance a device states; plant data (networks, frequency, zones, IP class) is checked against the parts.",
         reliance: Reliance::Planning,
         fix: "Open the Calculations window or select the wire: set the cross-section and installation method in the Inspector, or change the protective device rating.",
@@ -101,6 +102,7 @@ pub static FAMILIES: &[Family] = &[
         title: "Protection",
         what: "Devices can break the available short-circuit current, wires survive the let-through energy of their protective device, an earth fault disconnects in time, and a motor starter's relay, contactor and fuse suit the motor.",
         kinds: &[
+            ProblemKind::NotChecked,
             ProblemKind::ShortCircuit,
             ProblemKind::ThermalWithstand,
             ProblemKind::DisconnectionTime,
@@ -137,7 +139,11 @@ pub static FAMILIES: &[Family] = &[
         id: "safety-functions",
         title: "Safety functions",
         what: "Each safety function reaches the performance level its risk graph requires, and every block of it is bound to a device that states reliability data.",
-        kinds: &[ProblemKind::SafetyLevelNotMet, ProblemKind::SafetyBinding],
+        kinds: &[
+            ProblemKind::SafetyLevelNotMet,
+            ProblemKind::SafetyBinding,
+            ProblemKind::DeadSafetyOutput,
+        ],
         source: "The safety functions entered in the Safety functions window (risk graph, duty, blocks, category, DCavg, CCF) and the MTTFd and PFHd stated on the bound devices or their parts.",
         assumptions: "A calculation aid, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1. Validation, systematic failures and software are not covered. Check functions that matter with SISTEMA and have them assessed by a competent person.",
         reliance: Reliance::Model,
@@ -412,7 +418,7 @@ fn examined(project: &Project, id: &str) -> usize {
         "wire-sizing" | "colours" => project.wires().count(),
         "protection" => project
             .devices()
-            .filter(|d| project.rated_current_a(d.id).is_some())
+            .filter(|d| crate::calc_checks::rating_a(project, d.id).is_some())
             .count(),
         "safety-functions" => safety_fn::functions(project).len(),
         "heat" => project.devices().count(),
@@ -467,7 +473,7 @@ fn missing(project: &Project, id: &str, heat: Option<&HeatFact>) -> Vec<String> 
             if project.devices().count() > 0
                 && project
                     .devices()
-                    .all(|d| project.rated_current_a(d.id).is_none())
+                    .all(|d| crate::calc_checks::rating_a(project, d.id).is_none())
             {
                 out.push("No device states a rated current, so no protective device was examined".to_owned());
             }

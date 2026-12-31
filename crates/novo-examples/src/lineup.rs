@@ -95,6 +95,23 @@ pub struct FeederGroup {
     pub cable_length_m: f64,
 }
 
+/// Sizes and breaker setting of one feeder group, by the group's name, where
+/// the shipped example states them: what the wire sizing asks for once the
+/// circuits sharing a duct are counted. A group with none is drawn at the
+/// planning sizes of its motor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FeederPlan {
+    pub group: &'static str,
+    /// Wires up to the contactor or drive (and to the terminals of a direct start), mm2.
+    pub supply_mm2: f64,
+    /// Wires to the motor and the motor cable, mm2.
+    pub motor_mm2: f64,
+    /// The planning cable article and its description, where it is not the kind's own.
+    pub cable: Option<(&'static str, &'static str)>,
+    /// What the motor protection breaker is set to, A.
+    pub setting_a: Option<f64>,
+}
+
 /// Which incoming switch the lineup has.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Incomer {
@@ -128,19 +145,27 @@ impl Default for CabinetIntent {
     }
 }
 
-/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
-fn control_breaker(supply_ka: f64) -> String {
-    let ka = breaking_class_ka(supply_ka);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
-}
+/// The breaking capacity of the generic control supply breaker, kA. It belongs to the part, so
+/// it does not follow the supply.
+const CONTROL_BREAKER_KA: f64 = 10.0;
 
-/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
-/// the next usual class, 10 kA at the least.
-fn breaking_class_ka(supply_ka: f64) -> f64 {
-    [10.0, 15.0, 25.0, 36.0, 50.0]
-        .into_iter()
-        .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0)
+/// The control supply breaker's article number and description. On a supply above what the
+/// generic breaker breaks, a different article is drawn that states no rating: the check then
+/// says it is not known, until a real breaker is chosen (PW-B-041).
+fn control_breaker(supply_ka: f64) -> (&'static str, String) {
+    if supply_ka <= CONTROL_BREAKER_KA {
+        let ka = CONTROL_BREAKER_KA;
+        (
+            "MCB-2P-C6",
+            format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA"),
+        )
+    } else {
+        (
+            "MCB-2P-C6-HBC",
+            "Miniature circuit breaker 2 pole, C 6 A, high breaking capacity type to be chosen"
+                .to_owned(),
+        )
+    }
 }
 
 /// A whole one-enclosure lineup.
@@ -166,8 +191,24 @@ pub struct Lineup {
     pub busbar_a: f64,
     /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+    /// Stated sizes and breaker settings by feeder group.
+    pub plan: Vec<FeederPlan>,
     /// Reserved feeder places of a one-enclosure lineup, drawn as blank modules.
     pub spares: usize,
+    /// Feeders a controller elsewhere starts or reads.
+    pub remote: Vec<RemoteFeeder>,
+}
+
+/// The signals between one feeder and a controller, each named for the continuation points
+/// that carry it to the controller's pages.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RemoteFeeder {
+    /// The feeder's name.
+    pub feeder: String,
+    /// The controller's run command: an interface relay starts the feeder on Auto.
+    pub run: Option<String>,
+    /// The contactor's feedback contact to the controller.
+    pub feedback: Option<String>,
 }
 
 /// One enclosure of a lineup.
@@ -327,6 +368,7 @@ fn group(count: usize, name: &str, kind: FeederKind, cable_length_m: f64) -> Fee
 /// The production hall MCC: 21 feeders, 125 A incomer, 25 kA.
 pub fn hall() -> Lineup {
     Lineup {
+        remote: Vec::new(),
         id: "production-hall-mcc".into(),
         name: "Production hall MCC (example)".into(),
         description: "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor \
@@ -361,6 +403,39 @@ lengths are planning values to replace with your own. Illustration only, not a v
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: vec![
+            FeederPlan {
+                group: "Conveyor",
+                supply_mm2: 4.0,
+                motor_mm2: 4.0,
+                cable: Some(("CABLE-4G4", "Motor cable 4G4 mm\u{b2}")),
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Extraction fan",
+                supply_mm2: 2.5,
+                motor_mm2: 2.5,
+                cable: Some(("CABLE-4G2.5", "Motor cable 4G2.5 mm\u{b2}")),
+                setting_a: Some(8.5),
+            },
+            FeederPlan {
+                group: "Process pump",
+                supply_mm2: 4.0,
+                motor_mm2: 1.5,
+                cable: None,
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Blower",
+                supply_mm2: 10.0,
+                motor_mm2: 10.0,
+                cable: Some((
+                    "CABLE-4G10-SCREENED",
+                    "Motor cable 4G10 mm\u{b2} plus screen, for frequency drives",
+                )),
+                setting_a: None,
+            },
+        ],
         spares: 0,
     }
 }
@@ -385,6 +460,7 @@ fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> Sec
 /// The process site: ten enclosures, 51 motors (24 on drives), PLC section, 400 A incomer, 50 kA.
 pub fn process_site() -> Lineup {
     Lineup {
+        remote: Vec::new(),
         id: "process-site".into(),
         name: "Process site (example)".into(),
         description: r#"A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) and a safety relay section (one two-channel emergency stop chain per plant area, a manual reset and two redundant contactors that drop the area's control supply) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB11), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration, not a safety design."#
@@ -453,6 +529,7 @@ pub fn process_site() -> Lineup {
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: Vec::new(),
         spares: 0,
     }
 }
@@ -483,6 +560,8 @@ struct Elem {
     card: Option<String>,
     channel: Option<String>,
     signal: Option<String>,
+    /// Order number of the terminal block where it is not the strip's.
+    part: Option<String>,
     /// The words of a `text` element.
     text: Option<String>,
     at: (f64, f64),
@@ -549,6 +628,8 @@ struct Block {
     page: String,
     strip: String,
     mm2: f64,
+    /// Rating of the main switch behind the supply terminals, A.
+    protection_a: Option<f64>,
 }
 
 /// The drawing state: what the Python `Spec` helper holds.
@@ -562,6 +643,10 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// Strips whose cable no terminal block holds: it lands on the device.
+    direct_strips: Vec<String>,
+    /// The rating of the protection in front of the feeder being drawn, A.
+    feeder_a: Option<f64>,
     /// The largest conductor on a strip, where it needs more than the usual block.
     strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
@@ -597,6 +682,8 @@ impl Draft {
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
+            direct_strips: Vec::new(),
+            feeder_a: None,
             strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
@@ -658,6 +745,7 @@ impl Draft {
             card: None,
             channel: None,
             signal: None,
+            part: None,
             text: None,
             at,
             down: false,
@@ -701,6 +789,39 @@ impl Draft {
         }
         let id = e.id.clone();
         self.elements.push(e);
+        id
+    }
+
+    /// [`Draft::term`] for a terminal of the feeder being drawn: the block that holds the
+    /// conductor `mm2` and the rating of its protection (`novo_parts::pick_terminal`), where that
+    /// is not the strip's standard UT 2,5.
+    fn term_sized(
+        &mut self,
+        page: &str,
+        strip: &str,
+        name: &str,
+        at: (f64, f64),
+        pe: bool,
+        mm2: f64,
+    ) -> String {
+        let id = self.term(page, strip, name, at, pe);
+        if self.feeder_a.is_none() {
+            return id;
+        }
+        let kind = if pe {
+            novo_core::TerminalKind::ProtectiveEarth
+        } else {
+            novo_core::TerminalKind::Feedthrough
+        };
+        // A PE terminal is sized by its conductor alone.
+        let amps = if pe { None } else { self.feeder_a };
+        if let Some(size) = novo_parts::pick_terminal(mm2, amps)
+            && size.type_number != "UT 2,5"
+            && let Some(order) = size.order_number(kind)
+            && let Some(e) = self.elements.last_mut()
+        {
+            e.part = Some(order.to_owned());
+        }
         id
     }
 
@@ -795,6 +916,22 @@ impl Draft {
             loss_w,
             props: props.to_vec(),
         });
+    }
+
+    /// A device at `+FLD` is out on the machine. Motors and actuators are
+    /// read so from their letter code; a switch or a reactor there has to say
+    /// it, or it is listed and placed as a part of the cabinet. Pilot devices
+    /// (S, H, P) are left to the door rules.
+    fn field_devices_stay_in_the_field(&mut self) {
+        for d in &mut self.devices {
+            let code = d.tag.rsplit('-').next().unwrap_or("");
+            if d.tag.contains("+FLD-")
+                && !code.starts_with(['M', 'Y', 'S', 'H', 'P'])
+                && !d.text_props.iter().any(|(k, _)| *k == "mounting_site")
+            {
+                d.text_props.push(("mounting_site", "field"));
+            }
+        }
     }
 
     fn device(&mut self, tag: String, description: String, part: Part) {
@@ -1013,16 +1150,24 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 160.0), motor_tag);
         for (i, term) in t.iter().take(3).enumerate() {
             s.wire(
@@ -1076,16 +1221,24 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
         for (i, pin) in ["2T1", "4T2", "6T3"].iter().enumerate() {
             s.wire(
@@ -1147,17 +1300,32 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
-        let tsh = s.term(page, strip, &format!("{n}SH"), (x0 + 32.0, ty), true);
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
+        let tsh = s.term_sized(
+            page,
+            strip,
+            &format!("{n}SH"),
+            (x0 + 32.0, ty),
+            true,
+            mm2_motor,
+        );
         let fsh = s.feed(page, "PE", (x0 + 32.0, 148.0), true);
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
         for (i, pin) in ["U", "V", "W"].iter().enumerate() {
@@ -1224,6 +1392,7 @@ fn control_column(
     zone: &str,
     s0_pins: (&str, &str),
     pot: &str,
+    auto: bool,
 ) {
     let rel = format!("K{n}8");
     s.release_relay(s.tag(&rel), n);
@@ -1270,22 +1439,48 @@ fn control_column(
         (xr, 72.0),
         s.tag(&format!("S{n}2")),
     );
+    // With a controller, the selector's break contact keeps the hold contact out on Auto, so
+    // the controller's relay both starts and stops the motor.
+    let below = if auto { 24.0 } else { 0.0 };
+    let hand = auto.then(|| {
+        s.sym(
+            page,
+            "iec/contacts/nc",
+            (xr + 16.0, 72.0),
+            s.tag(&format!("S{n}3")),
+        )
+    });
     let hold = s.sym(
         page,
         "iec/contacts/no",
-        (xr + 16.0, 72.0),
+        (xr + 16.0, 72.0 + below),
         s.tag(&format!("K{n}")),
     );
-    let j4 = s.junction(page, (xr, 96.0));
+    let plc = auto.then(|| {
+        let on = s.sym(
+            page,
+            "iec/contacts/no",
+            (xr + 36.0, 72.0),
+            s.tag(&format!("S{n}3")),
+        );
+        let relay = s.sym(
+            page,
+            "iec/contacts/no",
+            (xr + 36.0, 96.0),
+            s.tag(&format!("K{n}9")),
+        );
+        (on, relay)
+    });
+    let j4 = s.junction(page, (xr, 96.0 + below));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (xr, 112.0),
+        (xr, 112.0 + below),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed_dir(page, "0V", (xr, 132.0), false, true);
+    let f0 = s.feed_dir(page, "0V", (xr, 132.0 + below), false, true);
 
-    let xl = x0 + 84.0;
+    let xl = x0 + if auto { 104.0 } else { 84.0 };
     let l24 = s.feed(page, "+24V", (xl, 24.0), false);
     let lk = s.sym(page, "iec/contacts/no", (xl, 40.0), s.tag(&format!("K{n}")));
     let lamp = s.sym(
@@ -1312,9 +1507,27 @@ fn control_column(
     w(s, format!("{f24b}:1"), format!("{rrun}:23"), &[]);
     w(s, format!("{rrun}:24"), j3.clone(), &[]);
     w(s, j3.clone(), format!("{start}:13"), &[]);
-    w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
-    w(s, format!("{start}:14"), j4.clone(), &[]);
-    w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+    match (hand, plc) {
+        (Some(hand), Some((on, relay))) => {
+            let j5 = s.junction(page, (xr + 16.0, 64.0));
+            let j6 = s.junction(page, (xr + 16.0, 120.0));
+            w(s, j3, j5.clone(), &[]);
+            w(s, j5.clone(), format!("{hand}:11"), &[]);
+            w(s, format!("{hand}:12"), format!("{hold}:13"), &[]);
+            w(s, format!("{hold}:14"), j6.clone(), &[]);
+            w(s, j5, format!("{on}:23"), &[(xr + 36.0, 64.0)]);
+            w(s, format!("{on}:24"), format!("{relay}:13"), &[]);
+            w(s, format!("{relay}:14"), j6.clone(), &[(xr + 36.0, 120.0)]);
+            w(s, j6, j4.clone(), &[]);
+            w(s, format!("{start}:14"), j4.clone(), &[]);
+        }
+        // The wire order of a feeder with local control only is part of the shipped examples.
+        _ => {
+            w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
+            w(s, format!("{start}:14"), j4.clone(), &[]);
+            w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+        }
+    }
     w(s, j4, format!("{coil}:A1"), &[]);
     w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
@@ -1322,7 +1535,13 @@ fn control_column(
     w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
 }
 
-fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
+fn feeder_devices(
+    s: &mut Draft,
+    n: usize,
+    k: &FeederKind,
+    name: &str,
+    setting_a: Option<f64>,
+) -> Result<(), LineupError> {
     let part = |key: &str| match sizing::article_id(key) {
         Some(id) => Ok(Part::Article(id.to_owned())),
         None => cat(key).map(Part::Catalog),
@@ -1349,6 +1568,17 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
             format!("{name} contactor"),
             part(k.contactor)?,
         );
+    }
+    // The breaker that was just added is set where the plan says so.
+    if let Some(a) = setting_a
+        && let Some(q) = s
+            .devices
+            .iter_mut()
+            .rev()
+            .find(|d| d.tag.ends_with(&format!("-Q{n}")))
+    {
+        q.description = format!("{}, set to {} A", q.description, num(a));
+        q.num_props.push(("setting_a", a));
     }
     if let Some(d) = k.drive {
         s.device(
@@ -1388,6 +1618,22 @@ fn zone_tag(bay: usize) -> String {
 }
 
 /// One direct-on-line or drive feeder on a power page: drawing, motor cable and devices.
+/// The rating in A of the motor protection breaker a planning key names (`MPCB-32A`,
+/// `mpcb_10`, `mpcb25`).
+fn breaker_a(key: &str) -> Option<f64> {
+    let id = sizing::article_id(key).unwrap_or(key);
+    let digits: String = id
+        .trim_end_matches(['A', 'a'])
+        .chars()
+        .rev()
+        .take_while(char::is_ascii_digit)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    digits.parse().ok()
+}
+
 fn power_feeder(
     s: &mut Draft,
     page: &str,
@@ -1395,6 +1641,7 @@ fn power_feeder(
     n: usize,
     strip: &str,
     f: &Feeder,
+    plan: Option<&FeederPlan>,
 ) -> Result<(), LineupError> {
     let mm2_in = if f.kind.motor_mm2 < 4.0 {
         2.5
@@ -1403,16 +1650,12 @@ fn power_feeder(
     } else {
         f.kind.motor_mm2
     };
-    let (cable, cores, shields) = power_column(
-        s,
-        page,
-        x0,
-        n,
-        strip,
-        f.kind.starter,
-        mm2_in,
-        f.kind.motor_mm2,
-    );
+    let mm2_in = plan.map_or(mm2_in, |p| p.supply_mm2);
+    let motor_mm2 = plan.map_or(f.kind.motor_mm2, |p| p.motor_mm2);
+    s.feeder_a = breaker_a(f.kind.mpcb);
+    let (cable, cores, shields) =
+        power_column(s, page, x0, n, strip, f.kind.starter, mm2_in, motor_mm2);
+    s.feeder_a = None;
     let part = match f.kind.cable {
         key if sizing::article_id(key).is_some() => {
             Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
@@ -1421,20 +1664,37 @@ fn power_feeder(
         "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
         _ => Part::Article("CABLE-4G6-SCREENED".into()),
     };
+    let part = match plan.and_then(|p| p.cable) {
+        Some((id, description)) => {
+            if !s.articles.iter().any(|a| a.id == id) {
+                s.article(id, description, (0.0, 0.0, 0.0), 0.0, &[]);
+            }
+            Part::Article(id.into())
+        }
+        None => part,
+    };
     s.cables.push(CableRow {
         tag: cable.clone(),
         cores,
-        mm2: f.kind.motor_mm2,
+        mm2: motor_mm2,
         length_m: f.length_m,
         description: format!("{} motor cable", f.name),
         shields,
     });
     s.cable_parts.push((cable, part));
-    feeder_devices(s, n, &f.kind, &f.name)
+    feeder_devices(s, n, &f.kind, &f.name, plan.and_then(|p| p.setting_a))
 }
 
 /// The control column of feeder `n`, the `j`-th on its control page.
-fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot: &str) {
+fn control_feeder(
+    s: &mut Draft,
+    page: &str,
+    j: usize,
+    n: usize,
+    zone: &str,
+    pot: &str,
+    auto: bool,
+) {
     let pins = if j == 0 {
         ("11".to_owned(), "12".to_owned())
     } else {
@@ -1449,16 +1709,90 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot
         zone,
         (&pins.0, &pins.1),
         pot,
+        auto,
     );
+}
+
+/// The signals between the feeders and their controller, three feeders to a page: the run
+/// command comes in to an interface relay, the contactor's contact goes back as feedback.
+fn controller_pages(s: &mut Draft, title: &str, list: &[(usize, &RemoteFeeder)]) {
+    const HAND_AUTO: &str = "SEL-22MM-HAND-AUTO";
+    if list.iter().any(|(_, r)| r.run.is_some()) && s.articles.iter().all(|a| a.id != HAND_AUTO) {
+        s.article(
+            HAND_AUTO,
+            "Selector switch 22 mm, 2 position, 1 make and 1 break contact",
+            (40.0, 60.0, 60.0),
+            0.0,
+            &[],
+        );
+    }
+    for (pi, chunk) in list.chunks(3).enumerate() {
+        let page = s.page(&format!("{title}: {}", pi + 1));
+        for (j, (n, r)) in chunk.iter().enumerate() {
+            let x = 40.0 + 120.0 * j as f64;
+            let w = |s: &mut Draft, a: String, b: String| s.wire(&page, &a, &b, 0.75, &[], None);
+            if let Some(run) = &r.run {
+                let from = station::link(s, &page, (x, 32.0), run, true);
+                let tag = s.tag(&format!("K{n}9"));
+                let coil = s.sym(&page, "iec/coils/relay", (x, 72.0), tag.clone());
+                let zero = s.feed_dir(&page, "0V", (x, 112.0), false, true);
+                w(s, format!("{from}:1"), format!("{coil}:A1"));
+                w(s, format!("{coil}:A2"), format!("{zero}:1"));
+                // The relay is the article of the release relay, listed with every feeder.
+                s.device(
+                    tag,
+                    format!("{} run command relay", r.feeder),
+                    Part::Article("RELAY-4CO-24VDC".into()),
+                );
+                s.device(
+                    s.tag(&format!("S{n}3")),
+                    format!("{} hand or auto", r.feeder),
+                    Part::Article(HAND_AUTO.into()),
+                );
+            }
+            if let Some(feedback) = &r.feedback {
+                let from = s.feed(&page, "+24V", (x + 48.0, 32.0), false);
+                let contact = s.sym(
+                    &page,
+                    "iec/contacts/no",
+                    (x + 48.0, 72.0),
+                    s.tag(&format!("K{n}")),
+                );
+                let to = station::link(s, &page, (x + 48.0, 112.0), feedback, false);
+                w(s, format!("{from}:1"), format!("{contact}:33"));
+                w(s, format!("{contact}:34"), format!("{to}:1"));
+            }
+        }
+        if chunk.iter().any(|(_, r)| r.run.is_some()) {
+            s.text(
+                &page,
+                "Auto: the controller starts and stops the motor. Its program must drop the run command after a stop.",
+                (40.0, 140.0),
+            );
+        }
+    }
 }
 
 struct Feeder {
     name: String,
     kind: FeederKind,
     length_m: f64,
+    plan: Option<FeederPlan>,
 }
 
 impl Lineup {
+    /// A section numbers its feeders, a group of one included (`Pump 1` for the group `Pump`).
+    fn remote_of(&self, feeder: &str) -> Option<&RemoteFeeder> {
+        self.remote.iter().find(|r| r.feeder == feeder).or_else(|| {
+            let group = feeder.strip_suffix(" 1")?;
+            self.remote.iter().find(|r| r.feeder == group)
+        })
+    }
+
+    fn runs(&self, feeder: &str) -> bool {
+        self.remote_of(feeder).is_some_and(|r| r.run.is_some())
+    }
+
     fn sectioned(&self) -> bool {
         !self.sections.is_empty()
     }
@@ -1490,10 +1824,16 @@ impl Lineup {
         if self.sectioned() {
             let known = rows::MAIN_SWITCH_A
                 .iter()
-                .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .flat_map(|a| {
+                    // At 0 kA the switch, above its withstand current the breaker.
+                    [0.0, f64::MAX]
+                        .into_iter()
+                        .filter_map(move |ik| rows::main_incomer_at(0.8 * f64::from(*a), ik))
+                })
                 .chain(rows::small_section_incomer())
-                .find(|m| m.rated_a == self.incomer.rated_a);
-            let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
+                .filter(|m| m.rated_a == self.incomer.rated_a)
+                .find(|m| m.article == self.incomer.article);
+            let Some(known) = known else {
                 return Err(LineupError(format!(
                     "no planning article for incomer {}",
                     self.incomer.article
@@ -1586,10 +1926,13 @@ impl Lineup {
         let sectioned = self.sectioned();
         self.generate_with(|s| {
             if sectioned {
-                self.draw_sections(s)
+                self.draw_sections(s)?;
             } else {
-                self.draw_single(s)
+                self.draw_single(s)?;
             }
+            // Operator buttons and emergency stops are reached without opening the cabinet.
+            field::every_cabinet_pilot_on_the_door(s);
+            Ok(())
         })
     }
 
@@ -1618,7 +1961,12 @@ impl Lineup {
             s.article(
                 self.incomer.article,
                 &format!(
-                    "Switch-disconnector 3 pole, {} A, lockable handle",
+                    "{} 3 pole, {} A, lockable handle",
+                    if self.incomer.article.starts_with("MCCB") {
+                        "Molded-case circuit breaker"
+                    } else {
+                        "Switch-disconnector"
+                    },
                     self.incomer.rated_a
                 ),
                 size,
@@ -1630,8 +1978,8 @@ impl Lineup {
                 ],
             );
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1679,8 +2027,8 @@ impl Lineup {
                 );
             }
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1717,10 +2065,15 @@ impl Lineup {
             row.1 = 5;
         }
         let page = s.page("Incoming supply and 24 V");
+        let rated = f64::from(self.incomer.rated_a);
+        if novo_parts::pick_terminal(self.incomer.supply_mm2, Some(rated)).is_none() {
+            s.direct_strips.push(x0s.clone());
+        }
         s.blocks.push(Block {
             page,
             strip: x0s,
             mm2: self.incomer.supply_mm2,
+            protection_a: Some(rated),
         });
         s.device(
             s.tag("Q0"),
@@ -1730,7 +2083,7 @@ impl Lineup {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(control_breaker(self.short_circuit_ka).0.into()),
         );
         s.device(
             s.tag("G1"),
@@ -1744,6 +2097,7 @@ impl Lineup {
         ));
 
         draw(&mut s)?;
+        s.field_devices_stay_in_the_field();
 
         Ok(SpecTexts {
             example: self.example_text(&s, cabinet_loc),
@@ -1767,6 +2121,7 @@ impl Lineup {
                         g.name.clone()
                     },
                     kind: g.kind.clone(),
+                    plan: self.plan.iter().find(|p| p.group == g.name).cloned(),
                     length_m: g.cable_length_m,
                 });
             }
@@ -1775,23 +2130,23 @@ impl Lineup {
         let per = self.power_per_page;
         for (ci, chunk) in feeders.chunks(per).enumerate() {
             let first = ci * per;
-            let page = s.page(&format!(
-                "Power: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Power: feeder", first + 11, chunk.len()));
             for (j, f) in chunk.iter().enumerate() {
-                power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
+                power_feeder(
+                    s,
+                    &page,
+                    40.0 + 110.0 * j as f64,
+                    first + j + 11,
+                    &x1,
+                    f,
+                    f.plan.as_ref(),
+                )?;
             }
         }
 
         for (ci, chunk) in feeders.chunks(3).enumerate() {
             let first = ci * 3;
-            let page = s.page(&format!(
-                "Control: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Control: feeder", first + 11, chunk.len()));
             let bay = ci + 1;
             let zone = zone_tag(bay);
             s.device(
@@ -1799,10 +2154,17 @@ impl Lineup {
                 format!("Emergency stop bay {bay}"),
                 Part::Article("ESTOP-22MM-2NC".into()),
             );
-            for j in 0..chunk.len() {
-                control_feeder(s, &page, j, first + j + 11, &zone, "+24V");
+            for (j, f) in chunk.iter().enumerate() {
+                let auto = self.runs(&f.name);
+                control_feeder(s, &page, j, first + j + 11, &zone, "+24V", auto);
             }
         }
+        let remote: Vec<(usize, &RemoteFeeder)> = feeders
+            .iter()
+            .enumerate()
+            .filter_map(|(i, f)| Some((i + 11, self.remote_of(&f.name)?)))
+            .collect();
+        controller_pages(s, "Controller signals", &remote);
         spare_places(s, self.spares, feeders.len() + 11);
         Ok(())
     }
@@ -1849,6 +2211,7 @@ impl Lineup {
                         name: format!("{} {}", g.name, i + 1),
                         kind: g.kind.clone(),
                         length_m: g.cable_length_m,
+                        plan: self.plan.iter().find(|p| p.group == g.name).cloned(),
                     });
                 }
             }
@@ -1924,7 +2287,15 @@ impl Lineup {
                         reversing::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
-                    power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
+                    power_feeder(
+                        s,
+                        &page,
+                        40.0 + 110.0 * j as f64,
+                        m,
+                        &x1,
+                        f,
+                        f.plan.as_ref(),
+                    )?;
                 }
             }
             for (pi, group) in pages.iter().enumerate() {
@@ -1942,10 +2313,17 @@ impl Lineup {
                     } else if mine[k].kind.starter == Starter::Reversing {
                         reversing::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
-                        control_feeder(s, &page, j, n + k, &zone, &pot);
+                        let auto = self.runs(&mine[k].name);
+                        control_feeder(s, &page, j, n + k, &zone, &pot, auto);
                     }
                 }
             }
+            let remote: Vec<(usize, &RemoteFeeder)> = mine
+                .iter()
+                .enumerate()
+                .filter_map(|(k, f)| Some((n + k, self.remote_of(&f.name)?)))
+                .collect();
+            controller_pages(s, &format!("{}: controller signals", sec.title), &remote);
             spare_places(s, sec.spares, n);
             n += mine.len();
         }
@@ -2049,6 +2427,9 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
             ]);
             if let Some(mm2) = s.strip_mm2.get(tag) {
                 out.push(format!("conductor_mm2 = {mm2:?}"));
+            }
+            if s.direct_strips.contains(tag) {
+                out.push("direct = true".into());
             }
             out.push(String::new());
         }
@@ -2158,8 +2539,11 @@ fn drawing_text(s: &Draft) -> String {
             format!("page = {}", q(&b.page)),
             format!("strip = {}", q(&b.strip)),
             format!("mm2 = {}", num(b.mm2)),
-            String::new(),
         ]);
+        if let Some(a) = b.protection_a {
+            out.push(format!("protection_a = {}", num(a)));
+        }
+        out.push(String::new());
     }
     for e in &s.elements {
         out.push("[[element]]".into());
@@ -2190,6 +2574,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.name {
             out.push(format!("name = {}", q(v)));
+        }
+        if let Some(v) = &e.part {
+            out.push(format!("part = {}", q(v)));
         }
         if let Some(v) = &e.tag {
             out.push(format!("tag = {}", q(v)));
@@ -2254,4 +2641,29 @@ fn wiring_text(s: &Draft) -> String {
         out.push(String::new());
     }
     out.join("\n")
+}
+
+/// The title of a page of feeders: "Power: feeders 11 to 13", or "Power: feeder 11"
+/// when the page holds one.
+fn feeders_title(one: &str, first: usize, count: usize) -> String {
+    if count == 1 {
+        format!("{one} {first}")
+    } else {
+        format!("{one}s {first} to {}", first + count - 1)
+    }
+}
+
+#[cfg(test)]
+mod title_tests {
+    #[test]
+    fn a_page_with_one_feeder_names_the_one() {
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 1),
+            "Power: feeder 11"
+        );
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 3),
+            "Power: feeders 11 to 13"
+        );
+    }
 }

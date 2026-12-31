@@ -1,0 +1,30 @@
+@title Safety functions window: a lesson step on the second tab keeps the left labels in view (no sideways scroll)
+@area Learn
+@sizes 1366x768 1920x1080
+# Regression: the lesson spotlight centred the window on both axes and the two tabs ran wider than a
+# docked window, so Drive stop, Two channels and the section header scrolled off to the left.
+key ctrl+k
+wait 4
+text Safety meets the drive
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+key ctrl+k
+wait 4
+text safety functions
+wait 6
+key Enter
+wait 30
+try click_text "Next"
+wait 20
+shot tabs-both-visible
+expect "Functions and calculator"
+expect "Safe distance and stop"
+click_text "Safe distance and stop"
+wait 30
+shot second-tab-left-labels
+expect "Drive stop"
+expect "Two channels"
+check_layout

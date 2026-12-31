@@ -2,7 +2,7 @@
 # goes into the live circuit when the step opens (`plant`). Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-live"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the pump starts by itself and stop does nothing"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "short circu
 needs = ["live-view"]
 next = ["tin-fault-earth-motor"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -145,10 +146,10 @@ id = "find"
 title = "Name the device"
 title_nl = "Noem het apparaat"
 text = """
-A path of about 1 ohm past the open breaker: a conductor on the coil terminal touches L. Which device was it planted at?
+A path of about 1 ohm past the open breaker: a conductor on the coil terminal touches L. Which device does the fault sit on?
 """
 text_nl = """
-Een pad van ongeveer 1 ohm voorbij de open automaat: een geleider op de spoelklem raakt L. Bij welk apparaat zit dat?
+Een pad van ongeveer 1 ohm voorbij de open automaat: een geleider op de spoelklem raakt L. Op welk apparaat zit de fout?
 """
 how = ["Pick the device at whose terminal you measured the voltage."]
 how_nl = ["Kies het apparaat aan wiens klem je de spanning mat."]
@@ -167,10 +168,10 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the hidden fault on the Defects card by naming the device. With the last fault gone, **-F3** is still off: you switched it off, so switching it on again is yours too.
+**Goal:** repair the hidden fault on the Defects card by naming the device. Afterwards **-F3** is still off, because you switched it off earlier. Switch it on again yourself.
 """
 text_nl = """
-**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. Zonder de laatste fout staat **-F3** nog uit: jij hebt hem uitgezet, dus aanzetten doe je ook zelf.
+**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. Daarna staat **-F3** nog uit, omdat je hem eerder zelf uitzette. Zet hem zelf weer aan.
 """
 how = [
   "Press {key:view.command_palette}, type **defects** and press Enter.",
@@ -243,16 +244,16 @@ how = ["Hold the badge of **-S0** and let go."]
 how_nl = ["Houd de badge van **-S0** ingedrukt en laat los."]
 hints = ["Stop only opens while you hold it."]
 hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
-expect = { not = { coil_on = "-K1" } }
+expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { live_pole = { device = "-S0" } } ]
 
 [[step]]
 id = "report-back"
-title = "Write the report"
-title_nl = "Schrijf het rapport"
+title = "The fault report"
+title_nl = "Het storingsrapport"
 text = """
-Note: the pump ran without start and ignored stop; the coil conductor touched L; -K1; repaired, meter reads OL, start and stop work. You now know how a breaker and a meter separate a welded contact from a stray supply.
+Note: the pump ran without start and ignored stop; the coil conductor touched L; -K1; repaired, meter reads OL, start and stop work. You now know how a breaker and a meter separate a welded contact from a stray supply. Put it on paper or in your own notes: the program has no box for it, and Next finishes the lesson.
 """
 text_nl = """
-Noteer: de pomp draaide zonder start en negeerde stop; de spoelgeleider raakte L; -K1; hersteld, meter leest OL, start en stop werken. Je weet nu hoe een automaat en een meter een vastgelast contact scheiden van een vreemde voeding.
+Noteer: de pomp draaide zonder start en negeerde stop; de spoelgeleider raakte L; -K1; hersteld, meter leest OL, start en stop werken. Je weet nu hoe een automaat en een meter een vastgelast contact scheiden van een vreemde voeding. Zet het op papier of in je eigen aantekeningen: het programma heeft er geen vak voor en met Volgende sluit je de les af.
 """

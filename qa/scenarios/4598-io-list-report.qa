@@ -1,0 +1,24 @@
+@title The I/O list report has room before its first column
+@area Reports
+@env KOPERCAD_MENU_NAMES=1
+# FW-59: the title and table sit clear of the report list.
+open_starter_example
+wait 20
+answer_dialog crates/novo-plc/tests/fixtures/io-list-demo.csv
+key ctrl+k
+wait 4
+text import io list
+wait 6
+key Enter
+wait 20
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text io list
+wait 6
+key Enter
+wait 30
+expect "Export"
+shot io-list
+check_layout

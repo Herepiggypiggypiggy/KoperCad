@@ -94,7 +94,7 @@ id = "aux.crane"
 card = "second-crane-motion"
 title = "Second crane motion"
 function = "WAUX"
-location = "+A{crane}P1"
+location = "+A{crane}AP1"
 when = ["aux.crane.kind != 'none'"]
 basis = "default"
 [[module.variant]]
@@ -132,16 +132,17 @@ text = "An auxiliary motor has a breaker set to its rated current and thermal mo
 id = "power"
 title = "Second crane motion, power"
 function = "WAUX"
-location = "+A{crane}P1"
+location = "+A{crane}AP1"
 kind = "circuit"
 explain = "The auxiliary motor is fed through a motor protection breaker and a contactor. The temperature monitoring acts in the coil line."
 devices = [
  {id = "QM", tag = "Q", symbol = "breaker_3p_motor", col = 3, guide = "protection", slot = "breaker.mpcb", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
- {id = "KM", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"], repeat = "aux.contactors"},
+ {id = "KM", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {id = "KMr", tag = "K", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind == 'motor_rev'"], note = "reversing contactor: two phases swapped"},
  {id = "MM", tag = "M", symbol = "motor_3ph", col = 8, guide = "plug-external", slot = "", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"], note = "nameplate fields: type, kW, A, cos phi, rpm, ED, c/h, empty if unknown"},
  {id = "KZ", tag = "K", symbol = "contactor_2p", col = 4, guide = "switching", slot = "contactor.ac3", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones"},
  {id = "QZ", tag = "Q", symbol = "breaker_2p", col = 3, guide = "protection", slot = "breaker.mcb", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones"},
- {tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "", note = "strip -T3 motor block or -T10 for lights"},
+ {tag = "X", symbol = "terminal_strip", col = 10, guide = "terminals", slot = "", note = "strip -T3 motor block or -T11 for the zone lights"},
 ]
 wires = [
  {from = "rail:MB1", to = "QM.1"},
@@ -153,16 +154,22 @@ wires = [
  {from = "KM.2", to = "MM.U1", note = "motor leads M_AUX01_*"},
  {from = "KM.4", to = "MM.V1"},
  {from = "KM.6", to = "MM.W1"},
+ {from = "QM.2", to = "KMr.1"},
+ {from = "QM.6", to = "KMr.3", note = "phases L2 and L3 swapped for the other direction"},
+ {from = "QM.4", to = "KMr.5"},
+ {from = "KMr.2", to = "MM.U1"},
+ {from = "KMr.4", to = "MM.V1"},
+ {from = "KMr.6", to = "MM.W1"},
  {from = "PE", to = "MM.PE", note = "protective earth of the motor", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
  {from = "rail:AL", to = "QZ.1", when = ["aux.crane.kind == 'zone_lights'"]},
  {from = "rail:AN", to = "QZ.3", when = ["aux.crane.kind == 'zone_lights'"]},
  {from = "QZ.2", to = "KZ.1", when = ["aux.crane.kind == 'zone_lights'"]},
  {from = "QZ.4", to = "KZ.3", when = ["aux.crane.kind == 'zone_lights'"]},
- {from = "KZ.2", to = "term:-T10/L1", when = ["aux.crane.kind == 'zone_lights'"]},
- {from = "KZ.4", to = "term:-T10/N", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "KZ.2", to = "term:-T11/L1", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "KZ.4", to = "term:-T11/N", when = ["aux.crane.kind == 'zone_lights'"]},
 ]
 ips = []
-terminals = [{strip = "-T3", fn = "motor leads U1 V1 W1 W2 V2 U2 PE (motor block)"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}]
+terminals = [{strip = "-T3", fn = "motor leads U1 V1 W1 W2 V2 U2 PE (motor block)"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}, {strip = "-T11", fn = "L1", when = ["aux.crane.kind == 'zone_lights'"]}, {strip = "-T11", fn = "N", when = ["aux.crane.kind == 'zone_lights'"]}]
 cables = [{class = "M", cores = "4G by breaker", from = "-T3", to = "motor", note = ""}, {class = "P", cores = "2x", from = "-T8", to = "motor PTC", when = ["aux.motor.ptc"], note = ""}]
 [[module.case]]
 id = "AX1-rev"
@@ -171,10 +178,45 @@ expect = {contactors = 2, ptc_relay = 1}
 
 # ---------------------------------------------------------------- module 2: auxiliary motion on the crab frame
 [[module.page]]
+id = "control"
+title = "Second crane motion, switches and coils"
+function = "WAUX"
+location = "+A{crane}AP1"
+kind = "circuit"
+explain = "Each contactor coil is switched by its own switch in the door. A reversing pair holds the break contact of the other contactor in its coil line, so both can never pull in together. A zone light group is switched per zone."
+devices = [
+ {id = "SF", tag = "S", symbol = "switch_door", col = 2, guide = "switching", slot = "pushbutton", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"], note = "switch in the door: run"},
+ {id = "SR", tag = "S", symbol = "switch_door", col = 3, guide = "switching", slot = "pushbutton", when = ["aux.crane.kind == 'motor_rev'"], note = "switch in the door: run the other way"},
+ {id = "Qnr", tag = "K", symbol = "contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", parent = "power.KMr", when = ["aux.crane.kind == 'motor_rev'"], note = "break contact of the reversing contactor in the coil line of the first"},
+ {id = "Qnf", tag = "K", symbol = "contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", parent = "power.KM", when = ["aux.crane.kind == 'motor_rev'"], note = "break contact of the first contactor in the coil line of the reversing one"},
+ {id = "KMc", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "power.KM", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {id = "KMrc", tag = "K", symbol = "contactor_coil", col = 7, guide = "switching", slot = "", parent = "power.KMr", when = ["aux.crane.kind == 'motor_rev'"]},
+ {id = "SZ", tag = "S", symbol = "switch_door", col = 2, guide = "switching", slot = "pushbutton", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones", note = "zone switch"},
+ {id = "KZc", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "power.KZ", when = ["aux.crane.kind == 'zone_lights'"], repeat = "aux.crane.zones"},
+]
+wires = [
+ {from = "rail:CC", to = "SF.in", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {from = "SF.out", to = "KMc.A1", when = ["aux.crane.kind == 'motor_1dir'"]},
+ {from = "SF.out", to = "Qnr.21", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "Qnr.22", to = "KMc.A1", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "rail:C0", to = "KMc.A2", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {from = "rail:CC", to = "SR.in", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "SR.out", to = "Qnf.21", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "Qnf.22", to = "KMrc.A1", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "rail:C0", to = "KMrc.A2", when = ["aux.crane.kind == 'motor_rev'"]},
+ {from = "rail:CC", to = "SZ.in", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "SZ.out", to = "KZc.A1", when = ["aux.crane.kind == 'zone_lights'"]},
+ {from = "rail:C0", to = "KZc.A2", when = ["aux.crane.kind == 'zone_lights'"]},
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
 id = "sense_power"
 title = "Second crane motion, power: motion and trip contacts"
 function = "WAUX"
-location = "+A{crane}P1"
+location = "+A{crane}AP1"
 kind = "circuit"
 explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
 devices = [
@@ -224,7 +266,8 @@ kind = "circuit"
 explain = "Same structure as the second crane motion, fed from the hoist unit rails."
 devices = [
  {id = "QC", tag = "Q", symbol = "breaker_3p_motor", col = 3, guide = "protection", slot = "breaker.mpcb"},
- {id = "KC", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3", repeat = "aux.crab.contactors"},
+ {id = "KC", tag = "K", symbol = "contactor_3p", col = 5, guide = "switching", slot = "contactor.ac3"},
+ {id = "KCr", tag = "K", symbol = "contactor_3p", col = 6, guide = "switching", slot = "contactor.ac3", when = ["aux.crab.kind == 'motor_rev'"], note = "reversing contactor: two phases swapped"},
  {id = "MC", tag = "M", symbol = "motor_3ph", col = 8, guide = "plug-external", slot = ""},
 ]
 wires = [
@@ -237,11 +280,47 @@ wires = [
  {from = "KC.2", to = "MC.U1"},
  {from = "KC.4", to = "MC.V1"},
  {from = "KC.6", to = "MC.W1"},
+ {from = "QC.2", to = "KCr.1"},
+ {from = "QC.6", to = "KCr.3", note = "phases L2 and L3 swapped for the other direction"},
+ {from = "QC.4", to = "KCr.5"},
+ {from = "KCr.2", to = "MC.U1"},
+ {from = "KCr.4", to = "MC.V1"},
+ {from = "KCr.6", to = "MC.W1"},
  {from = "PE", to = "MC.PE", note = "protective earth of the motor"},
 ]
 ips = []
 terminals = [{strip = "-T3", fn = "motor block"}, {strip = "-T8", fn = "PTC a, PTC b", when = ["aux.motor.ptc"]}]
 cables = [{class = "M", cores = "4G by breaker", from = "-T3", to = "motor", note = ""}]
+
+[[module.page]]
+id = "control"
+title = "Third motion, switches and coils"
+function = "V{unit}AUX"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+explain = "Each contactor coil is switched by its own switch. A reversing pair holds the break contact of the other contactor in its coil line, so both can never pull in together."
+devices = [
+ {id = "SF", tag = "S", symbol = "switch_door", col = 2, guide = "switching", slot = "pushbutton", note = "switch: run"},
+ {id = "SR", tag = "S", symbol = "switch_door", col = 3, guide = "switching", slot = "pushbutton", when = ["aux.crab.kind == 'motor_rev'"], note = "switch: run the other way"},
+ {id = "Qnr", tag = "K", symbol = "contact_nc", col = 4, guide = "relay-or-plc-in", slot = "", parent = "power.KCr", when = ["aux.crab.kind == 'motor_rev'"], note = "break contact of the reversing contactor in the coil line of the first"},
+ {id = "Qnf", tag = "K", symbol = "contact_nc", col = 5, guide = "relay-or-plc-in", slot = "", parent = "power.KC", when = ["aux.crab.kind == 'motor_rev'"], note = "break contact of the first contactor in the coil line of the reversing one"},
+ {id = "KCc", tag = "K", symbol = "contactor_coil", col = 6, guide = "switching", slot = "", parent = "power.KC"},
+ {id = "KCrc", tag = "K", symbol = "contactor_coil", col = 7, guide = "switching", slot = "", parent = "power.KCr", when = ["aux.crab.kind == 'motor_rev'"]},
+]
+wires = [
+ {from = "rail:CC", to = "SF.in"},
+ {from = "SF.out", to = "KCc.A1", when = ["aux.crab.kind == 'motor_1dir'"]},
+ {from = "SF.out", to = "Qnr.21", when = ["aux.crab.kind == 'motor_rev'"]},
+ {from = "Qnr.22", to = "KCc.A1", when = ["aux.crab.kind == 'motor_rev'"]},
+ {from = "rail:C0", to = "KCc.A2"},
+ {from = "rail:CC", to = "SR.in", when = ["aux.crab.kind == 'motor_rev'"]},
+ {from = "SR.out", to = "Qnf.21", when = ["aux.crab.kind == 'motor_rev'"]},
+ {from = "Qnf.22", to = "KCrc.A1", when = ["aux.crab.kind == 'motor_rev'"]},
+ {from = "rail:C0", to = "KCrc.A2", when = ["aux.crab.kind == 'motor_rev'"]},
+]
+ips = []
+terminals = []
+cables = []
 
 # ---------------------------------------------------------------- module 3: status lamp per drive
 [[module.page]]
@@ -306,7 +385,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "flasher_relay", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status.KS", note = "contact of the relay or contactor"},
 ]
@@ -370,7 +449,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "flasher_relay", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_crab.KS", note = "contact of the relay or contactor"},
 ]
@@ -435,7 +514,7 @@ devices = [
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket"},
  {tag = "R", symbol = "suppressor", col = 4, guide = "switching", slot = "relay.suppressor"},
  {tag = "H", symbol = "lamp", col = 7, guide = "plc-or-relay-out", slot = "lamp.24vdc", note = "green and red lamp, needs rails DC+ and DC0"},
- {id = "KF", tag = "K", symbol = "relay_contact_no", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
+ {id = "KF", tag = "K", symbol = "flasher_relay", col = 9, guide = "switching", slot = "relay.flasher", when = ["status.lamp.flasher"]},
  {tag = "U", symbol = "converter_ac_dc", col = 5, guide = "switching", slot = "converter.ac_dc24", when = ["!dc24.present"]},
  {id = "KSc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "status_hoist.KS", note = "contact of the relay or contactor"},
 ]

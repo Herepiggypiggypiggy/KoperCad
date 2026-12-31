@@ -102,13 +102,13 @@ text_nl = """
 De knop voert het plan uit en bewaart het schema erbij. De stuurpagina toont nu 2.1 tot 2.6 en de hoofdpagina nog steeds 1 tot 13.
 """
 how = [
-  "Press Renumber at the foot of the window.",
+  "Press Renumber, the blue button under the scheme heading, above the Numbers and Preview tabs.",
 ]
 how_nl = [
-  "Druk onderaan het venster op Renumber.",
+  "Druk op Renumber, de blauwe knop onder de kop van het schema, boven de tabbladen Numbers en Preview.",
 ]
-hints = ["The Renumber button is the blue one at the foot of the window."]
-hints_nl = ["De knop Renumber is de blauwe onderaan het venster."]
+hints = ["The Renumber button is the blue one under the scheme heading."]
+hints_nl = ["De knop Renumber is de blauwe onder de kop van het schema."]
 manual = "The window has no anchors, so a script cannot press Renumber; the replay lists this step."
 
 [[step]]

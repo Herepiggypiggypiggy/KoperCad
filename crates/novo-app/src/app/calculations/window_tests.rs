@@ -747,7 +747,7 @@ fn safety_validation_records_edited_in_the_window_are_stored_and_survive_closing
             records: vec![Record {
                 id: "trigger".into(),
                 outcome: Outcome::Pass,
-                by: "TV".into(),
+                by: "AB".into(),
                 ..Record::default()
             }],
         }];
@@ -836,7 +836,7 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
         records: vec![Record {
             id: "trigger".into(),
             outcome: Outcome::Pass,
-            by: "TV".into(),
+            by: "AB".into(),
             date: "2026-12-10".into(),
             measured: "38 ms".into(),
             note: String::new(),
@@ -847,7 +847,7 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
     let input = crate::app::safety::validation_ui::report_input(project, "T", None);
     let tests = &input.functions[0].tests;
     assert_eq!(tests[0].status, "Passed");
-    assert_eq!(tests[0].by, "TV");
+    assert_eq!(tests[0].by, "AB");
     assert!(tests[1..].iter().all(|t| t.status == "Open"));
     let path = d.app.export_safety_validation().expect("written");
     assert!(std::fs::metadata(path).unwrap().len() > 500);

@@ -91,6 +91,24 @@ pub(crate) struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    pub(crate) fn expect_lesson_finished(&mut self) {
+        let saw = match self.srv.send(json!({"cmd": "scene"})) {
+            Ok(r) if r["scene"]["lesson"]["finished"] == true => return,
+            Ok(r) => r["scene"]["lesson"]["summary"]
+                .as_str()
+                .unwrap_or("no lesson is open")
+                .to_owned(),
+            Err(e) => e,
+        };
+        self.add(
+            "S3",
+            "expect",
+            format!("the walk did not finish its lesson: {saw}"),
+            "the lesson is on its Done card",
+            saw,
+        );
+    }
+
     pub(crate) fn add(
         &mut self,
         severity: &'static str,

@@ -305,6 +305,8 @@ wires = [
  ["rail:C0", "KC.A2", "0 V"],
  ["rail:CO", "KK.1", "after the E-stop"],
  ["KK.2", "rail:SIG_{group}_FST", "fast rail of the group"],
+ ["R.1", "KC.A1", "suppressor across the coil"],
+ ["R.2", "KC.A2", "suppressor across the coil"],
 ]
 terminals = []
 cables = []
@@ -362,13 +364,15 @@ devices = [
  {id = "KC", tag = "K", symbol = "relay_coil", col = 2, guide = "switching", slot = "relay.aux.2co", repeat = "13", note = "twelve motion outputs and the horn"},
  {id = "KK", tag = "K", symbol = "relay_contact_no", col = 4, guide = "plc-or-relay-out", slot = "", repeat = "13", parent = "interposing.KC", note = "contact feeds the signal rail of its function"},
  {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket", repeat = "13"},
- {tag = "R", symbol = "suppressor", col = 2, guide = "switching", slot = "relay.suppressor", repeat = "13"},
+ {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", repeat = "13"},
 ]
 wires = [
  ["term:-T4/receiver outputs", "KC.A1", "coil from the receiver output via the cable"],
  ["rail:C0", "KC.A2", "0 V"],
  ["rail:CO", "KK.1", "after the E-stop"],
  ["KK.2", "rail:SIG_*", "signal rails"],
+ ["R.1", "KC.A1", "suppressor across the coil"],
+ ["R.2", "KC.A2", "suppressor across the coil"],
 ]
 terminals = [{strip = "-T4", fn = "receiver outputs"}]
 cables = []

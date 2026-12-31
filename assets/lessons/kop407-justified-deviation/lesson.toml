@@ -157,10 +157,10 @@ id = "estop"
 title = "Open the risk assessment"
 title_nl = "Open de risicobeoordeling"
 text = """
-The emergency stop finding is not yours to waive alone: it names the risk assessment as its way out. The assessment decides whether an emergency stop is a needed measure for this machine.
+The emergency stop finding is not yours to waive alone: it names the risk assessment as its way out. The assessment decides whether an emergency stop is a needed measure for this machine. It opens empty here (0 hazards): the point is who decides, not what it lists.
 """
 text_nl = """
-De noodstopbevinding is niet aan jou alleen om te negeren: hij noemt de risicobeoordeling als uitweg. De beoordeling beslist of een noodstop voor deze machine een nodige maatregel is.
+De noodstopbevinding is niet aan jou alleen om te negeren: hij noemt de risicobeoordeling als uitweg. De beoordeling beslist of een noodstop voor deze machine een nodige maatregel is. Hij opent hier leeg (0 gevaren): het gaat erom wie beslist, niet wat erin staat.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.risk}.",

@@ -1,0 +1,27 @@
+@title A metering lesson does not draw its hidden fault: no live colours, the faulted contact as its coil commands (B7-548, B7-662)
+@area Learn
+key ctrl+k
+wait 4
+text "Fault: the relay has not tripped, yet no start"
+wait 6
+key Enter
+wait 40
+key shift+l
+wait 12
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+expect "Live colours are off in this lesson"
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 01-no-colours
+check_layout

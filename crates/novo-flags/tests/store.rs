@@ -243,3 +243,29 @@ fn flags_at_an_anchor_come_in_list_order_and_waived_ones_stay_out() {
     assert_eq!(s.at(&dev("1"), false).len(), 2);
     assert_eq!(titles(s.at(&dev("1"), true)), listed(&s, true));
 }
+
+#[test]
+fn list_where_is_the_list_narrowed_and_iter_holds_the_same_flags() {
+    let mut s = FlagStore::new();
+    s.replace_source(
+        &Source::Issues("any".into()),
+        vec![
+            draft("b", Severity::Yellow, vec![dev("1")]),
+            draft("a", Severity::Red, vec![dev("2")]),
+            draft("c", Severity::Red, vec![dev("3")]),
+        ],
+    );
+    let red = |f: &Flag| f.severity == Severity::Red;
+    let narrowed: Vec<FlagId> = s.list_where(false, red).iter().map(|f| f.id).collect();
+    let by_hand: Vec<FlagId> = s
+        .list(false)
+        .iter()
+        .filter(|f| red(f))
+        .map(|f| f.id)
+        .collect();
+    assert_eq!(narrowed, by_hand);
+    assert_eq!(narrowed.len(), 2);
+    s.waive(narrowed[0]);
+    assert_eq!(s.iter(false).count(), 2);
+    assert_eq!(s.iter(true).count(), 3);
+}

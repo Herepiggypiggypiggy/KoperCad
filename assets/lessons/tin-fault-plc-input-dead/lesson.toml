@@ -49,7 +49,7 @@ The operator says: the machine sees nothing. The float switch and the pressure s
 text_nl = """
 De bediener zegt: de machine ziet niets. De vlotterschakelaar en de drukschakelaar zijn gesloten, maar de PLC geeft er toch storingen voor. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "plc_input_dead", at = "-A2:1" } ]
+plant = [ { defect = "plc_input_dead", at = "-A2" } ]
 
 [[step]]
 id = "look"

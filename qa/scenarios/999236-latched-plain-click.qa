@@ -1,0 +1,49 @@
+@title A latched button and a plain click: the release step does not tick (B7-1097)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "A crane hoist whose brake does not release"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 up
+expect "Goal: lift with the brake released"
+shot 02-up-card
+key w
+wait 6
+click_pin -K1:14
+wait 6
+click_pin -K2:14
+wait 8
+key Escape
+wait 8
+click_badge -S2 shift
+wait 8
+wait 12
+shot 02-up-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 release
+expect "Let go: the brake sets"
+shot 03-release-card
+expect "Do it for me"
+click_badge -S2
+wait 30
+expect "Do it for me"
+shot 01-plain-click
+click_badge -S2 shift
+wait 30
+expect_not "Do it for me"
+shot 02-released

@@ -169,9 +169,12 @@ impl Report for BillOfMaterials {
             let mut description = device.description.clone();
             let covered = if device.kind == DeviceKind::TerminalStrip {
                 let terminals = project.terminals_of_strip(device.id);
+                let direct = device
+                    .properties
+                    .contains_key(novo_terminals::DIRECT_CONNECTION);
                 let bare: Vec<&str> = terminals
                     .iter()
-                    .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+                    .filter(|t| !direct && novo_terminals::terminal_part(project, t.id).is_none())
                     .map(|t| t.name.as_str())
                     .collect();
                 if terminals.is_empty() {

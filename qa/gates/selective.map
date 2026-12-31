@@ -208,6 +208,7 @@ crates/novo-app/src/diag.rs               Start Hostile
 crates/novo-app/src/font_pack.rs          Start
 crates/novo-app/src/migrate.rs            Start Files Hostile
 crates/novo-app/src/startup.rs            Start Files Hostile
+crates/novo-app/src/splash/*            Start
 crates/novo-app/src/update_check.rs       Start
 crates/novo-app/src/net_trust.rs         Start
 crates/novo-app/src/settings.rs           @chrome Options Preferences Display Start
@@ -325,6 +326,7 @@ crates/novo-app/src/app/queries.rs        full
 crates/novo-app/src/app/variants/*        Options Schematic
 crates/novo-app/src/app/electrical.rs     Schematic Check
 crates/novo-app/src/app/electrical_plant.rs  Schematic Check Simulate
+crates/novo-app/src/app/electrical_typed_tests.rs  Schematic Check
 crates/novo-app/src/app/model_labels.rs   Schematic Cabinet
 crates/novo-app/src/app/probe.rs          Schematic Simulate
 crates/novo-app/src/app/diagnostics.rs    Start Hostile

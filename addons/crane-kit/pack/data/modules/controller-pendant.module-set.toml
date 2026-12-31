@@ -224,8 +224,8 @@ wires = [
  {from = "HB.1", to = "term:-T4/lamp:f", note = "cable core", cable = "O:PB", when = ["pendant.lamp"]},
  ["PB.0V", "HB.2", "0 V of the lamp"],
  ["SBW.common", "SS.common", "selector on the motion common"],
- {from = "SS.1", to = "term:-T4/spare (1):f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
- {from = "SS.2", to = "term:-T4/spare (2):f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
+ {from = "SS.1", to = "term:-T4/selection unit 1:f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
+ {from = "SS.2", to = "term:-T4/selection unit 2:f", note = "cable core", cable = "O:PB", when = ["pendant.selector"]},
 ]
 terminals = []
 cables = [

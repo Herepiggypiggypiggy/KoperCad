@@ -1,3 +1,5 @@
+Info check.not_checked: 3 devices not checked for breaking capacity: not stated
+Info check.not_checked: 4 devices not checked for cable rating: no installation method on the wires
 Info check.unplaced_device: =PLC+OP-H1 is not placed on a mounting plate
 Info check.unplaced_device: =PLC+OP-H2 is not placed on a mounting plate
 Info check.unplaced_device: =PLC+OP-S1 is not placed on a mounting plate

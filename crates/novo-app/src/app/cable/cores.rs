@@ -109,7 +109,7 @@ pub(in crate::app) fn header_controls(
         ui_state.name_for = Some(cable);
         ui_state.name.clone_from(&shown);
     }
-    if ui.ctx().memory(|m| m.focused()) != Some(name_id) {
+    if !crate::app::inspector::still_typing(ui.ctx(), name_id) {
         ui_state.name.clone_from(&shown);
     }
     ui.horizontal(|ui| {
@@ -328,7 +328,12 @@ impl NovoApp {
         self.wb
             .drawer_cable
             .filter(|&c| project.cable(c).is_some())
-            .or_else(|| novo_cables::overview(project).first().map(|r| r.cable))
+            .or_else(|| {
+                crate::app::drawers::cable_list(project)
+                    .0
+                    .first()
+                    .map(|r| r.cable)
+            })
     }
 
     /// The cable of the selected wires, when they all belong to one.

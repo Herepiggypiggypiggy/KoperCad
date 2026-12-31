@@ -13,6 +13,9 @@ use novo_learn::lesson::{Lesson, SolveOp, Step};
 use novo_symbols::Library;
 use novo_workflow::keymap::Keymap;
 
+/// The steps "Do it for me" cannot do, one `lesson/step` a line. The app's test keeps it exact.
+const STUCK: &str = include_str!("../../../../assets/lessons/do-it-for-me-stops.txt");
+
 /// A generated scenario and what it could not do by real input.
 pub(crate) struct Walk {
     pub text: String,
@@ -20,6 +23,9 @@ pub(crate) struct Walk {
     pub real: usize,
     /// One line per step or op the walk cannot do by real input.
     pub gaps: Vec<String>,
+    /// How lines that ask for more than the walk does: the walk clicks what the solve ops say,
+    /// so a hold or "a few more times" in the words is not walked.
+    pub unwalked: Vec<String>,
 }
 
 /// What the walk knows between steps: a tool armed by an earlier step stays armed.
@@ -668,6 +674,16 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
             // Next does not skip the new one.
             let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
+            if !step.solve.is_empty() {
+                // "Do it for me" never skips on its own: at a step it cannot do it stays and
+                // says so. A listed one is skipped by hand; any other fails the walk.
+                let listed = format!("{}/{}", lesson.id, step.id);
+                let _ = if STUCK.lines().any(|l| l == listed) {
+                    writeln!(text, "try click_text \"Skip step\"\nwait 25")
+                } else {
+                    writeln!(text, "expect_not \"I can't do this step for you\"")
+                };
+            }
         } else {
             real += 1;
             text.push_str(&body);
@@ -698,10 +714,46 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
     if text.contains("click_anchor defects.inject") {
         text = text.replacen("@area Learn\n", "@area Learn\n@sizes 1920x1080\n", 1);
     }
-    Walk { text, real, gaps }
+    Walk {
+        unwalked: unwalked_how(lesson),
+        text,
+        real,
+        gaps,
+    }
 }
 
 /// Whether the step's instructions end with Esc closing a window or sheet it opened.
+fn unwalked_how(lesson: &Lesson) -> Vec<String> {
+    let mut found = Vec::new();
+    for (n, step) in lesson.steps.iter().enumerate() {
+        // A live push on a pushbutton is already walked as a hold, and a latch is Shift+click.
+        let holds = step.solve.iter().any(|op| match op {
+            SolveOp::Key(k) => k.hold.is_some(),
+            SolveOp::LivePole(p) => p.live_pole.device.trim_start_matches('-').starts_with('S'),
+            _ => false,
+        });
+        for line in &step.how {
+            // Holding Shift or Ctrl while clicking is in the solve ops as an added selection.
+            let low = line.to_lowercase().replace("**", "");
+            let low = ["hold shift", "hold ctrl", "not hold", "no need to hold"]
+                .iter()
+                .fold(low, |l, p| l.replace(p, ""));
+            let hold = !holds
+                && low
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == "hold" || w == "holding");
+            let repeat = ["more times", "a few times", "again and again"]
+                .iter()
+                .any(|p| low.contains(p));
+            if hold || repeat {
+                let what = if hold { "hold" } else { "repeat" };
+                found.push(format!("step {} {}: {what}: {line}", n + 1, step.id));
+            }
+        }
+    }
+    found
+}
+
 fn closes_with_escape(step: &Step) -> bool {
     step.how.iter().any(|l| {
         l.contains("(Esc)") || l.contains("{key:edit.escape}") && l.to_lowercase().contains("close")
@@ -986,5 +1038,14 @@ mod tests {
             "{:?}",
             w.gaps
         );
+    }
+
+    #[test]
+    fn a_how_line_that_asks_for_a_hold_or_repeats_is_reported() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Go\"\ntext = \"x\"\nhow = [\"Hold the button.\", \"Hold **Shift** and click it.\", \"Click Next a few more times.\", \"Click the household tab.\"]\nsolve = [ { command = \"view.fit\" } ]\nexpect = { command = \"view.fit\" }\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert_eq!(w.unwalked.len(), 2, "{:?}", w.unwalked);
     }
 }
