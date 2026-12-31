@@ -9,4 +9,5 @@
 ## Conveyor course, lessons 1 to 4
 
 - `addons/conveyor-kit/pack/data/lessons/conveyor-{read-a-line,motor-feeders,sensors,supply-and-24v}`, path in `paths.toml`, quoted numbers in `crates/novo-examples/tests/claims_conveyor_course.rs`.
+- Walked by hand, every step with a picture: `handoff/addon-courses/WALK-conveyor-1-4.md`. A scripted walk does not count.
 - Next: lessons 5 (wires, terminals, cables) and 6 (cabinet). Read the report, drawer and cabinet code first.

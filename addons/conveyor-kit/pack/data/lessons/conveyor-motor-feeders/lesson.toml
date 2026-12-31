@@ -31,8 +31,8 @@ manual = "A reading step: nothing changes and there is nothing to check."
 id = "breaker"
 title = "Select the discharge breaker"
 title_nl = "Selecteer de motorbeveiliging van de afvoerband"
-text = "**-Q13** protects the discharge motor. Read its description in the Inspector: its setting range is 0.63 to 1 A."
-text_nl = "**-Q13** beveiligt de afvoermotor. Lees de omschrijving in de Inspector: het instelbereik is 0,63 tot 1 A."
+text = "**-Q13** protects the discharge motor. Its part in the Inspector, MPCB-0.63-1A, gives its setting range: 0.63 to 1 A."
+text_nl = "**-Q13** beveiligt de afvoermotor. Zijn onderdeel in de Inspector, MPCB-0.63-1A, geeft het instelbereik: 0,63 tot 1 A."
 how = ["Click the breaker **-Q13** on the drawing."]
 how_nl = ["Klik in de tekening op de motorbeveiliging **-Q13**."]
 point = { at = { device = "-Q13" } }
@@ -83,13 +83,23 @@ why_nl = "De motorbeveiliging schakelt af bij een motorstroom die te hoog blijft
 id = "terminals"
 title = "Open the terminals"
 title_nl = "Open de klemmen"
-text = "The motor cable starts at terminals, not at the contactor. Look at the strip that carries 13U, 13V, 13W and 13PE."
-text_nl = "De motorkabel begint bij klemmen, niet bij de contactor. Bekijk de strook met 13U, 13V, 13W en 13PE."
-how = ["Press {key:view.terminals_drawer} to open the terminals.", "The drawer shows one strip at a time. Choose **=CNV+CAB-X1** in the list at its top. The rows of belt 3 start with 13: scroll down to them."]
-how_nl = ["Druk op {key:view.terminals_drawer} om de klemmen te openen.", "De lade toont een strook tegelijk. Kies **=CNV+CAB-X1** in de lijst bovenaan. De rijen van band 3 beginnen met 13: scrol ernaartoe."]
+text = "The motor cable starts at terminals, not at the contactor."
+text_nl = "De motorkabel begint bij klemmen, niet bij de contactor."
+how = ["Press {key:view.terminals_drawer} to open the terminals."]
+how_nl = ["Druk op {key:view.terminals_drawer} om de klemmen te openen."]
 point = { ui = "cmd.view.terminals_drawer" }
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
+
+[[step]]
+id = "terminal-rows"
+title = "The terminals of belt 3"
+title_nl = "De klemmen van band 3"
+text = "Belt 3's motor cable starts at 13U, 13V, 13W and 13PE. Each row shows what is connected on both sides."
+text_nl = "De motorkabel van band 3 begint bij 13U, 13V, 13W en 13PE. Elke rij laat zien wat er aan beide kanten is aangesloten."
+how = ["The drawer shows one strip at a time. Choose **=CNV+CAB-X1** in the list at its top.", "Scroll down to the rows that start with 13, then press **Next**."]
+how_nl = ["De lade toont een strook tegelijk. Kies **=CNV+CAB-X1** in de lijst bovenaan.", "Scrol naar de rijen die met 13 beginnen en druk dan op **Next**."]
+manual = "A reading step: nothing changes and there is nothing to check."
 
 [[step]]
 id = "alone"

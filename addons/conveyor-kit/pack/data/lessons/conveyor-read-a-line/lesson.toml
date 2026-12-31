@@ -59,7 +59,7 @@ text = "Start pulls in **-K10**, the line run relay, which then holds itself in.
 text_nl = "Start trekt **-K10** aan, het looprelais van de lijn, dat zichzelf daarna vasthoudt."
 how = ["Click the coil of **-K10** on the drawing."]
 how_nl = ["Klik in de tekening op de spoel van **-K10**."]
-point = { at = { device = "-K10" } }
+point = { area = { page = "Control: stop, start and line run", x = 74.0, y = 116.0, w = 12.0, h = 16.0 } }
 expect = { selected = "-K10" }
 solve = [ { select = "-K10" } ]
 
@@ -133,8 +133,8 @@ title = "Now alone: the transfer contactor"
 title_nl = "Nu zelf: de contactor van de overzetband"
 text = "Go back to wherever you like and select the contactor of the transfer belt."
 text_nl = "Ga waarheen je wilt en selecteer de contactor van de overzetband."
-how = ["Click the contactor of the transfer belt on the drawing."]
-how_nl = ["Klik in de tekening op de contactor van de overzetband."]
+how = ["If it is not in view, press {key:view.fit} to see the whole page.", "Click the contactor of the transfer belt on the drawing."]
+how_nl = ["Staat hij niet in beeld, druk dan op {key:view.fit} om de hele pagina te zien.", "Klik in de tekening op de contactor van de overzetband."]
 hints = ["The belts are numbered from the infeed: 11, 12, 13."]
 hints_nl = ["De banden zijn genummerd vanaf de aanvoer: 11, 12, 13."]
 expect = { selected = "-K12" }
