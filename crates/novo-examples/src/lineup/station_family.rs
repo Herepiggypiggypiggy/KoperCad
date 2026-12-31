@@ -2,7 +2,7 @@
 //! numbers, the add-on's parts rows give their data. No value is made up here.
 
 use novo_core::Value;
-use novo_parts::CatalogPart;
+use novo_parts::{CatalogPart, DataSource};
 use novo_plc::family::FamilyProfile;
 
 /// One module of the family.
@@ -18,6 +18,8 @@ pub struct StationModule {
     pub supply_a: Option<f64>,
     /// What a card draws from the internal bus, A.
     pub backplane_a: Option<f64>,
+    /// Whether the bus or supply current above is an estimate, not the maker's figure.
+    pub currents_estimated: bool,
     /// What a CPU or interface module gives its cards on the internal bus, A.
     pub backplane_out_a: Option<f64>,
 }
@@ -60,6 +62,13 @@ fn module(order: &str, parts: &[CatalogPart]) -> Result<StationModule, String> {
         loss_w: number("power_loss_w").unwrap_or(0.0),
         supply_a: number("supply_current_a"),
         backplane_a: number("backplane_current_a"),
+        currents_estimated: [
+            "supply_current_a",
+            "backplane_current_a",
+            "backplane_output_current_a",
+        ]
+        .iter()
+        .any(|key| part.sources.get(*key) == Some(&DataSource::Estimated)),
         backplane_out_a: number("backplane_output_current_a"),
     })
 }

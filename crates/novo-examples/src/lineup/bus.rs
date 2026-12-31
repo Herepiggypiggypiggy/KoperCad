@@ -11,6 +11,9 @@ use super::LineupError;
 pub enum BusKind {
     Profinet,
     Ethercat,
+    EthernetIp,
+    /// Plain Ethernet: a station whose family names no real-time protocol.
+    Ethernet,
     ModbusRtu,
     ProfibusDp,
     IoLink,
@@ -21,6 +24,8 @@ impl BusKind {
         match self {
             BusKind::Profinet => "profinet",
             BusKind::Ethercat => "ethercat",
+            BusKind::EthernetIp => "ethernet_ip",
+            BusKind::Ethernet => "ethernet",
             BusKind::ModbusRtu => "modbus_rtu",
             BusKind::ProfibusDp => "profibus_dp",
             BusKind::IoLink => "io_link",
@@ -31,6 +36,8 @@ impl BusKind {
         [
             BusKind::Profinet,
             BusKind::Ethercat,
+            BusKind::EthernetIp,
+            BusKind::Ethernet,
             BusKind::ModbusRtu,
             BusKind::ProfibusDp,
             BusKind::IoLink,
@@ -43,6 +50,8 @@ impl BusKind {
         match self {
             BusKind::Profinet => "PROFINET",
             BusKind::Ethercat => "EtherCAT",
+            BusKind::EthernetIp => "EtherNet/IP",
+            BusKind::Ethernet => "Ethernet",
             BusKind::ModbusRtu => "Modbus RTU (RS-485)",
             BusKind::ProfibusDp => "PROFIBUS DP",
             BusKind::IoLink => "IO-Link",
@@ -116,6 +125,15 @@ const IO_LINK_CABLE_M: f64 = 20.0;
 const IO_LINK_PORTS: usize = 8;
 
 impl BusLine {
+    /// The longest cable to one device this bus takes, m; `None` when the baud rate is not one
+    /// the bus has.
+    pub fn cable_limit_m(&self) -> Option<f64> {
+        match self.kind {
+            BusKind::IoLink => Some(IO_LINK_CABLE_M),
+            _ => self.segment_limit().ok(),
+        }
+    }
+
     fn check(&self) -> Result<(), LineupError> {
         if self.devices.is_empty() {
             return Err(LineupError("a bus line needs at least one device".into()));
@@ -172,7 +190,7 @@ impl BusLine {
         let mut segment_m = vec![0.0];
         let mut repeaters = 0;
         match self.kind {
-            BusKind::Profinet | BusKind::Ethercat => {
+            BusKind::Profinet | BusKind::Ethercat | BusKind::EthernetIp | BusKind::Ethernet => {
                 for (i, d) in self.devices.iter().enumerate() {
                     if d.cable_m > ETHERNET_HOP_M {
                         return Err(LineupError(format!(
@@ -180,11 +198,11 @@ impl BusLine {
                             d.name, d.cable_m
                         )));
                     }
-                    let address = if self.kind == BusKind::Profinet {
-                        format!("192.168.0.{}", 11 + i)
-                    } else {
+                    let address = if self.kind == BusKind::Ethercat {
                         // auto-increment position, the usual fixed address of a scanned slave
                         format!("{}", 1001 + i)
+                    } else {
+                        format!("192.168.0.{}", 11 + i)
                     };
                     devices.push(PlacedDevice {
                         name: d.name.clone(),
@@ -196,10 +214,12 @@ impl BusLine {
                 segment_m[0] = total_m;
                 if self.kind == BusKind::Profinet {
                     notes.push("Controller 192.168.0.10; give each device its PROFINET name before start-up".into());
-                } else {
+                } else if self.kind == BusKind::Ethercat {
                     notes.push(
                         "Addresses follow the position in the line; no terminators to set".into(),
                     );
+                } else {
+                    notes.push("Controller 192.168.0.10; give each device its fixed IP address before start-up".into());
                 }
             }
             BusKind::ModbusRtu | BusKind::ProfibusDp => {

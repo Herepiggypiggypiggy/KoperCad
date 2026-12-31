@@ -630,16 +630,40 @@ impl PlcStation {
             if let (Some(out), Some(draw)) = (head.backplane_out_a, draws)
                 && !cards.is_empty()
             {
-                if draw > out {
+                let estimated = head.currents_estimated
+                    || cards
+                        .iter()
+                        .any(|c| c.module.as_ref().is_some_and(|m| m.currents_estimated));
+                // an estimate may warn but never refuse a station
+                if draw > out && !estimated {
                     return Err(LineupError(format!(
                         "the cards of {what} draw {draw:.2} A from the internal bus and {} gives {out:.2} A; use larger cards, a remote node or two stations",
                         head.order
                     )));
                 }
-                notes.push(format!(
-                    "Internal bus of {}: {draw:.2} of {out:.2} A",
-                    head.order
-                ));
+                let mut note = format!("Internal bus of {}: {draw:.2} of {out:.2} A", head.order);
+                if estimated {
+                    note.push_str(" by planning values (estimate, not maker data)");
+                    if draw > out {
+                        note.push_str("; that is more than it gives, so check the maker's manual");
+                    }
+                }
+                notes.push(note);
+            } else if head.backplane_out_a.is_some() {
+                let mut missing: Vec<&str> = cards
+                    .iter()
+                    .filter_map(|c| c.module.as_ref())
+                    .filter(|m| m.backplane_a.is_none())
+                    .map(|m| m.order.as_str())
+                    .collect();
+                missing.sort_unstable();
+                missing.dedup();
+                if !missing.is_empty() {
+                    notes.push(format!(
+                        "Internal bus of {what} not checked: no bus current for {}",
+                        missing.join(", ")
+                    ));
+                }
             }
         }
         let head_branch = head_a + card_draw;
@@ -760,8 +784,13 @@ impl PlcStation {
                 Some(c) if !remotes.is_empty() => format!(", interface module {}", c.order),
                 _ => String::new(),
             };
+            let from = if fam.cpu.currents_estimated {
+                "24 V draw and losses are planning values (estimate, not maker data)"
+            } else {
+                "24 V draw and losses from the maker's data where stated"
+            };
             notes.push(format!(
-                "{}: CPU {}{coupler}; 24 V draw and losses from the maker's data where stated",
+                "{}: CPU {}{coupler}; {from}",
                 fam.name, fam.cpu.order
             ));
             if !fam.cpu.channels.is_empty() {
@@ -1636,7 +1665,6 @@ fn card_supplies(
     }
 }
 
-/// The channel pages of one cabinet.
 /// The signal pages card by card: every channel of the card in order, spare ones as open
 /// channel symbols, so a card can be read and wired from its own page.
 fn draw_cards(
@@ -1703,6 +1731,7 @@ fn draw_cards(
     }
 }
 
+/// The channel pages of one cabinet, family by family.
 fn draw_signals(
     s: &mut Draft,
     signals: &[Signal],

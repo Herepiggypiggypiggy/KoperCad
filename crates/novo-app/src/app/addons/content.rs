@@ -1145,7 +1145,10 @@ Create the board with the board wizard of the Building kit first.",
                 .device(m.card)
                 .map(|d| d.tag.to_string())
                 .unwrap_or_default();
-            report.push_str(&format!("\n{tag}: %{}{}", m.space.letter(), m.to));
+            let analog = cards.iter().any(|c| {
+                c.device == m.card && c.layout.as_ref().is_ok_and(|l| l.has_analog(m.space))
+            });
+            report.push_str(&format!("\n{tag}: {}", start_text(m.space, analog, m.to)));
         }
         if skipped > 0 {
             report.push_str(&format!(
@@ -1563,6 +1566,23 @@ struct CardEntry {
 }
 
 /// One template card; `true` when it was clicked.
+/// A card's start address as the address rules report it: a word for an analog card
+/// (`%IW64`), else its first byte (`%QB2`).
+fn start_text(space: novo_plc::Space, analog: bool, byte: u32) -> String {
+    let size = if analog { 'W' } else { 'B' };
+    format!("%{}{size}{byte}", space.letter())
+}
+
+#[cfg(test)]
+mod start_text_tests {
+    #[test]
+    fn analog_starts_are_words_and_digital_starts_bytes() {
+        use novo_plc::Space;
+        assert_eq!(super::start_text(Space::Input, true, 64), "%IW64");
+        assert_eq!(super::start_text(Space::Output, false, 2), "%QB2");
+    }
+}
+
 fn addon_card(
     ui: &mut egui::Ui,
     t: &CardEntry,

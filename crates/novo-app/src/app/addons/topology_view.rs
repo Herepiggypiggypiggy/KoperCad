@@ -19,6 +19,13 @@ fn at(i: usize, per: usize) -> Pos2 {
     Pos2::new((i % per) as f32 * (BOX.x + GAP), (i / per) as f32 * ROW)
 }
 
+/// The cable from the last box of a row (`start`, its bottom) to the first of the next (`end`,
+/// its top): down into the gap between the rows, back, and down into the box.
+fn wrap_route(start: Pos2, end: Pos2) -> [Pos2; 4] {
+    let run = start.y + 18.0;
+    [start, Pos2::new(start.x, run), Pos2::new(end.x, run), end]
+}
+
 pub(super) fn show(ui: &mut egui::Ui, topology: &Topology) {
     for line in &topology.lines {
         line_view(ui, line);
@@ -60,6 +67,7 @@ fn line_view(ui: &mut egui::Ui, line: &TopologyLine) {
     let stroke = Stroke::new(1.5, weak);
     let small = FontId::proportional(11.0);
     let origin = area.min.to_vec2() + vec2(1.0, 16.0);
+    let limit = line.bus_line().cable_limit_m();
     let mut segment = 0;
     for i in 0..count {
         let rect = Rect::from_min_size(at(i, per) + origin, BOX);
@@ -80,9 +88,9 @@ fn line_view(ui: &mut egui::Ui, line: &TopologyLine) {
             ));
             let from = at(i - 1, per) + origin;
             let wraps = i % per == 0;
-            // a cable that starts a new row drops into its box from above
+            // a cable that starts a new row leaves the box before it and runs back between the rows
             let start = if wraps {
-                Pos2::new(rect.left() + 24.0, rect.top() - 24.0)
+                Pos2::new(from.x + BOX.x / 2.0, from.y + BOX.y)
             } else {
                 Pos2::new(from.x + BOX.x, rect.center().y)
             };
@@ -91,16 +99,22 @@ fn line_view(ui: &mut egui::Ui, line: &TopologyLine) {
             } else {
                 Pos2::new(rect.left(), rect.center().y)
             };
-            let long = plan.is_err() && device.cable_m > 100.0;
+            let long = limit.is_some_and(|m| device.cable_m > m);
             let cable = if long {
                 Stroke::new(2.5, ui.visuals().error_fg_color)
             } else {
                 Stroke::new(1.5, text)
             };
-            painter.line_segment([start, end], cable);
+            if wraps {
+                for part in wrap_route(start, end).windows(2) {
+                    painter.line_segment([part[0], part[1]], cable);
+                }
+            } else {
+                painter.line_segment([start, end], cable);
+            }
             let (label_at, align) = if wraps {
                 (
-                    Pos2::new(end.x + 6.0, rect.top() - 11.0),
+                    Pos2::new(end.x + 6.0, rect.top() - 7.0),
                     Align2::LEFT_CENTER,
                 )
             } else {
@@ -152,5 +166,21 @@ mod tests {
         assert_eq!(per_row(100.0), 2);
         assert_eq!(per_row(700.0), 3);
         assert_eq!(at(3, 3), Pos2::new(0.0, ROW));
+    }
+
+    #[test]
+    fn a_wrapped_cable_leaves_the_box_before_it() {
+        // box 3 starts the second row; box 2, before it, is the last of the first
+        let before = at(2, 3) + vec2(BOX.x / 2.0, BOX.y);
+        let into = at(3, 3) + vec2(24.0, 0.0);
+        let route = wrap_route(before, into);
+        assert_eq!(route[0], before);
+        assert_eq!(route[3], into);
+        for p in &route[1..3] {
+            assert!(
+                p.y > before.y && p.y < into.y,
+                "{p:?} is not between the rows"
+            );
+        }
     }
 }

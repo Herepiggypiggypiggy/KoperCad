@@ -86,3 +86,30 @@ fn the_report_lists_segments_and_addresses() {
         "{text}"
     );
 }
+
+/// The drawn topology marks only the cables over this.
+#[test]
+fn each_bus_has_its_own_cable_limit() {
+    assert_eq!(
+        line(BusKind::IoLink, 0.0, &[1.0]).cable_limit_m(),
+        Some(20.0)
+    );
+    assert_eq!(
+        line(BusKind::Ethernet, 0.0, &[1.0]).cable_limit_m(),
+        Some(100.0)
+    );
+    assert_eq!(
+        line(BusKind::EthernetIp, 0.0, &[1.0]).cable_limit_m(),
+        Some(100.0)
+    );
+    assert_eq!(
+        line(BusKind::ModbusRtu, 115.2, &[1.0]).cable_limit_m(),
+        Some(600.0)
+    );
+    assert_eq!(
+        line(BusKind::ModbusRtu, 100.0, &[1.0]).cable_limit_m(),
+        None
+    );
+    let p = line(BusKind::Ethernet, 0.0, &[5.0, 5.0]).plan().unwrap();
+    assert_eq!(p.devices[1].address, "192.168.0.12");
+}

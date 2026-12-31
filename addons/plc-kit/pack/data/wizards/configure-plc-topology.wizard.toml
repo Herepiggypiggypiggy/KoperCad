@@ -21,6 +21,8 @@ columns = [
   { id = "bus", label = "Bus", kind = "choice", default = "profinet", options = [
     { value = "profinet", label = "PROFINET" },
     { value = "ethercat", label = "EtherCAT" },
+    { value = "ethernet_ip", label = "EtherNet/IP" },
+    { value = "ethernet", label = "Ethernet" },
     { value = "modbus_rtu", label = "Modbus RTU" },
     { value = "profibus_dp", label = "PROFIBUS DP" },
     { value = "io_link", label = "IO-Link" },

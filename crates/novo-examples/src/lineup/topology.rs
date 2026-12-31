@@ -170,10 +170,11 @@ fn card_bytes(layout: &str) -> (u32, u32) {
 impl StationPlan {
     /// The line of the station's remote nodes; `None` for a station without any.
     pub fn topology(&self) -> Option<Topology> {
-        let kind = if self.bus == "PROFINET" {
-            BusKind::Profinet
-        } else {
-            BusKind::Ethercat
+        let kind = match self.bus {
+            "PROFINET" => BusKind::Profinet,
+            "EtherCAT" => BusKind::Ethercat,
+            "EtherNet/IP" => BusKind::EthernetIp,
+            _ => BusKind::Ethernet,
         };
         let devices: Vec<TopologyDevice> = self
             .remotes

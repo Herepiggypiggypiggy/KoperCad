@@ -2445,6 +2445,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     values: &[
                         "profinet",
                         "ethercat",
+                        "ethernet_ip",
+                        "ethernet",
                         "modbus_rtu",
                         "profibus_dp",
                         "io_link",

@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use novo_core::{Document, Project, Value};
-use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind, StationFamily};
+use novo_examples::lineup::{BusKind, PlcStation, SignalGroup, SignalKind, StationFamily};
 use novo_parts::{CatalogPart, parse_parts_file, set_addon_parts};
 use novo_plc::family::parse_family;
 
@@ -63,6 +63,12 @@ fn the_shipped_family_builds_a_project_with_its_own_order_numbers() {
         let st = station(id, &all);
         let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(plan.bus, bus, "{id}");
+        // kept as the bus the drawing names, never as EtherCAT
+        let topology = st.plan().unwrap().topology();
+        assert!(
+            topology.is_none_or(|t| t.lines[0].kind == BusKind::Ethernet),
+            "{id}"
+        );
         assert!(
             plan.notes.iter().any(|n| n.contains(cpu)),
             "{:?}",
@@ -112,6 +118,52 @@ fn the_s7_1500_list_builds_from_rows_the_kit_already_ships() {
     let spec = st.build_spec().unwrap();
     let mut doc = Document::new(Project::new("family"));
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    set_addon_parts(Vec::new());
+}
+
+/// Every S7-1500 current is a KoperCAD planning value: going over it warns, it never refuses.
+#[test]
+fn an_estimated_bus_current_warns_instead_of_refusing() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let mut st = station("siemens-s7-1500", &all);
+    st.di_per_card = 16;
+    st.groups = vec![group("Switch", SignalKind::DiNo, 176, "")];
+    let plan = st.plan().unwrap();
+    assert!(plan.cards.len() > 10, "{}", plan.cards.len());
+    let note = plan
+        .notes
+        .iter()
+        .find(|n| n.starts_with("Internal bus"))
+        .unwrap();
+    assert!(
+        note.contains("estimate") && note.contains("more than it gives"),
+        "{note}"
+    );
+    assert!(
+        plan.notes.iter().all(|n| !n.contains("maker's data where")),
+        "{:?}",
+        plan.notes
+    );
+    set_addon_parts(Vec::new());
+}
+
+/// A card that states no bus current leaves the bus unchecked, and the plan says so.
+#[test]
+fn a_card_without_a_bus_current_is_named() {
+    let mut all = parts();
+    for p in all.iter_mut().filter(|p| p.order_number == "750-430") {
+        p.data.remove("backplane_current_a");
+    }
+    set_addon_parts(all.clone());
+    let plan = station("wago-750", &all).plan().unwrap();
+    assert!(
+        plan.notes
+            .iter()
+            .any(|n| n.contains("not checked") && n.contains("750-430")),
+        "{:?}",
+        plan.notes
+    );
     set_addon_parts(Vec::new());
 }
 
