@@ -56,6 +56,22 @@ fn moving_a_card_leaves_the_other_slots_alone() {
     assert_eq!(plan, [(list[1].device, 5), (list[2].device, 3)]);
 }
 
+/// Slots 2, 2 and 3: moving may not renumber a card that stays, and two cards in one slot
+/// cannot trade places.
+#[test]
+fn a_double_slot_never_renumbers_a_third_card() {
+    let (_, mut list) = built();
+    list.truncate(3);
+    for (m, slot) in list.iter_mut().zip([2, 2, 3]) {
+        m.slot = Some(slot);
+    }
+    let [first, second, third] = [list[0].device, list[1].device, list[2].device];
+    assert!(move_plan(&list, second, false).is_empty());
+    assert!(move_plan(&list, first, true).is_empty());
+    assert_eq!(move_plan(&list, second, true), [(second, 3), (third, 2)]);
+    assert_eq!(move_plan(&list, third, false), [(second, 3), (third, 2)]);
+}
+
 #[test]
 fn the_open_cards_boxes_follow_what_the_project_holds() {
     let (mut app, before) = built();

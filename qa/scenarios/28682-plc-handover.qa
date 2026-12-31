@@ -20,4 +20,5 @@ wait 20
 shot deliver
 click_text "I/O check workbook (Excel)"
 wait 30
+expect "Exported"
 shot written

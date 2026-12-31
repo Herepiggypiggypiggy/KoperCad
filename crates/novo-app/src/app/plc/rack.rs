@@ -202,7 +202,8 @@ pub(super) fn modules(project: &Project, index: &PlcIndex) -> Vec<Module> {
 
 /// The new slots that move `device` one place left or right on its station: the two cards
 /// swap slots and no other card moves, because a slot can be part of an address. Only a card
-/// without a slot of its own is given one. Empty when the card is already at that end.
+/// without a slot of its own is given one. Empty when the card is already at that end, or the
+/// neighbor states the same slot.
 pub(super) fn move_plan(modules: &[Module], device: DeviceId, right: bool) -> Vec<(DeviceId, u16)> {
     let Some(station) = modules.iter().find(|m| m.device == device) else {
         return Vec::new();
@@ -222,10 +223,12 @@ pub(super) fn move_plan(modules: &[Module], device: DeviceId, right: bool) -> Ve
     let Some(j) = j else {
         return Vec::new();
     };
-    let mut taken: BTreeSet<u16> = BTreeSet::new();
+    // Every slot a card states is kept, also one two cards state: nothing here may renumber a
+    // card that does not move.
+    let mut taken: BTreeSet<u16> = order.iter().filter_map(|m| m.slot).collect();
     let mut slots: Vec<u16> = Vec::new();
     for m in &order {
-        let slot = m.slot.filter(|s| !taken.contains(s)).unwrap_or_else(|| {
+        let slot = m.slot.unwrap_or_else(|| {
             let mut free = slots.last().map_or(1, |&s| s.saturating_add(1));
             while taken.contains(&free) && free < u16::MAX {
                 free += 1;
@@ -234,6 +237,10 @@ pub(super) fn move_plan(modules: &[Module], device: DeviceId, right: bool) -> Ve
         });
         taken.insert(slot);
         slots.push(slot);
+    }
+    // Two cards in one slot cannot trade places.
+    if slots[i] == slots[j] {
+        return Vec::new();
     }
     slots.swap(i, j);
     order
@@ -466,6 +473,8 @@ fn draw(
                 if response
                     .on_hover_text(format!("{}  {}  {slot}", m.tag, m.layout))
                     .clicked()
+                    // Opening the open card again would drop what is typed in its boxes.
+                    && state.picked != Some(m.device)
                 {
                     state.open(m);
                 }
@@ -479,6 +488,19 @@ fn draw(
         card_detail(ui, project, index, &modules, m, state, &mut edit);
     }
     edit
+}
+
+/// The slot `m` states together with its neighbor on that side.
+fn shared_slot(modules: &[Module], m: &Module, right: bool) -> Option<u16> {
+    let order: Vec<&Module> = modules.iter().filter(|o| o.station == m.station).collect();
+    let i = order.iter().position(|o| o.device == m.device)?;
+    let j = if right {
+        i.checked_add(1)
+    } else {
+        i.checked_sub(1)
+    }?;
+    m.slot
+        .filter(|&s| order.get(j).is_some_and(|o| o.slot == Some(s)))
 }
 
 fn card_detail(
@@ -505,6 +527,11 @@ fn card_detail(
                     "The slot is part of a Rockwell address: moving changes the addresses of both cards.",
                 );
             }
+            if let Some(slot) = shared_slot(modules, m, right) {
+                button = button.on_disabled_hover_text(format!(
+                    "Two cards are in slot {slot}: give one of them its own slot first."
+                ));
+            }
             if button.clicked() {
                 *edit = Some(Edit::Slots(plan));
             }
@@ -525,13 +552,16 @@ fn card_detail(
         if ui.button("Set place").clicked() {
             *edit = Some(Edit::Place(m.device));
         }
-        ui.separator();
-        ui.label("Input byte");
-        ui.add(egui::TextEdit::singleline(&mut state.start[0]).desired_width(50.0));
-        ui.label("Output byte");
-        ui.add(egui::TextEdit::singleline(&mut state.start[1]).desired_width(50.0));
-        if ui.button("Set addresses").clicked() {
-            *edit = Some(Edit::Starts(m.device));
+        // Rockwell addresses name the slot, so there are no start bytes to set.
+        if index.style != AddressStyle::Rockwell {
+            ui.separator();
+            ui.label("Input byte");
+            ui.add(egui::TextEdit::singleline(&mut state.start[0]).desired_width(50.0));
+            ui.label("Output byte");
+            ui.add(egui::TextEdit::singleline(&mut state.start[1]).desired_width(50.0));
+            if ui.button("Set addresses").clicked() {
+                *edit = Some(Edit::Starts(m.device));
+            }
         }
     });
     if let Some(problem) = &state.problem {

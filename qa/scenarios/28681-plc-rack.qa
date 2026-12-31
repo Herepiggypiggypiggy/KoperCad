@@ -46,4 +46,5 @@ expect "Tank is empty"
 shot kept-without-enter
 click_text "Move right"
 wait 15
+expect "Card =PLC+CAB-A2"
 shot moved
