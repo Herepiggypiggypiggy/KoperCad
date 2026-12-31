@@ -46,6 +46,9 @@ fn sample() -> Facts {
     Facts::of_catalog(&part)
 }
 
+/// The name the window docks under: `panel::modal_fill` prefixes its windows.
+const DOCK_NAME: &str = "modal:describe_recipes";
+
 impl NovoApp {
     /// The command `parts.describe`.
     pub(super) fn open_describe_recipes(&mut self) {
@@ -150,7 +153,7 @@ impl NovoApp {
         let (mut discard, mut keep) = (false, false);
         // A docked window can be folded, and its question would not be drawn.
         if dialog.asking || std::mem::take(&mut dialog.bring) {
-            super::panel_dock::unfold_and_keep(ctx, "describe_recipes");
+            super::panel_dock::unfold_and_keep(ctx, DOCK_NAME);
         }
         let modal = super::panel::modal_fill(
             ctx,
@@ -455,12 +458,17 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut d = unsaved_project_and_recipe(dir.path());
         let ctx = d.ctx.clone();
-        crate::app::panel_dock::set_folded(&ctx, "describe_recipes", true);
+        use crate::app::panel_dock::{Slot, is_folded, set, set_folded, slot_of};
+        set(&ctx, super::DOCK_NAME, Some(Slot::Right));
         d.frame();
-        assert!(crate::app::panel_dock::is_folded(&ctx, "describe_recipes"));
+        d.frame();
+        assert_eq!(slot_of(&ctx, super::DOCK_NAME), Some(Slot::Right));
+        set_folded(&ctx, super::DOCK_NAME, true);
+        d.frame();
+        assert!(is_folded(&ctx, super::DOCK_NAME));
         press_x(&mut d);
         d.frame();
-        assert!(!crate::app::panel_dock::is_folded(&ctx, "describe_recipes"));
+        assert!(!is_folded(&ctx, super::DOCK_NAME));
     }
 
     #[test]
