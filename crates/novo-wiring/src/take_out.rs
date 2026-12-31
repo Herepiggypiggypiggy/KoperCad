@@ -10,7 +10,6 @@ use std::collections::BTreeSet;
 use novo_core::{Endpoint, ModelError, Project, Result, SymbolId, Tx, Wire, WireId};
 
 use crate::edit::{delete, tidy_junctions};
-use crate::suppress::reached;
 
 /// The pairs of connection points of `symbol` whose wires can be joined: a current passes from one
 /// to the other, and both have a wire. A changeover joins the side that is wired.
@@ -39,6 +38,42 @@ pub fn pairs(project: &Project, symbol: SymbolId) -> Vec<(u16, u16)> {
     out
 }
 
+/// Whether `a` and `b` of `symbol` are joined without it. The netlist cannot tell: a part that
+/// always conducts (an overload relay, a fuse terminal) is inside its own nets.
+fn joined_around(project: &Project, symbol: SymbolId, a: u16, b: u16) -> bool {
+    let goal = Endpoint::pin(symbol, b);
+    let mut seen = vec![Endpoint::pin(symbol, a)];
+    let mut next = 0;
+    while let Some(&end) = seen.get(next) {
+        next += 1;
+        let mut on: Vec<Endpoint> = project
+            .wires_at(end)
+            .filter_map(|w| project.wire(w))
+            .flat_map(|w| w.ends())
+            .collect();
+        if let Endpoint::Pin { symbol: at, pin } = end
+            && at != symbol
+            && let Some(s) = project.symbol(at)
+            && !crate::suppress::is_load(s)
+        {
+            for group in s.pass_through.iter().chain(&s.bridges) {
+                if group.contains(&pin) {
+                    on.extend(group.iter().map(|&p| Endpoint::pin(at, p)));
+                }
+            }
+        }
+        for e in on {
+            if e == goal {
+                return true;
+            }
+            if !seen.contains(&e) {
+                seen.push(e);
+            }
+        }
+    }
+    false
+}
+
 /// Takes `symbols` out and joins the wires on both sides of each; how many wires were joined.
 /// Refused when one of them has no two wires to join.
 pub fn take_out(tx: &mut Tx<'_>, symbols: &[SymbolId]) -> Result<usize> {
@@ -54,12 +89,8 @@ pub fn take_out(tx: &mut Tx<'_>, symbols: &[SymbolId]) -> Result<usize> {
         }
         // Both sides joined by another way too: the part stands in parallel, and a wire in its
         // place would bridge what is beside it.
-        let nets = tx.project().netlist();
         for &(a, b) in &pairs {
-            let side = |pin| Endpoint::pin(symbol, pin);
-            if let Some(other) = nets.net_of(side(b))
-                && reached(tx.project(), side(a), &|s| s.id == symbol).contains(&other)
-            {
+            if joined_around(tx.project(), symbol, a, b) {
                 return Err(ModelError::Refused {
                     what: "Take out".into(),
                     reason: "it stands in parallel with other parts, a wire in its place would \

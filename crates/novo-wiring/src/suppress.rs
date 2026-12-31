@@ -58,43 +58,40 @@ pub(crate) fn supplies(
         .collect()
 }
 
+/// Coils, lamps and what stands across them pass nothing on.
+pub(crate) fn is_load(s: &SymbolInstance) -> bool {
+    s.symbol.0.contains("/coils/")
+        || s.symbol.0.contains("/signalling/")
+        || PARTS.iter().any(|p| p.1 == s.symbol.0)
+}
+
 /// The nets the net at `start` passes current on to, itself included.
-pub(crate) fn reached(
+fn reached(
     project: &Project,
     start: Endpoint,
     skip: &dyn Fn(&SymbolInstance) -> bool,
 ) -> Vec<NetId> {
     let nets = project.netlist();
-    // Coils, lamps and what stands across them pass nothing on.
-    let load = |s: &SymbolInstance| {
-        s.symbol.0.contains("/coils/")
-            || s.symbol.0.contains("/signalling/")
-            || PARTS.iter().any(|p| p.1 == s.symbol.0)
-    };
     let mut seen: Vec<_> = nets.net_of(start).into_iter().collect();
     let mut next = 0;
     while let Some(&net) = seen.get(next) {
         next += 1;
         for s in project.symbols() {
-            if load(s) || skip(s) {
+            if is_load(s) || skip(s) {
                 continue;
             }
-            // The points of a symbol pass current in pairs: 1-2, 3-4.
-            for pair in 0..s.pins.len() / 2 {
-                let [Some(a), Some(b)] =
-                    [0, 1].map(|i| nets.net_of(Endpoint::pin(s.id, (2 * pair + i) as u16)))
-                else {
-                    continue;
-                };
-                let other = if a == net {
-                    b
-                } else if b == net {
-                    a
-                } else {
-                    continue;
-                };
-                if !seen.contains(&other) {
-                    seen.push(other);
+            // What the symbol itself says passes: its switched poles and its bridges.
+            for group in s.pass_through.iter().chain(&s.bridges) {
+                let ends: Vec<NetId> = group
+                    .iter()
+                    .filter_map(|&pin| nets.net_of(Endpoint::pin(s.id, pin)))
+                    .collect();
+                if ends.contains(&net) {
+                    for other in ends {
+                        if !seen.contains(&other) {
+                            seen.push(other);
+                        }
+                    }
                 }
             }
         }

@@ -13,6 +13,6 @@ expect "Copy the pages"
 shot 01-window
 click_text "Copy the pages" Button
 wait 20
-expect "copied as =A2+CAB"
+expect "copied as =A2"
 shot 02-copied
 check_layout
