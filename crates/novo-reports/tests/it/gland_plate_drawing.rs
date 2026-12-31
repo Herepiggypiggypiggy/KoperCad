@@ -196,3 +196,32 @@ fn a_gland_that_reaches_past_the_opening_is_said_to_on_both_sheets() {
         );
     }
 }
+
+#[test]
+fn only_the_row_of_the_size_that_reaches_past_is_noted() {
+    let mut project = cabinet("cut 110x56");
+    let cab = project.structures().next().unwrap().id;
+    project
+        .transact("a big one", |tx| {
+            tx.set_property(
+                cab,
+                novo_layout::entries::key("big"),
+                Some(Value::Text("bottom 310 1340 M40 plate f".into())),
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let rows = novo_reports::enclosure_sheet::EnclosureSheet
+        .generate(&project)
+        .sections[0]
+        .text_rows();
+    let holes: Vec<_> = rows
+        .iter()
+        .filter(|r| r[0] == "Holes, gland plate f")
+        .collect();
+    assert_eq!(holes.len(), 2, "{holes:?}");
+    for row in holes {
+        let noted = row[2] == "reaches past the cut-out";
+        assert_eq!(noted, row[1].contains("M40"), "{row:?}");
+    }
+}

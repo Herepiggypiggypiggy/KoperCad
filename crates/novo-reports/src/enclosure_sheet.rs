@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use novo_core::{Project, Structure};
-use novo_layout::entries::Size;
+use novo_layout::entries::{Entry, Size};
 use novo_layout::entry_project as ep;
 use novo_layout::entry_work::{NoPlace, PLATE_PREFIX, hole_place, on_wall};
 use novo_layout::model::{keys, load};
@@ -66,6 +66,14 @@ impl Report for EnclosureSheet {
             revision: project.revision(),
             sections,
         }
+    }
+}
+
+/// What one hole is, as the sheet counts it.
+fn size_line(e: &Entry) -> String {
+    match e.size {
+        Size::Gland(g) => format!("gland {} (hole {} mm)", g.name, mm(g.hole_mm)),
+        Size::Hole { dia_mm } => format!("hole {} mm", mm(dia_mm)),
     }
 }
 
@@ -170,10 +178,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     let mut holes: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
     let mut on_plates: BTreeMap<(String, String), usize> = BTreeMap::new();
     for e in &list {
-        let size = match e.size {
-            Size::Gland(g) => format!("gland {} (hole {} mm)", g.name, mm(g.hole_mm)),
-            Size::Hole { dia_mm } => format!("hole {} mm", mm(dia_mm)),
-        };
+        let size = size_line(e);
         match &e.plate {
             Some(name) => *on_plates.entry((name.clone(), size)).or_default() += 1,
             None => *holes.entry((e.side.key(), size)).or_default() += 1,
@@ -218,20 +223,21 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         }
     }
     for ((name, size), n) in on_plates {
-        let outside = list.iter().any(|e| {
-            e.plate.as_ref() == Some(&name)
-                && layout
-                    .as_ref()
-                    .is_some_and(|l| matches!(hole_place(l, e), Err(NoPlace::OutsidePlate(_))))
+        // The note is about the holes of this row: this plate and this size.
+        let here = || {
+            list.iter()
+                .filter(|e| e.plate.as_ref() == Some(&name) && size_line(e) == size)
+        };
+        let outside = here().any(|e| {
+            layout
+                .as_ref()
+                .is_some_and(|l| matches!(hole_place(l, e), Err(NoPlace::OutsidePlate(_))))
         });
         let note = if !plates.iter().any(|p| p.name == name) {
             format!("gland plate {name} is not defined")
         } else if outside {
             format!("outside gland plate {name}")
-        } else if list.iter().any(|e| {
-            e.plate.as_ref() == Some(&name)
-                && plates.iter().any(|p| p.name == name && p.hole_past_cut(e))
-        }) {
+        } else if here().any(|e| plates.iter().any(|p| p.name == name && p.hole_past_cut(e))) {
             "reaches past the cut-out".to_owned()
         } else {
             String::new()
