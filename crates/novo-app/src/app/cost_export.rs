@@ -21,6 +21,23 @@ pub(super) fn unit_price(part: &CatalogPart) -> Option<UnitPrice> {
     })
 }
 
+/// The list price of an article. The bill of materials names no maker for cabinets and glands:
+/// then the article number is enough, when only one maker in the catalog has it.
+pub(super) fn list_price(catalog: &Catalog, maker: &str, order: &str) -> Option<UnitPrice> {
+    if !maker.is_empty() || order.is_empty() {
+        return unit_price(catalog.get(&PartKey::new(maker, order))?);
+    }
+    let mut hits = catalog
+        .parts()
+        .iter()
+        .filter(|p| p.order_number.eq_ignore_ascii_case(order.trim()));
+    let first = hits.next()?;
+    if hits.next().is_some() {
+        return None;
+    }
+    unit_price(first)
+}
+
 impl NovoApp {
     /// Writes the estimate as CSV next to the project.
     pub(super) fn export_cost(&mut self) -> Option<PathBuf> {
@@ -29,8 +46,7 @@ impl NovoApp {
             Some(c) if !c.is_empty() => c.clone(),
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
-        let price =
-            |maker: &str, order: &str| unit_price(catalog.get(&PartKey::new(maker, order))?);
+        let price = |maker: &str, order: &str| list_price(&catalog, maker, order);
         let estimate = CostEstimate::of(&project, &price);
         if estimate.lines.is_empty() {
             self.message(
@@ -50,7 +66,9 @@ impl NovoApp {
         } else {
             let mut what = format!("cost estimate ({} at list price", totals.join(" and "));
             if estimate.unpriced() > 0 {
-                what.push_str(&format!(", {} lines without a price", estimate.unpriced()));
+                let n = estimate.unpriced();
+                let lines = if n == 1 { "line" } else { "lines" };
+                what.push_str(&format!(", {n} {lines} without a price"));
             }
             what.push(')');
             what
@@ -73,6 +91,19 @@ mod tests {
         assert!(super::unit_price(&part).is_none());
         part.price.as_mut().unwrap().unit = "m".to_owned();
         assert!(super::unit_price(&part).unwrap().per_metre);
+    }
+
+    #[test]
+    fn a_cabinet_is_priced_by_its_article_number_alone() {
+        let part: novo_parts::CatalogPart = serde_json::from_value(serde_json::json!({
+            "manufacturer": "Acme", "order_number": "AE1", "function": "other",
+            "price": {"amount": 250.0, "currency": "EUR", "unit": ""},
+        }))
+        .unwrap();
+        let mut catalog = novo_parts::Catalog::starter();
+        catalog.upsert(part);
+        let price = super::list_price(&catalog, "", "ae1").expect("priced");
+        assert_eq!(price.each, 250.0);
     }
 
     #[test]

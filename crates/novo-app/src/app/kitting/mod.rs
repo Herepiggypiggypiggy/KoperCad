@@ -18,7 +18,7 @@ use novo_reports::kitting::{
 
 use super::{Level, NovoApp};
 
-use novo_parts::{Catalog, PartKey};
+use novo_parts::Catalog;
 use novo_reports::purchase_lists;
 
 use novo_reports::kitting::num_text;
@@ -463,9 +463,8 @@ impl NovoApp {
             Some(c) if !c.is_empty() => c.clone(),
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
-        let price = |maker: &str, order: &str| {
-            crate::app::cost_export::unit_price(catalog.get(&PartKey::new(maker, order))?)
-        };
+        let price =
+            |maker: &str, order: &str| crate::app::cost_export::list_price(&catalog, maker, order);
         let lists = purchase_lists(&kit_plan(&project, &settings), &project, &price);
         if lists.is_empty() {
             self.message(Level::Info, "Nothing to buy: the shopping list is empty");
@@ -505,9 +504,14 @@ impl NovoApp {
             ));
         }
         if unpriced > 0 && !written.is_empty() {
+            let what = if unpriced == 1 {
+                "1 line has".to_owned()
+            } else {
+                format!("{unpriced} lines have")
+            };
             self.message(
                 Level::Info,
-                format!("{unpriced} lines have no list price: import your supplier's price list"),
+                format!("{what} no list price: import your supplier's price list"),
             );
         }
         written

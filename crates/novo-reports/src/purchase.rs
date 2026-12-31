@@ -11,6 +11,7 @@ use novo_core::Project;
 use novo_util::csv::{field, guard, needs_guard};
 
 use crate::kitting::KitPlan;
+use crate::table::Cell;
 use crate::{BillOfMaterials, Report, UnitPrice};
 
 /// The list for lines no supplier can be named for.
@@ -109,6 +110,36 @@ impl PurchaseList {
     }
 }
 
+/// The cabinets, mounting plates, glands, lock nuts and gland plates of the bill of materials.
+/// The shopping list of the workshop does not hold them: they are ordered by the piece.
+fn cabinet_lines(project: &Project) -> Vec<(String, String, f64)> {
+    let bom = BillOfMaterials.generate(project);
+    let mut out = Vec::new();
+    for id in ["enclosure", "entries"] {
+        let Some(section) = bom.section(id) else {
+            continue;
+        };
+        for row in &section.rows {
+            let cell = |key: &str| {
+                section
+                    .column(key)
+                    .and_then(|i| row.cells.get(i))
+                    .cloned()
+                    .unwrap_or(Cell::Empty)
+            };
+            // No quantity is a remark about the cabinet, not a thing to buy.
+            let quantity = match cell("quantity") {
+                Cell::Int(n) => n as f64,
+                Cell::Number(n) => n,
+                _ => continue,
+            };
+            let item = format!("{} {}", cell("tag"), cell("description"));
+            out.push((cell("order_number").to_string(), item, quantity));
+        }
+    }
+    out
+}
+
 /// Devices and cables that have no part, and cables that have no length, in words.
 fn left_out(project: &Project) -> Vec<String> {
     let mut out = Vec::new();
@@ -118,7 +149,12 @@ fn left_out(project: &Project) -> Vec<String> {
         .map_or(0, |s| s.rows.len());
     if without_part > 0 {
         out.push(format!(
-            "Not listed: {without_part} devices or cables without a part"
+            "Not listed: {without_part} {} without a part",
+            if without_part == 1 {
+                "device or cable"
+            } else {
+                "devices or cables"
+            }
         ));
     }
     let without_length = project
@@ -127,7 +163,12 @@ fn left_out(project: &Project) -> Vec<String> {
         .count();
     if without_length > 0 {
         out.push(format!(
-            "Metres missing: {without_length} cables have no length"
+            "Metres missing: {without_length} {} no length",
+            if without_length == 1 {
+                "cable has"
+            } else {
+                "cables have"
+            }
         ));
     }
     out
@@ -157,13 +198,25 @@ pub fn purchase_lists(
 ) -> Vec<PurchaseList> {
     // Keyed without case: "Siemens" and "SIEMENS" are one list, under the first spelling.
     let mut lists: BTreeMap<String, (String, Vec<PurchaseLine>)> = BTreeMap::new();
-    for line in plan.shopping.iter().filter(|l| l.buy > 0.0) {
-        let mut maker = line.maker.trim().to_owned();
-        if maker.is_empty() && !line.order_number.is_empty() {
-            // A stock line with an article number: its maker, if only one has that number.
+    let shopping = plan.shopping.iter().filter(|l| l.buy > 0.0).map(|l| {
+        (
+            l.maker.clone(),
+            l.order_number.clone(),
+            l.item.clone(),
+            l.buy,
+            l.unit,
+        )
+    });
+    let cabinet = cabinet_lines(project)
+        .into_iter()
+        .map(|(order, item, quantity)| (String::new(), order, item, quantity, "pcs"));
+    for (maker, order_number, item, quantity, unit) in shopping.chain(cabinet) {
+        let mut maker = maker.trim().to_owned();
+        if maker.is_empty() && !order_number.is_empty() {
+            // A line with an article number only: its maker, if only one part has that number.
             let mut makers = project
                 .parts()
-                .filter(|p| same(&p.order_number, &line.order_number))
+                .filter(|p| same(&p.order_number, &order_number))
                 .map(|p| p.manufacturer.trim());
             if let Some(first) = makers.next()
                 && makers.all(|m| same(m, first))
@@ -171,27 +224,24 @@ pub fn purchase_lists(
                 maker = first.to_owned();
             }
         }
-        let supplier = supplier_of(
-            &plan.settings.suppliers,
-            &[&line.order_number, &line.item, &maker],
-        )
-        .or_else(|| (!maker.is_empty()).then(|| maker.clone()))
-        .unwrap_or_else(|| NO_SUPPLIER.to_owned());
+        let supplier = supplier_of(&plan.settings.suppliers, &[&order_number, &item, &maker])
+            .or_else(|| (!maker.is_empty()).then(|| maker.clone()))
+            .unwrap_or_else(|| NO_SUPPLIER.to_owned());
         // A price per metre is no price for a piece or a reel, and the other way round.
-        let price_each = price(&maker, &line.order_number)
-            .filter(|p| p.per_metre == (line.unit == "m"))
+        let price_each = price(&maker, &order_number)
+            .filter(|p| p.per_metre == (unit == "m"))
             .map(|p| (p.each, p.currency));
         lists
             .entry(supplier.to_lowercase())
             .or_insert_with(|| (supplier, Vec::new()))
             .1
             .push(PurchaseLine {
-                order_number: line.order_number.clone(),
-                item: line.item.clone(),
+                order_number,
+                item,
                 price_each,
                 maker,
-                quantity: line.buy,
-                unit: line.unit,
+                quantity,
+                unit,
             });
     }
     let left_out = left_out(project);
@@ -309,5 +359,35 @@ mod tests {
                 .to_csv()
                 .contains(",Lines without a list price (not in the total),,1,"),
         );
+    }
+
+    #[test]
+    fn the_cabinet_is_on_a_list_and_its_remark_is_not() {
+        let mut doc = Document::new(Project::new("p"));
+        doc.transact("cabinet", |tx| {
+            let id = tx.add_structure(novo_core::DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+            tx.update::<novo_core::Structure>(id, |s| {
+                let spec = novo_layout::spec::EnclosureSpec {
+                    article: "AE 1".to_owned(),
+                    ..Default::default()
+                };
+                spec.write(&mut s.properties);
+            })
+        })
+        .unwrap();
+        let plan = KitPlan {
+            settings: KitSettings::default(),
+            saw: Vec::new(),
+            reels: Vec::new(),
+            picks: Vec::new(),
+            shopping: Vec::new(),
+            problems: Vec::new(),
+        };
+        let lists = purchase_lists(&plan, doc.project(), &|_, _| None);
+        assert_eq!(lists.len(), 1);
+        assert_eq!(lists[0].lines.len(), 1, "{:?}", lists[0].lines);
+        assert_eq!(lists[0].lines[0].order_number, "AE 1");
+        let estimate = crate::CostEstimate::of(doc.project(), &|_, _| None);
+        assert_eq!(estimate.lines.len(), 1, "{:?}", estimate.lines);
     }
 }

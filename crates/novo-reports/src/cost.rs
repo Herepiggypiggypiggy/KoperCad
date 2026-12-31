@@ -111,10 +111,11 @@ impl CostEstimate {
                         .cloned()
                         .unwrap_or(Cell::Empty)
                 };
+                // No quantity is a remark about the cabinet, not a thing to buy.
                 let quantity = match cell("quantity") {
                     Cell::Int(n) => n as f64,
                     Cell::Number(n) => n,
-                    _ => 1.0,
+                    _ => continue,
                 };
                 let order_number = cell("order_number").to_string();
                 lines.push(CostLine {

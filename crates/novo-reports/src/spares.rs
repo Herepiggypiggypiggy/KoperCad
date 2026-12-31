@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{PartId, Project, natural_cmp};
+use novo_core::{DeviceId, PartId, Project, natural_cmp};
 use novo_util::csv::{field, guard, needs_guard};
 
 /// One part and what to keep of it.
@@ -24,7 +24,12 @@ pub struct SpareLine {
 }
 
 /// The rule for a part, from the letter code of a device that carries it and the part's text.
-fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static str)> {
+fn rule(
+    letter: char,
+    description: &str,
+    used: usize,
+    links: usize,
+) -> Option<(usize, &'static str)> {
     let tenth = used.div_ceil(10);
     let text = description.to_lowercase();
     let holder = text.contains("holder") || text.contains("fuse base");
@@ -36,7 +41,7 @@ fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static
             tenth.max(1),
             "Fuse holders, bases and fused switches: 1 in 10. Their links are not in the project",
         ),
-        'F' if fuse => (used.max(3), "Fuses are used up: one each, at least 3"),
+        'F' if fuse => (links.max(3), "Fuses are used up: one each, at least 3"),
         'F' | 'Q' | 'K' => (tenth.max(1), "Switching parts wear: 1 in 10, at least 1"),
         'P' => (tenth.max(2), "Lamps and indicators: 1 in 10, at least 2"),
         'T' | 'G' | 'A' | 'U' => (1, "Supplies, drives and electronics: one of each type"),
@@ -46,9 +51,21 @@ fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static
     })
 }
 
+/// The fuses a device holds: one for each pole of its fuse symbols, one when none is drawn.
+fn fuses_in(project: &Project, device: DeviceId) -> usize {
+    project
+        .symbols_of_device(device)
+        .iter()
+        .filter(|s| s.symbol.0.contains("fuse"))
+        .map(|s| s.pass_through.len().max(1))
+        .sum::<usize>()
+        .max(1)
+}
+
 /// The list, by maker and order number. Parts no rule keeps are left out.
 pub fn spare_parts(project: &Project) -> Vec<SpareLine> {
-    let mut used: BTreeMap<PartId, (usize, Vec<char>)> = BTreeMap::new();
+    // Per part: the devices, the fuses in them, and their letter codes.
+    let mut used: BTreeMap<PartId, (usize, usize, Vec<char>)> = BTreeMap::new();
     for device in project.devices() {
         let Some(letter) = device
             .tag
@@ -58,20 +75,22 @@ pub fn spare_parts(project: &Project) -> Vec<SpareLine> {
         else {
             continue;
         };
+        let fuses = fuses_in(project, device.id);
         for part in &device.parts {
             let entry = used.entry(*part).or_default();
             entry.0 += 1;
-            entry.1.push(letter);
+            entry.1 += fuses;
+            entry.2.push(letter);
         }
     }
     let mut lines: Vec<SpareLine> = used
         .into_iter()
-        .filter_map(|(id, (count, letters))| {
+        .filter_map(|(id, (count, links, letters))| {
             let part = project.part(id)?;
             // A part used under several letters gets the rule that keeps the most.
             let (keep, basis) = letters
                 .iter()
-                .filter_map(|&letter| rule(letter, &part.description, count))
+                .filter_map(|&letter| rule(letter, &part.description, count, links))
                 .max_by_key(|r| r.0)?;
             Some(SpareLine {
                 maker: part.manufacturer.clone(),
@@ -120,20 +139,20 @@ mod tests {
 
     #[test]
     fn the_rule_follows_the_letter_code() {
-        assert_eq!(rule('F', "Fuse 10 A gG", 6).map(|r| r.0), Some(6));
-        assert_eq!(rule('F', "Fuse 2 A", 1).map(|r| r.0), Some(3));
-        let holder = rule('F', "Cylindrical fuse holder 10 x 38 mm, 3 pole", 1).unwrap();
+        assert_eq!(rule('F', "Fuse 10 A gG", 6, 6).map(|r| r.0), Some(6));
+        assert_eq!(rule('F', "Fuse 2 A", 1, 1).map(|r| r.0), Some(3));
+        let holder = rule('F', "Cylindrical fuse holder 10 x 38 mm, 3 pole", 1, 1).unwrap();
         assert_eq!(holder.0, 1);
         assert!(holder.1.contains("links are not"), "{}", holder.1);
         assert_eq!(
-            rule('Q', "Fuse switch disconnector 63 A", 1).map(|r| r.0),
+            rule('Q', "Fuse switch disconnector 63 A", 1, 1).map(|r| r.0),
             Some(1)
         );
-        assert_eq!(rule('F', "Fused switch 32 A", 1).map(|r| r.0), Some(1));
-        assert_eq!(rule('K', "Contactor", 25).map(|r| r.0), Some(3));
-        assert_eq!(rule('P', "Lamp", 4).map(|r| r.0), Some(2));
-        assert_eq!(rule('T', "Power supply", 2).map(|r| r.0), Some(1));
-        assert_eq!(rule('M', "Motor", 2), None);
-        assert_eq!(rule('X', "Terminal", 40), None);
+        assert_eq!(rule('F', "Fused switch 32 A", 1, 1).map(|r| r.0), Some(1));
+        assert_eq!(rule('K', "Contactor", 25, 25).map(|r| r.0), Some(3));
+        assert_eq!(rule('P', "Lamp", 4, 4).map(|r| r.0), Some(2));
+        assert_eq!(rule('T', "Power supply", 2, 2).map(|r| r.0), Some(1));
+        assert_eq!(rule('M', "Motor", 2, 2), None);
+        assert_eq!(rule('X', "Terminal", 40, 40), None);
     }
 }
