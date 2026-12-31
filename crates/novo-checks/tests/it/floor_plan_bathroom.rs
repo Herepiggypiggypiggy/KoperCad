@@ -282,6 +282,8 @@ fn the_edges_of_the_zones_belong_to_them() {
         b: (44.0, 25.0),
     };
     assert_eq!(bath.zone((44.0, 20.0), 50.0), Some(1));
+    // Half a millimetre in the room beyond the edge is zone 2 already.
+    assert_eq!(bath.zone((44.01, 20.0), 50.0), Some(2));
     // 12 mm of paper is 600 mm in the room, 24 mm is 1200 mm.
     assert_eq!(bath.zone((56.0, 20.0), 50.0), Some(2));
     assert_eq!(bath.zone((56.1, 20.0), 50.0), None);
