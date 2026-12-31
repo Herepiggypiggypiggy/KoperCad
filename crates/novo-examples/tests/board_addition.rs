@@ -2,7 +2,7 @@
 //! still pass.
 
 use novo_core::Document;
-use novo_examples::board::addition::{next_page_number, plan_addition};
+use novo_examples::board::addition::{cabinet_changes, next_page_number, plan_addition};
 use novo_examples::board::{CircuitRow, plan, presets, spec_addition, spec_texts};
 
 fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
@@ -257,12 +257,14 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
 }
 
 /// A new cable's gland goes into free room beside the entries that exist, not onto one of them
-/// (strict review of PR 4782): the apartment preset at 100 A plus one circuit leaves no warning.
+/// (strict review of PR 4782): the apartment preset at 100 A plus one circuit leaves no warning or
+/// error at all, and the addition reports the new entry.
 #[test]
 fn a_new_gland_is_put_beside_the_existing_entries() {
     let (mut input, rows) = presets::apartment();
     input.main_a = 100.0;
     let mut doc = drawn(&rows, &input);
+    let before = doc.project().clone();
     let added = [row("Hall sockets", "sockets", 1200.0, 1, 12.0)];
     let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
     let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
@@ -271,7 +273,38 @@ fn a_new_gland_is_put_beside_the_existing_entries() {
         .into_iter()
         .filter(|p| p.severity != novo_checks::Severity::Info)
         .map(|p| p.message)
-        .filter(|m| m.contains("apart") || m.contains("Entries"))
         .collect();
     assert!(said.is_empty(), "{said:#?}");
+    let changes = cabinet_changes(&before, doc.project());
+    assert!(
+        changes.new_entries.iter().any(|e| e.contains("M20")),
+        "{changes:?}"
+    );
+    assert!(changes.touching.is_empty(), "{changes:?}");
+}
+
+/// The report of an addition names new entries to drill, and says when one has no free room (it
+/// touches another): the drilling plan leaves it out (strict review of PR 4782).
+#[test]
+fn the_addition_reports_new_entries_and_a_gland_with_no_room() {
+    use novo_layout::entry_project as ep;
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let cab = doc.project().structures().next().map(|s| s.id).unwrap();
+    let existing = ep::read(doc.project(), cab).0;
+    assert!(!existing.is_empty());
+    let before = doc.project().clone();
+    // A gland on top of an existing one, as a full wall would leave it.
+    let mut on_top = existing[0].clone();
+    on_top.name = "e9".into();
+    on_top.cables = Vec::new();
+    doc.transact("full wall", |tx| ep::set_entry(tx, cab, &on_top))
+        .unwrap();
+    let changes = cabinet_changes(&before, doc.project());
+    assert_eq!(changes.new_entries.len(), 1, "{changes:?}");
+    assert!(changes.new_entries[0].starts_with("e9 "), "{changes:?}");
+    assert_eq!(changes.touching.len(), 1, "{changes:?}");
+    assert!(!changes.is_empty());
+    assert!(cabinet_changes(&before, &before).is_empty());
 }

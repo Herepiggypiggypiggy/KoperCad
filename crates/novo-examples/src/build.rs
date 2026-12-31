@@ -223,7 +223,7 @@ pub struct Appended {
 
 /// Draws `spec` into the project that already holds a drawn example, as one undo step: the new
 /// pages, devices, terminals, wires and cables are added to what is there (potentials and terminal
-/// strips are found by name and tag). Nothing existing is deleted or moved. The caller places the
+/// strips are found by name and tag). Nothing existing is deleted; devices stay where they are, except terminal strips that grew, which push the following strips along their rail, and new cable entries are added to the enclosure wall. The caller places the
 /// new devices in the cabinet and routes them.
 pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildError> {
     let problems = validate(spec);

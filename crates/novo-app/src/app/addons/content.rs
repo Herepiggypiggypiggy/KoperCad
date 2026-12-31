@@ -587,6 +587,7 @@ Create the board with the board wizard of the Building kit first.",
                 )
             })
             .collect();
+        let before_project = doc.project().clone();
         let ok = self.edit_project("Add circuit", |tx| {
             novo_examples::build::append_into(tx, &spec)?;
             for (tag, description) in &group_names {
@@ -655,10 +656,51 @@ Create the board with the board wizard of the Building kit first.",
         for line in intro {
             self.message(Level::Info, line.clone());
         }
+        let changes = self
+            .backend
+            .document()
+            .map(|d| novo_examples::board::addition::cabinet_changes(&before_project, d.project()))
+            .unwrap_or_default();
+        if !changes.is_empty() {
+            let mut parts = Vec::new();
+            if !changes.new_entries.is_empty() {
+                parts.push(format!(
+                    "New cable entries to drill in the enclosure wall: {}.",
+                    changes.new_entries.join("; ")
+                ));
+            }
+            if !changes.moved.is_empty() {
+                parts.push(format!(
+                    "Moved along the rail to keep their clearance: {}.",
+                    changes.moved.join(", ")
+                ));
+            }
+            self.message(
+                Level::Warning,
+                format!(
+                    "{} Check this against a board that is already built.",
+                    parts.join(" ")
+                ),
+            );
+        }
+        if !changes.touching.is_empty() {
+            self.message(
+                Level::Warning,
+                format!(
+                    "There is no free room on the wall for the new entries: {} The drilling plan leaves them out.",
+                    changes.touching.join("; ")
+                ),
+            );
+        }
+        let nothing_else = if changes.is_empty() {
+            ", nothing else moved"
+        } else {
+            ""
+        };
         self.message(
             Level::Info,
             format!(
-                "Added to the open board (one undo step, nothing else moved): {}. Estimated demand {:.0} A of the {:.0} A main fuse (estimate). The sheet is called {page}.",
+                "Added to the open board (one undo step{nothing_else}): {}. Estimated demand {:.0} A of the {:.0} A main fuse (estimate). The sheet is called {page}.",
                 told.join("; "),
                 add.plan.demand_a,
                 input.main_a
