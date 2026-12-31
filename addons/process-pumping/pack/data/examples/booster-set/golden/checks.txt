@@ -1,5 +1,4 @@
 Info check.ambiguous_interruption: Interruption point HAND.24V joins 4 points (pages 5, 6) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.ambiguous_interruption: Interruption point REL.24V joins 6 points (pages 5, 6) into one net, a branch; tools that pair interruption points two by two need a name per pair
-Info check.not_checked: 3 devices not checked for breaking capacity: not stated
 Info check.not_checked: 3 devices not checked for earth fault: wires without length or cross-section
 Info check.not_checked: 4 devices not checked for cable rating: no installation method on the wires

@@ -64,6 +64,10 @@ pub fn classify(symbol: &Symbol) -> SymbolClass {
         // Not operated by hand or by a process value: part of a device.
         return SymbolClass::Child { letter };
     }
+    if f.starts_with("drive.input") {
+        // Drawn beside the converter it belongs to.
+        return SymbolClass::Child { letter };
+    }
     SymbolClass::Main { letter }
 }
 

@@ -112,6 +112,19 @@ fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
             (4.0, "=WT+CAB-S92", true),
             (4.5, "=WT+CAB-S92", false),
         ]),
+        // Pump 1 doses in automatic; the selector S90 then gives pump 2 the lead.
+        "generate.dosing_station" => Some(&[
+            (0.0, "=DS+CAB-S112", true),
+            (0.0, "=DS+CAB-S122", true),
+            (0.0, "=DS+FLD-B1", true),
+            (0.0, "=DS+FLD-B2", true),
+            // Reset, then Start, once the tank and the flow are in.
+            (1.0, "=DS+CAB-S60", true),
+            (1.1, "=DS+CAB-S60", false),
+            (1.2, "=DS+CAB-S61", true),
+            (1.3, "=DS+CAB-S61", false),
+            (5.0, "=DS+CAB-S90", true),
+        ]),
         _ => None,
     }
 }

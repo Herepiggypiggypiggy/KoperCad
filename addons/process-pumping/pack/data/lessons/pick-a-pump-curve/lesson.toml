@@ -1,0 +1,118 @@
+format = 1
+id = "pick-a-pump-curve"
+version = 1
+status = "ready"
+title = "Choose a pump by its curve"
+title_nl = "Kies een pomp op zijn curve"
+summary = "Read where a pump works, see what a year of pumping costs in energy and see which pump curve would fit the station."
+summary_nl = "Lees waar een pomp werkt, zie wat een jaar pompen aan energie kost en zie welke pompcurve bij het station past."
+explain = "A pump gives less water when it has to press harder. Where that curve meets the resistance of the pipe, the pump works."
+explain_nl = "Een pomp geeft minder water als hij harder moet persen. Waar die curve de weerstand van de leiding kruist, werkt de pomp."
+track = "process-pumping"
+order = 18
+next = ["cooling-water-temperature"]
+level = "intermediate"
+minutes = 10
+topics = ["calculation", "pumps", "parts"]
+project = "@example:booster-set"
+page = "Power: pumps 1 to 3"
+
+[[step]]
+id = "open"
+title = "Open the pump curves"
+title_nl = "Open de pompcurves"
+text = """
+This booster set was drawn with a planning curve: a typical pump, not one you can buy. The window **Pump curves** shows how it would work.
+"""
+text_nl = """
+Deze drukverhogingsset is getekend met een plancurve: een typische pomp, niet een die je kunt kopen. Het venster **Pump curves** laat zien hoe hij zou werken.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pump_curves}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pump_curves}.",
+]
+expect = { command = "sim.pump_curves" }
+solve = [ { command = "sim.pump_curves" } ]
+
+[[step]]
+id = "point"
+title = "The working point"
+title_nl = "Het werkpunt"
+text = """
+The falling line is the pump, the rising line is the pipe. They cross at the **working point**: the flow and the pressure this pump gives in this pipe. The head is a pressure written as metres of water; 10 m is about 1 bar.
+"""
+text_nl = """
+De dalende lijn is de pomp, de stijgende lijn is de leiding. Ze kruisen in het **werkpunt**: het debiet en de druk die deze pomp in deze leiding geeft. De opvoerhoogte is een druk, geschreven als meters water; 10 m is ongeveer 1 bar.
+"""
+
+[[step]]
+id = "predict"
+title = "A second pump"
+title_nl = "Een tweede pomp"
+text = """
+One pump runs, and then a second pump of the same type joins it on the same pipe. How much water do they give together?
+"""
+text_nl = """
+Eén pomp draait, en dan komt er een tweede pomp van hetzelfde type bij op dezelfde leiding. Hoeveel water geven ze samen?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Less than twice as much", "Exactly twice as much", "More than twice as much"]
+options_nl = ["Minder dan twee keer zoveel", "Precies twee keer zoveel", "Meer dan twee keer zoveel"]
+answer = 0
+why = "More water through the same pipe meets more friction, so both pumps have to press harder and each gives a little less. You can see it in the window: the lines of one and two pumps cross the pipe at different heads."
+why_nl = "Meer water door dezelfde leiding geeft meer wrijving, dus beide pompen moeten harder persen en geven elk iets minder. Je ziet het in het venster: de lijnen van één en twee pompen kruisen de leiding op verschillende hoogten."
+
+[[step]]
+id = "fold"
+title = "Which pump would do it"
+title_nl = "Welke pomp zou dit kunnen"
+text = """
+You have not bought a pump yet, but you know what one pump must give: its flow and its head. KoperCAD calculates the curve a **typical** pump for that duty would have. It is an estimate, not a maker's pump.
+"""
+text_nl = """
+Je hebt nog geen pomp gekocht, maar je weet wat één pomp moet geven: het debiet en de opvoerhoogte. KoperCAD berekent de curve die een **typische** pomp voor dat werk zou hebben. Het is een schatting, geen pomp van een fabrikant.
+"""
+how = [
+  "Press {ui:pump_curves.typical}, below the table of working points.",
+]
+how_nl = [
+  "Druk op {ui:pump_curves.typical}, onder de tabel met werkpunten.",
+]
+point = { ui = "pump_curves.typical" }
+expect = { clicked = "pump_curves.typical" }
+solve = [ { ui_click = "pump_curves.typical" } ]
+
+[[step]]
+id = "use"
+title = "Take one"
+title_nl = "Neem er een"
+text = """
+The first row turns at 1450 a minute, the second at 2900. A faster pump is smaller and needs fewer stages, a slower one is quieter and wears less.
+"""
+text_nl = """
+De eerste rij draait met 1450 per minuut, de tweede met 2900. Een snellere pomp is kleiner en heeft minder trappen nodig, een langzamere is stiller en slijt minder.
+"""
+how = [
+  "Press {ui:pump_curves.typical_use} in the first row. The curve in the picture changes to that of this pump.",
+]
+how_nl = [
+  "Druk op {ui:pump_curves.typical_use} in de eerste rij. De curve in het beeld wordt die van deze pomp.",
+]
+point = { ui = "pump_curves.typical_use" }
+expect = { clicked = "pump_curves.typical_use" }
+solve = [ { ui_click = "pump_curves.typical_use" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a pump curve and see what kind of pump the station needs. Before you order, paste the table of a real pump into **Points of the data sheet** and compare its motor with the motor in the drawing.
+"""
+text_nl = """
+Je kunt een pompcurve lezen en zien wat voor pomp het station nodig heeft. Plak voor het bestellen de tabel van een echte pomp bij **Points of the data sheet** en vergelijk zijn motor met die in de tekening.
+"""

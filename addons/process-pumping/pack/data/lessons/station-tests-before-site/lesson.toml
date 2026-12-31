@@ -1,0 +1,164 @@
+format = 1
+id = "station-tests-before-site"
+version = 1
+status = "ready"
+title = "Test the station before it is built"
+title_nl = "Test het station voordat het gebouwd is"
+summary = "Run the commissioning tests of a pump station on its drawing, break a wire and see which test finds it."
+summary_nl = "Voer de inbedrijfstests van een pompstation uit op de tekening, verbreek een draad en zie welke test hem vindt."
+explain = "When a station is built, somebody tries every function once. Most mistakes can be found weeks earlier, on the drawing."
+explain_nl = "Als een station gebouwd is, probeert iemand elke functie een keer. De meeste fouten kun je weken eerder vinden, op de tekening."
+track = "process-pumping"
+order = 40
+level = "intermediate"
+minutes = 10
+topics = ["commissioning", "simulation", "pumps"]
+project = "@example:sump-pit-duplex"
+page = "Level sensing: float switches"
+
+[[step]]
+id = "open"
+title = "Open the tests"
+title_nl = "Open de tests"
+text = """
+The **Station tests** window reads the pumps, floats and selectors of this drawing and lists what to try: every pump by hand, start and stop, taking turns, a tripped pump, high water, the dry-run float and the emergency stop.
+"""
+text_nl = """
+Het venster **Station tests** leest de pompen, vlotters en schakelaars van deze tekening en toont wat je moet proberen: elke pomp met de hand, start en stop, om de beurt draaien, een uitgeschakelde pomp, hoog water, de droogloopvlotter en de noodstop.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.station_tests}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.station_tests}.",
+]
+expect = { command = "sim.station_tests" }
+solve = [ { command = "sim.station_tests" } ]
+
+[[step]]
+id = "run"
+title = "Try them all"
+title_nl = "Probeer ze allemaal"
+text = """
+KoperCAD moves the floats and selectors in a copy of the live circuit and looks at the motors after every step.
+"""
+text_nl = """
+KoperCAD beweegt de vlotters en schakelaars in een kopie van de live-schakeling en kijkt na elke stap naar de motoren.
+"""
+how = [
+  "Press {ui:station_tests.run} and wait until every test says **Works**.",
+]
+how_nl = [
+  "Druk op {ui:station_tests.run} en wacht tot elke test **Works** zegt.",
+]
+point = { ui = "station_tests.run" }
+expect = { clicked = "station_tests.run" }
+solve = [ { ui_click = "station_tests.run" } ]
+
+[[step]]
+id = "predict"
+title = "What has been proven?"
+title_nl = "Wat is er bewezen?"
+text = """
+All tests work on the drawing. Which mistake can still be there when the station is built?
+"""
+text_nl = """
+Alle tests werken op de tekening. Welke fout kan er nog zijn als het station gebouwd is?
+"""
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["A forgotten contact in the control", "A pump that turns the wrong way", "A standby pump that is never called"]
+options_nl = ["Een vergeten contact in de besturing", "Een pomp die de verkeerde kant op draait", "Een reservepomp die nooit geroepen wordt"]
+answer = 1
+why = "The drawing shows how the control should work. Two swapped phases, a loose wire or a wrong setting exist only in the real cabinet. That is why the tests are done again on site, and why the workbook has a column for it."
+why_nl = "De tekening toont hoe de besturing hoort te werken. Twee verwisselde fasen, een losse draad of een verkeerde instelling bestaan alleen in de echte kast. Daarom worden de tests op locatie opnieuw gedaan, en daarom heeft de werkmap er een kolom voor."
+
+[[step]]
+id = "cut"
+title = "Take a wire away"
+title_nl = "Haal een draad weg"
+text = """
+Now make a mistake that is easy to miss: the alarm lamp **-H90** for high water loses its wire. No pump notices that.
+"""
+text_nl = """
+Maak nu een fout die je makkelijk mist: de alarmlamp **-H90** voor hoog water raakt zijn draad kwijt. Geen pomp merkt daar iets van.
+"""
+how = [
+  "Click the wire between pin 24 of **-K92** and pin X1 of **-H90**, and press Delete.",
+]
+how_nl = [
+  "Klik op de draad tussen pen 24 van **-K92** en pen X1 van **-H90**, en druk op Delete.",
+]
+point = { at = { device = "-H90" } }
+expect = { not = { wire = { from = "-K92:24", to = "-H90:X1" } } }
+solve = [ { select = "-K92:24~-H90:X1" }, { command = "edit.delete" } ]
+
+[[step]]
+id = "again"
+title = "Try them again"
+title_nl = "Probeer ze opnieuw"
+text = """
+The drawing changed, so the old results are gone. Will the tests notice a lamp?
+"""
+text_nl = """
+De tekening is veranderd, dus de oude resultaten zijn weg. Merken de tests een lamp op?
+"""
+how = [
+  "Press {ui:station_tests.run} again.",
+]
+how_nl = [
+  "Druk weer op {ui:station_tests.run}.",
+]
+point = { ui = "station_tests.run" }
+expect = { clicked = "station_tests.run" }
+solve = [ { ui_click = "station_tests.run" } ]
+
+[[step]]
+id = "which"
+title = "Which test fails?"
+title_nl = "Welke test faalt?"
+text = """
+Wait until the tests are done and scroll through the list. One line is red.
+"""
+text_nl = """
+Wacht tot de tests klaar zijn en scrol door de lijst. Eén regel is rood.
+"""
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Dry-run protection", "Emergency stop", "More water than one pump can take"]
+options_nl = ["Dry-run protection", "Emergency stop", "More water than one pump can take"]
+answer = 2
+why = "That test lifts the high level float and looks at the lamp as well as the pumps. The other tests look only at motors, so they still work."
+why_nl = "Die test tilt de vlotter voor hoog water op en kijkt naar de lamp en naar de pompen. De andere tests kijken alleen naar motoren, dus die werken nog."
+
+[[step]]
+id = "undo"
+title = "Put the wire back"
+title_nl = "Zet de draad terug"
+text = """
+An alarm lamp that does not light is worse than no lamp: people trust it. Repair the drawing.
+"""
+text_nl = """
+Een alarmlamp die niet brandt is erger dan geen lamp: mensen vertrouwen erop. Herstel de tekening.
+"""
+how = [
+  "Press {key:edit.undo} until the wire is back.",
+]
+how_nl = [
+  "Druk op {key:edit.undo} tot de draad terug is.",
+]
+expect = { wire = { from = "-K92:24", to = "-H90:X1" } }
+solve = [ { command = "edit.undo" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can test a pump station before anybody has bought a part. **Save for the site** writes the same tests as a workbook, with room for the measured currents and the initials of the person who did them. It works for booster sets and cooling water too.
+"""
+text_nl = """
+Je kunt een pompstation testen voordat iemand een onderdeel heeft gekocht. **Save for the site** schrijft dezelfde tests in een werkmap, met ruimte voor de gemeten stromen en de paraaf van wie ze uitvoerde. Het werkt ook voor drukverhogingssets en koelwater.
+"""

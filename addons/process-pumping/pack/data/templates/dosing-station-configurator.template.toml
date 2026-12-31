@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "dosing-station-configurator"
+name = "Dosing station configurator"
+description = "Enter flow, dose and contact time; dosing pumps that follow the flow are drawn with a tank, a bund, an analyser and a sized cabinet, and run in the live view (estimate)."
+wizard = "configure-dosing-station"
+keywords = ["dosing", "chemical", "chlorine", "disinfection", "contact tank", "metering pump", "configurator"]

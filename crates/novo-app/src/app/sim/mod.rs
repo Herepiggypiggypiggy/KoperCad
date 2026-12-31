@@ -15,7 +15,7 @@ use novo_sim::analog::Complex;
 use novo_sim::analog::motor::{
     Changeover, Load, Motor, Stage, StartResult, Starter, Supply, start,
 };
-use novo_sim::network::{Analysis, Note, NoteKind, Reading, analyse, motor_of};
+use novo_sim::network::{Analysis, Note, NoteKind, Reading, analyse_live, motor_of};
 use novo_sim::transformer;
 use novo_theme::kit::{
     PropertyRow, Provenance, SimQuality, SimRunState, SimSection, sim_run_bar, sim_section, switch,
@@ -168,7 +168,7 @@ impl SimState {
             .as_ref()
             .is_none_or(|(rev, p, _)| *rev != project.revision() || p != poles);
         if stale {
-            let a = analyse(project, netlist, poles);
+            let a = analyse_live(project, netlist, poles);
             self.cache = Some((project.revision(), poles.clone(), a));
         }
         &self.cache.as_ref().expect("solved above").2

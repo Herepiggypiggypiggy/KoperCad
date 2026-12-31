@@ -75,6 +75,7 @@
 //! title block, clipping text to its box. Set [`PageSetup::margins`] and
 //! [`PageSetup::title_block_mm`] to match that frame.
 
+pub mod alarm_docs;
 mod assembly;
 pub mod autopilot;
 pub(crate) mod bench;

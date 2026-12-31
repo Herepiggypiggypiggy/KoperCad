@@ -42,13 +42,19 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
             standby,
         },
         vfd: text("drive") == "vfd",
-        control: if text("control") == "pressure" {
-            Control::Pressure {
+        monitoring: get("monitoring").as_bool().unwrap_or(defaults.monitoring),
+        control: match text("control").as_str() {
+            "pressure" => Control::Pressure {
                 cut_in_bar: num("cut_in_bar", 3.0),
                 cut_out_bar: num("cut_out_bar", 4.5),
-            }
-        } else {
-            Control::Level
+            },
+            "cooling" => Control::Cooling {
+                load_kw: num("load_kw", 200.0),
+                start_c: num("start_c", 30.0),
+                stop_c: num("stop_c", 26.0),
+                wet_bulb_c: num("wet_bulb_c", 21.0),
+            },
+            _ => Control::Level,
         },
         starts_per_hour: num("starts_per_hour", defaults.starts_per_hour),
         cable_m: num("cable_m", defaults.cable_m),
@@ -56,6 +62,7 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
         suction_level_m: num("suction_level_m", defaults.suction_level_m),
         suction_loss_m: num("suction_loss_m", defaults.suction_loss_m),
         npsh_required_m: num("npsh_required_m", defaults.npsh_required_m),
+        drive_input_ohm: num("drive_input_ohm", defaults.drive_input_ohm),
         ..defaults
     }
 }
@@ -85,7 +92,7 @@ Pump, as the pump station configurator names them.",
         let Some(path) = self.write_documents(&outputs, "pump documents") else {
             return;
         };
-        let duty = if sheets.len() > 2 {
+        let duty = if sheets.contains(&"Duty point") {
             " The duty point is a planning value from the configurator, not a verified design."
         } else {
             " There is no duty point sheet: only a station made with the configurator holds one."

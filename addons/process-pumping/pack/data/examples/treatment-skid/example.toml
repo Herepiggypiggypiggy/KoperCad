@@ -11,14 +11,17 @@ default_mm2 = 0.75
 [[potential]]
 name = "L1"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "L2"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "L3"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "N"

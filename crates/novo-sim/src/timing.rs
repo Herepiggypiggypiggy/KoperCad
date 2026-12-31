@@ -108,6 +108,9 @@ pub struct TimingDiagram {
     pub duration: f64,
     pub channels: Vec<DigitalChannel>,
     pub analog: Vec<Trace>,
+    /// How many of the first analog traces a chart draws above the digital
+    /// rows: process values, which would otherwise be far below the contacts.
+    pub lead: usize,
     /// Things the user should know (the recording was cut short).
     pub warnings: Vec<String>,
 }

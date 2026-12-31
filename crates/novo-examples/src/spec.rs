@@ -117,6 +117,9 @@ pub enum PotentialKind {
 pub struct PotentialSpec {
     pub name: String,
     pub kind: PotentialKind,
+    /// Its voltage, line to line for a phase (the live view computes no current without it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voltage: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

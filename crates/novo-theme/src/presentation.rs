@@ -994,6 +994,20 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("sim.air_unit", p(icons::FAN), "Air unit: temperature"),
     row("sim.pit", p(icons::DROP), "Pump pit: water level"),
+    row("sim.booster", p(icons::GAUGE), "Booster set: pressure"),
+    row("sim.dosing", p(icons::FLASK), "Dosing: contact tank"),
+    row(
+        "sim.cooling",
+        p(icons::SNOWFLAKE),
+        "Cooling water: temperature",
+    ),
+    row(
+        "sim.pump_curves",
+        p(icons::CHART_LINE),
+        "Pump curves: energy",
+    ),
+    row("sim.alarms", p(icons::BELL_RINGING), "Alarms"),
+    row("sim.station_tests", p(icons::LIST_CHECKS), "Station tests"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(

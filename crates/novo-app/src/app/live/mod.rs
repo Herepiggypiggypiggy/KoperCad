@@ -108,6 +108,8 @@ pub(crate) struct LiveView {
     pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller::live::ControllerLive,
+    /// The Alarms window (`sim.alarms`) and its log.
+    pub(super) alarms: super::alarm_window::Alarms,
     /// The signal recorder (`sim.recorder`).
     pub(super) recorder: super::recorder::RecorderLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
@@ -253,6 +255,13 @@ impl LiveView {
         })
     }
 
+    /// Whether the first pole of a contact is closed in the last solution.
+    pub(super) fn is_closed_now(&self, symbol: SymbolId) -> bool {
+        self.solved
+            .as_ref()
+            .is_some_and(|s| s.settled.poles.is_closed(symbol, 0))
+    }
+
     /// The netlist and settled poles of the last solution, for the analog analysis.
     pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
         let s = self.solved.as_ref()?;
@@ -374,6 +383,7 @@ impl LiveView {
     pub(super) fn solved(&mut self, project: &Project, dt: f64) -> &Solved {
         self.solved_base(project, dt);
         self.apply_cogs(project, dt);
+        self.log_alarms(project, dt);
         self.solved.as_ref().expect("solved above")
     }
 
@@ -715,6 +725,7 @@ impl LiveView {
             .symbols()
             .filter(|s| s.symbol.0.ends_with("/pushbutton_no"))
             .filter_map(|s| tag_of(s.id))
+            .chain(closed_pins(project, &solved.settled.poles))
             .collect();
         let mut closed = BTreeSet::new();
         for symbol in project.symbols() {
@@ -956,6 +967,19 @@ impl LiveView {
             }
         }
     }
+}
+
+/// The pin designations of every closed pole.
+fn closed_pins<'a>(
+    project: &'a Project,
+    poles: &'a PoleState,
+) -> impl Iterator<Item = String> + 'a {
+    project.symbols().flat_map(move |s| {
+        let closed = (0..s.pass_through.len()).filter(move |g| poles.is_closed(s.id, *g));
+        closed
+            .flat_map(|g| &s.pass_through[g])
+            .filter_map(|pin| project.pin_designation(PinRef::new(s.id, *pin)))
+    })
 }
 
 /// A red problem triangle on every pin whose conductor was broken on the Defects card. The
@@ -3512,6 +3536,7 @@ impl NovoApp {
         self.wb.live.clock.reset();
         self.wb.live.ctl.reset_state();
         self.wb.live.cogs.reset();
+        self.wb.live.alarms.reset();
     }
 
     /// Presses the button held this frame and lets it go when the mouse button comes up.

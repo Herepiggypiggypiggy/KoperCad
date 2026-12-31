@@ -10,6 +10,8 @@ click_text File #1
 wait 6
 click_text "Templates and examples..."
 wait 12
+scroll 450 500 -400
+wait 6
 click_text "Drainage sump, two pumps (example)"
 wait 30
 key ctrl+k

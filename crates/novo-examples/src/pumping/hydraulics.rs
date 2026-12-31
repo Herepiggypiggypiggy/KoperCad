@@ -219,6 +219,14 @@ pub fn shaft_power_kw(q: f64, h: f64, eta: f64, density: f64) -> f64 {
     density * G * (q / 3600.0) * h / eta / 1000.0
 }
 
+/// Shaft power of a radial pump at `x` times its design flow, as a share of the power there: half of
+/// it without flow, rising in a straight line. Estimate: the usual shape, a data sheet gives the real
+/// one. At another speed `x` counts from the design flow at that speed, and the power goes with the
+/// cube of the speed.
+pub fn planning_power_share(x: f64) -> f64 {
+    0.5 + 0.5 * x.max(0.0)
+}
+
 /// Net positive suction head available, in m: `(p_surface - p_vapour) / (rho g) + z - losses`,
 /// with `p_surface_kpa` the absolute pressure on the suction liquid (atmosphere 101.325 kPa for an
 /// open well), `z_m` the liquid level above the pump centre line (negative for a lift) and

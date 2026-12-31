@@ -374,6 +374,14 @@ impl DefectsLive {
         self.bump();
     }
 
+    /// Injects a defect the person has to find: the card and the status strip do not name it.
+    pub(super) fn inject_hidden(&mut self, defect: Defect) {
+        if !self.masked.contains(&defect) {
+            self.masked.push(defect.clone());
+        }
+        self.inject(defect);
+    }
+
     /// Whether this exact defect is in the plant.
     pub(super) fn has(&self, defect: &Defect) -> bool {
         self.set.defects().contains(defect)
@@ -386,6 +394,15 @@ impl DefectsLive {
             matches!(d, Defect::Tripped { device: tag }
                 if novo_sim::inject::device_by_text(project, tag).is_ok_and(|id| id == device))
         })
+    }
+
+    /// Takes a defect that a process window put on itself away again without a word: no
+    /// "Repaired" line and no reveal of a hidden one (the learner did not repair anything).
+    pub(super) fn withdraw(&mut self, defect: &Defect) {
+        if self.set.clear(defect) {
+            self.masked.retain(|d| d != defect);
+            self.bump();
+        }
     }
 
     pub(super) fn repair(&mut self, defect: &Defect) {
@@ -1677,5 +1694,20 @@ mod missed_line_tests {
             "Type the tag of the device first, as the drawing writes it."
         );
         assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
+    }
+    #[test]
+    fn a_defect_the_window_withdraws_is_neither_repaired_nor_revealed() {
+        let overload = novo_sim::inject::Defect::Overload {
+            device: "-Q11".into(),
+            percent: 600,
+        };
+        let mut d = super::DefectsLive::default();
+        d.inject_hidden(overload.clone());
+        assert!(d.has(&overload));
+        d.withdraw(&overload);
+        assert!(!d.has(&overload));
+        assert!(d.take_repaired().is_empty(), "no Repaired line");
+        assert!(d.revealed.is_empty(), "nothing revealed");
+        assert!(!d.any_masked());
     }
 }

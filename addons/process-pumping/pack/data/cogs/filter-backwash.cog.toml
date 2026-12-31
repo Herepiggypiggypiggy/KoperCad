@@ -1,0 +1,33 @@
+# For the "Filter backwash controller": service, settling, backwash and rinse. Times in seconds.
+# Set `with_uv` or `with_tank` to false for a plant without that part.
+[behavior]
+kind = "plc_program"
+program = "filter-backwash.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["EN", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["DF", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["MB", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["UV", "A2"] }
+"%IX0.5" = { sense = "powered", terminals = ["TK", "A2"] }
+"%IX0.6" = { sense = "powered", terminals = ["TP", "A2"] }
+"%IX0.7" = { sense = "powered", terminals = ["RS", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "V1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "V2"]], rest = "open" }
+"%QX0.2" = { action = "switch_contacts", pairs = [["A1", "V3"]], rest = "open" }
+"%QX0.3" = { action = "switch_contacts", pairs = [["A1", "PB"]], rest = "open" }
+"%QX0.4" = { action = "switch_contacts", pairs = [["A1", "PD"]], rest = "open" }
+"%QX0.5" = { action = "switch_contacts", pairs = [["A1", "LU"]], rest = "open" }
+"%QX0.6" = { action = "switch_contacts", pairs = [["A1", "FA"]], rest = "open" }
+
+[behavior.params]
+warm_up = 60
+dirty_delay = 10
+settle = 10
+wash = 480
+rinse = 120
+with_uv = true
+with_tank = true

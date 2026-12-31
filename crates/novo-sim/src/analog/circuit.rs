@@ -2,6 +2,7 @@
 //! is ground. A circuit does not know about the project; the extractor
 //! builds one from a drawing, tests build them by hand.
 
+use std::collections::BTreeSet;
 use std::f64::consts::{PI, SQRT_2};
 
 use super::Complex;
@@ -196,6 +197,51 @@ impl Circuit {
 
     pub fn switch(&mut self, a: Node, b: Node, closed: bool) -> usize {
         self.add(Element::Switch { a, b, closed })
+    }
+
+    /// Ties every part that nothing joins to ground to it, through one resistor that carries no
+    /// current. Contacts closed on a potential without a voltage make such a part: beside their
+    /// conductance the leak of an open contact is lost in the rounding, and the whole circuit
+    /// would have no solution.
+    pub fn ground_islands(&mut self) {
+        fn root(up: &mut [usize], mut n: usize) -> usize {
+            while up[n] != n {
+                up[n] = up[up[n]];
+                n = up[n];
+            }
+            n
+        }
+        let mut up: Vec<usize> = (0..self.node_count()).collect();
+        let mut join = |a: Node, b: Node| {
+            let (a, b) = (root(&mut up, a), root(&mut up, b));
+            // The lowest node leads, so what holds ground is led by ground.
+            up[a.max(b)] = a.min(b);
+        };
+        for e in &self.elements {
+            match *e {
+                Element::Resistor { a, b, .. }
+                | Element::Capacitor { a, b, .. }
+                | Element::Inductor { a, b, .. }
+                | Element::Switch { a, b, closed: true } => join(a, b),
+                Element::Voltage { p, n, .. } => join(p, n),
+                Element::Current { from, to, .. } => join(from, to),
+                Element::IdealTransformer { p1, p2, s1, s2, .. } => {
+                    join(p1, p2);
+                    join(s1, s2);
+                }
+                Element::Coupling { .. } | Element::Switch { closed: false, .. } => {}
+            }
+        }
+        let mut islands = BTreeSet::new();
+        for n in 1..up.len() {
+            let lead = root(&mut up, n);
+            if lead != n && lead != GROUND {
+                islands.insert(lead);
+            }
+        }
+        for n in islands {
+            self.resistor(n, GROUND, 1.0e3);
+        }
     }
 
     /// Opens or closes a switch element.

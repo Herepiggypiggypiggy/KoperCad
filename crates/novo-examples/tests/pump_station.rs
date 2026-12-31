@@ -7,20 +7,29 @@ use novo_examples::pumping::duty::Scheme;
 use novo_examples::spec_validate::validate;
 
 fn station(duty: usize, standby: usize, vfd: bool) -> (PumpStation, Document) {
-    let input = PumpStationInput {
+    built(PumpStationInput {
         scheme: Scheme { duty, standby },
         vfd,
         ..PumpStationInput::default()
-    };
-    let got = pump_station(&input).unwrap_or_else(|e| panic!("{duty}+{standby}: {e}"));
-    let spec = got
-        .texts
-        .parse()
-        .unwrap_or_else(|e| panic!("{duty}+{standby}: {e}"));
-    assert_eq!(validate(&spec), vec![], "{duty}+{standby}");
+    })
+}
+
+/// The same with a thermostat and a leak sensor in every pump.
+fn monitored(duty: usize, standby: usize) -> (PumpStation, Document) {
+    built(PumpStationInput {
+        scheme: Scheme { duty, standby },
+        monitoring: true,
+        ..PumpStationInput::default()
+    })
+}
+
+fn built(input: PumpStationInput) -> (PumpStation, Document) {
+    let name = input.scheme.label();
+    let got = pump_station(&input).unwrap_or_else(|e| panic!("{name}: {e}"));
+    let spec = got.texts.parse().unwrap_or_else(|e| panic!("{name}: {e}"));
+    assert_eq!(validate(&spec), vec![], "{name}");
     let mut doc = Document::default();
-    novo_examples::build::build_spec(&mut doc, &spec)
-        .unwrap_or_else(|e| panic!("{duty}+{standby}: {e}"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{name}: {e}"));
     (got, doc)
 }
 
@@ -57,6 +66,8 @@ fn every_scheme_builds_direct_and_on_drives() {
             assert_eq!(got.report.flow_per_pump_m3h, 36.0 / duty as f64);
             assert!(got.report.wet_well_m3 > 0.0);
         }
+        let (_, doc) = monitored(duty, standby);
+        assert_eq!(crooked(&doc), Vec::<String>::new(), "{duty}+{standby}");
     }
 }
 
@@ -231,10 +242,42 @@ fn the_standby_takes_over_and_the_high_float_runs_all_duty_pumps() {
 }
 
 #[test]
+fn a_hot_motor_stops_its_pump_and_a_leak_only_lights_its_lamp() {
+    use live::{coil, op, walk};
+    let (_, doc) = monitored(1, 1);
+    let (dry, start, stop) = ("=PS+FLD-B1", "=PS+FLD-B2", "=PS+FLD-B3");
+    let (hot, leak) = ("=PS+FLD-B5", "=PS+FLD-B6");
+    walk(
+        &doc,
+        vec![
+            op(0.0, AUTO1, true),
+            op(0.0, AUTO2, true),
+            op(0.2, dry, true),
+            op(0.2, stop, true),
+            op(0.4, start, true),
+            coil(0.8, K1, true, "the first pump runs"),
+            coil(0.8, "=PS+CAB-K21", true, "its winding is cool"),
+            op(1.0, leak, true),
+            coil(1.4, "=PS+CAB-K31", false, "the seal leaks"),
+            coil(1.4, K1, true, "and the pump goes on"),
+            op(1.6, hot, true),
+            coil(2.2, "=PS+CAB-K21", false, "the winding is hot"),
+            coil(2.2, K1, false, "the pump stops"),
+            coil(2.2, K2, true, "the standby takes over"),
+            op(2.4, AUTO1, false),
+            op(2.4, "=PS+CAB-S111", true),
+            coil(2.8, K1, false, "not by hand either"),
+        ],
+    );
+}
+
+#[test]
 fn a_generated_station_breaks_no_cabinet_rule() {
     let rules = novo_layout::rules::RuleSet::standard();
-    for (pumps, vfd) in [(2, false), (3, false), (4, false), (2, true), (4, true)] {
-        let (_, doc) = station(pumps - 1, 1, vfd);
+    let stations = [(2, false), (3, false), (4, false), (2, true), (4, true)]
+        .map(|(pumps, vfd)| (pumps, station(pumps - 1, 1, vfd).1));
+    let with_sensors = [2, 4].map(|pumps| (pumps, monitored(pumps - 1, 1).1));
+    for (pumps, doc) in stations.into_iter().chain(with_sensors) {
         let project = doc.project();
         for s in project.structures().filter(|s| s.plate.is_some()) {
             let layout = novo_layout::model::load(project, s.id).expect("a plate");
@@ -598,4 +641,68 @@ fn a_held_button_restarts_no_pump() {
             walk(&doc, steps);
         }
     }
+}
+
+/// The drawing says enough to compute the current of a pump: the voltage of the mains and the power
+/// and current of the motor. The live view needs it to let the breaker of a jammed pump trip.
+#[test]
+fn a_running_pump_draws_the_current_of_its_motor() {
+    let (_, doc) = station(1, 1, false);
+    let project = doc.project();
+    let mut poles = novo_sim::rest_state(project);
+    for symbol in project.symbols() {
+        if symbol.symbol.0.contains("contactor") {
+            poles.set_all(project, symbol.id, true);
+        }
+    }
+    let analysis = novo_sim::network::analyse_live(project, &project.netlist(), &poles);
+    let motors: Vec<f64> = project
+        .symbols()
+        .filter(|s| novo_sim::is_motor(s))
+        .filter_map(|s| analysis.load(s.id))
+        .map(|l| l.current)
+        .collect();
+    assert_eq!(motors.len(), 2, "{:?}", analysis.notes);
+    assert!(
+        motors.iter().all(|a| (a / 6.4 - 1.0).abs() < 0.03),
+        "{motors:?}"
+    );
+}
+
+#[test]
+fn the_pressure_transmitter_of_a_drive_booster_covers_the_cut_out_and_its_loop_budget_is_said() {
+    let build_ohm = |cut_out_bar: f64, standby: usize, drive_input_ohm: f64| {
+        let input = PumpStationInput {
+            drive_input_ohm,
+            control: Control::Pressure {
+                cut_in_bar: 3.0,
+                cut_out_bar,
+            },
+            vfd: true,
+            scheme: Scheme { duty: 2, standby },
+            ..PumpStationInput::default()
+        };
+        let got = pump_station(&input).unwrap_or_else(|e| panic!("booster: {e}"));
+        let notes: Vec<String> = got.report.notes.iter().map(|n| n.0.clone()).collect();
+        (format!("{:?}", got.texts), notes.join("\n"))
+    };
+    let build = |cut_out_bar: f64, standby: usize| build_ohm(cut_out_bar, standby, 100.0);
+    let (low, notes) = build(4.5, 1);
+    assert!(low.contains("0 to 10 bar"), "{low}");
+    // Three drives: 300 of 545 ohm.
+    assert!(notes.contains("use 300 of the 545 ohm"), "{notes}");
+    let (high, _) = build(12.0, 1);
+    assert!(
+        high.contains("0 to 16 bar") && !high.contains("0 to 10 bar"),
+        "{high}"
+    );
+    // Four drives (2+2) use 400 of the 545 ohm.
+    let (_, four) = build(4.5, 2);
+    assert!(four.contains("use 400 of the 545 ohm"), "{four}");
+    // Drive inputs of 250 ohm: three drives need 750 ohm, more than 24 V allows.
+    let (_, over) = build_ohm(4.5, 1, 250.0);
+    assert!(
+        over.contains("Warning: pressure loop") && over.contains("need 750 ohm"),
+        "{over}"
+    );
 }

@@ -58,7 +58,8 @@ pub struct Facts {
     pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
-    /// Tags of the devices with a pole closed in the live view.
+    /// Tags of the devices with a pole closed in the live view, and the pins of the closed poles
+    /// (`-S1:13`).
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
@@ -1884,6 +1885,10 @@ mod tests {
         facts.live_closed.insert("=A1+CAB-S2:11".into());
         assert!(yes("{ pole_closed = \"-S2:11\" }", &facts));
         assert!(!yes("{ pole_closed = \"-S2:13\" }", &facts));
+        // One contact of a device that has more, by its pin.
+        facts.live_closed.insert("=A1+CAB-S1:21".into());
+        assert!(yes("{ pole_closed = \"-S1:21\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S1:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()

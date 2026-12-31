@@ -55,7 +55,7 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
 
 /// The analog loop symbols of the PLC kit and the two step push button, in the order they came. Like the junction columns they
 /// come after every other symbol, and each batch after the one before, so no symbol changes cell.
-const LATE_SYMBOLS: [&[&str]; 3] = [
+const LATE_SYMBOLS: [&[&str]; 4] = [
     &[
         "/transmitter_3wire",
         "/transmitter_4wire",
@@ -69,6 +69,7 @@ const LATE_SYMBOLS: [&[&str]; 3] = [
         "/thermocouple",
     ],
     &["/pushbutton_2step"],
+    &["/drives/analog_input"],
 ];
 
 /// 0 for an ordinary symbol, else the batch of [`LATE_SYMBOLS`] it belongs to.
@@ -106,9 +107,11 @@ fn is_socket_box(id: &str) -> bool {
 
 /// Module blocks wider than a cell of either matrix (84 mm): packed at those pitches they only
 /// collide with their neighbours, so [`wide_matrix`] tests each alone on a page.
-pub const WIDE_SYMBOLS: [&str; 2] = [
+pub const WIDE_SYMBOLS: [&str; 4] = [
     "iec/controllers/pump_alternation",
     "iec/controllers/filter_backwash",
+    "iec/controllers/level_relay",
+    "iec/loads/valve_actuator",
 ];
 
 /// The library ids of the general matrix (`crane` false) or of the crane kit symbols (`crane` true).

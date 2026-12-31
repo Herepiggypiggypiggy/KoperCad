@@ -638,6 +638,8 @@ pub(super) struct MotorControl<'a> {
     /// `None` when the supply already runs through the release ([`RELEASED_24V`]).
     pub release: Option<&'a str>,
     pub call: Option<&'a str>,
+    /// A relay whose make contact also has to hold in every mode: the protection of this motor alone.
+    pub guard: Option<&'a str>,
 }
 
 /// Control of motor `n`: release relay, then hand or automatic (the call
@@ -673,16 +675,26 @@ pub(super) fn motor_column(s: &mut Draft, page: &str, m: &MotorControl<'_>, pins
         w(s, &from, &format!("{on}:13"), &[]);
         format!("{on}:14")
     };
+    // A guard contact comes first, and the rest one row lower.
+    let (from, y) = match m.guard {
+        Some(guard) => {
+            let (g1, g2) = pins.no(guard);
+            let g = s.sym(page, "iec/contacts/no", (x0, 160.0), s.tag(guard));
+            w(s, &from, &format!("{g}:{g1}"), &[]);
+            (format!("{g}:{g2}"), 184.0)
+        }
+        None => (from, 160.0),
+    };
     let trip = format!("Q{n}");
     let (q1, q2) = pins.nc(&trip);
-    let qa = s.sym(page, "iec/contacts/nc", (x0, 160.0), s.tag(&trip));
+    let qa = s.sym(page, "iec/contacts/nc", (x0, y), s.tag(&trip));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (x0, 184.0),
+        (x0, y + 24.0),
         s.tag(&format!("K{n}")),
     );
-    let z = s.feed_dir(page, "0V", (x0, 208.0), false, true);
+    let z = s.feed_dir(page, "0V", (x0, y + 48.0), false, true);
     w(s, &from, &format!("{qa}:{q1}"), &[]);
     w(s, &format!("{qa}:{q2}"), &format!("{coil}:A1"), &[]);
     w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
@@ -998,4 +1010,75 @@ pub(super) fn load_feeder(
         &[("power_kw", f.kw)],
     );
     Some(())
+}
+
+/// A 2-wire transmitter in the field whose signal the drives follow.
+pub(super) struct Loop<'a> {
+    pub page: &'a str,
+    pub article: &'static str,
+    pub article_text: String,
+    pub device: &'a str,
+    pub cable: &'a str,
+    pub cable_m: f64,
+}
+
+/// The page of a transmitter `-B20` and its 4-20 mA loop through the analog input of every drive.
+pub(super) fn loop_page(s: &mut Draft, total: usize, l: &Loop<'_>) {
+    s.article(l.article, &l.article_text, (40.0, 100.0, 40.0), 0.0, &[]);
+    let page = s.page(l.page);
+    let page = page.as_str();
+    let strip = s.strip(2);
+    let tag = format!("{}+FLD-B20", s.plant);
+    let cable = format!("{}-W100", s.plant);
+    let f = s.feed(page, "+24V", (64.0, 24.0), false);
+    let a = s.term(page, &strip, "20A", (64.0, 48.0), false);
+    let tx = s.sym(page, "iec/sensors/transmitter", (64.0, 88.0), tag.clone());
+    let b = s.term(page, &strip, "20B", (112.0, 104.0), false);
+    s.wire(page, &format!("{f}:1"), &format!("{a}:1"), 0.75, &[], None);
+    let run = Some(cable.as_str());
+    s.wire(page, &format!("{a}:2"), &format!("{tx}:+"), 0.75, &[], run);
+    s.wire(
+        page,
+        &format!("{tx}:-"),
+        &format!("{b}:1"),
+        0.75,
+        &[(72.0, 76.0), (112.0, 76.0)],
+        run,
+    );
+    let mut from = format!("{b}:2");
+    let mut corners: Vec<(f64, f64)> = Vec::new();
+    const TOP: f64 = 136.0;
+    const STEP: f64 = 64.0;
+    for i in 0..total {
+        let x = 112.0 + STEP * i as f64;
+        let input = s.sym(
+            page,
+            "iec/drives/analog_input",
+            (x, TOP),
+            s.tag(&format!("U{}", i + 11)),
+        );
+        s.wire(page, &from, &format!("{input}:AI+"), 0.75, &corners, None);
+        from = format!("{input}:AI-");
+        let between = x + STEP / 2.0;
+        corners = vec![
+            (x, TOP + 28.0),
+            (between, TOP + 28.0),
+            (between, TOP - 12.0),
+            (x + STEP, TOP - 12.0),
+        ];
+    }
+    let x = 112.0 + STEP * (total - 1) as f64;
+    let z = s.feed_dir(page, "0V", (x, TOP + 48.0), false, true);
+    s.wire(page, &from, &format!("{z}:1"), 0.75, &[], None);
+    s.cables.push(CableRow {
+        tag: cable.clone(),
+        cores: vec!["BN", "BU"],
+        mm2: 0.75,
+        length_m: l.cable_m,
+        description: l.cable.into(),
+        shields: Vec::new(),
+    });
+    s.cable_parts
+        .push((cable, Part::Article("CABLE-2X0.75".into())));
+    s.device_with(tag, l.device.into(), Part::Article(l.article.into()), &[]);
 }

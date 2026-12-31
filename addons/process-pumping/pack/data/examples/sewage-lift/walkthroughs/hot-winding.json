@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "name": "Hot winding and leaking seal",
+  "description": "A hot winding stops its pump and the other one takes over; a leaking seal lights its lamp and the pump goes on.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0,
+      "do": "operate",
+      "device": "=PS+CAB-S112",
+      "operated": true,
+      "note": "selector 1 on automatic"
+    },
+    {
+      "t": 0,
+      "do": "operate",
+      "device": "=PS+CAB-S122",
+      "operated": true,
+      "note": "selector 2 on automatic"
+    },
+    {
+      "t": 0.4,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.2,
+      "do": "operate",
+      "device": "=PS+FLD-B1",
+      "operated": true
+    },
+    {
+      "t": 1.2,
+      "do": "operate",
+      "device": "=PS+FLD-B3",
+      "operated": true
+    },
+    {
+      "t": 1.6,
+      "do": "operate",
+      "device": "=PS+FLD-B2",
+      "operated": true
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K21",
+        "on": true
+      },
+      "note": "the winding of pump 1 is cool"
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": true
+      },
+      "note": "start level: pump 1 leads"
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": false
+      },
+      "note": "pump 2 waits"
+    },
+    {
+      "t": 2.4,
+      "do": "operate",
+      "device": "=PS+FLD-B6",
+      "operated": true,
+      "note": "water behind the shaft seal of pump 1"
+    },
+    {
+      "t": 2.8,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K31",
+        "on": false
+      },
+      "note": "the seal relay falls off and lights the lamp"
+    },
+    {
+      "t": 2.8,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": true
+      },
+      "note": "the pump goes on"
+    },
+    {
+      "t": 3.2,
+      "do": "operate",
+      "device": "=PS+FLD-B5",
+      "operated": true,
+      "note": "the winding of pump 1 is too hot"
+    },
+    {
+      "t": 3.6,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K21",
+        "on": false
+      },
+      "note": "its relay falls off"
+    },
+    {
+      "t": 3.6,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K11",
+        "on": false
+      },
+      "note": "pump 1 stops"
+    },
+    {
+      "t": 3.6,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": true
+      },
+      "note": "pump 2 takes over"
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "=PS+FLD-B1",
+      "operated": false,
+      "note": "dry run"
+    },
+    {
+      "t": 4.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=PS+CAB-K12",
+        "on": false
+      },
+      "note": "dry run cuts the pumps"
+    }
+  ]
+}

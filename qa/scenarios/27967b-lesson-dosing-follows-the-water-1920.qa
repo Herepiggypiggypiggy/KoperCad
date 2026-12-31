@@ -1,0 +1,226 @@
+@title Kit lesson walked by real input: Dosing that follows the water (1920)
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Steps from `kopercad-cli lesson qa` on the kit lesson; never "Do it for me". The kit and its lesson pack come from the fixture.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "Dosing that follows the water"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 auto
+expect "Both pumps on automatic"
+shot 02-auto-card
+key Home
+wait 6
+click_badge -S112
+wait 12
+click_badge -S122
+wait 12
+wait 12
+shot 02-auto-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open
+expect "Let the water run"
+shot 03-open-card
+key ctrl+k
+wait 4
+text "Dosing: contact tank"
+wait 6
+key Enter
+wait 6
+wait 2
+wait 12
+shot 03-open-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 estop-page
+expect "Go to the emergency stop"
+shot 04-estop-page-card
+key ctrl+k
+wait 4
+text "Emergency stop, reset and start"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 04-estop-page-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 reset-estop
+expect "Reset the emergency stop"
+shot 05-reset-estop-card
+hold_device -S60
+wait 12
+wait 12
+shot 05-reset-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 start
+expect "Give the start"
+shot 06-start-card
+hold_device -S61
+wait 12
+wait 12
+shot 06-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 back
+expect "Back to the pumps"
+shot 07-back-card
+key ctrl+k
+wait 4
+text "Control: dosing pumps"
+wait 6
+key Enter
+wait 10
+wait 10
+wait 12
+shot 07-back-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 predict
+expect "Twice the water"
+shot 08-predict-card
+click_text "It runs twice as fast" Button
+wait 8
+wait 12
+shot 08-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 contact
+expect "The water needs time"
+shot 09-contact-card
+click 1581 1000
+wait 8
+scroll 1700 850 -200
+wait 8
+click_anchor dosing.flush
+wait 10
+wait 4
+wait 12
+shot 09-contact-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 arrive
+expect "The dose arrives"
+shot 10-arrive-card
+click 1581 1000
+wait 8
+click_anchor dosing.time
+wait 10
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 12
+shot 10-arrive-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 leak
+expect "The tank leaks"
+shot 11-leak-card
+click 1581 1000
+wait 8
+click_anchor dosing.leak
+wait 10
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 4
+wait 12
+shot 11-leak-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 repair
+expect "Repair it"
+shot 12-repair-card
+click 1581 1000
+wait 8
+click_anchor dosing.fill
+wait 10
+wait 6
+wait 12
+shot 12-repair-after
+check_layout
+try click_text "Next"
+wait 12
+note step 13 done
+expect "What you can do now"
+shot 13-done-card
+wait 12
+shot 13-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,0 +1,79 @@
+@title Kit lesson walked by real input: Choose a pump by its curve
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Steps from `kopercad-cli lesson qa` on the kit lesson; never "Do it for me". The kit and its lesson pack come from the fixture.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "Choose a pump by its curve"
+wait 6
+key Enter
+wait 40
+note step 1 open
+expect "Open the pump curves"
+shot 01-open-card
+key ctrl+k
+wait 4
+text "Pump curves: energy"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 01-open-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 point
+expect "The working point"
+shot 02-point-card
+wait 12
+shot 02-point-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 predict
+expect "A second pump"
+shot 03-predict-card
+click_text "Less than twice as much" Button
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 fold
+expect "Which pump would do it"
+shot 04-fold-card
+click_anchor pump_curves.typical
+wait 10
+wait 12
+shot 04-fold-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 use
+expect "Take one"
+shot 05-use-card
+click_anchor pump_curves.typical_use
+wait 10
+wait 12
+shot 05-use-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 done
+expect "What you can do now"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -285,6 +285,8 @@ catalog = ["Generic", "GEN-PSU-24V20A"]
 tag = "=PS+CAB-Q11"
 description = "Pump 1 motor protection"
 article = "MPCB-10A"
+[device.props]
+setting_a = 6.4
 
 [[device]]
 tag = "=PS+CAB-K11"
@@ -302,6 +304,8 @@ article = "MOTOR-3KW-4P-IE3"
 tag = "=PS+CAB-Q12"
 description = "Pump 2 motor protection"
 article = "MPCB-10A"
+[device.props]
+setting_a = 6.4
 
 [[device]]
 tag = "=PS+CAB-K12"

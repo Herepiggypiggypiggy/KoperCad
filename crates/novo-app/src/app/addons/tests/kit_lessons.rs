@@ -9,31 +9,42 @@ use crate::app::learn::replay::Outcome;
 /// The kit packages of `qa/fixtures/addons` whose lessons are played.
 const KITS: [&str; 1] = ["process-pumping-0.2.0.kcaddon"];
 
-#[test]
-fn every_kit_lesson_replays_from_its_own_solve() {
+/// A program that has the add-on `kit` and nothing else: what a lesson allowed or left behind may
+/// not help the next one.
+fn with_kit(kit: &str) -> (tempfile::TempDir, Drive) {
     let fixtures =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures/addons");
+    // The programs a test before this one on the same thread allowed.
+    if let Some(cogs) = crate::app::cogs::cog_folder() {
+        let _ = std::fs::remove_dir_all(cogs);
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    d.app
+        .wb
+        .addons
+        .store
+        .as_ref()
+        .expect("store")
+        .install_bytes(
+            &std::fs::read(fixtures.join(kit)).expect(kit),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .expect(kit);
+    d.app.refresh_addons();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    (dir, d)
+}
+
+#[test]
+fn every_kit_lesson_replays_from_its_own_solve() {
     for kit in KITS {
-        let dir = tempfile::tempdir().unwrap();
-        let mut d = Drive::new(&dir.path().join("untitled"));
-        d.app.init_addons_at(dir.path().join("addons"));
-        d.app
-            .wb
-            .addons
-            .store
-            .as_ref()
-            .expect("store")
-            .install_bytes(
-                &std::fs::read(fixtures.join(kit)).expect(kit),
-                InstallOptions {
-                    accept_unsigned: true,
-                    enable: true,
-                },
-            )
-            .expect(kit);
-        d.app.refresh_addons();
-        d.app.learn.use_progress_file(dir.path().join("learn.json"));
-        d.app.learn.advance_after = std::time::Duration::ZERO;
+        let (_dir, d) = with_kit(kit);
         let ids: Vec<String> = d
             .app
             .learn
@@ -52,6 +63,7 @@ fn every_kit_lesson_replays_from_its_own_solve() {
             .map(|f| format!("{}: {}", f.lesson, f.message))
             .collect();
         for id in &ids {
+            let (_dir, mut d) = with_kit(kit);
             for (step, outcome) in d.replay_lesson(id) {
                 if !matches!(outcome, Outcome::Ticked | Outcome::Reading) {
                     wrong.push(format!("{id}/{step}: {outcome:?}"));

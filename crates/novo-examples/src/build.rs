@@ -353,7 +353,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
             &p.name,
             match existing {
                 Some(id) => id,
-                None => tx.add_potential(p.name.as_str(), kind(p.kind))?,
+                None => {
+                    let id = tx.add_potential(p.name.as_str(), kind(p.kind))?;
+                    if p.voltage.is_some() {
+                        tx.update::<novo_core::Potential>(id, |drawn| drawn.voltage = p.voltage)?;
+                    }
+                    id
+                }
             },
         );
     }
