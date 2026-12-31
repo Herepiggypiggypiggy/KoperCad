@@ -78,6 +78,7 @@ fn a_motor_400_m_away_on_the_drive_network_drops_voltage_and_says_so() {
 fn a_remote_run_without_a_section_or_current_names_what_is_missing() {
     let (mut doc, ms) = starter();
     doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "power_kw", None)?;
         tx.set_property(ms.m1, "distance_m", Some(400.0.into()))
     })
     .unwrap();
@@ -210,4 +211,199 @@ fn a_remote_motor_with_no_current_or_power_says_it_cannot_be_sized() {
             .iter()
             .any(|m| m.contains("no current or power"))
     );
+}
+
+/// PW-B-322: the unit comes from the field, and a doubtful value is never silent.
+#[test]
+fn a_doubtful_motor_power_is_named() {
+    let said = |key: &str, value: f64| {
+        let (mut doc, ms) = starter();
+        doc.transact("Power", |tx| {
+            tx.set_property(ms.m1, "power_kw", None)?;
+            tx.set_property(ms.m1, key, Some(value.into()))
+        })
+        .unwrap();
+        plant_msgs(&doc)
+            .into_iter()
+            .filter(|m| m.contains("power"))
+            .collect::<Vec<_>>()
+    };
+    // A very small motor stored in watts is read as watts, with a note to confirm it.
+    let small = said("power_w", 90.0);
+    assert!(
+        small[0].contains("90 W") && small[0].contains("0.09 kW"),
+        "{small:?}"
+    );
+    // Kilowatts typed into the old watts field.
+    assert!(said("power_w", 2.2)[0].contains("2.2 W"));
+    // Watts typed into the kilowatts field.
+    assert!(said("power_kw", 15000.0)[0].contains("check the unit"));
+    assert!(said("power_w", 2_000_000.0)[0].contains("check the unit"));
+    // Ordinary values are quiet, large motors included.
+    for (key, value) in [
+        ("power_w", 15000.0),
+        ("power_kw", 0.09),
+        ("power_kw", 630.0),
+    ] {
+        assert!(said(key, value).is_empty(), "{key} {value}");
+    }
+}
+
+#[test]
+fn a_remote_load_takes_the_watts_its_part_states() {
+    let (mut doc, ms) = starter();
+    doc.transact("Heater", |tx| {
+        tx.set_property(ms.m1, "power_kw", None)?;
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        let part = tx.add_part("Acme", "HEATER-1500")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("power_w".into(), 1500.0.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    assert!(
+        !plant_msgs(&doc)
+            .iter()
+            .any(|m| m.contains("no current or power")),
+        "{:#?}",
+        plant_msgs(&doc)
+    );
+    let runs = novo_checks::plant::remote_runs(doc.project());
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert!(run.current_a.is_some(), "{run:?}");
+}
+
+#[test]
+fn a_typed_full_load_current_goes_before_the_parts_rating() {
+    let (mut doc, ms) = starter();
+    doc.transact("Current", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "flc_a", Some(28.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(6.0.into()))?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-4A5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 4.5.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    let runs = novo_checks::plant::remote_runs(doc.project());
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert_eq!(run.current_a, Some((28.0, "full-load current")), "{run:?}");
+    assert!(
+        of_kind(&doc, ProblemKind::MotorStarter)
+            .iter()
+            .any(|p| p.message.contains("28 A")),
+        "{:#?}",
+        of_kind(&doc, ProblemKind::MotorStarter)
+    );
+}
+
+/// One current typed on a motor, against a part that states another, must be the number every
+/// reader works with: starter, wires, voltage drop, single line and calculations.
+#[test]
+fn a_typed_motor_current_is_the_same_number_everywhere() {
+    let (mut doc, ms) = starter();
+    doc.transact("Current", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "power_kw", None)?;
+        tx.set_property(ms.m1, "flc_a", Some(28.0.into()))?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(6.0.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-4A5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 4.5.into());
+            p.properties.insert("power_kw".into(), 2.2.into());
+        })?;
+        tx.assign_part(ms.m1, part)?;
+        for wire in ms.motor_wires {
+            tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+    })
+    .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    assert_eq!(
+        novo_checks::motor_current(project, ms.m1),
+        Some((28.0, novo_checks::CurrentSource::Typed))
+    );
+    assert!(
+        novo_checks::motor_loads(project)
+            .values()
+            .any(|a| *a == 28.0)
+    );
+    let runs = plant::remote_runs(project);
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert_eq!(run.current_a, Some((28.0, "full-load current")), "{run:?}");
+
+    // The thin motor wires are judged against 28 A, not against the part's 4.5 A.
+    let problems = check(project);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.message.contains("wire(s) carry 28 A")),
+        "{problems:#?}"
+    );
+    assert!(
+        problems.iter().any(|p| {
+            p.at.contains(&AnyId::Wire(ms.motor_wires[0])) && p.message.contains("28")
+        }),
+        "{problems:#?}"
+    );
+
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    let diagram =
+        novo_checks::single_line::single_line(project, &netlist, &tables, &Default::default());
+    let node = diagram
+        .nodes
+        .iter()
+        .find(|n| n.device == Some(ms.m1))
+        .expect("the motor is on the single line");
+    assert_eq!(node.rated_a.value, Some(28.0), "{node:?}");
+    assert_eq!(node.current_a.value, Some(28.0), "{node:?}");
+
+    let sheet = novo_checks::calc_view::calc_sheet(project, &netlist, Default::default(), &tables);
+    let entry = sheet
+        .starters
+        .iter()
+        .find(|s| s.motor == ms.m1)
+        .expect("a starter entry for the motor");
+    assert!(
+        !entry.missing.iter().any(|m| m.contains("rated current")),
+        "{entry:?}"
+    );
+}
+
+#[test]
+fn a_typed_power_takes_the_parts_current_only_for_the_same_power() {
+    let (mut doc, ms) = starter();
+    doc.transact("Power", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "power_kw", Some(5.5.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-5K5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 12.0.into());
+            p.properties.insert("rated_power_kw".into(), 5.5.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    assert_eq!(
+        novo_checks::motor_current(doc.project(), ms.m1),
+        Some((12.0, novo_checks::CurrentSource::Part))
+    );
+    // Another power typed: the part's current is not this motor's.
+    doc.transact("Power", |tx| {
+        tx.set_property(ms.m1, "power_kw", Some(2.2.into()))
+    })
+    .unwrap();
+    let (amps, source) = novo_checks::motor_current(doc.project(), ms.m1).unwrap();
+    assert_eq!(source, novo_checks::CurrentSource::TypedPower);
+    assert!((amps - 4.58).abs() < 0.01, "{amps}");
 }

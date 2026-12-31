@@ -40,8 +40,8 @@ hints_nl = ["Het menu Check zit onder de KoperCAD-knop, linksboven."]
 id = "sensor-category"
 title = "Sensor: category 3"
 title_nl = "Sensor: categorie 3"
-text = "Two channels that each can stop the machine. Set the Sensor category to 3."
-text_nl = "Twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3."
+text = "Two channels that each can stop the machine. Set the Sensor category to 3. Setting it here adds no channel: claim it only if the drawing has two channels that can each stop the machine."
+text_nl = "Twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3. Dit hier instellen maakt geen tweede kanaal: claim het alleen als de tekening twee kanalen heeft die elk de machine kunnen stoppen."
 how = [
   "In the Sensor block, choose {ui:safety.sensor.category.3}.",
 ]
@@ -98,7 +98,7 @@ solve = [
 id = "actuator-category"
 title = "Actuator: category 3"
 title_nl = "Actuator: categorie 3"
-text = "The same for the Actuator, the contactors that cut the power. Set its category to 3."
+text = "The same for the Actuator, the contactor that cuts the power. Set its category to 3."
 text_nl = "Hetzelfde voor de Actuator, de contactoren die de spanning wegnemen. Zet zijn categorie op 3."
 how = [
   "In the Actuator block, choose {ui:safety.actuator.category.3}.",

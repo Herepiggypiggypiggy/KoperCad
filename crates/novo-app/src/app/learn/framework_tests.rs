@@ -2413,7 +2413,7 @@ fn do_it_for_me_does_a_step_that_starts_with_escape() {
         .wires()
         .filter_map(|w| w.properties.get("load_current_a"))
         .collect();
-    assert_eq!(loads, [&novo_core::Value::Float(8.5)]);
+    assert_eq!(loads, [&novo_core::Value::Float(8.1)]);
 }
 
 /// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",

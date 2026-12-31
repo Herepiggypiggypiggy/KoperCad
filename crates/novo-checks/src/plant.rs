@@ -325,6 +325,20 @@ fn supplied_at(
     )
 }
 
+/// Why a motor's stated power deserves a second look. `power_w` is the watts field of
+/// earlier versions: below 1 kW it may have been typed as kW. Above 1000 kW the value was
+/// most likely typed in watts.
+fn doubtful_power(props: &novo_core::Properties) -> Option<String> {
+    let kw = novo_util::power::stated_kw(|key| number(props, key))?;
+    let old_watts = number(props, "power_w").filter(|w| *w > 0.0 && *w < 1000.0);
+    if let Some(w) = old_watts {
+        return Some(format!(
+            "power stored as {w} W (the old watts field) is read as {kw} kW; check it and type it again in Power (kW)"
+        ));
+    }
+    (kw > 1000.0).then(|| format!("power is {kw} kW; check the unit, Power is in kW"))
+}
+
 /// The checks of the plant data: networks, parts against their supply,
 /// frequency, hazardous areas, protection class and missing load data.
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
@@ -485,12 +499,20 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
         }
 
+        // A motor power whose unit looks wrong. The unit comes from the field it was
+        // saved in, never from its size.
+        if tag.letter_code().starts_with('M')
+            && let Some(doubt) = doubtful_power(&device.properties)
+        {
+            out.push(problem(Severity::Warning, at(), format!("{tag}: {doubt}")));
+        }
+
         // A remote load without its current cannot be sized.
         let letter = tag.letter_code();
         if matches!(letter, "M" | "E" | "R")
             && device_distance_m(project, device.id).is_some()
             && crate::calc_checks::rating_a(project, device.id).is_none()
-            && ["flc_a", "load_current_a", "power_w", "power_kw"]
+            && ["flc_a", "load_current_a", "power_kw"]
                 .iter()
                 .all(|k| device_number(project, device.id, k).is_none())
         {
@@ -498,7 +520,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 Severity::Info,
                 at(),
                 format!(
-                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; state flc_a, rated_current_a or power_w"
+                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; type its Full-load current, Rated current or Power in the Inspector"
                 ),
             ));
         }
@@ -574,13 +596,29 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
             .and_then(|w| number(&w.properties, LOAD_CURRENT_A))
             .map(|a| (a, "load_current_a on the wire"))
             .or_else(|| {
-                device_number(project, device.id, "flc_a").map(|a| (a, "full-load current"))
+                let motor = device.tag.letter_code().starts_with('M');
+                crate::calc_checks::motor_current_on(
+                    project,
+                    device.id,
+                    volts,
+                    supply == Supply::ThreePhase,
+                )
+                // Another load's power is turned into amperes below, without motor losses.
+                .filter(|(_, source)| motor || source.is_current())
+                .map(|(a, source)| {
+                    let what = match source {
+                        crate::CurrentSource::Typed if device.properties.contains_key("flc_a") => {
+                            "full-load current"
+                        }
+                        crate::CurrentSource::Part => "rated current",
+                        _ => "from the motor's power",
+                    };
+                    (a, what)
+                })
             })
             .or_else(|| {
-                crate::calc_checks::rating_a(project, device.id).map(|a| (a, "rated current"))
-            })
-            .or_else(|| {
-                device_number(project, device.id, "power_w").map(|w| {
+                device_number(project, device.id, "power_kw").map(|kw| {
+                    let w = kw * 1000.0;
                     let amps = match supply {
                         Supply::TwoWire => w / volts,
                         Supply::ThreePhase => w / (3f64.sqrt() * volts * 0.85),

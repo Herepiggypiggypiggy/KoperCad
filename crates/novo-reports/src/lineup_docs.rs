@@ -35,6 +35,18 @@ impl Starter {
             Starter::SoftStarter => "Soft starter",
         }
     }
+
+    /// The starter a configurator row names (`dol`, `drive`, `star-delta`, `reversing`, `soft`);
+    /// anything else reads as direct on line, as the configurator does for `dol`.
+    pub fn from_row_key(key: &str) -> Starter {
+        match key {
+            "drive" => Starter::Drive,
+            "star-delta" => Starter::StarDelta,
+            "reversing" => Starter::Reversing,
+            "soft" => Starter::SoftStarter,
+            _ => Starter::DirectOnLine,
+        }
+    }
 }
 
 /// One feeder as the documents list it.
@@ -166,10 +178,8 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             // A breaker without a setting range (a planning article) is set to the current of
             // its motor: the schedule says so instead of leaving the cell empty (PW-B-064).
             .or_else(|| {
-                let amps = part_of(motor)?
-                    .properties
-                    .get("rated_current_a")
-                    .and_then(num)?;
+                let (amps, _) = novo_checks::motor_current(project, motor?.id)
+                    .filter(|(_, source)| source.is_current())?;
                 Some(format!("{} A (motor current)", number_text(amps)))
             })
             .unwrap_or_default();

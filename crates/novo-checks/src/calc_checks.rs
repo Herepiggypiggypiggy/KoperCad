@@ -268,6 +268,22 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
 /// missing.
 pub(crate) fn stored_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
+    if key == "power_kw" {
+        // Either field, on the device first, then on its parts.
+        let own = novo_util::power::stated_kw(|k| number(&device.properties, k));
+        let part = || {
+            device
+                .parts
+                .iter()
+                .filter_map(|p| project.part(*p))
+                .find_map(|p| novo_util::power::stated_kw(|k| number(&p.properties, k)))
+        };
+        return if is_estimate(&device.properties, key) {
+            part().or(own)
+        } else {
+            own.or_else(part)
+        };
+    }
     let part = || {
         device
             .parts
@@ -1035,7 +1051,7 @@ fn not_checked(
             motor,
             "overload and starter coordination",
             "no current or power",
-            "Enter Rated current or power_kw on the motor, or choose a part that states it."
+            "Enter Rated current or Power on the motor, or choose a part that states it."
                 .to_owned(),
         );
     }
@@ -1678,12 +1694,7 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     let netlist = project.netlist();
     let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
     for feeder in upstream_of_motors(project, &netlist, false) {
-        let current = stated_current(project, feeder.motor).or_else(|| {
-            let kw = device_number(project, feeder.motor, "power_kw")
-                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
-                .filter(|kw| *kw > 0.0)?;
-            Some(novo_parts::rating::motor_current(kw, 400.0))
-        });
+        let current = motor_current(project, feeder.motor).map(|(a, _)| a);
         let Some(current) = current else {
             continue;
         };
@@ -1697,10 +1708,106 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     loads
 }
 
+/// A current the motor states, typed on the device or given by its part; `None` where only its
+/// power says what it draws.
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
-    crate::calc_checks::rating_a(project, motor)
-        .or_else(|| device_number(project, motor, "rated_current_a"))
-        .filter(|a| *a > 0.0)
+    motor_current(project, motor)
+        .filter(|(_, source)| source.is_current())
+        .map(|(a, _)| a)
+}
+
+/// Where the current of [`motor_current`] comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CurrentSource {
+    /// The Full-load current or Rated current typed on the device.
+    Typed,
+    /// Worked out from the power typed on the device.
+    TypedPower,
+    /// The current the part (or a planning estimate) states.
+    Part,
+    /// Worked out from the power the part states.
+    PartPower,
+}
+
+impl CurrentSource {
+    /// Whether it is a stated current rather than one worked out from a power.
+    pub fn is_current(self) -> bool {
+        matches!(self, CurrentSource::Typed | CurrentSource::Part)
+    }
+}
+
+/// The current a motor (or another load) draws, A: the one place that says it. A current typed on
+/// the device goes first, then the power typed on it (the part's current where the part states
+/// that same power), then what its part states.
+pub fn motor_current(project: &Project, device: DeviceId) -> Option<(f64, CurrentSource)> {
+    motor_current_on(project, device, supply_voltage(project), true)
+}
+
+/// The current a part of `data` states for a motor of `kw`, when it states that power too.
+fn part_current_at_power(project: &Project, data: &novo_core::Device, kw: f64) -> Option<f64> {
+    data.parts
+        .iter()
+        .filter_map(|p| project.part(*p))
+        .find_map(|p| {
+            let stated = |k: &str| number(&p.properties, k);
+            let power = stated("rated_power_kw").or_else(|| novo_util::power::stated_kw(stated))?;
+            let amps = stated("rated_current_a").or_else(|| stated("flc_a"))?;
+            ((power - kw).abs() < 1e-6 && amps > 0.0).then_some(amps)
+        })
+}
+
+/// [`motor_current`] for a motor on a network of its own: `volts` between lines (or the two
+/// wires of a one-phase supply) is what a power is turned into amperes with.
+pub(crate) fn motor_current_on(
+    project: &Project,
+    device: DeviceId,
+    volts: f64,
+    three_phase: bool,
+) -> Option<(f64, CurrentSource)> {
+    let data = project.device(device)?;
+    let positive = |a: &f64| a.is_finite() && *a > 0.0;
+    let typed = |k: &str| {
+        (!is_estimate(&data.properties, k))
+            .then(|| number(&data.properties, k))
+            .flatten()
+            .filter(positive)
+    };
+    if let Some(a) = typed("flc_a").or_else(|| typed(RATED_CURRENT_A)) {
+        return Some((a, CurrentSource::Typed));
+    }
+    let amps = |kw: f64| {
+        let three = novo_parts::rating::motor_current(kw, volts);
+        if three_phase {
+            three
+        } else {
+            three * 3.0_f64.sqrt()
+        }
+    };
+    let own_power = (!is_estimate(&data.properties, "power_kw"))
+        .then(|| novo_util::power::stated_kw(|k| number(&data.properties, k)))
+        .flatten()
+        .or_else(|| typed("rated_power_kw"));
+    if let Some(kw) = own_power {
+        // A part that states the same power states that motor's plate current, which is a
+        // better figure than one worked out from the power.
+        let plate = (three_phase && volts == supply_voltage(project))
+            .then(|| part_current_at_power(project, data, kw))
+            .flatten();
+        return Some(match plate {
+            Some(a) => (a, CurrentSource::Part),
+            None => (amps(kw), CurrentSource::TypedPower),
+        });
+    }
+    if let Some(a) = rating_a(project, device)
+        .or_else(|| device_number(project, device, "flc_a"))
+        .filter(positive)
+    {
+        return Some((a, CurrentSource::Part));
+    }
+    device_number(project, device, "power_kw")
+        .or_else(|| device_number(project, device, "rated_power_kw"))
+        .filter(positive)
+        .map(|kw| (amps(kw), CurrentSource::PartPower))
 }
 
 /// Checks each motor with a rated current against the relay, contactor and
@@ -1724,11 +1831,18 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         // as a warning that says so.
         let stated = stated_current(project, device);
         let from_power = || {
-            device_number(project, device, "power_kw")
-                .or_else(|| device_number(project, device, "rated_power_kw"))
-                .filter(|p| *p > 0.0)
-                .and_then(|kw| {
-                    crate::calc::motor::full_load_current(kw, supply_voltage(project), 0.8, 0.8)
+            motor_current(project, device)
+                .filter(|(_, source)| !source.is_current())
+                .map(|(a, _)| a)
+                .or_else(|| {
+                    // A drive states its own current; its power stands for what it draws.
+                    let kw = device_number(project, device, "power_kw")
+                        .or_else(|| device_number(project, device, "rated_power_kw"))
+                        .filter(|p| *p > 0.0)?;
+                    Some(novo_parts::rating::motor_current(
+                        kw,
+                        supply_voltage(project),
+                    ))
                 })
         };
         let (current, estimate) = match stated {

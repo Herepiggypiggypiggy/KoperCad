@@ -1800,10 +1800,16 @@ impl Lineup {
         if self.sectioned() {
             let known = rows::MAIN_SWITCH_A
                 .iter()
-                .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .flat_map(|a| {
+                    // At 0 kA the switch, above its withstand current the breaker.
+                    [0.0, f64::MAX]
+                        .into_iter()
+                        .filter_map(move |ik| rows::main_incomer_at(0.8 * f64::from(*a), ik))
+                })
                 .chain(rows::small_section_incomer())
-                .find(|m| m.rated_a == self.incomer.rated_a);
-            let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
+                .filter(|m| m.rated_a == self.incomer.rated_a)
+                .find(|m| m.article == self.incomer.article);
+            let Some(known) = known else {
                 return Err(LineupError(format!(
                     "no planning article for incomer {}",
                     self.incomer.article
@@ -1896,10 +1902,13 @@ impl Lineup {
         let sectioned = self.sectioned();
         self.generate_with(|s| {
             if sectioned {
-                self.draw_sections(s)
+                self.draw_sections(s)?;
             } else {
-                self.draw_single(s)
+                self.draw_single(s)?;
             }
+            // Operator buttons and emergency stops are reached without opening the cabinet.
+            field::every_cabinet_pilot_on_the_door(s);
+            Ok(())
         })
     }
 
@@ -1928,7 +1937,12 @@ impl Lineup {
             s.article(
                 self.incomer.article,
                 &format!(
-                    "Switch-disconnector 3 pole, {} A, lockable handle",
+                    "{} 3 pole, {} A, lockable handle",
+                    if self.incomer.article.starts_with("MCCB") {
+                        "Molded-case circuit breaker"
+                    } else {
+                        "Switch-disconnector"
+                    },
                     self.incomer.rated_a
                 ),
                 size,

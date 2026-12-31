@@ -784,9 +784,9 @@ fn motor_starters(
         }
         let mut missing = Vec::new();
         let mut notes = Vec::new();
-        let current = crate::calc_checks::rating_a(project, device)
-            .or_else(|| device_number(project, device, keys::FLC_A))
-            .filter(|a| *a > 0.0);
+        let current = crate::calc_checks::motor_current(project, device)
+            .filter(|(_, source)| source.is_current())
+            .map(|(a, _)| a);
         let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
         if current.is_none() && power.is_none() {
             missing.push("rated current (nameplate) or power of the motor".to_owned());

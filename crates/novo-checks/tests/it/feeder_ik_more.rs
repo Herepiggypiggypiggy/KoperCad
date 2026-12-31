@@ -94,6 +94,9 @@ fn a_motor_behind_the_device_adds_1_05_times_its_locked_rotor_current() {
     // (IEC 60909-0 3.8, no cable between the motor and the device).
     let (mut doc, ms) = starter(10.0);
     cable_everywhere(&mut doc, 50.0, 2.5, None);
+    // No power either: the motor has no current until one is typed.
+    doc.transact("no power", |tx| tx.set_property(ms.m1, "power_kw", None))
+        .unwrap();
     let p = doc.project();
     let without = Study::read(p, &p.netlist()).points();
     doc.transact("motor", |tx| {
@@ -119,8 +122,11 @@ fn a_motor_behind_the_device_adds_1_05_times_its_locked_rotor_current() {
 
 #[test]
 fn a_motor_without_current_is_left_out_and_listed() {
-    let (mut doc, _) = starter(10.0);
+    let (mut doc, ms) = starter(10.0);
     cable_everywhere(&mut doc, 25.0, 2.5, None);
+    // A motor whose power is stated has a current, so this one has neither.
+    doc.transact("no power", |tx| tx.set_property(ms.m1, "power_kw", None))
+        .unwrap();
     let p = doc.project();
     let s = Study::read(p, &p.netlist());
     let listed = s.motors_without_current();

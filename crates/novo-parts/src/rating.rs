@@ -80,22 +80,67 @@ fn number(value: &Value) -> Option<f64> {
 }
 
 fn first_number(device: &Device, keys: &[&str]) -> Option<f64> {
+    if keys.contains(&"power_kw") {
+        let typed = |key: &str| device.properties.get(key).and_then(number);
+        if typed("power_w").is_some_and(|w| w > 0.0) {
+            return novo_util::power::stated_kw(typed);
+        }
+    }
     keys.iter()
         .find_map(|k| device.properties.get(*k).and_then(number))
         .filter(|v| *v > 0.0)
 }
 
-/// Full-load current of a three-phase motor of `kw` at `volts`, from typical
-/// efficiency and power factor for its size (IEC 60034-30-1, four pole).
+/// Typical IE3 four-pole efficiency by shaft power (IEC 60034-30-1), used
+/// only when the plate gives no current.
+pub fn typical_efficiency(power_kw: f64) -> f64 {
+    const TABLE: [(f64, f64); 21] = [
+        (0.75, 0.825),
+        (1.1, 0.841),
+        (1.5, 0.853),
+        (2.2, 0.867),
+        (3.0, 0.877),
+        (4.0, 0.886),
+        (5.5, 0.896),
+        (7.5, 0.904),
+        (11.0, 0.914),
+        (15.0, 0.921),
+        (18.5, 0.926),
+        (22.0, 0.930),
+        (30.0, 0.936),
+        (37.0, 0.939),
+        (45.0, 0.942),
+        (55.0, 0.946),
+        (75.0, 0.950),
+        (90.0, 0.952),
+        (110.0, 0.954),
+        (132.0, 0.956),
+        (200.0, 0.960),
+    ];
+    TABLE
+        .iter()
+        .find(|(p, _)| power_kw <= *p)
+        .map_or(0.96, |(_, e)| *e)
+}
+
+/// Typical power factor at full load by size.
+pub fn typical_cos_phi(power_kw: f64) -> f64 {
+    match power_kw {
+        p if p <= 1.5 => 0.78,
+        p if p <= 4.0 => 0.80,
+        p if p <= 7.5 => 0.81,
+        p if p <= 11.0 => 0.82,
+        p if p <= 22.0 => 0.84,
+        p if p <= 37.0 => 0.85,
+        p if p <= 75.0 => 0.86,
+        _ => 0.87,
+    }
+}
+
+/// The full-load current of a three-phase motor from its shaft power, with the typical
+/// efficiency and power factor above.
 pub fn motor_current(kw: f64, volts: f64) -> f64 {
-    let (eta, cos_phi) = if kw <= 5.5 {
-        (0.85, 0.80)
-    } else if kw <= 22.0 {
-        (0.90, 0.84)
-    } else {
-        (0.93, 0.86)
-    };
-    kw * 1000.0 / (3f64.sqrt() * volts * eta * cos_phi)
+    kw * 1000.0 / (3f64.sqrt() * volts * typical_efficiency(kw) * typical_cos_phi(kw))
 }
 
 /// What `device` has to carry, when it says: a stated current, else a
@@ -371,7 +416,7 @@ fn load_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
         return Sizing::Unchecked(String::new());
     }
     let stated_voltage = first_number(device, &["voltage_v", "rated_voltage_v"]);
-    let stated_power = first_number(device, &["power_kw", "rated_power_kw", "power_w"]);
+    let stated_power = first_number(device, &["power_kw", "rated_power_kw"]);
     let stated_current = first_number(device, &["current_a", "load_current_a", "flc_a"]);
     if stated_voltage.is_none() && stated_power.is_none() && stated_current.is_none() {
         return Sizing::Unchecked("the device states no voltage or size, not checked".to_owned());

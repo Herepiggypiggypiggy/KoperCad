@@ -173,6 +173,19 @@ pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) 
             Value::Bool(_) => None,
         })
     };
+    let typed_watts = keys.contains(&"power_kw").then(|| {
+        match device.properties.get("power_w")? {
+            Value::Int(i) => Some(*i as f64),
+            Value::Float(f) => Some(*f),
+            Value::Text(t) => t.trim().replace(',', ".").parse().ok(),
+            Value::Bool(_) => None,
+        }
+        .filter(|w: &f64| *w > 0.0)
+        .map(|w| w / 1000.0)
+    });
+    if let Some(kw) = typed_watts.flatten() {
+        return Some(kw);
+    }
     read(&device.properties).or_else(|| {
         device
             .parts
