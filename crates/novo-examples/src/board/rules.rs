@@ -43,27 +43,19 @@ pub fn cable_current(mm2: f64, three_loaded: bool) -> f64 {
     .unwrap_or(0.0)
 }
 
-/// Current-carrying capacity in A of the wires inside a cabinet by section (IEC 60204-1 Table 6,
-/// method B2, 40 degrees C: the table the program's undersized-wire check reads). The wire from a
-/// breaker to its outgoing terminal must carry the breaker's rating.
-const CABINET_AMPACITY: &[(f64, f64)] = &[
-    (1.5, 12.2),
-    (2.5, 16.5),
-    (4.0, 23.0),
-    (6.0, 29.0),
-    (10.0, 40.0),
-    (16.0, 53.0),
-    (25.0, 67.0),
-    (35.0, 83.0),
-];
+/// The sections of the wires inside a cabinet, in mm2, smallest first. What each carries comes
+/// from `novo_checks::ampacity` (IEC 60204-1 Table 6, method B2, 40 degrees C, up to 35 mm2; the
+/// rows for 50 and 70 mm2 are calculated by us and said so there), so the board, the undersized-wire
+/// check and the lineup use one table.
+const INTERNAL_SECTIONS: &[f64] = &[1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0];
 
-/// The smallest wire inside the board that carries `rated_a`.
-pub fn internal_mm2(rated_a: f64) -> f64 {
-    CABINET_AMPACITY
+/// The smallest wire inside the board that carries `rated_a`, or `None` when no row of the table
+/// is large enough: the board is then refused, never drawn with the largest wire.
+pub fn internal_mm2(rated_a: f64) -> Option<f64> {
+    INTERNAL_SECTIONS
         .iter()
-        .find(|(_, a)| *a + 1e-9 >= rated_a)
-        .map(|(s, _)| *s)
-        .unwrap_or(50.0)
+        .copied()
+        .find(|mm2| novo_checks::ampacity(*mm2).is_some_and(|a| a + 1e-9 >= rated_a))
 }
 
 /// Resistivity of copper at working temperature in ohm mm2 per m (planning value).
@@ -332,7 +324,7 @@ pub fn circuit(
         }
         // The program's wire check reads one table for every wire of a net, terminals and cable
         // cores included, so the cable is not thinner than the wire inside the board.
-        if mm2 + 1e-9 < internal_mm2(in_a) {
+        if mm2 + 1e-9 < internal_mm2(in_a).unwrap_or(f64::INFINITY) {
             continue;
         }
         if drop_percent(three_phase, ib, r.length_m, mm2) > FINAL_DROP_PERCENT {

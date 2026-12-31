@@ -221,6 +221,15 @@ fn supply_names(phases: Phases) -> Vec<String> {
     }
 }
 
+/// The wire inside the board for `rated_a`, or a refusal when the table has no row that carries it.
+fn internal_wire(rated_a: f64) -> Result<f64, BoardError> {
+    internal_mm2(rated_a).ok_or_else(|| {
+        BoardError(format!(
+            "no wire in the cabinet table carries {rated_a:.0} A (the table ends at 70 mm2); choose a smaller main fuse or split the board"
+        ))
+    })
+}
+
 /// Draws the plan as a [`Spec`].
 pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
     let inp = &plan.input;
@@ -251,7 +260,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
 
     // Supply sheet.
     let p1 = s.page("Supply, main switch and residual current devices");
-    let main_mm2 = internal_mm2(plan.main_switch_a);
+    let main_mm2 = internal_wire(plan.main_switch_a)?;
     let w = if ph == Phases::One { 40.0 } else { 56.0 };
     let (sw_sym, sw_poles) = if ph == Phases::One {
         ("iec/switches/switch_disconnector_2p", 2)
@@ -305,7 +314,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
                     inp.main_a
                 ))
             })?;
-        let rcd_mm2 = internal_mm2(rcd_a);
+        let rcd_mm2 = internal_wire(rcd_a)?;
         let r = s.sym(
             &p1,
             if ph == Phases::One {
@@ -369,7 +378,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
             (x, DEVICE_Y),
             s.tag(&format!("F{}", 100 + g.n)),
         );
-        let gm = internal_mm2(g.in_a);
+        let gm = internal_wire(g.in_a)?;
         let top = pot_pair(ph, 0);
         for (i, (name, pin)) in top.iter().zip(rcd_in(ph)).enumerate() {
             let f = s.feed(&page, name, (x + 8.0 * i as f64, FEED_Y), false);
@@ -669,7 +678,7 @@ fn draw_circuit(
                 vec!["2", "4", "6", "N'"],
             ),
         };
-    let wm = internal_mm2(c.in_a);
+    let wm = internal_wire(c.in_a)?;
     let tag = s.tag(&format!("F{}", c.n));
     let dev = s.sym(page, symbol, (x, DEVICE_Y), tag.clone());
     // Potential names this circuit hangs from.
