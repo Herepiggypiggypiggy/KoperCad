@@ -99,6 +99,17 @@ fn check_points(c: egui::Pos2, r: f32, f: f32) -> Vec<egui::Pos2> {
 }
 
 impl NovoApp {
+    /// The first lesson not done of the course that opens with `first`, or `first` itself.
+    fn first_open_lesson(&self, first: &str) -> String {
+        let learn = &self.learn;
+        let open = learn.catalog.paths.iter().find_map(|p| {
+            let mut lessons = learn.catalog.path_lessons(p, learn.show_drafts).peekable();
+            lessons.peek().filter(|e| e.lesson.id == first)?;
+            lessons.find(|e| learn.progress().standing(&e.lesson) != Standing::Completed)
+        });
+        open.map_or_else(|| first.to_owned(), |e| e.lesson.id.clone())
+    }
+
     /// The course of a lesson (or, outside the programmes, its learning path) as the panel
     /// draws it.
     fn cheer_tree(&self, id: &str) -> Option<Tree> {
@@ -171,7 +182,8 @@ impl NovoApp {
             next_course: lessons
                 .last()
                 .filter(|_| course_done)
-                .and_then(|last| self.learn_course_end(&last.lesson.id).1),
+                .and_then(|last| self.learn_course_end(&last.lesson.id).1)
+                .map(|(first, label)| (self.first_open_lesson(&first), label)),
             at: picked.iter().position(|&k| k == at).unwrap_or(0),
             next: next.and_then(|n| picked.iter().position(|&k| k == n)),
             hidden_above: shown.start,
@@ -367,6 +379,13 @@ impl NovoApp {
                         [cross.center() + a, cross.center() + b],
                         egui::Stroke::new(2.0, m.text),
                     );
+                }
+                // Space is the drawing's: it opens the command field and, held, pans. A row
+                // that has the keyboard must not take it for a press.
+                if ui.input(|i| i.key_pressed(egui::Key::Space))
+                    && let Some(id) = ui.memory(egui::Memory::focused)
+                {
+                    ui.memory_mut(|m| m.surrender_focus(id));
                 }
                 // The menu's controls from top to bottom, for the arrows.
                 let mut order = vec![close.id];

@@ -120,6 +120,32 @@ fn a_finished_course_offers_the_next_one_and_enter_starts_it() {
     assert_eq!(phase, Phase::Active);
 }
 
+#[test]
+fn space_is_left_to_the_drawing() {
+    let (mut lv, ids) = finished();
+    lv.key(egui::Key::Space, egui::Modifiers::NONE);
+    lv.frames(10);
+    assert_eq!(lesson(&lv), (ids[0].clone(), Phase::Finished));
+}
+
+#[test]
+fn the_next_course_starts_at_its_first_lesson_left_to_do() {
+    let (mut lv, ids) = finished();
+    for id in &ids[1..] {
+        lv.d.app.learn.complete_for_test(id);
+    }
+    let last = ids.last().unwrap();
+    let first = lv.d.app.learn_course_end(last).1.expect("a next course").0;
+    lv.d.app.learn.complete_for_test(&first);
+    lv.d.app.learn_cheer();
+    lv.frames(200);
+    lv.key(egui::Key::Enter, egui::Modifiers::NONE);
+    lv.frames(10);
+    let (next, phase) = lesson(&lv);
+    assert!(!ids.contains(&next) && next != first, "{next}");
+    assert_eq!(phase, Phase::Active);
+}
+
 /// The arrows stay in the menu, however often they are pressed.
 #[test]
 fn the_arrows_do_not_leave_the_menu() {
