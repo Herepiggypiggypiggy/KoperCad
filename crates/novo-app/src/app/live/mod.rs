@@ -1056,12 +1056,18 @@ fn operate_rows(
             })
             .inner;
         let tip = if op.momentary {
-            "Hold the mouse button down; it springs back when you let go"
+            "Hold the mouse button down; it springs back when you let go. Shift+click keeps it held"
         } else {
             "Click to switch; it stays until you click again"
         };
         let response = response.on_hover_text(tip);
-        if op.momentary {
+        let shift = ui.input(|i| i.modifiers.shift);
+        if op.momentary && shift {
+            // Latched, every contact together, until it is Shift+clicked again.
+            if response.clicked() {
+                *clicked = Some((op.symbol, 0, true));
+            }
+        } else if op.momentary {
             // `clicked` too: a tap inside one frame is never seen held.
             if response.is_pointer_button_down_on() || response.clicked() {
                 *pressed = Some((op.symbol, 0));
@@ -1070,6 +1076,12 @@ fn operate_rows(
             *clicked = Some((op.symbol, 0, true));
         }
     }
+}
+
+/// A click on a contact badge works every contact of the device, with Shift this one only.
+/// A pushbutton has one actuator, so Shift+click latches all of its contacts.
+pub(super) fn flips_every_contact(project: &Project, symbol: SymbolId, shift: bool) -> bool {
+    !shift || is_momentary(project, symbol)
 }
 
 /// The symbols that switch together with `symbol`: the ones drawn for the
@@ -2684,7 +2696,7 @@ impl NovoApp {
                         if self.wb.live.latched(project, badge.symbol) {
                             format!("{name} · latched, Shift+click to release")
                         } else {
-                            format!("{name} · hold to press")
+                            format!("{name} · hold to press\nShift+click keeps it held")
                         }
                     } else {
                         format!(
@@ -2718,7 +2730,8 @@ impl NovoApp {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
                         } else {
-                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                            let all = flips_every_contact(project, badge.symbol, shift);
+                            hands.clicked = Some((badge.symbol, badge.group, all));
                         }
                     }
                 });
