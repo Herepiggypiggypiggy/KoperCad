@@ -98,10 +98,9 @@ impl NovoApp {
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.label(
-                    "A copy is kept when you save, at most one every two minutes, on this \
-                     computer only: the newest 30, and one a day from before those. Opening \
-                     one makes a new file beside your project; nothing is overwritten. A \
-                     renamed or moved project starts a new list.",
+                    "Saving keeps a copy on this computer, at most one every two minutes: the \
+                     newest 30, then one a day. Opening one makes a new file. A moved or \
+                     renamed project starts a new list.",
                 );
                 if let Some(problem) = &problem {
                     ui.colored_label(
