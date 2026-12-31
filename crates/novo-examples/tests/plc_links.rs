@@ -53,7 +53,15 @@ fn check(what: &str, spec: &Spec) {
         .collect();
     assert_eq!(errors, Vec::<String>::new(), "{what}");
     let p = doc.project();
-    assert_eq!(touch_joins(p).len(), 0, "{what}: {:?}", touch_joins(p).iter().map(ToString::to_string).collect::<Vec<_>>());
+    assert_eq!(
+        touch_joins(p).len(),
+        0,
+        "{what}: {:?}",
+        touch_joins(p)
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+    );
     let inside = |a: Point| {
         a.x >= 10.0 && a.y >= 10.0 && a.x <= 410.0 && a.y <= 285.0 && (a.x <= 270.0 || a.y <= 250.0)
     };
@@ -87,4 +95,74 @@ fn every_pump_arrangement_takes_a_run_command_and_gives_feedback() {
             .expect("spec");
         check(&format!("{duty}+{standby}"), &spec);
     }
+}
+
+fn notes(spec: &Spec) -> String {
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, spec).expect("builds");
+    doc.project()
+        .texts()
+        .filter_map(|t| match &t.content {
+            novo_core::TextContent::Literal { text } => Some(text.clone()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn the_page_note_says_what_the_controller_does_and_what_the_feedback_is() {
+    // Feedback without a run command: the controller does not start or stop the belt.
+    let only_reads = PlcLink {
+        run: None,
+        feedback: Some("PLC.X1.FB".into()),
+    };
+    let text = notes(&line("dol", only_reads));
+    assert!(
+        text.contains("only reads the belt's running feedback"),
+        "{text}"
+    );
+    assert!(!text.contains("starts and stops the belt"), "{text}");
+    // A run command: the controller starts and stops it.
+    let text = notes(&line("dol", link(true)));
+    assert!(text.contains("starts and stops the belt"), "{text}");
+    assert!(!text.contains("in fault too"), "{text}");
+    // With a drive the feedback is the line contactor, closed while the drive is in fault.
+    let text = notes(&line("drive", link(true)));
+    assert!(
+        text.contains("line contactor") && text.contains("in fault too"),
+        "{text}"
+    );
+}
+
+#[test]
+fn parallel_pump_contacts_give_the_feedback_from_the_first_junction_of_the_lower_rail() {
+    let input = PumpStationInput {
+        scheme: Scheme {
+            duty: 2,
+            standby: 1,
+        },
+        ..PumpStationInput::default()
+    };
+    let spec = pump_station_with(&input, &link(true))
+        .expect("station")
+        .texts
+        .parse()
+        .expect("spec");
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).expect("builds");
+    let p = doc.project();
+    // The wire that ends at the feedback link leaves from the junction at x = 100, the first of the
+    // lower rail, and is as long as the drop from the rail (24 mm), not the width of the rail.
+    let longest_run_back = p
+        .wires()
+        .filter_map(|w| novo_wiring::geometry::wire_points(p, w.id))
+        .filter(|pts| pts.len() >= 2)
+        .filter(|pts| pts.iter().all(|q| (q.y - 104.0).abs() < 0.01))
+        .map(|pts| (pts[pts.len() - 1].x - pts[0].x).abs())
+        .fold(0.0_f64, f64::max);
+    assert!(
+        (longest_run_back - 24.0).abs() < 0.01,
+        "the longest wire along the lower rail is {longest_run_back} mm (one contact pitch, 24 mm)"
+    );
 }

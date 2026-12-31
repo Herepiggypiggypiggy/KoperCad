@@ -854,13 +854,18 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             format!("K{}", tag_no(1)),
             ("13".to_owned(), "14".to_owned()),
         )];
-        plc_page(
-            s,
-            &self.plc,
-            "K7",
-            &contacts,
-            "Auto: the controller starts and stops the belt. After a stop or an emergency stop its program must drop the run command before the belt can start again.",
-        );
+        let mut note = if self.plc.run.is_some() {
+            "Auto: the controller starts and stops the belt. After a stop or an emergency stop its program must drop the run command before the belt can start again.".to_owned()
+        } else {
+            "The controller only reads the belt's running feedback; it does not start or stop the belt.".to_owned()
+        };
+        if self.belts[0].starter == Starter::Drive {
+            note.push_str(&format!(
+                " The feedback is the line contactor K{}: it is closed while the drive is in fault too, so it does not say that the belt turns.",
+                tag_no(1)
+            ));
+        }
+        plc_page(s, &self.plc, "K7", &contacts, &note);
     }
 
     /// Stop, start and line run on the first control page, the belt sequence on the next ones.

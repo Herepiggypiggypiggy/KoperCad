@@ -256,6 +256,7 @@ fn plc_page(
         let n = contacts.len();
         let mut top = format!("{feed}:1");
         let mut low: Option<String> = None;
+        let mut first_low: Option<String> = None;
         for (i, (tag, (a, b))) in contacts.iter().enumerate() {
             let x = 100.0 + 24.0 * i as f64;
             if i + 1 < n {
@@ -270,13 +271,16 @@ fn plc_page(
             } else {
                 let j = s.junction(page, (x, 104.0));
                 w(s, format!("{c}:{b}"), j.clone(), &[]);
+                first_low.get_or_insert_with(|| j.clone());
                 if let Some(prev) = low.replace(j.clone()) {
                     w(s, prev, j, &[]);
                 }
             }
         }
-        if let Some(last) = low {
-            w(s, last, format!("{to}:1"), &[(100.0, 104.0)]);
+        // The feedback leaves from the first junction of the lower rail, straight down, so no wire
+        // runs back over the rail.
+        if let Some(first) = first_low {
+            w(s, first, format!("{to}:1"), &[]);
         }
     }
     s.text(page, note, (40.0, 160.0));
