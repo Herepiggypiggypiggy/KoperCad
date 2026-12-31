@@ -1,0 +1,38 @@
+@title A rating stated on a fuse: the part with no rating is noted, a part with another rating is an error
+@area Problems
+@sizes 1366x768
+open_starter_example
+wait 30
+click 223 238
+wait 30
+click 1228 367
+key ctrl+a
+text 10
+key Enter
+wait 20
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "cannot be checked against it"
+shot rating-unchecked
+key Escape
+wait 6
+click 1310 182
+wait 20
+click 1180 200
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "choose the part with the rating you need"
+shot rating-wrong
