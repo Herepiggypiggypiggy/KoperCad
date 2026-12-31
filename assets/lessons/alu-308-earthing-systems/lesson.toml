@@ -1,18 +1,14 @@
 # ALU-308 Power quality and supply: earthing systems TN, TT and IT.
 # Base: the pump station (400 V, two drives). Source: handoff/research/advanced-power-circuits-knowledge.md section 8
 # (own words; no norm text). Estimate, not a certification.
-# GAP (lane D, earthing/RCD/IMD): KoperCAD stores the earthing system (plant.earthing) and checks only that it is one of
-# TN-S, TN-C-S, TN-C, TT, IT. It does not yet check the IT rules (insulation monitor on the network, second-fault loop
-# with the doubled impedance, first-fault current from the leakage capacitance, no grounded EMC filter on IT) or the TT rule
-# (RCD per group). Steps 8 and 9 teach by prediction until the lane lands; flip status to "ready" when it merges and add
-# the checks as real steps. Needed: a rule per system in novo-checks plant.rs, a finding location, a lesson `expect`
-# that can read the project property (FieldCheck reads device properties only; a project-property check is needed).
-# Setting the earthing system is a drop-down in a dialog: no solve op picks a drop-down (manual).
+# The IT steps use the program's own earth fault study (novo-checks protection/earth_fault.rs): first fault
+# RA x Id at most 50 V, second fault through twice the loop. A circuit that fails shows in the issue list; a pass
+# shows nowhere, so the second fault is a reading step. The insulation monitor is not checked and the lesson says so.
 
 format = 1
 id = "alu-308-earthing-systems"
-version = 1
-status = "draft"
+version = 2
+status = "ready"
 title = "Earthing systems: TN, TT and IT"
 title_nl = "Aardingsstelsels: TN, TT en IT"
 summary = "See what the three earthing systems protect people with, state the system for the pump station, and judge why an IT network with big drive filters can carry a harmful first fault."
@@ -27,6 +23,7 @@ needs = ["alu-308-power-factor"]
 next = ["alu-308-rcd-and-drives"]
 project = "@example:pump-station"
 page = "Incoming supply and 24 V"
+show_problems = true
 
 [[step]]
 id = "letters"
@@ -178,30 +175,105 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
 [[step]]
+id = "state-it"
+title = "Now try IT on this station"
+title_nl = "Probeer nu IT op dit station"
+text = """
+To see what the program checks, state **IT** for a moment. It adds two questions: the resistance of the earth electrode, and the current of the first fault.
+"""
+text_nl = """
+Geef voor even **IT** op om te zien wat het programma controleert. Daar horen twee vragen bij: de weerstand van de aardelektrode en de stroom van de eerste fout.
+"""
+how = [
+  "Open the drop-down {ui:electrical.earthing} and choose IT.",
+]
+how_nl = [
+  "Open de keuzelijst {ui:electrical.earthing} en kies IT.",
+]
+point = { ui = ["electrical.earthing"] }
+expect = { project_field = { name = "plant.earthing", equals = "IT" } }
+solve = [ { set_project_field = { name = "plant.earthing", value = "IT" } } ]
+
+[[step]]
+id = "it-values"
+title = "A poor electrode and 70 mA"
+title_nl = "Een slechte elektrode en 70 mA"
+text = """
+Type a poor electrode of **1000** ohm and the first-fault current you just worked out, **70** mA. The frames rise to 1000 Ω × 0.07 A = 70 V, above the 50 V that a first fault may leave standing.
+"""
+text_nl = """
+Typ een slechte elektrode van **1000** ohm en de foutstroom die je net hebt uitgerekend, **70** mA. De frames komen op 1000 Ω × 0,07 A = 70 V, meer dan de 50 V die een eerste fout mag laten staan.
+"""
+how = [
+  "Type 1000 in {ui:electrical.earth_electrode_ohm}.",
+  "Type 70 in {ui:electrical.it_first_fault_ma}, then press Enter.",
+]
+how_nl = [
+  "Typ 1000 bij {ui:electrical.earth_electrode_ohm}.",
+  "Typ 70 bij {ui:electrical.it_first_fault_ma} en druk op Enter.",
+]
+point = { ui = ["electrical.earth_electrode_ohm", "electrical.it_first_fault_ma"] }
+expect = { all = [ { project_field = { name = "plant.earth_electrode_ohm", equals = "1000" } }, { project_field = { name = "plant.it_first_fault_ma", equals = "70" } } ] }
+solve = [ { set_project_field = { name = "plant.earth_electrode_ohm", value = "1000" } }, { set_project_field = { name = "plant.it_first_fault_ma", value = "70" } } ]
+
+[[step]]
+id = "it-flag"
+title = "The program flags the first fault"
+title_nl = "Het programma meldt de eerste fout"
+text = """
+The issue list now has a line for breaker **-Q10**, which feeds the 24 V supply: it "does not meet the earth fault rules (estimate)". Point at the line to read the figures: 1000 Ω × 70 mA = 70 V, above 50 V. A better electrode cures it.
+"""
+text_nl = """
+De problemenlijst heeft nu een regel voor automaat **-Q10**, die de 24 V-voeding voedt: "does not meet the earth fault rules (estimate)". Wijs de regel aan om de cijfers te lezen: 1000 Ω × 70 mA = 70 V, boven 50 V. Een betere elektrode lost het op.
+"""
+how = [
+  "Click {ui:issue.pill}, the red count at the top right.",
+]
+how_nl = [
+  "Klik rechtsboven op {ui:issue.pill}, de rode teller.",
+]
+point = { ui = "issue.pill" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
 id = "second-fault"
 title = "The second fault in IT"
 title_nl = "De tweede fout in IT"
 text = """
-When the first fault is still there, a second fault on another phase is a short circuit through both frames. Check it like a TN loop, but assume the loop impedance twice: the faults may sit at opposite ends.
+With the first fault still there, a second one on another phase is a short circuit through both frames. KoperCAD checks it too: half the loop current, through twice the loop, within the TN times. A circuit that is too slow gets a line in the issue list; on this station none does.
 """
 text_nl = """
-Staat de eerste fout er nog, dan is een tweede fout op een andere fase kortsluiting via beide frames. Controleer het zoals een TN-lus, maar neem de lusimpedantie dubbel: de fouten kunnen aan de uiteinden zitten.
+Staat de eerste fout er nog, dan is een tweede op een andere fase kortsluiting via beide frames. KoperCAD controleert dat ook: de halve lusstroom, door de dubbele lus, binnen de TN-tijden. Een te trage kring krijgt een regel in de problemenlijst; op dit station geen.
+"""
+
+[[step]]
+id = "restore"
+title = "Back to TN-S"
+title_nl = "Terug naar TN-S"
+text = """
+This station is TN-S. Choose it again in {ui:electrical.earthing}: the IT line leaves the issue list.
+"""
+text_nl = """
+Dit station is TN-S. Kies dat weer bij {ui:electrical.earthing}: de IT-regel verdwijnt uit de problemenlijst.
 """
 how = [
-  "Read it, then press Next.",
+  "Open the drop-down {ui:electrical.earthing} and choose TN-S.",
 ]
 how_nl = [
-  "Lees het en druk op Next.",
+  "Open de keuzelijst {ui:electrical.earthing} en kies TN-S.",
 ]
-manual = "GAP lane D: the IT second-fault check (loop impedance counted twice, NEN 1010 411.6) does not exist in KoperCAD yet"
+point = { ui = ["electrical.earthing"] }
+expect = { project_field = { name = "plant.earthing", equals = "TN-S" } }
+solve = [ { set_project_field = { name = "plant.earthing", value = "TN-S" } } ]
 
 [[step]]
 id = "where-we-stand"
 title = "What KoperCAD does today"
 title_nl = "Wat KoperCAD vandaag doet"
 text = """
-KoperCAD records the earthing system and checks that it is a valid name; its disconnection-time results in the Calculations come from the supply data you give. It does not yet check an IT network, an insulation monitor or an RCD per group: you judge those from this lesson, and the program says so.
+KoperCAD checks the earth fault loop of every protected circuit for TN, TT and IT, from the supply data and cable data you give, as a planning estimate. It does not check that an IT network really has an insulation monitor, and it does not judge how frames are grouped: that stays yours.
 """
 text_nl = """
-KoperCAD legt het aardingsstelsel vast en controleert dat het een geldige naam is; de uitschakeltijden in de berekeningen komen uit de voedingsgegevens die jij opgeeft. Het controleert nog geen IT-net, geen isolatiebewaker en geen aardlekschakelaar per groep: dat beoordeel je zelf met deze les, en het programma zegt dat eerlijk.
+KoperCAD controleert de foutlus van elke beveiligde kring voor TN, TT en IT, uit de voedings- en kabelgegevens die jij opgeeft, als schatting voor de planning. Het controleert niet of een IT-net echt een isolatiebewaker heeft en beoordeelt niet hoe frames gegroepeerd zijn: dat blijft jouw werk.
 """

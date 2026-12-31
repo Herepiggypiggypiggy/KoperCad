@@ -61,11 +61,11 @@ Dat oordeel over de machine geef jij. KoperCAD doet alleen het opzoeken; het kan
 """
 how = [
   "Under **Project safety functions**, find Severity, Exposure and Avoidance.",
-  "Change Avoidance from P2 to P1 and watch the required level drop. Undo it again.",
+  "Set Avoidance to the other choice, P2, and watch the required level rise (it starts at P1, so that is already the low one). Then set it back to P1.",
 ]
 how_nl = [
   "Zoek onder **Project safety functions** Severity, Exposure en Avoidance.",
-  "Zet Avoidance van P2 op P1 en zie het vereiste niveau dalen. Maak het ongedaan.",
+  "Zet Avoidance op de andere keuze, P2, en zie het vereiste niveau stijgen (hij staat op P1, dus dat is al de lage). Zet hem daarna terug op P1.",
 ]
 
 [[step]]
@@ -101,19 +101,17 @@ title = "Read achieved against required"
 title_nl = "Lees bereikt tegen vereist"
 text = """
 The result line reads **Achieved PLc (PFHd … /h) against required …: met** or **NOT met**. Until every part has a device and data it says “Not rated”, never a guess.
-When the level is not met the function also appears as a problem in the Issues list and in the standards report, so it follows you while you draw.
+When the level is not met the function also appears as a problem in the Issues list and in the standards report, so it follows you while you draw. This lesson keeps the design checks quiet, so you will not see it in Issues here.
 """
 text_nl = """
 De resultaatregel leest **Achieved PLc (PFHd … /h) against required …: met** of **NOT met**. Zolang niet elk onderdeel een apparaat en gegevens heeft staat er “Not rated”, nooit een gok.
-Is het niveau niet gehaald, dan verschijnt de functie ook als probleem in de lijst met problemen en in het normrapport, zodat het je volgt terwijl je tekent.
+Is het niveau niet gehaald, dan verschijnt de functie ook als probleem in de lijst met problemen en in het normrapport, zodat het je volgt terwijl je tekent. Deze les houdt de ontwerpcontroles stil, dus hier zie je het niet in de lijst met problemen.
 """
 how = [
-  "Read the result line under the blocks.",
-  "Press {key:check.next_problem} if the Issues list shows a safety problem.",
+  "Read the result line at the very top of the window, above the blocks.",
 ]
 how_nl = [
-  "Lees de resultaatregel onder de blokken.",
-  "Druk op {key:check.next_problem} als de lijst met problemen een veiligheidsprobleem toont.",
+  "Lees de resultaatregel helemaal bovenaan het venster, boven de blokken.",
 ]
 
 [[step]]

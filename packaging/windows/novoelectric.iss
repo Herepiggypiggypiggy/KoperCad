@@ -190,31 +190,40 @@ begin
     MsgBox(Problem, mbInformation, MB_OK);
 end;
 
-{ The program is removed; projects are never touched. Settings, logs and the
-  recovery files stay unless the user asks for them to go too, so a later
-  reinstall finds the same preferences. }
+{ The program is removed; projects are never touched. Settings, logs, caches and add-ons stay
+  unless the user asks for them to go, so a later reinstall finds the same preferences.
+  Never delete a folder here: the program's own tool removes the files it knows one by one and
+  leaves every other file, so nothing the program did not make can be lost. A silent uninstall
+  asks nothing and removes no data; an update never runs the uninstaller. }
+function HasUserData: Boolean;
+begin
+  Result := DirExists(ExpandConstant('{localappdata}\KoperCAD')) or
+    DirExists(ExpandConstant('{userappdata}\KoperCAD')) or
+    DirExists(ExpandConstant('{userappdata}\{#OldAppName}'));
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  Local, Roaming, OldLocal, OldRoaming: String;
+  Code: Integer;
+  Ran: Boolean;
 begin
-  if CurUninstallStep = usPostUninstall then
-  begin
-    Local := ExpandConstant('{localappdata}\KoperCAD');
-    Roaming := ExpandConstant('{userappdata}\KoperCAD');
-    { Folders of the earlier name stay behind when the move to the new name had to fall back to a copy. }
-    OldLocal := ExpandConstant('{localappdata}\{#OldAppName}');
-    OldRoaming := ExpandConstant('{userappdata}\{#OldAppName}');
-    if (DirExists(Local) or DirExists(Roaming) or DirExists(OldLocal) or DirExists(OldRoaming)) and (not UninstallSilent) then
-      if MsgBox('Also remove KoperCAD data from this PC?' + #13#10 + #13#10 +
-                'This deletes your settings, parts catalog, macros, templates, report designs, ' +
-                'logs, and the recovery copies of unsaved work.' + #13#10 +
-                'Your saved project files are never deleted.' + #13#10 + #13#10 +
-                'Choose No to keep everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      begin
-        DelTree(Local, True, True, True);
-        DelTree(Roaming, True, True, True);
-        DelTree(OldLocal, True, True, True);
-        DelTree(OldRoaming, True, True, True);
-      end;
-  end;
+  { usUninstall: the tool is still installed. }
+  if (CurUninstallStep = usUninstall) and (not UninstallSilent) and HasUserData then
+    if MsgBox('Also remove KoperCAD data from this PC?' + #13#10 + #13#10 +
+              'Removed: your settings and key bindings, parts catalog, ETIM model, macros, report designs, ' +
+              'custom devices, controller profiles, crane configurations, enclosure and cooling ' +
+              'lists, placing rules, pin templates, lesson progress, installed add-ons, the saved ' +
+              'AI key, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +
+              'Kept: your project files, recovery copies and unsaved projects, signing keys, your ' +
+              'parts library of 3D models and drawings, your own fonts, lessons and cogs, your ' +
+              'list of trusted publishers and suppliers, and every file KoperCAD did not make.' + #13#10 + #13#10 +
+              'The preselected button keeps everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    begin
+      Ran := Exec(ExpandConstant('{app}\kopercad-cli.exe'),
+        ExpandConstant('remove-user-data --local "{localappdata}" --roaming "{userappdata}"'),
+        '', SW_HIDE, ewWaitUntilTerminated, Code);
+      if (not Ran) or (Code <> 0) then
+        MsgBox('Some KoperCAD data could not be removed and is still on this PC. ' +
+               'The program itself is being uninstalled.', mbInformation, MB_OK);
+    end;
 end;

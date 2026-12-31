@@ -6,8 +6,8 @@ version = 1
 status = "ready"
 title = "How much overload the drive gives"
 title_nl = "Hoeveel overbelasting de regelaar geeft"
-summary = "Change the current limit from 100 to 150 and 200 percent and see where the motor can hold rated torque."
-summary_nl = "Verander de stroomgrens van 100 naar 150 en 200 procent en zie waar de motor nominaal koppel kan houden."
+summary = "Start at a current limit of 150 percent, set 100 and 200, and see where the motor can hold rated torque."
+summary_nl = "Begin bij een stroomgrens van 150 procent, stel 100 en 200 in en zie waar de motor nominaal koppel kan houden."
 track = "machines"
 paths = [{ id = "alu-309", order = 50 }]
 order = 444

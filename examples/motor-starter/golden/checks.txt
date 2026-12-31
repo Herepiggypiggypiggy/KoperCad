@@ -1,4 +1,6 @@
-Info check.guessed_wire: 5 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
+Info check.guessed_wire: 4 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
 Info check.missing_part: =A1+CAB-X0 terminals N have no part
 Info check.missing_part: =A1-W0 has no part
-Warning check.door_swing: The door of +CAB needs 42 mm more room in front when open
+Info check.not_checked: 1 device not checked for breaking capacity: not stated
+Info check.not_checked: 1 device not checked for earth fault: wires without length or cross-section
+Info check.not_checked: 3 devices not checked for cable rating: no installation method on the wires

@@ -1113,16 +1113,11 @@ fn answer_problems(
                         out.push((Some(n), format!("row {}, {}: {why}", n + 1, c.label)));
                     };
                     match c.kind {
-                        ColumnType::Number => match cell.as_f64().filter(|x| x.is_finite()) {
-                            None => bad("enter a number"),
-                            Some(x)
-                                if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) =>
-                            {
-                                bad("outside the allowed range");
+                        ColumnType::Number => {
+                            if let Some(why) = number_cell_problem(c, cell) {
+                                bad(&why);
                             }
-                            Some(x) if c.integer && x.fract() != 0.0 => bad("a whole number"),
-                            Some(_) => {}
-                        },
+                        }
                         ColumnType::Text => {
                             if !cell.as_str().is_some_and(|s| {
                                 s.chars().count() <= 60 && !s.chars().any(char::is_control)
@@ -1149,6 +1144,21 @@ fn answer_problems(
             out
         }
     }
+}
+
+/// What is wrong with the cell of a number column, with the range it allows.
+pub fn number_cell_problem(c: &ColumnDecl, cell: &Value) -> Option<String> {
+    let Some(x) = cell.as_f64().filter(|x| x.is_finite()) else {
+        return Some("enter a number".into());
+    };
+    if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) {
+        return Some(match (c.min, c.max) {
+            (Some(lo), Some(hi)) => format!("must be from {lo} to {hi}"),
+            (Some(lo), None) => format!("must be at least {lo}"),
+            (None, hi) => format!("must be at most {}", hi.unwrap_or_default()),
+        });
+    }
+    (c.integer && x.fract() != 0.0).then(|| "a whole number".into())
 }
 
 /// The rows of a table with the cells they lack filled from the column defaults (a project kept
@@ -1191,8 +1201,8 @@ pub fn new_row(columns: &[ColumnDecl]) -> Value {
 }
 
 /// Rows from pasted text: one row per line, cells separated by tabs (a spreadsheet copy), or by
-/// semicolons or commas when the line has no tab. A first line that spells the column labels is
-/// skipped. A choice cell is matched by option value or label (case does not matter); a toggle
+/// semicolons or commas when the line has no tab. A first line that spells the column labels (with
+/// or without their units in brackets, as the table shows them) is skipped. A choice cell is matched by option value or label (case does not matter); a toggle
 /// takes yes/no, true/false, on/off, 1/0 or x. Every row is checked like a typed one, and the
 /// first bad cell is named with its line number.
 pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, String> {
@@ -1211,10 +1221,12 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
         };
         let cells: Vec<&str> = line.split(sep).map(str::trim).collect();
         if std::mem::take(&mut first)
-            && cells
-                .iter()
-                .zip(columns)
-                .all(|(c, d)| c.eq_ignore_ascii_case(&d.label) || c.eq_ignore_ascii_case(&d.id))
+            && cells.iter().zip(columns).all(|(c, d)| {
+                c.eq_ignore_ascii_case(&d.label)
+                    || c.eq_ignore_ascii_case(&d.id)
+                    || (!d.unit.is_empty()
+                        && c.eq_ignore_ascii_case(&format!("{} [{}]", d.label, d.unit)))
+            })
             && cells.len() == columns.len()
         {
             continue;
@@ -1244,10 +1256,11 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
                         .ok()
                         .filter(|x: &f64| x.is_finite())
                         .ok_or_else(|| bad("not a number"))?;
-                    if c.integer && x.fract() != 0.0 {
-                        return Err(bad("a whole number"));
+                    let v = json!(x);
+                    if let Some(why) = number_cell_problem(c, &v) {
+                        return Err(bad(&why));
                     }
-                    json!(x)
+                    v
                 }
                 ColumnType::Text => json!(cell),
                 ColumnType::Choice => {
@@ -1626,6 +1639,67 @@ columns = [
         // the generator reads the toggle as a switch: a text column cannot stand in for it
         let wrong = FEEDER_WIZARD.replace(r#"kind = "toggle""#, r#"kind = "text""#);
         assert!(Wizard::parse(&wrong, LINEUP).is_err());
+    }
+
+    #[test]
+    fn a_first_line_with_the_units_in_brackets_is_a_header_too() {
+        let with_unit = FEEDER_WIZARD.replace(
+            r#"{ id = "count", label = "Count", kind = "number","#,
+            r#"{ id = "count", label = "Count", kind = "number", unit = "pcs","#,
+        );
+        let w = Wizard::parse(&with_unit, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        // the line the Paste rows box shows, and the bare names, both skip as a header
+        for head in [
+            "Name;Count [pcs];Starter;Heater",
+            "Name;Count;Starter;Heater",
+        ] {
+            let rows = parse_rows(cols, &format!("{head}\nPump;2;dol;no")).unwrap();
+            assert_eq!(rows.len(), 1, "{head}");
+        }
+        // a first line that is a real row is still a row
+        assert_eq!(parse_rows(cols, "Pump;2;dol;no").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_header_line_is_told_from_a_row_column_by_column() {
+        // ids differ from labels here, so each way of spelling a column can be told apart
+        let w = FEEDER_WIZARD
+            .replace(
+                r#"{ id = "count", label = "Count", kind = "number","#,
+                r#"{ id = "count", label = "Amount", kind = "number", unit = "pcs","#,
+            )
+            .replace(
+                r#"{ id = "name", label = "Name""#,
+                r#"{ id = "name", label = "Feeder name""#,
+            );
+        let w = Wizard::parse(&w, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        let skipped = |first: &str| {
+            parse_rows(cols, &format!("{first}\nPump;2;dol;no"))
+                .map(|r| r.len() == 1)
+                .unwrap_or(false)
+        };
+        // by the column ids only
+        assert!(skipped("name;count;starter;heater"));
+        // by the labels with their units, only
+        assert!(skipped("Feeder name;Amount [pcs];Starter;Heater"));
+        // the bare labels
+        assert!(skipped("Feeder name;Amount;Starter;Heater"));
+        // the right unit but another label is not a header: it is read as a row and refused
+        assert!(parse_rows(cols, "Feeder name;Whatever [pcs];Starter;Heater").is_err());
+        // a unit that does not belong to the column is not a header either
+        assert!(parse_rows(cols, "Feeder name;Amount [m];Starter;Heater").is_err());
+        // a first line that is a real row is a row
+        assert_eq!(parse_rows(cols, "Pump;2;dol;no").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_number_outside_its_range_is_named_with_the_range() {
+        let w = Wizard::parse(FEEDER_WIZARD, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        let e = parse_rows(cols, "Pump;0;dol;no").unwrap_err();
+        assert!(e.contains("line 1") && e.contains("must be"), "{e}");
     }
 
     #[test]

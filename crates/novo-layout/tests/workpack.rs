@@ -151,9 +151,9 @@ fn every_rail_duct_and_device_step_has_its_own_card() {
     assert_eq!(
         kinds[..9],
         [
-            (CardKind::Rail, "R1".into()),
-            (CardKind::Rail, "R2".into()),
-            (CardKind::Duct, "D1".into()),
+            (CardKind::Rail, "Rail 1".into()),
+            (CardKind::Rail, "Rail 2".into()),
+            (CardKind::Duct, "Duct 1".into()),
             (CardKind::Clip, "-Q10".into()),
             (CardKind::Clip, "-Q11".into()),
             (CardKind::Screw, "-Q12".into()),
@@ -194,7 +194,7 @@ fn card_hole_numbers_and_positions_agree_with_the_drill_table() {
         }
     }
     // Rail holes carry the table's numbers too.
-    let rail = p.cards.iter().find(|c| c.mark == "R1").unwrap();
+    let rail = p.cards.iter().find(|c| c.mark == "Rail 1").unwrap();
     let nos: Vec<usize> = rail
         .template
         .as_ref()
@@ -233,7 +233,7 @@ fn a_turned_device_turns_its_template_with_it() {
 #[test]
 fn the_rail_strip_has_the_rail_holes_from_its_start() {
     let p = pack(1);
-    let c = p.cards.iter().find(|c| c.mark == "R1").unwrap();
+    let c = p.cards.iter().find(|c| c.mark == "Rail 1").unwrap();
     let t = c.template.as_ref().unwrap();
     assert!(t.rail);
     assert_eq!((t.width, t.height), (400.0, 35.0));
@@ -326,12 +326,12 @@ fn the_tool_list_counts_drills_and_cuts() {
     assert!(
         p.tools
             .iter()
-            .any(|t| t.for_what.contains("DIN rail 400 mm: R1, R2"))
+            .any(|t| t.for_what.contains("DIN rail 400 mm: Rail 1, Rail 2"))
     );
     assert!(
         p.tools
             .iter()
-            .any(|t| t.for_what.contains("wiring duct 700 mm: D1"))
+            .any(|t| t.for_what.contains("wiring duct 700 mm: Duct 1"))
     );
     assert!(
         p.tools
@@ -650,8 +650,8 @@ fn a_rail_card_draws_the_clipped_devices_along_the_strip() {
             .find(|c| c.kind == CardKind::Rail && c.mark.contains(mark_has))
             .unwrap()
     };
-    // R1 starts at x 50 and holds -Q10 (x 100) and -Q11 (x 200), 45 wide.
-    let t = rail("R1").template.as_ref().unwrap();
+    // Rail 1 starts at x 50 and holds -Q10 (x 100) and -Q11 (x 200), 45 wide.
+    let t = rail("Rail 1").template.as_ref().unwrap();
     let clips: Vec<(&str, f64, f64)> = t
         .clips
         .iter()
@@ -661,14 +661,14 @@ fn a_rail_card_draws_the_clipped_devices_along_the_strip() {
     assert_eq!(t.clips[0].short(), "Q10");
     // Written once for the person without the drawing, nearest first.
     assert!(
-        rail("R1")
+        rail("Rail 1")
             .notes
             .iter()
             .any(|n| n.contains("Q10 at 50, Q11 at 150"))
     );
-    // R2 holds no device: nothing drawn, no note.
-    assert!(rail("R2").template.as_ref().unwrap().clips.is_empty());
-    assert!(!rail("R2").notes.iter().any(|n| n.contains("Clipped")));
+    // Rail 2 holds no device: nothing drawn, no note.
+    assert!(rail("Rail 2").template.as_ref().unwrap().clips.is_empty());
+    assert!(!rail("Rail 2").notes.iter().any(|n| n.contains("Clipped")));
     // Screwed devices are never on a strip.
     assert!(!t.clips.iter().any(|c| c.tag == "-Q12"));
 }
@@ -746,12 +746,12 @@ fn a_clip_card_says_which_end_of_its_rail_is_the_start() {
             .join(" | ")
     };
     assert!(
-        note("Q10").contains("R1 starts at its left end, seen from the front"),
+        note("Q10").contains("Rail 1 starts at its left end, seen from the front"),
         "{}",
         note("Q10")
     );
     assert!(
-        note("Q11").contains("R2 starts at its top end"),
+        note("Q11").contains("Rail 2 starts at its top end"),
         "{}",
         note("Q11")
     );

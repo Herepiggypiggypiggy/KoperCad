@@ -385,3 +385,29 @@ fn table_k1_values_are_used_where_the_norm_gives_them() {
             .pfhd_from_table
     );
 }
+
+/// Walk PC2-64: categories B and 1 take no credit for diagnostics, so a DCavg left at its
+/// default 90 percent is left out of the rating instead of turning the PL into "below a".
+#[test]
+fn category_1_ignores_the_typed_diagnostic_coverage() {
+    use novo_safety::{Category, Component, Subsystem};
+    let part = || Component {
+        name: "Part".into(),
+        mttfd_years: 60.0,
+    };
+    let make = |dc: f64| {
+        Subsystem {
+            name: "Sensor".into(),
+            category: Category::C1,
+            channel1: vec![part()],
+            channel2: vec![],
+            dc_avg_percent: dc,
+            ccf_score: 65,
+        }
+        .calculate()
+    };
+    let (typed, zero) = (make(90.0), make(0.0));
+    assert!(typed.problems.is_empty(), "{:?}", typed.problems);
+    assert_eq!(typed.pl, zero.pl);
+    assert_eq!(typed.pl.to_string(), "PL c");
+}

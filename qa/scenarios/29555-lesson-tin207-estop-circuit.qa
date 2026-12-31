@@ -1,6 +1,7 @@
 @title Lesson walk by real input: The emergency stop circuit and what the drawing can prove (tin207-estop-circuit)
 @sizes 1366x768
 @area Learn
+@auto_next
 # Hand-patched from the generated walk: the Inspector boxes are typed by real clicks, the Standards check is closed
 # after the tick, and the last steps are real. -S0 has two symbols, so it is picked by clicking the device.
 key ctrl+k
@@ -29,6 +30,8 @@ click_text "It drops out and stays out until -S1 is pressed again"
 wait 8
 shot 03-predict-after
 check_layout
+# Next is ignored for a moment after the card changes.
+wait_s 2
 click_text "Next"
 wait 8
 note step 4 standard (tick, then close the window)
@@ -44,7 +47,7 @@ click_anchor standards.iec60204
 wait 10
 shot 04-standard-ticked
 check_layout
-click 1351 401
+click 1351 476
 wait 12
 shot 04-standard-closed
 click_text "Inspector"
@@ -68,7 +71,7 @@ wait 3
 scroll 1130 500 5 line
 wait 3
 shot 06-station-s0-inspector
-click 1190 569
+click 1188 631
 wait 2
 text "operator panel"
 key Enter
@@ -78,7 +81,7 @@ check_layout
 note step 7 stations on -S1 and -S2
 expect "Give -S1 and -S2 the same station"
 shot 07-station-others-card
-click 135 596
+click_device -S1
 wait 6
 shot 07-s1-picked
 scroll 1130 500 -300 line
@@ -88,20 +91,20 @@ wait 5
 scroll 1130 560 5 line
 wait 5
 shot 07-s1-inspector
-click 1190 596
+click 1190 658
 wait 2
 text "operator panel"
 key Enter
 wait 6
 shot 07-s1-typed
-click 405 596
+click_device -S2
 wait 6
 scroll 1130 560 -300 line
 wait 5
 scroll 1130 560 5 line
 wait 5
 shot 07-s2-inspector
-click 1190 596
+click 1190 658
 wait 2
 text "operator panel"
 key Enter
@@ -118,7 +121,7 @@ wait 5
 scroll 1130 560 5 line
 wait 5
 shot 08-s0-inspector
-click 1190 569
+click 1188 596
 wait 2
 text "IEC 60417-5638"
 key Enter
@@ -147,6 +150,12 @@ wait 12
 note step 10 open
 expect "What stays open, and why"
 shot 10-open-card
+check_layout
+click_text "Next"
+wait 12
+note step 11 how the stop reaches the machine
+expect "How the stop reaches the machine"
+shot 11-reach-card
 check_layout
 click_text "Next"
 wait 12

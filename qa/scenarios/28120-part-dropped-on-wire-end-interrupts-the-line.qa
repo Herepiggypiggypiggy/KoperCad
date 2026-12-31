@@ -1,5 +1,6 @@
 @title A button dropped on the breaker's output interrupts the line, it does not sit beside a wire that runs on
 @area Schematic
+@auto_next
 # Guard for the placing-parts report: the breaker's output is wired on to N; a push button placed with its top pin on that output
 # and its bottom pin inside the wire must be in series, never shorted out by a wire that runs on past it.
 key ctrl+k

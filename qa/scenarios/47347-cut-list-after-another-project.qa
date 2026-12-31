@@ -1,0 +1,32 @@
+@title Cut list shows the project that is open, not the one before it
+@area Reports
+# Walk row PC2-347: after the Roller door, the PLC cabinet's Cut list showed the door's wires.
+key ctrl+k
+wait 4
+text Open example: roller door
+wait 6
+key Enter
+wait 60
+key ctrl+k
+wait 4
+text Cut list
+wait 6
+key Enter
+wait 30
+expect "=DOR"
+shot door-cut-list
+key ctrl+k
+wait 4
+text Open example: PLC cabinet
+wait 6
+key Enter
+wait 90
+key ctrl+k
+wait 4
+text Cut list
+wait 6
+key Enter
+wait 30
+expect "Wire no."
+expect_not "=DOR"
+shot plc-cut-list

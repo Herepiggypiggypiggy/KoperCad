@@ -1,0 +1,25 @@
+@title Asking for an open card by name keeps it open
+@area Simulate
+@sizes 1366x768 1920x1080
+# KOP-402: typing "defects" while the Defects card was open closed it. A name typed into Ctrl+K
+# opens or keeps a card; only its button or key closes it.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Defects and walk-throughs
+wait 8
+key Enter
+wait 30
+expect "Inject a defect"
+key ctrl+k
+wait 6
+text Defects and walk-throughs
+wait 8
+key Enter
+wait 30
+expect "Inject a defect"
+shot defects-still-open
+check_layout

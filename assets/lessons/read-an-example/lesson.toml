@@ -21,14 +21,14 @@ summary_nl = "Open het voorbeeld rolpoort en zie hoe een afgerond project is opg
 
 [[step]]
 id = "pages"
-title = "Four pages, one story"
-title_nl = "Vier pagina's, één verhaal"
+title = "Five pages, one story"
+title_nl = "Vijf pagina's, één verhaal"
 text = """
-This door example is built from a written spec, not drawn by hand. It has four pages: the incoming supply and 24 V, the reversing starter for the door motor, the position switches and safety edge, and the control for up, down and stop.
+This door example is built from a written spec, not drawn by hand. It has five pages: the incoming supply and 24 V, the reversing starter for the door motor, the position switches and safety edge, the control for up, down and stop, and the start button release.
 Every project you start from the Start centre examples is laid out the same way, so you can use one as a model.
 """
 text_nl = """
-Dit rolpoortvoorbeeld is gebouwd uit een geschreven specificatie, niet met de hand getekend. Het heeft vier pagina's: de binnenkomende voeding en 24 V, de omkeerstarter voor de poortmotor, de positieschakelaars en veiligheidslijst, en de besturing voor op, neer en stop.
+Dit rolpoortvoorbeeld is gebouwd uit een geschreven specificatie, niet met de hand getekend. Het heeft vijf pagina's: de binnenkomende voeding en 24 V, de omkeerstarter voor de poortmotor, de positieschakelaars en veiligheidslijst, de besturing voor op, neer en stop, en het vrijgeven van de startknoppen.
 Elk voorbeeld uit het Start-centrum is zo opgebouwd, dus je kunt er een als model gebruiken.
 """
 
@@ -67,8 +67,8 @@ solve = [ { command = "check.problems" } ]
 id = "cabinet"
 title = "The cabinet is derived"
 title_nl = "De kast is afgeleid"
-text = "Nobody typed the enclosure size. It is the smallest standard size that fits the parts with room to spare. The parts are generic articles with no maker data, which the example says openly."
-text_nl = "Niemand typte de kastmaat. Het is de kleinste standaardmaat waarin de onderdelen met ruimte passen. De onderdelen zijn generieke artikelen zonder fabrikantgegevens, wat het voorbeeld eerlijk zegt."
+text = "Nobody typed the enclosure size. It is the smallest standard size that fits the parts with room to spare. Most parts are generic articles; a few, such as the contactors, carry a maker's order number. The example says openly that sizes and ratings are planning values."
+text_nl = "Niemand typte de kastmaat. Het is de kleinste standaardmaat waarin de onderdelen met ruimte passen. De meeste onderdelen zijn generieke artikelen; een paar, zoals de contactoren, hebben een bestelnummer van een fabrikant. Het voorbeeld zegt eerlijk dat maten en waarden planningswaarden zijn."
 how = ["Press {key:view.cabinet}."]
 how_nl = ["Druk op {key:view.cabinet}."]
 expect = { command = "view.cabinet" }

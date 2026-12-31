@@ -142,8 +142,8 @@ fn alu309_current_limit_quotes_where_rated_torque_survives() {
 }
 
 #[test]
-fn alu309_starting_methods_quotes_the_first_pump_motor() {
-    let doc = build("pump-station");
+fn alu309_starting_methods_quotes_the_extract_fan_motor() {
+    let doc = build("ventilation-unit");
     let p = doc.project();
     let sheet = calc_sheet(
         p,
@@ -151,9 +151,18 @@ fn alu309_starting_methods_quotes_the_first_pump_motor() {
         StarterChoice::default(),
         &TableSet::builtin(),
     );
-    let first = sheet.starters.first().expect("a starter");
-    assert_eq!(first.tag, "=PMP+FLD-M1");
-    let st = first.starting.as_ref().expect("starting study");
+    // The supply fan -M11 is fed by a drive; the extract fan -M12 starts direct on line.
+    let first = sheet
+        .starters
+        .iter()
+        .find(|s| s.tag == "=VNT+FLD-M12")
+        .expect("the extract fan starter");
+    let st = first.starting.as_ref().unwrap_or_else(|| {
+        panic!(
+            "starting study: missing {:?} notes {:?}",
+            first.missing, first.notes
+        )
+    });
     assert_eq!(st.chosen.method.label(), "Direct on line");
     let line = |label: &str| {
         let o = st
@@ -182,12 +191,12 @@ fn alu309_starting_methods_quotes_the_first_pump_motor() {
 
 #[test]
 fn alu309_starting_methods_the_arrow_follows_the_start_method_property() {
-    let mut doc = build("pump-station");
+    let mut doc = build("ventilation-unit");
     let motor = doc
         .project()
         .devices()
-        .find(|d| d.tag.to_string() == "=PMP+FLD-M1")
-        .expect("the pump motor")
+        .find(|d| d.tag.to_string() == "=VNT+FLD-M12")
+        .expect("the extract fan motor")
         .id;
     doc.transact("star-delta", |tx| {
         tx.set_property(
@@ -204,7 +213,12 @@ fn alu309_starting_methods_the_arrow_follows_the_start_method_property() {
         StarterChoice::default(),
         &TableSet::builtin(),
     );
-    let st = sheet.starters[0].starting.as_ref().unwrap();
+    let st = sheet
+        .starters
+        .iter()
+        .find(|s| s.tag == "=VNT+FLD-M12")
+        .and_then(|s| s.starting.as_ref())
+        .unwrap();
     assert_eq!(st.chosen.method.label(), "Star-delta");
     assert_eq!(format!("{:.1}x", st.chosen.line_x_in), "2.2x");
     assert_eq!(format!("{:.0} %", st.chosen.torque_pct), "79 %");

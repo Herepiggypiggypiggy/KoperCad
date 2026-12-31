@@ -514,7 +514,7 @@ fn an_emergency_stop_is_red_on_yellow() {
     assert_unknown(
         &g,
         &id("estop-colour"),
-        "without `actuator_colour` and `background_colour`",
+        "without the properties “actuator colour” and “background colour”",
     );
 }
 
@@ -527,7 +527,11 @@ fn an_emergency_stop_is_category_0_or_1() {
     g.prop(s0, "stop_category", 1i64);
     assert_passes(&g, &id("stop-category"));
     g.clear(s0, "stop_category");
-    assert_unknown(&g, &id("stop-category"), "without a `stop_category`");
+    assert_unknown(
+        &g,
+        &id("stop-category"),
+        "without the property “stop category”",
+    );
 }
 
 #[test]
@@ -544,7 +548,7 @@ fn an_emergency_stop_latches_and_resets_by_hand() {
     assert_passes(&g, &id("estop-reset"));
     g.clear(s0, "latching");
     g.clear(s0, "reset");
-    assert_unknown(&g, &id("estop-reset"), "without `latching`");
+    assert_unknown(&g, &id("estop-reset"), "without the property “latching”");
 }
 
 #[test]
@@ -567,7 +571,7 @@ fn an_emergency_stop_label_carries_symbol_5638() {
     let s0 = g.s0;
     assert_passes(&g, &id("estop-label"));
     g.clear(s0, "label_symbol");
-    assert_unknown(&g, &id("estop-label"), "without `label_symbol`");
+    assert_unknown(&g, &id("estop-label"), "without a label symbol");
     g.prop(s0, "label_symbol", "none");
     assert_fails(&g, &id("estop-label"), "5638");
 }
@@ -665,7 +669,11 @@ fn push_button_colours_follow_their_function() {
         "\"dance\" is not one the colour table knows",
     );
     g.clear(s2, "function");
-    assert_unknown(&g, &id("pushbutton-colour"), "without a `function`");
+    assert_unknown(
+        &g,
+        &id("pushbutton-colour"),
+        "without the property “function”",
+    );
 }
 
 #[test]
@@ -693,7 +701,7 @@ fn lamp_colours_follow_what_they_say() {
     assert_unknown(
         &g,
         &id("indicator-colour"),
-        "Lamps without a `function` or a colour",
+        "Lamps without the property “function” or a colour",
     );
     g.prop(h1, "lens_colour", "GN");
     assert_passes(&g, &id("indicator-colour"));
@@ -760,7 +768,7 @@ fn phase_sequence_needs_a_monitor_or_a_stated_no_risk() {
     let mut g = golden();
     assert_passes_or_na(&g, &id("phase-sequence"));
     g.project_prop("machine.phase_sequence_risk", None);
-    assert_unknown(&g, &id("phase-sequence"), "machine.phase_sequence_risk");
+    assert_unknown(&g, &id("phase-sequence"), "Wrong phase sequence is a risk");
     g.project_prop("machine.phase_sequence_risk", Some(true.into()));
     assert_fails(&g, &id("phase-sequence"), "no phase sequence monitor");
     // A single-phase machine has nothing to sequence.
@@ -810,7 +818,7 @@ fn control_insulation_method_is_declared_and_traced() {
     assert_unknown(
         &g,
         &id("control-insulation-fault"),
-        "control_insulation_method",
+        "Control circuit insulation fault method",
     );
     g.project_prop("machine.control_insulation_method", Some("x".into()));
     assert_unknown(&g, &id("control-insulation-fault"), "use a, b, c or d");

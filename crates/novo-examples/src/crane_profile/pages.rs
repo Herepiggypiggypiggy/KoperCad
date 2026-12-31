@@ -5,7 +5,7 @@ use super::module_set::{
     CableRow, DeviceRow, ModuleSet, PageKind, PageTemplate, Repeat, TerminalRow, Wire,
 };
 use super::naming::{TagSlot, device_tags, location};
-use super::pairing::{Point, pair_scoped, same_page};
+use super::pairing::{BUS_PREFIX, Point, pair_scoped, same_page};
 use super::profile::StandardProfile;
 use super::resolve::Instance;
 
@@ -757,7 +757,8 @@ pub fn build_pages(
                 home: None,
             });
         }
-        for p in &page.points {
+        // A collecting line has no pairs: see `BUS_PREFIX`.
+        for p in page.points.iter().filter(|p| !p.starts_with(BUS_PREFIX)) {
             all_points.push(Point {
                 name: p.clone(),
                 page: page.number,
@@ -792,12 +793,21 @@ pub fn build_pages(
                 .iter()
                 .any(|q| q.module == me.0 && q.crane == me.1 && q.template == pg);
             let page_exists = own || out.iter().any(|q| q.crane == me.1 && q.template == pg);
+            // The k-th copy of a repeated device takes the tag of the k-th copy of its parent.
+            let copy = out[pi].devices[..di]
+                .iter()
+                .filter(|d| d.id == out[pi].devices[di].id)
+                .count();
             let find = |exact: bool| {
                 out.iter().find_map(|q| {
                     let same = (q.module == me.0 || !own) && q.crane == me.1 && q.template == pg;
                     let pass = !exact || (q.unit == me.2 && q.n == me.3);
                     (same && pass)
-                        .then(|| q.devices.iter().find(|d| d.id == dev))
+                        .then(|| {
+                            let mut with_id = q.devices.iter().filter(|d| d.id == dev);
+                            let kth = with_id.clone().nth(copy);
+                            kth.or_else(|| with_id.next())
+                        })
                         .flatten()
                         .map(|d| {
                             (

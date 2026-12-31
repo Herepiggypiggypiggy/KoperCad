@@ -24,6 +24,9 @@ symbol = "iec/protection/mcb_3p"
 symbol = "iec/protection/motor_protection_breaker"
 [breaker_4p]
 symbol = "iec/protection/mcb_4p"
+[breaker_trip_no]
+symbol = "iec/contacts/thermal_no"
+pins = { "97" = "#0", "98" = "#1" }
 [breaker_aux_no]
 symbol = "iec/contacts/no"
 pins = { "13" = "#0", "14" = "#1" }
@@ -116,7 +119,7 @@ symbol = "iec/switches/main_switch_3p"
 [switch_main_4p]
 symbol = "iec/switches/main_switch_4p"
 [thermal_contact]
-symbol = "iec/contacts/thermal_nc"
+symbol = "iec/sensors/temperature_nc"
 pins = { "1" = "#0", "2" = "#1" }
 [transformer_1ph]
 symbol = "iec/transformers/transformer_1ph"
@@ -215,6 +218,11 @@ pass_suffixes = [["_1", "_2"]]
 [relay_socket]
 symbol = "iec/modules/module_box_8"
 pool = true
+[flasher_relay]
+symbol = "iec/modules/module_box_8"
+pool = true
+# The flasher passes a fed input on to its output (and an unfed input stays unfed).
+pass = [["1", "2"]]
 [selector_3pos]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -243,7 +251,8 @@ connector = true
 symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_feed]
-symbol = "iec/modules/module_box_8"
+# The cable comes from the terminals above it: a box with its pins on the top only.
+symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_far]
 symbol = "iec/modules/module_box_8"

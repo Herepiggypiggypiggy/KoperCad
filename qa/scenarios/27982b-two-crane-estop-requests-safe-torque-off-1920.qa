@@ -2,6 +2,8 @@
 @area Simulate
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+# The example builds on a worker, as in the app: the run waits for its first page, not for a fixed time.
 # Crane 2 is never reset, so its channels are low from the start and its drives say so; the check is crane 1: it runs at 10.0 Hz before the press and not after it.
 # Crane 1 runs backward at the slow step with its safety relay -K1 reset, so its two safe torque off channels (-K17, -K18, contacts 23/24 and 33/34 of -K1) are energised. Then the two-channel emergency stop -S0 of crane 1 is pressed: both channels open and the run lists "Safe torque off: both channels are low". Fails before this change: the example has no -K17/-K18 and the travel drives no STO input.
 open_starter_example
@@ -12,7 +14,8 @@ wait 4
 text Open example: two cranes
 wait 6
 key Enter
-wait 60
+wait_text "Crane 1: Supply, main contactor and 48 V" 300
+wait 20
 key shift+l
 wait 20
 click_text "Controller…"
@@ -36,8 +39,7 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 900 -300
-wait 10
+# The radio is not scrolled: "Keyboard here" is at its top.
 click_text "Keyboard here"
 wait 10
 key_down left
@@ -49,10 +51,8 @@ shot crane1-back-slow
 # the Drive run window covers the cabinet emergency stop -S0: move it to the left
 drag 1176 81 476 81
 wait 20
-click_device =CRN+CAB1-S0
-wait 20
-shot s0-selected
-click 970 300
+# -S0 is pressed in from its row in the Live pane, which stays put when the drawing moves.
+click_text "Press in" Button
 wait 100
 shot after-sto
 expect "Safe torque off: both channels are low"

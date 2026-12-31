@@ -1,7 +1,7 @@
 # KOP-402 lesson 5 of 5 (Fault forensics). Rules: PIPELINE.md section 10 (W-rules). No standard is quoted (W37).
-# Fault planted on "call": coil open at -K1. In the simulator an open coil, a conductor broken at -K1:A1 and a tripped
-# overload relay -F2 leave exactly the same lit pins; a stuck-open stop button does not (claims_kop402_tests). The
-# separating tests (trip indicator, coil resistance) are bench practice outside the model and the lesson says so.
+# Fault planted on "call": coil open at -K1. With start held, wire 18 is lit up to the coil for an open coil and for a
+# conductor broken at -K1:A1 (only the broken pin itself differs); a tripped overload relay -F2 leaves wire 18 dark
+# (claims_kop402_tests). The separating test (coil resistance) is bench practice outside the model and the lesson says so.
 format = 1
 id = "kop402-what-would-change-the-conclusion"
 version = 1
@@ -88,72 +88,70 @@ id = "excluded"
 title = "What does the picture exclude?"
 title_nl = "Wat sluit het beeld uit?"
 text = """
-Voltage reaches the start button and does not get further. Which of these causes can the picture rule out?
+Start is held, wire 18 to the coil is lit and the coil does not pull in. Which of these causes can the picture rule out?
 """
 text_nl = """
-Er komt spanning bij de startknop en verder niet. Welke van deze oorzaken sluit het beeld uit?
+Start is ingedrukt, draad 18 naar de spoel is verlicht en de spoel trekt niet aan. Welke van deze oorzaken sluit het beeld uit?
 """
 how = ["Pick the cause the picture rules out."]
 how_nl = ["Kies de oorzaak die het beeld uitsluit."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The stop button is open",
   "The coil winding is open",
   "A terminal is loose at the coil",
   "The overload relay has tripped",
 ]
 options_nl = [
-  "De stopknop is open",
-  "De spoelwikkeling is onderbroken",
+  "De wikkeling van de spoel is onderbroken",
   "Een klem zit los bij de spoel",
   "Het overstroomrelais is uitgeschakeld",
 ]
-answer = 0
-why = "With the stop button open the start button would not have voltage either, and it has. The other three causes all sit after the start button and look the same in the picture."
-why_nl = "Met een open stopknop zou de startknop ook geen spanning hebben en die heeft hij wel. De andere drie oorzaken zitten na de startknop en zien er in het beeld hetzelfde uit."
+answer = 2
+why = "A tripped relay holds its contact 95-96 open, so wire 18 behind it would be dark, and it is lit. The other two sit past the lit wire and look the same here."
+why_nl = "Een uitgeschakeld relais houdt zijn contact 95-96 open, dus draad 18 erachter zou donker zijn, en hij is verlicht. De andere twee zitten voorbij de verlichte draad en zien er hier hetzelfde uit."
 
 [[step]]
 id = "same"
-title = "What would separate the relay?"
-title_nl = "Wat scheidt het relais af?"
+title = "What if wire 18 had been dark?"
+title_nl = "Wat als draad 18 donker was geweest?"
 text = """
-Three causes give the same picture here: the coil, a loose terminal at the coil, and a tripped overload relay. Which observation, taken at the cabinet, separates the relay from the other two?
+Suppose wire 17 had been lit with start held, and wire 18 dark. Where would you look first?
 """
 text_nl = """
-Drie oorzaken geven hier hetzelfde beeld: de spoel, een losse klem bij de spoel en een uitgeschakeld overstroomrelais. Welke waarneming in de kast scheidt het relais van de andere twee?
+Stel dat draad 17 verlicht was geweest met start ingedrukt, en draad 18 donker. Waar kijk je dan het eerst?
 """
-how = ["Pick the observation that separates the relay."]
-how_nl = ["Kies de waarneming die het relais afscheidt."]
+how = ["Pick the place the changed picture points to."]
+how_nl = ["Kies de plek waar het veranderde beeld naar wijst."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = [
-  "The position of the relay's trip indicator and reset button",
-  "Whether the coil pulls in when start is pressed again, and held longer",
-  "Whether the picture changes after the live view is switched off and on",
+  "At the overload relay -F2: its contact 95-96 and trip indicator",
+  "At the coil -K1: the resistance of its winding, power switched off",
+  "At the stop button -S0: whether it springs back after a press",
 ]
 options_nl = [
-  "De stand van de uitschakelindicator en de resetknop van het relais",
-  "Of de spoel aantrekt als start nog eens en langer wordt ingedrukt",
-  "Of het beeld verandert nadat de live-weergave uit en weer aan is gezet",
+  "Bij het overstroomrelais -F2: zijn contact 95-96 en uitschakelindicator",
+  "Bij de spoel -K1: de weerstand van zijn wikkeling, met de spanning eraf",
+  "Bij de stopknop -S0: of hij na een druk terugveert",
 ]
 answer = 0
-why = "The simulator shows a tripped relay as open contacts and nothing more. At the cabinet the relay itself tells you, and that takes seconds. The other two options give no new information."
-why_nl = "De simulator toont een uitgeschakeld relais als open contacten en niet meer. In de kast vertelt het relais zelf het, en dat kost seconden. De andere twee opties geven geen nieuwe informatie."
+why = "The voltage would stop at -F2, so the cause moves there. At the cabinet the trip indicator shows in seconds whether the relay has tripped. One dark wire changes the conclusion."
+why_nl = "De spanning zou bij -F2 stoppen, dus de oorzaak verschuift daarheen. In de kast laat de uitschakelindicator in seconden zien of het relais is uitgeschakeld. Een donkere draad verandert de conclusie."
 
 [[step]]
 id = "coil-test"
 title = "What would separate the coil?"
 title_nl = "Wat scheidt de spoel af?"
 text = """
-Now the coil against a loose terminal at the coil. KoperCAD has no resistance meter, so this is a bench test, switched off. Which test separates the two?
+Two causes are left: the coil and a loose terminal at the coil. KoperCAD has no resistance meter, so this is a bench test, switched off. Which test separates the two?
 """
 text_nl = """
-Nu de spoel tegenover een losse klem bij de spoel. KoperCAD heeft geen weerstandsmeter, dus dit is een proef aan de werkbank, spanningsloos. Welke proef scheidt de twee?
+Twee oorzaken blijven over: de spoel en een losse klem bij de spoel. KoperCAD heeft geen weerstandsmeter, dus dit is een proef aan de werkbank, spanningsloos. Welke proef scheidt de twee?
 """
 how = ["Pick the test that separates the coil from the terminal."]
 how_nl = ["Kies de proef die de spoel van de klem scheidt."]
@@ -180,10 +178,10 @@ id = "conclusion"
 title = "Write only what you can support"
 title_nl = "Schrijf alleen wat je kunt onderbouwen"
 text = """
-Which conclusion does the evidence you have support, before any of those two tests is done?
+Which conclusion does the evidence you have support, before that test is done?
 """
 text_nl = """
-Welke conclusie ondersteunt het bewijs dat je hebt, voordat een van die twee proeven is gedaan?
+Welke conclusie ondersteunt het bewijs dat je hebt, voordat die proef is gedaan?
 """
 how = ["Pick the conclusion that claims no more than the evidence shows."]
 how_nl = ["Kies de conclusie die niet meer beweert dan het bewijs laat zien."]
@@ -192,18 +190,18 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "The coil -K1 is open: it is the only part on the path that the live view shows as not pulling in, so order a coil",
-  "The path is open at or just before the coil; coil, terminal and relay are not yet told apart",
-  "The overload relay has tripped: it is the most common of the three causes, so reset it and count the job as done",
+  "The coil -K1 is open: the live view shows it not pulling in, so order a coil",
+  "Voltage reaches the coil on wire 18; winding and terminal are not yet told apart",
+  "The overload relay has tripped: it is the usual cause, so reset it and count the job as done",
 ]
 options_nl = [
-  "De spoel -K1 is onderbroken: het is het enige deel op het pad dat de live-weergave niet ziet aantrekken, dus bestel een spoel",
-  "Het pad is onderbroken bij of vlak voor de spoel; spoel, klem en relais zijn nog niet gescheiden",
-  "Het overstroomrelais is uitgeschakeld: de vaakst voorkomende van de drie oorzaken, dus reset het en het werk is klaar",
+  "De spoel -K1 is onderbroken: de live-weergave laat zien dat hij niet aantrekt, dus bestel een spoel",
+  "Draad 18 voedt de spoel; wikkeling en klem zijn nog niet gescheiden",
+  "Het overstroomrelais is uitgeschakeld: de gebruikelijke oorzaak, dus reset het en het werk is klaar",
 ]
 answer = 1
-why = "A conclusion that names one cause goes beyond the picture, which three causes share. The honest conclusion says where the path is open, lists what is still undecided and names the tests that decide it."
-why_nl = "Een conclusie die een oorzaak noemt gaat verder dan het beeld, dat drie oorzaken delen. De eerlijke conclusie zegt waar het pad onderbroken is, noemt wat nog openstaat en geeft de proeven die het beslissen."
+why = "Naming the coil goes beyond the picture, which two causes share, and the picture has already ruled the relay out. The honest conclusion says how far the voltage gets, what is still undecided and which test decides it."
+why_nl = "De spoel noemen gaat verder dan het beeld, dat twee oorzaken delen, en het relais heeft het beeld al uitgesloten. De eerlijke conclusie zegt tot waar de spanning komt, wat nog openstaat en welke proef dat beslist."
 
 [[step]]
 id = "repair"

@@ -203,11 +203,29 @@ impl NovoApp {
             Tool::Cable(_) => Some("cable"),
             _ => None,
         };
-        let proposals = !view.editor.proposals().is_empty() || self.terminal_proposals_have_keys();
-        let pressed = proposals
+        // The editor and the key commands take Tab and Enter out of the input
+        // and may draw the wire before this runs: read the keys as they came
+        // in, and count what was offered on the frame before too.
+        let offered = !view.editor.proposals().is_empty() || self.terminal_proposals_have_keys();
+        let before = ctx.data_mut(|d| {
+            let id = egui::Id::new("fast_keys_offered");
+            let before = d.get_temp::<bool>(id).unwrap_or(false);
+            d.insert_temp(id, offered);
+            before
+        });
+        let pressed = (offered || before)
             && ctx.input(|i| {
-                !i.modifiers.any()
-                    && (i.key_pressed(egui::Key::Tab) || i.key_pressed(egui::Key::Enter))
+                i.raw.events.iter().any(|e| {
+                    matches!(
+                        e,
+                        egui::Event::Key {
+                            key: egui::Key::Tab | egui::Key::Enter,
+                            pressed: true,
+                            modifiers,
+                            ..
+                        } if !modifiers.any()
+                    )
+                })
             });
         if let Some(step) = step {
             self.tour_tick(step);

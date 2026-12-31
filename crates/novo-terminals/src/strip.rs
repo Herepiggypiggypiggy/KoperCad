@@ -4,9 +4,9 @@
 use std::collections::HashMap;
 
 use novo_core::{
-    BlockLevel, BlockShape, DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project, Result,
-    SameName, SymbolInstance, SymbolRole, Terminal, TerminalBlockId, TerminalId, TerminalKind,
-    TerminalRules, Tx, natural_cmp,
+    BlockLevel, BlockShape, Device, DeviceId, DeviceKind, JoinLink, ModelError, PartId, Project,
+    Result, SameName, SymbolInstance, SymbolRole, Terminal, TerminalBlockId, TerminalId,
+    TerminalKind, TerminalRules, Tx, Value, natural_cmp,
 };
 
 use crate::geometry::redraw;
@@ -381,7 +381,12 @@ pub fn reorder(tx: &mut Tx<'_>, strip: DeviceId, order: &[TerminalId]) -> Result
     Ok(())
 }
 
-/// Adds `count` spare terminals at the end of a strip, numbered next free.
+/// Width of one added block on the mounting plate (mm): the estimate the built strips use,
+/// that of a 2.5 mm2 through terminal.
+const SPARE_PITCH_MM: f64 = 5.2;
+
+/// Adds `count` spare terminals at the end of a strip, numbered next free. A strip that states
+/// its own width on the plate grows by the blocks added.
 pub fn add_spares(tx: &mut Tx<'_>, strip: DeviceId, count: usize) -> Result<Vec<TerminalId>> {
     let mut added = Vec::with_capacity(count);
     for _ in 0..count {
@@ -390,6 +395,22 @@ pub fn add_spares(tx: &mut Tx<'_>, strip: DeviceId, count: usize) -> Result<Vec<
         let id = tx.add_terminal(strip, name)?;
         tx.update::<Terminal>(id, |t| t.order = order)?;
         added.push(id);
+    }
+    let stated = tx
+        .project()
+        .device(strip)
+        .and_then(|d| match d.properties.get("width_mm") {
+            Some(Value::Float(w)) => Some(*w),
+            Some(Value::Int(w)) => Some(*w as f64),
+            _ => None,
+        });
+    if let Some(width) = stated
+        && count > 0
+    {
+        let grown = ((width + count as f64 * SPARE_PITCH_MM) * 10.0).round() / 10.0;
+        tx.update::<Device>(strip, |d| {
+            d.properties.insert("width_mm".into(), Value::Float(grown));
+        })?;
     }
     Ok(added)
 }

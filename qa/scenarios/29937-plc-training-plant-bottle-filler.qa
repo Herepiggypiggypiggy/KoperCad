@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window runs a bottle filler, a bottle is held, filled to 500 mL and let go
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Start the belt at 5x: a bottle stops under the filler, the valve opens, the level rises.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Bottle filler"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 5.0
+shot filling
+wait_s 6.0
+shot filled
+expect "Good:"
+check_layout

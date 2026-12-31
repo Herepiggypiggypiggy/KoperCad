@@ -1,0 +1,21 @@
+@title A step that opens already done says the tick is not for something you just did
+@area Learn
+key ctrl+k
+wait 4
+text "First parts: a breaker, a button and a coil"
+wait 6
+key Enter
+wait 40
+expect "What you will have in six minutes"
+key ctrl+k
+wait 4
+text "breaker"
+wait 6
+key Enter
+wait 30
+click_text "Next"
+wait 30
+expect "Ask for the breaker by name"
+expect "This was already so when the step opened"
+shot already-so
+check_layout

@@ -3,6 +3,7 @@
 //! Names come from the accessibility tree, icon glyphs dropped.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use eframe::egui;
 
 fn plain(label: &str) -> String {
     label
@@ -145,7 +146,7 @@ fn the_home_has_four_level_tiles_and_a_level_page_draws_its_courses() {
         assert!(n.iter().any(|l| l == programme), "{programme}: {n:?}");
     }
     assert!(n.iter().any(|l| l == "all lessons"), "{n:?}");
-    assert!(n.iter().any(|l| l == "continue"), "{n:?}");
+    assert!(n.iter().any(|l| l.starts_with("continue: ")), "{n:?}");
     click(&mut lv, "koper");
     assert_eq!(lv.d.app.learn.programme.as_deref(), Some("koper"));
     let n = names(&mut lv);
@@ -176,9 +177,24 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     lv.frames(3);
     let lesson = lv.d.app.learn.run.as_ref().expect("the capstone runs");
     assert_eq!(lesson.lesson().kind, novo_learn::Kind::Capstone);
-    // The capstone starts on a blank page; a drawn project that passes the design
-    // checks takes its place, as the learner's own drawing would.
+    // Another project that passes the design checks does not count for the learner (CHW-16).
     lv.d.app.open_live_demo_example();
+    lv.frames(8);
+    assert!(!lv.d.app.learn_on_own_project());
+    assert!(
+        lv.d.app
+            .learn
+            .progress()
+            .grades
+            .get("lead-capstone")
+            .is_none_or(|r| r.met.is_empty())
+    );
+    // The capstone starts on a blank page. Stand in for the drawing the learner would make
+    // there: the same content, taken as the lesson's own project.
+    lv.d.app.learn_keep_through_open(true);
+    lv.d.app.open_live_demo_example();
+    lv.d.app.learn_keep_through_open(false);
+    lv.d.app.learn_mark_project();
     lv.frames(8);
     // The order is a reading step: Next goes on to the drawing, and the run is recorded.
     lv.d.app.learn_move(crate::app::learn::Move::Next);
@@ -311,4 +327,131 @@ fn a_wrong_prediction_can_be_chosen_again() {
     assert_eq!(predict.first, Some(0));
     let line = predict.first_line.expect("the first answer is shown");
     assert!(line.contains(&predict.options[0]), "{line}");
+}
+
+#[test]
+fn next_on_the_card_does_not_cancel_a_question_the_next_step_answers() {
+    let mut lv = Lv::start("tin-doc-handover-set");
+    lv.frames(3);
+    lv.d.app.ask_handover();
+    lv.frames(3);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "asked");
+    let card = lv.d.app.learn.card_rect;
+    lv.click_screen(card.center());
+    lv.frames(2);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "still asked");
+    // Anywhere else outside the question still cancels it.
+    lv.click_screen(eframe::egui::pos2(8.0, card.center().y));
+    lv.frames(2);
+    assert!(lv.d.app.wb.revisions.handover.is_none());
+}
+
+/// Every quiz in every course behaves the same: after a wrong answer the card stays, says so,
+/// offers "Choose again" above the explanation, and the question can be answered anew (B7-07).
+#[test]
+fn every_quiz_can_be_chosen_again_after_a_wrong_answer() {
+    let mut lv = Lv::start("predict-the-starter");
+    let again = lv.d.app.learn.say("predict_again").to_lowercase();
+    let lessons: Vec<(String, Vec<usize>)> =
+        lv.d.app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .map(|e| {
+                let quizzes = e.lesson.steps.iter().enumerate();
+                let quizzes = quizzes.filter(|(_, s)| s.predict.is_some());
+                (e.lesson.id.clone(), quizzes.map(|(i, _)| i).collect())
+            })
+            .filter(|(_, q): &(String, Vec<usize>)| !q.is_empty())
+            .collect();
+    assert!(lessons.len() > 50, "only {} lessons ask", lessons.len());
+    let mut broken = Vec::new();
+    for (id, quizzes) in lessons {
+        lv.d.app.start_lesson_now(&id);
+        lv.frames(2);
+        for at in quizzes {
+            while lv.d.app.learn.run.as_ref().is_some_and(|r| r.index() < at) {
+                lv.d.app.learn_move(crate::app::learn::Move::Skip);
+            }
+            lv.frames(2);
+            let Some(quiz) = lv.d.app.card().and_then(|c| c.predict) else {
+                broken.push(format!("{id} step {at}: no question on the card"));
+                continue;
+            };
+            let wrong = usize::from(quiz.answer == 0);
+            lv.d.app.learn_predict(wrong).unwrap();
+            lv.frames(2);
+            let offered = lv
+                .widgets()
+                .iter()
+                .any(|(l, _)| l.to_lowercase().contains(&again));
+            lv.d.app.learn.predicted = None;
+            lv.frames(1);
+            let open = lv.d.app.card().and_then(|c| c.predict);
+            if !offered || open.is_none_or(|p| p.chosen.is_some()) {
+                broken.push(format!("{id} step {at}: no second try"));
+            }
+        }
+    }
+    assert!(broken.is_empty(), "{broken:#?}");
+}
+
+/// Walk build 8: the Continue beside one row opened another lesson. Each Continue names its
+/// lesson, and after the list has scrolled a press opens the lesson that is drawn there.
+#[test]
+fn every_continue_names_its_lesson_also_after_scrolling() {
+    let mut lv = Lv::start("placing-parts");
+    let title = |lv: &Lv, id: &str| {
+        let lang = lv.d.app.learn.lang;
+        lv.d.app
+            .learn
+            .catalog
+            .get(id)
+            .unwrap()
+            .lesson
+            .title(lang)
+            .to_lowercase()
+    };
+    // A second lesson left part way, then back to the first one.
+    let other = "first-fault";
+    lv.d.app.start_lesson(other);
+    assert!(lv.d.app.learn.run.as_mut().unwrap().skip());
+    lv.frames(3);
+    lv.d.app.start_lesson("placing-parts");
+    open_window(&mut lv, None, None);
+    lv.d.app.learn.all_lessons = true;
+    let wanted = format!("continue: {}", title(&lv, other));
+    // Wheel down the list until the other lesson's button is on screen.
+    let mut found = None;
+    for _ in 0..200 {
+        lv.frames(2);
+        found = lv
+            .widgets()
+            .into_iter()
+            .find(|(l, r)| plain(l) == wanted && r.center().y > 250.0 && r.center().y < 750.0)
+            .map(|(_, r)| r);
+        if found.is_some() {
+            break;
+        }
+        lv.d.frame_with(vec![egui::Event::PointerMoved(egui::pos2(800.0, 500.0))]);
+        lv.d.frame_with(vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -120.0),
+            phase: egui::TouchPhase::Move,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+    let rect = found.unwrap_or_else(|| panic!("no `{wanted}` in the list"));
+    lv.frames(60);
+    let rect_now = lv
+        .widgets()
+        .into_iter()
+        .filter(|(l, _)| plain(l) == wanted)
+        .map(|(_, r)| r)
+        .find(|r| (r.center().y - rect.center().y).abs() < 200.0)
+        .expect("still drawn once the scroll settles");
+    lv.click_screen(rect_now.center());
+    let running = lv.d.app.learn.run.as_ref().map(|r| r.lesson().id.clone());
+    assert_eq!(running.as_deref(), Some(other));
 }

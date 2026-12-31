@@ -1,0 +1,37 @@
+@title Supply feeds placed phase by phase on a reversing starter get three different names
+@area Schematic
+@sizes 1920x1080
+# Large-project walk PW-A-031: a feed took the line name that only reached it back through the
+# reversing contactors, so two phases carried one name.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text motor starter reversing
+wait 6
+key Enter
+wait 20
+click_sheet 80 60
+wait 30
+key Escape
+wait 6
+shot reversing-placed
+key q
+wait 6
+text potential feed
+wait 6
+key Enter
+wait 6
+click 586 145
+wait 6
+click 618 145
+wait 6
+click 650 145
+wait 10
+key Escape
+wait 10
+expect_scene "L1"
+expect_scene "L2"
+expect_scene "L3"
+shot three-phase-names
+check_layout

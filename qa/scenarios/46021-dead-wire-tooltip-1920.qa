@@ -1,0 +1,31 @@
+@title The tooltip on a dead wire names no voltage, 1920
+@area Learn
+@sizes 1920x1080
+# B7-583: with the output fault in, the wire to -K21:A1 said "Carries nothing · 24.0 V DC".
+key ctrl+k
+wait 4
+text "Fault: the PLC output does not switch"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+click_text "Next"
+wait 20
+expect "The report"
+click_text "Next"
+wait 20
+expect "Switch the output by hand"
+click_badge -A3 output
+wait 15
+move 389 262
+wait 20
+expect "Carries nothing"
+expect_not "V DC"
+shot dead-wire-tooltip

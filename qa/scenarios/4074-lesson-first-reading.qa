@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-k1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 to-coil
 expect "Jump to its coil"
 shot 03-to-coil-card
@@ -31,6 +33,8 @@ wait 6
 wait 12
 shot 03-to-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 back
 expect "Come back"
 shot 04-back-card
@@ -39,6 +43,8 @@ wait 6
 wait 12
 shot 04-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 all-places
 expect "List every place at once"
 shot 05-all-places-card
@@ -47,7 +53,6 @@ wait 6
 wait 12
 shot 05-all-places-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 problems

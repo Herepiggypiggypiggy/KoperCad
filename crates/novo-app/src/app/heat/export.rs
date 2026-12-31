@@ -194,8 +194,10 @@ impl NovoApp {
             );
             return;
         };
-        match std::process::Command::new(&exe).arg(&w.open).spawn() {
-            Ok(_) => self.message(Level::Info, format!("Opening in {}", exe.display())),
+        let mut command = std::process::Command::new(&exe);
+        command.arg(&w.open);
+        match crate::app::system_open::launch(command) {
+            Ok(()) => self.message(Level::Info, format!("Opening in {}", exe.display())),
             Err(e) => self.message(
                 Level::Error,
                 format!("Could not start {}: {e}", exe.display()),

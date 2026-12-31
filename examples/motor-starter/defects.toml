@@ -7,6 +7,7 @@ example = "motor-starter"
 id = "D1"
 kind = "calculation"
 subject = "=A1-W1"
+also = ["=A1+CAB-F1", "=A1+CAB-F2"]
 finding = "Motor cable W1 has 0.5 mm2 cores; a 2.2 kW motor on 400 V needs at least 1.5 mm2"
 [[defect.edit]]
 op = "core_mm2"
@@ -17,6 +18,7 @@ mm2 = 0.5
 id = "D2"
 kind = "safety"
 subject = "=A1+CAB-X1"
+also = ["=A1+CAB-X0", "=A1+FLD-M1"]
 finding = "The protective earth link from X0 to X1 is missing, so the motor has no protective earth"
 [[defect.edit]]
 op = "remove_wire"

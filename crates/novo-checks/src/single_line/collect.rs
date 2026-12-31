@@ -77,6 +77,59 @@ pub(super) fn mains_reach(project: &Project, netlist: &Netlist) -> BTreeSet<NetI
     }
 }
 
+/// The nets that supply a generic consumer (`loads/load_*`): from its pins back through the
+/// switched poles, and across potential symbols that carry the same line potential. A one-phase
+/// circuit with such a load has no power load class and fewer than three poles, so nothing else
+/// says it is a power circuit. A drawing without these symbols gets an empty set and is read as
+/// before (PW-A-065).
+pub(super) fn consumer_reach(project: &Project, netlist: &Netlist) -> BTreeSet<NetId> {
+    let mut reached: BTreeSet<NetId> = BTreeSet::new();
+    for symbol in project.symbols() {
+        if Kind::of_load_symbol(class_of(symbol), &symbol.symbol.0) != Some(Kind::Load) {
+            continue;
+        }
+        for p in 0..symbol.pins.len() {
+            let net = u16::try_from(p)
+                .ok()
+                .and_then(|p| netlist.net_of(Endpoint::pin(symbol.id, p)));
+            reached.extend(net);
+        }
+    }
+    if reached.is_empty() {
+        return reached;
+    }
+    let lines = |n: NetId| {
+        netlist.net(n).potentials.iter().copied().filter(|p| {
+            project
+                .potential(*p)
+                .is_some_and(|p| p.kind == PotentialKind::Line)
+        })
+    };
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for group in &symbol.pass_through {
+                let nets: Vec<NetId> = group
+                    .iter()
+                    .filter_map(|&p| netlist.net_of(Endpoint::pin(symbol.id, p)))
+                    .collect();
+                if nets.iter().any(|n| reached.contains(n)) {
+                    reached.extend(nets);
+                }
+            }
+        }
+        let potentials: BTreeSet<PotentialId> = reached.iter().flat_map(|n| lines(*n)).collect();
+        for net in netlist.nets() {
+            if lines(net.id).any(|p| potentials.contains(&p)) {
+                reached.insert(net.id);
+            }
+        }
+        if reached.len() == before {
+            return reached;
+        }
+    }
+}
+
 /// Control-class nets with a lamp or sounder on them that mains reaches. A
 /// lamp or sounder on any other net (24 V, or no mains voltage stated
 /// upstream) is a control device and stays off the distribution diagram.
@@ -162,7 +215,12 @@ pub(super) struct Collected {
     pub(super) signals_left_out: BTreeSet<DeviceId>,
 }
 
-pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> Collected {
+pub(super) fn collect(
+    project: &Project,
+    netlist: &Netlist,
+    nets: &Nets<'_>,
+    consumers: &BTreeSet<NetId>,
+) -> Collected {
     let n = netlist.nets().len();
     let signal = mains_signal_nets(project, netlist, nets);
     let mut signals_left_out: BTreeSet<DeviceId> = BTreeSet::new();
@@ -178,7 +236,10 @@ pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> 
     let mut pending: Vec<(&SymbolInstance, DeviceId, Kind)> = project
         .symbols()
         .filter_map(|s| {
-            let kind = Kind::of_load(class_of(s))?;
+            let kind = Kind::of_load_symbol(class_of(s), &s.symbol.0)?;
+            if kind == Kind::Load && consumers.is_empty() {
+                return None;
+            }
             let device = device_of(s)?;
             if kind.is_signal() {
                 let on_mains = s.pins.iter().enumerate().any(|(i, _)| {
@@ -288,6 +349,13 @@ pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> 
     }
 
     // Switching devices.
+    let on_power = |n: NetId, kind: Kind| match nets.circuit(n) {
+        NetCircuit::Power => true,
+        NetCircuit::Unknown => {
+            (kind.is_protective() || kind == Kind::Rcd) && consumers.contains(&n)
+        }
+        _ => false,
+    };
     let mut inline: HashMap<SymbolId, (DeviceId, Kind)> = HashMap::new();
     for symbol in project.symbols() {
         let Some(device) = device_of(symbol) else {
@@ -315,10 +383,7 @@ pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> 
                 continue;
             }
             // A switching device on a control circuit is not on the diagram.
-            if !pins
-                .iter()
-                .any(|(n, _)| nets.circuit(*n) == NetCircuit::Power)
-            {
+            if !pins.iter().any(|(n, _)| on_power(*n, kind)) {
                 continue;
             }
             any_power = true;
@@ -330,8 +395,21 @@ pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> 
                 continue;
             };
             line_dist = Some(line_dist.map_or(min, |d| d.min(min)));
+            // Both sides of a pole can be named potentials (a board's RCD output carries its
+            // own). The side a potential symbol feeds is then the line side (PW-A-065).
+            let fed_in = |net: NetId| {
+                netlist.net(net).endpoints.iter().any(|e| {
+                    matches!(e, Endpoint::Pin { symbol, .. } if project
+                        .symbol(*symbol)
+                        .is_some_and(|s| matches!(s.role, SymbolRole::PotentialFeed { .. })))
+                })
+            };
+            let tied = |n: NetId| dist_of(&dist, n) == Some(min);
+            let by_feed = pins
+                .iter()
+                .any(|(n, _)| tied(*n) && fed_in(*n) && consumers.contains(n));
             for (net, end) in pins {
-                if dist_of(&dist, net) == Some(min) {
+                if tied(net) && (!by_feed || fed_in(net)) {
                     push_unique(&mut line, net, end);
                 } else {
                     push_unique(&mut load, net, end);
@@ -340,13 +418,13 @@ pub(super) fn collect(project: &Project, netlist: &Netlist, nets: &Nets<'_>) -> 
         }
         if symbol.pass_through.is_empty() {
             // Poles joined by bridges only: the device sits in a run.
-            let on_power = (0..symbol.pins.len()).any(|p| {
+            let bridged_on_power = (0..symbol.pins.len()).any(|p| {
                 u16::try_from(p)
                     .ok()
                     .and_then(|p| netlist.net_of(Endpoint::pin(symbol.id, p)))
-                    .is_some_and(|n| nets.circuit(n) == NetCircuit::Power)
+                    .is_some_and(|n| on_power(n, kind))
             });
-            if on_power {
+            if bridged_on_power {
                 inline.insert(symbol.id, (device, kind));
             }
             continue;

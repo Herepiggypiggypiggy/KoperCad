@@ -1,0 +1,67 @@
+@title Lesson walk by real input: The contactor never pulls in (coil-wont-pull-in)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa coil-wont-pull-in` (the live view is on, where a drag draws nothing, so wires are drawn with the Connect tool). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "The contactor never pulls in"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 pull-in
+expect "Goal: start pulls the contactor in"
+shot 02-pull-in-card
+key w
+wait 6
+click_pin -K1:A1
+wait 6
+click_pin -S2:14
+wait 8
+key Escape
+wait 8
+hold_device -S2
+wait 12
+wait 12
+shot 02-pull-in-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 stop-first
+expect "Stop the motor again"
+shot 03-stop-first-card
+hold_device -S1
+wait 12
+wait 12
+shot 03-stop-first-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 hold
+expect "It must hold in too"
+shot 04-hold-card
+hold_device -S2
+wait 12
+wait 12
+shot 04-hold-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 fixed-reading
+expect "Start works"
+shot 05-fixed-reading-card
+wait 12
+shot 05-fixed-reading-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

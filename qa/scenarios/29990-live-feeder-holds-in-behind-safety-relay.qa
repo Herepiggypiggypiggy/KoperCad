@@ -1,0 +1,48 @@
+@title Live view: a feeder behind a safety relay holds itself in when start is let go
+@area Live
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_QA_READ_TIMEOUT_S=300
+# Kit walk PW-B-111: every button action first solved the circuit without the safety relay's
+# outputs, so the safety contactors dropped out for one solve and every seal-in behind them was lost.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: process site
+wait 8
+key Enter
+wait 40
+expect "Process s"
+key shift+l
+wait 20
+key ctrl+k
+wait 6
+text Safety relay: raw water
+wait 8
+key Enter
+wait 30
+shot a-safety-page
+hold_badge -S51
+wait 15
+release
+wait 15
+shot b-reset
+key ctrl+k
+wait 6
+text Raw water pumps: control 1
+wait 8
+key Enter
+wait 30
+shot c-feeder-page
+hold_badge -S112
+wait 10
+shot d-start-held
+release
+wait 20
+shot e-start-let-go
+expect "3 coils pulled in"
+expect "M11 runs"
+check_layout

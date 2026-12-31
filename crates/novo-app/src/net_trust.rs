@@ -10,7 +10,7 @@ use std::sync::{Arc, OnceLock};
 use rustls_native_certs::CertificateResult;
 use ureq::tls::{Certificate, RootCerts, TlsConfig};
 
-/// The TLS settings for add-on downloads and the update check.
+/// The TLS settings for add-on downloads, the update check and Ask Claude.
 pub(crate) fn tls() -> TlsConfig {
     static ROOTS: OnceLock<Arc<Vec<Certificate<'static>>>> = OnceLock::new();
     with_roots(

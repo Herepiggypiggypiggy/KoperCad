@@ -89,10 +89,10 @@ fn the_command_line_takes_an_add_on_through_its_whole_life() {
     assert!(out.contains("menu, floating-panel, rail-item"), "{out}");
     assert!(!Path::new(r).exists());
 
-    // the tick is needed
+    // the flag is needed
     let (code, _, err) = cli(&["addons", "install", v1, "--root", r]);
     assert_ne!(code, 0);
-    assert!(err.contains("tick the box"), "{err}");
+    assert!(err.contains("--trust-unsigned"), "{err}");
 
     let (code, out, _) = cli(&["addons", "install", v1, "--trust-unsigned", "--root", r]);
     assert_eq!(code, 0, "{out}");

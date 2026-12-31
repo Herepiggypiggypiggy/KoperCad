@@ -1,0 +1,48 @@
+@title Safety functions docked beside a lesson wraps its rows instead of scrolling sideways (B7-271)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Fault tests you cannot make"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Two kinds of fault test"
+wait 12
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open the safety functions"
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+try click_text "Next"
+wait 12
+note step 3 plan
+expect "Open the validation plan"
+click_anchor safety.validation_plan
+wait 10
+wait 12
+try click_text "Next"
+wait 12
+note step 4 fault
+expect "Open the stuck stop contact"
+click_anchor safety.test.fault
+wait 10
+wait 12
+try click_text "Next"
+wait 12
+note step 5 na
+expect "Mark it not applicable"
+click_anchor safety.result.na
+wait 10
+wait 12
+try click_text "Next"
+wait 12
+shot safety-wrapped
+check_layout

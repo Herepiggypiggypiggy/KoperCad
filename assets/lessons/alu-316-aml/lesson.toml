@@ -90,7 +90,8 @@ how_nl = [
 ]
 point = { ui = "palette.button" }
 expect = { not = { count = { kind = "cable", at_least = 2 } } }
-solve = [ { command = "cable.delete" } ]
+# The replay selects nothing, so the first run only shows the cable.
+solve = [ { command = "cable.delete" }, { command = "cable.delete" } ]
 
 [[step]]
 id = "predict-preview"

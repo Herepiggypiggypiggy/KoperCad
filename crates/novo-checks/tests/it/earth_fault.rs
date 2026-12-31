@@ -358,6 +358,52 @@ fn the_live_view_drives_an_earth_fault_through_the_calculated_loop() {
     assert!(close(230.0 / ohm, c.ik_a.unwrap(), 0.01), "{ohm}");
 }
 
+/// 10 m to a terminal, 10 m on from it: the loop runs through both cables.
+#[test]
+fn a_terminal_in_the_run_does_not_hide_the_cable_before_it() {
+    let mut b = board(&[20.0], false);
+    b.doc
+        .transact("Terminal", |tx| {
+            let page = tx.project().pages().next().expect("page").id;
+            let socket = tx
+                .project()
+                .symbols()
+                .find(|s| s.symbol.0.ends_with("socket_outlet"))
+                .expect("outlet")
+                .id;
+            let wire = tx
+                .project()
+                .wires_at(Endpoint::pin(socket, 0))
+                .next()
+                .expect("cable");
+            let w = tx.project().wire(wire).expect("wire").clone();
+            let supply = if w.from == Endpoint::pin(socket, 0) {
+                w.to
+            } else {
+                w.from
+            };
+            tx.remove(wire)?;
+            let strip = tx.add_terminal_strip(DeviceTag::product("X9"))?;
+            let terminal = tx.add_terminal(strip, "1")?;
+            let t = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(40.0, 40.0)),
+                pins(&["1", "2"]),
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?;
+            tx.update::<SymbolInstance>(t, |s| s.bridges = vec![vec![0, 1]])?;
+            cable(tx, supply, Endpoint::pin(t, 0), 10.0)?;
+            cable(tx, Endpoint::pin(t, 1), Endpoint::pin(socket, 0), 10.0)
+        })
+        .unwrap();
+    let c = b.circuit();
+    assert_eq!(c.length_m, Some(20.0), "{}", c.text);
+    assert!(close(c.zs_ohm.unwrap(), 0.68, 0.005), "{:?}", c.zs_ohm);
+}
+
 /// A board drawn with potentials: the supply L1, a junction naming it
 /// `L1.1` behind the group RCD (or straight through without one), and on
 /// another sheet B16 `-Q1` drawn from `L1.1`. `-Q3` hangs from the supply
@@ -485,4 +531,106 @@ fn a_breaker_on_an_extra_low_voltage_potential_is_not_judged() {
         .unwrap();
     let project = b.doc.project();
     assert!(study(project, &project.netlist()).is_empty());
+}
+
+/// Walk B PW-B-170: the device's own auxiliary contact switches a control
+/// circuit. Its wires are not part of the circuit the device protects.
+#[test]
+fn an_auxiliary_contact_of_the_device_does_not_lengthen_the_loop() {
+    let mut b = board(&[20.0], false);
+    let before = b.circuit().ik_a.unwrap();
+    let q = b.q;
+    b.doc
+        .transact("Aux", |tx| {
+            let page = tx.add_page("2")?;
+            let aux = tx.place_symbol(
+                page,
+                "iec/contacts/normally_closed",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins(&["11", "12"]),
+                SymbolRole::Device {
+                    device: q,
+                    main: false,
+                },
+            )?;
+            let k = tx.add_device(DeviceTag::product("K9"), "")?;
+            let coil = put(tx, page, "iec/coils/coil", 40.0, &["A1", "A2"], &[], k);
+            cable(tx, Endpoint::pin(aux, 1), Endpoint::pin(coil, 0), 500.0)
+        })
+        .unwrap();
+    let after = b.circuit().ik_a.unwrap();
+    assert!(close(before, after, 0.01), "{before} A became {after} A");
+}
+
+/// A catalogue motor breaker states a setting range and no rated current. Its
+/// circuit is judged all the same: leaving it out made the Issues list name
+/// one breaker of three.
+#[test]
+fn a_breaker_that_states_only_a_setting_range_is_still_judged() {
+    let mut b = board(&[20.0], false);
+    let q = b.q;
+    b.doc
+        .transact("Setting range only", |tx| {
+            tx.set_property(q, "rated_current_a", None)?;
+            tx.set_property(q, "setting_min_a", Some(Value::Float(11.0)))?;
+            tx.set_property(q, "setting_max_a", Some(Value::Float(16.0)))
+        })
+        .unwrap();
+    b.info("plant.earthing", Value::Text("IT".into()));
+    b.info("plant.earth_electrode_ohm", 1000.0.into());
+    b.info("plant.it_first_fault_ma", 70.0.into());
+    let c = b.circuit();
+    assert_eq!(c.rated_a, 16.0, "the top of the setting range");
+    assert_eq!(c.status, Status::Fail, "{}", c.text);
+    let found = b.problems(ProblemKind::DisconnectionTime);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let detail = found[0].detail.as_deref().unwrap_or_default();
+    assert!(detail.contains("top of the setting range"), "{detail}");
+}
+
+/// A device with no rating at all cannot be judged, and says so with what to
+/// fill in: silence reads as a pass.
+#[test]
+fn a_breaker_without_any_rating_is_listed_as_not_checked() {
+    let mut b = board(&[20.0], false);
+    let q = b.q;
+    b.doc
+        .transact("No rating", |tx| {
+            tx.set_property(q, "rated_current_a", None)
+        })
+        .unwrap();
+    let found = b.problems(ProblemKind::NotChecked);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].severity, Severity::Info);
+    assert_eq!(
+        found[0].message,
+        "1 device not checked for earth fault, cable rating and selectivity: rated current missing"
+    );
+    let detail = found[0].detail.as_deref().unwrap_or_default();
+    assert!(detail.contains("Enter Rated current"), "{detail}");
+}
+
+/// A circuit the earth fault study cannot judge is listed with its reason.
+#[test]
+fn an_unknown_loop_is_listed_as_not_checked() {
+    let mut b = board(&[20.0], false);
+    assert!(
+        b.problems(ProblemKind::NotChecked)
+            .iter()
+            .all(|p| !p.message.contains("earth fault"))
+    );
+    b.doc
+        .transact("No length", |tx| {
+            let ids: Vec<WireId> = tx.project().wires().map(|w| w.id).collect();
+            for id in ids {
+                tx.set_property(id, "length_m", None)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = b.problems(ProblemKind::NotChecked);
+    assert!(
+        found.iter().any(|p| p.message.contains("earth fault")),
+        "{found:#?}"
+    );
 }

@@ -26,6 +26,8 @@ struct Bench {
     poles: PoleState,
     clock: Clock,
     held: BTreeSet<SymbolId>,
+    /// Coils held in by the bench, for what the circuit solver alone does not run.
+    forced: BTreeSet<SymbolId>,
     recorder: Recorder,
 }
 
@@ -36,6 +38,7 @@ impl Bench {
             project,
             clock: Clock::new(),
             held: BTreeSet::new(),
+            forced: BTreeSet::new(),
             recorder: Recorder::new(),
         }
     }
@@ -47,7 +50,7 @@ impl Bench {
             &self.project,
             &netlist,
             &self.poles,
-            &BTreeSet::new(),
+            &self.forced,
             &self.held,
             &mut self.clock,
         );
@@ -278,6 +281,11 @@ fn the_conveyor_line_mixer_changes_over_after_its_eight_seconds_too() {
     );
     let json = std::fs::read_to_string(path).expect("the shipped lesson project");
     let mut bench = Bench::new(Project::from_json(&json).expect("loads"));
+    // The motors' supply runs through the safety contactors. The safety relay that pulls them
+    // in is a program the circuit solver alone does not run, so the bench holds them in.
+    bench.forced = ["-K8", "-K9"]
+        .map(|tag| bench.symbol(tag, "contactor"))
+        .into();
     bench.run(1.0);
     bench.press("-S5");
     bench.run(10.0);

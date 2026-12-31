@@ -264,11 +264,13 @@ impl NovoApp {
         if let Some(place) = go {
             // Leave the question so the page can be worked on; the Issues
             // list stays open for the rest.
+            self.learn_command("check.problems");
             self.show_issues(false);
             if let Some(place) = place {
                 self.jump(place, true);
             }
         } else if fix {
+            self.learn_command("check.problems");
             self.show_issues(false);
         } else if anyway {
             self.learn_event(novo_learn::Event::Clicked("handover.anyway".to_owned()));
@@ -343,7 +345,11 @@ impl NovoApp {
             note(
                 &mut files,
                 &file,
-                &format!("Plot set {}: {} pages", set.name, ids.len()),
+                &format!(
+                    "Plot set {}: {}",
+                    set.name,
+                    novo_reports::count_text(ids.len(), "pages")
+                ),
                 r,
             );
         }
@@ -637,7 +643,7 @@ impl NovoApp {
             text.push_str(&format!(". Could not remove {}", stuck.join(", ")));
         }
         self.job_ok("export.handover");
-        self.message_file(text, folder);
+        self.message_package(text, folder);
         self.wb.exports.last = Some(folder.to_owned());
         Some(folder.to_owned())
     }

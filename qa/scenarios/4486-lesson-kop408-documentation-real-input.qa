@@ -1,5 +1,6 @@
 @title KOP-408 documentation lesson by real input: device list, a note, an issued revision, the handover question (kop408-documentation-that-survives-the-author)
 @area Learn
+@auto_next
 # Hand-written companion of 4483: the generated walk issues the revision and writes the handover with "Do it for me".
 key ctrl+k
 wait 4
@@ -31,6 +32,10 @@ wait 12
 shot 02-note-box
 text "The motor has no spare terminals because the cabinet is full."
 wait 6
+# At 1366x768 the Add button starts below the fold of the notes panel: scroll to it.
+scroll 1200 650 -300
+wait 12
+shot 02b-add-button
 click_text "Add as Me"
 wait 12
 shot 03-note-added
@@ -52,10 +57,23 @@ wait 6
 key Enter
 wait 20
 shot 06-handover-question
+click_text "Include the 1 review note" CheckBox
+wait 12
+shot 06b-note-ticked
 click_text "Hand over anyway" Button
 wait 60
 shot 07-handed-over
+wait_s 2
+click_text "Next"
+wait 20
+expect "Which file does the stranger open first?"
 click_text "0 Contents: it is written last and names everything that was left out"
 wait 12
 shot 08-stranger-answered
+click_text "Next"
+wait 20
+expect "What you can do now"
+click_text "Next"
+wait 20
+shot 09-done
 check_layout

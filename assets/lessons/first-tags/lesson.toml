@@ -152,10 +152,10 @@ text_nl = """
 Een hernoeming is één undo-stap, zoals elke bewerking. Maak hem ongedaan zodat het voorbeeld weer is zoals het was.
 """
 how = [
-  "Press {key:edit.undo}. The coil reads **-K1** again.",
+  "Press {key:edit.undo}. The view stays on the page you are on; look at the coil and it reads **-K1** again.",
 ]
 how_nl = [
-  "Druk op {key:edit.undo}. De spoel leest weer **-K1**.",
+  "Druk op {key:edit.undo}. Het beeld blijft op de pagina waar je bent; kijk naar de spoel en hij leest weer **-K1**.",
 ]
 expect = { command = "edit.undo" }
 solve = [ { command = "edit.undo" } ]

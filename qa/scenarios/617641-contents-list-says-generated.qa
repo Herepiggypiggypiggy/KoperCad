@@ -1,0 +1,16 @@
+@title Table of contents names a generated page without internal words
+@area Reports
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# B7-460: the Kind column said "Generated: toc".
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text table of contents
+wait 8
+key Enter
+wait 25
+expect_not "Generated: "
+shot contents
+check_layout

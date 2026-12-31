@@ -190,6 +190,23 @@ impl Band {
         }
         Some(((across_hi - across_lo) - wire_mm).max(0.0))
     }
+
+    /// The moves aside that keep an end of `p` inside this duct, where `p` leaves it
+    /// crosswise; `None` when neither end lies in it.
+    fn corner(&self, p: &Piece) -> Option<(f64, f64)> {
+        let tol = 1.0;
+        let (along_lo, along_hi, lo, hi) = if p.horizontal {
+            (self.y0, self.y1, self.x0, self.x1)
+        } else {
+            (self.x0, self.x1, self.y0, self.y1)
+        };
+        let ends_here = |end: f64| end >= lo - tol && end <= hi + tol;
+        (self.horizontal() != p.horizontal
+            && p.at >= along_lo - tol
+            && p.at <= along_hi + tol
+            && (ends_here(p.lo) || ends_here(p.hi)))
+        .then(|| ((along_lo - p.at).min(0.0), (along_hi - p.at).max(0.0)))
+    }
 }
 
 /// Widest the lanes of a stretch outside every duct (the stubs to the terminals, the channels
@@ -268,21 +285,36 @@ fn lane_shifts_bounded(
         // One pitch for the whole group, so the lanes are evenly spaced.
         let widest = mates.iter().map(|q| width(q.wire)).fold(0.0_f64, f64::max);
         let mut pitch = (widest + LANE_AIR_MM).max(LANE_MIN_MM);
+        // How far the lanes may move aside to either side of where they run.
+        let (mut low, mut high) = (f64::NEG_INFINITY, f64::INFINITY);
         if let Some(ducts) = ducts {
             let room = ducts
                 .iter()
                 .filter_map(|d| d.room(p, widest))
-                .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))))
-                .unwrap_or(FREE_SPREAD_MM);
-            pitch = pitch.min(room / (mates.len() as f64 - 1.0));
+                .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
+            if room.is_none() {
+                // A stretch from one duct to another: its corners stay in them.
+                for d in ducts {
+                    for q in &mates {
+                        if let Some((a, b)) = d.corner(q) {
+                            (low, high) = (low.max(a), high.min(b));
+                        }
+                    }
+                }
+            }
+            pitch = pitch.min(room.unwrap_or(FREE_SPREAD_MM) / (mates.len() as f64 - 1.0));
         }
+        let gaps = mates.len() as f64 - 1.0;
+        pitch = pitch.min((high - low).max(0.0) / gaps);
+        let half = gaps * pitch / 2.0;
+        let middle = 0.0_f64.max(low + half).min(high - half);
         let rank = mates
             .iter()
             .position(|q| q.wire == p.wire && q.index == p.index)
             .unwrap_or(0);
         out.insert(
             (p.wire, p.index),
-            (rank as f64 - (mates.len() as f64 - 1.0) / 2.0) * pitch,
+            middle + (rank as f64 - gaps / 2.0) * pitch,
         );
     }
     out
@@ -397,6 +429,23 @@ mod tests {
         // Outside any duct the spread is capped too.
         let s = lane_shifts_in(&routes, &narrow, &[]);
         assert!(s.values().all(|d| d.abs() <= 5.0 + 1e-9));
+    }
+
+    #[test]
+    fn a_stretch_between_two_ducts_stays_within_their_ends() {
+        // Both ducts end at x = 100, where two wires cross from one to the other.
+        let ducts = [(0.0, 20.0), (90.0, 110.0)].map(|(y0, y1)| Band {
+            x0: 0.0,
+            y0,
+            x1: 100.0,
+            y1,
+        });
+        let path = vec![(0.0, 10.0), (100.0, 10.0), (100.0, 100.0), (0.0, 100.0)];
+        let routes = vec![(1, path.clone()), (2, path)];
+        let s = lane_shifts_in(&routes, &narrow, &ducts);
+        let (a, b) = (s[&(1, 1)], s[&(2, 1)]);
+        assert!(a <= 1e-9 && b <= 1e-9, "lanes {a} {b} pass the duct ends");
+        assert!((b - a - 3.6).abs() < 1e-9, "lanes {a} {b}");
     }
 
     #[test]

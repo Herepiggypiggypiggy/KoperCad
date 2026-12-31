@@ -57,7 +57,7 @@ pub struct Step {
     pub phase: Phase,
     /// The model id the step is about (rail, duct or device), if any.
     pub subject: Option<u64>,
-    /// R1, D1 or the device name; empty for a wire.
+    /// "Rail 1", "Duct 1" or the device name; empty for a wire.
     pub mark: String,
     pub text: String,
     /// Numbers of the steps that must be done before this one.
@@ -91,10 +91,11 @@ pub fn steps(layout: &CabinetLayout, name: &dyn Fn(u64) -> String, wires: &[Wire
 
     let mut rails: Vec<&crate::Rail> = layout.rails.iter().collect();
     rails.sort_by(|a, b| (a.y, a.x, a.id).partial_cmp(&(b.y, b.x, b.id)).unwrap());
+    let rail_names = crate::marks::rail_marks(&layout.rails);
     let mut rail_step = std::collections::BTreeMap::new();
     let mut rail_mark = std::collections::BTreeMap::new();
-    for (i, r) in rails.iter().enumerate() {
-        let mark = format!("R{}", i + 1);
+    for r in &rails {
+        let mark = rail_names[&r.id].clone();
         let n = push(
             Phase::Rails,
             Some(r.id),
@@ -119,14 +120,15 @@ pub fn steps(layout: &CabinetLayout, name: &dyn Fn(u64) -> String, wires: &[Wire
 
     let mut ducts: Vec<&crate::Duct> = layout.ducts.iter().collect();
     ducts.sort_by(|a, b| (a.y, a.x, a.id).partial_cmp(&(b.y, b.x, b.id)).unwrap());
-    for (i, d) in ducts.iter().enumerate() {
+    let duct_names = crate::marks::duct_marks(&layout.ducts);
+    for d in &ducts {
         // The corner of the duct's outline, as the work card measures it,
         // not the model's centre line (which differs by half the width).
         let corner = d.footprint();
         push(
             Phase::Ducts,
             Some(d.id),
-            format!("D{}", i + 1),
+            duct_names[&d.id].clone(),
             format!(
                 "Cut a {} mm wide wiring duct to {} mm and fit it {} with its top left corner at x {}, y {}",
                 mm(d.width),

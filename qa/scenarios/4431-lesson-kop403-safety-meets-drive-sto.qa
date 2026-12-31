@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Safety meets the drive (kop403-safety-meets-drive-sto)
 @area Learn
+@auto_next
 # Written by `kopercad-cli lesson qa kop403-safety-meets-drive-sto` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -69,13 +70,24 @@ shot 07-wiring-card
 wait 12
 shot 07-wiring-after
 check_layout
-click_text "Two channels"
+scroll 1100 600 -300
+wait 10
+shot 07-boxes
+click_text "Two channels" CheckBox
+shot 07-unticked
 wait 20
-scroll 350 600 -600
+scroll 1100 600 -600
 wait 10
 expect "Drive: this integrity needs both STO channels wired separately"
 shot 07-finding
-click_text "Two channels"
+# Back up to the checkbox.
+scroll 1100 600 600
+wait 10
+scroll 1100 600 -300
+wait 10
+shot 07-boxes
+click_text "Two channels" CheckBox
+shot 07-unticked
 wait 20
 try click_text "Next"
 wait 12

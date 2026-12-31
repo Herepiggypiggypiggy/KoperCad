@@ -1,0 +1,31 @@
+@title Standards check: change a limit with a reason
+@area Check
+# A project replaces the voltage-drop limit, the report says so with the reason, and the built-in value can be put back.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 8
+click_text "Limits of the standard"
+wait 8
+shot 01-limits-listed
+check_layout
+click_text "Change..." #1
+wait 6
+shot 02-editing
+click_anchor standards.limit_value
+key ctrl+a
+text 3
+click_anchor standards.limit_reason
+text Customer specification 4.2
+wait 4
+click_text "Save limit"
+wait 10
+shot 03-changed
+check_layout
+expect "Limit changed by this project"

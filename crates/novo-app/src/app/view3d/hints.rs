@@ -58,7 +58,7 @@ impl Hints {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong("Mouse and keys");
-                    if ui.small_button("✕").on_hover_text("Close").clicked() {
+                    if ui.small_button("×").on_hover_text("Close").clicked() {
                         self.open = false;
                     }
                 });

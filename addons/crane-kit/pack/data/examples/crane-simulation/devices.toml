@@ -95,7 +95,7 @@ max_ambient_c = 70.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -333,7 +333,7 @@ article = "BRAKE-SPRING-180VDC"
 [[device]]
 tag = "=CRN+CAB-Q21"
 description = "Bridge drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]
@@ -377,7 +377,7 @@ trav_mains = "=CRN+CAB-K21"
 [[device]]
 tag = "=CRN+CAB-Q22"
 description = "Crab drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]
@@ -447,7 +447,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -456,7 +456,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -489,13 +489,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD-S21"
-description = "Bridge forward end limit (drops the fast step)"
+description = "Bridge forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=CRN+FLD-S22"
-description = "Bridge back end limit (drops the fast step)"
+description = "Bridge back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -507,13 +507,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD-S23"
-description = "Crab forward end limit (drops the fast step)"
+description = "Crab forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=CRN+FLD-S24"
-description = "Crab back end limit (drops the fast step)"
+description = "Crab back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 

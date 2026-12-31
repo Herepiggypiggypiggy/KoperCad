@@ -16,6 +16,7 @@ pub(in crate::app) mod identity;
 pub(in crate::app) mod import;
 pub(in crate::app) mod pass;
 pub(in crate::app) mod pins;
+mod practice;
 pub(in crate::app) mod quality;
 pub(in crate::app) mod suppliers;
 pub(in crate::app) mod table;
@@ -112,6 +113,8 @@ pub(crate) struct PartsWindow {
     /// Whether a device is selected on the drawing, so "Use for selected
     /// device" has something to act on. Set every frame.
     pub(in crate::app) device_selected: bool,
+    /// The "Find a part" lesson is running: its practice file is offered.
+    practice: bool,
     /// Builds the 3D models of imported STEP files in the background;
     /// created on the first frame, when the repaint handle is known.
     geometry: Option<GeometryService>,
@@ -266,6 +269,7 @@ impl PartsWindow {
             job_flags: Vec::new(),
             job_dismissed: Vec::new(),
             device_selected: false,
+            practice: false,
             geometry: None,
             quality: Default::default(),
             pins: Default::default(),
@@ -1096,6 +1100,7 @@ enum PartsAction {
     OpenLanding(String),
     StopSupplier,
     ChooseFile,
+    PracticeFile(PartKey),
     ChooseModel,
     /// Scan the part's STEP model for connection points.
     DetectPins(PartKey),
@@ -1192,10 +1197,12 @@ impl NovoApp {
             !crate::app::part_picker::selected_devices(d.project(), &self.selection()).is_empty()
         });
         let job_flags = self.parts_job_flags();
+        let lesson_practice = self.learn.running() == Some(practice::LESSON);
         let Some(win) = self.wb.parts_ui.window.as_mut() else {
             return;
         };
         win.device_selected = device_selected;
+        win.practice = lesson_practice;
         win.job_flags = job_flags;
         // Escape clears a search first and only then closes the window.
         if win.search_had_focus
@@ -1218,15 +1225,28 @@ impl NovoApp {
             )
         });
         let dragging = ctx.input(|i| !i.raw.hovered_files.is_empty());
-        crate::app::panel::keep_below_bar(ctx);
+        let looked = (
+            win.quality.shows_price_gap(),
+            win.quality.has_duplicate_picked(),
+        );
         let shown = crate::app::panel::dialog(ctx, "Parts", window_size(ctx))
             .open(crate::app::panel::esc(ctx, &mut open))
             // The list and the detail pane scroll on their own; an outer
             // scroll area would give them no height to fill.
             .scroll([false, false])
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
+        let looks = (
+            win.quality.shows_price_gap() && !looked.0,
+            win.quality.has_duplicate_picked() && !looked.1,
+        );
         let dismissed = std::mem::take(&mut win.job_dismissed);
         self.parts_job_dismiss(&dismissed);
+        if looks.0 {
+            self.learn_signal("parts_price_gap_shown");
+        }
+        if looks.1 {
+            self.learn_signal("parts_duplicate_picked");
+        }
         let Some(win) = self.wb.parts_ui.window.as_mut() else {
             return;
         };
@@ -1423,6 +1443,11 @@ impl NovoApp {
                 }
                 PartsAction::NewPart => win.new_part = Some(NewPartForm::default()),
                 PartsAction::Select(key) => win.select(key),
+                PartsAction::PracticeFile(key) => {
+                    if let Err(e) = win.use_practice_file(&key) {
+                        error = Some(e);
+                    }
+                }
                 PartsAction::Import(key) => {
                     win.start_import(&key);
                     let order = win.catalog.get(&key).map(|p| p.order_number.clone());
@@ -1465,10 +1490,9 @@ impl NovoApp {
                 PartsAction::OpenLanding(id) => {
                     if let Some(dir) = win.suppliers.landing(&id) {
                         let _ = std::fs::create_dir_all(&dir);
-                        ctx.open_url(egui::OpenUrl::new_tab(format!(
-                            "file:///{}",
-                            dir.display().to_string().replace('\\', "/")
-                        )));
+                        if let Err(e) = crate::app::system_open::open_path(&dir) {
+                            error = Some(format!("Could not open {}: {e}", dir.display()));
+                        }
                     }
                 }
                 PartsAction::StopSupplier => win.suppliers.stop(),
@@ -2416,6 +2440,16 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                 }
                 if !win.in_library(&key) && ui.button("Import").clicked() {
                     actions.push(PartsAction::Import(key.clone()));
+                }
+                if win.offers_practice_file(&key)
+                    && ui
+                        .button("Use practice file")
+                        .on_hover_text(
+                            "A plain box we made for this lesson, not maker data. Needs no account and no internet.",
+                        )
+                        .clicked()
+                {
+                    actions.push(PartsAction::PracticeFile(key.clone()));
                 }
                 if ui
                     .button("Get CAD from TraceParts")

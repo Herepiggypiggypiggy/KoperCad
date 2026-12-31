@@ -87,3 +87,22 @@ fn the_built_in_list_stays_when_the_store_is_empty() {
     let empty = rustls_native_certs::CertificateResult::default();
     assert!(roots(empty).len() > 50);
 }
+
+/// Ask Claude's own transport, with the app's settings: verification stays on.
+#[test]
+fn ask_claude_refuses_an_untrusted_certificate() {
+    use novo_ai::api::{HttpRequest, Method, Transport, UreqTransport};
+    let (store, url) = server();
+    let request = HttpRequest {
+        method: Method::Get,
+        url,
+        headers: Vec::new(),
+        body: String::new(),
+    };
+    let empty = rustls_native_certs::CertificateResult::default();
+    let mut transport = UreqTransport::with_tls(with_roots(Arc::new(roots(empty))));
+    let error = transport.send(&request).unwrap_err();
+    assert!(error.contains("certificate"), "{error}");
+    let mut transport = UreqTransport::with_tls(with_roots(Arc::new(roots(store))));
+    assert_eq!(transport.send(&request).unwrap().body, "ok");
+}

@@ -181,7 +181,10 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     let split = tx.add_junction(page, Point::new(40.0, 96.0))?;
     let join = tx.add_junction(page, Point::new(40.0, 128.0))?;
     wire(tx, page, pin(feed_l, 0), pin(f1, 0))?;
-    wire(tx, page, pin(f1, 1), pin(s0, 0))?;
+    // The lamp takes its supply behind -F1, so the breaker protects it.
+    let fused = tx.add_junction(page, Point::new(40.0, 60.0))?;
+    wire(tx, page, pin(f1, 1), Endpoint::junction(fused))?;
+    wire(tx, page, Endpoint::junction(fused), pin(s0, 0))?;
     wire(tx, page, pin(s0, 1), Endpoint::junction(split))?;
     wire(tx, page, Endpoint::junction(split), pin(s1, 0))?;
     wire(tx, page, Endpoint::junction(split), pin(hold, 0))?;
@@ -192,7 +195,6 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     wire(tx, page, pin(k1, 1), pin(feed_n, 0))?;
 
     // ----- column 2: a second make contact of -K1 lights the lamp ----------
-    let feed_l2 = put(tx, page, feed, (104.0, 40.0), None, Some(line))?;
     let run = put(
         tx,
         page,
@@ -211,7 +213,7 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     )?;
     describe(tx, h1, "Pump running lamp")?;
     let feed_n2 = put(tx, page, feed, (104.0, 124.0), None, Some(neutral))?;
-    wire(tx, page, pin(feed_l2, 0), pin(run, 0))?;
+    wire(tx, page, Endpoint::junction(fused), pin(run, 0))?;
     wire(tx, page, pin(run, 1), pin(h1, 0))?;
     wire(tx, page, pin(h1, 1), pin(feed_n2, 0))?;
 

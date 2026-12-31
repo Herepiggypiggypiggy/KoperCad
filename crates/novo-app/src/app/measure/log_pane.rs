@@ -44,7 +44,7 @@ impl NovoApp {
             .scrolls()
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    if ui.small_button(format!("✕ {close}")).clicked() {
+                    if ui.small_button(format!("× {close}")).clicked() {
                         closed = true;
                     }
                     ui.weak(&hint);

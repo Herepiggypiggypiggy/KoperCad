@@ -107,3 +107,15 @@ blocks = 24
 [[strip]]
 tag = "=HSE+CAB-X2"
 blocks = 4
+
+[properties]
+"board.breaker_rating_ka" = 6.0
+"board.demand_a" = 38.7
+"board.main_a" = 40.0
+"building.function" = "dwelling"
+"incoming.demand_a" = 38.7
+"incoming.device" = "Q1"
+"incoming.rated_a" = 40.0
+"incoming.rating_basis" = "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)"
+"plant.earthing" = "TN-C-S"
+"supply.ze_ohm" = 0.35

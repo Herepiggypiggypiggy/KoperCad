@@ -223,6 +223,15 @@ impl NovoApp {
         if !view.iter().all(|v| v.is_finite()) {
             return;
         }
+        // A bottom drawer makes the canvas shorter, so its centre is not where
+        // the page should be when it reopens without the drawer (PW-C-013).
+        let same_page = self
+            .settings
+            .saved_view(&path)
+            .is_some_and(|saved| saved.page == index);
+        if self.wb.drawer.is_some() && same_page {
+            return;
+        }
         self.settings.remember_view(crate::settings::SavedView {
             path,
             page: index,
@@ -469,6 +478,13 @@ impl NovoApp {
         self.forget_jobs();
         // A lesson that asks for a click on a wire must not start with only texts picked.
         self.wb.engineering.pick_only = Default::default();
+        // So does a warning or an error: it is about the work it was raised on (B7-18). What
+        // opening the new one has to say comes after this.
+        for m in &mut self.messages {
+            if m.level != Level::Info && m.action.is_none() {
+                m.dismissed = true;
+            }
+        }
         crate::app::safety::forget_open_rows();
         self.reset_motor_curves();
         self.raise_keymap_flag();
@@ -480,6 +496,7 @@ impl NovoApp {
         // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
         self.wb.changes_ui = Default::default();
         self.wb.revisions.compare = None;
+        self.ol.forget_project();
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
@@ -525,6 +542,10 @@ impl NovoApp {
         self.wb.issue_ui.problems = None;
         self.wb.issue_ui.waived = None;
         self.wb.drawer = None;
+        // A part search keeps its matches by the device's id and tag, which another project
+        // can share.
+        self.wb.inspector.close_picker();
+        self.wb.cable_edit.picker.close();
         self.wb.plc.renumber = None;
         self.wb.recovered = None;
         self.wb.field.close();
@@ -554,6 +575,9 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
+        // Another project's plate is fitted afresh, also one of the same panel name: the
+        // view panned on the last one would put it half off the screen.
+        self.cabinet.forget_fit();
         // Ticked devices are ids of the old project: a new one starts with none.
         self.wb.devices_checked.clear();
         // Opening a file shows it as it was saved: pages the file lacks are

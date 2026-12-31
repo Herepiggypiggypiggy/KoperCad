@@ -230,7 +230,7 @@ def schematic(theme, W=1070, H=706):
     for i in range(1, 4):
         out.append(f'<path d="M{tx} {ty + i*th/4}h{tw}" stroke="{c["line"]}"/>')
     out.append(f'<path d="M{tx+80} {ty}v{th}" stroke="{c["line"]}"/>')
-    for i, (a, b) in enumerate((("Project", "Motor starter (example)"), ("Page", "1 Main circuit"), ("Structure", "=A1+CAB"), ("Rev", "A  2026-10-17  TV"))):
+    for i, (a, b) in enumerate((("Project", "Motor starter (example)"), ("Page", "1 Main circuit"), ("Structure", "=A1+CAB"), ("Rev", "A  2026-10-17  AB"))):
         out.append(f'<text x="{tx+6}" y="{ty + i*th/4 + 13}" font-size="9" fill="{c["text"]}">{a}</text>')
         out.append(f'<text x="{tx+88}" y="{ty + i*th/4 + 13}" font-size="9.5" fill="{c["sym"]}">{b}</text>')
     out.append("</svg>")

@@ -1,0 +1,17 @@
+@title The emergency stop macro draws what its contactors switch
+@area Macros
+# Place "Emergency stop with safety relay": main contacts of -K2 and -K3 in series for the motor
+# supply, their 13-14 contacts for the control supply, their 21-22 contacts before the reset button.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Emergency stop with safety relay"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 20
+shot placed

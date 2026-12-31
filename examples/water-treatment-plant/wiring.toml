@@ -536,19 +536,19 @@ mm2 = 6.0
 page = "3"
 from = "s65:2"
 to = "s66:1"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"
 from = "s65:4"
 to = "s66:3"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"
 from = "s65:6"
 to = "s66:5"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "3"

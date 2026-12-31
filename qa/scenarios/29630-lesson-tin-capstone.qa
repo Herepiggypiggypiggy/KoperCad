@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Tin capstone (tin-capstone), every graded step by clicks and typing, 1366x768
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written (Walk written from the alu-capstone walk): the five gates are measured by the engine on the learner's own project and
 # Skip never completes them, so this walk does the work: the stop function (stop button S3, contactors K1 and K2),
 # then the circuit inputs, and lets the cabinet, heat and checks gates confirm. B10d values are walk values, not data sheet figures.
@@ -27,6 +28,10 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Reach the level you require"
+# At 1366x768 the docked Safety functions pane is only about 250 px tall under the Learn card; the enlarge button
+# in its title bar opens it as a large window, as a learner would.
+click 1321 447
+wait 8
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
@@ -131,6 +136,10 @@ note step 5 calculations, a gate
 expect "Every circuit gets its inputs"
 shot 09-calcs-window
 check_layout
+# The docked Calculations pane is short too: enlarge it.
+click 1321 477
+wait 8
+shot 09b-calcs-enlarged
 click_text "=DOR+CAB-Q1 ·" Button
 wait 6
 click_text "Show on the drawing" Button
@@ -139,23 +148,31 @@ scroll 1180 600 600 line
 wait 2
 scroll 1180 600 -250 line
 wait 4
-click_text "Calculation inputs"
-wait 4
-scroll 1180 600 600 line
-wait 2
-scroll 1180 600 -250 line
-wait 4
+# The Inspector is folded under the tall Learn card at 1366x768: unfold it as a learner would.
+click 1062 688
+wait 6
+shot q1-inspector-unfolded
+# The Inspector is three rows tall under the Learn card: float it, and fold Relations, so that
+# Calculation inputs is on the pane.
+click 1321 477
+wait 8
+click_text "RELATIONS"
+wait 6
+try click_text "Calculation inputs"
+wait 6
 shot q1-inspector
-click_text "" TextInput #1
+click 900 400
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 889 427
 text C
 key Enter
 wait 4
 shot q1-entered
 check_layout
+click 990 128
+wait 6
 click_text "=DOR+CAB-Q1 ·" Button
 wait 4
 key Escape
@@ -165,9 +182,15 @@ wait 5
 scroll 1180 600 -600 line
 wait 4
 shot q1-wires-selected
-click_text "" TextInput #4
+# Everything on the page is selected, so the sheet has no Length row: Add a property to all, name length_m, as the card says.
+click_text "" TextInput #3
+text length_m
+key Tab
+key ctrl+a
 text 5
-key Enter
+wait 2
+shot q1-name-value
+click_anchor inspector.add_property
 wait 6
 shot q1-wire-length
 check_layout
@@ -185,23 +208,24 @@ scroll 1180 600 600 line
 wait 2
 scroll 1180 600 -250 line
 wait 4
-click_text "Calculation inputs"
-wait 4
-scroll 1180 600 600 line
-wait 2
-scroll 1180 600 -250 line
-wait 4
+# The Inspector is three rows tall under the Learn card: float it, and fold Relations, so that
+# Calculation inputs is on the pane.
+click 1321 477
+wait 8
+# Calculation inputs stays open from -Q1.
 shot q10-inspector
-click_text "" TextInput #1
+click 900 400
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 889 427
 text C
 key Enter
 wait 4
 shot q10-entered
 check_layout
+click 990 128
+wait 6
 click_text "=DOR+CAB-Q10 ·" Button
 wait 4
 key Escape
@@ -211,9 +235,14 @@ wait 5
 scroll 1180 600 -600 line
 wait 4
 shot q10-wires-selected
-click_text "" TextInput #4
+click_text "" TextInput #5
+text length_m
+key Tab
+key ctrl+a
 text 5
-key Enter
+wait 2
+shot q10-name-value
+click_anchor inspector.add_property
 wait 6
 shot q10-wire-length
 check_layout

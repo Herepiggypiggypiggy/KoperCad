@@ -54,7 +54,7 @@ fn cabinet(project: &Project) -> Option<(novo_core::StructureId, bool)> {
     // This runs as the learner works: the smaller boxes are tried only for a cabinet small enough
     // to answer at once, else the plain "too empty" finding stays.
     let rules = novo_examples::gates::cabinet::Rules {
-        search_limit: 30,
+        search_limit: 40,
         ..Default::default()
     };
     let cell = novo_examples::gates::cabinet::cell_with(project, id, &rules);
@@ -85,8 +85,10 @@ fn heat(project: &Project) -> bool {
     !margins.is_empty() && margins.iter().all(|m| *m >= 0.0)
 }
 
-/// The calculations sheet has a supply and circuits, none lacks an input and
-/// none fails.
+/// The calculations sheet has a supply and circuits, none lacks an input,
+/// every conductor was judged, none fails and every protective device's
+/// breaking capacity is judged. A row that only a data sheet figure could
+/// decide (let-through energy) may stay unknown.
 fn calcs(project: &Project) -> bool {
     use novo_checks::calc::tables::TableSet;
     use novo_checks::calc_view::{StarterChoice, calc_sheet};
@@ -99,7 +101,20 @@ fn calcs(project: &Project) -> bool {
     sheet.supply.is_some()
         && !sheet.circuits.is_empty()
         && sheet.needing_inputs() == 0
+        && sheet.circuits.iter().all(|c| c.unchecked.is_empty())
         && sheet.failing() == 0
+        && sheet.circuits.iter().all(breaking_capacity_judged)
+}
+
+/// Whether the circuit has a report and its breaking capacity is not left unknown.
+fn breaking_capacity_judged(circuit: &novo_checks::calc_view::CircuitEntry) -> bool {
+    use novo_checks::calc::Rule;
+    use novo_checks::calc::circuit::Status;
+    circuit.report.as_ref().is_some_and(|r| {
+        r.rows
+            .iter()
+            .all(|row| row.rule != Rule::BreakingCapacity || row.status != Status::Unknown)
+    })
 }
 
 #[cfg(test)]
@@ -110,5 +125,32 @@ mod tests {
     fn a_blank_project_does_not_pass_the_checks_gate() {
         let met = measure(&Project::new("blank"), &["checks".to_owned()]);
         assert_eq!(met.get("checks"), Some(&false));
+    }
+
+    #[test]
+    fn a_breaking_capacity_left_unknown_is_not_judged() {
+        let mut doc = novo_core::Document::new(Project::new("example"));
+        novo_examples::gallery::build_example(&mut doc).expect("builds");
+        let project = doc.project();
+        let sheet = novo_checks::calc_view::calc_sheet(
+            project,
+            &project.netlist(),
+            Default::default(),
+            &novo_checks::calc::tables::TableSet::builtin(),
+        );
+        // A breaker in the example has its figures but no breaking capacity entered. Which tag
+        // that is depends on what the sheet judges (an overload relay has no such row), so it is
+        // found by its row.
+        use novo_checks::calc::Rule;
+        use novo_checks::calc::circuit::Status;
+        let unknown = sheet.circuits.iter().find(|c| {
+            c.report.as_ref().is_some_and(|r| {
+                r.rows
+                    .iter()
+                    .any(|row| row.rule == Rule::BreakingCapacity && row.status == Status::Unknown)
+            })
+        });
+        let unknown = unknown.expect("the example has a breaker with no breaking capacity");
+        assert!(!breaking_capacity_judged(unknown));
     }
 }

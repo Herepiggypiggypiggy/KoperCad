@@ -18,7 +18,7 @@ minutes = 8
 topics = ["kitting", "stock", "shopping list", "saw plan", "workshop"]
 needs = ["workshop-pack"]
 next = ["build-mode"]
-project = "../cooling-advice/project.json"
+project = "@example:roller-door"
 
 [[step]]
 id = "why"
@@ -37,10 +37,10 @@ Aantallen rails, componenten, draden en gaten komen uit de tekening. Staaf- en r
 id = "open"
 title = "Open the bench output"
 title_nl = "Open de werkbankuitvoer"
-text = "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."
-text_nl = "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."
-how = ["Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."]
-how_nl = ["Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."]
+text = "Press {key:view.command_palette}, type bench output and press Enter: that runs {ui:cmd.view.bench} and opens the window."
+text_nl = "Druk op {key:view.command_palette}, typ bench output en druk op Enter: dat voert {ui:cmd.view.bench} uit en opent het venster."
+how = ["Press {key:view.command_palette}, type bench output and press Enter: that runs {ui:cmd.view.bench} and opens the window."]
+how_nl = ["Druk op {key:view.command_palette}, typ bench output en druk op Enter: dat voert {ui:cmd.view.bench} uit en opent het venster."]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }
 solve = [ { command = "view.bench" } ]
@@ -63,11 +63,11 @@ title = "Read the headline"
 title_nl = "Lees de kop"
 text = """
 The first line counts what to buy: bars, reels and lines on the shopping list. An orange line under it says what makes the list incomplete, for example "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Fix those first, or the list is short by exactly those items. A sample project with few parts and wires gives a short list.
+Fix those first, or the list is short by exactly those items. This sample is the roller door example, so the list has lines for its parts and wires.
 """
 text_nl = """
 De eerste regel telt wat te kopen: staven, rollen en regels op de boodschappenlijst. Een oranje regel eronder zegt wat de lijst onvolledig maakt, bijvoorbeeld "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Herstel die eerst, anders mist de lijst precies die items. Een voorbeeldproject met weinig onderdelen en draden geeft een korte lijst.
+Herstel die eerst, anders mist de lijst precies die items. Dit voorbeeld is de roldeur, dus de lijst heeft regels voor de onderdelen en draden ervan.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the headline lines are not anchored; QA 211 shows them"
@@ -78,11 +78,11 @@ title = "A pick list per build phase"
 title_nl = "Een pakbon per bouwfase"
 text = """
 The **Pick list** folds follow the assembly checklist: Prepare, Mount, Wire, Label. Each line has the quantity, the unit and what it is for, for example "New bar, to buy. For" the rails that come from it.
-The step numbers match the checklist, so step 2, Drill, has no pick list.
+The step numbers match the checklist, so step 2, Drill, has no pick list. Click a Pick list header to unfold it.
 """
 text_nl = """
 De vouwen **Pick list** volgen de montagechecklist: Prepare, Mount, Wire, Label. Elke regel heeft het aantal, de eenheid en waarvoor het is, bijvoorbeeld "New bar, to buy. For" de rails die ervan komen.
-De stapnummers komen overeen met de checklist, dus stap 2, Drill, heeft geen pakbon.
+De stapnummers komen overeen met de checklist, dus stap 2, Drill, heeft geen pakbon. Klik op een kop Pick list om hem uit te vouwen.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the pick list folds are not anchored; QA 211 opens one"
@@ -93,11 +93,11 @@ title = "The saw plan"
 title_nl = "Het zaagplan"
 text = """
 **Saw plan** packs the rails and ducts of the cabinet into bars, taking the saw cut off every cut. It names the bars to buy and the offcuts to keep; open it to see each bar: "new 2000 mm", then the cuts, then "mm left, keep" or "(scrap)".
-It says when no plan can buy less, or that the search stopped early.
+It may add a note when no plan can buy less, or that the search stopped early; with no note, compare the bars to buy yourself. Click Saw plan to unfold it.
 """
 text_nl = """
 **Saw plan** verdeelt de rails en kanalen van de kast over staven, met de zaagsnede van elke snede afgetrokken. Het noemt de staven om te kopen en de restanten om te bewaren; open het voor elke staaf: "new 2000 mm", dan de sneden, dan "mm left, keep" of "(scrap)".
-Het zegt wanneer geen plan minder kan kopen, of dat de zoektocht vroeg stopte.
+Het kan een regel toevoegen wanneer geen plan minder kan kopen, of dat de zoektocht vroeg stopte; staat die er niet, vergelijk dan zelf de staven om te kopen. Klik op Saw plan om het uit te vouwen.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the saw plan folds are not anchored; QA 211 opens one"
@@ -107,28 +107,30 @@ id = "shopping"
 title = "The shopping list"
 title_nl = "De boodschappenlijst"
 text = """
-**Shopping list** merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold is taken off before anything is bought. Give a stock item an order number and it merges into the parts-list line with that number.
+{ui:kitting.shopping} merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold (Have, in bars for rails) is taken off before anything is bought: Need 3, Have 1 means Buy 2. Give a stock item an order number and it merges into the parts-list line with that number. Click {ui:kitting.shopping} to unfold it.
 """
 text_nl = """
-**Shopping list** voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer.
+{ui:kitting.shopping} voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt (Have, in staven bij rails) wordt eraf gehaald voordat iets gekocht wordt: Need 3, Have 1 betekent Buy 2. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer. Klik op {ui:kitting.shopping} om hem uit te vouwen.
 """
-point = { ui = "bench.tab.kitting" }
-manual = "reading step: the shopping list fold is not anchored; QA 211 opens it"
+point = { ui = "kitting.shopping" }
+expect = { clicked = "kitting.shopping" }
+manual = "No script opens a fold of the Kitting tab yet."
 
 [[step]]
 id = "stock"
 title = "Tell it what you hold"
 title_nl = "Zeg wat je hebt"
 text = """
-Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
+Open {ui:kitting.stock}: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
 **Save to project** keeps the settings in the project as one undo step.
 """
 text_nl = """
-Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
+Open {ui:kitting.stock}: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
 **Save to project** bewaart de instellingen in het project als één undo-stap.
 """
-point = { ui = "bench.tab.kitting" }
-manual = "reading step: the settings fold is not anchored; QA 211 opens it"
+point = { ui = "kitting.stock" }
+expect = { clicked = "kitting.stock" }
+manual = "No script opens a fold of the Kitting tab yet."
 
 [[step]]
 id = "export"

@@ -23,7 +23,7 @@ pub(super) fn card_marks(card: &Card, cabinet: &str, y0: f64) -> Marks {
         if card.kind == CardKind::Opening {
             "CUT-OUT".to_owned()
         } else if matches!(card.kind, CardKind::Outside | CardKind::Strips) {
-            "NOT A STEP".to_owned()
+            "EXTRA CARD".to_owned()
         } else {
             format!(
                 "CARD STEP{} {} of {}",
@@ -326,7 +326,7 @@ pub(super) fn cut_out_note(n: usize) -> String {
 /// The cover line about the wire cards for wires with no end on the plate.
 pub(super) fn outside_note(n: usize) -> String {
     format!(
-        "{n} wire card{} \"Wires outside the plate\" at the end, not numbered (NOT A STEP): supply and field wires that have no end on this plate. Cut them with the cabinet wires and run them last.",
+        "{n} wire card{} \"Wires outside the plate\" at the end, not numbered because they are not build steps: supply and field wires that have no end on this plate. Cut them with the cabinet wires and run them last.",
         if n == 1 { "" } else { "s" }
     )
 }
@@ -334,7 +334,7 @@ pub(super) fn outside_note(n: usize) -> String {
 /// The cover line about the cut-and-label strip cards.
 pub(super) fn strip_note(n: usize) -> String {
     format!(
-        "{n} cut strip card{} at the end (NOT A STEP): the wires of each group longest first, with the ferrule to pick and a marker to cut out and wrap. Use {} to cut and mark the wires before the wire steps.",
+        "{n} cut strip card{} at the end, not build steps: the wires of each group longest first, with the ferrule to pick and a marker to cut out and wrap. Use {} to cut and mark the wires before the wire steps.",
         if n == 1 { "" } else { "s" },
         if n == 1 { "it" } else { "them" }
     )

@@ -553,10 +553,18 @@ pub fn run(
         traces.add(tr);
     }
     for o in &mut outcomes {
-        let expected = model.upstream_devices(&o.node).into_iter().next();
+        // An overload relay cannot break a short circuit: the device expected to
+        // clear one is the nearest that can.
+        let expected = model.upstream_devices(&o.node).into_iter().find(|key| {
+            o.kind == FaultKind::OpenPhase
+                || !devices.iter().any(|d| d.key == *key && d.overload_only)
+        });
         o.selective = expected.is_some()
             && o.cleared_by == expected
-            && o.tripped.iter().all(|(d, _)| Some(d) == expected.as_ref());
+            && o.tripped.iter().all(|(d, _)| {
+                Some(d) == expected.as_ref()
+                    || devices.iter().any(|x| x.key == *d && x.overload_only)
+            });
         o.expected = expected;
         if let (Some(fc), Some(f)) = (
             o.fault_current_at_start(),

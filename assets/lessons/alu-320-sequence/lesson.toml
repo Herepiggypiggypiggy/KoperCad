@@ -4,7 +4,7 @@
 # quoted app strings (the scorecard `claims` column stays n/a).
 format = 1
 id = "alu-320-sequence"
-version = 1
+version = 2
 status = "ready"
 title = "Build in the right order"
 title_nl = "Bouw in de juiste volgorde"
@@ -53,10 +53,10 @@ id = "phases"
 title = "The phases in order"
 title_nl = "De fasen op volgorde"
 text = """
-All steps, folded at the bottom, groups the steps by phase with a count per phase and a light per step. The phases run Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, because each one needs what the one before it made.
+The step list on the left (on a narrow window it is folded under All steps) groups the steps by phase with a count per phase and a light per step. The phases run Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, because each one needs what the one before it made.
 """
 text_nl = """
-All steps, ingeklapt onderaan, groepeert de stappen per fase met een telling per fase en een lichtje per stap. De fasen lopen Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, omdat elke fase nodig heeft wat de vorige maakte.
+De stappenlijst links (in een smal venster ingeklapt onder All steps) groepeert de stappen per fase met een telling per fase en een lichtje per stap. De fasen lopen Prepare, Drill, Rails, Ducts, Devices, Wires, Labels, Check, omdat elke fase nodig heeft wat de vorige maakte.
 """
 point = { ui = "build.screen" }
 
@@ -80,8 +80,8 @@ solve = [ { choose = 0 } ]
 options = ["Power wires, then control wires, then earth", "Earth first, then control wires, then power wires", "Shortest wire first, whatever it carries"]
 options_nl = ["Eerst vermogensdraden, dan stuurdraden, dan aarde", "Eerst aarde, dan stuurdraden, dan vermogensdraden", "De kortste draad eerst, wat hij ook voert"]
 answer = 0
-why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire, it is not a reading of your schematic, and the step says so."
-why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad, het is geen lezing van je schema, en de stap zegt dat."
+why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire and whether it is on a motor or on main poles, it is not a reading of your schematic."
+why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad en of hij op een motor of op hoofdpolen zit, het is geen lezing van je schema."
 
 [[step]]
 id = "waits"

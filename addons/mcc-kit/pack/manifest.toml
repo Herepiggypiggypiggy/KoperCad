@@ -12,7 +12,7 @@ id = "mcc-kit"
 name = "MCC and switchgear kit"
 version = "0.1.0"
 publisher = "KoperVonk"
-description = "Motor control centres and distribution boards: lineup configurator, feeder wizards, examples, parts, safety functions and lessons."
+description = "Motor control centres: lineup configurator, lineup check, schedule import, machine modules and parts."
 requires_app = ">=0.1.0"
 api_version = 3
 license = "MIT OR Apache-2.0"

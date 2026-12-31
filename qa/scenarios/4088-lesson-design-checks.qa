@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 next-problem
 expect "Jump to the first problem"
 shot 03-next-problem-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-next-problem-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 fix-wire
 expect "Fix the open pin"
 shot 04-fix-wire-card
@@ -43,13 +47,14 @@ wait 8
 wait 12
 shot 04-fix-wire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 pill-updates
 expect "Watch the pill drop"
 shot 05-pill-updates-card
 wait 12
 shot 05-pill-updates-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 waive
@@ -86,13 +91,14 @@ wait 10
 wait 12
 shot 07-restore-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 part-note
 expect "The note goes away when the part is set"
 shot 08-part-note-card
 wait 12
 shot 08-part-note-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 done

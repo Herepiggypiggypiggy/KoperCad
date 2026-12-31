@@ -150,6 +150,32 @@ fn a_generated_page_prints_the_drawing_on_its_first_sheet() {
 }
 
 #[test]
+fn a_long_supply_name_does_not_print_over_the_fault_current() {
+    let doc = board();
+    let mut sl = single_line::build(doc.project());
+    let name = "Supply Distribution board (configured)";
+    sl.nodes[0].tag = name.into();
+    let layout = single_line::sheet_layout_of(&sl, 0, &PageSetup::default()).unwrap();
+    let box_texts: Vec<_> = layout
+        .texts
+        .iter()
+        .filter(|t| name.contains(&t.text) || t.text.starts_with("Ik max "))
+        .collect();
+    assert_eq!(
+        box_texts.len(),
+        3,
+        "two lines of name and the current: {box_texts:?}"
+    );
+    let ik = box_texts
+        .iter()
+        .find(|t| t.text.starts_with("Ik max "))
+        .unwrap();
+    for t in box_texts.iter().filter(|t| !t.text.starts_with("Ik max ")) {
+        assert!(t.y + t.height <= ik.y + 0.01, "{t:?} over {ik:?}");
+    }
+}
+
+#[test]
 fn every_figure_is_inside_the_usable_area_of_the_sheet() {
     let setup = PageSetup::default();
     let (x0, y0, w, h) = setup.table_area();

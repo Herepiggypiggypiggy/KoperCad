@@ -1,6 +1,7 @@
 @title ALU-309 current limit: type 100 and 200 percent and read the table (1920x1080, real input)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
 key ctrl+k
 wait 4

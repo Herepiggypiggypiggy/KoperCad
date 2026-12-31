@@ -213,6 +213,7 @@ pub(crate) fn select(
         // The driver can list an adapter and still refuse to open it (old
         // drivers, hybrid laptops); try the next one instead of giving up.
         crate::startup::adapter(&start_adapter, crate::startup::STAGE_OPEN);
+        crate::splash::progress(crate::splash::DEVICE);
         if let Err(e) = pollster::block_on(adapter.request_device(&device_descriptor(adapter))) {
             log::warn!("Skipping {}: cannot open it: {e}", describe(&infos[i]));
             continue;

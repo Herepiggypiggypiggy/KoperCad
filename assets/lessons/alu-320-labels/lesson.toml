@@ -40,8 +40,8 @@ The Labels tab is the third of four.
 text_nl = """
 Het tabblad Labels is het derde van vier.
 """
-how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench}."]
-how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.view.bench}."]
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench} there."]
+how_nl = ["Open {ui:menu.Reports} en kies daar {ui:cmd.view.bench}."]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }
 solve = [ { command = "view.bench" } ]
@@ -114,10 +114,10 @@ id = "scale"
 title = "Check the scale once"
 title_nl = "Controleer de schaal één keer"
 text = """
-A printer driver that fits to page silently changes the size. Print scale check writes a page with a square of known size: print it, measure the square, type both sides and the percent you printed at, and the tab tells you what to change.
+A printer driver that fits to page silently changes the size. Print scale check, under Calibrate printer near the top of the window, writes a page with a square of known size: print it, measure the square, type both sides and the percent you printed at, and the tab tells you what to change.
 """
 text_nl = """
-Een printerdriver die aanpast aan de pagina verandert stilletjes de grootte. Print scale check schrijft een pagina met een vierkant van bekende maat: print het, meet het vierkant, typ beide zijden en het percentage waarop je printte, en het tabblad zegt wat je moet veranderen.
+Een printerdriver die aanpast aan de pagina verandert stilletjes de grootte. Print scale check, onder Calibrate printer bovenaan het venster, schrijft een pagina met een vierkant van bekende maat: print het, meet het vierkant, typ beide zijden en het percentage waarop je printte, en het tabblad zegt wat je moet veranderen.
 """
 point = { ui = "bench.tab.labels" }
 

@@ -42,8 +42,8 @@ solve = [ { command = "view.3d" } ]
 id = "start"
 title = "Start the build order"
 title_nl = "Start de bouwvolgorde"
-text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **CARD STEP 2 of 47** while the strip may say **Part step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
-text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **CARD STEP 2 of 47** terwijl de strook **Part step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
+text = "The Build order strip, a pane on the right under 3D view, steps through the cabinet. The cards follow the same order, but they count differently: a card reads **CARD STEP 2 of 47** while the strip may say **Part step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (Rail 1, Duct 2, -F1) on both."
+text_nl = "De strook Build order, een paneel rechts onder 3D view, loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **CARD STEP 2 of 47** terwijl de strook **Part step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (Rail 1, Duct 2, -F1) op beide."
 how = [
   "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly}.",
 ]
@@ -134,11 +134,11 @@ id = "device-card"
 title = "Read a device card"
 title_nl = "Lees een apparaatkaart"
 text = """
-A **device card** lists the tools and what to mark and drill. A device clipped on a rail says "Nothing to drill: the rail holds it" and names the wires that end there. A device screwed to the plate lists each hole and cut-out as distances from the nearest plate edges, such as "65 mm from the left edge, 225 mm from the bottom edge".
+A **device card** lists the tools and what to mark and drill. A device clipped on a rail says "Nothing to drill: the rail holds it" and names the wires that end there. A screwed device gives distances from the plate edges. Here **-S0** reads "Top left corner of the device: 10 mm from the left edge, 10 mm from the top edge".
 A template is drawn 1:1 where it fits its area. Otherwise the card says **scale 1:2, NOT true size** and "Measure from the list; the ruler below is true size".
 """
 text_nl = """
-Een **apparaatkaart** noemt het gereedschap en wat te markeren en te boren. Een apparaat dat op een rail klikt zegt "Nothing to drill: the rail holds it" en noemt de draden die er eindigen. Een apparaat dat op de plaat geschroefd wordt noemt elk gat en elke uitsnijding als afstanden tot de dichtstbijzijnde plaatranden, zoals "65 mm from the left edge, 225 mm from the bottom edge".
+Een **apparaatkaart** noemt het gereedschap en wat te markeren en te boren. Een apparaat dat op een rail klikt zegt "Nothing to drill: the rail holds it" en noemt de draden die er eindigen. Een geschroefd apparaat geeft afstanden tot de dichtstbijzijnde plaatranden. Hier zegt **-S0** "Top left corner of the device: 10 mm from the left edge, 10 mm from the top edge".
 Een sjabloon wordt 1:1 getekend waar het in zijn gebied past. Anders zegt de kaart **scale 1:2, NOT true size** en "Measure from the list; the ruler below is true size".
 """
 
@@ -160,11 +160,11 @@ id = "wire-cards"
 title = "Read a wire cut card"
 title_nl = "Lees een draadafkortkaart"
 text = """
-Wire cards come per circuit group (Power, Control, PE), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (not a build step): a group's wires longest first, to cut out and wrap.
+Wire cards come per circuit group (Power, Control, PE; fewer in a small pack), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (not a build step): a group's wires longest first, to cut out and wrap.
 A length with **~** is an estimate, not a routed length. **Per end** is what each end adds for a ferrule or lug, already inside the cut length. The group comes from the wire's colour and size, not from your schematic.
 """
 text_nl = """
-Draadkaarten komen per stroomkringgroep (Power, Control, PE), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (geen bouwstap): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
+Draadkaarten komen per stroomkringgroep (een groter pakket heeft Power, Control en PE; een klein alleen Control, plus een kaart Wires outside the plate), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (geen bouwstap): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
 Een lengte met **~** is een schatting, geen gerouteerde lengte. **Per end** is wat elk einde toevoegt voor een adereindhuls of kabelschoen, al binnen de afkortlengte. De groep volgt uit kleur en maat van de draad, niet uit je schema.
 """
 

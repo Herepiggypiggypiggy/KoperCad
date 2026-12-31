@@ -1,0 +1,19 @@
+@title Project information fields are wide enough to read a value
+@area Schematic
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text project settings
+wait 8
+key Enter
+wait 20
+click_text "Drawing standard"
+wait 10
+click_text "Open"
+wait 20
+expect "Project information"
+shot project-fields
+check_layout

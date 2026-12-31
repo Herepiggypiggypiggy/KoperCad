@@ -122,6 +122,7 @@ CommandInfo { id: "edit.rotate", label: "Rotate", group: "Draw", keywords: ["tur
 CommandInfo { id: "edit.reset_note", label: "Reset note position", group: "Draw", keywords: ["note", "cross reference", "contact image", "label"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.mirror", label: "Mirror", group: "Draw", keywords: ["flip"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "plc.add_card", label: "Add PLC card", group: "Draw", keywords: ["plc", "card", "module", "i/o", "address style", "siemens", "rockwell"], verbs: ["add card"], arguments: [], needs: Page }
+CommandInfo { id: "plc.workbench", label: "PLC workbench", group: "Draw", keywords: ["plc", "plc cabinet", "new plc", "i/o wizard", "signals", "preset"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "plc.overview", label: "PLC overview (cards, channels, addresses)", group: "Draw", keywords: ["plc", "cards", "channels", "addresses", "i/o", "address plan"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "plc.to_plc", label: "Send signal to PLC", group: "Draw", keywords: ["plc", "channel", "input", "output", "i/o"], verbs: ["to plc"], arguments: [], needs: Selection }
 CommandInfo { id: "proposal.accept", label: "Accept proposal", group: "Draw", keywords: [], verbs: ["accept"], arguments: [], needs: Page }
@@ -294,6 +295,15 @@ CommandInfo { id: "view.terminals_drawer", label: "Terminals", group: "View", ke
 CommandInfo { id: "view.cables_drawer", label: "Cables", group: "View", keywords: ["drawer", "cores", "connections"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywords: ["drawer", "parts", "locations"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "View", keywords: ["light mode", "dark mode", "colours", "sunlight"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.reduce_motion", label: "Reduce motion on or off", group: "View", keywords: ["animation", "calm", "accessibility", "slow laptop"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.density_next", label: "Compact, standard or touch controls", group: "View", keywords: ["density", "tablet", "small screen", "bigger buttons"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.frame_time", label: "Show frame time", group: "View", keywords: ["performance", "slow", "lag", "speed", "frames per second"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.drawing_text_next", label: "Smallest text on the drawing: next size", group: "View", keywords: ["readability", "tag size", "accessibility", "larger labels"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.high_contrast", label: "High contrast on or off", group: "View", keywords: ["accessibility", "contrast", "low vision", "readability"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_larger", label: "Larger interface", group: "View", keywords: ["bigger text", "zoom the interface", "text size", "accessibility"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_smaller", label: "Smaller interface", group: "View", keywords: ["smaller text", "interface size", "text size"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_reset", label: "Interface size 100 percent", group: "View", keywords: ["reset text size", "normal size", "interface size"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.pin_outline", label: "Pin outline", group: "View", keywords: ["outline", "pages", "sidebar", "unpin"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.full_screen", label: "Full screen", group: "View", keywords: [], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.touch_layout", label: "Touch layout", group: "View", keywords: ["tablet", "touch screen", "finger", "large buttons", "density"], verbs: [], arguments: [], needs: Nothing }
@@ -322,14 +332,15 @@ CommandInfo { id: "view.hide_references_page", label: "Hide or show cross refere
 CommandInfo { id: "view.hide_references_device", label: "Hide or show cross references of the selected device", group: "View", keywords: ["contact", "table", "xref", "coil", "screen"], verbs: [], arguments: [], needs: Device }
 CommandInfo { id: "view.wire_colours", label: "Colour wires by...", group: "View", keywords: ["highlight potentials", "wire legend", "missing numbers", "cross-section colours"], verbs: ["wire colours"], arguments: ["potential", "section", "colour", "cable", "missing", "off"], needs: Project }
 CommandInfo { id: "view.changes", label: "Show changes since a revision", group: "View", keywords: ["compare", "what changed", "diff", "revision marks"], verbs: ["changes"], arguments: [], needs: Project }
-CommandInfo { id: "view.commissioning", label: "Commissioning", group: "View", keywords: ["commission", "punch list", "check off", "continuity", "torque"], verbs: ["commissioning"], arguments: [], needs: Project }
+CommandInfo { id: "view.commissioning", label: "Commissioning", group: "View", keywords: ["commission", "punch list", "check off", "continuity", "torque", "field sheet", "field results", "test sheet"], verbs: ["commissioning"], arguments: [], needs: Project }
 CommandInfo { id: "sim.live", label: "Simulate live potentials", group: "View", keywords: ["live view", "live", "simulate", "contacts", "close", "energized", "try"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.controller", label: "Controller panel", group: "View", keywords: ["controller", "radio", "pendant", "remote", "receiver", "crane", "joystick", "hoist", "afstandsbediening"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.recorder", label: "Signal recorder", group: "View", keywords: ["recorder", "record signals", "oscilloscope", "scope", "timing diagram", "time chart", "trend", "logic analyzer"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.defects", label: "Defects and walk-throughs", group: "View", keywords: ["defect", "fault", "inject", "weld", "welded", "open coil", "broken wire", "lost phase", "earth fault", "scenario", "walk-through", "walkthrough", "rehearsal", "what if", "failure"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.protection", label: "Protective devices in the live view", group: "View", keywords: ["overload", "overload relay", "thermal relay", "trip", "tripped", "rcd", "residual current", "earth leakage", "rcbo", "breaker", "mcb", "fuse", "reset", "test button", "ground fault", "bimetal", "trip class"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.why", label: "Why is this lit or dead?", group: "View", keywords: ["explain", "why", "dead", "lit", "energized", "trace", "path"], verbs: [], arguments: [], needs: Page }
-CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc", "virtual plc"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.training_plant", label: "Training plants", group: "View", keywords: ["plc", "training plant", "conveyor", "tank", "virtual commissioning"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "sim.factory", label: "Factory builder", group: "View", keywords: ["factory", "factory builder", "site", "site plan", "machine site", "place machines", "plant layout"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.pit", label: "Pump pit: water level", group: "View", keywords: ["pump", "pump pit", "pit", "wet well", "water level", "tank level", "float switch", "inflow", "pump station", "starts per hour"], verbs: [], arguments: [], needs: Page }
@@ -728,6 +739,8 @@ Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op
 Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }
 Aliases { command: "edit.renumber", verbs: ["hernummeren", "hernummer"], words: ["nummering", "apparaten hernummeren"] }
 Aliases { command: "plc.add_card", verbs: ["kaart toevoegen"], words: ["plc kaart", "plc module"] }
+Aliases { command: "plc.workbench", verbs: ["plc werkbank"], words: ["nieuwe plc kast", "signalenlijst"] }
+Aliases { command: "sim.training_plant", verbs: ["oefeninstallaties"], words: ["transportband", "virtuele inbedrijfstelling"] }
 Aliases { command: "plc.overview", verbs: ["plc overzicht"], words: ["plc kaarten", "adressen", "kanalen", "adresoverzicht"] }
 Aliases { command: "plc.to_plc", verbs: ["naar plc"], words: ["signaal naar plc", "ingang uitgang"] }
 Aliases { command: "plc.renumber_io", verbs: ["hernummer io"], words: ["adressen hernummeren"] }
@@ -795,6 +808,15 @@ Aliases { command: "view.terminals_drawer", verbs: [], words: ["klemmen", "klemm
 Aliases { command: "view.cables_drawer", verbs: [], words: ["kabels", "aders"] }
 Aliases { command: "view.devices_drawer", verbs: [], words: ["apparaten", "onderdelen"] }
 Aliases { command: "view.focus", verbs: [], words: ["focusmodus"] }
+Aliases { command: "view.theme_toggle", verbs: [], words: ["licht thema", "donker thema", "kleuren"] }
+Aliases { command: "view.reduce_motion", verbs: [], words: ["minder beweging", "animaties uit"] }
+Aliases { command: "view.density_next", verbs: [], words: ["dichtheid", "compacte knoppen", "aanraakscherm"] }
+Aliases { command: "view.frame_time", verbs: [], words: ["snelheid", "traag", "beelden per seconde"] }
+Aliases { command: "view.drawing_text_next", verbs: [], words: ["kleinste tekst", "grotere labels", "leesbaarheid"] }
+Aliases { command: "view.high_contrast", verbs: [], words: ["hoog contrast", "toegankelijkheid", "leesbaarheid"] }
+Aliases { command: "view.interface_larger", verbs: [], words: ["grotere tekst", "interface groter", "tekstgrootte"] }
+Aliases { command: "view.interface_smaller", verbs: [], words: ["kleinere tekst", "interface kleiner"] }
+Aliases { command: "view.interface_reset", verbs: [], words: ["interfacegrootte herstellen", "normale grootte"] }
 Aliases { command: "view.pin_outline", verbs: [], words: ["overzicht vastzetten", "paginaoverzicht"] }
 Aliases { command: "view.full_screen", verbs: [], words: ["volledig scherm"] }
 Aliases { command: "view.touch_layout", verbs: [], words: ["aanraakscherm", "tablet"] }

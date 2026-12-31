@@ -16,6 +16,7 @@
 //! no diagnostic coverage, no response times of real devices beyond the timers drawn.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use novo_core::{Endpoint, Netlist, PotentialId, Project, SymbolId};
 use serde::{Deserialize, Serialize};
@@ -32,7 +33,7 @@ use crate::machine::{
 use crate::pins::{operate_poles, pole_of_pin};
 use crate::winch_check::{self, WinchIs};
 use crate::{
-    Clock, Direction, Faults, Live, PoleState, Settled, is_coil, rest_state, settle_faulted,
+    Clock, Direction, Faults, Live, PoleState, Settled, Wiring, is_coil, rest_state, settle_faulted,
 };
 
 /// File format revision of [`Walkthrough`].
@@ -168,6 +169,9 @@ pub enum Action {
     },
     /// A defect begins.
     Inject { with: Defect },
+    /// A protective device trips by itself. It changes the plant like an injection, but the
+    /// operator did not do it.
+    Trip { with: Defect },
     /// One defect is repaired.
     Repair { with: Defect },
     /// All defects are repaired.
@@ -618,6 +622,14 @@ pub fn run_with_machinery(
             None => (manual.clone(), manual.clone()),
         };
         let (manual, manual_f) = (&manual_clean, &manual_faulty);
+        // Neither plant's drawing changes between defects: find its supplies once.
+        clean
+            .clock
+            .wiring
+            .get_or_insert_with(|| Arc::new(Wiring::of(project, &healthy_net)));
+        faulty.clock.wiring.get_or_insert_with(|| {
+            Arc::new(Wiring::of(prepared.project(project), prepared.netlist()))
+        });
         let s = clean.settle(
             project,
             &healthy_net,
@@ -743,6 +755,10 @@ pub fn run_with_machinery(
                 defects.inject(with.clone());
                 format!("Inject: {}", with.label())
             }
+            Action::Trip { with } => {
+                defects.inject(with.clone());
+                format!("Protection: {}", with.label())
+            }
             Action::Repair { with } => {
                 if !defects.clear(with) {
                     detail = "that defect was not present".to_owned();
@@ -810,9 +826,10 @@ pub fn run_with_machinery(
         };
         if matches!(
             step.action,
-            Action::Inject { .. } | Action::Repair { .. } | Action::RepairAll
+            Action::Inject { .. } | Action::Trip { .. } | Action::Repair { .. } | Action::RepairAll
         ) {
             prepared = defects.prepare(project);
+            faulty.clock.wiring = None;
             for p in &prepared.problems {
                 if !problems.contains(p) {
                     problems.push(p.clone());

@@ -180,6 +180,24 @@ fn kind_word(kind: &ChangeKind) -> &'static str {
     }
 }
 
+/// A property is called what the Inspector calls it, not by its key
+/// (`properties.flc_a` is Full-load current, PC2-346).
+pub(crate) fn name_fields(comparison: &mut Comparison) {
+    let rows = comparison.rows.iter_mut().flat_map(|r| r.fields.iter_mut());
+    for field in rows.chain(comparison.info.iter_mut()) {
+        let Some(key) = field.name.strip_prefix("properties.") else {
+            continue;
+        };
+        field.name = crate::app::inspector::DEVICE_INPUTS
+            .iter()
+            .find(|input| input.0 == key)
+            .map_or_else(
+                || novo_parts::property_label(key).0,
+                |input| input.1.to_owned(),
+            );
+    }
+}
+
 /// One field as `name: old → new`, with the plain-words note after it.
 pub(crate) fn field_line(f: &FieldChange) -> String {
     let show = |v: &Option<String>| v.clone().unwrap_or_else(|| "(none)".into());
@@ -310,6 +328,10 @@ impl NovoApp {
                 win.from,
                 win.to,
             )
+            .map(|mut c| {
+                name_fields(&mut c);
+                c
+            })
             .map_err(|e| e.to_string());
             // A cloud marks a change, it is none.
             if let Ok(found) = &mut result {
@@ -689,7 +711,11 @@ fn rows_ui(
         ui.add_space(4.0);
         novo_theme::widgets::section_label(ui, "Generated sheets");
         for s in sheets {
-            ui.weak(format!("      {} ({})", s.name, s.report));
+            ui.weak(format!(
+                "      {} ({})",
+                s.name,
+                novo_revisions::report_title(&s.report)
+            ));
         }
     }
 }

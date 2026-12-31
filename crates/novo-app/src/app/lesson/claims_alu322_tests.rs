@@ -1,6 +1,6 @@
 //! What the ALU-322 lessons (Elegant design II) say about the site cabinet example, the motor
 //! control centre template and the New pages form, checked against the engines: the seven
-//! sections, the 14 pages and 36 motors, the page and device names a step clicks, the template's
+//! sections, the 20 pages and 36 motors, the page and device names a step clicks, the template's
 //! feeder range and default, and the pages the form makes. Find the lessons in the app under
 //! Help, Learn, Aluminium.
 
@@ -36,8 +36,8 @@ fn alu_322_read_the_plant_quotes_the_site_cabinet() {
     let doc = build("site-plant");
     let project = doc.project();
     let pages = titles(project);
-    // "seven sections, +CAB1 to +CAB7, with 36 motors on 14 pages"
-    assert_eq!(pages.len(), 14, "{pages:?}");
+    // "seven sections, +CAB1 to +CAB7, with 36 motors on 20 pages"
+    assert_eq!(pages.len(), 20, "{pages:?}");
     let mut sections: Vec<&str> = pages.iter().map(|(_, s)| s.as_str()).collect();
     sections.sort();
     sections.dedup();
@@ -111,18 +111,18 @@ fn alu_322_template_start_quotes_the_motor_control_centre_template() {
 fn alu_322_duplicate_a_starter_starts_from_one_starter_in_section_f4() {
     let doc = build("template-motor-control-centre");
     let project = doc.project();
-    // "Section +F4 has one starter: -Q1, -K1, -M1, with -S1 and -S2"; the copy takes -K2.
+    // "Section +F4 has one starter: -Q1, -K1, -M1, with -S1, -S2 and -K3"; the copy takes -K2.
     let f4: Vec<String> = project
         .devices()
         .map(|d| d.tag.to_string())
         .filter(|t| t.starts_with("=MCC+F4-"))
         .collect();
-    assert_eq!(f4.len(), 5, "{f4:?}");
-    for short in ["S1", "S2"] {
+    assert_eq!(f4.len(), 6, "{f4:?}");
+    for short in ["S1", "S2", "K3"] {
         assert!(has_tag(project, &format!("=MCC+F4-{short}")), "{short}");
     }
-    // "the duplicate step ticks at 28 devices": the template alone stays below it.
-    assert_eq!(project.devices().count(), 25);
+    // "the duplicate step ticks at 32 devices": the template alone stays below it.
+    assert_eq!(project.devices().count(), 29);
     assert!(!has_tag(project, "=MCC+F4-K2"));
     assert_eq!(project.pages().count(), 6);
 }

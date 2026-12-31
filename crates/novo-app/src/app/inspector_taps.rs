@@ -165,6 +165,7 @@ fn tap_row(
                 .hint_text("V")
                 .desired_width(VOLT_WIDTH),
         );
+        super::inspector::select_whole_value(ui, &r, &text);
         keep(ui, &r, volt_id, &text);
         if lost_focus_once(ui, &r) {
             ui.data_mut(|d| d.remove::<String>(volt_id));
@@ -204,7 +205,7 @@ fn edit(t: &mut Taps, side: Side, index: usize) -> &mut Tap {
 
 /// The text a field shows: what is being typed, else the stored value.
 fn field_text(ui: &egui::Ui, id: egui::Id, stored: &str) -> String {
-    if ui.memory(|m| m.has_focus(id)) {
+    if super::inspector::still_typing(ui.ctx(), id) {
         ui.data(|d| d.get_temp::<String>(id))
             .unwrap_or_else(|| stored.to_owned())
     } else {

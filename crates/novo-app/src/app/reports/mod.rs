@@ -20,6 +20,8 @@ pub(crate) struct Reports {
     since: Option<u64>,
     /// Change sets heard since then.
     pending: ChangeSet,
+    /// How many of them: one per revision, unless an edit was not reported.
+    heard: u64,
     /// The sheet last handed to the canvas, by page, sheet and revision.
     shown: Option<((PageId, usize, u64), Option<SheetContent>)>,
     /// Which revision each page shows, kept until the revisions change.
@@ -33,6 +35,7 @@ impl Default for Reports {
             live: LiveReports::standard(),
             since: None,
             pending: ChangeSet::default(),
+            heard: 0,
             shown: None,
             page_revisions: None,
         }
@@ -42,17 +45,24 @@ impl Default for Reports {
 impl Reports {
     /// A change set the document went through (an edit, undo or redo).
     pub(crate) fn heard(&mut self, changes: &ChangeSet) {
-        self.pending.merge(changes);
+        if !changes.is_empty() {
+            self.pending.merge(changes);
+            self.heard += 1;
+        }
     }
 
     /// The live reports, caught up with `project`.
     pub(crate) fn live(&mut self, project: &Project) -> &mut LiveReports {
+        // A report is kept across edits only when every one of them was heard: an edit nobody
+        // reported would otherwise be stamped as read, and the report would show the old rows.
         if let Some(since) = self.since
             && !self.pending.is_empty()
+            && since + self.heard == project.revision()
         {
             self.live.notify_since(project, since, &self.pending);
         }
         self.pending = ChangeSet::default();
+        self.heard = 0;
         self.since = Some(project.revision());
         &mut self.live
     }
@@ -180,5 +190,35 @@ impl NovoApp {
             view.set_sheet(content);
         }
         self.update_title_revisions();
+    }
+}
+
+#[cfg(test)]
+mod follow_tests {
+    use super::Reports;
+
+    /// An edit that was not reported, followed by one that was: the report still shows both.
+    #[test]
+    fn an_edit_nobody_reported_is_not_stamped_as_read() {
+        let mut project = novo_core::Document::new(novo_core::Project::new("p"));
+        let mut reports = Reports::default();
+        let rows = |reports: &mut Reports, doc: &novo_core::Document| {
+            let out = reports
+                .live(doc.project())
+                .get(doc.project(), "bom")
+                .unwrap();
+            out.sections.iter().map(|s| s.rows.len()).sum::<usize>()
+        };
+        assert_eq!(rows(&mut reports, &project), 0);
+        // Not reported.
+        project
+            .transact("add", |tx| {
+                tx.add_device(novo_core::DeviceTag::product("K1"), "Relay")
+            })
+            .unwrap();
+        // Reported, and nothing the device list reads.
+        let (_, changes) = project.transact("page", |tx| tx.add_page("1")).unwrap();
+        reports.heard(&changes);
+        assert_eq!(rows(&mut reports, &project), 1);
     }
 }

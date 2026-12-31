@@ -320,7 +320,7 @@ fn motor_load(project: &Project, id: DeviceId) -> MotorLoad {
         tag: project
             .device(id)
             .map_or_else(String::new, |d| d.tag.to_string()),
-        rated_a: project.rated_current_a(id).filter(|a| *a > 0.0),
+        rated_a: crate::calc_checks::rating_a(project, id).filter(|a| *a > 0.0),
         ratio: ratio.unwrap_or(super::plot::TYPICAL_START_RATIO),
         ratio_assumed: ratio.is_none(),
     }
@@ -367,11 +367,11 @@ pub struct Study {
 
 fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<ProjectDevice> {
     let d = project.device(id)?;
-    let rated = project.rated_current_a(id).filter(|a| *a > 0.0)?;
+    let rated = crate::calc_checks::rating_a(project, id).filter(|a| *a > 0.0)?;
     let mut assumed = Vec::new();
     let num = |key: &str| lookup(project, id, |p| number(p, key));
     let txt = |key: &str| lookup(project, id, |p| text(p, key));
-    let icu_ka = num("breaking_capacity_ka").filter(|k| *k > 0.0);
+    let icu_ka = crate::calc_checks::breaking_ka(project, id);
     // An overload relay does not break a fault: no capacity to enter.
     if icu_ka.is_none() && kind != DeviceType::OverloadRelay {
         assumed.push("breaking capacity not entered, not checked".to_string());

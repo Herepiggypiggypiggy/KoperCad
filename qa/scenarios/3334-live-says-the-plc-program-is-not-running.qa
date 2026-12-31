@@ -1,0 +1,25 @@
+@title Live: a drawn PLC without a running program says so
+@area Simulation
+# PW-B-166: relays that a PLC output drives stay open until a program runs; Live says that plainly.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+expect "no program runs on it"
+expect "PLC program…"
+shot 01-note
+check_layout
+click_text "PLC program…"
+wait 30
+click_anchor plc.run
+wait 40
+expect "running"
+expect_not "no program runs on it"

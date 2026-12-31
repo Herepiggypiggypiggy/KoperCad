@@ -81,10 +81,13 @@ const HOLD_PX: f32 = 24.0;
 /// A pin wins over the symbol body within this many screen points
 /// (times the canvas's touch factor).
 const PIN_RADIUS: f32 = 10.0;
+/// And within this many where no symbol is under the pointer (on a wire or bare sheet): a press
+/// just off a pin ring still takes the pin, not the wire or a selection band (B7-01, B5-09).
+const PIN_RADIUS_OFF_SYMBOL: f32 = 15.0;
 /// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
-const PIN_RING_PX: f32 = 4.5;
+const PIN_RING_PX: f32 = 6.0;
 /// Radius on the screen of the ring on the pin the pointer is on.
-const PIN_TARGET_PX: f32 = 7.0;
+const PIN_TARGET_PX: f32 = 8.5;
 
 /// Radius in millimetres of a ring that is `px` pixels on the screen at `zoom`,
 /// never smaller than `floor` (the drawn pin at high zoom).
@@ -190,12 +193,16 @@ pub struct SchematicView {
     /// A page the view wants the shell to open (Page Up / Page Down, a new
     /// page).
     goto: Option<PageId>,
+    /// The page command Page Up or Page Down stood for, when the editor read the key itself.
+    page_key: Option<&'static str>,
     /// Where each page left was being looked at (centre and zoom).
     left_views: std::collections::HashMap<PageId, (Vec2, f32)>,
     /// The next page opened shows the view it was left at, not the whole page.
     restore_view: bool,
     /// Commands the context menu asked the shell to run, by workflow id.
     commands: Vec<&'static str>,
+    /// The shell asked for the drawing to take the keyboard on the next frame.
+    take_keys: bool,
     /// A double click on a cross-reference note the shell should follow.
     note_jump: Option<NoteJump>,
     /// Where on the page the right click that opened the context menu was
@@ -223,6 +230,12 @@ pub struct SchematicView {
     /// A meter is out: a click on a pin places a lead and must not start a
     /// wire or move the selection.
     pub probing: bool,
+    /// The drawing is being worked, not edited (the live view): a press and drag moves no
+    /// object. A drag from a pin still draws a wire, to repair one.
+    pub no_drag_edits: bool,
+    /// What is being worked on asks for a reading and the meter is not out: a click on a pin
+    /// says so instead of starting a wire (B7-609).
+    pub meter_wanted: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -291,9 +304,12 @@ pub struct SchematicView {
 const CONNECT_FLASH: Duration = Duration::from_millis(350);
 
 /// How long the mark of a refused click stays.
-const REFUSAL_SHOWN: Duration = Duration::from_millis(2500);
+const REFUSAL_SHOWN: Duration = Duration::from_millis(6000);
 /// The last part of that time over which the mark fades out.
 const REFUSAL_FADE: Duration = Duration::from_millis(150);
+
+/// What a click on a pin says while a reading is asked for and the meter is not out.
+const METER_FIRST: &str = "This step takes a reading: press Measure on the Live card first";
 
 /// Where a click was refused, why, and when.
 struct RefusalMark {
@@ -373,6 +389,56 @@ fn is_table(project: &novo_core::Project, text: novo_core::TextId) -> bool {
         .is_some_and(|s| s.kind == ShapeKind::Table)
 }
 
+/// The length of the shortest wire of `page` passing within `tolerance` of `at`.
+fn short_wire_under(
+    project: &novo_core::Project,
+    page: PageId,
+    at: Point,
+    tolerance: f64,
+) -> Option<f64> {
+    project
+        .page_contents(page)
+        .wires
+        .iter()
+        .filter_map(|&w| crate::geometry::wire_points(project, w))
+        .filter_map(|pts| {
+            let (mut near, mut length) = (false, 0.0);
+            for s in pts.windows(2) {
+                let (dx, dy) = (s[1].x - s[0].x, s[1].y - s[0].y);
+                let len2 = dx * dx + dy * dy;
+                let t = if len2 > 0.0 {
+                    (((at.x - s[0].x) * dx + (at.y - s[0].y) * dy) / len2).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                near |= (s[0].x + t * dx - at.x).hypot(s[0].y + t * dy - at.y) <= tolerance;
+                length += len2.sqrt();
+            }
+            near.then_some(length)
+        })
+        .min_by(f64::total_cmp)
+}
+
+/// Whether `at` is on the middle half of a wire no longer than four times `tolerance`: a
+/// wire that short is all within reach of the symbols at its ends (B7-226).
+fn short_wire_middle(
+    project: &novo_core::Project,
+    page: PageId,
+    at: Point,
+    tolerance: f64,
+) -> bool {
+    project.page_contents(page).wires.iter().any(|&w| {
+        let Some(pts) = crate::geometry::wire_points(project, w) else {
+            return false;
+        };
+        let length: f64 = pts.windows(2).map(|s| s[0].distance(s[1])).sum();
+        let ends = pts.first().zip(pts.last());
+        length <= 4.0 * tolerance
+            && short_wire_under(project, page, at, tolerance / 2.0).is_some()
+            && ends.is_some_and(|(a, b)| at.distance(*a).min(at.distance(*b)) >= length / 4.0)
+    })
+}
+
 fn point(v: Vec2) -> Point {
     Point::new(f64::from(v.x), f64::from(v.y))
 }
@@ -440,9 +506,11 @@ impl SchematicView {
             menu: None,
             status: None,
             goto: None,
+            page_key: None,
             left_views: Default::default(),
             restore_view: false,
             commands: Vec::new(),
+            take_keys: false,
             note_jump: None,
             menu_world: None,
             shortcuts: HashMap::new(),
@@ -453,6 +521,8 @@ impl SchematicView {
             yield_escape: false,
             swallow: false,
             probing: false,
+            no_drag_edits: false,
+            meter_wanted: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -618,6 +688,11 @@ impl SchematicView {
         self.restore_view = true;
     }
 
+    /// The command a page key just ran, so the shell can report it like any other.
+    pub fn take_page_key(&mut self) -> Option<&'static str> {
+        self.page_key.take()
+    }
+
     pub fn take_page_request(&mut self) -> Option<PageId> {
         self.goto.take()
     }
@@ -650,6 +725,12 @@ impl SchematicView {
         "terminal.strip_down",
         "terminal.strip_lowest",
     ];
+
+    /// The drawing takes the keyboard on the next frame, as a click on it would: after a button
+    /// outside it (a lesson card's Next) the learner's next key is meant for the drawing.
+    pub fn take_keyboard(&mut self) {
+        self.take_keys = true;
+    }
 
     /// The keys shown beside context-menu rows, by workflow id.
     pub fn set_shortcuts(&mut self, keys: HashMap<&'static str, String>) {
@@ -939,6 +1020,11 @@ impl SchematicView {
         changes
     }
 
+    /// Whether the right-click menu of the drawing is showing.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
+    }
+
     fn popup_open(&self) -> bool {
         self.insert.is_some() || self.rename.is_some() || self.menu.is_some()
     }
@@ -1023,6 +1109,9 @@ impl SchematicView {
         };
         self.pick_only.apply(scene, tool);
         let out = self.canvas.show(ui, scene.scene());
+        if out.cursor_raw.is_none() {
+            self.editor.pointer_left();
+        }
         self.band_count = out.band_count;
         if out.fingers {
             // Two fingers move the view: what one of them had begun is put
@@ -1059,7 +1148,8 @@ impl SchematicView {
         let response = out.response.clone();
         let rect = response.rect;
         self.rect = rect;
-        if response.clicked() || response.secondary_clicked() {
+        if response.clicked() || response.secondary_clicked() || std::mem::take(&mut self.take_keys)
+        {
             response.request_focus();
         }
         if self.grab_keys && ui.ctx().memory(|m| m.focused()).is_none() {
@@ -1086,7 +1176,52 @@ impl SchematicView {
             });
         }
         let zoom = self.canvas.viewport.zoom;
-        let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
+        let reach = |view: &Self, w: Option<Vec2>| {
+            let bare = w.is_some_and(|w| {
+                let tol = view
+                    .canvas
+                    .viewport
+                    .screen_to_world_len(view.canvas.pick_points());
+                // Wires are not in the scene's pick: a press on a wire line is the wire's
+                // (a click picks it for the wire commands), not a pin's from further off.
+                let on_wire = matches!(
+                    crate::geometry::target_at(
+                        document.project(),
+                        page,
+                        point(w),
+                        f64::from(view.canvas.pick_points().max(view.pin_radius()) / zoom),
+                    ),
+                    Some(crate::geometry::Target::Wire(..))
+                );
+                !on_wire
+                    && view
+                        .scene
+                        .as_ref()
+                        .is_some_and(|s| s.scene().pick(w, tol, zoom).is_none())
+            });
+            let radius = if bare {
+                PIN_RADIUS_OFF_SYMBOL * view.canvas.touch_scale()
+            } else {
+                view.pin_radius()
+            };
+            // On a short wire the two pins' reach would cover all of it: keep the middle
+            // half for the wire (B7-226).
+            let short = w.and_then(|w| {
+                short_wire_under(
+                    document.project(),
+                    page,
+                    point(w),
+                    f64::from(view.canvas.pick_points() / zoom),
+                )
+            });
+            let radius = f64::from(view.canvas.pick_points().max(radius) / zoom);
+            short.map_or(radius, |length| radius.min(length / 4.0))
+        };
+        let tolerance = reach(self, out.cursor_raw);
+        // A new press while a drag still runs means its release was lost.
+        if ui.input(|i| i.pointer.primary_pressed()) {
+            self.drop_lost_drag();
+        }
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1099,6 +1234,7 @@ impl SchematicView {
                 .canvas
                 .viewport
                 .screen_to_world(Vec2::new(local.x, local.y));
+            let tolerance = reach(self, Some(w));
             self.editor.hover(document, page, point(w), tolerance);
             // A drag from a node starts a wire there; a node that is already selected,
             // Alt held, or a press held still for a moment before the drag moves it instead.
@@ -1107,11 +1243,14 @@ impl SchematicView {
                     .press_start_time()
                     .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
             });
-            let node_ok = self.editor.node_hovered().is_some_and(|j| {
-                !held
-                    && !ui.input(|i| i.modifiers.alt)
-                    && !self.selection().contains(&AnyId::Junction(j))
-            });
+            // Working the drawing, a drag still draws a wire from a pin (a repair), but it
+            // does not take hold of a node.
+            let node_ok = !self.no_drag_edits
+                && self.editor.node_hovered().is_some_and(|j| {
+                    !held
+                        && !ui.input(|i| i.modifiers.alt)
+                        && !self.selection().contains(&AnyId::Junction(j))
+                });
             if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
@@ -1180,6 +1319,7 @@ impl SchematicView {
             && !self.swallow
             && !self.editor.tool_active()
             && !self.editor.dragging()
+            && !self.no_drag_edits
             && let Some(o) = ui.input(|i| i.pointer.press_origin())
             && let Some(scene) = &self.scene
         {
@@ -1313,7 +1453,11 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && (self.canvas.additive || ui.input(|i| i.modifiers.shift || i.modifiers.command));
+            && (self.canvas.additive
+                || ui.input(|i| {
+                    let held = novo_canvas::selection::click_modifiers(i);
+                    held.shift || held.command
+                }));
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1350,6 +1494,19 @@ impl SchematicView {
             if !self.editor.key(document, EditorKey::StartFree, &selection) {
                 self.editor.leave_tool();
             }
+        } else if response.clicked_by(egui::PointerButton::Primary)
+            && !self.swallow
+            && self.meter_wanted
+            && matches!(self.editor.tool(), crate::tool::Tool::Select)
+            && self.editor.pin_hovered()
+            && let Some(at) = out.cursor_raw
+        {
+            self.refusal = Some(RefusalMark {
+                at,
+                reason: METER_FIRST.to_string(),
+                since: Instant::now(),
+                clash: None,
+            });
         } else if response.clicked_by(egui::PointerButton::Primary)
             && !self.swallow
             && !on_flag
@@ -1391,11 +1548,15 @@ impl SchematicView {
         }
 
         self.part_drag_step(document, &out, &response, ui);
+        // The button is up and no release was handled: the drag is lost.
+        if !ui.input(|i| i.pointer.primary_down()) {
+            self.drop_lost_drag();
+        }
         let wire_tol = self
             .canvas
             .viewport
             .screen_to_world_len(self.canvas.pick_points());
-        self.wire_parts(document, &out, &response);
+        self.wire_parts(document, page, &out, &response);
 
         // Keys, only while the drawing has the keyboard.
         let ctx = ui.ctx().clone();
@@ -1404,6 +1565,19 @@ impl SchematicView {
             .is_some_and(|id| id != response.id);
         let keyboard =
             !focus_elsewhere && !self.popup_open() && (response.has_focus() || response.hovered());
+        // Esc leaves the wire tool also from the lesson card: a click there takes the pointer and
+        // the focus off the drawing, and the card itself says "Press Esc to leave the wire tool".
+        if !keyboard
+            && !focus_elsewhere
+            && !self.yield_escape
+            && !self.popup_open()
+            && !egui::Popup::is_any_open(&ctx)
+            && !ctx.text_edit_focused()
+            && self.editor.wire_step().is_some()
+            && ctx.input_mut(|i| input::consume_plain_key(i, Key::Escape))
+        {
+            self.canvas.escape_with(Some(&mut Ladder(&mut self.editor)));
+        }
         if keyboard {
             self.handle_keys(&ctx, document, page, &out, rect);
         }

@@ -33,7 +33,7 @@ impl Report for DeviceList {
 
     fn dependencies(&self) -> Dependencies {
         use EntityKind::*;
-        Dependencies::on(&[Device, Symbol, Page, Part, Terminal])
+        Dependencies::on(&[Device, Symbol, Page, Part, Terminal, CabinetPlacement])
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
@@ -41,6 +41,12 @@ impl Report for DeviceList {
         let with_original = project
             .devices()
             .any(|d| d.properties.contains_key(EPLAN_NAME_KEY));
+        // Once a plate is being laid out, a cabinet device that is on none of them has no place
+        // yet: "In the cabinet" would say it has (PW-B-220, as the check says).
+        let placed: std::collections::BTreeSet<_> = project
+            .all::<novo_core::CabinetPlacement>()
+            .map(|p| p.device)
+            .collect();
         // A project with every device in the cabinet has nothing to say here.
         let with_site = project
             .devices()
@@ -93,9 +99,15 @@ impl Report for DeviceList {
                 row.push(Cell::text(original));
             }
             if with_site {
-                row.push(Cell::text(
-                    novo_layout::site::site_of(project, device).0.label(),
-                ));
+                let site = novo_layout::site::site_of(project, device).0;
+                let unplaced = site == novo_layout::site::Site::Plate
+                    && !placed.is_empty()
+                    && !placed.contains(&device.id);
+                row.push(Cell::text(if unplaced {
+                    "Not placed on a plate"
+                } else {
+                    site.label()
+                }));
             }
             section.push(row, vec![device.id.into()]);
         }

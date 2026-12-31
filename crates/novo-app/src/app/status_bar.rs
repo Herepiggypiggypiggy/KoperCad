@@ -35,8 +35,12 @@ fn split_lead(text: &str) -> (&str, Option<&str>) {
         .filter_map(|m| text.find(m))
         .min();
     let mut lead = cut.map_or(text, |i| &text[..i]);
+    // A single word before the colon is a tag ("=A1+CAB-F1"): cutting there would leave
+    // the bar with the device and none of what is wrong with it.
     if lead.split_whitespace().count() > 8
-        && let Some(i) = lead.find(": ")
+        && let Some((i, _)) = lead
+            .match_indices(": ")
+            .find(|(i, _)| lead[..*i].split_whitespace().count() > 1)
     {
         lead = &lead[..i];
     }
@@ -76,6 +80,14 @@ impl NovoApp {
             super::dock::ToolHint::default()
         };
         let selection = self.selection_summary();
+        let selected = self.selected_symbol();
+        let from_jump = message.as_ref().is_some_and(|(text, _)| {
+            self.wb
+                .issue_ui
+                .jumped
+                .as_ref()
+                .is_some_and(|(said, symbol)| said == text && Some(*symbol) == selected)
+        });
         let values = self.status_values();
         let zoom = self.status_zoom();
         let grid = self.status_grid();
@@ -143,9 +155,11 @@ impl NovoApp {
                     ui.scope(|ui| {
                         ui.set_max_width(room);
                         // A refusal, a step in progress and the rest of a
-                        // device outrank a message; only the tips
-                        // (empty page, pin under the pointer) give way to one.
-                        let hint = (tool.refused || !tool.tip || message.is_none())
+                        // device outrank a message; only the empty-page tip
+                        // gives way to one.
+                        // Just after a jump to a problem, its text stays up: the
+                        // selection's cross references would replace it.
+                        let hint = (tool.refused || (!tool.tip && !from_jump) || message.is_none())
                             .then_some(&tool.text)
                             .filter(|t| !t.is_empty());
                         // Words only: the triangle is the flag, so this adds no second one.
@@ -261,7 +275,11 @@ impl NovoApp {
                             ))
                             .fill(crate::theme::ui_palette().control)
                             .small();
-                            if ui.add(button).on_hover_text(&chip.hover).clicked() {
+                            let response = ui.add(button).on_hover_text(&chip.hover);
+                            if chip.command == "revision.unlock_page" {
+                                spots.push(("status.page_locked", response.rect, "Page locked"));
+                            }
+                            if response.clicked() {
                                 run = Some(chip.command);
                             }
                         }
@@ -275,7 +293,12 @@ impl NovoApp {
             self.anchor(id, rect, label);
         }
         if let Some(ask) = sim_ask {
+            let was_on = self.cabinet.heat.on;
             super::sim::chip::apply(&mut self.cabinet.heat, ask);
+            // "Run heat" and "Show heat" turn Heat on as the command does.
+            if self.cabinet.heat.on && !was_on {
+                self.learn_command("heat.toggle");
+            }
         }
         // A refusal is a triangle at the top left of the canvas, not a card.
         self.sync_tool_refusal(tool.refused, &tool.text);
@@ -492,8 +515,18 @@ impl NovoApp {
         // Not while a fault lesson keeps its fault hidden: the chip would give it away.
         // Also with the live view off: Shift+L leaves your own defects in, and nothing else
         // on screen then says so.
+        // A protective device that tripped on a fault is not a second injected defect.
+        let tripped: Vec<_> = self
+            .wb
+            .live
+            .protect
+            .bench
+            .tripped_tags()
+            .iter()
+            .map(|tag| super::protect_live::trip_defect(tag))
+            .collect();
         if !self.wb.live.defects.any_masked()
-            && let Some((count, first)) = self.wb.live.defects.summary()
+            && let Some((count, first)) = self.wb.live.defects.summary_without(&tripped)
         {
             // A lesson's hidden fault is not "injected" by the learner: the chip must not give
             // away that someone planted it.
@@ -658,6 +691,19 @@ mod tests {
         let (lead, rest) = split_lead(text);
         assert_eq!(lead, "Live potentials");
         assert!(rest.is_some());
+    }
+
+    #[test]
+    fn a_problem_message_is_not_cut_back_to_the_device_tag() {
+        let text = "=A1+CAB-F1: breaking capacity not known: the stored 6 kA is a planning \
+                    estimate and is not counted (planning value)";
+        let (lead, rest) = split_lead(text);
+        assert_eq!(lead, "=A1+CAB-F1: breaking capacity not known");
+        assert!(rest.is_some());
+        let (lead, _) = split_lead(
+            "=A1+CAB-K1: the coil voltage does not match the control supply of this circuit (x)",
+        );
+        assert!(lead.contains("coil voltage"));
     }
 
     #[test]

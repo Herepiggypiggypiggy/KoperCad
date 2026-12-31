@@ -116,11 +116,11 @@ id = "ranked"
 title = "Read the ranked list"
 title_nl = "Lees de ranglijst"
 text = """
-The headline says what wins, then **Now** gives the margin to the limit, the devices over it and the hottest air. Each fix is a card, best first: **clears every limit**, **gains N K**, or "within the model's noise", a gain too small to rely on.
+The headline says what wins, then **Now** gives the margin to the limit, the devices over it and the hottest air. Each fix is a card, best first: **clears every limit**, **only +N K to spare** (under 5 K, check it in 3D), **gains N K**, or "within the model's noise", too small to count.
 Under each name stands the effort: cut-outs and fans to wire, devices to move, or a different enclosure.
 """
 text_nl = """
-De kop zegt wat wint, daarna geeft **Now** de marge tot de grens, de componenten erboven en de heetste lucht. Elke oplossing is een kaart, beste eerst: **clears every limit**, **gains N K**, of "within the model's noise", een winst te klein om op te vertrouwen.
+De kop zegt wat wint, **Now** geeft de marge tot de grens, de componenten erboven en de heetste lucht. Elke oplossing is een kaart, beste eerst: **clears every limit**, **only +N K to spare** (onder 5 K: zie 3D), **gains N K**, of "within the model's noise", te klein.
 Onder elke naam staat de inspanning: gaten en ventilatoren om aan te sluiten, componenten om te verplaatsen, of een andere kast.
 """
 

@@ -14,7 +14,7 @@ use novo_core::{
 use crate::catalog::{Catalog, CatalogPart, PartKey};
 use crate::fit::{DeviceNeed, Fit, PartFacts, Role, fit};
 use crate::rating::Sizing;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// How a part is assigned to a device that may already have parts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -454,6 +454,12 @@ pub fn missing_parts(project: &Project) -> Vec<AnyId> {
     let mut terminals: Vec<(String, TerminalId)> = project
         .terminals()
         .filter(|t| terminal_part(project, t.id).is_none())
+        // A strip whose cable lands on a device directly (no block holds it) needs no block.
+        .filter(|t| {
+            !project
+                .device(t.strip)
+                .is_some_and(|d| d.properties.contains_key(novo_terminals::DIRECT_CONNECTION))
+        })
         .map(|t| {
             let name = project
                 .terminal_designation(t.id)
@@ -495,6 +501,21 @@ pub fn suggest_for_device<'c>(
         .collect()
 }
 
+/// [`suggest_for_device`] knowing the loads, see [`suggestions_for_device_loaded`].
+pub fn suggest_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<&'c CatalogPart> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, loads)
+        .into_iter()
+        .map(|s| s.part)
+        .collect()
+}
+
 /// [`suggest_for_device`] with the match of each part. Without a query the
 /// parts rank by [`Fit`] (kind of device, coil voltage, rating); a part of a
 /// different kind (a fuse holder for a breaker) stays in the list, last,
@@ -508,14 +529,42 @@ pub fn suggestions_for_device<'c>(
     query: &str,
     limit: usize,
 ) -> Vec<Suggestion<'c>> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, &BTreeMap::new())
+}
+
+/// [`suggestions_for_device`] knowing the current each device has to carry
+/// (`novo_checks::motor_loads`): a device that states no rating itself is
+/// sized for the motor behind it, so a protector whose setting range misses
+/// that current ranks below the ones that cover it.
+pub fn suggestions_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<Suggestion<'c>> {
     let Some(device) = project.device(device) else {
         return Vec::new();
+    };
+    let need = DeviceNeed::of(project, device);
+    let sized;
+    let device = match loads.get(&device.id).filter(|_| {
+        crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+    }) {
+        Some(&amps) => {
+            let mut copy = device.clone();
+            copy.properties
+                .insert("current_a".into(), novo_core::Value::Float(amps));
+            sized = copy;
+            &sized
+        }
+        None => device,
     };
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
     };
-    let need = DeviceNeed::of(project, device);
     let rate = |part: &'c CatalogPart| Suggestion {
         fit: fit(part, &need, device),
         part,
@@ -535,7 +584,7 @@ pub fn suggestions_for_device<'c>(
     }
     if !searching {
         // Stable: equal matches keep the catalog's order.
-        hits.sort_by_key(|h| std::cmp::Reverse(h.fit.percent));
+        hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
     }
     hits.truncate(limit);
     hits
@@ -560,9 +609,15 @@ pub fn suggest_for_terminal<'c>(
         .filter(|p| is_terminal_block(p))
         .collect();
     // A stable sort keeps the catalog's ranking within each group.
-    blocks.sort_by_key(|p| terminal_kind_of(p) != terminal.kind);
+    blocks.sort_by_key(|p| (terminal_kind_of(p) != terminal.kind, is_high_current(p)));
     blocks.truncate(limit);
     blocks
+}
+
+/// A high-current terminal block: the rare one, so it is offered after the
+/// usual blocks however its type sorts.
+fn is_high_current(part: &CatalogPart) -> bool {
+    part.keywords.iter().any(|k| k == "high current")
 }
 
 /// The project part's catalog entry (by manufacturer and order number).
@@ -750,6 +805,18 @@ pub fn propose_parts<'c>(
     project: &Project,
     devices: Option<&[DeviceId]>,
 ) -> Vec<PartProposal<'c>> {
+    propose_parts_for(catalog, project, devices, &BTreeMap::new())
+}
+
+/// [`propose_parts`] with the current each device has to carry as the drawing
+/// shows it (`novo_checks::motor_loads`): a contactor or overload relay that
+/// states nothing itself is still sized for the motor behind it.
+pub fn propose_parts_for<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    devices: Option<&[DeviceId]>,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<PartProposal<'c>> {
     let mut list: Vec<&Device> = match devices {
         Some(ids) => ids.iter().filter_map(|&id| project.device(id)).collect(),
         None => project.devices().collect(),
@@ -764,6 +831,17 @@ pub fn propose_parts<'c>(
                 return None;
             }
             let need = DeviceNeed::of(project, device);
+            let loaded = loads.get(&device.id).filter(|_| {
+                crate::rating::is_rated(need.role)
+                    && crate::rating::demand(device, need.role).is_none()
+            });
+            let with_load = loaded.map(|&amps| {
+                let mut copy = device.clone();
+                copy.properties
+                    .insert("current_a".into(), novo_core::Value::Float(amps));
+                copy
+            });
+            let to_size = with_load.as_ref().unwrap_or(device);
             let mut candidates: Vec<PartCandidate> = catalog
                 .suggest(code, "", usize::MAX)
                 .into_iter()
@@ -776,7 +854,7 @@ pub fn propose_parts<'c>(
                         .or_insert_with(|| PartFacts::of(part));
                     let (mut confidence, mut reason) = judge(facts, &need)?;
                     let mut size_unchecked = false;
-                    match crate::rating::sizing(part, device, need.role) {
+                    match crate::rating::sizing(part, to_size, need.role) {
                         // Too small, or a range that misses: not a worse
                         // choice, a wrong one.
                         Sizing::TooSmall(_) => return None,
@@ -790,6 +868,12 @@ pub fn propose_parts<'c>(
                             reason = format!("{reason}; {why}");
                         }
                         Sizing::Unchecked(_) => {}
+                    }
+                    // Behind a motor, a part of a related kind that states no
+                    // rating (an auxiliary relay for a power contactor) is
+                    // not an answer.
+                    if loaded.is_some() && size_unchecked && confidence == Confidence::Unsure {
+                        return None;
                     }
                     Some(PartCandidate {
                         part,

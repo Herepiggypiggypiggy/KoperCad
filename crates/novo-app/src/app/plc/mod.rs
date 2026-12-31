@@ -21,6 +21,7 @@ pub(in crate::app) mod list;
 pub(in crate::app) mod plant;
 pub(in crate::app) mod run;
 pub(in crate::app) mod style;
+pub(in crate::app) mod workbench;
 
 /// How far right of its signal a channel is drawn, in millimetres.
 const CHANNEL_OFFSET: f64 = 50.0;
@@ -34,6 +35,11 @@ fn channel_symbol(kind: ChannelType) -> &'static str {
         ChannelType::AnalogInput => "iec/plc/analog_input",
         ChannelType::AnalogOutput => "iec/plc/analog_output",
     }
+}
+
+/// Whether the project has no PLC card to write a PLC file from.
+pub(super) fn has_no_cards(project: &novo_core::Project) -> bool {
+    cards(project).is_empty()
 }
 
 impl NovoApp {
@@ -132,11 +138,11 @@ impl NovoApp {
         let Some(&card) = free.iter().find(named) else {
             let text = match target {
                 Some(t) => format!(
-                    "No card or station `{t}` has a free {} channel. Add one with: add card",
+                    "No card or station `{t}` has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
                 None => format!(
-                    "No PLC card has a free {} channel. Add one with: add card",
+                    "No PLC card has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
             };

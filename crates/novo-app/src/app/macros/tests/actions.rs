@@ -811,6 +811,33 @@ fn a_ghost_lands_with_its_origin_on_the_grid_and_says_when_the_sheet_moved_it() 
     assert!(moved);
 }
 
+/// PW-A-030: every starter clicked low on an empty A3 page, the motor's circle
+/// included, lands inside the frame.
+#[test]
+fn a_starter_held_low_on_the_page_stays_inside_the_frame() {
+    use crate::app::macros::actions::ghost_landing;
+    use novo_workflow::macro_place::definition_bounds;
+    let dir = tempfile::tempdir().unwrap();
+    let library = MacroLibrary::new(dir.path().join("Macros"), "user");
+    library.install_standard().unwrap();
+    let motor = |name: &str| {
+        let path = library.search(name)[0].path.clone();
+        definition_bounds(&library.load(&path).unwrap().definition)
+    };
+    for name in ["Autotransformer starter", "Motor starter DOL"] {
+        let bounds = motor(name);
+        for at_y in [99.0, 101.0, 103.0, 250.0] {
+            let at = novo_core::Point::new(140.0, at_y);
+            let (origin, _) = ghost_landing(at, bounds, Some((420.0, 297.0)), 4.0);
+            let bottom = origin.y + bounds.min.y + bounds.size.1;
+            assert!(
+                bottom <= 287.0 + 1e-6,
+                "{name} at y={at_y}: bottom {bottom}"
+            );
+        }
+    }
+}
+
 /// Walk finding (build 8): placing from a view at 25 % left it there, and a
 /// readable view that already holds the circuit stays put.
 #[test]

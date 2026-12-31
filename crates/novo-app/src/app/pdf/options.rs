@@ -46,6 +46,7 @@ pub(crate) fn style_of(choice: &PdfChoice) -> novo_canvas::model::ModelStyle {
             corner_half: 0.0,
             junction_min_px: 0.0,
             pin_joint_min_px: 0.0,
+            pin_numbers: true,
             ..Default::default()
         },
         _ => novo_pdf::print_style(),
@@ -518,6 +519,7 @@ impl NovoApp {
                 stamp: String::new(),
                 ..state.choice.clone()
             };
+            self.learn_command("export.print_preview");
             self.open_print_preview();
             if let Some(preview) = &mut self.wb.exports.print_preview {
                 preview.stamp_with(state.choice.stamp.clone());

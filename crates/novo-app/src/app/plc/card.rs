@@ -542,7 +542,7 @@ impl NovoApp {
         };
         let (rows, issues) = overview(doc.project(), library);
         let mut open = true;
-        let (mut add, mut renumber) = (false, false);
+        let (mut add, mut renumber, mut workbench) = (false, false, false);
         let mut mark = None;
         // Below the menu bar: egui's own default place covers the menu names.
         crate::app::panel::dialog(ctx, "PLC overview", [460.0, 0.0])
@@ -566,6 +566,7 @@ here or renumber the addresses.",
                     renumber = ui
                         .add_enabled(!rows.is_empty(), egui::Button::new("Renumber I/O..."))
                         .clicked();
+                    workbench = ui.button("PLC workbench").clicked();
                 });
                 ui.add_space(4.0);
                 let mut by_station: BTreeMap<&str, Vec<&CardRow>> = BTreeMap::new();
@@ -654,6 +655,9 @@ in the I/O list.",
         }
         if let Some((device, on)) = mark {
             self.set_safety_card(device, on);
+        }
+        if workbench {
+            self.open_plc_workbench();
         }
         if add {
             self.open_plc_card_dialog();

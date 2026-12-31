@@ -66,10 +66,12 @@ Laat een last zakken die met 8 Nm trekt tegen de rem van 10 Nm.
 """
 how = [
   "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "So that all the fields are in view, press the expand button at the top right of the window.",
   "Set Load assist Nm to 8 and press Enter. Press STO next to Drive stop.",
 ]
 how_nl = [
   "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zodat alle velden in beeld zijn, druk op de uitbreidknop rechtsboven in het venster.",
   "Zet Load assist Nm op 8 en druk op Enter. Druk op STO naast Drive stop.",
 ]
 manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."

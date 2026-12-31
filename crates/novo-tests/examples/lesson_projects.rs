@@ -9,8 +9,9 @@
 //! the diffable form `kopercad-cli json` writes. The drawings are the Gate 1
 //! motor starter (`novo_tests::motor_starter`) with a few edits, so they
 //! cannot drift from what the tests draw. Parts are illustrative catalogue
-//! entries, not a verified parts list. Run it again when the project JSON
-//! format moves.
+//! entries, not a verified parts list. A lesson test (`tests/lessons`) compares
+//! the stored files with what this writes, so change the drawing here, never in
+//! the JSON by hand, and run this again when the project JSON format moves.
 
 use std::path::{Path, PathBuf};
 
@@ -23,6 +24,18 @@ use novo_tests::motor_starter::{MotorStarter, motor_starter};
 type Build = fn(&mut Document, &MotorStarter) -> Result<()>;
 
 fn main() {
+    for (path, json) in projects() {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, &json).unwrap();
+        let again = Project::from_json(&std::fs::read_to_string(&path).unwrap());
+        assert!(again.is_ok(), "{} does not load back", path.display());
+        println!("{}", path.display());
+    }
+}
+
+/// Every sample project as `(file, contents)`.
+pub fn projects() -> Vec<(PathBuf, String)> {
+    let mut out = Vec::new();
     let root = lessons_dir();
     let lessons: [(&str, &str, Build, Option<Build>); 8] = [
         (
@@ -80,14 +93,10 @@ fn main() {
                 })
             })
             .expect("info");
-            let path = root.join(id).join(file);
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(&path, doc.project().to_json()).unwrap();
-            let again = Project::from_json(&std::fs::read_to_string(&path).unwrap());
-            assert!(again.is_ok(), "{} does not load back", path.display());
-            println!("{}", path.display());
+            out.push((root.join(id).join(file), doc.project().to_json()));
         }
     }
+    out
 }
 
 fn lessons_dir() -> PathBuf {
@@ -138,6 +147,15 @@ fn checks_start(doc: &mut Document, s: &MotorStarter) -> Result<()> {
     doc.transact("Lesson start", |tx| {
         let wire = wire_between(tx.project(), s.f3_sym, s.s0_sym);
         tx.remove(wire)?;
+        // The main circuit is filed under =A1+CAB, so no page of the lesson is unfiled. `tidy`
+        // leaves it open because the motor on it sits at +FLD (walk row R2B71-6).
+        let main = tx
+            .project()
+            .pages()
+            .find(|p| p.title == "Main circuit")
+            .map(|p| p.id);
+        let main = main.expect("the starter's main circuit page");
+        tx.update::<novo_core::Page>(main, |p| p.structure = tag("=A1+CAB"))?;
         let p = tx.project().clone();
         drop_part(tx, "S1", &p)
     })?;
@@ -186,7 +204,7 @@ fn macro_build(doc: &mut Document, finished: bool) -> Result<()> {
             (
                 "=A1+CAB-Q1",
                 "Motor protection breaker",
-                "iec/protection/fuse_3p",
+                "iec/protection/motor_protection_breaker",
                 true,
             ),
             (
@@ -339,7 +357,7 @@ fn revisions_start(_: &mut Document, _: &MotorStarter) -> Result<()> {
 /// breaker was renamed, then revision B was issued.
 fn revisions_end(doc: &mut Document, s: &MotorStarter) -> Result<()> {
     doc.transact("Lesson A", |tx| {
-        tx.issue_revision("A", "2026-10-01", "TV", "First issue")?;
+        tx.issue_revision("A", "2026-10-01", "AB", "First issue")?;
         Ok(())
     })?;
     doc.transact("Lesson end", |tx| {
@@ -347,7 +365,7 @@ fn revisions_end(doc: &mut Document, s: &MotorStarter) -> Result<()> {
         tx.update::<Device>(s.f3, |d| {
             d.description = "Control circuit breaker 2 A".into()
         })?;
-        tx.issue_revision("B", "2026-10-15", "TV", "Larger pump motor")?;
+        tx.issue_revision("B", "2026-10-15", "AB", "Larger pump motor")?;
         Ok(())
     })?;
     Ok(())
@@ -380,29 +398,13 @@ fn tidy(doc: &mut Document) -> Result<()> {
                 if (a.x - b.x).abs() < 1e-6 || (a.y - b.y).abs() < 1e-6 {
                     return None;
                 }
-                let dir = |e: &Endpoint| match e {
-                    Endpoint::Pin { symbol, pin } => p
-                        .symbol(*symbol)
-                        .and_then(|s| s.pins.get(usize::from(*pin)))
-                        .and_then(|pin| pin.direction),
-                    _ => None,
-                };
-                // A wire to a junction leaves the pin along its direction and meets the
-                // junction square on, so it never runs back over the wire that sits at the pin.
-                let vertical = |d: Option<novo_core::Direction>| {
-                    matches!(
-                        d,
-                        Some(novo_core::Direction::Up | novo_core::Direction::Down)
-                    )
-                };
+                // The starter's pins carry no direction; on these drawings every pin is on the
+                // top or bottom of its symbol. So a wire leaves a pin vertically towards a
+                // junction (running sideways it would cover the wire already at the pin) and
+                // otherwise arrives at its end from above or below.
                 let route = match (&w.from, &w.to) {
-                    (Endpoint::Pin { .. }, Endpoint::Junction { .. }) if vertical(dir(&w.from)) => {
-                        vec![Point::new(a.x, b.y)]
-                    }
-                    (Endpoint::Junction { .. }, Endpoint::Pin { .. }) if vertical(dir(&w.to)) => {
-                        vec![Point::new(b.x, a.y)]
-                    }
-                    _ => novo_editor::geometry::route(a, dir(&w.from), b, dir(&w.to)),
+                    (Endpoint::Pin { .. }, Endpoint::Junction { .. }) => vec![Point::new(a.x, b.y)],
+                    _ => vec![Point::new(b.x, a.y)],
                 };
                 Some((w.id, route))
             })

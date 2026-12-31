@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: release the change and hand it back (alu-313-cut-over)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-cut-over` (click_device -M1: the motor body, not its wires). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

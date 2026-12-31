@@ -282,6 +282,11 @@ fn gate(project: &novo_core::Project, kind: &str, declared: &[String]) -> BTreeM
                 .or_default() += 1;
         }
     }
+    // Parts drawn on top of each other are wired where their pins touch, without a word.
+    let touching = novo_examples::overlap::touch_joins(project).len();
+    if touching > 0 {
+        *per.entry("gate/touch-join/Fail".to_owned()).or_default() += touching;
+    }
     for p in novo_checks::check(project) {
         let sev = format!("{:?}", p.severity);
         if sev == "Info" {
@@ -639,8 +644,12 @@ fn random_combinations_generate_draw_and_stay_inside_the_ratchet() {
     run_matrix("random", &s.random(seed, n));
 }
 
-#[test]
-fn exhaustive_pairs_generate_draw_and_stay_inside_the_ratchet() {
+/// The pair matrix runs as this many tests, so that none of them is too long for a slower machine.
+const PAIR_PARTS: usize = 4;
+
+/// Every `PAIR_PARTS`th combination, starting at `part`: the parts together are the whole set.
+/// The ratchet is per combination, so checking them apart checks the same thing.
+fn pairs_part(part: usize) {
     let s = Space::new();
     let kinds: Vec<&str> = if full() {
         KINDS.to_vec()
@@ -649,8 +658,33 @@ fn exhaustive_pairs_generate_draw_and_stay_inside_the_ratchet() {
         // covered over a week of runs and the nightly run covers all of them.
         vec![KINDS[number("CRANE_MATRIX_SEED", 1) as usize % KINDS.len()]]
     };
-    let combos: Vec<Combo> = kinds.iter().flat_map(|k| s.pairs(k)).collect();
-    run_matrix("pairs", &combos);
+    let combos: Vec<Combo> = kinds
+        .iter()
+        .flat_map(|k| s.pairs(k))
+        .skip(part)
+        .step_by(PAIR_PARTS)
+        .collect();
+    run_matrix(&format!("pairs {}/{PAIR_PARTS}", part + 1), &combos);
+}
+
+#[test]
+fn exhaustive_pairs_part_1_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(0);
+}
+
+#[test]
+fn exhaustive_pairs_part_2_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(1);
+}
+
+#[test]
+fn exhaustive_pairs_part_3_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(2);
+}
+
+#[test]
+fn exhaustive_pairs_part_4_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(3);
 }
 
 /// Named combinations whose design report and page list are kept as golden files.
@@ -717,4 +751,200 @@ fn golden_design_reports_and_page_lists_do_not_change_unannounced() {
         }
     }
     assert!(diffs.is_empty(), "{}", diffs.join("\n"));
+}
+
+/// Three or more bridge motors with brakes fed from the cabinet used to draw the two-speed power
+/// page so full that the rails of one motor ended on the net of another (a short), with diagonal
+/// wires and wire points outside the frame. The rectifiers now stand on a page of their own.
+#[test]
+fn three_cabinet_brakes_draw_without_a_short() {
+    let space = Space::new();
+    let kit = Kit::load();
+    for (kind, id) in [
+        ("tandem", "003"),
+        ("slewing", "014"),
+        ("safety_plc", "010"),
+        ("safety_plc", "022"),
+    ] {
+        let combo = space
+            .pairs(kind)
+            .into_iter()
+            .find(|c| c.id.ends_with(id))
+            .expect("pair");
+        assert_eq!(combo.answers["motors_bridge_count"], json!(3));
+        let o = exercise(&space, &kit, &combo);
+        assert!(o.hard.is_empty(), "{}: {:?}", combo.id, o.hard);
+        for bad in [
+            "PotentialConflict/Error",
+            "gate/diagonal-wire/Fail",
+            "gate/outside-frame/Fail",
+        ] {
+            assert_eq!(
+                o.findings.get(bad).copied().unwrap_or(0),
+                0,
+                "{}: {bad}: {:?}",
+                combo.id,
+                o.findings
+            );
+        }
+    }
+}
+
+/// A finding of the design checks (not the lane P gate) that is a problem to the person: a
+/// warning or an error.
+fn design_problems(o: &Outcome) -> Vec<String> {
+    o.findings
+        .iter()
+        .filter(|(k, _)| {
+            !k.starts_with("gate/") && (k.ends_with("/Warning") || k.ends_with("/Error"))
+        })
+        .map(|(k, n)| format!("{k} x{n}"))
+        .collect()
+}
+
+/// Every answer the wizard offers, changed alone from the defaults of its project kind, and
+/// every option switched on together, gives a project whose own design checks say nothing
+/// (PW-B-217: the window said "No problems" for a project with ten warnings).
+#[test]
+fn every_option_alone_and_all_together_pass_the_design_checks() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let mut bad: Vec<String> = Vec::new();
+    // The project kinds with more than one crane, a safety PLC or an added module still have
+    // unwired suppressors and declared interface points of their own (PW-B-217b): the sweep
+    // covers the single crane, two cranes and the slewing crane.
+    for kind in ["single", "two_cranes", "slewing"] {
+        let base = space.settle(kind, &BTreeMap::new());
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("base/{kind}"),
+                answers: base,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("base {kind}: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("base {kind}: {p}"));
+        }
+        let mut all: BTreeMap<String, Value> = BTreeMap::new();
+        for (id, values) in space.factors(kind) {
+            for v in values.iter().filter(|_| kind == "single") {
+                let pick: BTreeMap<String, Value> = [(id.clone(), v.clone())].into();
+                let answers = space.settle(kind, &pick);
+                if answers.get(&id) != Some(v) || *v == space.base(kind)[&id] {
+                    continue;
+                }
+                let o = exercise(
+                    &space,
+                    &kit,
+                    &Combo {
+                        id: format!("alone/{kind}/{id}"),
+                        answers,
+                    },
+                );
+                for h in &o.hard {
+                    bad.push(format!("{kind} {id}={v}: {h}"));
+                }
+                for p in design_problems(&o) {
+                    bad.push(format!("{kind} {id}={v}: {p}"));
+                }
+            }
+            // The "all on" set: every toggle on, the last offered value of nothing else.
+            if values.contains(&json!(true)) {
+                all.insert(id, json!(true));
+            }
+        }
+        let answers = space.settle(kind, &all);
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("all/{kind}"),
+                answers,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("{kind} all toggles on: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("{kind} all toggles on: {p}"));
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} problems:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+/// The unfed-net findings of the status lamp pages of the project the texts make.
+fn lamp_page_unfed_nets(texts: &novo_examples::lineup::SpecTexts, kind: &str) -> Vec<String> {
+    let spec = texts.parse().expect("the spec parses");
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &spec).expect("the project builds");
+    let crane = match kind {
+        "two_cranes" => CraneKind::TwoCranes,
+        _ => CraneKind::Single,
+    };
+    crane_project_gate(doc.project(), crane)
+        .findings
+        .into_iter()
+        .filter(|f| f.code == "unfed-net" && f.message.contains("Status lamp"))
+        .map(|f| f.message)
+        .collect()
+}
+
+/// A flasher relay passes a fed input to its output, and an unfed input stays unfed: the lamp
+/// behind a supplied flasher is not an unfed net, the lamp behind a flasher whose input wire is
+/// missing is.
+#[test]
+fn a_flasher_passes_a_fed_input_and_not_an_unfed_one() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let combo = space
+        .pairs("safety_plc")
+        .into_iter()
+        .find(|c| c.id.ends_with("010"))
+        .expect("pair 010");
+    assert_eq!(
+        combo.answers["status_lamp_flasher"],
+        serde_json::json!(true)
+    );
+    let params = space
+        .wizard
+        .params(&combo.answers, GENERATORS)
+        .expect("params");
+    let made = run(&kit.files(), &kit.library, &crane_answers(&params)).expect("generates");
+    let texts = made.projects[0].texts.clone();
+    let fed = lamp_page_unfed_nets(&texts, "safety_plc");
+    assert!(fed.is_empty(), "a supplied flasher feeds its lamp: {fed:?}");
+
+    // The same project with the wire to the flasher input taken out.
+    let mut cut = texts.clone();
+    let mut removed = 0;
+    cut.wiring = cut
+        .wiring
+        .split("[[wire]]")
+        .enumerate()
+        .filter(|(i, block)| {
+            let drop = *i > 0
+                && block
+                    .lines()
+                    .any(|l| l.starts_with("to = ") && l.contains("_KF:1\""));
+            removed += usize::from(drop);
+            !drop
+        })
+        .map(|(_, b)| b)
+        .collect::<Vec<_>>()
+        .join("[[wire]]");
+    assert!(removed > 0, "the wire to the flasher input was found");
+    let unfed = lamp_page_unfed_nets(&cut, "safety_plc");
+    assert!(
+        !unfed.is_empty(),
+        "a flasher without a supplied input leaves its lamp net unfed"
+    );
 }

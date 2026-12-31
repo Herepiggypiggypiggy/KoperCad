@@ -1,0 +1,37 @@
+@title The plate strip says its warning count is this plate's (1366x768)
+@area Learn
+@sizes 1366x768
+@auto_next
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 30
+click_text "Next"
+wait 20
+try click_text "Next"
+wait 20
+expect "Drag a device onto the plate"
+drag 80 182 441 201
+wait 60
+try click_text "Next"
+wait 20
+expect "Turn it"
+click 441 201
+wait 8
+key r
+wait 60
+try click_text "Next"
+wait 20
+expect "Make a mistake on purpose"
+shot 01-before-k1
+drag 80 182 504 197
+wait 90
+expect "Read what is wrong"
+# The strip counts this plate, the top bar the whole project (B7-104).
+expect "On this plate:"
+shot 02-on-this-plate
+check_layout

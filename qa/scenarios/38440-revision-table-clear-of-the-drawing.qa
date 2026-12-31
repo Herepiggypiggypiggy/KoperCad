@@ -1,0 +1,40 @@
+@title Revision table stands clear of the drawing
+@area Revisions
+@sizes 1366x768 1920x1080
+# PW-A-061: the revision table was drawn above the title block over whatever stood there.
+# A note is put in that place, then a revision is issued: the table goes beside the title block.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Fit whole sheet
+wait 8
+key Enter
+wait 15
+click_text "Text" Button
+wait 8
+click_sheet 330 244
+wait 8
+text KEEP THIS CLEAR
+key Enter
+wait 8
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text issue First issue
+wait 4
+key Enter
+wait 10
+click_text "Issue A" Button
+wait 20
+key ctrl+k
+wait 6
+text Fit whole sheet
+wait 8
+key Enter
+wait 15
+shot table-clear
+check_layout

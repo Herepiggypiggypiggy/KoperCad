@@ -110,13 +110,23 @@ pub struct Settings {
     pub tools_left: bool,
     /// Whether the tool rail shows icon, name and key (the button at its foot).
     pub rail_expanded: bool,
-    /// The interface size in percent: 100 (empty or 0), 125, 150 or 200,
+    /// The interface size in percent: 90, 100 (empty or 0), 125, 150 or 200,
     /// on top of the system's own scaling.
     pub ui_scale: u32,
+    /// The smallest text on the drawing, in screen points: 11 or 13; empty
+    /// or 0 is the standard 9.
+    pub text_floor: u32,
+    /// Draw moving things (fans, live flow, the 3D spin) half as often.
+    pub light_animation: bool,
+    /// How long the pointer rests before a tooltip opens: `"quick"`,
+    /// `"slow"` or empty (the standard half second).
+    pub tooltip_wait: String,
     /// The optional Claude assistant (off until the person turns it on).
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
     pub hide_status_bar: bool,
+    /// The one-time pointer to Touch layout has been shown.
+    pub touch_hint_seen: bool,
     /// The workspace shown when the app last ran (`Workspace::id`),
     /// reopened with the project when it is available again
     /// (docs/design/workspaces.md §4.1).
@@ -141,6 +151,9 @@ pub struct Settings {
     /// macro browser lists it beside the person's own macros and offers
     /// newer revisions of macros a project was built from.
     pub company_macros: Option<PathBuf>,
+    /// The name commissioning decisions are recorded under, as the person typed
+    /// it. Empty until they do: the login name is never filled in for them.
+    pub commissioning_name: String,
     /// The start of the name a new page group gets (`G` makes `=G1`) in a
     /// project with no group to continue. Empty: the default.
     pub group_prefix: String,
@@ -504,13 +517,33 @@ impl Settings {
         novo_theme::ThemeChoice::from_id(&self.appearance_theme)
     }
 
-    /// The interface scale as a factor: 1.0, 1.25, 1.5 or 2.0.
+    /// The interface scale as a factor: 0.9, 1.0, 1.25, 1.5 or 2.0.
     pub fn ui_scale_factor(&self) -> f32 {
         match self.ui_scale {
+            90 => 0.9,
             125 => 1.25,
             150 => 1.5,
             200 => 2.0,
             _ => 1.0,
+        }
+    }
+
+    /// The seconds the pointer rests before a tooltip opens.
+    pub fn tooltip_delay(&self) -> f32 {
+        match self.tooltip_wait.as_str() {
+            "quick" => 0.15,
+            "slow" => 1.5,
+            _ => 0.5,
+        }
+    }
+
+    /// The smallest text on the drawing in screen points: smaller labels are
+    /// enlarged to it, or hidden by priority when there is no room.
+    pub fn text_floor_px(&self) -> f32 {
+        match self.text_floor {
+            11 => 11.0,
+            13 => 13.0,
+            _ => novo_canvas::declutter::MIN_TEXT_PX,
         }
     }
 

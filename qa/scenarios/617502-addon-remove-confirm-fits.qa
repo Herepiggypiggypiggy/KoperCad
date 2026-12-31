@@ -1,0 +1,23 @@
+@title Add-ons window: the Remove confirm has its own row and covers no other button
+@area Add-ons
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-068: with a version to roll back to, "Keep it" was drawn over "Show folder".
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/demo-tools-0.1.0.kcaddon
+install_addon qa/fixtures/addons/demo-tools-0.2.0.kcaddon
+key ctrl+k
+wait 6
+text Add-ons
+wait 8
+key Enter
+wait 20
+expect "Roll back to 0.1.0"
+click_text "Remove"
+wait 6
+expect "Remove for good"
+expect "Keep it"
+expect "Show folder"
+shot confirm
+check_layout

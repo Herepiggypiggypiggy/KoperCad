@@ -1,0 +1,24 @@
+@title A motor behind a drive is judged with the drive as its starting method
+@area Checks
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The pump motors run behind drives, yet Motor starters marked Direct on line for them (B7-1095).
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: pump station
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text Calculations
+wait 6
+key Enter
+wait 30
+click_text "Motor starters"
+wait 8
+expect "which starts it"
+shot starters
+check_layout

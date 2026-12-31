@@ -55,10 +55,10 @@ id = "describe"
 title = "Describe the pump and place it"
 title_nl = "Beschrijf de pomp en plaats hem"
 text = """
-Describe a dosing pump as a Load with the three starting pins L1, N and PE and typed figures, keep it in this project and place it on the page.
+Describe a dosing pump as a Load with the three starting pins L1, N and PE and typed figures, keep it in this project and place it on the page. The page shows only the tag and the pins; the name Dosing pump is in the Inspector.
 """
 text_nl = """
-Beschrijf een doseerpomp als Load met de drie beginpinnen L1, N en PE en getypte gegevens, bewaar hem in dit project en plaats hem op de pagina.
+Beschrijf een doseerpomp als Load met de drie beginpinnen L1, N en PE en getypte gegevens, bewaar hem in dit project en plaats hem op de pagina. De pagina toont alleen de tag en de pinnen; de naam Dosing pump staat in de Inspector.
 """
 how = [
   "Type Dosing pump under Name and pick Load (consumes energy) under Kind. Keep the pins L1, N and PE.",
@@ -91,9 +91,11 @@ Selecteer de pomp. De Inspector toont de 12 W, de 230 V en de 0,8 A die je typte
 """
 how = [
   "Press **Esc** to stop placing, then click the pump on the page and look at the Inspector.",
+  "If the 12 W, 230 V and 0.8 A are not in view, open All properties and Calculation inputs in the Inspector and scroll down.",
 ]
 how_nl = [
   "Druk op **Esc** om te stoppen met plaatsen en klik dan op de pomp op de pagina en kijk naar de Inspector.",
+  "Staan de 12 W, 230 V en 0.8 A niet in beeld, open dan All properties en Calculation inputs in de Inspector en scroll omlaag.",
 ]
 hints = [
   "The figures are in the Inspector under the tag.",

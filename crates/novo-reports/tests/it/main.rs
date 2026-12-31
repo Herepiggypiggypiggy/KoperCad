@@ -7,6 +7,7 @@ mod autopilot_entry;
 mod autopilot_rules;
 mod bench;
 mod cable_schedule;
+mod cut_lengths;
 mod defaults;
 mod designer;
 mod diagrams;

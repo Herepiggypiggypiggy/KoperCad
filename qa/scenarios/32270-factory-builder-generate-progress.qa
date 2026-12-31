@@ -1,0 +1,41 @@
+@title Factory builder: Generate draws in the background with progress, and Cancel leaves nothing half made
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+wait 10
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+shot empty
+click_text "Water treatment and bottling"
+wait 30
+click_text "Use this"
+wait 30
+expect "13 machines"
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait_text "Drawing " 30
+shot progress
+click_text "Cancel"
+wait 10
+expect "Cancelled: nothing was added"
+shot cancelled
+click_text "Generate…"
+wait 10
+expect "already has"
+click_text "Add to this project"
+wait_text "Generated:" 240
+shot generated
+check_layout

@@ -16,5 +16,5 @@ answer_dialog qa/fixtures/parts/not-text.csv
 key Return
 wait 40
 shot failed-eplan-import
-expect "EPLAN parts not read"
+expect "CAD parts export not read"
 check_layout

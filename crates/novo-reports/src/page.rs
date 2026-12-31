@@ -150,7 +150,12 @@ pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
         }
         let mut start = 0;
         loop {
-            let end = (start + per_page).min(s.rows.len());
+            let mut end = (start + per_page).min(s.rows.len());
+            // Pull the page break up so a kept tail (sign-off rows) never stands alone.
+            let left = s.rows.len() - end;
+            if left > 0 && left < s.keep_tail && end - start > s.keep_tail - left {
+                end -= s.keep_tail - left;
+            }
             pages.push(ReportPage {
                 number: pages.len() + 1,
                 count: 0,
@@ -281,7 +286,7 @@ impl PageLayout {
 /// Average width of a character as a fraction of the text height, set a bit
 /// high (capitals, digits and bold are wider than the average) so an estimate
 /// errs on the side of room.
-const CHAR_EM: f64 = 0.6;
+pub(crate) const CHAR_EM: f64 = 0.6;
 
 /// The same for a bold column header, which the renderers draw wider than
 /// the estimate above ("Route length mm" was cut to "Route length..." at 0.6).

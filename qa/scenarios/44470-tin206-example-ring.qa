@@ -1,0 +1,84 @@
+@title the PLC window scrolled away: Example comes into view with its ring (PC2-291), 1366x768
+@sizes 1366x768
+@area Learn
+key ctrl+k
+wait 4
+text "Write a program: from a jog to a seal-in"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "A button has no memory"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-program
+expect "Open the PLC program window"
+shot 02-open-program-card
+key ctrl+k
+wait 4
+text "Simulate PLC program"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-program-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 write-jog
+expect "Write the shortest program"
+shot 03-write-jog-card
+click_anchor plc.text
+wait 10
+text "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;"
+wait 6
+wait 12
+shot 03-write-jog-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 run-jog
+expect "Run it"
+shot 04-run-jog-card
+click_anchor plc.run
+wait 10
+wait 12
+shot 04-run-jog-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 predict-jog
+expect "What will the contactor do?"
+shot 05-predict-jog-card
+click_text "On while held, off the moment you let go" Button
+wait 8
+wait 12
+shot 05-predict-jog-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 try-jog
+expect "Try it"
+shot 06-try-jog-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+scroll 1200 600 -900
+wait 8
+try click_text "Skip step"
+wait 25
+shot 06-try-jog-after
+check_layout
+note step 7 load-seal-in
+expect "Load the seal-in program"
+shot 07-load-seal-in-card
+click_anchor plc.example
+wait 10
+wait 12
+shot 07-load-seal-in-after
+check_layout
+try click_text "Next"
+wait 12

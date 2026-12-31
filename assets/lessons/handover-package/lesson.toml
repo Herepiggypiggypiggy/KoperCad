@@ -12,7 +12,7 @@ minutes = 8
 topics = ["handover", "print preview", "plot set", "pdf", "customer"]
 needs = ["pdf-export", "standards-check"]
 next = ["alu-312-walk"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 title_nl = "Draag het project over aan de klant"
 summary_nl = "Bekijk vooraf wat er print, bewaar plotsets en schrijf een map met tekeningen, lijsten, revisies, inbedrijfstelling en veiligheid, nadat het programma heeft gezegd wat er nog openstaat."
 
@@ -57,8 +57,8 @@ solve = [ { command = "export.print_preview" } ]
 id = "plot-sets"
 title = "A plot set is a named way to print"
 title_nl = "Een plotset is een benoemde manier van printen"
-text = "A **plot set** keeps a choice of pages with its own paper and scale: for example “A3 full set” and “A4 control circuit only”. Sets are kept with the project, and **Save every plot set** writes one PDF per set. The handover package writes each of them too."
-text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en schaal: bijvoorbeeld “A3 volledige set” en “A4 alleen sturing”. Sets worden met het project bewaard en **Save every plot set** schrijft een pdf per set. Het overdrachtspakket schrijft ze ook allemaal."
+text = "A **plot set** keeps a choice of pages with its own paper and scale: for example “A3 full set” and “A4 control circuit only”. Sets are saved on this computer for this project file, not inside it, and **Save every plot set** writes one PDF per set. The handover package writes each of them too."
+text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en schaal: bijvoorbeeld “A3 volledige set” en “A4 alleen sturing”. Sets worden op deze computer bij dit projectbestand bewaard, niet erin, en **Save every plot set** schrijft een pdf per set. Het overdrachtspakket schrijft ze ook allemaal."
 
 [[step]]
 id = "scale"
@@ -99,12 +99,12 @@ id = "ask"
 title = "Read the question"
 title_nl = "Lees de vraag"
 text = """
-The question lists each open error or warning with a **Show** link that jumps to it. {ui:handover.fix} closes the question and opens the Issues list. {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
-That is deliberate: an honest package beats a clean-looking one.
+The question lists each open error or warning with a **Show** link that jumps to it. {ui:handover.fix} closes the question and opens the Issues list (empty here, because this lesson keeps the design checks quiet). {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
+That is deliberate: an honest package beats a clean-looking one. If you press Fix these first, ask again with Ctrl+K and handover.
 """
 text_nl = """
-De vraag noemt elke openstaande fout of waarschuwing met een link **Show** die ernaartoe springt. {ui:handover.fix} sluit de vraag en opent de lijst met problemen. {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
-Dat is bewust: een eerlijk pakket gaat voor een schoon ogend pakket.
+De vraag noemt elke openstaande fout of waarschuwing met een link **Show** die ernaartoe springt. {ui:handover.fix} sluit de vraag en opent de lijst met problemen (hier leeg, omdat deze les de ontwerpcontroles stil houdt). {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
+Dat is bewust: een eerlijk pakket gaat voor een schoon ogend pakket. Druk je op Fix these first, vraag dan opnieuw met Ctrl+K en handover.
 """
 point = { ui = "handover.fix" }
 

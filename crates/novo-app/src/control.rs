@@ -86,7 +86,12 @@ pub fn publish_scene(scene: Value) {
 
 /// Whether `--control` was given, and on which port (0 picks a free one).
 pub fn requested_port() -> Option<u16> {
-    std::env::args().find_map(|a| {
+    port_in(std::env::args())
+}
+
+/// The port `--control` asks for among these arguments.
+pub(crate) fn port_in(mut args: impl Iterator<Item = String>) -> Option<u16> {
+    args.find_map(|a| {
         if a == "--control" {
             Some(0)
         } else {
@@ -268,6 +273,37 @@ fn serve(stream: TcpStream, token: &str, tx: &Sender<Request>, wake: &Context) {
     }
 }
 
+/// Where the lesson card's own Next button was drawn while its step showed a fresh tick. Read
+/// by the `card_tick` command so a QA walk can click it as a learner does.
+#[derive(Clone, Copy)]
+pub(crate) struct CardTick {
+    since: std::time::Instant,
+    pub(crate) next: egui::Pos2,
+    pass: u64,
+}
+
+impl CardTick {
+    fn id() -> egui::Id {
+        egui::Id::new("control_card_tick")
+    }
+
+    pub(crate) fn report(ctx: &egui::Context, since: std::time::Instant, next: egui::Pos2) {
+        let tick = Self {
+            since,
+            next,
+            pass: ctx.cumulative_pass_nr(),
+        };
+        ctx.data_mut(|d| d.insert_temp(Self::id(), tick));
+    }
+
+    /// The report of the last frame or two; an older one means the card is gone or folded.
+    pub(crate) fn read(ctx: &egui::Context) -> Option<Self> {
+        let now = ctx.cumulative_pass_nr();
+        ctx.data(|d| d.get_temp::<Self>(Self::id()))
+            .filter(|t| now.saturating_sub(t.pass) <= 2)
+    }
+}
+
 struct Request {
     body: Value,
     reply: Sender<Value>,
@@ -279,6 +315,7 @@ enum Step {
     Shot(PathBuf, bool),
     Tree(bool),
     Scene(bool),
+    CardTick,
     Resize(f32, f32),
     Measure(Box<Measure>),
     Watch(Box<Watch>),
@@ -488,6 +525,17 @@ impl egui::Plugin for Control {
                     ctx.request_repaint();
                     return;
                 }
+                Step::CardTick => {
+                    if let Some(at) = ctx.pointer_latest_pos() {
+                        active.result["from_x"] = json!(at.x);
+                        active.result["from_y"] = json!(at.y);
+                    }
+                    if let Some(tick) = CardTick::read(ctx) {
+                        active.result["tick_ms"] = json!(tick.since.elapsed().as_millis() as u64);
+                        active.result["x"] = json!(tick.next.x);
+                        active.result["y"] = json!(tick.next.y);
+                    }
+                }
                 Step::Measure(mut m) => {
                     let now = std::time::Instant::now();
                     if let (Some(last), true) = (m.last_start, m.tick > WARM_UP) {
@@ -692,6 +740,11 @@ impl Control {
             }
             "scene" => {
                 steps.push_back(Step::Scene(false));
+            }
+            "card_tick" => {
+                // Read only: where the lesson card's Next is while its step shows a fresh tick.
+                steps.push_back(Step::Idle(1));
+                steps.push_back(Step::CardTick);
             }
             "pad" => {
                 // The fake gamepad the app reads under --control (no hardware needed).

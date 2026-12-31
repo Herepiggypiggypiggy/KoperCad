@@ -1,0 +1,1598 @@
+# Weidmuller A-series push-in terminal blocks. Read from the maker's data sheets.
+format = 1
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552790000"
+type_number = "A2C 1.5"
+description = "Feed-through terminal block A2C 1.5, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552790000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552790000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2508170000"
+type_number = "A2C 1.5 BK"
+description = "Feed-through terminal block A2C 1.5 BK, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2508170000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2508170000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552820000"
+type_number = "A2C 1.5 BL"
+description = "Feed-through terminal block A2C 1.5 BL, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552820000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552820000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2508180000"
+type_number = "A2C 1.5 DBL"
+description = "Feed-through terminal block A2C 1.5 DBL, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2508180000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2508180000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2508210000"
+type_number = "A2C 1.5 GN"
+description = "Feed-through terminal block A2C 1.5 GN, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2508210000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2508210000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552830000"
+type_number = "A2C 1.5 OR"
+description = "Feed-through terminal block A2C 1.5 OR, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552830000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552830000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552680000"
+type_number = "A2C 1.5 PE"
+description = "Protective conductor terminal block A2C 1.5 PE, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 55.0, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552680000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552680000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552740000"
+type_number = "A3C 1.5"
+description = "Feed-through terminal block A3C 1.5, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 61.5, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552740000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552740000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552780000"
+type_number = "A3C 1.5 OR"
+description = "Feed-through terminal block A3C 1.5 OR, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 61.5, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552780000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552780000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552670000"
+type_number = "A3C 1.5 PE"
+description = "Protective conductor terminal block A3C 1.5 PE, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 61.5, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552670000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552670000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1552690000"
+type_number = "A4C 1.5"
+description = "Feed-through terminal block A4C 1.5, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 3.5, height_mm = 67.5, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1552690000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/1552690000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521850000"
+type_number = "A2C 2.5"
+description = "Feed-through terminal block A2C 2.5, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 55.0, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521850000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521850000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1989900000"
+type_number = "A2C 2.5 /DT/FS"
+description = "Feed-through terminal block A2C 2.5 /DT/FS, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1989900000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1989900000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521880000"
+type_number = "A2C 2.5 BL"
+description = "Feed-through terminal block A2C 2.5 BL, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 55.0, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521880000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521880000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521680000"
+type_number = "A2C 2.5 PE"
+description = "Protective conductor terminal block A2C 2.5 PE, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 55.0, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521680000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521680000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521740000"
+type_number = "A3C 2.5"
+description = "Feed-through terminal block A3C 2.5, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521740000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521740000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521780000"
+type_number = "A3C 2.5 BL"
+description = "Feed-through terminal block A3C 2.5 BL, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521780000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521780000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521870000"
+type_number = "A3C 2.5 GN"
+description = "Feed-through terminal block A3C 2.5 GN, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521870000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521870000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521670000"
+type_number = "A3C 2.5 PE"
+description = "Protective conductor terminal block A3C 2.5 PE, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521670000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521670000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521800000"
+type_number = "A3C 2.5 RD"
+description = "Feed-through terminal block A3C 2.5 RD, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521800000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521800000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521890000"
+type_number = "A3C 2.5 WT"
+description = "Feed-through terminal block A3C 2.5 WT, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 66.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521890000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521890000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521690000"
+type_number = "A4C 2.5"
+description = "Feed-through terminal block A4C 2.5, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521690000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521690000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521700000"
+type_number = "A4C 2.5 BL"
+description = "Feed-through terminal block A4C 2.5 BL, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521700000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521700000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521770000"
+type_number = "A4C 2.5 GN"
+description = "Feed-through terminal block A4C 2.5 GN, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521770000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521770000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521540000"
+type_number = "A4C 2.5 PE"
+description = "Protective conductor terminal block A4C 2.5 PE, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521540000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521540000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521790000"
+type_number = "A4C 2.5 WT"
+description = "Feed-through terminal block A4C 2.5 WT, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521790000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521790000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1521730000"
+type_number = "A4C 2.5 YL"
+description = "Feed-through terminal block A4C 2.5 YL, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 5.1, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1521730000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1521730000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051180000"
+type_number = "A2C 4"
+description = "Feed-through terminal block A2C 4, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051180000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051180000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051310000"
+type_number = "A2C 4 BK"
+description = "Feed-through terminal block A2C 4 BK, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051310000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051310000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051210000"
+type_number = "A2C 4 BL"
+description = "Feed-through terminal block A2C 4 BL, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051210000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051210000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051260000"
+type_number = "A2C 4 GN"
+description = "Feed-through terminal block A2C 4 GN, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051260000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051260000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051330000"
+type_number = "A2C 4 LTGY"
+description = "Feed-through terminal block A2C 4 LTGY, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051330000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051330000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051230000"
+type_number = "A2C 4 OR"
+description = "Feed-through terminal block A2C 4 OR, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051230000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051230000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051360000"
+type_number = "A2C 4 PE"
+description = "Protective conductor terminal block A2C 4 PE, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051360000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051360000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051220000"
+type_number = "A2C 4 RD"
+description = "Feed-through terminal block A2C 4 RD, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051220000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051220000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051250000"
+type_number = "A2C 4 YL"
+description = "Feed-through terminal block A2C 4 YL, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 60.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051250000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051250000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051240000"
+type_number = "A3C 4"
+description = "Feed-through terminal block A3C 4, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051240000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051240000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051350000"
+type_number = "A3C 4 GN"
+description = "Feed-through terminal block A3C 4 GN, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051350000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051350000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051320000"
+type_number = "A3C 4 OR"
+description = "Feed-through terminal block A3C 4 OR, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051320000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051320000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051300000"
+type_number = "A3C 4 RD"
+description = "Feed-through terminal block A3C 4 RD, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051300000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051300000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051370000"
+type_number = "A3C 4 WT"
+description = "Feed-through terminal block A3C 4 WT, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051370000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051370000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051340000"
+type_number = "A3C 4 YL"
+description = "Feed-through terminal block A3C 4 YL, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 74.0, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051340000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051340000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2051500000"
+type_number = "A4C 4"
+description = "Feed-through terminal block A4C 4, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 6.1, height_mm = 87.5, depth_mm = 39.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2051500000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2051500000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.14, 6.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1992110000"
+type_number = "A2C 6"
+description = "Feed-through terminal block A2C 6, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 66.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1992110000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1992110000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991790000"
+type_number = "A2C 6 BL"
+description = "Feed-through terminal block A2C 6 BL, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 66.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991790000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991790000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991800000"
+type_number = "A2C 6 OR"
+description = "Feed-through terminal block A2C 6 OR, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 66.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991800000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991800000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991810000"
+type_number = "A2C 6 PE"
+description = "Protective conductor terminal block A2C 6 PE, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 66.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991810000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991810000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2674890000"
+type_number = "A2C 6 PE DL"
+description = "Protective conductor terminal block A2C 6 PE DL, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 45.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2674890000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/2674890000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991820000"
+type_number = "A3C 6"
+description = "Feed-through terminal block A3C 6, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 84.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991820000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991820000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991830000"
+type_number = "A3C 6 BL"
+description = "Feed-through terminal block A3C 6 BL, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 84.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991830000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991830000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991840000"
+type_number = "A3C 6 OR"
+description = "Feed-through terminal block A3C 6 OR, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 84.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991840000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991840000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "1991850000"
+type_number = "A3C 6 PE"
+description = "Protective conductor terminal block A3C 6 PE, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 6 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 8.1, height_mm = 84.5, depth_mm = 45.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 1991850000, pages 2, 3, 5: https://datasheet.weidmueller.com/pdf/en/1991850000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.34, 10.0]
+strip_mm = 12.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2490360000"
+type_number = "A2C 10"
+description = "Feed-through terminal block A2C 10, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 10.0, height_mm = 80.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2490360000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2490360000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2490370000"
+type_number = "A2C 10 BL"
+description = "Feed-through terminal block A2C 10 BL, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 10.0, height_mm = 80.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2490370000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2490370000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2490440000"
+type_number = "A2C 10 PE"
+description = "Protective conductor terminal block A2C 10 PE, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 10 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 10.0, height_mm = 80.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2490440000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2490440000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2674960000"
+type_number = "A2C 10 PE DL"
+description = "Protective conductor terminal block A2C 10 PE DL, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 10 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 10.0, height_mm = 51.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2674960000, pages 2, 3, 4: https://datasheet.weidmueller.com/pdf/en/2674960000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2494000000"
+type_number = "A2C 16"
+description = "Feed-through terminal block A2C 16, push-in, 16 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 12.0, height_mm = 80.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2494000000, pages 2, 3: https://datasheet.weidmueller.com/pdf/en/2494000000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2494010000"
+type_number = "A2C 16 PE"
+description = "Protective conductor terminal block A2C 16 PE, push-in, 16 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 16, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 12.0, height_mm = 80.5, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2494010000, pages 2, 3: https://datasheet.weidmueller.com/pdf/en/2494010000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Weidmuller"
+order_number = "2494020000"
+type_number = "A3C 16 PE"
+description = "Protective conductor terminal block A3C 16 PE, push-in, 16 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "a-series", "push-in"]
+data = { rated_cross_section_mm2 = 16, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 12.0, height_mm = 102.0, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weidmuller data sheet of 2494020000, pages 2, 3: https://datasheet.weidmueller.com/pdf/en/2494020000/scope/2/ No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0

@@ -31,6 +31,8 @@ wait 20
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 cycle
 expect "Read the cycle with a braking resistor"
 shot 03-cycle-card

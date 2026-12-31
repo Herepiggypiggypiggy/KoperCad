@@ -731,7 +731,10 @@ fn lint_predict(sink: &mut Sink<'_>, step: &Step) {
                 "`options_nl` has a different count from `options`".into(),
             );
         }
-        if !matches!(step.expect, Some(Check::Predicted(true))) {
+        if !matches!(
+            step.expect,
+            Some(Check::Predicted(true) | Check::PredictedRight(true))
+        ) {
             sink.error(
                 Some(step),
                 "a `predict` step is ticked by `expect = { predicted = true }`".into(),
@@ -843,7 +846,7 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                     }
                 }
             }
-            SolveOp::Select(s) if s.select.contains('~') => {
+            SolveOp::Select(s) if s.select.contains('~') || s.select.starts_with("feed:") => {
                 for pin in s.select.split('~') {
                     if project.is_some_and(|p| pins_named(p, pin.trim()).is_empty()) {
                         sink.warn(

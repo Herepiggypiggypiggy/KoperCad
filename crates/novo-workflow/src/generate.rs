@@ -694,6 +694,7 @@ pub fn spec_from_project(project: &Project) -> SpecSheet {
         macro_name: String,
         structure: String,
         values: BTreeMap<String, String>,
+        defaults: BTreeMap<String, String>,
     }
     let mut lines: Vec<Line> = Vec::new();
     let mut columns: Vec<String> = Vec::new();
@@ -732,6 +733,11 @@ pub fn spec_from_project(project: &Project) -> SpecSheet {
             values.insert(name, value.to_string());
         }
         lines.push(Line {
+            defaults: def
+                .parameters
+                .iter()
+                .map(|p| (p.name.clone(), p.default.to_string()))
+                .collect(),
             page: title,
             order: (
                 page_rank.get(&inst.page).copied().unwrap_or(usize::MAX),
@@ -754,7 +760,15 @@ pub fn spec_from_project(project: &Project) -> SpecSheet {
             row.extend(
                 columns
                     .iter()
-                    .map(|c| l.values.get(c).cloned().unwrap_or_default()),
+                    // A column another row asked for shows this row's default, so
+                    // no cell of a macro that has the value reads as lost.
+                    .map(|c| {
+                        l.values
+                            .get(c)
+                            .or_else(|| l.defaults.get(c))
+                            .cloned()
+                            .unwrap_or_default()
+                    }),
             );
             row
         })

@@ -9,5 +9,7 @@ key Enter
 wait 40
 key ctrl+2
 wait 18
+try click_text "Next"
+wait 12
 expect "What is where"
 shot notes

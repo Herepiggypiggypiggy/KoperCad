@@ -51,6 +51,8 @@ mod duplicate;
 mod dxf;
 mod electrical;
 mod electrical_plant;
+#[cfg(test)]
+mod electrical_typed_tests;
 mod emc;
 mod empty_export;
 mod enclosure_pick;
@@ -66,6 +68,7 @@ mod find_replace;
 mod flags;
 mod flip_contact;
 mod floor_plan;
+pub(crate) mod frame_budget;
 mod function_row;
 mod handover;
 mod heat;
@@ -89,6 +92,7 @@ mod learn;
 mod line_step;
 mod link;
 mod link_wire;
+mod links;
 mod live;
 mod location_frame;
 mod machine;
@@ -168,6 +172,7 @@ mod start_screen;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;
+mod suite;
 mod supply_each;
 mod supply_feeds;
 mod swap_connections;
@@ -177,6 +182,7 @@ mod symbol_preview;
 mod system_open;
 mod table_on_page;
 mod take_out;
+pub(crate) use system_open::records_only;
 mod template;
 mod terminal_configurator;
 mod terminal_edit;
@@ -231,6 +237,8 @@ mod devices_drawer_tests;
 #[cfg(test)]
 mod first_view_tests;
 mod frame;
+#[cfg(test)]
+mod frame_budget_tests;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]

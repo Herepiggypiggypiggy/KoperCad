@@ -110,13 +110,35 @@ solve = [ { ui_click = "wire_it.run" } ]
 
 [[step]]
 id = "step-on"
-title = "Step on to a wire in the ducts"
-title_nl = "Ga door naar een draad in de kanalen"
+title = "Step on past the earth wires"
+title_nl = "Ga verder langs de aardedraden"
 text = """
-Next steps on without marking anything. The first wires here are earth and supply wires that run to the field, so they have no path on this plate. The third lies in the ducts: its path is white, with an orange marker at the from end and a blue one at the to end.
+Next steps on without marking anything. The first two wires are earth cores of cables: a core is run with its cable, so no path is drawn for it.
+Click once to reach wire 3. It is a short earth link from **-X0** to **-X1**, side by side on one rail. It goes through no duct, and its Route line says **not routed**.
 """
 text_nl = """
-Next gaat verder zonder iets te markeren. De eerste draden hier zijn aarde- en voedingsdraden die naar het veld lopen, dus ze hebben geen pad op deze plaat. De derde ligt in de kanalen: zijn pad is wit, met een oranje markering bij het from-uiteinde en een blauwe bij het to-uiteinde.
+Next gaat verder zonder iets te markeren. De eerste twee draden zijn aardaders van kabels: een ader wordt met zijn kabel getrokken, dus er wordt geen pad voor getekend.
+Klik een keer om bij draad 3 te komen. Dat is een korte aardverbinding van **-X0** naar **-X1**, naast elkaar op een rail. Hij gaat door geen kanaal, en zijn regel Route zegt **not routed**.
+"""
+how = [
+  "Click {ui:wire_it.next} on the strip.",
+]
+how_nl = [
+  "Klik op {ui:wire_it.next} op de strook.",
+]
+point = { ui = "wire_it.next" }
+expect = { clicked = "wire_it.next" }
+solve = [ { ui_click = "wire_it.next" } ]
+
+[[step]]
+id = "step-duct"
+title = "A wire in the ducts"
+title_nl = "Een draad in de kanalen"
+text = """
+Step on once more. Wire 4, from **-F1** to **-K1**, lies in Duct 2: its path is white, with an orange marker at the from end and a blue one at the to end. The duct it uses is outlined, and the Route line says how full it is.
+"""
+text_nl = """
+Ga nog een stap verder. Draad 4, van **-F1** naar **-K1**, ligt in Duct 2: zijn pad is wit, met een oranje markering bij het from-uiteinde en een blauwe bij het to-uiteinde. Het gebruikte kanaal is omlijnd, en de regel Route zegt hoe vol het is.
 """
 how = [
   "Click {ui:wire_it.next} on the strip.",
@@ -133,12 +155,12 @@ id = "back"
 title = "Go back one wire"
 title_nl = "Ga een draad terug"
 text = """
-A wire that is run says **run** beside its number and offers **Not run yet** to take the mark off again.
-Going back changes nothing in the project by itself.
+A wire that is run says **run** beside its number and offers **Not run yet** to take the mark off again. No wire is marked run yet: press Mark run on one to see it say run. Going back changes nothing by itself.
+The strip also counts the wires run and the metres of wire still to cut. The slider jumps to any wire, and {ui:wire_it.next_open} goes to the first wire still open.
 """
 text_nl = """
-Een draad die getrokken is zegt **run** naast zijn nummer en biedt **Not run yet** om de markering weer weg te halen.
-Teruggaan verandert zelf niets in het project.
+Een draad die getrokken is zegt **run** naast zijn nummer en biedt **Not run yet** om de markering weer weg te halen. Nog geen draad is als getrokken gemarkeerd: druk op Mark run bij een draad om hem run te zien zeggen. Teruggaan verandert zelf niets.
+De strook telt ook de getrokken draden en de meters draad die nog geknipt moeten worden. De schuif springt naar elke draad, en {ui:wire_it.next_open} gaat naar de eerste draad die nog open is.
 """
 how = [
   "Click {ui:wire_it.previous}.",
@@ -149,17 +171,6 @@ how_nl = [
 point = { ui = "wire_it.previous" }
 expect = { clicked = "wire_it.previous" }
 solve = [ { ui_click = "wire_it.previous" } ]
-
-[[step]]
-id = "progress"
-title = "How far you are"
-title_nl = "Hoe ver je bent"
-text = """
-Beside the button the strip counts the wires run and the metres of wire still to cut. The slider jumps to any wire, and {ui:wire_it.next_open} goes to the first wire still open.
-"""
-text_nl = """
-Naast de knop telt de strook de getrokken draden en de meters draad die nog geknipt moeten worden. De schuif springt naar elke draad, en {ui:wire_it.next_open} gaat naar de eerste draad die nog open is.
-"""
 
 [[step]]
 id = "no-picture"

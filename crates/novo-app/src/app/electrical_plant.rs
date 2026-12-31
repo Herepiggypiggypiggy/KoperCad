@@ -56,7 +56,7 @@ fn choice(
         let (response, changed) =
             novo_theme::kit::dropdown_sized(ui, anchor, &mut at, &names, 160.0);
         if *out.reveal == Some(anchor) {
-            response.scroll_to_me(Some(egui::Align::Center));
+            scroll_to_row(ui, &response);
             *out.reveal = None;
         }
         out.anchors.push((anchor, response.rect, label));
@@ -76,7 +76,8 @@ fn choice(
 #[allow(clippy::too_many_arguments)]
 fn number_field(
     ui: &mut egui::Ui,
-    label: &str,
+    anchor: Option<&'static str>,
+    label: &'static str,
     undo: &'static str,
     key: &'static str,
     hint: &str,
@@ -93,9 +94,9 @@ fn number_field(
             _ => String::new(),
         };
         let id = egui::Id::new(key);
-        let focused = ui.memory(|m| m.has_focus(id));
+        let typing = super::inspector::still_typing(ui.ctx(), id);
         let buffer = buffers.entry(key).or_default();
-        if !focused {
+        if !typing {
             buffer.clone_from(&shown);
         }
         let r = ui.add(
@@ -104,6 +105,13 @@ fn number_field(
                 .hint_text(hint)
                 .desired_width(70.0),
         );
+        if let Some(anchor) = anchor {
+            if *out.reveal == Some(anchor) {
+                r.scroll_to_me(Some(egui::Align::Center));
+                *out.reveal = None;
+            }
+            out.anchors.push((anchor, r.rect, label));
+        }
         if r.lost_focus() && buffer.trim() != shown.trim() {
             let t = buffer.trim().replace(',', ".");
             let value = (!t.is_empty()).then_some(Value::Text(t));
@@ -140,6 +148,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        None,
         "Supply loop impedance Ze (\u{3a9})",
         "Supply loop impedance",
         earth_fault::SUPPLY_ZE_OHM,
@@ -150,6 +159,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        Some("electrical.earth_electrode_ohm"),
         "Earth electrode RA, TT (\u{3a9})",
         "Earth electrode resistance",
         earth_fault::EARTH_ELECTRODE_OHM,
@@ -160,6 +170,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        Some("electrical.it_first_fault_ma"),
         "First-fault current, IT (mA)",
         "First-fault current",
         earth_fault::IT_FIRST_FAULT_MA,
@@ -181,9 +192,9 @@ pub(super) fn plant_section(
         ui.label("Protection class of field devices");
         let shown = current(project, plant::IP_MIN);
         let id = egui::Id::new("plant_ip_min");
-        let focused = ui.memory(|m| m.has_focus(id));
+        let typing = super::inspector::still_typing(ui.ctx(), id);
         let buffer = buffers.entry(plant::IP_MIN).or_default();
-        if !focused {
+        if !typing {
             buffer.clone_from(&shown);
         }
         let r = ui.add(
@@ -202,9 +213,9 @@ pub(super) fn plant_section(
     ui.label("Voltage networks");
     let shown = current(project, plant::NETWORKS);
     let id = egui::Id::new("plant_networks");
-    let focused = ui.memory(|m| m.has_focus(id));
+    let typing = super::inspector::still_typing(ui.ctx(), id);
     let buffer = buffers.entry(plant::NETWORKS).or_default();
-    if !focused {
+    if !typing {
         buffer.clone_from(&shown);
     }
     let r = ui.add(
@@ -277,6 +288,14 @@ pub(super) fn plant_section(
 
 /// Rewrites the fixture: `cargo test -p novo-app write_plant_fixture -- --ignored`.
 /// The Gate 1 motor starter with a motor 400 m away on a 1 kV drive network.
+/// Brings a row a lesson step reads into view, up or down only: scrolling sideways as well cut
+/// off the start of every label in the docked form (walk PC2-240).
+pub(super) fn scroll_to_row(ui: &egui::Ui, row: &egui::Response) {
+    let across = ui.clip_rect().x_range();
+    let target = egui::Rect::from_x_y_ranges(across, row.rect.y_range());
+    ui.scroll_to_rect(target, Some(egui::Align::Center));
+}
+
 #[cfg(test)]
 #[test]
 #[ignore = "writes qa/fixtures/plant-remote-motor.novo"]

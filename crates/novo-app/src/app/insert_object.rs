@@ -47,6 +47,10 @@ impl NovoApp {
         super::panel::dialog(ctx, "Insert on the page", [320.0, 200.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                super::window_help::add(
+                    ui,
+                    "Puts a shape, a table or a picture on the page. Pick one; hover a button to read what it does.",
+                );
                 for (label, hover, id) in CHOICES {
                     if widgets::ghost_button(ui, label)
                         .on_hover_text(hover)

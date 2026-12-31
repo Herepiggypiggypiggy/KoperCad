@@ -128,7 +128,11 @@ impl NovoApp {
                 ui.horizontal(|ui| {
                     if ui
                         .add(egui::Button::new(format!("{} Back", icons::ARROW_LEFT)).small())
-                        .on_hover_text("Back to the drawing (Esc)")
+                        .on_hover_text(crate::app::tips::hover(
+                            ui.ctx(),
+                            "Back to the drawing",
+                            "edit.escape",
+                        ))
                         .clicked()
                     {
                         close = true;

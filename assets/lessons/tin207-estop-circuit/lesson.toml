@@ -21,7 +21,7 @@ topics = ["safety", "emergency stop", "iec 60204-1", "stop category", "reset"]
 needs = []
 next = ["tin207-check-yourself"]
 project = "@example:hoist-basic"
-page = "Control: up, down, emergency stop"
+page = "Control: start button release"
 
 [[step]]
 id = "why"
@@ -39,12 +39,12 @@ manual = "reading step: the three duties of an emergency stop; nothing to do yet
 id = "pick"
 title = "Pick the emergency stop"
 title_nl = "Kies de noodstop"
-text = "Page 4 holds the control circuit of the hoist. The emergency stop **-S0** is the first element of the rung that feeds the contactor coil **-K1**."
-text_nl = "Pagina 4 bevat het stuurstroomcircuit van de lier. De noodstop **-S0** is het eerste element van de regel die de contactorspoel **-K1** voedt."
+text = "Page 5 holds the release relays of the hoist. The emergency stop **-S0** has two break contacts: 11-12 is the first element of the rung that feeds the relay **-K4** (up), 21-22 the first element of the rung that feeds **-K5** (down). It does not feed the contactor coils itself: on page 4 a contact of -K4 sits in front of the up button and the coil **-K1**."
+text_nl = "Pagina 5 bevat de loslaatrelais van de lier. De noodstop **-S0** heeft twee verbreekcontacten: 11-12 is het eerste element van de regel die het relais **-K4** (omhoog) voedt, 21-22 van de regel die **-K5** (omlaag) voedt. Hij voedt de contactorspoelen zelf niet: op pagina 4 zit een contact van -K4 voor de omhoogknop en de spoel **-K1**."
 how = ["Click the emergency stop symbol -S0 in the drawing to select it. The Inspector shows its data."]
 how_nl = ["Klik op -S0 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
-hints = ["It is the mushroom-shaped symbol at the left end of the top rung."]
-hints_nl = ["Het is het paddenstoelvormige symbool aan het linkereinde van de bovenste regel."]
+hints = ["It is the mushroom-shaped symbol at the left end of the top rung of page 5."]
+hints_nl = ["Het is het paddenstoelvormige symbool aan het linkereinde van de bovenste regel van pagina 5."]
 point = { at = { device = "-S0" } }
 expect = { selected = "-S0" }
 solve = [ { select = "-S0:11" } ]
@@ -54,10 +54,10 @@ id = "predict"
 title = "Predict: the contact opens"
 title_nl = "Voorspel: het contact opent"
 text = """
--S0 is a normally closed contact in series with the coil -K1. The start button -S1 has a contact of -K1 in parallel with it. You press the emergency stop and then let it go again, without touching -S1. What does -K1 do?
+-S0 is a normally closed contact in the rung of the relay -K4. A contact of -K4 on page 4 feeds the up button -S1, and -K1 has a hold contact in parallel with -S1, behind the -K4 contact. You press the emergency stop and then let it go again, without touching -S1. What does -K1 do?
 """
 text_nl = """
--S0 is een verbreekcontact in serie met de spoel -K1. De startknop -S1 heeft een contact van -K1 parallel. Je drukt de noodstop in en laat hem weer los, zonder -S1 aan te raken. Wat doet -K1?
+-S0 is een verbreekcontact in de regel van het relais -K4. Een contact van -K4 op pagina 4 voedt de omhoogknop -S1 en -K1 heeft een houdcontact parallel aan -S1, achter het -K4-contact. Je drukt de noodstop in en laat hem weer los, zonder -S1 aan te raken. Wat doet -K1?
 """
 expect = { predicted = true }
 pause = true
@@ -66,8 +66,8 @@ solve = [ { choose = 1 } ]
 options = ["It drops out and pulls in again by itself when -S0 is let go", "It drops out and stays out until -S1 is pressed again", "It stays in: the hold contact keeps it fed"]
 options_nl = ["Hij valt af en trekt uit zichzelf weer aan als -S0 wordt losgelaten", "Hij valt af en blijft af tot -S1 opnieuw wordt ingedrukt", "Hij blijft aan: het houdcontact houdt hem gevoed"]
 answer = 1
-why = "Opening -S0 cuts the current, so the coil drops out and its hold contact opens with it. Releasing -S0 only closes the rung; nothing carries current until -S1 is pressed. A break contact stops by taking the current away, so the hold contact cannot keep the coil in: it is in the same circuit that was just cut. Coming back by itself would be a restart without a start command."
-why_nl = "Als -S0 opent, wordt de stroom onderbroken, dus de spoel valt af en zijn houdcontact gaat mee open. Als -S0 wordt losgelaten sluit alleen de rail weer; er loopt geen stroom tot -S1 wordt ingedrukt. Een verbreekcontact stopt door de stroom weg te nemen, dus het houdcontact kan de spoel niet vasthouden: het zit in hetzelfde circuit dat net onderbroken is. Uit zichzelf terugkomen zou een herstart zijn zonder startopdracht."
+why = "Opening -S0 drops -K4, and the -K4 contact opens the feed of the whole -K1 rung, so the coil drops out and its hold contact opens with it. Letting -S0 go lets -K4 pull in again (through the closed break contact of -S1, which is only open while that button is pressed), and that only closes the feed. Nothing carries current to -K1 until -S1 is pressed, because the hold contact sits behind the -K4 contact and is open. Coming back by itself would be a restart without a start command."
+why_nl = "Als -S0 opent, valt -K4 af en het -K4-contact onderbreekt de voeding van de hele -K1-regel, dus de spoel valt af en zijn houdcontact gaat mee open. Als -S0 wordt losgelaten trekt -K4 weer aan (via het gesloten verbreekcontact van -S1, dat alleen open is zolang die knop wordt ingedrukt) en dat sluit alleen de voeding. Er loopt geen stroom naar -K1 tot -S1 wordt ingedrukt, want het houdcontact zit achter het -K4-contact en is open. Uit zichzelf terugkomen zou een herstart zijn zonder startopdracht."
 
 [[step]]
 id = "standard"
@@ -94,10 +94,10 @@ id = "read"
 title = "What passes and what is not judged"
 title_nl = "Wat slaagt en wat niet wordt beoordeeld"
 text = """
-Scroll the report, about two thirds down, to **Emergency stop device present**, **Emergency stop has a break contact** and **Emergency stop is not bypassed**: they pass, because the drawing shows them. Five more rows are not judged, because the drawing does not say: colours, category, latching, station and label. The program asks; it never guesses.
+Open the Standards check again (Ctrl+K, type standards check) and scroll the report, about two thirds down, to **Emergency stop device present**, **Emergency stop has a break contact** and **Emergency stop is not bypassed**: they pass, because the drawing shows them. Five rows are not judged, as the drawing does not say: colours, category, latching, station and label. The program never guesses.
 """
 text_nl = """
-Scrol het rapport, ongeveer twee derde omlaag, naar **Emergency stop device present**, **Emergency stop has a break contact** en **Emergency stop is not bypassed**: die slagen, want de tekening toont ze. Vijf rijen worden niet beoordeeld, omdat de tekening het niet zegt: kleuren, categorie, vergrendeling, bedieningsplaats en label. Het programma vraagt; het raadt nooit.
+Open de Standards check opnieuw (Ctrl+K, typ standards check) en scrol het rapport, ongeveer twee derde omlaag, naar **Emergency stop device present**, **Emergency stop has a break contact** en **Emergency stop is not bypassed**: die slagen, want de tekening toont ze. Vijf rijen blijven onbeoordeeld, de tekening zegt niets over: kleuren, categorie, vergrendeling, plaats en label. Niets wordt geraden.
 """
 manual = "reading step: the report rows are read, nothing is changed"
 
@@ -134,7 +134,7 @@ how_nl = [
   "Klik op -S1, scrol de Inspector naar Operator, typ operator panel in Station en druk op Enter.",
   "Doe hetzelfde voor -S2.",
 ]
-hints = ["The buttons are the two round symbols on the second and third rung."]
+hints = ["-S1 and -S2 are drawn on page 5 too, in the rungs of -K4 and -K5; clicking either symbol selects it."]
 hints_nl = ["De knoppen zijn de twee ronde symbolen op de tweede en derde regel."]
 expect = { all = [
   { field = { device = "-S1", name = "station", is_set = true } },
@@ -178,3 +178,15 @@ text_nl = """
 Kleuren, stopcategorie en vergrendeling blijven onbeoordeeld: ze horen bij het onderdeel en dit onderdeel noemt ze niet. Stopcategorie 0 haalt de energie direct weg; categorie 1 stopt gecontroleerd en haalt de energie daarna weg. Welke de juiste is, volgt uit de risicobeoordeling, niet uit een standaardwaarde.
 """
 manual = "reading step: what a part must state; the next lesson in the course covers the risk estimate"
+
+[[step]]
+id = "reach"
+title = "How the stop reaches the machine"
+title_nl = "Hoe de stop de machine bereikt"
+text = """
+The drawing shows that the stop reaches the contactors through the relays -K4 and -K5, whose contacts sit in front of the contactor rungs, not straight into the coils. The report judges that the stop is a break contact and is not bypassed. It does not say whether these relays are safety relays or whether a welded relay contact would be noticed. That is for the risk assessment too.
+"""
+text_nl = """
+De tekening toont dat de stop de contactoren bereikt via de relais -K4 en -K5, waarvan de contacten voor de contactorregels zitten en niet rechtstreeks in de spoelen. Het rapport beoordeelt dat de stop een verbreekcontact is en niet wordt overbrugd. Het zegt niet of deze relais veiligheidsrelais zijn of dat een vastgelast relaiscontact zou worden opgemerkt. Ook dat hoort bij de risicobeoordeling.
+"""
+manual = "reading step: what the drawing shows about the path of the stop and what the report does not judge"

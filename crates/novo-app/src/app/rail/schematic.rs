@@ -91,7 +91,7 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.select" => (
             Glyph::Phosphor(icons::tool::SELECT),
             "Select",
-            "Back to the pointer: select, move and edit",
+            "Select, move and edit; drag a box to mark several",
         ),
         "sim.live" => (
             Glyph::Drawn(&novo_theme::drawn::LIVE),
@@ -137,12 +137,12 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.wire_corners" => (
             Glyph::Phosphor(icons::tool::WIRE_CORNERS),
             "Corners",
-            "Wire with corners (right angles) · Shift+W switches",
+            "Wire with corners (right angles); the key switches the shape",
         ),
         "rail.wire_lines" => (
             Glyph::Phosphor(icons::tool::WIRE_LINES),
             "Lines",
-            "Wire with lines (any angle) · Shift+W switches",
+            "Wire with lines (any angle); the key switches the shape",
         ),
         "rail.auto_draw" => (
             Glyph::Phosphor(novo_theme::icons::MAGIC_WAND),
@@ -152,7 +152,7 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.auto_ask" => (
             Glyph::Phosphor(novo_theme::icons::QUESTION),
             "Ask first",
-            "Each connection is proposed; Enter accepts, Delete declines",
+            "Each connection is proposed for you to accept or decline",
         ),
         "rail.auto_never" => (
             Glyph::Phosphor(novo_theme::icons::PROHIBIT),
@@ -264,7 +264,10 @@ impl NovoApp {
                     glyph,
                     label,
                     tip: sentence,
-                    key: None,
+                    // The key that switches the wire shape, from the keymap.
+                    key: matches!(id, "rail.wire_corners" | "rail.wire_lines")
+                        .then(|| self.wb.keymap.shortcut_text("wire.mode"))
+                        .flatten(),
                     current,
                     enabled: true,
                     caption,
@@ -432,6 +435,7 @@ impl NovoApp {
                 crate::settings::DockLabels::Auto => words_that_fit(ui, &rail),
             };
             let shown = crate::app::rail::bar::show(ui, &rail, words);
+            self.note_command_spots(&shown.spots);
             // Dialogs have no rail to open beside; the bar is below them.
             self.wb.rail_rect = None;
             self.wb.rail_parts = None;
@@ -490,8 +494,14 @@ impl NovoApp {
         }
         self.wb.rail_rect = Some(shown.rect);
         self.wb.rail_parts = Some((shown.zones, shown.foot, shown.scrolls));
-        // A row whose menu row moved here keeps the anchor `cmd.<id>`.
-        for &(id, rect, clicked) in &shown.spots {
+        self.note_command_spots(&shown.spots);
+        shown
+    }
+
+    /// A row whose menu row moved to the rail or the bar keeps the anchor
+    /// `cmd.<id>`, so a lesson can point at it.
+    fn note_command_spots(&mut self, spots: &[(&'static str, egui::Rect, bool)]) {
+        for &(id, rect, clicked) in spots {
             if id.starts_with("cmd.") || id == "view3d.heat" {
                 let label = crate::app::learn::labels::any_anchor_label(id).unwrap_or_default();
                 self.anchor(id, rect, &label);
@@ -500,7 +510,6 @@ impl NovoApp {
                 }
             }
         }
-        shown
     }
 
     /// What a click on a row does. The editor tools start as the dock's

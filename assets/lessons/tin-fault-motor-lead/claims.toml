@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_motor_tests.rs::the_motor_lead_lesson_reads_200_volts_at_the_open_terminal_and_400_at_the_relay",
+]

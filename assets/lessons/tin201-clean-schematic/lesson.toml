@@ -45,27 +45,11 @@ expect = { command = "edit.select_all" }
 solve = [ { command = "edit.select_all" } ]
 
 [[step]]
-id = "tidy"
-title = "Tidy the wires"
-title_nl = "Ruim de draden op"
-text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The bent runs to the two nudged parts straighten, and the toast says how many wires were routed again."
-text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De gebogen stukken naar de twee verschoven onderdelen worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd."
-how = [
-  "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
-]
-how_nl = [
-  "Open het opdrachtveld, typ tidy en kies {ui:cmd.draw.tidy}.",
-]
-point = { ui = "cmd.draw.tidy" }
-expect = { command = "draw.tidy" }
-solve = [ { command = "draw.tidy" } ]
-
-[[step]]
 id = "snap"
 title = "Snap the parts to the grid"
 title_nl = "Schuif de onderdelen naar het raster"
-text = "Parts that sit a fraction off the grid never line up with their neighbours. Snap to grid moves every selected symbol, and the wire bends with it, onto the nearest grid point."
-text_nl = "Onderdelen die een fractie naast het raster staan, komen nooit in lijn met hun buren. Naar raster schuiven zet elk geselecteerd symbool, en de draad buigt mee, op het dichtstbijzijnde rasterpunt."
+text = "Parts that sit a fraction off the grid never line up with their neighbours. Snap to grid moves every selected symbol onto the nearest grid point, and the wires bend with it: the drift is only about a millimetre, so zoom in to see the small dog legs it leaves."
+text_nl = "Onderdelen die een fractie naast het raster staan, komen nooit in lijn met hun buren. Naar raster schuiven zet elk geselecteerd symbool op het dichtstbijzijnde rasterpunt, en de draden buigen mee: de afwijking is maar een millimeter, dus zoom in om de kleine knikjes te zien."
 how = [
   "Open the command field, type snap and choose {ui:cmd.edit.snap_to_grid}.",
   "The two nudged parts jump onto the grid and a toast says how many symbols were snapped.",
@@ -79,8 +63,24 @@ expect = { command = "edit.snap_to_grid" }
 solve = [ { command = "edit.snap_to_grid" } ]
 
 [[step]]
+id = "tidy"
+title = "Tidy the wires"
+title_nl = "Ruim de draden op"
+text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The small bends that snapping left at the two parts straighten, and the toast says how many wires were routed again."
+text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De kleine knikken die het schuiven achterliet bij de twee onderdelen worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd."
+how = [
+  "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
+]
+how_nl = [
+  "Open het opdrachtveld, typ tidy en kies {ui:cmd.draw.tidy}.",
+]
+point = { ui = "cmd.draw.tidy" }
+expect = { command = "draw.tidy" }
+solve = [ { command = "draw.tidy" } ]
+
+[[step]]
 id = "habit"
 title = "Make it a habit"
 title_nl = "Maak er een gewoonte van"
-text = "Select all, tidy, snap: three moves at the end of every page. A page that survives them unchanged is clean. A page that changes a lot was untidy, and now it is not. Press {key:edit.undo} if a change is not what you wanted."
-text_nl = "Alles selecteren, opruimen, schuiven: drie handelingen aan het eind van elke pagina. Een pagina die ze ongewijzigd doorstaat is schoon. Een pagina die veel verandert was rommelig, en nu niet meer. Druk op {key:edit.undo} als een wijziging niet is wat je wilde."
+text = "Select all, snap, tidy: three moves at the end of every page. A page that survives them unchanged is clean. A page that changes a lot was untidy, and now it is not. Press {key:edit.undo} if a change is not what you wanted."
+text_nl = "Alles selecteren, schuiven, opruimen: drie handelingen aan het eind van elke pagina. Een pagina die ze ongewijzigd doorstaat is schoon. Een pagina die veel verandert was rommelig, en nu niet meer. Druk op {key:edit.undo} als een wijziging niet is wat je wilde."

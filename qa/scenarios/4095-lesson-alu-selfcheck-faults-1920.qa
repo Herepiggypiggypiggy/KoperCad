@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Aluminium self-check, two faults (alu-selfcheck-faults), live view, both repairs and the gate, 1920x1080
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written: the faults are hidden on purpose. The walk turns the live view on by its key, reads the report, opens the
 # Defects card from the command field and repairs both faults by naming the faulty device (a wrong device is refused), then lets the checks gate confirm.
 # A hidden fault has no Repair row and no Repair everything, so the learner has to find the device.

@@ -33,10 +33,10 @@ id = "export-plate"
 title = "Export the mounting plate as DXF"
 title_nl = "Exporteer de montageplaat als DXF"
 text = """
-One file per sheet: the plate, and a second file for the door sheet when devices need cut-outs there. The drill table is part of the PDF only.
+One file per sheet: the plate, and a second file for the door sheet when devices need cut-outs there. The drill table is on the DXF drawing too.
 """
 text_nl = """
-Eén bestand per blad: de plaat, en een tweede bestand voor het deurblad als apparaten daar uitsparingen nodig hebben. De boortabel zit alleen in de pdf.
+Eén bestand per blad: de plaat, en een tweede bestand voor het deurblad als apparaten daar uitsparingen nodig hebben. De boortabel staat ook op de DXF-tekening.
 """
 how = [
   "Press {key:view.command_palette} and type **plate dxf**.",

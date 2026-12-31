@@ -31,6 +31,8 @@ const WIDE_TABLE_COLUMNS: usize = 8;
 /// Pixels per unit of column weight, and the widest a column's minimum gets.
 const WIDE_PX_PER_WEIGHT: f32 = 5.5;
 const WIDE_MAX_COLUMN: f32 = 230.0;
+/// Room a cell keeps beside its text.
+const CELL_PADDING: f32 = 12.0;
 /// A saved report's column: pixels per character of its longest text, and the widest it gets.
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
@@ -46,6 +48,8 @@ pub(crate) struct ReportsView {
     selected: Option<String>,
     /// Text a row must contain to be listed.
     filter: String,
+    /// Ctrl+F was pressed in the Reports workspace: the filter takes the keyboard next frame.
+    pub(in crate::app) focus_filter: bool,
     /// Section key, column and direction (`true` is ascending).
     sort: Option<(String, usize, bool)>,
     /// The shown report's output, kept while the project is unchanged.
@@ -57,7 +61,7 @@ pub(crate) struct ReportsView {
     /// Put the cursor row in view on the next frame.
     reveal: bool,
     /// The object the clicked row describes, for the status bar.
-    picked: Option<AnyId>,
+    pub(in crate::app) picked: Option<AnyId>,
     /// Name of the report template the PDF button prints through; `None`
     /// is the plain report layout.
     pub(in crate::app) template: Option<String>,
@@ -226,16 +230,35 @@ impl NovoApp {
             });
         });
         let mut chosen = None;
+        let mut listed = Vec::new();
         for (id, title, count) in &rows {
             ui.horizontal(|ui| {
                 let row = ui.selectable_label(*id == selected, title);
                 if row.clicked() {
                     chosen = Some(id.clone());
                 }
+                if ui.is_rect_visible(row.rect)
+                    && let Some((command, _)) =
+                        REPORT_COMMANDS.iter().find(|(_, r)| *r == id.as_str())
+                {
+                    listed.push((*command, row.rect, title.as_str()));
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.weak(count.map_or("-".to_owned(), |n| n.to_string()));
                 });
             });
+        }
+        // A row is its report's command: a lesson pointing at the command rings the row,
+        // not the menu button the command is filed under (PC2-282).
+        for (command, rect, title) in listed {
+            let id = format!("cmd.{command}");
+            // Only a report with a menu row has a name a lesson can point at.
+            if crate::app::learn::labels::menu_anchors()
+                .iter()
+                .any(|m| m.id == id)
+            {
+                self.anchor(&id, rect, title);
+            }
         }
         if let Some(id) = chosen {
             self.pick_report(&id);
@@ -332,7 +355,12 @@ impl NovoApp {
         // A lesson card or docked panel leaves a narrow centre. Nothing is laid
         // out wider than what shows: the controls take their own row, notes
         // wrap, and a table too wide scrolls under a bar that stays visible.
-        ui.scope(|ui| {
+        // Room between the report list and the title and first column (FW-59).
+        let room = egui::Frame::new().inner_margin(egui::Margin {
+            left: 8,
+            ..Default::default()
+        });
+        room.show(ui, |ui| {
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             if ui.available_width() >= LEAST_WIDTH {
                 self.reports_centre_content(ui);
@@ -395,6 +423,7 @@ impl NovoApp {
             });
         }
         if change_options {
+            self.learn_command("project.options");
             self.open_options();
         }
         let narrow = ui.available_width() < ONE_ROW_WIDTH;
@@ -483,6 +512,9 @@ impl NovoApp {
                     .hint_text("Filter rows (Ctrl+F)")
                     .desired_width(200.0),
             );
+            if std::mem::take(&mut this.reports_view.focus_filter) {
+                ui.memory_mut(|m| m.request_focus(filter_id));
+            }
         };
         ui.horizontal(|ui| {
             ui.heading(&output.title);
@@ -533,13 +565,19 @@ impl NovoApp {
             None
         } else {
             egui::ScrollArea::both()
+                // Each report keeps its own place: scrolling the device list sideways must
+                // not open the wire list at its far end (PC2-283).
+                .id_salt(("report_rows", &id))
                 .auto_shrink(false)
                 .show(ui, |ui| {
                     let mut jump = None;
                     for (section, order) in output.sections.iter().zip(&orders) {
-                        if let Some(source) =
+                        // Keyed by the report: sections of two reports may share a key, and a
+                        // table's sideways place belongs to its own report.
+                        let cell = ui.push_id(id.as_str(), |ui| {
                             self.section_table(ui, section, order, &lit, output.sections.len() > 1)
-                        {
+                        });
+                        if let Some(source) = cell.inner {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
@@ -577,6 +615,9 @@ impl NovoApp {
             self.set_plc_address_style(style);
         }
         if let Some(format) = export {
+            if id == "bom" {
+                self.learn_command("export.bom");
+            }
             self.export_report(&id, format);
         }
         if add_page {
@@ -740,8 +781,12 @@ impl NovoApp {
         let all: Vec<usize> = (0..section.columns.len()).collect();
         // Every column stays: a table too wide for the window scrolls
         // sideways instead of hiding Colour or Torque.
-        let keep = all.clone();
-        let layout = self.table_layout(ui, section, &keep);
+        let mut keep = all.clone();
+        uses_first(section, &mut keep);
+        let mut layout = self.table_layout(ui, section, &keep);
+        if layout.total > available && connected_beside_signal(section, &mut keep) {
+            layout = self.table_layout(ui, section, &keep);
+        }
         // Stacked tables leave the sideways scroll to the page's own bar, which
         // stays in view; a lone table scrolls itself.
         if !stacked && layout.total > available {
@@ -785,6 +830,11 @@ impl NovoApp {
         let wide = columns.len() > WIDE_TABLE_COLUMNS || section.fit_content;
         if wide {
             wide_minimums(&mut mins, &weights, section.fit_content);
+        }
+        // The I/O list is read tag by tag (terminal, connected to), so its
+        // columns are never narrower than their longest text (B7-248).
+        if section.columns.iter().any(|c| c.key == "connected") {
+            cell_minimums(ui, section, keep, &mut mins);
         }
         let mut available = ui.available_width() - bar;
         // Many columns squeezed into a narrow centre cut every tag short: keep
@@ -890,7 +940,23 @@ impl NovoApp {
         if stacked {
             // Several tables under one another share the page's scroll bar: a
             // scroll area in each cut the later tables down to a row or two.
-            draw_rows(ui, 0..order.len());
+            // Only the rows in view are laid out; the others keep their room.
+            let spacing = ui.spacing().item_spacing.y;
+            let step = ROW_HEIGHT + spacing;
+            let shown = visible_rows(
+                ui.cursor().top(),
+                ui.clip_rect().y_range(),
+                step,
+                order.len(),
+            );
+            let room = |ui: &mut egui::Ui, rows: usize| {
+                if rows > 0 {
+                    ui.allocate_space(egui::vec2(0.0, rows as f32 * step - spacing));
+                }
+            };
+            room(ui, shown.start);
+            draw_rows(ui, shown.clone());
+            room(ui, order.len() - shown.end);
         } else {
             area.show_rows(ui, ROW_HEIGHT, order.len(), draw_rows);
         }
@@ -1102,6 +1168,9 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok("export.report");
                 self.message_file(format!("Exported {}", path.display()), path);
+                if format == ReportFormat::Csv && outputs.iter().any(|o| o.report == "labels") {
+                    self.learn_signal("labels_exported_csv");
+                }
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
@@ -1268,6 +1337,41 @@ mod tests {
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
 
+    /// Walk row PC2-347: after the Roller door, another project's Cut list showed the door's
+    /// wires and counts, because every freshly opened project counts its edits from the same
+    /// number.
+    #[test]
+    fn a_second_project_at_the_same_edit_count_gets_its_own_wire_list() {
+        use crate::app::example::{door, pump};
+        let load =
+            |build: fn(&mut novo_core::Document) -> novo_core::Result<novo_core::ChangeSet>| {
+                let mut doc = novo_core::Document::default();
+                build(&mut doc).unwrap();
+                let loaded = Project::from_json(&doc.project().to_json()).unwrap();
+                novo_core::Document::new(loaded)
+            };
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        let mut show = |doc: novo_core::Document| {
+            d.app.backend.adopt_document(doc).unwrap();
+            d.app.document_replaced();
+            let _ = d.app.list_counts(&ctx);
+            let table = format!("{:?}", d.app.report_output("cutlist").unwrap().sections);
+            (table, format!("{:?}", d.app.wire_set().unwrap()))
+        };
+        let first = show(load(door::build_door_example));
+        let second = show(load(pump::build_pump_example));
+        assert_ne!(
+            first.0, second.0,
+            "the second project shows the first one's cut list"
+        );
+        assert_ne!(
+            first.1, second.1,
+            "the second project shows the first one's wire counts"
+        );
+    }
+
     #[test]
     fn list_counts_show_only_the_current_state_and_equal_the_synchronous_ones() {
         let dir = tempfile::tempdir().unwrap();
@@ -1359,14 +1463,12 @@ mod tests {
         };
         let first = counts_of(&mut d, &a);
         assert_eq!(first, sync(&d));
-        let revision = d.doc().project().revision();
+        let (revision, edits) = (d.doc().project().revision(), d.doc().project().edit_count());
         d.app.open_path(&b);
         d.frame();
-        assert_eq!(
-            d.doc().project().revision(),
-            revision,
-            "not the same revision"
-        );
+        let project = d.doc().project();
+        assert_eq!(project.edit_count(), edits, "not edited as often");
+        assert_ne!(project.revision(), revision, "two files share a revision");
         assert!(
             d.app.list_counts(&ctx).is_empty(),
             "the other file's counts are shown"
@@ -1374,6 +1476,84 @@ mod tests {
         let second = counts_of(&mut d, &b);
         assert_eq!(second, sync(&d));
         assert_ne!(second, first, "the two projects have the same counts");
+    }
+
+    /// PC2-347: the table and the counts above it were kept by revision alone,
+    /// so another file at the same revision showed the previous one's wires.
+    #[test]
+    fn opening_another_file_at_the_same_revision_does_not_keep_the_old_table() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let shown = |d: &mut Drive| {
+            let output = d.app.report_output("cutlist").expect("a cut list");
+            let set = d.app.wire_set().expect("a wire set");
+            (format!("{output:?}"), format!("{set:?}"))
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = shown(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = shown(&mut d);
+        assert_ne!(second.0, first.0, "the first file's table is shown");
+        assert_ne!(second.1, first.1, "the first file's wire counts are shown");
+    }
+
+    /// PC2-347, the live view's half: the solved circuit is kept by revision
+    /// too, so it must not be read for another file.
+    #[test]
+    fn opening_another_file_does_not_keep_the_old_solved_circuit() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let solved = |d: &mut Drive| {
+            let project = d.doc().project().clone();
+            let netlist = project.netlist();
+            let poles = Default::default();
+            let kept = d.app.wb.sim.analysis(&project, &netlist, &poles).nets.len();
+            let fresh = novo_sim::network::analyse(&project, &netlist, &poles)
+                .nets
+                .len();
+            (kept, fresh)
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = solved(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = solved(&mut d);
+        assert_ne!(second.1, first.1, "the two files solve the same");
+        assert_eq!(second.0, second.1, "the first file's circuit is read");
+    }
+
+    #[test]
+    fn only_the_rows_in_view_are_laid_out() {
+        let view = egui::Rangef::new(100.0, 700.0);
+        // A table that starts at the top of the view: the first screenful.
+        assert_eq!(visible_rows(100.0, view, 20.0, 600), 0..34);
+        // Scrolled half way down a long table.
+        assert_eq!(visible_rows(-5900.0, view, 20.0, 600), 296..334);
+        // A table below the view, and one above it: nothing but the spare rows.
+        assert_eq!(visible_rows(5000.0, view, 20.0, 600), 0..4);
+        assert_eq!(visible_rows(-50_000.0, view, 20.0, 600), 596..600);
+        assert_eq!(visible_rows(100.0, view, 20.0, 3), 0..3);
     }
 
     #[test]
@@ -1705,11 +1885,71 @@ mod tests {
     }
 }
 
+/// The parts list says which devices use each article: on screen that column
+/// follows the quantity, so it is in view without scrolling at 1366 wide
+/// (walk batch 33). Exports keep their own order.
+fn uses_first(section: &Section, keep: &mut Vec<usize>) {
+    let at = |keep: &[usize], id: &str| keep.iter().position(|&i| section.columns[i].key == id);
+    if let (Some(used), Some(quantity)) = (at(keep, "used_by"), at(keep, "quantity"))
+        && used > quantity + 1
+    {
+        let column = keep.remove(used);
+        keep.insert(quantity + 1, column);
+    }
+}
+
+/// Too narrow for the whole I/O list (a lesson card at 1366): "Connected to"
+/// moves next to the signal, so it is read without scrolling sideways
+/// (B7-245). Returns whether the order changed; exports keep the file order.
+fn connected_beside_signal(section: &Section, keep: &mut Vec<usize>) -> bool {
+    let at = |keep: &[usize], key: &str| keep.iter().position(|&i| section.columns[i].key == key);
+    let (Some(signal), Some(connected)) = (at(keep, "signal"), at(keep, "connected")) else {
+        return false;
+    };
+    if connected <= signal + 1 {
+        return false;
+    }
+    let column = keep.remove(connected);
+    keep.insert(signal + 1, column);
+    true
+}
+
+/// Raises each column's minimum to the width of its longest cell, up to
+/// [`WIDE_MAX_COLUMN`], so no tag is cut short while there is room to scroll.
+fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f32]) {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    for (min, &i) in mins.iter_mut().zip(keep) {
+        let Some(longest) = section
+            .rows
+            .iter()
+            .filter_map(|r| r.cells.get(i))
+            .map(ToString::to_string)
+            .max_by_key(|s| s.chars().count())
+        else {
+            continue;
+        };
+        let galley = ui
+            .painter()
+            .layout_no_wrap(longest, font.clone(), egui::Color32::PLACEHOLDER);
+        *min = min.max((galley.size().x + CELL_PADDING).min(WIDE_MAX_COLUMN));
+    }
+}
+
 /// What an empty report says, with how to get rows into it.
 /// Gives each column of a wide table a readable minimum width, so the table
 /// scrolls sideways instead of cutting cells. A saved report's weights are
 /// character counts of its longest text (`fit_content`): those get room for
 /// the text plus padding; other wide reports keep their own, tighter, scale.
+/// The rows of a table starting at `top`, `step` apart, that reach into
+/// `view`, with a few spare on both sides.
+fn visible_rows(top: f32, view: egui::Rangef, step: f32, len: usize) -> std::ops::Range<usize> {
+    const SPARE: f32 = 4.0;
+    let index = |y: f32| ((y - top) / step).clamp(0.0, len as f32);
+    let first = (index(view.min) - SPARE).max(0.0).floor() as usize;
+    let last = (index(view.max) + SPARE).min(len as f32).ceil() as usize;
+    first..last.max(first)
+}
+
 fn wide_minimums(mins: &mut [f32], weights: &[f64], fit_content: bool) {
     let (per_weight, padding, widest) = if fit_content {
         (SAVED_PX_PER_CHAR, 12.0, SAVED_MAX_COLUMN)
@@ -1766,6 +2006,55 @@ mod saved_empty_tests {
         assert_eq!(saved_empty_state(true).0, "No saved reports");
         assert_eq!(saved_empty_state(false).0, "No rows");
         assert_ne!(saved_empty_state(true).1, saved_empty_state(false).1);
+    }
+}
+
+#[cfg(test)]
+mod connected_order_tests {
+    use super::connected_beside_signal;
+    use novo_reports::{Column, Section};
+
+    #[test]
+    fn connected_to_moves_next_to_the_signal() {
+        let columns = ["address", "signal", "terminal", "connected", "drawn"]
+            .map(|key| Column::new(key, key, 10.0))
+            .to_vec();
+        let section = Section::new("plc", "PLC", columns);
+        let mut keep = vec![0, 1, 2, 3, 4];
+        assert!(connected_beside_signal(&section, &mut keep));
+        assert_eq!(keep, [0, 1, 3, 2, 4]);
+        assert!(!connected_beside_signal(&section, &mut keep));
+    }
+}
+
+#[cfg(test)]
+mod cell_minimum_tests {
+    use super::{CELL_PADDING, cell_minimums};
+    use eframe::egui;
+    use novo_reports::{Cell, Column, Row, Section};
+
+    #[test]
+    fn a_tag_column_holds_its_longest_tag() {
+        let mut section = Section::new(
+            "plc",
+            "PLC",
+            vec![Column::new("terminal", "Terminal", 16.0)],
+        );
+        section.rows.push(Row {
+            cells: vec![Cell::text("=PLC+CAB-X1:B3.2")],
+            sources: Vec::new(),
+        });
+        egui::__run_test_ui(|ui| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let need = ui
+                .painter()
+                .layout_no_wrap("=PLC+CAB-X1:B3.2".into(), font, egui::Color32::PLACEHOLDER)
+                .size()
+                .x;
+            let mut mins = vec![40.0];
+            cell_minimums(ui, &section, &[0], &mut mins);
+            assert!(mins[0] >= need + CELL_PADDING, "{} < {need}", mins[0]);
+        });
     }
 }
 

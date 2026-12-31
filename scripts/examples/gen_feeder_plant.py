@@ -88,6 +88,11 @@ PRESETS = {
 }
 
 
+def feeders_title(what, first, count):
+    """"Power: feeders 11 to 13", or "Power: feeder 11" when the page holds one."""
+    return f"{what}: feeder {first}" if count == 1 else f"{what}: feeders {first} to {first + count - 1}"
+
+
 def main(preset, out):
     p = PRESETS[preset]
     if "sections" in p:
@@ -97,7 +102,7 @@ def main(preset, out):
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 40.0})
     s.article("SD-3P-63A", "Switch-disconnector 3 pole, 63 A, lockable handle", (54, 90, 70), 9.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 63.0})
-    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 10 kA", (36, 90, 70), 3.0,
               {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
     s.article("SD-3P-125A", "Switch-disconnector 3 pole, 125 A, lockable handle", (90, 150, 100), 25.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 125.0})
@@ -127,7 +132,7 @@ def main(preset, out):
     per = p.get("power_per_page", 3)
     for chunk in range(0, len(feeders), per):  # power pages
         group = feeders[chunk:chunk + per]
-        page = s.page(f"Power: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        page = s.page(feeders_title("Power", chunk + 11, len(group)))
         for j, (kind, name, mp, kont, motor, cab, drive, mm2m, length) in enumerate(group):
             n = chunk + j + 11  # tags from 11: Q0, Q10 and G1 belong to the supply page
             mm2_in = 2.5 if mm2m < 4 else 6.0
@@ -149,7 +154,7 @@ def main(preset, out):
 
     for chunk in range(0, len(feeders), 3):  # control pages: one emergency stop per page
         group = feeders[chunk:chunk + 3]
-        page = s.page(f"Control: feeders {chunk + 11} to {chunk + len(group) + 10}")
+        page = s.page(feeders_title("Control", chunk + 11, len(group)))
         zone = f"S0{chunk // 3 + 1}"
         s.device(s.tag(zone), f"Emergency stop bay {chunk // 3 + 1}", article="ESTOP-22MM-2NC")
         for j, f in enumerate(group):
@@ -170,7 +175,7 @@ def main_sections(preset, out):
     s = Spec(preset, p["name"], p["description"], p["plant"], cabinet="+CAB1", ik_ka=p["ik_ka"])
     s.article("SD-3P-400A", "Switch-disconnector 3 pole, 400 A, lockable handle", (180, 260, 140), 60.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 400.0})
-    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 10 kA", (36, 90, 70), 3.0,
               {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
     s.article("CABLE-5G120", "Power cable 5G120 mm\u00b2", (0, 0, 0), 0.0)
     F.planning_articles(s)

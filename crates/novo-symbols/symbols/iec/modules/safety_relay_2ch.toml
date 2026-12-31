@@ -1,7 +1,7 @@
 format = 1
 id = "iec/modules/safety_relay_2ch"
-name = "Safety relay, two channels"
-description = "Generic module box with its connection pins, for generated crane schematics."
+name = "Safety relay, module box"
+description = "Plain module box with its connection pins, used by the generated crane schematics. For a safety relay you draw yourself pick \"Safety relay, 2-channel\"."
 standard = "IEC 60617"
 category = "modules"
 function = "module.box"

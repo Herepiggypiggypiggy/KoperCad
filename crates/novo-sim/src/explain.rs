@@ -222,7 +222,8 @@ impl Explanation {
                     *output,
                 )];
                 for step in route.breaks() {
-                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    let at = step.pole.symbol;
+                    let text = open_text(step.why, &name(at), closed_at_rest(project, at), name);
                     out.push(Line::about(text, step.pole.symbol));
                 }
                 out
@@ -240,7 +241,8 @@ impl Explanation {
                     if breaks.len() == 1 { "s" } else { "" },
                 ))];
                 for step in breaks {
-                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    let at = step.pole.symbol;
+                    let text = open_text(step.why, &name(at), closed_at_rest(project, at), name);
                     out.push(Line::about(text, step.pole.symbol));
                 }
                 out
@@ -249,8 +251,20 @@ impl Explanation {
     }
 }
 
+/// Whether the symbol's contact is closed while nobody touches it (`pushbutton_nc`).
+fn closed_at_rest(project: &Project, symbol: SymbolId) -> bool {
+    project
+        .symbol(symbol)
+        .is_some_and(|s| s.symbol.0.ends_with("_nc"))
+}
+
 /// A sentence for an open pole `n` and its cause.
-fn open_text(why: Option<OpenWhy>, n: &str, name: &dyn Fn(SymbolId) -> String) -> String {
+fn open_text(
+    why: Option<OpenWhy>,
+    n: &str,
+    closed_at_rest: bool,
+    name: &dyn Fn(SymbolId) -> String,
+) -> String {
     match why {
         Some(OpenWhy::Coil {
             coil, on: false, ..
@@ -270,6 +284,9 @@ fn open_text(why: Option<OpenWhy>, n: &str, name: &dyn Fn(SymbolId) -> String) -
         }) => format!(
             "{n} is open because its coil {} is on (it opens when pulled in).",
             name(coil)
+        ),
+        Some(OpenWhy::Hand(HandKind::Pushbutton)) if closed_at_rest => format!(
+            "{n} is a push button that is closed unless pressed, yet it is open. Let it go; if it stays open, its contact is faulty."
         ),
         Some(OpenWhy::Hand(HandKind::Pushbutton)) => {
             format!("{n} is a push button and is not pressed. Hold it.")
@@ -699,7 +716,12 @@ pub fn answer_symbol(
             lines.push(Line::plain(format!("{n} is closed.")));
         } else {
             lines.push(Line::about(
-                open_text(Some(open_why(project, settled, symbol)), &n, name),
+                open_text(
+                    Some(open_why(project, settled, symbol)),
+                    &n,
+                    closed_at_rest(project, symbol),
+                    name,
+                ),
                 symbol,
             ));
         }
@@ -841,6 +863,51 @@ pub fn story_hiding(
     let lit = states.lamps.values().filter(|&&on| on).count();
     if lit > 0 {
         parts.push(format!("{lit} lamp{} lit", if lit == 1 { "" } else { "s" }));
+    }
+    if states.waiting.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} motors stand, brakes shut",
+            states.waiting.len()
+        ));
+    } else {
+        parts.extend(
+            states
+                .waiting
+                .iter()
+                .map(|&m| format!("{} stands, its brake is shut", name(m))),
+        );
+    }
+    if states.idle.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} motors stand, their drives have no run command",
+            states.idle.len()
+        ));
+    } else {
+        parts.extend(
+            states
+                .idle
+                .iter()
+                .map(|&m| format!("{} stands, its drive has no run command", name(m))),
+        );
+    }
+    // Said only for motors that do turn: a lost phase or a fault has its own words above.
+    let assumed: Vec<SymbolId> = states
+        .assumed
+        .iter()
+        .copied()
+        .filter(|m| matches!(states.motors.get(m), Some(MotorRun::Running { .. })))
+        .collect();
+    if assumed.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} drives are taken to have their run command",
+            assumed.len()
+        ));
+    } else {
+        parts.extend(
+            assumed
+                .iter()
+                .map(|&m| format!("{}'s drive is taken to have its run command", name(m))),
+        );
     }
     (!parts.is_empty()).then(|| parts.join(" · "))
 }

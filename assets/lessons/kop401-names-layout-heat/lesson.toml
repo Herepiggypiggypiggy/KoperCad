@@ -29,16 +29,16 @@ text_nl = """
 De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+  "Press {key:view.command_palette}, type **design review** and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+  "Druk op {key:view.command_palette}, typ **design review** en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, under the lesson list.",
+  "Without a lesson open, the same button sits under All lessons.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+  "Zonder open les staat dezelfde knop onder All lessons.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]
@@ -146,10 +146,12 @@ text_nl = """
 Dien het relais in dat geen plek op de plaat heeft, met de soort Layout.
 """
 how = [
+  "Press {ui:switcher.schematic} to go back to the drawing.",
   "Click the device, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
+  "Druk op {ui:switcher.schematic} om terug te gaan naar de tekening.",
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
@@ -188,10 +190,10 @@ text_nl = """
 Zet de warmteweergave aan en zoek het apparaat dat boven zijn buren uitsteekt.
 """
 how = [
-  "Switch on {ui:cmd.heat.toggle} in the cabinet.",
+  "Press {key:view.command_palette}, type **thermal** and choose {ui:cmd.heat.toggle}.",
 ]
 how_nl = [
-  "Zet {ui:cmd.heat.toggle} aan in de kast.",
+  "Druk op {key:view.command_palette}, typ **thermal** en kies {ui:cmd.heat.toggle}.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 
@@ -206,10 +208,12 @@ text_nl = """
 Dien de 24 V-voeding in waarvan het verlies buiten alle verhouding is, met de soort Heat.
 """
 how = [
+  "Press {ui:switcher.schematic} to go back to the drawing.",
   "Click the device, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
+  "Druk op {ui:switcher.schematic} om terug te gaan naar de tekening.",
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]

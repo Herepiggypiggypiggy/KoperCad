@@ -62,3 +62,34 @@ fn a_cable_core_is_run_with_its_cable_and_never_cut() {
         assert!(!t.contains(" mm"), "{t}");
     }
 }
+
+/// The build order is what the workshop cuts from: its lengths are the cut
+/// list's, not the bare route (B7-849).
+#[test]
+fn the_build_order_cuts_each_wire_to_the_cut_list_length() {
+    let project = lesson("wire-routing/project.json");
+    let pack = print_pack(&project, AssemblyChecklist.generate(&project));
+    let jobs = novo_reports::wire_cut_jobs(&project);
+    let mut checked = 0;
+    for step in pack
+        .sections
+        .iter()
+        .filter(|s| s.key.ends_with(":order"))
+        .flat_map(|s| s.rows.iter().map(|r| r.cells[4].to_string()))
+        .filter(|t| t.starts_with("Run ") && t.ends_with(" mm"))
+    {
+        let (ends, cut) = step.rsplit_once(", cut ").expect("a cut length");
+        let (from, to) = ends
+            .trim_start_matches("Run ")
+            .split_once(" to ")
+            .expect("two ends");
+        let job = jobs
+            .iter()
+            .find(|j| j.end_a.designation == from && j.end_b.designation == to)
+            .unwrap_or_else(|| panic!("no job {from} to {to}"));
+        let cut = cut.trim_end_matches(" mm").trim_start_matches('~');
+        assert_eq!(cut.parse::<f64>().unwrap(), job.cut_mm, "{step}");
+        checked += 1;
+    }
+    assert!(checked > 0, "the lesson's build order cuts wires");
+}

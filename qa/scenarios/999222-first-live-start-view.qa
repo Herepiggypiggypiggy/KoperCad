@@ -1,0 +1,16 @@
+@title Lesson first-live: the whole starter is in the start view
+@area Learn
+# FL-1: at 1366x768 the motor was cut off below on step 1. FL-2 (steps 5 and 7 fit the short card)
+# is walked by 4076-lesson-first-live.
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Switch it on
+wait 6
+key Enter
+wait 60
+wait 20
+expect "From reading to running"
+shot 01-start-view
+check_layout

@@ -182,6 +182,9 @@ pub struct Section {
     /// column, so a screen table gives every column room for that text and
     /// scrolls sideways instead of cutting it (saved "My reports" tables).
     pub fit_content: bool,
+    /// The last this-many rows are kept together on a page with rows before them, so a sign-off
+    /// block never sits alone on a page of its own. 0 (the default) pages as usual.
+    pub keep_tail: usize,
 }
 
 impl Section {
@@ -194,6 +197,7 @@ impl Section {
             flow: false,
             decimal: '.',
             fit_content: false,
+            keep_tail: 0,
         }
     }
 

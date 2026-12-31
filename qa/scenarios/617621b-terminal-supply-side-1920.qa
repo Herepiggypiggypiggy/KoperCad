@@ -1,0 +1,16 @@
+@title Terminal diagram: the incoming supply is on the field side of -X0 (1920)
+@area Reports
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The first connection point of a terminal is its cabinet side. The motor starter example drew the
+# supply on it, so -X0 listed the supply as internal, the cabinet as external, and no supply cable.
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text "Terminal diagram"
+wait 20
+expect "=A1-W0 BN"
+expect "=A1-W0 GNYE"
+shot terminal-plan
+check_layout

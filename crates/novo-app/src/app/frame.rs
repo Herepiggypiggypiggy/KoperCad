@@ -1,10 +1,15 @@
 //! The frame: `show`, the canvas, read-only enforcement and the title.
 
 use super::*;
+use novo_workflow::keymap::{Focus, Keymap};
 
 impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Before any widget is drawn: the control a lesson step points at comes into view.
+        if let Some(id) = self.learn.scroll_next.take() {
+            crate::app::learn::ui::scroll_into_view(ui.ctx(), id);
+        }
         let ctx = ui.ctx().clone();
         // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
         // live view's (walk R2B65-2).
@@ -17,8 +22,10 @@ impl NovoApp {
             self.start();
         }
         hold_typing_behind_a_click(&ctx);
+        self.keep_typed_values(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
@@ -26,6 +33,8 @@ impl NovoApp {
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
+        // Esc with the finished lesson's panel up closes the panel and nothing else.
+        self.learn_cheer_escape(&ctx);
         self.escape_popups(&ctx);
         self.space_pan(&ctx);
         self.space_released(&ctx);
@@ -52,16 +61,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
@@ -99,9 +112,14 @@ impl NovoApp {
                     );
                 }
             }
+            let reports = self.workspace() == workspace::Workspace::Reports;
             commands.retain(|id| {
                 Action::from_id(id).is_some()
+                    // Ctrl+F in Reports goes to the filter box (run_command redirects it).
+                    || (reports && *id == "edit.find_replace")
                     || *id == "view.cabinet_table"
+                    // F8 goes on from the plate: the first problem may be there.
+                    || matches!(*id, "check.next_problem" | "check.previous_problem")
                     || matches!(
                         *id,
                         "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
@@ -115,7 +133,9 @@ impl NovoApp {
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
                     // Live shows on the plate and the 3D view too.
-                    || (cabinet && *id == "sim.live")
+                    // Live goes to the schematic from anywhere: a lesson step says
+                    // "press Shift+L" whatever workspace the last lesson left (PC2-175).
+                    || *id == "sim.live"
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
@@ -134,6 +154,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 
@@ -394,6 +416,7 @@ impl NovoApp {
         self.learn_overlay(&ctx, canvas_rect);
         self.build_mode(&ctx, canvas_rect);
         self.toasts(&ctx, canvas_rect);
+        self.frame_readout(&ctx, canvas_rect);
 
         self.occurrences_popup(&ctx, canvas_rect);
         self.command_field(&ctx, canvas_rect);
@@ -409,9 +432,19 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        self.plc_workbench_window(&ctx);
         // While a meter is out a click on a pin is a lead, not the start of a wire.
+        let reading = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .and_then(|s| s.expect.as_ref())
+            .is_some_and(|c| c.has_measured());
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
+            view.no_drag_edits = self.wb.live.on;
+            view.meter_wanted = reading && !view.probing;
         }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
@@ -525,6 +558,9 @@ impl NovoApp {
         self.page_form_dialog(&ctx);
         self.sheet_import_dialog(&ctx);
         self.outline_dialogs(&ctx);
+        for id in std::mem::take(&mut self.cabinet.heat.ran) {
+            self.learn_command(id);
+        }
         let asked = std::mem::take(&mut self.cabinet.heat.app_commands);
         self.wb.queued.extend(asked);
         for id in std::mem::take(&mut self.wb.queued) {
@@ -581,6 +617,7 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.live_plate_apply(ui.ctx());
             self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
@@ -625,10 +662,12 @@ impl NovoApp {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
             self.undo_redo(false);
+            let asked = std::time::Instant::now();
             self.message(
                 Level::Info,
                 "Commissioning is read-only. Close it (Ctrl+K, Commissioning) to edit.",
             );
+            self.show_command_answer(asked);
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);
@@ -638,6 +677,11 @@ impl NovoApp {
         }
         if let Some(page) = self.canvas.take_page_request() {
             self.show_page(page);
+        }
+        // Page Up and Page Down with the pointer on the drawing are read by the editor: a lesson
+        // step that waits for the command hears them too.
+        if let Some(command) = self.canvas.schematic().and_then(|v| v.take_page_key()) {
+            self.learn_command(command);
         }
         self.after_paste_click(self.wb.clip.shift_held);
         let asked = self.canvas.take_commands();
@@ -840,6 +884,168 @@ impl NovoApp {
             "Saved (recovered copy)"
         } else {
             "Saved"
+        }
+    }
+}
+
+/// The text or number box that has the keyboard, if one has.
+fn box_typed_in(ctx: &egui::Context) -> Option<egui::Id> {
+    let id = ctx.memory(|m| m.focused())?;
+    egui::TextEdit::load_state(ctx, id).map(|_| id)
+}
+
+/// Where input waits, and the box it waits for, while that box is left.
+/// A box's frame reaches this far round its text.
+const FRAME: egui::Vec2 = egui::vec2(6.0, 4.0);
+const HELD: &str = "input_held_until_the_box_is_left";
+const TO_LEAVE: &str = "the_box_to_leave";
+const CLOSE_AGAIN: &str = "close_once_the_box_is_left";
+const KEYMAP: &str = "keymap_for_the_box_typed_in";
+
+/// Keys a text box handles itself, or that end the typing in it.
+fn edits_text(key: egui::Key) -> bool {
+    use egui::Key as K;
+    matches!(
+        key,
+        K::A | K::C | K::V | K::X | K::Y | K::Z | K::Enter | K::Escape | K::Tab | K::Backspace
+    ) || matches!(
+        key,
+        K::Delete | K::Home | K::End | K::ArrowLeft | K::ArrowRight | K::ArrowUp | K::ArrowDown
+    )
+}
+
+/// Holds back the input that would take away the box being typed in, until the box has
+/// been left: a press outside it, or the key of a command.
+///
+/// A box commits when it is drawn again after losing the keyboard. A press on the drawing
+/// changes the selection as the button goes down, a press on a window's close button closes
+/// it, and a command key can switch pages or save: each could come before the box was drawn,
+/// and what was typed was thrown away without a word (CHW-89, PW-C-094). So the box is left
+/// first and drawn once on the unchanged project, and the input arrives one frame later.
+/// A press on a popup (a list of suggestions under a box) keeps the focus.
+///
+/// This works on the raw input, before egui reads it, so no window or panel needs its own
+/// rule, whatever order they are drawn in. It is an egui plugin so that it also sees the
+/// input of the QA runner, which arrives after the window system's.
+#[derive(Default)]
+struct LeaveTheBoxFirst {
+    /// Where the box being typed in was drawn last.
+    at: Option<(egui::Id, egui::Rect)>,
+}
+
+impl egui::Plugin for LeaveTheBoxFirst {
+    fn debug_name(&self) -> &'static str {
+        "kopercad-leave-the-box-first"
+    }
+
+    fn input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
+        hold_what_would_take_the_box_away(ctx, self.at, input);
+    }
+
+    fn output_hook(&mut self, ctx: &egui::Context, output: &mut egui::FullOutput) {
+        // Where the text box with the keyboard says it is. `Context::read_response` is not
+        // used: it acts on the last click, and takes the focus from a box it did not hit.
+        let drawn = output
+            .platform_output
+            .ime
+            .map(|ime| ime.rect.expand2(FRAME));
+        self.at = box_typed_in(ctx).zip(drawn);
+    }
+}
+
+fn hold_what_would_take_the_box_away(
+    ctx: &egui::Context,
+    at: Option<(egui::Id, egui::Rect)>,
+    raw: &mut egui::RawInput,
+) {
+    let store = egui::Id::new(HELD);
+    if let Some(mut held) = ctx.data_mut(|d| d.remove_temp::<Vec<egui::Event>>(store)) {
+        held.append(&mut raw.events);
+        raw.events = held;
+        return;
+    }
+    let Some(id) = box_typed_in(ctx) else { return };
+    let rect = at.filter(|(noted, _)| *noted == id).map(|(_, rect)| rect);
+    // Asked only when a key needs it: most frames have none.
+    let keymap = || ctx.data(|d| d.get_temp::<Keymap>(egui::Id::new(KEYMAP)));
+    let takes_the_box = |event: &egui::Event| match event {
+        egui::Event::PointerButton {
+            pos, pressed: true, ..
+        } => {
+            let inside = rect.is_some_and(|r| r.contains(*pos));
+            let on_popup = ctx
+                .layer_id_at(*pos)
+                .is_some_and(|l| !matches!(l.order, egui::Order::Background | egui::Order::Middle));
+            !inside && !on_popup
+        }
+        egui::Event::Key {
+            key,
+            pressed: true,
+            modifiers,
+            ..
+        } => {
+            // Ctrl with Alt is AltGr, which types characters.
+            !edits_text(*key)
+                && !(modifiers.ctrl && modifiers.alt)
+                && crate::keys::chord_of(*key, *modifiers)
+                    .zip(keymap())
+                    .is_some_and(|(chord, keys)| keys.resolve(chord, Focus::TextField).is_some())
+        }
+        _ => false,
+    };
+    let Some(at) = raw.events.iter().position(takes_the_box) else {
+        return;
+    };
+    let held = raw.events.split_off(at);
+    ctx.data_mut(|d| {
+        d.insert_temp(store, held);
+        d.insert_temp(egui::Id::new(TO_LEAVE), id);
+    });
+    ctx.request_repaint();
+}
+
+/// Takes the keyboard from the box that input is waiting for, before anything is drawn.
+fn leave_the_box_input_waits_for(ctx: &egui::Context) {
+    let waiting = egui::Id::new(TO_LEAVE);
+    if let Some(id) = ctx.data_mut(|d| {
+        let id = d.get_temp::<egui::Id>(waiting);
+        d.remove::<egui::Id>(waiting);
+        id
+    }) {
+        ctx.memory_mut(|m| m.surrender_focus(id));
+    }
+}
+
+impl NovoApp {
+    /// Sets up the rule that a box is left before anything can take it away.
+    fn keep_typed_values(&self, ctx: &egui::Context) {
+        // Added once; egui ignores the later calls.
+        ctx.add_plugin(LeaveTheBoxFirst::default());
+        if ctx.text_edit_focused() {
+            ctx.data_mut(|d| d.insert_temp(egui::Id::new(KEYMAP), self.wb.keymap.clone()));
+        }
+        leave_the_box_input_waits_for(ctx);
+    }
+
+    /// The window's close button asks like File > Quit does, once a value still being
+    /// typed has been taken in: it counts as an unsaved change.
+    pub(super) fn answer_the_close_button(&mut self, ctx: &egui::Context) {
+        let again = egui::Id::new(CLOSE_AGAIN);
+        if ctx.data_mut(|d| d.remove_temp::<bool>(again)).is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        if self.quitting || !ctx.input(|i| i.viewport().close_requested()) {
+            return;
+        }
+        if let Some(id) = box_typed_in(ctx) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            ctx.memory_mut(|m| m.surrender_focus(id));
+            ctx.data_mut(|d| d.insert_temp(again, true));
+            ctx.request_repaint();
+        } else if self.is_open() && self.is_dirty() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.leave_then(ctx, Leaving::Quit);
         }
     }
 }

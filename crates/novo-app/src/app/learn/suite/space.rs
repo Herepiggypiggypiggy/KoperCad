@@ -400,8 +400,16 @@ impl NovoApp {
                 }
                 let offer = self.learn.level_offer();
                 let offered = offer.is_some();
-                let word =
-                    offer.map_or_else(|| self.learn.say("continue"), |e| self.learn.offer_word(&e));
+                let word = offer.map_or_else(
+                    || self.learn.say("continue"),
+                    |e| {
+                        if self.learn.offer_begun(&e) {
+                            self.learn.continue_word(&e.lesson)
+                        } else {
+                            self.learn.offer_word(&e)
+                        }
+                    },
+                );
                 let label = format!("{} {word}", icons::PLAY);
                 let r = ui.add_enabled(
                     offered,

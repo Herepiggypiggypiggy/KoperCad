@@ -2,6 +2,8 @@
 @area Add-ons
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+# The example builds on a worker, as in the app: the run waits for its first page, not for a fixed time.
 # K14e, example two crane runway (docs/design/crane-kit.md, section 4): the kit's example of two cranes on one runway. Without the kit Ctrl+K has no
 # row for it; with the kit it opens a 14 page project (page 7 is the anti-collision of crane 1), the two anti-collision
 # safety functions are in Check > Safety functions, the cabinet is there and the 3D view shows it. Fails on main (no such example).
@@ -25,7 +27,8 @@ shot with-kit
 expect "two cranes on one runway (example)"
 check_layout
 key Enter
-wait 90
+wait_text "Crane 1: Supply, main contactor and 48 V" 300
+wait 20
 expect "Crane 1: Supply, main contactor and 48 V"
 shot opened
 check_layout

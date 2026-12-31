@@ -1022,6 +1022,14 @@ fn escape_closing_the_plc_window_leaves_live_on() {
         frame(&ctx, &mut app, sized(1366.0));
     }
     assert!(app.wb.live.on && app.wb.live.plc.window);
+    // The live view came on with the program, and the message says why (B7-153).
+    assert!(
+        app.messages()
+            .iter()
+            .any(|m| m.text.contains("Live view switched on for the PLC program")),
+        "{:?}",
+        app.messages()
+    );
     frame(
         &ctx,
         &mut app,
@@ -1090,6 +1098,20 @@ fn files_written_together_into_one_folder_share_one_toast() {
     assert_eq!(up[0].more_files, 2);
     assert_eq!(up[0].text, "Wrote Ferrules.pdf");
     assert_eq!(up[1].more_files, 0);
+}
+
+/// Ledger row R2B35-1: the workshop pack's summary names the folder itself and stacked a
+/// second toast on the packet's.
+#[test]
+fn a_message_naming_the_folder_joins_the_toast_of_a_file_in_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app_with(MemoryBackend::default());
+    app.message_file("Wrote packet", &dir.path().join("0 Bench packet.pdf"));
+    app.message_file("Workshop pack", dir.path());
+    let up: Vec<_> = app.messages.iter().filter(|m| !m.dismissed).collect();
+    assert_eq!(up.len(), 1);
+    assert_eq!(up[0].text, "Workshop pack");
+    assert_eq!(up[0].more_files, 1);
 }
 
 #[test]
