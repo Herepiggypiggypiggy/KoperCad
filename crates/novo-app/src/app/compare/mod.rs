@@ -386,13 +386,24 @@ impl NovoApp {
     /// Opens the window on the revision Changes mode compares with, against
     /// now (the Changes card's "Compare…" button).
     pub(super) fn open_compare_from_changes(&mut self) {
-        let base = self
-            .wb
-            .changes_ui
-            .mode
-            .as_ref()
-            .map(|m| m.base_index().to_owned());
-        self.open_compare(base.as_deref());
+        // Not through the command text: a mark such as "Rev 1" has a space
+        // and would be read there as two revisions.
+        let base = self.wb.changes_ui.mode.as_ref().and_then(|m| {
+            let project = self.backend.document()?.project();
+            project.revision_by_index(m.base_index()).map(|r| r.id)
+        });
+        match base {
+            Some(id) => {
+                self.wb.revisions.compare = Some(CompareWindow {
+                    from: Side::Revision(id),
+                    to: Side::Now,
+                    shown: None,
+                    filter: String::new(),
+                    drawing: None,
+                });
+            }
+            None => self.open_compare(None),
+        }
     }
 
     pub(super) fn compare_window(&mut self, ctx: &egui::Context) {
