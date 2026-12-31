@@ -277,6 +277,11 @@ fn xlsx_round_trips() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
+            "Spare space",
+            "Busbar supports",
+            "Door wiring",
+            "Stock bars",
+            "Mounting hardware",
             "Front matter"
         ]
     );

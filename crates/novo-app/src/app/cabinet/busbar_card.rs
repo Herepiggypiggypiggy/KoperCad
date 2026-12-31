@@ -1,5 +1,5 @@
 //! The card of the selected busbar in the Rails and ducts pane: material,
-//! bars per phase set, current and the two annex K table values.
+//! bars per phase set, their spacing, current and the two annex K table values.
 
 use super::rails::RailAsk;
 use crate::app::heat::busbars as bus;
@@ -58,6 +58,13 @@ pub(in crate::app) fn card(
             ));
         }
         for (label, key, current, max, unit) in [
+            (
+                "Phase spacing",
+                bus::PHASE_SPACING,
+                bus::phase_spacing_of(r),
+                1000.0,
+                " mm",
+            ),
             ("Current", bus::CURRENT_A, bus::current_of(r), 10000.0, " A"),
             ("k3", bus::K3, prop(r, bus::K3), 3.0, ""),
             (

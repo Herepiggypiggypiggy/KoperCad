@@ -1,0 +1,39 @@
+@title Reports: busbar support forces and mounting hardware with real figures, buttons left off without a door
+@area Reports
+@sizes 1366x768 1920x1080
+# qa/fixtures/cabinet-busbar-supports.novo (built by write_busbar_supports_fixture): a 600 x 800 plate with a level busbar (80 mm between phases, 25 kA), eight contactors and two push buttons, no door.
+open qa/fixtures/cabinet-busbar-supports.novo
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+expect "on the door"
+shot buttons-left-off
+check_layout
+key Enter
+wait 20
+key ctrl+k
+wait 4
+text Busbar supports
+wait 6
+key Enter
+wait 40
+expect "Inner support force N"
+expect_not "unknown"
+shot busbar-figures
+check_layout
+key ctrl+k
+wait 4
+text Mounting hardware
+wait 6
+key Enter
+wait 40
+expect "End stop"
+expect "screw"
+shot mounting-hardware
+check_layout

@@ -66,3 +66,42 @@ fn propose_and_assign_are_undoable_steps_and_the_views_still_draw() {
         d.frame();
     }
 }
+
+#[test]
+fn a_gland_hanging_over_its_plate_is_said_on_the_tab() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "cabinet.entries", None);
+    d.frame();
+    let s = d
+        .doc()
+        .project()
+        .structures()
+        .find(|s| s.plate.is_some())
+        .map(|s| s.id)
+        .expect("the example has a cabinet with a plate");
+    d.app
+        .backend
+        .document_mut()
+        .expect("a project is open")
+        .transact("plate and gland", |tx| {
+            for (key, value) in [
+                ("entryplate.gp1", "bottom 100 100 200 100"),
+                ("entry.near", "bottom 105 150 M20 plate gp1"),
+            ] {
+                tx.set_property(s, key, Some(novo_core::Value::Text(value.into())))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.frame();
+    let view = crate::app::cabinet::entries::EntriesView::of(d.doc().project(), s).unwrap();
+    assert!(view.plate_lines[0].starts_with("Gland plate gp1: 1 gland,"));
+    assert!(
+        view.room_problems
+            .iter()
+            .any(|p| p.starts_with("Entry near: the lock nut hangs")),
+        "{:?}",
+        view.room_problems
+    );
+}

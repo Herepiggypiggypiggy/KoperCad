@@ -80,6 +80,7 @@ pub mod autopilot;
 pub(crate) mod bench;
 pub mod board_docs;
 mod bom;
+mod busbar_supports;
 mod checklist;
 pub mod commissioning;
 mod counts;
@@ -93,16 +94,21 @@ mod distribution;
 mod export;
 mod front;
 pub mod handover;
+mod hinge_loops;
 pub mod i18n;
 mod io;
 pub mod issues;
 pub mod kitting;
 mod label_sheet;
 mod labels;
+mod layout_options;
 mod lengths;
 pub mod lineup_docs;
+mod mounting;
 pub mod pump_docs;
 pub mod snapshot;
+mod spare;
+mod stock_bars;
 pub use lengths::RunPath;
 pub mod assembly_doc;
 mod order;
@@ -136,6 +142,7 @@ pub use bench::{
     is_estimate, with_spares,
 };
 pub use bom::BillOfMaterials;
+pub use busbar_supports::{BusbarSupports, SupportPlan, support_plan};
 pub use checklist::{Checklist, PROPERTY as CHECKLIST_PROPERTY};
 pub use counts::{WireSet, count_text, headline_count, wire_set_mismatch};
 pub use cutlist::CutList;
@@ -149,6 +156,7 @@ pub use diagrams::{CableDiagram, TerminalDiagram};
 pub use distribution::TerminalDistribution;
 pub use export::{CsvOptions, ExportError, save_xlsx, to_csv, xlsx_bytes};
 pub use front::{FrontMatter, keys as front_keys};
+pub use hinge_loops::{DoorWiring, bundle_diameter_mm};
 pub use io::IoList;
 pub use kitting::{KitPlan, KitSettings, Kitting};
 pub use label_sheet::{
@@ -157,6 +165,10 @@ pub use label_sheet::{
     stock_presets,
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
+pub use layout_options::{
+    LayoutOption, apply_layout_option, layout_options, layout_options_then, present_layout,
+};
+pub use mounting::{MountingHardware, fixing_screws};
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,
@@ -167,6 +179,8 @@ pub use report::{Dependencies, LiveReports, Report, Reports, set_output_hook};
 pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};
 pub use single_line::SingleLineDiagram;
+pub use spare::SpareSpace;
+pub use stock_bars::{StockBars, stock_of};
 pub use strip_diagram::{
     sheet_count as strip_sheet_count, strip_diagram, strip_sheet, terminals_per_sheet,
 };
@@ -209,6 +223,11 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(PlugList),
         Box::new(Labels),
         Box::new(SingleLineDiagram),
+        Box::new(SpareSpace),
+        Box::new(BusbarSupports),
+        Box::new(DoorWiring),
+        Box::new(StockBars),
+        Box::new(MountingHardware),
         Box::new(FrontMatter),
         Box::new(DesignReport),
         Box::new(Checklist),

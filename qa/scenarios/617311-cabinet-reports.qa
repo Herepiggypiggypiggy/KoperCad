@@ -1,0 +1,40 @@
+@title Reports: spare space, door wiring, stock bars and busbar supports of the starter example
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Spare space
+wait 6
+key Enter
+wait 40
+expect "DIN rails"
+shot spare
+check_layout
+key ctrl+k
+wait 4
+text Door wiring
+wait 6
+key Enter
+wait 40
+expect "Opening"
+shot door-wiring
+check_layout
+key ctrl+k
+wait 4
+text Stock bars
+wait 6
+key Enter
+wait 40
+expect "bars of"
+shot stock-bars
+check_layout
+key ctrl+k
+wait 4
+text Busbar supports
+wait 6
+key Enter
+wait 40
+shot busbar-supports
+check_layout

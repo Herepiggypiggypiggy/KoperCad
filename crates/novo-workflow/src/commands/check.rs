@@ -104,6 +104,56 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.spare",
+            "Spare space",
+            "View",
+            &["free rail length", "duct fill", "reserve", "room left"],
+            Needs::Project,
+        ),
+        &["spare space"],
+    ),
+    verb(
+        cmd(
+            "report.busbar_supports",
+            "Busbar supports",
+            "View",
+            &["busbar", "support spacing", "insulator", "short circuit"],
+            Needs::Project,
+        ),
+        &["busbar supports"],
+    ),
+    verb(
+        cmd(
+            "report.mounting_hardware",
+            "Mounting hardware",
+            "View",
+            &["end stops", "fixing screws", "small parts"],
+            Needs::Project,
+        ),
+        &["mounting hardware"],
+    ),
+    verb(
+        cmd(
+            "report.stock_bars",
+            "Stock bars",
+            "View",
+            &["saw plan", "rail cutting", "duct cutting", "offcut"],
+            Needs::Project,
+        ),
+        &["stock bars"],
+    ),
+    verb(
+        cmd(
+            "report.door_wiring",
+            "Door wiring",
+            "View",
+            &["hinge loop", "bundle", "door wires", "wiring opening"],
+            Needs::Project,
+        ),
+        &["door wiring"],
+    ),
+    verb(
+        cmd(
             "report.labels",
             "Labels",
             "View",

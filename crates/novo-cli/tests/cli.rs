@@ -609,6 +609,11 @@ fn export_reports_as_excel_and_csv() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
+            "Spare space",
+            "Busbar supports",
+            "Door wiring",
+            "Stock bars",
+            "Mounting hardware",
             "Front matter"
         ]
     );

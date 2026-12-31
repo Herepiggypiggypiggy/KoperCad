@@ -459,7 +459,7 @@ pub(crate) fn supply_source(project: &Project) -> Option<SourceModel> {
 
 /// The largest three-phase short-circuit current the supply can deliver at
 /// its terminals, kA.
-pub(crate) fn supply_max_ka(project: &Project) -> Option<f64> {
+pub fn supply_max_ka(project: &Project) -> Option<f64> {
     let source = supply_source(project)?;
     let network = Network::new(supply_voltage(project), source);
     network.fault(network.root()).map(|f| f.ik3_max_a / 1000.0)

@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 112 |
 | drawer toolbar | 19 |
 | panel | 24 |
-| palette only | 33 |
+| palette only | 42 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -284,6 +284,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cabinet.emc` | EMC view on the plate (Cabinet) | Cabinet tools |  |
 | `cabinet.enclosures` | Enclosures | View › Cabinet |  |
 | `cabinet.entries` | Cable entries and glands (Cabinet) | Cabinet tools |  |
+| `cabinet.layouts` | Compare layouts (Cabinet) | Keys |  |
 | `cabinet.place-all` | Place all devices (Cabinet) | Cabinet tools | Ctrl+Shift+P |
 | `cabinet.plate` | Plate setup (Cabinet) | Cabinet tools |  |
 | `cabinet.rails` | Rails and ducts (Cabinet) | Cabinet tools | Ctrl+Shift+R |
@@ -328,16 +329,22 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `learn.restart` | Lesson: start over | Lesson card |  |
 | `report.add_page` | Add report as drawing page | Reports |  |
 | `report.bom` | Bill of materials | Reports |  |
+| `report.busbar_supports` | Busbar supports | Keys |  |
 | `report.cable_schedule` | Cable schedule | Reports |  |
 | `report.cables` | Cable diagram | Reports |  |
 | `report.cutlist` | Cut list | Reports |  |
 | `report.devices` | Device list | Reports |  |
 | `report.distribution` | Terminal distribution | Keys |  |
+| `report.door_wiring` | Door wiring | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
+| `report.mounting_hardware` | Mounting hardware | Keys |  |
+| `report.plc_hardware` | PLC hardware | Keys |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |
+| `report.spare` | Spare space | Keys |  |
+| `report.stock_bars` | Stock bars | Keys |  |
 | `report.terminals` | Terminal diagram | Reports |  |
 | `report.toc` | Table of contents | Reports |  |
 | `report.wirecut` | Wire production | Reports |  |

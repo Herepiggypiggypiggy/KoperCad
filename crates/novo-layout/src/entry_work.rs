@@ -269,6 +269,18 @@ fn surface_of(layout: &CabinetLayout, name: &str) -> Option<Surface> {
         .then(|| Surface::Named(name.to_owned()))
 }
 
+/// How the sentence about assumed depths starts; the drill plan prints it as it is.
+pub(crate) const NO_DEPTH: &str = "No depth is stated for";
+
+/// Whether a sentence of the drill table is about something that is in the plan and wants a
+/// look, not about something left out of it.
+pub fn is_check(problem: &str) -> bool {
+    problem.starts_with(NO_DEPTH)
+        || problem.ends_with("so they touch.")
+        || problem.contains("the lock nut hangs")
+        || problem.ends_with("entries of that size.")
+}
+
 /// What the entries add to the drill table: the entry holes as round cut-outs on their wall (on
 /// the gland plate's own sheet when the entry names one), the gland plates as rectangular
 /// cut-outs of their wall, and a sentence for everything that cannot be drilled. The source of
@@ -279,6 +291,27 @@ pub fn drill_rows(
     cutouts: &mut Vec<CutoutRow>,
     problems: &mut Vec<String>,
 ) {
+    // A position from the back wall that nobody stated is the model's middle of the cabinet: say
+    // so before anybody cuts there.
+    let assumed: Vec<&str> = layout
+        .entry_plates
+        .iter()
+        .filter(|p| p.depth_mm.is_none())
+        .map(|p| p.name.as_str())
+        .chain(
+            layout
+                .entries
+                .iter()
+                .filter(|e| e.plate.is_none() && e.depth_mm.is_none())
+                .map(|e| e.name.as_str()),
+        )
+        .collect();
+    if layout.enclosure.is_some() && !assumed.is_empty() {
+        problems.push(format!(
+            "{NO_DEPTH} {}: the position from the back wall is the middle of the cabinet. Check it before drilling or cutting.",
+            assumed.join(", ")
+        ));
+    }
     for p in &layout.entry_plates {
         let Some((wall, u, v)) = on_wall(
             layout,
@@ -411,6 +444,10 @@ pub fn drill_rows(
             }
         }
     }
+    problems.extend(crate::entry_space::overhangs(
+        &layout.entry_plates,
+        &layout.entries,
+    ));
 }
 
 /// Punched holes of a plate not taken by an entry, `(size, free)`; negative when entries of

@@ -119,10 +119,10 @@ fn a_drive_is_sized_by_its_power_and_says_it_is_a_guess() {
 
 #[test]
 fn sizing_counts_the_devices_place_all_would_place() {
-    // No door yet: the push button stays on the plate and counts.
+    // No door yet: the push button waits for it and takes no plate room.
     let (p, cab) = cooling_tower(false);
     assert_eq!(candidates(&p, cab).len(), 3);
-    assert_eq!(sizing_devices(&p, cab).len(), 3);
+    assert_eq!(sizing_devices(&p, cab).len(), 2);
     // With a door the button goes there and takes no plate room; the motor
     // never counts.
     let (p, cab) = cooling_tower(true);
@@ -148,7 +148,7 @@ fn a_device_can_name_its_own_surface() {
 }
 
 #[test]
-fn pilot_devices_wait_on_the_plate_when_the_enclosure_has_no_door() {
+fn pilot_devices_stay_unplaced_when_the_enclosure_has_no_door() {
     use novo_layout::surface_rules::split;
     use novo_layout::surfaces::Surfaces;
     let (p, cab) = cooling_tower(true);
@@ -177,11 +177,11 @@ fn pilot_devices_wait_on_the_plate_when_the_enclosure_has_no_door() {
     let (without, _) = Surfaces::from_enclosure(&enclosure(false), &plate, &[]);
     let out = split(&specs, &rules, &without);
     assert!(out.others.is_empty());
-    assert_eq!(out.plate.len(), specs.len());
+    assert_eq!(out.plate.len(), specs.len() - 1);
     assert_eq!(
         out.problems,
         vec![
-            "1 device belongs on the door, but this enclosure has no door yet; it stays on the plate."
+            "1 device belongs on the door, but this enclosure has no door yet (Cabinet, Door); it stays unplaced. Drag one onto the plate to put it there anyway."
                 .to_owned()
         ]
     );

@@ -17,7 +17,7 @@ use novo_layout::check::Violation;
 use novo_layout::model::{ducts, load};
 use novo_layout::rules::{Explanation, RuleSet, Spec};
 use novo_layout::state::CabinetLayout;
-use novo_layout::stock::{CutPlan, Piece, Stock, optimise, rail_pieces};
+use novo_layout::stock::{CutPlan, Piece, optimise, rail_pieces};
 
 use crate::app::cabinet::Ask;
 use crate::app::cabinet::inspector::Facts;
@@ -427,7 +427,7 @@ pub(in crate::app) struct CutLists {
 
 pub(in crate::app) fn cut_lists(project: &Project, structure: StructureId) -> Option<CutLists> {
     let layout = load(project, structure)?;
-    let stock = Stock::default();
+    let stock = novo_reports::stock_of(project);
     let rails = (!layout.rails.is_empty()).then(|| {
         let pieces = rail_pieces(&layout.rails, &layout.placements);
         (optimise(&pieces, stock), pieces)

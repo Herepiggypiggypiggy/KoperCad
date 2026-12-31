@@ -109,3 +109,13 @@ cores, a proposed assignment. Nothing is invented silently.
 - **E4**: the Cabinet "Entries" tab and the 3D drawing, Ask Claude actions.
 
 E2, E3 and E4 start from the E1 API and can run in parallel threads.
+
+## Room at the entries
+
+`novo-layout::entry_space`, shown under the list on the Cable entries tab:
+
+- per gland plate, the number of glands and the share of the plate their lock nuts take;
+- a lock nut that hangs over its gland plate's edge (also in the drill table's problems);
+- a cable with less straight room behind a plate-edge entry than its bend needs. The radius is a
+  planning value, 6 times the outside diameter (`bend_radius_factor` on the enclosure replaces
+  it); the cable's data sheet decides. Floor and roof entries turn in the depth and are not judged.

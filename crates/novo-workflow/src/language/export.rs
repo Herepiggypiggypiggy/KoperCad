@@ -346,6 +346,27 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("report.cables", &["kabellijst"], &["kabels"]),
     nl("report.cutlist", &["zaaglijst"], &["afkortlijst"]),
+    nl("report.spare", &["vrije ruimte"], &["reserve"]),
+    nl(
+        "report.mounting_hardware",
+        &["montagemateriaal"],
+        &["eindsteunen", "bevestigingsschroeven"],
+    ),
+    nl(
+        "report.stock_bars",
+        &["zaagplan"],
+        &["rail zagen", "goot zagen"],
+    ),
+    nl(
+        "report.door_wiring",
+        &["deurbedrading"],
+        &["scharnierlus", "bundel"],
+    ),
+    nl(
+        "report.busbar_supports",
+        &["railsteunen"],
+        &["koperrail", "steunafstand", "kortsluiting"],
+    ),
     nl("report.labels", &["labels", "etiketten"], &["markeringen"]),
     nl("report.wirecut", &["afkortlijst draden"], &["kabelmachine"]),
     nl(

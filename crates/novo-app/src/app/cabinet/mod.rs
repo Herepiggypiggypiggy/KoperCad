@@ -37,6 +37,7 @@ pub(in crate::app) mod group;
 pub(in crate::app) mod heat_panel;
 pub(in crate::app) mod hinge_loops;
 pub(in crate::app) mod inspector;
+pub(in crate::app) mod layouts;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
 pub(in crate::app) mod openings;
@@ -178,6 +179,10 @@ pub(super) struct CabinetState {
     pub(super) rails: self::rails::RailsState,
     /// The Entries tab of the right panel is open, and what it holds between frames.
     pub(super) entries_open: bool,
+    /// Compare layouts, while its window is open.
+    pub(super) layouts: Option<layouts::Comparison>,
+    /// Compare layouts was asked for; answered once the Cabinet has drawn its plate.
+    pub(super) layouts_asked: bool,
     pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
@@ -271,6 +276,8 @@ impl CabinetState {
             heat_panel: Default::default(),
             rails: Default::default(),
             entries_open: false,
+            layouts: None,
+            layouts_asked: false,
             entries: Default::default(),
             menu: None,
             press_closes_menu: false,
@@ -3739,6 +3746,7 @@ impl NovoApp {
         if let Some(ask) = ask {
             self.cabinet_ask(ask, structure, layout, &cands);
         }
+        self.show_cabinet_layouts(ui.ctx());
         if let Some(rail_ask) = rail_ask {
             self.cabinet_rail_ask(structure, rail_ask);
         }
@@ -4341,6 +4349,8 @@ impl NovoApp {
                 };
                 let others = std::mem::take(&mut self.cabinet.surface_preview);
                 let label = plan.title.clone().unwrap_or_else(|| "Place all".into());
+                let mut looped = Ok(false);
+                let added = &mut looped;
                 if self.cabinet_edit(&label, move |tx| {
                     apply_plan(tx, structure, &plan)?;
                     for (surface, plan) in &others {
@@ -4349,9 +4359,14 @@ impl NovoApp {
                             self::surface_move::set(tx, structure, p.id, surface)?;
                         }
                     }
+                    // Devices that went to the door need a way across for their wires.
+                    if !others.is_empty() {
+                        *added = self::hinge_loops::add_loop_if_needed(tx, structure);
+                    }
                     Ok(())
                 }) {
                     self.learn_signal("cabinet_plan_accepted");
+                    self.say_hinge_loop(looped);
                 }
             }
             Ask::Drop(device, x, y) => {
@@ -5004,10 +5019,12 @@ pub(in crate::app) mod tests {
     mod arrange;
     mod busbar_collision;
     pub(in crate::app) mod cabinet;
+    mod door_loop;
     mod entries;
     mod flags;
     mod follow;
     mod group;
+    mod layouts;
     mod overflow;
     mod place_fix;
     mod plant;

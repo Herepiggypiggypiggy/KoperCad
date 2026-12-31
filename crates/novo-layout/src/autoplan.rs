@@ -3,6 +3,7 @@
 //! surfaces), the plate is planned around what is already there, and empty rails are reused.
 //! Pure: reads the project and the layout, changes nothing.
 
+use crate::Rect;
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, place_all_around};
 use crate::state::CabinetLayout;
@@ -10,8 +11,8 @@ use novo_core::{Project, StructureId};
 
 /// The devices not yet placed, sorted by the structure's surface rules
 /// (`surface_rules` property): `plate` stays here, `others` belong on the
-/// door or another surface. Without an enclosure there is no other surface,
-/// so everything stays on the plate and the problems say so.
+/// door or another surface. Without an enclosure there is no door, so those
+/// devices are in neither list: they stay unplaced and the problems say why.
 pub fn surface_split(
     project: &Project,
     structure: StructureId,
@@ -24,32 +25,33 @@ pub fn surface_split(
         .collect();
     let (rules, mut problems) = crate::rules::model::surface_rules(project, structure);
     let Some(enclosure) = layout.enclosure.as_ref() else {
-        if !rules.standard && !rules.rules.is_empty() {
-            problems.push(
-                "Surface rules need the inside size of the enclosure; every device stays on the plate"
-                    .to_owned(),
-            );
-        } else if rules.standard {
-            let wanting = specs
-                .iter()
-                .filter(|s| {
-                    s.surface
-                        .as_deref()
-                        .or_else(|| rules.surface_for(&s.kind))
-                        .is_some_and(|name| name != crate::surfaces::MAIN_PLATE)
-                })
-                .count();
-            if wanting > 0 {
-                problems.push(format!(
-                    "{wanting} pilot {} (push buttons, lamps, meters) belong on the door; \
-                     {} stay on the plate until the enclosure has an inside size and a door (Cabinet, Door)",
-                    if wanting == 1 { "device" } else { "devices" },
-                    if wanting == 1 { "it" } else { "they" },
-                ));
-            }
+        // No inside size means no door: what belongs elsewhere is not put on the plate instead.
+        let (elsewhere, plate): (Vec<Spec>, Vec<Spec>) = specs.into_iter().partition(|s| {
+            s.surface
+                .as_deref()
+                .or_else(|| rules.surface_for(&s.kind))
+                .is_some_and(|name| name != crate::surfaces::MAIN_PLATE)
+        });
+        let n = elsewhere.len();
+        if n > 0 && rules.standard {
+            problems.push(format!(
+                "{n} pilot {} (push buttons, lamps, meters) {} on the door and {} unplaced: \
+                 the enclosure has no inside size and door yet (Cabinet, Door). \
+                 Drag one onto the plate to put it there anyway",
+                if n == 1 { "device" } else { "devices" },
+                if n == 1 { "belongs" } else { "belong" },
+                if n == 1 { "stays" } else { "stay" },
+            ));
+        } else if n > 0 {
+            problems.push(format!(
+                "Surface rules need the inside size of the enclosure: {n} {} they send off the \
+                 plate {} unplaced",
+                if n == 1 { "device" } else { "devices" },
+                if n == 1 { "stays" } else { "stay" },
+            ));
         }
         return Split {
-            plate: specs,
+            plate,
             others: Vec::new(),
             problems,
         };
@@ -226,36 +228,64 @@ pub fn plan(
         )
         .chain(on_plate.iter().map(|p| p.footprint()))
         .collect();
-    let (mut plan, mut why) = place_all_around(
-        &layout.plate,
-        &specs,
-        rules,
-        layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
-        0.0,
-        &blocked,
-    );
-    // Rails the person added by hand and left empty take the rows planned
-    // beside them instead of staying empty (CAB-210).
-    let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
-    crate::reuse::reuse_empty_rails(
-        &mut plan,
-        &mut why,
-        &layout.rails,
-        &on_plate,
-        &ducts,
-        layout.plate.usable(),
-        &specs,
-    );
-    // A device taken off a rail goes back into its slot when the plate has no room for a new row.
-    crate::reuse::fill_rail_gaps(
-        &mut plan,
-        &layout.rails,
-        &on_plate,
-        &ducts,
-        layout.plate.usable(),
-        &specs,
-        rules.gap,
-    );
+    let around = |blocked: &[Rect]| {
+        let (mut plan, mut why) = place_all_around(
+            &layout.plate,
+            &specs,
+            rules,
+            layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
+            0.0,
+            blocked,
+        );
+        // Rails the person added by hand and left empty take the rows planned
+        // beside them instead of staying empty (CAB-210).
+        let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
+        crate::reuse::reuse_empty_rails(
+            &mut plan,
+            &mut why,
+            &layout.rails,
+            &on_plate,
+            &ducts,
+            layout.plate.usable(),
+            &specs,
+        );
+        // A device taken off a rail goes back into its slot when the plate has no room for a new row.
+        crate::reuse::fill_rail_gaps(
+            &mut plan,
+            &layout.rails,
+            &on_plate,
+            &ducts,
+            layout.plate.usable(),
+            &specs,
+            rules.gap,
+        );
+        (plan, why)
+    };
+    let (mut plan, mut why) = around(&blocked);
+    // Openings cut the plate into pieces, which costs ducts, so they are kept clear only when the
+    // plan without them would put a device over one.
+    let openings: Vec<Rect> = layout
+        .openings
+        .iter()
+        .filter(|o| o.surface == crate::surfaces::MAIN_PLATE)
+        .map(crate::openings::Opening::keep_out)
+        .collect();
+    let covered = plan.placements.iter().any(|p| {
+        specs.iter().any(|s| {
+            s.id == p.id
+                && openings.iter().any(|o| {
+                    o.overlaps(&Rect {
+                        x: p.x,
+                        y: p.y,
+                        w: s.size.width,
+                        h: s.size.height,
+                    })
+                })
+        })
+    });
+    if covered {
+        (plan, why) = around(&[blocked.clone(), openings].concat());
+    }
     why.unplaced.retain(|(id, _)| plan.unplaced.contains(id));
     (plan, why)
 }

@@ -899,6 +899,11 @@ pub const TABLE: &[Presentation] = &[
     row("view.touch_layout", p(icons::DEVICE_TABLET), "Touch layout"),
     row("cabinet.place-all", p(icons::SQUARES_FOUR), "Place all"),
     row(
+        "cabinet.layouts",
+        p(icons::SQUARE_SPLIT_HORIZONTAL),
+        "Compare layouts",
+    ),
+    row(
         "cabinet.size-enclosure",
         d(&drawn::ENCLOSURE),
         "Size the enclosure",
@@ -1143,6 +1148,19 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
+    row("report.spare", d(&drawn::DIN_RAIL), "Spare space"),
+    row(
+        "report.mounting_hardware",
+        d(&drawn::DIN_RAIL),
+        "Mounting hardware",
+    ),
+    row("report.stock_bars", d(&drawn::DIN_RAIL), "Stock bars"),
+    row("report.door_wiring", d(&drawn::ENCLOSURE), "Door wiring"),
+    row(
+        "report.busbar_supports",
+        d(&drawn::DIN_RAIL),
+        "Busbar supports",
+    ),
     row("report.labels", d(&drawn::FERRULE), "Labels"),
     row("report.wirecut", d(&drawn::FERRULE), "Wire production"),
     row("report.io", d(&drawn::PLC), "I/O list"),

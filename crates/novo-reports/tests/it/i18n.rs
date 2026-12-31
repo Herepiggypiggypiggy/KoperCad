@@ -792,6 +792,120 @@ fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
     );
 }
 
+/// Every word the cabinet reports write themselves reads in Dutch: titles, headings and the
+/// fixed words in the cells. A new cell text that is not listed as program text stays English
+/// and fails here.
+#[test]
+fn the_cabinet_reports_leave_no_english_behind() {
+    use novo_core::{Command, MountingPlate, RailKind};
+    let mut p = novo_core::Project::new("cabinet");
+    p.transact("cabinet", |tx| {
+        novo_tests::motor_starter_in(tx)?;
+        let cab = tx.add_structure(novo_core::DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 600.0,
+                height: 800.0,
+                margin: 10.0,
+            }),
+        )?;
+        novo_reports::apply_layout_option(
+            tx,
+            cab,
+            "standard",
+            &novo_layout::rules::RuleSet::standard(),
+        )?;
+        // A rail longer than a stock bar, and busbars for each note of the support report.
+        for (kind, y, length, width) in [
+            (RailKind::DinRail, 700.0, 2500.0, 0.0),
+            (RailKind::Busbar, 720.0, 500.0, 30.0),
+            (RailKind::Busbar, 760.0, 500.0, 30.0),
+        ] {
+            tx.execute(Command::AddRail {
+                structure: cab,
+                x: 10.0,
+                y,
+                length,
+                kind,
+                vertical: false,
+                width,
+                height: 10.0,
+            })?;
+        }
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), 25.0.into());
+        })
+    })
+    .expect("cabinet");
+    let bar = p
+        .all::<novo_core::Rail>()
+        .find(|r| r.kind == RailKind::Busbar)
+        .map(|r| r.id)
+        .expect("busbar");
+    p.transact("spacing", |tx| {
+        tx.set_property(bar, "busbar.phase_spacing_mm", Some(5.0.into()))
+    })
+    .expect("spacing");
+
+    let tr = nl();
+    let mut seen = std::collections::BTreeSet::new();
+    for output in generate_all(&p).into_iter().filter(|o| {
+        [
+            "spare",
+            "busbar_supports",
+            "stock_bars",
+            "mounting_hardware",
+            "door_wiring",
+        ]
+        .contains(&o.report.as_str())
+    }) {
+        assert!(tr.knows(&output.title), "{}", output.title);
+        for (a, b) in output
+            .sections
+            .iter()
+            .zip(&translate_output(&output, &tr).sections)
+        {
+            assert_ne!(a.title, b.title, "{}", a.title);
+            assert!(
+                missing(
+                    &tr,
+                    &a.columns
+                        .iter()
+                        .map(|c| c.header.clone())
+                        .collect::<Vec<_>>()
+                )
+                .is_empty(),
+                "{:?}",
+                a.columns
+            );
+            for (x, y) in a.rows.iter().zip(&b.rows) {
+                for (english, dutch) in x.cells.iter().zip(&y.cells) {
+                    let Cell::Text(t) = english else { continue };
+                    seen.insert(t.clone());
+                    // Tags, sizes and the names of rails and ducts are data.
+                    let words = t
+                        .split(|c: char| !c.is_alphabetic())
+                        .any(|w| w.len() >= 3 && w.chars().all(char::is_lowercase));
+                    if words && !t.starts_with("Duct ") {
+                        assert_ne!(english, dutch, "{} is left in English", t);
+                    }
+                }
+            }
+        }
+    }
+    for wanted in [
+        "End stop",
+        "Rail fixing screw",
+        "Duct fixing screw",
+        "give the phase spacing on the busbar card",
+        "the phase spacing is not larger than the bar is thick",
+    ] {
+        assert!(seen.contains(wanted), "{wanted} was not produced: {seen:?}");
+    }
+}
+
 /// The I/O list and the PLC hardware list of a project with every kind of section.
 fn plc_reports() -> Vec<novo_reports::ReportOutput> {
     let mut doc = novo_core::Document::default();

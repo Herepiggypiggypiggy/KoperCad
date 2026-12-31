@@ -132,6 +132,16 @@ fn base(doc: &mut Document) -> Result<()> {
             "hole_pattern",
             Value::Text("10,10,6; 80,10,6; 10,100,6; 80,100,6".into()),
         )?;
+        // The buttons stay on the plate: the sample cabinet has no inside size yet (a lesson
+        // has the learner set it), and without a door Place all leaves a button unplaced.
+        for product in ["-S0", "-S1"] {
+            let id = device_named(tx, product);
+            tx.set_property(
+                id,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("plate".into())),
+            )?;
+        }
         // Numbered wires, so the wire list and the labels have something to print.
         let wires: Vec<novo_core::WireId> = tx.project().wires().map(|w| w.id).collect();
         for (i, wire) in wires.into_iter().enumerate() {
