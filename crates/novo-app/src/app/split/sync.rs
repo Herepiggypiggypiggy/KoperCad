@@ -523,4 +523,63 @@ mod tests {
         );
         assert_eq!(pick(&[], &[BETWEEN_SECTIONS + 3]).newest_wire(), None);
     }
+
+    /// The front drawing turns to a pick its page shows nothing of, and frames a
+    /// device only when it is the whole pick.
+    #[test]
+    fn the_drawing_turns_to_the_pick_and_frames_a_lone_device() {
+        use crate::app::Action;
+        use crate::app::NovoApp;
+        use crate::app::gate1_tests::Drive;
+        use crate::app::split::layout::Zone;
+        use crate::app::workspace::Workspace;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        for _ in 0..4 {
+            d.frame();
+        }
+        d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+        for _ in 0..4 {
+            d.frame();
+        }
+        let here = d.app.current_page.unwrap();
+        let project = d.app.backend.document().unwrap().project();
+        let there = project.pages().map(|p| p.id).find(|p| *p != here).unwrap();
+        // Devices drawn on the other page only.
+        let elsewhere: Vec<DeviceId> = project
+            .devices()
+            .map(|dev| dev.id)
+            .filter(|&dev| {
+                let pages: Vec<_> = project
+                    .symbols()
+                    .filter(|s| s.device() == Some(dev))
+                    .map(|s| s.page)
+                    .collect();
+                !pages.is_empty() && pages.iter().all(|p| *p == there)
+            })
+            .collect();
+        let wire = project.wires().find(|w| w.page == there).unwrap().id.raw();
+        let turn = |app: &mut NovoApp, devices: &[DeviceId], wires: &[u64]| {
+            app.split.sync.devices = devices.iter().copied().collect();
+            app.split.sync.wires = wires.to_vec();
+            app.current_page = Some(here);
+            app.wb.sheet_windows.sheet = 3;
+            app.wb.jump.pending = None;
+            app.turn_to_the_pick();
+            assert_eq!(app.current_page, Some(there));
+            assert_eq!(app.wb.sheet_windows.sheet, 0, "from the first sheet");
+            app.wb.jump.pending.is_some()
+        };
+        assert!(turn(&mut d.app, &elsewhere[..1], &[]), "a lone device");
+        assert!(!turn(&mut d.app, &elsewhere[..2], &[]), "two devices");
+        assert!(!turn(&mut d.app, &elsewhere[..1], &[wire]), "with a wire");
+
+        // A run between two sections of a lineup has no wire in the project and
+        // is kept all the same.
+        d.app.split.sync.wires = vec![1 << 50];
+        d.app.show_the_pick();
+        assert_eq!(d.app.split.sync.wires, [1 << 50]);
+    }
 }

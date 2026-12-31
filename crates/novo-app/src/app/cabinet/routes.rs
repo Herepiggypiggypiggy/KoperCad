@@ -1370,10 +1370,7 @@ pub(in crate::app) fn lit(
 /// A line over the top of the plate, wrapped inside it: with three views side
 /// by side the plate is narrower than a sentence.
 fn say(ui: &mut egui::Ui, rect: egui::Rect, note: String) {
-    let at = egui::Rect::from_min_max(
-        rect.left_top() + egui::vec2(8.0, 6.0),
-        rect.right_bottom() - egui::vec2(8.0, 0.0),
-    );
+    let at = rect.shrink2(egui::vec2(8.0, 6.0));
     let layout = egui::Layout::top_down(egui::Align::Center);
     let mut top = ui.new_child(egui::UiBuilder::new().max_rect(at).layout(layout));
     top.set_clip_rect(rect.intersect(ui.clip_rect()));
@@ -1687,6 +1684,108 @@ mod tests {
             })
             .unwrap();
         (p, cab)
+    }
+
+    /// Draws `light` for one picked wire in a narrow plate, with the pointer at `at`.
+    fn lit_frame(
+        p: &Project,
+        o: &Overlay,
+        wire: u64,
+        rect: egui::Rect,
+        at: egui::Pos2,
+    ) -> (Vec<egui::Shape>, egui::CursorIcon) {
+        fn walk(shape: egui::Shape, out: &mut Vec<egui::Shape>) {
+            match shape {
+                egui::Shape::Vec(all) => all.into_iter().for_each(|s| walk(s, out)),
+                one => out.push(one),
+            }
+        }
+        let ctx = egui::Context::default();
+        let view = Viewport::default();
+        let frame = |events| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(800.0, 800.0),
+                )),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| light(ui, rect, &view, p, o, Some(wire)));
+            out.textures_delta.clear();
+            out
+        };
+        frame(vec![egui::Event::PointerMoved(at)]);
+        frame(Vec::new());
+        let out = frame(Vec::new());
+        let mut shapes = Vec::new();
+        out.shapes
+            .into_iter()
+            .for_each(|s| walk(s.shape, &mut shapes));
+        (shapes, out.platform_output.cursor_icon)
+    }
+
+    /// The lit run is drawn wide in the accent colour with round ends; a run with no
+    /// duct path has its ends only, and the note stands at the top of the plate, inside it.
+    #[test]
+    fn the_lit_run_and_its_note_are_drawn_as_they_should() {
+        let (p, cab) = cabinet(Some((40.0, 60.0)));
+        let mut o = overlay(&p, cab);
+        let own = o.routes[0].wire;
+        o.routes[0].free_air = false;
+        let accent = crate::theme::ui_palette().accent;
+        let rect = egui::Rect::from_min_size(egui::pos2(100.0, 50.0), egui::vec2(220.0, 500.0));
+        let radii = |shapes: &[egui::Shape]| -> Vec<f32> {
+            shapes
+                .iter()
+                .filter_map(|s| match s {
+                    egui::Shape::Circle(c) if c.fill == accent => Some(c.radius),
+                    _ => None,
+                })
+                .collect()
+        };
+        let lines = |shapes: &[egui::Shape]| -> Vec<(f32, egui::epaint::ColorMode)> {
+            shapes
+                .iter()
+                .filter_map(|s| match s {
+                    egui::Shape::Path(path) => Some((path.stroke.width, path.stroke.color.clone())),
+                    _ => None,
+                })
+                .collect()
+        };
+        let (shapes, _) = lit_frame(&p, &o, own, rect, egui::Pos2::ZERO);
+        assert_eq!(radii(&shapes), [5.0, 5.0]);
+        assert_eq!(
+            lines(&shapes),
+            [
+                (
+                    11.0,
+                    egui::epaint::ColorMode::Solid(accent.gamma_multiply(0.45))
+                ),
+                (4.0, egui::epaint::ColorMode::Solid(accent)),
+            ]
+        );
+
+        o.routes[0].free_air = true;
+        let (shapes, _) = lit_frame(&p, &o, own, rect, egui::Pos2::ZERO);
+        assert_eq!(radii(&shapes), [5.0, 5.0]);
+        assert!(lines(&shapes).is_empty());
+        let note = shapes
+            .iter()
+            .find_map(|s| match s {
+                egui::Shape::Text(t) if t.galley.text().contains("free air") => {
+                    Some(t.galley.rect.translate(t.pos.to_vec2()))
+                }
+                _ => None,
+            })
+            .expect("the note");
+        assert!((note.top() - (rect.top() + 6.0)).abs() < 1.0, "{note:?}");
+        assert!(note.left() >= rect.left() + 8.0 - 1.0, "{note:?}");
+        assert!(note.right() <= rect.right() - 8.0 + 1.0, "{note:?}");
+        assert!(note.width() > 140.0, "it wraps over the plate: {note:?}");
+        // It is a note, not text to select.
+        let (_, cursor) = lit_frame(&p, &o, own, rect, note.center());
+        assert_eq!(cursor, egui::CursorIcon::Default);
     }
 
     /// What a followed wire lights: its own run, else the runs of the wires joined to it

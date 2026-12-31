@@ -1039,12 +1039,13 @@ tool_rows! {
     an_open_menu_takes_a_click_on_a_duct: Menu Duct;
 }
 
-/// One frame of the window of `frames`, and the widths of the lines it paints.
-fn line_widths(d: &mut Drive) -> Vec<f32> {
-    fn walk(shape: &egui::Shape, out: &mut Vec<f32>) {
+/// One frame of the window of `frames`, and the width and colour of the lines it
+/// paints.
+fn line_paint(d: &mut Drive) -> Vec<(f32, egui::epaint::ColorMode)> {
+    fn walk(shape: &egui::Shape, out: &mut Vec<(f32, egui::epaint::ColorMode)>) {
         match shape {
             egui::Shape::Vec(all) => all.iter().for_each(|s| walk(s, out)),
-            egui::Shape::Path(path) => out.push(path.stroke.width),
+            egui::Shape::Path(path) => out.push((path.stroke.width, path.stroke.color.clone())),
             _ => {}
         }
     }
@@ -1059,12 +1060,29 @@ fn line_widths(d: &mut Drive) -> Vec<f32> {
     app.hand_input(&d.ctx, &mut input);
     let mut output = d.ctx.run_ui(input, |ui| app.show(ui));
     output.textures_delta.clear();
-    let mut widths = Vec::new();
+    let mut paint = Vec::new();
     output
         .shapes
         .iter()
-        .for_each(|s| walk(&s.shape, &mut widths));
-    widths
+        .for_each(|s| walk(&s.shape, &mut paint));
+    paint
+}
+
+/// The colours of the wide lines: the runs and their halos.
+fn run_colours(d: &mut Drive) -> Vec<String> {
+    let mut colours: Vec<String> = line_paint(d)
+        .into_iter()
+        .filter(|(width, _)| *width > 4.0)
+        .map(|(_, colour)| format!("{colour:?}"))
+        .collect();
+    colours.sort();
+    colours.dedup();
+    colours
+}
+
+/// Whether a line of this width is painted: 11 is the lit run's.
+fn painted_wide(d: &mut Drive, width: f32) -> bool {
+    line_paint(d).iter().any(|(w, _)| *w == width)
 }
 
 /// With the routes closed the plate lights the followed wire and its click keeps
@@ -1140,7 +1158,7 @@ fn a_followed_wire_is_lit_and_alone_takes_clicks_while_the_routes_are_closed() {
 
     d.app.cabinet.picked_wire = Some(followed);
     frames(&mut d);
-    assert!(line_widths(&mut d).contains(&11.0), "the run is lit");
+    assert!(painted_wide(&mut d, 11.0), "the run is lit");
     assert_eq!(click_dark(&mut d), None, "a run that is not shown");
 
     d.app.cabinet.routes = true;
@@ -1153,7 +1171,7 @@ fn a_followed_wire_is_lit_and_alone_takes_clicks_while_the_routes_are_closed() {
     d.app.cabinet.picked_wire = Some(followed);
     d.app.wb.live.on = true;
     frames(&mut d);
-    assert!(!line_widths(&mut d).contains(&11.0), "lit in Live mode");
+    assert!(!painted_wide(&mut d, 11.0), "lit in Live mode");
 }
 
 /// With one view a wire picked in 3D goes when the Cabinet's selection changes:
@@ -1263,4 +1281,147 @@ fn a_cable_entry_click_keeps_the_pick_in_a_split() {
 #[test]
 fn a_cable_entry_click_keeps_the_pick_with_one_view() {
     entry_keeps_the_pick(false);
+}
+
+/// A device picked from a list or a command in a pane that has no focus is a
+/// pick like any other.
+#[test]
+fn a_pick_made_in_a_pane_without_focus_reaches_the_drawing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    let cast = cast(&d.app);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let drawing = panes(&d.app, Workspace::Schematic)[0];
+    d.app.focus_pane(drawing);
+    frames(&mut d);
+    d.app.cabinet.view.selection.apply(
+        [novo_canvas::cabinet::box_item(cast.near.1)],
+        novo_canvas::SelectOp::Replace,
+    );
+    frames(&mut d);
+    assert_eq!(drawings(&mut d.app)[0].1.0, BTreeSet::from([cast.near.1]));
+}
+
+/// A plain pick in a second drawing leaves the front drawing on its page.
+#[test]
+fn a_pick_in_a_second_drawing_does_not_turn_the_front_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    let cast = cast(&d.app);
+    d.app
+        .open_in_split(Workspace::Schematic, None, Zone::Bottom);
+    frames(&mut d);
+    let first = panes(&d.app, Workspace::Schematic)[0];
+    d.app.current_page = Some(cast.there);
+    frames(&mut d);
+    d.app.focus_pane(first);
+    frames(&mut d);
+    assert_eq!(d.app.current_page, Some(cast.here));
+    let (_, _, symbol) = cast.far;
+    let canvas = d
+        .app
+        .split
+        .panes
+        .iter_mut()
+        .find_map(|p| match &mut p.own {
+            Some(ViewState::Schematic { canvas, .. }) => Some(canvas),
+            _ => None,
+        })
+        .expect("the second drawing");
+    canvas
+        .schematic()
+        .unwrap()
+        .canvas
+        .selection
+        .apply([item_id(AnyId::Symbol(symbol))], SelectOp::Replace);
+    frames(&mut d);
+    assert_eq!(d.app.current_page, Some(cast.here));
+}
+
+/// The routes keep their Live colours only while Live shows colours.
+#[test]
+fn live_colours_the_runs_and_switched_off_they_are_as_without_live() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.switch_workspace(Workspace::Cabinet);
+    d.app.cabinet.routes = true;
+    frames(&mut d);
+    let plain = run_colours(&mut d);
+    d.app.wb.live.on = true;
+    frames(&mut d);
+    let coloured = run_colours(&mut d);
+    assert_ne!(coloured, plain, "Live colours the runs");
+}
+
+/// A lesson that hides Live's colours leaves the runs as they are without Live.
+#[test]
+fn a_blind_lesson_leaves_the_runs_as_without_live() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("tin-fault-ctl-overload-contact");
+    let ctx = d.ctx.clone();
+    for _ in 0..12 {
+        d.frame();
+        d.frame();
+        if d.app.wb.live.defects.any_masked() {
+            break;
+        }
+        d.app.learn_skip(&ctx);
+    }
+    d.app.switch_workspace(Workspace::Cabinet);
+    d.app.cabinet.routes = true;
+    frames(&mut d);
+    assert!(d.app.wb.live.on && d.app.wb.live.cabinet.parts.colours_off);
+    let blind = run_colours(&mut d);
+    d.app.wb.live.on = false;
+    frames(&mut d);
+    assert_eq!(blind, run_colours(&mut d));
+}
+
+/// In a split only the followed wire is kept beside what the Cabinet picks.
+#[test]
+fn in_a_split_the_cabinets_pick_keeps_only_the_wire_in_3d() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    let cast = cast(&d.app);
+    d.app.switch_workspace(Workspace::View3d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    d.app.view3d.view.state.selection = [
+        novo_view3d::ItemId::new(ItemKind::Rail, 424_242),
+        novo_view3d::ItemId::new(ItemKind::Wire, cast.followed),
+    ]
+    .into_iter()
+    .collect();
+    d.app.cabinet.view.selection.apply(
+        [novo_canvas::cabinet::box_item(cast.near.1)],
+        novo_canvas::SelectOp::Replace,
+    );
+    frames(&mut d);
+    assert!(
+        d.app
+            .view3d
+            .view
+            .state
+            .selection
+            .iter()
+            .all(|i| i.kind != ItemKind::Rail),
+        "{:?}",
+        d.app.view3d.view.state.selection
+    );
 }
