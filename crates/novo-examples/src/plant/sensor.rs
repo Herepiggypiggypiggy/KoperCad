@@ -69,6 +69,10 @@ impl Transmitter {
         self.fault = None;
     }
 
+    pub fn fault(&self) -> Option<FieldFault> {
+        self.fault
+    }
+
     /// Loop current in mA for a true process value. Out of range values saturate at the NAMUR
     /// limits 3.8 and 20.5 mA; a broken wire gives 0 mA; a stuck loop stays at its stuck value
     /// (`true` = 20 mA, `false` = 4 mA).

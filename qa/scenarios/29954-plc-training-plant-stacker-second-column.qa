@@ -1,0 +1,44 @@
+@title PLC program: the Training plants window runs a warehouse stacker crane that stores a fourth pallet in the second rack column
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Store four pallets at 10x: the fourth goes to the second column (x = 3.0 m), which the crane must brake for.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Stacker lane"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+# Four Store presses: the first three fill column 1, the fourth goes 1.5 m further along to column 2.
+hold_text "Store"
+wait_s 0.5
+release
+wait_text "Stored: 1" 120
+hold_text "Store"
+wait_s 0.5
+release
+wait_text "Stored: 2" 120
+hold_text "Store"
+wait_s 0.5
+release
+wait_text "Stored: 3" 120
+hold_text "Store"
+wait_s 0.5
+release
+wait_s 4.0
+shot to-column-two
+wait_text "Stored: 4" 180
+shot stored-in-column-two
+expect "In the racks: 4"
+expect "Collisions: 0"
+check_layout

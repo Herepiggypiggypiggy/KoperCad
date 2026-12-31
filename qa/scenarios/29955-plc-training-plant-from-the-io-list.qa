@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window builds a plant from the project's I/O list, inputs as buttons and outputs as lamps
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Open the PLC cabinet example, press "Plant from this project's I/O list": a plant of its own buttons and lamps runs, what could not be taken over is listed.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+shot before
+click_text "Plant from this project's I/O list"
+wait 10
+shot plant-from-the-list
+expect "Plant blocks"
+expect "Your own plant"
+expect "Rest state of the inputs"
+check_layout

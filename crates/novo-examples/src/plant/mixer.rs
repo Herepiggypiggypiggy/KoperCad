@@ -11,7 +11,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -363,6 +363,35 @@ impl Demo for Mixer {
         IoImage::new()
     }
 
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Valve A stuck shut",
+                "Ingredient A never flows: the load cell does not rise",
+                self.valve_a_stuck == Some(false),
+            ),
+            FaultInfo::new(
+                "Valve B stuck open",
+                "Ingredient B keeps flowing past the recipe",
+                self.valve_b_stuck == Some(true),
+            ),
+            FaultInfo::new(
+                "Drain leaks",
+                "The closed drain loses 0.5 kg/s: the weight sinks while heating",
+                self.vessel_leak_kgs > 0.0,
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Valve A stuck shut" => self.valve_a_stuck = on.then_some(false),
+            "Valve B stuck open" => self.valve_b_stuck = on.then_some(true),
+            "Drain leaks" => self.vessel_leak_kgs = if on { 0.5 } else { 0.0 },
+            _ => {}
+        }
+    }
+
     fn operators_changed(&mut self, operator: &IoImage) {
         self.start_was_down = operator.bool_at("%IX1.0");
     }
@@ -383,13 +412,13 @@ impl Demo for Mixer {
             outputs,
         );
         r.push(SignalRow {
-            name: "B1 load cell %IW64 (0..500 kg)",
+            name: "B1 load cell (0..500 kg)",
             address: "%IW64",
             output: false,
             on: inputs.get("%IW64").is_some_and(|v| v.as_real() > 0.0),
         });
         r.push(SignalRow {
-            name: "B2 probe %IW66 (0..100 C)",
+            name: "B2 probe (0..100 C)",
             address: "%IW66",
             output: false,
             on: inputs.get("%IW66").is_some_and(|v| v.as_real() > 0.0),
@@ -471,7 +500,16 @@ impl Demo for Mixer {
                 (x, 0.0, 1_200.0),
                 (140.0, 140.0, 120.0),
                 lit(open > 0.5),
-                Some(signal_label(name, address, on_off(open > 0.5))),
+                Some(signal_label(
+                    name,
+                    address,
+                    // The output, and where the valve really is: it takes time to move.
+                    &format!(
+                        "{} ({:.0} % open)",
+                        on_off(outputs.bool_at(address)),
+                        open * 100.0
+                    ),
+                )),
             );
             if open > 0.5 {
                 let sid = if x < 0.0 { MX_STREAM_A } else { MX_STREAM_B };
@@ -611,7 +649,11 @@ impl Demo for Mixer {
             Some(signal_label(
                 "Y3 drain",
                 "%QX0.4",
-                on_off(self.vd.open > 0.5),
+                &format!(
+                    "{} ({:.0} % open)",
+                    on_off(outputs.bool_at("%QX0.4")),
+                    self.vd.open * 100.0
+                ),
             )),
         );
         b.bx(
