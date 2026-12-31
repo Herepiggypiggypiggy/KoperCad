@@ -2091,3 +2091,27 @@ fn a_wire_drag_ending_on_its_start_or_outside_the_canvas_does_not_connect() {
         "nothing hangs on the pointer"
     );
 }
+
+/// A drag that the second click would refuse says why, as the two clicks do.
+#[test]
+fn a_wire_drag_between_wired_pins_is_refused_with_the_reason() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    h.view.editor.begin_wire();
+    h.frame(Vec::new());
+    h.drag((a.x, a.y), (b.x, b.y));
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    let refusal = h.view.refusal.as_ref().expect("the reason is shown");
+    assert!(
+        refusal.reason.contains("already wired"),
+        "{}",
+        refusal.reason
+    );
+}
