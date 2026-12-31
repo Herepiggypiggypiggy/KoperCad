@@ -34,7 +34,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 cable-tool
-expect "Pick the Cable tool"
+expect "Pick the Draw cable tool"
 shot 04-cable-tool-card
 key c
 wait 6

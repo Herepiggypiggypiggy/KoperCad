@@ -1968,7 +1968,7 @@ fn empty_report_hint(id: &str) -> &'static str {
             "Nothing to list yet: no terminal strip is drawn. Place terminal symbols (Q, then type \"terminal\") with a strip name such as -X1."
         }
         "cables" | "cableschedule" => {
-            "Nothing to list yet: no cable is drawn. Use the Cable tool to draw one between devices."
+            "Nothing to list yet: no cable is drawn. Use Draw cable to draw one between devices."
         }
         "queries" => "No saved reports yet. Open Edit my reports above to write one.",
         _ => "Nothing to list yet",

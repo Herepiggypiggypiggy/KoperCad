@@ -1590,6 +1590,11 @@ fn command_rows(
         .iter()
         .any(|info| info.label.to_lowercase().starts_with(&lower_query));
     for info in COMMANDS {
+        // `cable` is what people call the "Draw cable" tool: it counts as its name.
+        if info.label.strip_prefix("Draw ") == Some(lower_query.as_str()) {
+            rows.push(command_row(info, sources, "", EXACT + 200));
+            continue;
+        }
         // A verb: bare it runs, with words after it it runs on them.
         if let Some((verb, argument)) = split_verb(info, query)
             && Some(verb.len()) == longest
