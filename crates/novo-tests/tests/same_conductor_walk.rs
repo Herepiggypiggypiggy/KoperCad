@@ -365,6 +365,49 @@ fn a_name_still_given_by_a_source_pin_or_terminal_keeps_the_statement() {
     }
 }
 
+/// A drawn terminal named like a supply potential gives that name too: a statement can rest on
+/// it, and it keeps one standing when the feeds of the name are retyped.
+#[test]
+fn a_terminal_named_like_the_supply_gives_the_name() {
+    let mut d = drawing();
+    let (page, a, spare) = (d.page, d.a, d.spare);
+    d.doc
+        .transact("Terminals", |tx| {
+            let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+            for (i, name) in ["L4", "L9"].into_iter().enumerate() {
+                let t = tx.add_terminal(strip, name)?;
+                tx.place_symbol(
+                    page,
+                    "iec/terminals/terminal",
+                    at(180.0 + i as f64 * 20.0, 20.0),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?;
+            }
+            // Only the terminal gives `L9`.
+            let only = tx.add_potential("L9", PotentialKind::Line)?;
+            let second = potential(tx, "L5");
+            novo_sim::same::state(tx, second, Some(only))?;
+            let earlier = potential(tx, "L4");
+            novo_sim::same::state(tx, second, Some(earlier))
+        })
+        .unwrap();
+    d.doc
+        .transact("Retype", |tx| {
+            retype(tx, a, "L8")?;
+            retype(tx, spare, "L8")
+        })
+        .unwrap();
+    let project = d.doc.project();
+    let holding: Vec<_> = novo_sim::same::statements(project)
+        .iter()
+        .filter(|s| s.holds.is_ok())
+        .map(|s| s.earlier)
+        .collect();
+    assert_eq!(holding, vec![id_of(project, "L4").unwrap()]);
+    assert!(shorts(project), "the retyped arrow L8 meets L5");
+}
+
 /// Stated again where the Issues line points, the dead statement goes.
 #[test]
 fn stating_again_or_emptying_clears_the_line() {

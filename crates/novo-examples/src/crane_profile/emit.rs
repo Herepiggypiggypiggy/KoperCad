@@ -499,6 +499,43 @@ fn power_section(
         .decision
         .get("wire_mm2")?
         .number?;
+    // The incoming cable, from its end (`blackbox_feed`) over the incoming terminals, and the
+    // supply earth carry the whole supply: the supply section, the earth by Table 54.2.
+    let incoming = motion == "supply"
+        && page.devices.iter().any(|d| d.symbol == "blackbox_feed")
+        && [from, to].iter().any(|end| {
+            end.split('&').any(|part| {
+                let dev = part.trim().split_once('.').map(|(h, _)| h);
+                page.devices.iter().any(|d| {
+                    Some(d.id.as_str()) == dev
+                        && matches!(
+                            d.symbol.as_str(),
+                            "blackbox_feed" | "terminal_strip" | "pe_bar"
+                        )
+                })
+            })
+        });
+    if incoming {
+        let earth = [from, to].iter().any(|end| {
+            end.split('&').any(|part| {
+                let part = part.trim().trim_end_matches(":f");
+                part == "rail:PE" || part.ends_with(".PE")
+            })
+        });
+        return if earth {
+            // Above 35 mm² Table 54.2 halves the phase: take the next section that exists.
+            novo_checks::calc::pe::min_pe_section(mm2).map(|least| {
+                novo_checks::calc::tables::TableSet::builtin()
+                    .sections()
+                    .iter()
+                    .copied()
+                    .find(|s| *s >= least)
+                    .unwrap_or(least)
+            })
+        } else {
+            Some(mm2)
+        };
+    }
     // Some(true): a power pin; Some(false): another device pin; None: neutral (terminal, rail, point).
     let power_end = |text: &str| -> Option<bool> {
         let mut verdict = None;
@@ -534,8 +571,9 @@ fn power_section(
                     | "motor_3ph"
                     | "motor_3ph_6"
                     | "switch_main_3p"
+                    | "switch_main_4p"
             ) && map.0.contains_key(&dev.symbol)
-                && is_power_pin(pin);
+                && (is_power_pin(pin) || dev.symbol.ends_with("_4p") && matches!(pin, "7" | "8"));
             if !power {
                 return Some(false);
             }

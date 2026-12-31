@@ -415,7 +415,7 @@ fn marks_keys_and_export_follow_the_design() {
         let scene = novo_canvas::Scene::default();
         let placed = novo_canvas::marks::layout(&marks, &scene, &view.viewport);
         let Some(novo_canvas::marks::Placed::Outline { mark, .. }) =
-            novo_canvas::marks::nearest_proposal(&placed, None)
+            novo_canvas::marks::nearest_proposal(&placed, None, &marks)
         else {
             panic!("a proposal outline is placed");
         };

@@ -97,6 +97,26 @@ pub fn givers(project: &Project) -> BTreeMap<PotentialId, BTreeSet<Giver>> {
             add(p, Giver::Wire(w.id.raw()));
         }
     }
+    // Under the rule, a drawn terminal named like a supply potential gives it too (as the
+    // netlist reads it).
+    if project.info().rules.potentials.from_terminal_names {
+        let drawn: BTreeSet<novo_core::TerminalId> = project
+            .symbols()
+            .filter_map(|s| match &s.role {
+                SymbolRole::Terminal { terminals } => Some(terminals),
+                _ => None,
+            })
+            .flatten()
+            .copied()
+            .collect();
+        for t in project.terminals().filter(|t| drawn.contains(&t.id)) {
+            for p in project.potentials() {
+                if p.kind.is_supply() && p.name == t.name {
+                    add(p.id, Giver::Terminal(t.id.raw()));
+                }
+            }
+        }
+    }
     all
 }
 
