@@ -511,8 +511,8 @@ impl Demo for Robot {
         b.nbx(
             ItemKind::Other,
             RB_BASE,
-            (550.0, y(700.0), 0.0),
-            (2_000.0, 700.0, 40.0),
+            (325.0, y(700.0), 0.0),
+            (2_450.0, 700.0, 40.0),
             colour::STEEL_DARK,
             None,
         );
@@ -665,20 +665,21 @@ impl Demo for Robot {
                 colour::STEEL,
                 Some(format!("Bin {name}: {n}")),
             );
-            let wall = |b: &mut Builder, k: u64, c: (f32, f32), size: (f32, f32)| {
+            let wall = |b: &mut Builder, k: u64, c: (f32, f32), size: (f32, f32), high: f32| {
                 b.nbx(
                     ItemKind::Other,
                     IDS + 100 + (id - RB_BIN_A) * 10 + k,
                     (c.0, c.1, 50.0),
-                    (size.0, size.1, 90.0),
+                    (size.0, size.1, high),
                     colour::STEEL,
                     None,
                 );
             };
-            wall(&mut b, 0, (x - 95.0, y(200.0)), (10.0, 200.0));
-            wall(&mut b, 1, (x + 95.0, y(200.0)), (10.0, 200.0));
-            wall(&mut b, 2, (x, -100.0), (200.0, 10.0));
-            wall(&mut b, 3, (x, 90.0), (200.0, 10.0));
+            wall(&mut b, 0, (x - 95.0, y(200.0)), (10.0, 200.0), 90.0);
+            wall(&mut b, 1, (x + 95.0, y(200.0)), (10.0, 200.0), 90.0);
+            // The walls along the line of sight are low and the parts 60 mm high, so the parts in the tray are seen.
+            wall(&mut b, 2, (x, -100.0), (200.0, 10.0), 35.0);
+            wall(&mut b, 3, (x, 90.0), (200.0, 10.0), 35.0);
             for k in 0..n.min(6) {
                 b.nbx(
                     ItemKind::Other,
@@ -688,7 +689,7 @@ impl Demo for Robot {
                         -60.0 + 70.0 * (k / 3) as f32,
                         50.0,
                     ),
-                    (50.0, 50.0, 30.0),
+                    (50.0, 50.0, 60.0),
                     // Each part keeps its own colour: a metal part in bin A is a wrong sort and looks it.
                     if parts.get(k as usize).copied().unwrap_or(false) {
                         [170, 175, 185]
@@ -931,6 +932,40 @@ mod tests {
                     && part.min.z >= floor.min.z
                     && part.max.z <= floor.max.z,
                 "part {k} {part:?} is outside the bin floor {floor:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parts_in_a_bin_stand_above_the_walls_along_the_line_of_sight_and_the_plate_carries_columns_and_belt()
+     {
+        let mut r = Robot::new();
+        r.bin_a = 2;
+        r.bin_a_parts = vec![true, false];
+        let scene = r.scene(&IoImage::new(), &IoImage::new());
+        let b = |raw: u64| {
+            let i = scene.items.iter().find(|i| i.id.raw == raw).unwrap();
+            scene.world_bounds(i)
+        };
+        for k in 0..2 {
+            let part = b(RB_FILL_A + k);
+            for wall in [IDS + 100 + 2, IDS + 100 + 3] {
+                assert!(
+                    part.max.y > b(wall).max.y + 10.0,
+                    "part {k} is hidden behind a wall"
+                );
+            }
+        }
+        let plate = b(RB_BASE);
+        for (name, raw) in [
+            ("left column", RB_COL),
+            ("right column", RB_COL + 1),
+            ("belt", RB_BELT),
+        ] {
+            let it = b(raw);
+            assert!(
+                it.min.x >= plate.min.x - 1e-3 && it.max.x <= plate.max.x + 1e-3,
+                "{name} {it:?} hangs over the plate {plate:?}"
             );
         }
     }

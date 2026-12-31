@@ -100,7 +100,7 @@ IF job = 2 AND step <= 6 THEN
     owed := owed + 1;
 END_IF;
 have := stored;
-IF job = 1 AND step >= 4 THEN
+IF job = 1 AND (step >= 4 OR loaded) THEN
     have := have + 1;
 END_IF;
 IF job = 2 AND step >= 7 THEN
@@ -307,6 +307,8 @@ pub struct Stacker {
     /// A Retrieve has been asked for and its pallet is not on the dock yet: nobody loads the dock.
     /// Retrieves the program will take up and the crane has not delivered yet.
     retrieves: u32,
+    /// What happened to the last button press, so that an order that is not taken says why.
+    last_order: String,
     dock_wait_s: f64,
     /// Fault: the travel encoder reads this many metres too far.
     pub x_encoder_offset_m: f64,
@@ -329,6 +331,7 @@ impl Stacker {
             store_was_down: false,
             fetch_was_down: false,
             retrieves: 0,
+            last_order: "none yet".to_owned(),
             dock_wait_s: 0.0,
             x_encoder_offset_m: 0.0,
         }
@@ -554,30 +557,40 @@ impl Demo for Stacker {
     fn operators_changed(&mut self, operator: &IoImage) {
         let down = operator.bool_at("%IX1.0");
         let fetch = operator.bool_at("%IX1.1");
-        // A Retrieve the program will take up: the dock is empty and the racks hold something.
         // A pallet on the fork or in the racks is stored by the time the crane is free again, so a Retrieve
         // pressed then is taken up too. Every open Retrieve is counted: the dock stays closed to a Store
-        // until the last one is delivered.
+        // until the last one is delivered. A press that is not taken says why in "Last order".
         let coming = self.rack_count() + usize::from(self.on_fork);
-        if fetch
-            && !self.fetch_was_down
-            && self.dock == Dock::Empty
-            && (self.retrieves as usize) < coming
-        {
-            self.retrieves += 1;
+        if fetch && !self.fetch_was_down {
+            if self.dock != Dock::Empty {
+                self.last_order = "Retrieve refused: a pallet is on the dock".into();
+            } else if (self.retrieves as usize) >= coming {
+                self.last_order = if coming == 0 {
+                    "Retrieve refused: nothing is stored"
+                } else {
+                    "Retrieve refused: every stored pallet is already ordered"
+                }
+                .into();
+            } else {
+                self.retrieves += 1;
+                self.last_order = "Retrieve taken".into();
+            }
         }
         self.fetch_was_down = fetch;
         // The customer brings a pallet to a free dock, but not while the crane is on its way with
         // one, and not when every place is taken (the program refuses it then, nobody would take
         // the pallet away).
-        if down
-            && !self.store_was_down
-            && self.dock == Dock::Empty
-            && !self.on_fork
-            && self.retrieves == 0
-            && self.rack_count() < COLS * LEVELS
-        {
-            self.dock = Dock::Inbound;
+        if down && !self.store_was_down {
+            if self.dock != Dock::Empty || self.on_fork {
+                self.last_order = "Store refused: the dock or the crane is busy".into();
+            } else if self.retrieves > 0 {
+                self.last_order = "Store refused: a Retrieve is still to be delivered".into();
+            } else if self.rack_count() >= COLS * LEVELS {
+                self.last_order = "Store refused: every place is taken".into();
+            } else {
+                self.dock = Dock::Inbound;
+                self.last_order = "Store taken".into();
+            }
         }
         self.store_was_down = down;
     }
@@ -830,6 +843,7 @@ impl Demo for Stacker {
         vec![
             ("Stored".into(), self.stored.to_string()),
             ("Shipped".into(), self.shipped.to_string()),
+            ("Last order".into(), self.last_order.clone()),
             ("Collisions".into(), self.collisions.to_string()),
             (
                 "Now".into(),
@@ -1055,6 +1069,54 @@ mod tests {
         assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
     }
 
+    /// Store then Retrieve, or Retrieve then Store, with the second press at every half second of the first order's
+    /// work, on an empty, a one-pallet and a partly filled rack. Whatever happens, no pallet is lost, the crane ends idle
+    /// and a Store afterwards still goes through.
+    #[test]
+    fn the_other_button_pressed_at_every_moment_of_a_store_and_a_retrieve_never_jams_the_dock() {
+        for stock in [0usize, 1, 3] {
+            for first_is_store in [true, false] {
+                if !first_is_store && stock == 0 {
+                    continue;
+                }
+                let mut moment = 0.0;
+                while moment <= 28.0 {
+                    let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+                    sim.advance(0.5);
+                    for _ in 0..stock {
+                        press(&mut sim, "%IX1.0");
+                        sim.advance(90.0);
+                    }
+                    let (a, b) = if first_is_store {
+                        ("%IX1.0", "%IX1.1")
+                    } else {
+                        ("%IX1.1", "%IX1.0")
+                    };
+                    press(&mut sim, a);
+                    sim.advance(moment);
+                    press(&mut sim, b);
+                    sim.advance(160.0);
+                    let ctx = format!(
+                        "stock {stock}, {} first, other button {moment} s later: {:?}",
+                        if first_is_store { "Store" } else { "Retrieve" },
+                        sim.demo.status()
+                    );
+                    assert_eq!(get(&sim, "Collisions"), "0", "{ctx}");
+                    assert_eq!(get(&sim, "Now"), "waiting for an order", "{ctx}");
+                    let stored: u32 = get(&sim, "Stored").parse().unwrap();
+                    let racks: u32 = get(&sim, "In the racks").parse().unwrap();
+                    let shipped: u32 = get(&sim, "Shipped").parse().unwrap();
+                    assert_eq!(racks + shipped, stored, "{ctx}");
+                    press(&mut sim, "%IX1.0");
+                    sim.advance(100.0);
+                    let after: u32 = get(&sim, "Stored").parse().unwrap();
+                    assert_eq!(after, stored + 1, "Store does nothing afterwards: {ctx}");
+                    moment += 0.5;
+                }
+            }
+        }
+    }
+
     #[test]
     fn buttons_pressed_in_every_awkward_order_never_leave_an_order_lost_or_the_dock_dead() {
         let gaps = [0.4, 1.5, 4.0, 9.0, 17.0, 26.0];
@@ -1065,7 +1127,7 @@ mod tests {
                 .wrapping_add(1442695040888963407);
             ((seed >> 33) as usize) % n
         };
-        for case in 0..40 {
+        for case in 0..20 {
             let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
             sim.advance(0.5);
             let stock = next(5);

@@ -687,7 +687,7 @@ impl Demo for Custom {
         b.bx(
             ItemKind::Other,
             IDS,
-            (450.0 * (n - 1.0), -500.0, -40.0),
+            (450.0 * (n - 1.0), 0.0, -40.0),
             (900.0 * n + 200.0, 1_000.0, 40.0),
             colour::BELT_STOP,
             None,

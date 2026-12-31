@@ -30,17 +30,22 @@ pub(in crate::app) fn drawn_rest(
             });
         let key = sym.symbol.0.as_str();
         if relay {
+            // A contact of a safety relay is closed while the relay is healthy if it is a normally open one, and
+            // open if it is a normally closed one (a feedback or signalling contact). The relay's own output is
+            // TRUE while it is healthy.
+            let (closed, what) = relay_rest(key);
             return Some(DrawnRest {
-                closed: true,
+                closed,
                 latching: true,
-                why: format!("safety relay {}", d.tag),
+                why: format!("{what} {}, healthy", d.tag),
             });
         }
+        let stays_in = stays_in(key);
         match contact_rest(key) {
             Some(true) => {
                 return Some(DrawnRest {
                     closed: true,
-                    latching: false,
+                    latching: stays_in,
                     why: format!("normally closed contact {}", d.tag),
                 });
             }
@@ -71,4 +76,20 @@ pub(in crate::app) fn contact_rest(key: &str) -> Option<bool> {
     } else {
         None
     }
+}
+
+/// The rest state of a contact of a safety relay while the relay is healthy, and how the drawing says it:
+/// a normally open contact is closed, a normally closed one (feedback, signalling) is open, and a symbol that is
+/// not a contact is the relay's output, TRUE while it is healthy.
+pub(in crate::app) fn relay_rest(key: &str) -> (bool, &'static str) {
+    match contact_rest(key) {
+        Some(true) => (false, "normally closed contact of safety relay"),
+        Some(false) => (true, "normally open contact of safety relay"),
+        None => (true, "output of safety relay"),
+    }
+}
+
+/// An emergency stop stays in until it is reset: it is a switch, not a push button that springs back.
+pub(in crate::app) fn stays_in(key: &str) -> bool {
+    key.rsplit('/').next() == Some("emergency_stop")
 }

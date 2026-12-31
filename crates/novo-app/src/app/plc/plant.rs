@@ -26,9 +26,9 @@ const MAX_FRAME_S: f64 = 0.2;
 const SPEEDS: [(f64, &str); 4] = [(1.0, "1×"), (2.0, "2×"), (5.0, "5×"), (10.0, "10×")];
 
 mod rest;
-#[cfg(test)]
-use rest::contact_rest;
 pub(in crate::app) use rest::drawn_rest;
+#[cfg(test)]
+use rest::{contact_rest, relay_rest, stays_in};
 
 /// The program a plant from the I/O list starts with: the plant is only the field side, the program is the learner's.
 const IO_STARTER_PROGRAM: &str = "(* The buttons and lamps are the channels of this project's I/O list. Write the program here. *)\n";
@@ -55,6 +55,8 @@ pub(in crate::app) struct PlantRun {
     io_request: bool,
     /// What the last plant from the I/O list left out, one line per channel, or the reason it failed.
     io_notes: Vec<String>,
+    /// Lines of the learner's that stay instead of a generated line on the same addresses.
+    io_kept: Vec<String>,
     /// The learner's program of Your own plant while another plant is picked, and the blocks the I/O list last
     /// generated (what is not in them was added by hand and survives a rebuild).
     own_text: Option<String>,
@@ -89,6 +91,7 @@ impl Default for PlantRun {
             fitted_for: egui::Vec2::ZERO,
             io_request: false,
             io_notes: Vec::new(),
+            io_kept: Vec::new(),
             own_text: None,
             io_generated: String::new(),
             io_rows: Vec::new(),
@@ -220,7 +223,13 @@ impl PlantRun {
                 let mut kept = Vec::new();
                 for l in built.text.lines() {
                     if addresses(l).iter().any(|a| taken.contains(a)) {
-                        kept.push(l.to_owned());
+                        // Dropped for a line of the learner's on the same address; that line is listed.
+                        kept.extend(
+                            added
+                                .iter()
+                                .filter(|u| addresses(u).iter().any(|a| addresses(l).contains(a)))
+                                .map(|u| (*u).to_owned()),
+                        );
                     } else {
                         text.push_str(l);
                         text.push('\n');
@@ -233,15 +242,15 @@ impl PlantRun {
                 self.io_generated = built.text;
                 self.blocks = text;
                 self.io_notes = built.gaps.iter().map(line).collect();
-                self.io_notes.extend(
-                    kept.iter()
-                        .map(|l| format!("Your own line stays instead of the generated one: {l}")),
-                );
+                kept.sort();
+                kept.dedup();
+                self.io_kept = kept;
                 self.io_rests = built.rests;
                 self.start();
             }
             Err(gaps) => {
                 self.io_rests.clear();
+                self.io_kept.clear();
                 self.io_notes = if gaps.is_empty() {
                     vec!["The project's I/O list has no channel with a name and an address.".into()]
                 } else {
@@ -540,7 +549,18 @@ impl NovoApp {
                         for n in &p.io_notes {
                             ui.colored_label(ui.visuals().warn_fg_color, n);
                         }
-                    } else if !p.io_notes.is_empty() && p.kind == DemoKind::Custom {
+                    } else if p.kind == DemoKind::Custom && (!p.io_notes.is_empty() || !p.io_kept.is_empty()) {
+                        if !p.io_kept.is_empty() {
+                            egui::CollapsingHeader::new(format!("{} line(s) of yours kept instead of generated ones", p.io_kept.len()))
+                                .id_salt("plant-io-kept")
+                                .show(ui, |ui| {
+                                    ui.weak("A generated line on the same address as a line you wrote or changed is not used: yours stays, so a rest state ticked for that input does not change anything.");
+                                    for n in &p.io_kept {
+                                        ui.weak(n);
+                                    }
+                                });
+                        }
+                        if !p.io_notes.is_empty() {
                         egui::CollapsingHeader::new(format!("{} channel(s) left out", p.io_notes.len()))
                             .id_salt("plant-io-notes")
                             .show(ui, |ui| {
@@ -548,12 +568,14 @@ impl NovoApp {
                                     ui.weak(n);
                                 }
                             });
+                        }
                     }
                 });
                 {
                     let (summary, difficulty) = novo_examples::plant::gallery::describe(p.kind);
                     let card = p.cards.iter().find(|c| c.kind == p.kind);
-                    let counts = card.map_or(String::new(), |c| {
+                    // Your own plant has as many signals as its blocks make, not as many as the sample.
+                    let counts = card.filter(|_| p.kind != DemoKind::Custom).map_or(String::new(), |c| {
                         format!(" ({} signals, {} faults to plant)", c.signals.len(), c.faults.len())
                     });
                     ui.weak(format!("{}: {summary}{counts}", difficulty.label()));
@@ -629,7 +651,12 @@ impl NovoApp {
                         .id_salt("plant-blocks")
                         .default_open(true)
                         .show(ui, |ui| {
-                            ui.weak("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Run plant or Restart plant to build it. The program below is written for the sample blocks: change it to match your addresses.");
+                            let program_hint = if p.io_generated.is_empty() {
+                                "The program below is written for the sample blocks: change it to match your addresses."
+                            } else {
+                                "These blocks come from the project's I/O list (buttons and lamps on the channels' own addresses): write the program below for them."
+                            };
+                            ui.weak(format!("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Run plant or Restart plant to build it. {program_hint}"));
                             egui::ScrollArea::vertical()
                                 .id_salt("plant_blocks")
                                 .max_height(110.0)
@@ -770,7 +797,10 @@ impl NovoApp {
                     self.wb.live.plc.plant.use_io_rows(&rows, hints)
                 }
                 _ => {
-                    self.wb.live.plc.plant.io_notes =
+                    let plant = &mut self.wb.live.plc.plant;
+                    plant.io_rests.clear();
+                    plant.io_kept.clear();
+                    plant.io_notes =
                         vec!["The project has no PLC cards. Add one first: press Ctrl+K and run Add PLC card".into()];
                 }
             }

@@ -302,6 +302,19 @@ fn a_generated_line_changed_by_hand_replaces_its_generated_twin_and_the_plant_st
         "the generated twin is still there"
     );
     assert!(p.make_sim().is_ok(), "{:?}", p.make_sim().err());
+    // The line of yours that stays is listed under its own heading, not as a channel that was left out.
+    assert!(
+        p.io_kept
+            .iter()
+            .any(|l| l == &lamp.replace("lamp ", "lamp renamed_")),
+        "{:?}",
+        p.io_kept
+    );
+    assert!(
+        p.io_notes.iter().all(|n| !n.contains("renamed_")),
+        "{:?}",
+        p.io_notes
+    );
 }
 
 #[test]
@@ -314,4 +327,19 @@ fn blocks_written_before_the_first_press_of_the_list_button_stay() {
     p.blocks.push('\n');
     p.use_io_rows(&rows, hints);
     assert!(p.blocks.contains(hand), "{}", p.blocks);
+}
+
+#[test]
+fn a_normally_closed_contact_of_a_safety_relay_reads_false_while_it_is_healthy_and_an_emergency_stop_stays_in()
+ {
+    assert!(relay_rest("iec/contacts/no").0);
+    assert!(!relay_rest("iec/contacts/nc").0);
+    assert!(!relay_rest("iec/contacts/nc_delay_on").0);
+    assert!(relay_rest("iec/contacts/no_delay_on").0);
+    assert!(
+        relay_rest("iec/relays/coil").0,
+        "the relay's own output is TRUE while healthy"
+    );
+    assert!(stays_in("iec/contacts/emergency_stop"));
+    assert!(!stays_in("iec/contacts/nc"));
 }
