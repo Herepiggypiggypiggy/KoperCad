@@ -137,8 +137,8 @@ title = "Thinner still"
 title_nl = "Nog dunner"
 text = "Type 0.5 in the Section mm² box. The verdict turns to Fails: the breaker is too slow at 26 A, the cable is damaged after 5.0 s. A setting that suits the motor does not protect every cable. Scroll the Protection pane down to the list under the chart to read it."
 text_nl = "Typ 0,5 in het vak Section mm². Het oordeel wordt Fails: de automaat is te traag bij 26 A, de kabel raakt na 5,0 s beschadigd. Een instelling die bij de motor past, beschermt niet elke kabel. Scrol het paneel Protection omlaag naar de lijst onder de grafiek om het te lezen."
-how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 0.5 and press Enter."]
-how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 0,5 en druk op Enter."]
+how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 0.5 and press Enter.", "Opening the Inspector can fold the Protection window: click its header again, then scroll it down to the list under the chart."]
+how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 0,5 en druk op Enter.", "Het openen van de Inspector kan het venster Protection inklappen: klik opnieuw op zijn kop en scrol het dan omlaag naar de lijst onder de grafiek."]
 hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
 hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
 expect = { wire_field = { at = "-U1:U", name = "section", equals = 0.5 } }
@@ -151,8 +151,8 @@ title = "Put the cable back"
 title_nl = "Zet de kabel terug"
 text = "Type 1.5 in the Section mm² box. The verdict is OK again. The breaker is chosen for the load, and the cable behind it has to survive until that breaker acts. Scroll the Protection pane down to the list under the chart to read the verdict."
 text_nl = "Typ 1,5 in het vak Section mm². Het oordeel is weer OK. De automaat kies je op de belasting, en de kabel erachter moet het uithouden tot die automaat ingrijpt. Scrol het paneel Protection omlaag naar de lijst onder de grafiek om het oordeel te lezen."
-how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 1.5 and press Enter."]
-how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 1,5 en druk op Enter."]
+how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 1.5 and press Enter.", "Opening the Inspector can fold the Protection window: click its header again, then scroll it down to the list under the chart."]
+how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 1,5 en druk op Enter.", "Het openen van de Inspector kan het venster Protection inklappen: klik opnieuw op zijn kop en scrol het dan omlaag naar de lijst onder de grafiek."]
 hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
 hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
 expect = { wire_field = { at = "-U1:U", name = "section", equals = 1.5 } }

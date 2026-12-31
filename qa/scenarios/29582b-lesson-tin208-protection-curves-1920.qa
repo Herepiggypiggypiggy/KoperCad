@@ -86,7 +86,7 @@ wait 20
 click 1588 1000
 wait 8
 shot 08-protection-opened
-scroll 1700 700 -400
+scroll 1700 700 -250
 wait 6
 expect "Fails"
 expect_scene "protection verdict Fails"
@@ -108,7 +108,7 @@ key Enter
 wait 20
 click 1588 1000
 wait 8
-scroll 1700 700 -400
+scroll 1700 700 -250
 wait 6
 expect_scene "protection verdict OK"
 expect_scene_not "protection verdict Fails"

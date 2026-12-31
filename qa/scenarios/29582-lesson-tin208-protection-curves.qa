@@ -90,7 +90,7 @@ key Enter
 wait 20
 click_text "Protection"
 wait 8
-scroll 1100 640 -400
+scroll 1100 640 -250
 wait 6
 expect "Fails"
 expect_scene "protection verdict Fails"
@@ -110,7 +110,7 @@ key Enter
 wait 20
 click_text "Protection"
 wait 8
-scroll 1100 640 -400
+scroll 1100 640 -250
 wait 6
 expect_scene "protection verdict OK"
 expect_scene_not "protection verdict Fails"
