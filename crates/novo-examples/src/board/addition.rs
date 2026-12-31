@@ -256,3 +256,86 @@ pub fn used_circuit_number(project: &novo_core::Project) -> usize {
         .filter_map(|c| number(&c.tag.to_string(), 'W'));
     from_devices.chain(from_cables).max().unwrap_or(0)
 }
+
+/// What an addition changed in the enclosure besides the new circuit: the cable entries it added
+/// (to drill in the wall) and the devices of the plate that moved (terminal strips pushed along
+/// their rail).
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct CabinetChanges {
+    /// New entries, each with its size and place, e.g. `e3 M20 on the floor, 175 mm across and 60 mm from the back wall`.
+    pub new_entries: Vec<String>,
+    /// The tags of devices that were on the plate before and stand somewhere else now.
+    pub moved: Vec<String>,
+    /// New entries whose lock nuts touch another entry (no free room on the wall); the drilling
+    /// plan keeps both holes and notes the overlap.
+    pub touching: Vec<String>,
+}
+
+impl CabinetChanges {
+    /// Nothing outside the new circuit changed.
+    pub fn is_empty(&self) -> bool {
+        self.new_entries.is_empty() && self.moved.is_empty()
+    }
+}
+
+/// Compares the project before and after an addition.
+pub fn cabinet_changes(before: &novo_core::Project, after: &novo_core::Project) -> CabinetChanges {
+    use novo_layout::entry_project as ep;
+    let mut out = CabinetChanges::default();
+    let mut new_names = Vec::new();
+    for s in after.structures() {
+        let old: Vec<String> = ep::read(before, s.id)
+            .0
+            .into_iter()
+            .map(|e| e.name)
+            .collect();
+        for e in ep::read(after, s.id).0 {
+            if !old.contains(&e.name) {
+                // Position on the enclosure wall (surface frame), not on the mounting plate.
+                let at = novo_layout::model::load(after, s.id)
+                    .and_then(|l| {
+                        novo_layout::entry_work::on_wall(&l, e.side, e.x, e.y, e.depth_mm)
+                    })
+                    .map(|(wall, u, v)| match wall {
+                        "floor" | "roof" => format!(
+                            "on the {wall}, {u:.0} mm across and {v:.0} mm from the back wall"
+                        ),
+                        _ => format!(
+                            "on the {wall}, {u:.0} mm from the back wall and {v:.0} mm down"
+                        ),
+                    })
+                    .unwrap_or_else(|| format!("at x {:.0} mm on the plate ({:?})", e.x, e.side));
+                out.new_entries
+                    .push(format!("{} {} {at}", e.name, ep::size_label(e.size)));
+                new_names.push(e.name);
+            }
+        }
+    }
+    for p in after.all::<novo_core::CabinetPlacement>() {
+        let Some(old) = before
+            .all::<novo_core::CabinetPlacement>()
+            .find(|o| o.device == p.device && o.structure == p.structure)
+        else {
+            continue;
+        };
+        if ((old.x - p.x).abs() > 1e-6 || (old.y - p.y).abs() > 1e-6)
+            && let Some(d) = after.device(p.device)
+        {
+            out.moved.push(d.tag.to_string());
+        }
+    }
+    out.moved.sort();
+    if !new_names.is_empty() {
+        out.touching = novo_checks::check(after)
+            .into_iter()
+            .map(|p| p.message)
+            .filter(|m| m.contains("so they touch"))
+            .filter(|m| {
+                new_names
+                    .iter()
+                    .any(|n| m.contains(&format!(" {n} ")) || m.contains(&format!(" {n} are")))
+            })
+            .collect();
+    }
+    out
+}

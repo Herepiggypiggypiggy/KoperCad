@@ -200,6 +200,12 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
 /// [`append_spec`] inside a transaction of the caller, which can add its own edits to the same
 /// undo step. `spec` must be valid (`spec_validate::validate`).
 pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    // The width of every terminal strip before the new terminals: a strip that is wider after
+    // them has grown.
+    let strips_before = strip_widths(tx.project());
+    // What the plate already shows, before the new terminals grow a strip: only a fault that the
+    // addition itself makes refuses it.
+    let faults_before = plate_faults(tx.project(), spec);
     draw(tx, spec, true)?;
     settle(tx)?;
     if let Some(mm2) = spec.example.default_mm2 {
@@ -207,7 +213,7 @@ pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     // The new circuits' cables need blocks that hold them, before the strips are placed.
     novo_checks::use_larger_blocks(tx)?;
-    place_new_devices(tx, spec)
+    place_new_devices(tx, spec, &strips_before, &faults_before)
 }
 
 /// What [`append_spec`] added.
@@ -220,7 +226,7 @@ pub struct Appended {
 
 /// Draws `spec` into the project that already holds a drawn example, as one undo step: the new
 /// pages, devices, terminals, wires and cables are added to what is there (potentials and terminal
-/// strips are found by name and tag). Nothing existing is deleted or moved. The caller places the
+/// strips are found by name and tag). Nothing existing is deleted; devices stay where they are, except terminal strips that grew, which push the following strips along their rail, and new cable entries are added to the enclosure wall. The caller places the
 /// new devices in the cabinet and routes them.
 pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildError> {
     let problems = validate(spec);
@@ -247,7 +253,12 @@ pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildErr
 /// (the planner of Place all, which keeps every placed device where it is), and checks that every
 /// wire still has a way. When it does not fit the whole transaction is refused with the smallest
 /// stock enclosure that would hold the parts.
-fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+fn place_new_devices(
+    tx: &mut Tx<'_>,
+    spec: &Spec,
+    strips_before: &BTreeMap<u64, f64>,
+    faults_before: &PlateFaults,
+) -> ModelResult<()> {
     let wanted = novo_core::DeviceTag::parse(&spec.example.cabinet)?;
     let Some(cab) = tx
         .project()
@@ -260,7 +271,7 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     };
     // A strip that grew with the new terminals pushes the strips after it along its rail, so they
     // do not overlap; a rail that is then too short is made longer (PW-B-241). Nothing else moves.
-    shift_strips_after_growth(tx, cab)?;
+    shift_strips_after_growth(tx, cab, strips_before)?;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
     };
@@ -290,6 +301,34 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         });
     }
     novo_layout::model::apply_plan(tx, cab, &plan)?;
+    // The new cables get a way out of the enclosure: entries that exist keep their cables, a new
+    // gland is proposed for each cable that fits none (PW-B-274).
+    add_entries(tx, cab)?;
+    // A terminal strip that grew (or moved along its rail, on a rail made longer for it) must not
+    // run into a device, a duct or off the plate: refused, as the plate would show a fault the
+    // user did not make.
+    let after = plate_faults_of(tx.project(), cab);
+    if after
+        .collisions
+        .iter()
+        .any(|c| !faults_before.collisions.contains(c))
+    {
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason: "the terminal strip, longer with the new terminals, would overlap a device on the plate; draw the board again".into(),
+        });
+    }
+    if after
+        .outside
+        .iter()
+        .any(|c| !faults_before.outside.contains(c))
+        || after.ducts.iter().any(|c| !faults_before.ducts.contains(c))
+    {
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason: "the terminal strip, longer with the new terminals, would run over a duct or off the plate; draw the board again".into(),
+        });
+    }
     if !crate::gallery::routes_clean_for(tx.project(), cab) {
         return Err(novo_core::ModelError::Refused {
             what: "Circuit".into(),
@@ -299,8 +338,62 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     Ok(())
 }
 
+/// Plate faults of the cabinet of `spec`: device overlaps (as ordered pairs), devices off the
+/// usable plate and duct overlaps (as text), compared before and after an addition.
+#[derive(Default)]
+struct PlateFaults {
+    collisions: Vec<(u64, u64)>,
+    outside: Vec<u64>,
+    ducts: Vec<String>,
+}
+
+fn plate_faults(project: &novo_core::Project, spec: &Spec) -> PlateFaults {
+    let Ok(wanted) = novo_core::DeviceTag::parse(&spec.example.cabinet) else {
+        return PlateFaults::default();
+    };
+    project
+        .structures()
+        .find(|s| s.tag == wanted)
+        .map(|s| plate_faults_of(project, s.id))
+        .unwrap_or_default()
+}
+
+fn plate_faults_of(project: &novo_core::Project, cab: novo_core::StructureId) -> PlateFaults {
+    let Some(layout) = load(project, cab) else {
+        return PlateFaults::default();
+    };
+    let r = layout.report();
+    PlateFaults {
+        collisions: r
+            .collisions
+            .into_iter()
+            .flat_map(|(a, b)| [(a, b), (b, a)])
+            .collect(),
+        outside: r.outside,
+        ducts: r.duct_overlaps.iter().map(|d| format!("{d:?}")).collect(),
+    }
+}
+
+/// The width of every terminal strip (device raw id), as it is drawn now.
+fn strip_widths(project: &novo_core::Project) -> BTreeMap<u64, f64> {
+    project
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .map(|d| {
+            (
+                d.id.raw(),
+                novo_layout::model::device_size(project, d).width,
+            )
+        })
+        .collect()
+}
+
 /// Moves terminal strips that now overlap the strip before them on the same rail to its end.
-fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+fn shift_strips_after_growth(
+    tx: &mut Tx<'_>,
+    cab: novo_core::StructureId,
+    strips_before: &BTreeMap<u64, f64>,
+) -> ModelResult<()> {
     // (placement x, y, rotated, device raw id, width) of every placed strip, per rail.
     type Placed = (f64, f64, bool, u64, f64);
     let mut per_rail: BTreeMap<u64, Vec<Placed>> = BTreeMap::new();
@@ -320,16 +413,60 @@ fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> Mo
             .or_default()
             .push((p.x, p.y, p.rotated, p.device.raw(), w));
     }
-    for strips in per_rail.values_mut() {
+    // The side clearance each strip asks for (its part's own clearances), so the moved strip keeps
+    // it from the one before (PW-B-274).
+    let needs: BTreeMap<u64, (f64, f64)> = load(tx.project(), cab)
+        .map(|l| {
+            l.placements
+                .iter()
+                .map(|q| {
+                    (
+                        q.id,
+                        (
+                            q.need(novo_layout::Side::Left),
+                            q.need(novo_layout::Side::Right),
+                        ),
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    for (rail_raw, strips) in per_rail.iter_mut() {
         strips.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut end = f64::MIN;
+        let mut right_need = 0.0_f64;
+        // The strip before this one grew or was pushed: only then does the clearance it asks for
+        // move this one. Strips that merely stand closer than their clearance stay where they are.
+        let mut pushed = false;
         for (x, y, rotated, device, w) in strips.iter() {
-            if *x < end - 1e-6 {
-                novo_layout::model::place_device(tx, cab, *device, end, *y, *rotated)?;
-                end += w;
+            let (left, right) = needs.get(device).copied().unwrap_or((0.0, 0.0));
+            let gap = right_need.max(left);
+            let grown = strips_before.get(device).is_some_and(|b| *w > *b + 1e-6);
+            if *x < end - 1e-6 || (pushed && *x < end + gap - 1e-6) {
+                let at = end + gap;
+                // The strip stays on its rail: a rail that ends before the moved strip does is
+                // made longer first, in the same step (placing the strip alone would leave it on
+                // no rail, so it would never be pushed again).
+                let rail_id = novo_core::RailId::from(*rail_raw);
+                if let Some(r) = tx.project().get::<novo_core::Rail>(rail_id).cloned() {
+                    let needed = at + w - r.x;
+                    if !r.vertical && needed > r.length {
+                        tx.execute(novo_core::Command::SetRailSize {
+                            rail: rail_id,
+                            length: needed.ceil(),
+                            width: r.width,
+                            height: r.height,
+                        })?;
+                    }
+                }
+                novo_layout::model::place_device(tx, cab, *device, at, *y, *rotated)?;
+                end = at + w;
+                pushed = true;
             } else {
                 end = x + w;
+                pushed = grown;
             }
+            right_need = right;
         }
     }
     Ok(())

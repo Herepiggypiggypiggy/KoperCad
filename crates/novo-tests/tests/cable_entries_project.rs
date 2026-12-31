@@ -273,3 +273,19 @@ fn propose_entries_makes_one_gland_per_cable_with_an_emc_gland_for_the_shielded_
     let a = entries::assign(&list, &needs(doc.project(), cab));
     assert!(a.problems.is_empty(), "{:?}", a.problems);
 }
+
+/// With no entry on the bottom wall the glands keep the even spread (40 mm from the corners).
+#[test]
+fn propose_entries_on_a_wall_without_entries_keeps_the_even_spread() {
+    let (doc, cab) = doc();
+    let list = ep::propose_entries(doc.project(), cab, &needs(doc.project(), cab));
+    let plate = doc
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .unwrap()
+        .plate
+        .unwrap();
+    let mut xs: Vec<f64> = list.iter().map(|e| e.x).collect();
+    xs.sort_by(f64::total_cmp);
+    assert_eq!(xs, vec![40.0, (plate.width - 40.0).round()]);
+}

@@ -907,7 +907,12 @@ fn notes(sheet: &Sheet, problems: &[String]) -> Vec<String> {
         ));
     }
     for p in problems {
-        out.push(format!("Not read, not in this plan: {p}"));
+        if p.ends_with("so they touch.") {
+            // Both holes are in the plan; the overlap is a fault to settle before drilling.
+            out.push(format!("Check before drilling: {p}"));
+        } else {
+            out.push(format!("Not read, not in this plan: {p}"));
+        }
     }
     out
 }
@@ -918,6 +923,35 @@ mod tests {
     use crate::drill::{DeviceFeatures, Hole, drill_table};
     use crate::plate_drawing::Shape;
     use crate::{Duct, Margins, Placement, Plate, Rail, Size};
+
+    /// A touching pair stays in the plan and the page says to settle it; a hole that cannot be
+    /// read is not in the plan and the page says so (strict review of PR 4782).
+    #[test]
+    fn the_notes_tell_a_touching_pair_from_a_hole_that_is_left_out() {
+        let l = layout();
+        let table = drill_table(&l, &[]);
+        let plan = plan("p", "t", &l, &table, &HashMap::new(), false);
+        let sheet = &plan.sheets[0];
+        let notes = notes(
+            sheet,
+            &[
+                "Entries e1 and e2 are 0 mm apart; their lock nuts need 20 mm, so they touch."
+                    .to_owned(),
+                "Entry e3: gland plate P is not defined, so the hole is not in the drill table."
+                    .to_owned(),
+            ],
+        );
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Check before drilling: Entries e1 and e2"))
+        );
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Not read, not in this plan: Entry e3"))
+        );
+    }
 
     fn layout() -> CabinetLayout {
         let mut l = CabinetLayout::new(Plate {

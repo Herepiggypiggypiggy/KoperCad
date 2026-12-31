@@ -2,7 +2,7 @@
 //! still pass.
 
 use novo_core::Document;
-use novo_examples::board::addition::{next_page_number, plan_addition};
+use novo_examples::board::addition::{cabinet_changes, next_page_number, plan_addition};
 use novo_examples::board::{CircuitRow, plan, presets, spec_addition, spec_texts};
 
 fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
@@ -248,4 +248,204 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
         .map(|p| p.message)
         .collect();
     assert!(errors.is_empty(), "{errors:#?}");
+    let warnings: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity == novo_checks::Severity::Warning)
+        .map(|p| p.message)
+        .collect();
+    assert!(warnings.is_empty(), "{warnings:#?}");
+}
+
+/// A new cable's gland goes into free room beside the entries that exist, not onto one of them
+/// (strict review of PR 4782): the apartment preset at 100 A plus one circuit leaves no warning or
+/// error at all, and the addition reports the new entry.
+#[test]
+fn a_new_gland_is_put_beside_the_existing_entries() {
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let before = doc.project().clone();
+    let added = [row("Hall sockets", "sockets", 1200.0, 1, 12.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    let said: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| p.message)
+        .collect();
+    assert!(said.is_empty(), "{said:#?}");
+    let changes = cabinet_changes(&before, doc.project());
+    assert!(
+        changes.new_entries.iter().any(|e| e.contains("M20")),
+        "{changes:?}"
+    );
+    assert!(changes.touching.is_empty(), "{changes:?}");
+}
+
+/// The report of an addition names new entries to drill, and says when one has no free room (it
+/// touches another): the drilling plan keeps both holes and notes the overlap (strict review of PR 4782).
+#[test]
+fn the_addition_reports_new_entries_and_a_gland_with_no_room() {
+    use novo_layout::entry_project as ep;
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let cab = doc.project().structures().next().map(|s| s.id).unwrap();
+    let existing = ep::read(doc.project(), cab).0;
+    assert!(!existing.is_empty());
+    let before = doc.project().clone();
+    // A gland on top of an existing one, as a full wall would leave it.
+    let mut on_top = existing[0].clone();
+    on_top.name = "e9".into();
+    on_top.cables = Vec::new();
+    doc.transact("full wall", |tx| ep::set_entry(tx, cab, &on_top))
+        .unwrap();
+    let changes = cabinet_changes(&before, doc.project());
+    assert_eq!(changes.new_entries.len(), 1, "{changes:?}");
+    assert!(changes.new_entries[0].starts_with("e9 "), "{changes:?}");
+    // The place is on the enclosure wall: the plate's own x plus the plate's offset in the wall
+    // (the plate is narrower than the enclosure, so the two differ).
+    let layout = novo_layout::model::load(doc.project(), cab).unwrap();
+    let off = layout.enclosure.as_ref().unwrap().plate_left(&layout.plate);
+    assert!(
+        off > 1.0,
+        "the plate must be offset in the enclosure: {off}"
+    );
+    let (_, u, _) =
+        novo_layout::entry_work::on_wall(&layout, on_top.side, on_top.x, on_top.y, on_top.depth_mm)
+            .unwrap();
+    assert!((u - (off + on_top.x)).abs() < 1e-9, "{u} {off}");
+    assert!(
+        changes.new_entries[0].contains(&format!("{u:.0} mm")),
+        "{changes:?}"
+    );
+    assert_eq!(changes.touching.len(), 1, "{changes:?}");
+    assert!(
+        !changes.touching[0].contains("left out"),
+        "both holes are in the plan: {changes:?}"
+    );
+    assert!(!changes.is_empty());
+    assert!(cabinet_changes(&before, &before).is_empty());
+}
+
+/// A terminal strip moved by an addition stays on its rail (the rail is made longer in the same
+/// step), so the next addition can push it again: three circuits added one by one leave every
+/// strip on a rail and the plate with no warning or error (strict review of PR 4782).
+#[test]
+fn a_moved_terminal_strip_stays_on_its_rail_over_three_additions() {
+    let (mut input, _) = presets::apartment();
+    input.main_a = 35.0;
+    let rows = vec![
+        row("Lighting", "lighting", 600.0, 2, 20.0),
+        row("Sockets", "sockets", 2300.0, 3, 15.0),
+        row("Oven", "cooking", 3500.0, 1, 10.0),
+    ];
+    let mut doc = drawn(&rows, &input);
+    let mut all = rows.clone();
+    for n in 0..3 {
+        let added = [row(&format!("Garage{n}"), "lighting", 300.0, 1, 15.0)];
+        let add = plan_addition(&all, &input, &added, &[], 0).unwrap();
+        let spec =
+            spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+        // Either the addition is refused (the strip would run into a device) or the plate is
+        // clean: never an overlap the user did not make.
+        if let Err(e) = novo_examples::build::append_spec(&mut doc, &spec) {
+            // The third addition may be refused: the strip would grow into a device.
+            assert!(
+                n >= 2,
+                "two additions must go in, the refusal came at {n}: {e}"
+            );
+            assert!(e.to_string().contains("would overlap a device"), "{e}");
+            break;
+        }
+        all.extend(added);
+        for p in doc.project().all::<novo_core::CabinetPlacement>() {
+            let d = doc.project().device(p.device).unwrap();
+            if d.kind == novo_core::DeviceKind::TerminalStrip {
+                assert!(p.rail.is_some(), "after {n}: {} is on no rail", d.tag);
+            }
+        }
+        let said: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.severity != novo_checks::Severity::Info)
+            .map(|p| p.message)
+            .collect();
+        assert!(said.is_empty(), "after {n}: {said:#?}");
+    }
+}
+
+/// A device standing 2 or 8 mm beside the last terminal strip: the addition grows the strip into
+/// it, and is refused instead of leaving an overlap the user did not make (strict review of
+/// PR 4782).
+#[test]
+fn a_strip_that_grows_into_a_device_beside_it_refuses_the_addition() {
+    for gap in [2.0, 8.0] {
+        let (mut input, _) = presets::apartment();
+        input.main_a = 63.0;
+        let rows = vec![
+            row("Lighting", "lighting", 600.0, 2, 20.0),
+            row("Sockets", "sockets", 2300.0, 3, 15.0),
+        ];
+        let mut doc = drawn(&rows, &input);
+        let cab = doc
+            .project()
+            .structures()
+            .find(|s| s.enclosure)
+            .map(|s| s.id)
+            .unwrap();
+        let l = novo_layout::model::load(doc.project(), cab).unwrap();
+        let kind = |id: u64| {
+            doc.project()
+                .device(novo_core::DeviceId::from(id))
+                .unwrap()
+                .kind
+        };
+        let last = l
+            .placements
+            .iter()
+            .filter(|p| kind(p.id) == novo_core::DeviceKind::TerminalStrip)
+            .max_by(|a, b| a.x.total_cmp(&b.x))
+            .unwrap();
+        let (right, mid) = (last.footprint().right(), last.y + last.footprint().h / 2.0);
+        let dev = l
+            .placements
+            .iter()
+            .find(|p| {
+                doc.project()
+                    .device(novo_core::DeviceId::from(p.id))
+                    .unwrap()
+                    .tag
+                    .to_string()
+                    .ends_with("-F2")
+            })
+            .unwrap();
+        let (id, h) = (dev.id, dev.footprint().h);
+        doc.transact("move", |tx| {
+            novo_layout::model::place_device(tx, cab, id, right + gap, mid - h / 2.0, false)
+                .map(|_| ())
+        })
+        .unwrap();
+        let added = [row("New", "lighting", 50.0, 1, 15.0)];
+        let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+        let spec =
+            spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+        let before = novo_layout::model::load(doc.project(), cab)
+            .unwrap()
+            .report()
+            .collisions;
+        match novo_examples::build::append_spec(&mut doc, &spec) {
+            Err(e) => assert!(
+                e.to_string().contains("would overlap a device"),
+                "gap {gap}: {e}"
+            ),
+            Ok(_) => {
+                let after = novo_layout::model::load(doc.project(), cab)
+                    .unwrap()
+                    .report()
+                    .collisions;
+                assert_eq!(after, before, "gap {gap}: the addition made an overlap");
+            }
+        }
+    }
 }

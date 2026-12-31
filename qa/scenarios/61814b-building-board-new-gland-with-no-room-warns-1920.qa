@@ -1,0 +1,28 @@
+@title Building kit: adding a circuit to a board whose floor is full of cable entries warns that there is no free room
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Building kit: a new gland that finds no free place on the wall is reported with both overlapping holes kept in the drilling plan.
+# Fails on main, where the addition reports nothing about cable entries.
+open qa/fixtures/building-board-full-floor.novo
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Add a circuit to the board
+wait 8
+key Enter
+wait 10
+expect "Circuits to add"
+click_text "Paste rows"
+wait 4
+click 1600 250
+text Garage;lighting;300;1;15;no
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Add to the board"
+wait 30
+expect "no free room"
+shot no-room
+check_layout

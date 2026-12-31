@@ -16,5 +16,7 @@ and house-board-ev (38.7 A on 35 A); the presets now ship 63 A and 40 A and thei
 were refreshed.
 - 2026-12-24: kit 0.3.0: earth-fault inputs on the boards, board check reads the drawing, circuit wizard, board generator into-site, manifest and fixture 0.3.0.
 
+## 12-30 PW-B-274
+Charging points / add circuit: `place_new_devices` now calls `add_entries` (existing entries keep their cables, a new gland per cable that fits none), and `shift_strips_after_growth` keeps each part's own side clearance when it moves a strip. Test `charging_points_on_a_small_one_phase_board_leave_no_cabinet_error` now also asserts no warnings.
 ## 12-30 RR-4329-1 and RR-4329-2
 Board examples no longer keep `incoming.rating_ka` (the 6 kA is what the breakers behind the switch break, kept as `board.breaker_rating_ka`): the main switch article states no withstand, so the incoming-supply check says "Short-circuit rating not stated" with the reason, as an information. A typed supply figure no longer hides the maximum a transformer gives (larger of both when a transformer is stated). Goldens of the two example boards changed (checks.txt line, summary hash).
