@@ -415,7 +415,17 @@ pub(crate) fn lone_interruptions(cx: &Context<'_>, out: &mut Vec<Problem>) {
 /// potential (marked through their symbols on the net).
 pub(crate) fn potential_conflicts(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
+    // Names stated as one conductor are one name, not a short.
+    let stated = novo_sim::stated_names(project, netlist);
     for net in netlist.potential_conflicts() {
+        let firsts: BTreeSet<_> = net
+            .defined
+            .iter()
+            .map(|p| stated.get(p).unwrap_or(p))
+            .collect();
+        if firsts.len() == 1 {
+            continue;
+        }
         let names: Vec<&str> = net
             .defined
             .iter()

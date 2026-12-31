@@ -445,7 +445,8 @@ pub fn current(
             }
         }
     }
-    let is_source = |n: usize| !netlist.nets()[n].defined.is_empty();
+    let wiring = crate::Wiring::of(project, netlist);
+    let is_source = |n: usize| !netlist.nets()[n].defined.is_empty() && !wiring.behind.contains(&n);
     let mut sum = 0.0;
     for flow in &analysis.loads {
         if flow.current < 1e-3 {

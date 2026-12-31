@@ -197,6 +197,8 @@ pub(crate) struct Wiring {
     gates: Vec<Gate>,
     outlets: outlet::Outlets,
     continues: Continues,
+    /// See [`stated_behind`].
+    behind: std::collections::BTreeSet<usize>,
 }
 
 /// For each name that states one, the potential it is a further name of, followed to the first.
@@ -231,6 +233,70 @@ fn continues(project: &Project, netlist: &Netlist) -> Continues {
         .collect()
 }
 
+/// Each name stated as "Same conductor as" (and followed), and the first name of its conductor.
+pub fn stated_names(project: &Project, netlist: &Netlist) -> BTreeMap<PotentialId, PotentialId> {
+    continues(project, netlist)
+}
+
+/// The nets that only carry a stated name and are wired, through contacts and other poles, to
+/// its first name. They are no supply of their own: live over closed contacts, dead behind open ones.
+fn stated_behind(
+    project: &Project,
+    netlist: &Netlist,
+    continues: &Continues,
+) -> std::collections::BTreeSet<usize> {
+    let mut behind = std::collections::BTreeSet::new();
+    let mut walked: BTreeMap<PotentialId, std::collections::BTreeSet<usize>> = BTreeMap::new();
+    for net in netlist.nets() {
+        let stated_only = !net.defined.is_empty()
+            && net.defined.iter().all(|p| {
+                continues.get(p).is_some_and(|first| {
+                    let reached = walked.entry(*first).or_insert_with(|| {
+                        let mut reached = netlist
+                            .nets()
+                            .iter()
+                            .filter(|n| n.defined.contains(first))
+                            .map(|n| n.id.0 as usize)
+                            .collect();
+                        through_poles(project, netlist, &mut reached);
+                        reached
+                    });
+                    reached.contains(&(net.id.0 as usize))
+                })
+            });
+        if stated_only {
+            behind.insert(net.id.0 as usize);
+        }
+    }
+    behind
+}
+
+/// Grows `reached` over every pole that touches it, open or closed.
+fn through_poles(
+    project: &Project,
+    netlist: &Netlist,
+    reached: &mut std::collections::BTreeSet<usize>,
+) {
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for group in &symbol.pass_through {
+                let nets: Vec<usize> = group
+                    .iter()
+                    .filter_map(|&p| netlist.net_of(Endpoint::pin(symbol.id, p)))
+                    .map(|n| n.0 as usize)
+                    .collect();
+                if nets.iter().any(|n| reached.contains(n)) {
+                    reached.extend(nets);
+                }
+            }
+        }
+        if reached.len() == before {
+            break;
+        }
+    }
+}
+
 /// Calls every name met by the first name of its conductor, so that all that reads the result
 /// (motors, coils, lamps, the meter) sees one conductor as one.
 fn one_conductor(met: &mut Vec<PotentialId>, continues: &Continues) {
@@ -248,10 +314,12 @@ impl Wiring {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
         let continues = continues(project, netlist);
+        let behind = stated_behind(project, netlist, &continues);
         Self {
             gates,
             outlets,
             continues,
+            behind,
         }
     }
 }
@@ -285,11 +353,12 @@ fn settle_supplies(
         gates,
         outlets,
         continues,
+        behind,
     } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues, behind,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -309,6 +378,7 @@ fn settle_supplies(
         (active, fed) = (next, next_fed);
         solution = solve_pass(
             project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
+            behind,
         );
     }
     (solution, fed)
@@ -585,6 +655,7 @@ fn solve_pass(
     outlets: &outlet::Outlets,
     fed: &[bool],
     continues: &Continues,
+    behind: &std::collections::BTreeSet<usize>,
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -627,6 +698,7 @@ fn solve_pass(
             net.defined
                 .iter()
                 .copied()
+                .filter(|_| !behind.contains(&(net.id.0 as usize)))
                 .filter(|&p| outlets.defines(net.id.0 as usize, p, fed))
                 .filter(|&p| {
                     net.sources.iter().any(|s| {

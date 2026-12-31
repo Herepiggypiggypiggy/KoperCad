@@ -419,40 +419,121 @@ fn a_terminal_named_like_the_supply_gives_the_name() {
     assert!(shorts(project), "the retyped arrow L8 meets L5");
 }
 
-/// Motor wires `U1 V1 W1`, each stated on its line: the meter reads the lines' voltages over them.
+/// Motor wires `U1 V1 W1` behind a contactor, each stated on its line: the meter reads the
+/// lines' volts and amps over the closed contactor, nothing behind the open one, and the design
+/// check reports no short.
 #[test]
 fn the_meter_sees_one_conductor_as_one() {
     let mut doc = Document::default();
-    let (pins, _) = doc
+    let ((pins, contacts, behind), _) = doc
         .transact("Draw", |tx| {
             let page = tx.add_page("1")?;
-            let mut pins = Vec::new();
+            let motor_device = tx.add_device(novo_core::DeviceTag::parse("-M1")?, "")?;
+            tx.update::<novo_core::Device>(motor_device, |d| {
+                d.properties
+                    .insert("power_kw".to_owned(), novo_core::Value::Float(4.0));
+            })?;
+            let motor = tx.place_symbol(
+                page,
+                "iec/motors/motor_3ph",
+                at(100.0, 160.0),
+                ["U1", "V1", "W1"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect(),
+                SymbolRole::Device {
+                    device: motor_device,
+                    main: true,
+                },
+            )?;
+            let (mut pins, mut contacts, mut behind) = (Vec::new(), Vec::new(), Vec::new());
             for (i, (line, wire)) in [("L1", "U1"), ("L2", "V1"), ("L3", "W1")]
                 .into_iter()
                 .enumerate()
             {
                 let x = 20.0 + i as f64 * 60.0;
-                let first = tx.add_potential(line, PotentialKind::Line)?;
-                let second = tx.add_potential(wire, PotentialKind::Line)?;
+                let mut named = |name: &str| {
+                    tx.ensure_potential(novo_core::PotentialSpec {
+                        name: name.into(),
+                        kind: PotentialKind::Line,
+                        voltage: Some(400.0),
+                    })
+                    .map(|p| p.0)
+                };
+                let (first, second) = (named(line)?, named(wire)?);
                 let a = feed(tx, page, x, first)?;
                 let b = feed(tx, page, x + 20.0, second)?;
-                tx.connect(Endpoint::pin(a, 0), Endpoint::pin(b, 0))?;
+                let contact = tx.place_symbol(
+                    page,
+                    "iec/contacts/no",
+                    at(x, 80.0),
+                    vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 16.0)],
+                    SymbolRole::Unassigned,
+                )?;
+                tx.update::<novo_core::SymbolInstance>(contact, |s| {
+                    s.pass_through = vec![vec![0, 1]];
+                })?;
+                tx.connect(Endpoint::pin(a, 0), Endpoint::pin(contact, 0))?;
+                tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(b, 0))?;
+                tx.connect(Endpoint::pin(b, 0), Endpoint::pin(motor, i as u16))?;
                 novo_sim::same::state(tx, second, Some(first))?;
                 pins.push((Endpoint::pin(a, 0), Endpoint::pin(b, 0)));
+                contacts.push(contact);
+                behind.push(Endpoint::pin(motor, i as u16));
             }
-            Ok(pins)
+            Ok((pins, contacts, behind))
         })
         .unwrap();
     let project = doc.project();
     let netlist = project.netlist();
-    let analysis = novo_sim::network::analyse(project, &netlist, &PoleState::default());
-    assert!(!shorts(project), "Live sees one conductor too");
-    let volts = |a, b| novo_sim::measure::voltage(&analysis, &netlist, a, b).magnitude();
-    assert!(volts(pins[1].0, pins[1].1) < 1.0);
-    for (i, j) in [(0, 1), (1, 2), (2, 0)] {
-        let read = volts(pins[i].1, pins[j].1);
-        assert!((read - 400.0).abs() < 2.0, "{read}");
-    }
+    assert!(
+        !novo_checks::check(project)
+            .iter()
+            .any(|p| p.message.contains("short")),
+        "the stated names are no short"
+    );
+    let read = |closed: bool| {
+        let mut poles = PoleState::default();
+        for &c in &contacts {
+            poles.set(c, 0, closed);
+        }
+        let analysis = novo_sim::network::analyse(project, &netlist, &poles);
+        let volts = |a, b| novo_sim::measure::voltage(&analysis, &netlist, a, b).magnitude();
+        let amps = |at| {
+            novo_sim::measure::current(
+                project,
+                &netlist,
+                &analysis,
+                &poles,
+                &Default::default(),
+                &Faults::default(),
+                at,
+            )
+            .magnitude()
+        };
+        (
+            [volts(behind[0], behind[1]), volts(pins[1].0, pins[1].1)],
+            [amps(pins[0].0), amps(behind[0])],
+        )
+    };
+    let (volts, amps) = read(true);
+    assert!(
+        (volts[0] - 400.0).abs() < 2.0 && volts[1] < 1.0,
+        "{volts:?}"
+    );
+    assert!(amps[0] > 1.0 && (amps[0] - amps[1]).abs() < 0.1, "{amps:?}");
+    let (volts, amps) = read(false);
+    assert!(volts[0] < 1.0, "dead behind the open contacts: {volts:?}");
+    assert!(amps[0] < 0.01 && amps[1] < 0.01, "{amps:?}");
+    let none = BTreeSet::new();
+    let settled = novo_sim::settle(project, &netlist, &PoleState::default(), &none, &none);
+    assert!(
+        behind
+            .iter()
+            .all(|&end| !matches!(settled.solution.of(&netlist, end), Live::Carries(_))),
+        "Live is dead there too"
+    );
 }
 
 /// Stated again where the Issues line points, the dead statement goes.
