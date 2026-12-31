@@ -175,7 +175,11 @@ impl NovoApp {
     /// with the card: it takes the name the step's command put there.
     fn hand_types(&self, op: &SolveOp) -> bool {
         let enters_field = plain_enter(op) && self.wb.field.is_open();
-        through_input(op) && !enters_field
+        // Escape is the card's (it puts the tool down), except on the wheel a key opened:
+        // only the key itself closes that, and a wheel left up takes the next press.
+        let shuts_wheel =
+            self.wb.pointer.wheel.is_some() && matches!(op, SolveOp::Key(k) if k.key == "Escape");
+        (through_input(op) || shuts_wheel) && !enters_field
     }
 
     /// Where the live view drew the button this operation works.
