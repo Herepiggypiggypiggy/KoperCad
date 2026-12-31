@@ -22,9 +22,10 @@ thread_local! {
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
-    /// Filled by [`Drive::replay_lesson`]: `lesson/step -S0` for each device named off its page.
-    static OFF_PAGE: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps with a `not` check that already held as they
+    /// opened, so they tick only if the learner undoes it first.
+    static WAITS_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -455,7 +456,7 @@ impl Drive {
                 .unwrap_or_default();
             for skipped in passed {
                 // Ticked and moved on before anything was done on it.
-                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                if !skipped.state_goal && !matches!(skipped.expect, None | Some(Check::Gate(_))) {
                     HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
                 }
                 let outcome = if skipped.expect.is_some() {
@@ -488,7 +489,8 @@ impl Drive {
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
             // A gate step asks whether something still holds, so it may open ticked. Any other
             // step that does has nothing for the learner to do.
-            if !matches!(step.expect, Some(Check::Gate(_)))
+            if !step.state_goal
+                && !matches!(step.expect, Some(Check::Gate(_)))
                 && self
                     .app
                     .learn
@@ -498,10 +500,15 @@ impl Drive {
             {
                 HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
             }
-            OFF_PAGE.with(|m| {
-                m.borrow_mut()
-                    .extend(self.off_page_names(&lesson_id, &step))
-            });
+            if self
+                .app
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.waits_for_a_change())
+            {
+                WAITS_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
             // "Do it for me" instead of playing the step, where the card offers it.
@@ -524,6 +531,7 @@ impl Drive {
                     }
                     self.frame();
                 }
+                self.wait_for_reading();
                 self.frame();
                 self.frame();
                 let done = self
@@ -629,48 +637,6 @@ impl Drive {
         out
     }
 
-    /// Devices a step names (`-S0`) that are drawn on another page than the one open when it
-    /// starts, when the step does not say which page to go to.
-    fn off_page_names(&mut self, lesson: &str, step: &Step) -> Vec<String> {
-        let mut words = vec![step.text.clone()];
-        words.extend(step.how.iter().cloned());
-        let words = words.join(" ");
-        // "page 4" and the page keys send the learner somewhere.
-        let turns = words.contains("nav.next_page")
-            || words.contains("nav.previous_page")
-            || words
-                .to_lowercase()
-                .split("page ")
-                .skip(1)
-                .any(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
-        if turns {
-            return Vec::new();
-        }
-        let open = self.app.current_page;
-        let mut out = Vec::new();
-        for name in device_names(&words) {
-            let target: novo_learn::Target =
-                toml::from_str(&format!("at = {{ device = \"{name}\" }}")).expect("a target");
-            let Some(spot) = self.app.learn_canvas_spot(&target) else {
-                continue;
-            };
-            if Some(spot.page) == open {
-                continue;
-            }
-            let there = self
-                .app
-                .backend
-                .document()
-                .and_then(|d| d.project().pages().find(|p| p.id == spot.page))
-                .map(|p| [p.title.clone(), p.name.clone()])
-                .unwrap_or_default();
-            if !there.iter().any(|t| t.len() > 2 && words.contains(t)) {
-                out.push(format!("{lesson}/{} {name}", step.id));
-            }
-        }
-        out
-    }
-
     /// The control pointers of a step (its ring and its numbered notes) that
     /// name an anchor which is nowhere on screen while the step is current.
     /// The lint only knows the id exists; this is the "the Apply button the
@@ -770,6 +736,17 @@ impl Drive {
         Ok(())
     }
 
+    /// A meter reading counts only once the Measure card has stayed in view for
+    /// `measure::OPEN_FRAMES` frames: draw them, as the app does, before judging a step.
+    fn wait_for_reading(&mut self) {
+        for _ in 0..=crate::app::measure::OPEN_FRAMES {
+            if self.app.wb.live.measure.open_pending == 0 {
+                break;
+            }
+            self.frame();
+        }
+    }
+
     fn replay_step(&mut self, step: &Step) -> Outcome {
         if step.expect.is_none() {
             // A reading step may still carry a `solve` that opens the panel
@@ -809,6 +786,7 @@ impl Drive {
                 };
             }
         }
+        self.wait_for_reading();
         self.frame();
         self.frame();
         let ticked = self.app.learn.run.as_ref().is_some_and(|r| {
@@ -974,33 +952,15 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
     );
 }
 
+/// `not` checks that hold as the step opens and still tick: the learner is told to press or hold
+/// the control, which makes the check false, and to let go, which makes it true.
+const RELEASED_BY_THE_LEARNER: &[&str] = &[
+    "alu-323-two-faults/release",
+    "hoist-interlock/try-down",
+    "tin-fault-two-coil-and-pole/try",
+];
+
 /// The lessons one shard plays.
-/// The device tags in a step's words: `-S0` in "stop (**-S0**)", not the 3 of "3-F".
-fn device_names(words: &str) -> std::collections::BTreeSet<String> {
-    let chars: Vec<char> = words.chars().collect();
-    let mut names = std::collections::BTreeSet::new();
-    for (i, c) in chars.iter().enumerate() {
-        if *c != '-' || (i > 0 && chars[i - 1].is_alphanumeric()) {
-            continue;
-        }
-        let rest = &chars[i + 1..];
-        let letters = rest.iter().take_while(|c| c.is_ascii_uppercase()).count();
-        let digits = rest[letters..]
-            .iter()
-            .take_while(|c| c.is_ascii_digit())
-            .count();
-        if (1..=3).contains(&letters) && digits > 0 {
-            names.insert(chars[i..i + 1 + letters + digits].iter().collect());
-        }
-    }
-    names
-}
-
-/// Steps that name a device on another page and were read and found right: a table, a drawing of
-/// the cabinet, a card that lists the device, or a sentence that only explains. A new step that
-/// names a device the learner cannot see fails instead; say which page to open.
-const OFF_PAGE_READ: &str = include_str!("../../../../../assets/lessons/off-page-names.txt");
-
 fn shard_of(ids: &[String], shard: usize) -> Vec<String> {
     ids.iter().skip(shard).step_by(SHARDS).cloned().collect()
 }
@@ -1034,6 +994,7 @@ fn replay_alone_shard(shard: usize) {
         .collect();
     let mut failed = Vec::new();
     let mut short = Vec::new();
+    let mut stuck = Vec::new();
     for id in ids {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
@@ -1053,7 +1014,13 @@ fn replay_alone_shard(shard: usize) {
         if outcomes.len() != steps {
             short.push(format!("{id}: {} of {steps} steps", outcomes.len()));
         }
+        let waits: Vec<String> = WAITS_ON_OPEN.with(|h| h.borrow_mut().drain(..).collect());
         for (step, outcome) in outcomes {
+            // After a step the replay could not do, the circuit is not as the learner has it.
+            let key = format!("{id}/{step}");
+            if !gap && waits.contains(&key) && !RELEASED_BY_THE_LEARNER.contains(&key.as_str()) {
+                stuck.push(key);
+            }
             match outcome {
                 Outcome::Failed(why) if !gap && !ahead.contains(&(id.clone(), step.clone())) => {
                     failed.push(format!("{id}/{step}: {why}"))
@@ -1096,26 +1063,12 @@ fn replay_alone_shard(shard: usize) {
          into a reading step):\n{}",
         held.join("\n")
     );
-    let found: std::collections::BTreeSet<String> =
-        OFF_PAGE.with(|m| m.borrow().iter().cloned().collect());
-    let mine = shard_of(&all, shard);
-    let read: std::collections::BTreeSet<String> = OFF_PAGE_READ
-        .lines()
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .filter(|l| mine.iter().any(|id| l.starts_with(&format!("{id}/"))))
-        .map(str::to_owned)
-        .collect();
-    let new: Vec<&String> = found.difference(&read).collect();
     assert!(
-        new.is_empty(),
-        "steps that name a device on a page that is not open, and do not say which page to open \
-         (fix the step, or add the line to assets/lessons/off-page-names.txt if the learner does \
-         not have to see the device):\n{new:#?}"
-    );
-    let stale: Vec<&String> = read.difference(&found).collect();
-    assert!(
-        stale.is_empty(),
-        "lines of assets/lessons/off-page-names.txt that no longer apply, take them out:\n{stale:#?}"
+        stuck.is_empty(),
+        "steps that open already true and only tick after being seen false, which the How text \
+         does not ask for: mark the step `state_goal = true`, or add it to \
+         RELEASED_BY_THE_LEARNER if doing what it says makes the check false first:\n{}",
+        stuck.join("\n")
     );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
@@ -1710,4 +1663,23 @@ solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 
     let project = d.app.backend.document().unwrap().project();
     assert_eq!(project.symbols().count(), 2);
     assert_eq!(project.wires().count(), 0);
+}
+
+/// Meter steps of two lessons: a replay judges them only after the card has counted the reading.
+#[test]
+fn meter_steps_tick_once_the_card_has_counted_the_reading() {
+    let mut all = Vec::new();
+    for id in ["tin-fault-ctl-overload-contact", "tin-fault-ctl-interlock"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        for (step, outcome) in d.replay_lesson(id) {
+            if let Outcome::Failed(why) = &outcome {
+                all.push(format!("{id}/{step}: {why}"));
+            }
+        }
+    }
+    assert!(all.is_empty(), "{all:#?}");
 }

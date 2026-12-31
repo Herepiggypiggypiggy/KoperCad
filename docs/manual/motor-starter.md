@@ -30,7 +30,7 @@ Weights and prices appear only when the part data has them.
 
 ## Terminals and cables
 
-When a wire leaves the cabinet it ends on a terminal. Terminals with the same name join into one strip; the Terminals panel (**Ctrl+3**) shows each strip with its terminals. Wires that run between locations are proposed as **cables**: the Cables panel (**Ctrl+4**) lists the cores and shield, and the cores keep the cable's wire numbers.
+When a wire leaves the cabinet it ends on a terminal. Terminals with the same name join into one strip; the Terminals panel (**Ctrl+3**) shows each strip with its terminals. Wires that run between locations are proposed as **cables**: the cable list (**Ctrl+4**) lists the cores and shield, and the cores keep the cable's wire numbers.
 
 ## Try it live
 

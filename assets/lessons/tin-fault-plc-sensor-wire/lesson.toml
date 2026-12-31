@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-sensor-wire"
-version = 2
+version = 3
 status = "early"
 kind = "challenge"
 title = "Fault: the flow switch never reaches the PLC"
@@ -193,10 +193,10 @@ id = "verify"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-Test the same wire again. If the Measure pane is folded, click its header first. A repaired wire beeps.
+Test the same wire again. A repaired wire beeps.
 """
 text_nl = """
-Test dezelfde draad opnieuw. Is het paneel Measure ingeklapt, klik dan eerst op de kop. Een herstelde draad piept.
+Test dezelfde draad opnieuw. Een herstelde draad piept.
 """
 how = ["In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing."]
 how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2."]
