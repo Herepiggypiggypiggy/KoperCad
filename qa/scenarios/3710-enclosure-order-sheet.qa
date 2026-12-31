@@ -6,6 +6,8 @@ open qa/fixtures/cabinet-cable-entries.novo
 wait 40
 click_text Reports #2
 wait 40
+scroll 150 500 -400
+wait 10
 click_text "Enclosure order sheet"
 wait 40
 shot enclosure-sheet

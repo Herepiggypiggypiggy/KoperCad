@@ -237,7 +237,13 @@ impl NovoApp {
                 .default_size(OUTLINE_WIDTH)
                 .size_range(OUTLINE_MIN_WIDTH..=OUTLINE_MAX_WIDTH)
                 .resizable(true)
-                .show(ui, |ui| self.reports_list(ui));
+                // The list is longer than a laptop screen: without this the last reports
+                // cannot be reached.
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| self.reports_list(ui));
+                });
         } else if pinned && self.is_open() && !pages_docked && !self.learn.window {
             // The edge is dragged to the width the person wants; the Commissioning
             // tablet view keeps its wide touch column.
