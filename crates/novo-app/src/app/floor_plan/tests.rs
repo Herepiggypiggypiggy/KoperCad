@@ -6,6 +6,7 @@ use novo_interop::underlay as bg;
 
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
+use eframe::egui;
 
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -730,4 +731,246 @@ fn the_example_stands_where_it_was_drawn() {
     ]
     .map(|(x, y, l)| (x, y, l.to_owned()));
     assert_eq!(points, want);
+}
+
+/// What the window shows: label or value, rectangle and number of each widget.
+fn widgets(d: &mut Drive) -> Vec<(String, egui::Rect, Option<f64>)> {
+    d.ctx.enable_accesskit();
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1600.0, 900.0),
+        )),
+        ..Default::default()
+    };
+    let app = &mut d.app;
+    let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+    out.textures_delta.clear();
+    let update = out.platform_output.accesskit_update.expect("accesskit");
+    update
+        .nodes
+        .iter()
+        .filter_map(|(_, n)| {
+            let b = n.bounds()?;
+            let rect = egui::Rect::from_min_max(
+                egui::pos2(b.x0 as f32, b.y0 as f32),
+                egui::pos2(b.x1 as f32, b.y1 as f32),
+            );
+            let text = n.label().or_else(|| n.value()).unwrap_or_default();
+            Some((text.to_owned(), rect, n.numeric_value()))
+        })
+        .collect()
+}
+
+fn shows(d: &mut Drive, text: &str) -> bool {
+    widgets(d).iter().any(|w| w.0.starts_with(text))
+}
+
+const ASKS: &str = "Real distance between the two clicks";
+
+/// The example, with the floor plan panel open on its plan page.
+fn example_with_panel() -> (tempfile::TempDir, Drive) {
+    let (dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.app.wb.floor_plan = true;
+    for _ in 0..3 {
+        d.frame();
+    }
+    (dir, d)
+}
+
+/// The number field on the row that asks for the real distance.
+fn distance_field(d: &mut Drive) -> (egui::Rect, f64) {
+    let all = widgets(d);
+    let row = all.iter().find(|w| w.0.starts_with(ASKS)).expect("row").1;
+    all.iter()
+        .filter(|w| w.2.is_some() && w.1.center().y > row.min.y - 6.0)
+        .map(|w| (w.1, w.2.unwrap()))
+        .min_by(|a, b| {
+            let from_row = |r: &egui::Rect| (r.center().y - row.center().y).abs();
+            from_row(&a.0).total_cmp(&from_row(&b.0))
+        })
+        .expect("field")
+}
+
+fn measure(d: &mut Drive, a: (f64, f64), b: (f64, f64)) {
+    let page = d.app.current_page.unwrap();
+    let clicks = [Point::new(a.0, a.1), Point::new(b.0, b.1)];
+    d.app.wb.floor_plan_measure = Some((page, clicks));
+    d.frame();
+    d.frame();
+}
+
+fn percent(d: &Drive) -> f64 {
+    let page = d.app.current_page.unwrap();
+    let props = &d.doc().project().page(page).unwrap().properties;
+    crate::app::background_panel::Placement::of(props).percent
+}
+
+/// Types into the distance field as a person does.
+fn type_distance(d: &mut Drive, text: &str) {
+    let at = distance_field(d).0.center();
+    let none = egui::Modifiers::NONE;
+    d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    for pressed in [true, false] {
+        d.frame_with(vec![egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: none,
+        }]);
+    }
+    d.frame();
+    d.key(egui::Key::A, egui::Modifiers::CTRL);
+    d.frame_with(vec![egui::Event::Text(text.to_owned())]);
+    d.key(egui::Key::Enter, none);
+    d.frame();
+    d.frame();
+}
+
+#[test]
+fn the_distance_is_asked_on_the_measured_page_only_and_starts_empty() {
+    let (_dir, mut d) = example_with_panel();
+    assert!(!shows(&mut d, ASKS));
+    let plan_page = d.app.current_page.unwrap();
+    measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+    assert!(shows(&mut d, ASKS));
+    let (rect, value) = distance_field(&mut d);
+    assert_eq!(value, 0.0);
+    assert!(rect.width() < 100.0, "{rect:?}");
+    // Another plan page does not ask.
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.frame();
+    assert_ne!(d.app.current_page, Some(plan_page));
+    assert!(!shows(&mut d, ASKS));
+}
+
+#[test]
+fn a_typed_distance_scales_the_drawing() {
+    // 120 mm of paper at 1:50 is 6 m.
+    for (typed, metres) in [("0.5", 0.5), ("1.23", 1.23)] {
+        let (_dir, mut d) = example_with_panel();
+        let before = percent(&d);
+        measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+        type_distance(&mut d, typed);
+        let want = before * metres / 6.0;
+        assert!(
+            (percent(&d) - want).abs() < 1e-9,
+            "{typed}: {}",
+            percent(&d)
+        );
+        assert!(!shows(&mut d, ASKS));
+    }
+    // Nothing typed but zero: the question stays.
+    let (_dir, mut d) = example_with_panel();
+    measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+    type_distance(&mut d, "0");
+    assert!(shows(&mut d, ASKS));
+}
+
+#[test]
+fn no_distance_or_no_length_leaves_the_drawing_as_it_is() {
+    let (_dir, mut d) = example_with_panel();
+    let before = percent(&d);
+    for (a, b, metres) in [
+        ((14.0, 14.0), (134.0, 14.0), 0.0),
+        ((14.0, 14.0), (134.0, 14.0), -1.0),
+        ((14.0, 14.0), (14.0, 14.0), 3.0),
+    ] {
+        measure(&mut d, a, b);
+        d.app.set_drawing_distance(metres);
+        assert_eq!(percent(&d), before, "{a:?} {b:?} {metres}");
+    }
+    // A measurement of another page is not used here.
+    let other = d.app.current_page.unwrap();
+    d.app.new_floor_plan_page();
+    d.frame();
+    d.app.wb.floor_plan_measure = Some((other, [Point::new(0.0, 0.0), Point::new(10.0, 0.0)]));
+    let here = d.app.current_page.unwrap();
+    d.app.set_drawing_distance(3.0);
+    let changed = &d.doc().project().page(here).unwrap().properties;
+    assert!(crate::app::background_panel::Placement::of(changed).percent == 100.0);
+}
+
+#[test]
+fn a_short_distance_and_a_short_line_still_count() {
+    let (_dir, mut d) = example_with_panel();
+    let before = percent(&d);
+    // 0.5 m over half a millimetre of paper: 0.025 m at 1:50, so twenty times.
+    measure(&mut d, (14.0, 14.0), (14.5, 14.0));
+    d.app.set_drawing_distance(0.5);
+    assert!(
+        (percent(&d) - before * 20.0).abs() < 1e-6,
+        "{}",
+        percent(&d)
+    );
+}
+
+#[test]
+fn the_second_click_of_set_scale_opens_the_panel_again() {
+    let (_dir, mut d) = example_with_panel();
+    d.app
+        .begin_plan_line(novo_editor::tool::LineKind::Calibrate);
+    d.app.wb.floor_plan = false;
+    d.frame();
+    d.click(Point::new(14.0, 14.0));
+    d.click(Point::new(134.0, 14.0));
+    d.frame();
+    assert!(d.app.wb.floor_plan_measure.is_some());
+    assert!(d.app.wb.floor_plan);
+}
+
+#[test]
+fn removing_a_bath_is_offered_only_when_there_is_one() {
+    let (_dir, mut d) = example_with_panel();
+    assert!(!shows(&mut d, "Remove last bath"));
+    assert!(!shows(&mut d, "Zones are judged"));
+    // The Bathroom heading keeps its distance from what stands above it.
+    let all = widgets(&mut d);
+    let heading = all
+        .iter()
+        .find(|w| w.0.eq_ignore_ascii_case("bathroom"))
+        .expect("heading")
+        .1;
+    let above = all
+        .iter()
+        .filter(|w| w.1.max.y <= heading.min.y && w.1.min.x >= heading.min.x - 4.0)
+        .map(|w| w.1.max.y)
+        .fold(0.0_f32, f32::max);
+    assert!(heading.min.y - above >= 14.0, "{}", heading.min.y - above);
+    d.app
+        .add_tray(&[Point::new(16.0, 100.0), Point::new(50.0, 120.0)]);
+    d.frame();
+    d.frame();
+    assert!(shows(&mut d, "Remove last bath"));
+    assert!(shows(&mut d, "Zones are judged"));
+}
+
+#[test]
+fn removing_a_switch_letter_waits_for_its_button() {
+    let (_dir, mut d) = example_with_panel();
+    let page = d.app.current_page.unwrap();
+    let letters = |d: &Drive| {
+        plan::points(d.doc().project(), Some(page))
+            .filter_map(novo_checks::plan::switching::group_of)
+            .count()
+    };
+    let point = |d: &Drive, lettered: bool| {
+        plan::points(d.doc().project(), Some(page))
+            .find(|s| novo_checks::plan::switching::group_of(s).is_some() == lettered)
+            .unwrap()
+            .id
+    };
+    let had = letters(&d);
+    let plain = point(&d, false);
+    d.select(plain);
+    d.frame();
+    assert!(!shows(&mut d, "Remove letter"));
+    let lettered = point(&d, true);
+    d.select(lettered);
+    d.frame();
+    d.frame();
+    assert!(shows(&mut d, "Remove letter"));
+    assert_eq!(letters(&d), had);
 }
