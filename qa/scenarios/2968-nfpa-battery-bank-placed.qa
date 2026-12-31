@@ -13,7 +13,7 @@ click_text "Drawing standard"
 wait 10
 click_text "Open"
 wait 15
-click_text "NFPA 79 / ANSI Y32.2"
+click_text "NFPA-style (not verified)"
 wait 10
 click_text "Done"
 wait 10

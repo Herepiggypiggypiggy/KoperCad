@@ -623,6 +623,48 @@ fn cable_row(
     ask
 }
 
+/// What a click means to the cable entries: a ring is picked, and by the plate
+/// edge a new entry goes in. Anywhere else the click is the plate's own.
+enum EntryClick {
+    Ring(String),
+    Edge,
+}
+
+fn entry_click(data: &EntriesView, x: f64, y: f64, slack: f64, zoom: f64) -> Option<EntryClick> {
+    if let Some(name) = pick(data, x, y, slack) {
+        Some(EntryClick::Ring(name))
+    } else {
+        near_edge(data.plate, x, y, 22.0 / zoom).then_some(EntryClick::Edge)
+    }
+}
+
+/// The plate point, zoom and ring slack of a primary click on the canvas.
+fn clicked_at(cabinet: &CabinetState, response: &egui::Response) -> Option<(f64, f64, f64, f64)> {
+    if !response.clicked_by(egui::PointerButton::Primary) {
+        return None;
+    }
+    let p = response.interact_pointer_pos()?;
+    let view = cabinet.view.viewport;
+    let w = view.screen_to_world(vec2(p.x - response.rect.min.x, p.y - response.rect.min.y));
+    let zoom = f64::from(view.zoom.max(0.01));
+    let slack = 6.0 / zoom * f64::from(cabinet.view.touch_scale());
+    Some((f64::from(w.x), f64::from(w.y), slack, zoom))
+}
+
+/// Whether this frame's click is the open Entries tab's, so it picks nothing else.
+pub(in crate::app) fn takes_click(
+    cabinet: &CabinetState,
+    response: &egui::Response,
+    project: &Project,
+    structure: StructureId,
+) -> bool {
+    cabinet.entries_open
+        && clicked_at(cabinet, response).is_some_and(|(x, y, slack, zoom)| {
+            EntriesView::of(project, structure)
+                .is_some_and(|data| entry_click(&data, x, y, slack, zoom).is_some())
+        })
+}
+
 /// The glands on the plate: drawn always when the enclosure has entries; with the Entries tab
 /// open a click on the plate edge adds one, a click on a ring picks it and a drag moves it
 /// (one undo step when the button is let go).
@@ -702,16 +744,15 @@ pub(in crate::app) fn plate(
                 ask = Some(Ask::EntrySet(structure, now));
             }
         }
-    } else if response.clicked_by(egui::PointerButton::Primary)
-        && let Some(p) = response.interact_pointer_pos()
-    {
-        let (x, y) = world(p);
-        if let Some(name) = pick(&data, x, y, slack) {
-            cabinet.entries.selected = Some(name);
-        } else if near_edge(data.plate, x, y, 22.0 / zoom) {
-            let e = new_entry(&data, x, y);
-            cabinet.entries.selected = Some(e.name.clone());
-            ask = Some(Ask::EntrySet(structure, e));
+    } else if let Some((x, y, slack, zoom)) = clicked_at(cabinet, response) {
+        match entry_click(&data, x, y, slack, zoom) {
+            Some(EntryClick::Ring(name)) => cabinet.entries.selected = Some(name),
+            Some(EntryClick::Edge) => {
+                let e = new_entry(&data, x, y);
+                cabinet.entries.selected = Some(e.name.clone());
+                ask = Some(Ask::EntrySet(structure, e));
+            }
+            None => {}
         }
     }
     ask
