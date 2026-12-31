@@ -1911,7 +1911,7 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
     let pages = d.app.backend.document().unwrap().project().pages().count();
     assert_eq!(pages, count_before + 1);
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
-    assert!(report.contains("1 setpoints: 0 wrong"), "{report}");
+    assert!(report.contains("1 setpoint: 0 wrong"), "{report}");
     let count = |d: &Drive| {
         d.app
             .backend
