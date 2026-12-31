@@ -4246,7 +4246,8 @@ impl NovoApp {
                 };
                 let others = std::mem::take(&mut self.cabinet.surface_preview);
                 let label = plan.title.clone().unwrap_or_else(|| "Place all".into());
-                if self.cabinet_edit(&label, move |tx| {
+                let mut stuck = 0;
+                if self.cabinet_edit(&label, |tx| {
                     apply_plan(tx, structure, &plan)?;
                     for (surface, plan) in &others {
                         apply_plan(tx, structure, plan)?;
@@ -4254,8 +4255,15 @@ impl NovoApp {
                             self::surface_move::set(tx, structure, p.id, surface)?;
                         }
                     }
+                    stuck = novo_layout::model::clear_door_swing(tx, structure)?.len();
                     Ok(())
                 }) {
+                    if stuck > 0 {
+                        self.message(
+                            Level::Warning,
+                            format!("{stuck} devices on the door still touch something while it opens: no other place on the door is clear"),
+                        );
+                    }
                     self.learn_signal("cabinet_plan_accepted");
                 }
             }
