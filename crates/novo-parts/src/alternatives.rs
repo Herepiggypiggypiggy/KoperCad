@@ -123,21 +123,21 @@ fn differences(original: &CatalogPart, candidate: &CatalogPart) -> (Vec<String>,
     (notes, fits)
 }
 
-/// Words two descriptions may differ in: each says how a push button springs back.
-const HARMLESS_WORDS: &[&str] = &["momentary", "spring", "return"];
-
-/// What the description says, in order, without the maker, the order number and the harmless
-/// words. Descriptions come in any language and name things no list foresees, so anything
-/// else that differs counts.
+/// What the description says, in order, without the maker and the order number. "Spring
+/// return" reads as "momentary", the one other way of saying it. Descriptions come in any
+/// language and name things no list foresees, so anything else that differs counts.
 fn wording(part: &CatalogPart) -> Vec<String> {
-    let mut text = part.description.to_lowercase();
+    let mut text = part
+        .description
+        .to_lowercase()
+        .replace("spring return", "momentary");
     if !part.manufacturer.is_empty() {
         text = text.replace(&part.manufacturer.to_lowercase(), " ");
     }
     let order = part.order_number.to_lowercase();
     text.split_whitespace()
         .map(|w| w.trim_matches([',', ';', ':', '.', '(', ')']))
-        .filter(|w| !w.is_empty() && *w != order && !HARMLESS_WORDS.contains(w))
+        .filter(|w| !w.is_empty() && *w != order)
         .map(str::to_owned)
         .collect()
 }
@@ -390,6 +390,14 @@ mod tests {
                 "Limit switch, positive opening",
             ),
             ("Pilot light 24 V", "Pilot light 230 V"),
+            (
+                "Selector switch 3 positions",
+                "Selector switch 3 positions, spring return",
+            ),
+            ("Selector switch 1-0-2", "Selector switch 1-0-2, momentary"),
+            ("Solenoid valve 5/2", "Solenoid valve 5/2, spring return"),
+            ("Key switch, return left", "Key switch, spring left"),
+            ("Terminal", "Spring terminal"),
         ];
         let data = [("rated_current_a", 16), ("poles", 1)];
         for (one, other) in pairs {
