@@ -52,7 +52,6 @@ const LIT_WIDTH: f32 = 4.5;
 /// A tripped device that would not come on, and the reason to show for it.
 struct Refused {
     id: DeviceId,
-    tag: String,
     text: String,
 }
 
@@ -911,6 +910,12 @@ impl LiveView {
         self.pushing = None;
         self.solved = None;
         self.order.clear();
+    }
+
+    /// What the card says about the last switch that would not come on.
+    #[cfg(test)]
+    pub(in crate::app) fn refused_text(&self) -> Option<&str> {
+        self.refused.as_ref().map(|r| r.text.as_str())
     }
 
     /// Whether a push button is held down right now.
@@ -2163,9 +2168,8 @@ impl NovoApp {
         }
         // Gone once the device is no longer tripped, by the breaker itself or by a defect.
         if let Some(r) = live.refused.as_ref().filter(|r| {
-            let trip = super::protect_live::trip_defect(&r.tag);
             let guard = live.protect.bench.guard(r.id);
-            live.defects.has(&trip) || guard.is_some_and(|g| g.tripped.is_some())
+            live.defects.trips(project, r.id) || guard.is_some_and(|g| g.tripped.is_some())
         }) {
             live_drafts.push(super::sim::flags::live_draft(
                 "switch_on",
@@ -3631,10 +3635,9 @@ impl NovoApp {
         let name = symbol_name(project, symbol);
         if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
             self.wb.live.protect_reset(project, id);
-            let tag = project.device(id).map(|d| d.tag.to_string());
-            if let (Some(why), Some(tag)) = (self.wb.live.protect.refused.clone(), tag) {
+            if let Some(why) = self.wb.live.protect.refused.clone() {
                 let text = format!("{name} stays off. {why}");
-                self.wb.live.refused = Some(Refused { id, tag, text });
+                self.wb.live.refused = Some(Refused { id, text });
             }
             return true;
         }
@@ -3643,15 +3646,10 @@ impl NovoApp {
             .symbol(symbol)
             .and_then(|s| s.device())
             .and_then(|d| project.device(d));
-        let Some((id, tag)) = device.map(|d| (d.id, d.tag.to_string())) else {
+        let Some(id) = device.map(|d| d.id) else {
             return false;
         };
-        if !self
-            .wb
-            .live
-            .defects
-            .has(&super::protect_live::trip_defect(&tag))
-        {
+        if !self.wb.live.defects.trips(project, id) {
             return false;
         }
         // A lesson that hides the fault must not be told where it is.
@@ -3660,7 +3658,7 @@ impl NovoApp {
         } else {
             format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
-        self.wb.live.refused = Some(Refused { id, tag, text });
+        self.wb.live.refused = Some(Refused { id, text });
         true
     }
 

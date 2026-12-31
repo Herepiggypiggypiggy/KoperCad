@@ -291,7 +291,7 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         );
         let right = 262.0;
         let w = (ui.available_width() - right - 8.0).max(320.0);
-        let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
+        let (resp, painter) = plan_area(ui, Vec2::new(w, h));
         plan(ui, win, &resp, &painter);
         notice(ui, win, resp.rect);
         ui.allocate_ui_with_layout(
@@ -464,6 +464,20 @@ fn fit(win: &mut SiteBuilder, size: Vec2) {
         lo.1 - (f64::from(size.y) / f64::from(win.zoom) - h) / 2.0,
     );
     win.fitted = true;
+}
+
+/// The floor plan's drawing area. Its identity is fixed, not taken from its
+/// place among the widgets: a panel that opens or closes during a drag must
+/// not lose the release.
+fn plan_area(ui: &mut egui::Ui, size: Vec2) -> (egui::Response, egui::Painter) {
+    let (_, rect) = ui.allocate_space(size);
+    let resp = ui.interact(
+        rect,
+        egui::Id::new("site_floor_plan"),
+        Sense::click_and_drag(),
+    );
+    let painter = ui.painter_at(rect);
+    (resp, painter)
 }
 
 fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter: &egui::Painter) {
@@ -1328,8 +1342,8 @@ mod touch_tests {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
                 .show(ui, |ui| {
-                    let (resp, painter) =
-                        ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
+                    let size = ui.available_size();
+                    let (resp, painter) = plan_area(ui, size);
                     plan(ui, win, &resp, &painter);
                     notice(ui, win, resp.rect);
                 });
