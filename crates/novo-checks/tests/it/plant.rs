@@ -495,3 +495,57 @@ fn a_remote_switch_rating_does_not_stand_for_the_cable_current() {
         );
     }
 }
+
+/// The drop warning needs no Distance on the motor: a long cable is enough, and every way of
+/// stating the motor's current counts.
+#[test]
+fn a_long_motor_cable_warns_without_a_distance() {
+    for (key, value) in [("flc_a", 28.0), ("power_kw", 15.0)] {
+        let (mut doc, ms) = starter();
+        doc.transact("Long cable", |tx| {
+            set_info_property(
+                tx,
+                plant::NETWORKS,
+                Some(Value::Text("Drive; 400; 50; 3".into())),
+            )?;
+            tx.set_property(ms.m1, "network", Some(Value::Text("Drive".into())))?;
+            tx.set_property(ms.m1, "power_kw", None)?;
+            tx.set_property(ms.m1, "rated_current_a", None)?;
+            tx.set_property(ms.m1, key, Some(value.into()))?;
+            for wire in ms.motor_wires {
+                tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(2.5))?;
+            }
+            tx.update::<Cable>(ms.w1, |c| c.length_m = Some(200.0))
+        })
+        .unwrap();
+        let drops = of_kind(&doc, ProblemKind::VoltageDrop);
+        assert!(!drops.is_empty(), "{key}");
+    }
+}
+
+/// A one-phase motor's plate current counts in the plant run too, not an estimate.
+#[test]
+fn a_one_phase_remote_motor_runs_on_its_plate_current() {
+    let (mut doc, ms) = starter();
+    doc.transact("One phase", |tx| {
+        set_info_property(
+            tx,
+            plant::NETWORKS,
+            Some(Value::Text("Aux; 230; 50; 1".into())),
+        )?;
+        tx.set_property(ms.m1, "network", Some(Value::Text("Aux".into())))?;
+        tx.set_property(ms.m1, "distance_m", Some(50.0.into()))?;
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "power_kw", Some(1.5.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-1PH")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 9.5.into());
+            p.properties.insert("rated_power_kw".into(), 1.5.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    let runs = plant::remote_runs(doc.project());
+    let current = runs.iter().find(|r| r.device == ms.m1).unwrap().current_a;
+    assert_eq!(current.map(|c| c.0), Some(9.5), "{runs:?}");
+}

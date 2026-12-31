@@ -232,3 +232,24 @@ fn dc_lamp_draws_power_over_voltage() {
     close(l.power_w, 2.4, 1e-6);
     let _ = PotentialKind::DcPositive;
 }
+
+/// The live model draws the current the calculations read: a typed Full-load current, else the
+/// typed Rated current.
+#[test]
+fn a_typed_full_load_current_is_what_the_motor_draws() {
+    for key in ["flc_a", "rated_current_a"] {
+        let mut f = feeder(Some(7.5), None);
+        let motor = f.doc.project().symbol(f.motor).unwrap().device().unwrap();
+        f.doc
+            .transact("Plate", |tx| {
+                tx.set_property(motor, key, Some(Value::Float(17.0)))
+            })
+            .unwrap();
+        let netlist = novo_core::Netlist::build(f.doc.project());
+        let mut poles = PoleState::all_open();
+        poles.set_all(f.doc.project(), f.contactor, true);
+        let a = analyse(f.doc.project(), &netlist, &poles);
+        let load = a.load(f.motor).unwrap_or_else(|| panic!("{:?}", a.notes));
+        close(load.current, 17.0, 0.03);
+    }
+}

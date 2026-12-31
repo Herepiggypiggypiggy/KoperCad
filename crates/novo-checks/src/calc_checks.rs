@@ -484,6 +484,16 @@ pub(crate) fn supply_max_ka(project: &Project) -> Option<f64> {
 /// Voltage drop of every wire with a length, a cross-section, a load and a
 /// net of known voltage. Neutral, earth and DC return carry the same
 /// current as the line they pair with and are counted there.
+/// Whether `end` is a motor winding connection (`U1`, `V2`, ...), not a brake or sensor.
+fn is_winding(project: &Project, end: Endpoint) -> bool {
+    end.as_pin()
+        .and_then(|p| {
+            let symbol = project.symbol(p.symbol)?;
+            symbol.pins.get(usize::from(p.pin))
+        })
+        .is_some_and(|pin| pin.name.starts_with(['U', 'V', 'W']))
+}
+
 fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let stated = number(&project.info().properties, VOLTAGE_DROP_PCT).filter(|l| *l > 0.0);
@@ -545,30 +555,31 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
             _ => continue,
         };
-        // The current of a remote device the wire ends on is the current of its
-        // cable: a remote motor's from the one reading of it, before any switch at
-        // the other end; else a stated full-load current. The smallest rated
-        // device on the net is the fallback.
+        // The current of a motor the wire feeds (from the one reading of it) goes before
+        // any switch at the other end; else a stated full-load current of a remote
+        // device. The smallest rated device on the net is the fallback.
         let remote_flc = || {
-            let remote: Vec<DeviceId> = [wire.from, wire.to]
-                .into_iter()
-                .filter_map(|e| crate::plant::endpoint_device(project, e))
-                .filter(|d| crate::plant::device_distance_m(project, *d).is_some())
-                .collect();
+            let ends = [wire.from, wire.to].map(|end| {
+                let device = crate::plant::endpoint_device(project, end);
+                (end, device)
+            });
+            let remote = |d: DeviceId| crate::plant::device_distance_m(project, d).is_some();
             let three_phase = supply == Supply::ThreePhase;
-            remote
-                .iter()
-                .filter(|d| {
+            ends.iter()
+                .filter_map(|(end, device)| Some((end, (*device)?)))
+                .filter(|(end, d)| {
                     project
-                        .device(**d)
+                        .device(*d)
                         .is_some_and(|x| x.tag.letter_code().starts_with('M'))
+                        && (remote(*d) || is_winding(project, **end))
                 })
-                .find_map(|d| motor_current_on(project, *d, voltage, three_phase))
+                .find_map(|(_, d)| motor_current_on(project, d, voltage, three_phase))
                 .map(|(a, _)| a)
                 .or_else(|| {
-                    remote
-                        .iter()
-                        .find_map(|d| device_number(project, *d, "flc_a"))
+                    ends.iter()
+                        .filter_map(|(_, device)| *device)
+                        .filter(|d| remote(*d))
+                        .find_map(|d| device_number(project, d, "flc_a"))
                 })
         };
         let current = number(&wire.properties, LOAD_CURRENT_A)
@@ -1675,8 +1686,16 @@ pub fn motor_current(project: &Project, device: DeviceId) -> Option<(f64, Curren
     motor_current_on(project, device, supply_voltage(project), true)
 }
 
-/// The current a part of `data` states for a motor of `kw`, when it states that power too.
-fn part_current_at_power(project: &Project, data: &novo_core::Device, kw: f64) -> Option<f64> {
+/// The current a part of `data` states for a motor of `kw`, when it states that power too, at
+/// `volts`: a part that states a voltage must state this one; one that states none is not taken
+/// for a three-phase network of its own.
+fn part_current_at_power(
+    project: &Project,
+    data: &novo_core::Device,
+    kw: f64,
+    volts: f64,
+    own_network: bool,
+) -> Option<f64> {
     data.parts
         .iter()
         .filter_map(|p| project.part(*p))
@@ -1684,7 +1703,10 @@ fn part_current_at_power(project: &Project, data: &novo_core::Device, kw: f64) -
             let stated = |k: &str| number(&p.properties, k);
             let power = stated("rated_power_kw").or_else(|| novo_util::power::stated_kw(stated))?;
             let amps = stated("rated_current_a").or_else(|| stated("flc_a"))?;
-            ((power - kw).abs() < 1e-6 && amps > 0.0).then_some(amps)
+            let at_volts = stated("rated_voltage_v")
+                .or_else(|| stated("voltage_v"))
+                .map_or(!own_network, |v| (v - volts).abs() <= volts * 0.01);
+            (at_volts && (power - kw).abs() < 1e-6 && amps > 0.0).then_some(amps)
         })
 }
 
@@ -1722,9 +1744,8 @@ pub(crate) fn motor_current_on(
     if let Some(kw) = own_power {
         // A part that states the same power states that motor's plate current, which is a
         // better figure than one worked out from the power.
-        let plate = (three_phase && volts == supply_voltage(project))
-            .then(|| part_current_at_power(project, data, kw))
-            .flatten();
+        let own_network = three_phase && volts != supply_voltage(project);
+        let plate = part_current_at_power(project, data, kw, volts, own_network);
         return Some(match plate {
             Some(a) => (a, CurrentSource::Part),
             None => (amps(kw), CurrentSource::TypedPower),
