@@ -21,10 +21,49 @@ click 420 330
 wait 10
 expect "1 machine"
 expect "Fault current at this board"
-expect "assumed: no routed connection"
+expect "feeder length not entered"
 shot board
+# The site as it starts generates; the board is left undrawn until its feeder is known.
+click_text "Generate…"
+wait 10
+expect "its circuits are not drawn"
+shot default-preview
+click_text "Cancel"
+wait 10
+# A short entered feeder is refused.
+click 960 576
+click 960 576
+wait 5
+key Ctrl+A
+text 10
+key Enter
+wait 10
+expect "10.0 m"
 click_text "Generate…"
 wait 10
 expect "Cannot generate yet"
 expect "longer or thinner feeder"
 shot refused
+click_text "Cancel"
+wait 10
+# A long one generates; the board's page wraps its fault current line.
+click 960 576
+click 960 576
+wait 5
+key Ctrl+A
+text 60
+key Enter
+wait 10
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait 60
+expect "Generated:"
+# Close the builder to see the pages.
+click 1046 92
+wait 10
+click 866 28
+wait 20
+click 150 325
+wait 20
+shot board-page

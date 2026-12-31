@@ -1,6 +1,7 @@
 //! Drawing and mouse handling of the Factory builder window.
 
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
+use novo_site::interface::Direction;
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
@@ -333,7 +334,8 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         count(pre.plc_signals, "signal")
                     ));
                 }
-                for what in &pre.redrawn {
+                // Not while an error holds Generate back: nothing is drawn again then.
+                for what in pre.redrawn.iter().filter(|_| win.errors() == 0) {
                     ui.label(format!(
                         "{what}: drawn again with the new answers (not changed by hand)."
                     ));
@@ -1142,8 +1144,17 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
                 .values()
                 .filter(|l| l.from == r || l.to == r)
                 .count();
+            // A stop signal goes from an output to an input, so say which this is.
+            let way = logic::signal_direction(&win.ratings, &i.snapshot.module_id, port).map_or(
+                "",
+                |d| match d {
+                    Direction::In => ", input",
+                    Direction::Out => ", output",
+                    Direction::Both => "",
+                },
+            );
             ui.label(format!(
-                "{} ({}) {}",
+                "{} ({}{way}) {}",
                 if port.label.is_empty() {
                     &port.id
                 } else {
@@ -1208,7 +1219,7 @@ fn board_fields(
         return false;
     };
     let p = ui_palette();
-    let feed = board_feed::feed(&fed, &inst.wizard);
+    let feed = board_feed::feed(&fed, inst);
     let mut length = feed.length_m;
     let mut section = feed.section_mm2;
     ui.label(egui::RichText::new("Fault current at this board").strong());
@@ -1220,14 +1231,25 @@ fn board_fields(
         },
         feed.basis(),
     );
+    // The board where the mains comes in has no feeder to describe.
+    if feed.length_from == board_feed::From::Mains {
+        return false;
+    }
     let mut set = None;
     egui::Grid::new("site_board_feed")
         .num_columns(2)
         .show(ui, |ui| {
             ui.label("Feeder length (m)");
             let drag = egui::DragValue::new(&mut length)
-                .range(1.0..=1000.0)
-                .speed(0.5);
+                .range(0.0..=1000.0)
+                .speed(0.5)
+                .custom_formatter(|m, _| {
+                    if m > 0.0 {
+                        format!("{m:.1}")
+                    } else {
+                        "not entered".to_owned()
+                    }
+                });
             if ui.add(drag).changed() {
                 set = Some((board_feed::LENGTH, length));
             }
@@ -1544,5 +1566,105 @@ mod tests {
             (gap - spacing - 8.0).abs() < 4.0,
             "{gap}, spacing {spacing}"
         );
+    }
+
+    fn board_win(length: Option<&str>) -> (SiteBuilder, novo_site::model::InstanceId) {
+        let module = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+            "../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml"
+        ))
+        .unwrap();
+        let entry = super::super::logic::entry_of(&module);
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let id =
+            super::super::logic::place(&mut win.site, &entry, 1000.0, 1000.0, GRID_MM).unwrap();
+        if let Some(length) = length {
+            let inst = win.site.instance_mut(id).unwrap();
+            inst.wizard
+                .insert(board_feed::LENGTH.to_owned(), length.to_owned());
+        }
+        (win, id)
+    }
+
+    /// One frame of the board's fields; every text on screen with its centre.
+    fn board_frame(
+        ctx: &egui::Context,
+        win: &mut SiteBuilder,
+        id: novo_site::model::InstanceId,
+        events: Vec<Event>,
+    ) -> Vec<(String, Pos2)> {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                board_fields(ui, win, id);
+            });
+        });
+        out.textures_delta.clear();
+        out.shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => {
+                    Some((t.galley.text().to_owned(), t.pos + t.galley.size() / 2.0))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Drags the length field, which shows `shown`, to each point; the stored length after each.
+    fn drag_length(start: Option<&str>, shown: &str, points: &[f32]) -> Vec<f64> {
+        let ctx = egui::Context::default();
+        let (mut win, id) = board_win(start);
+        board_frame(&ctx, &mut win, id, Vec::new());
+        let texts = board_frame(&ctx, &mut win, id, Vec::new());
+        let at = texts
+            .iter()
+            .find(|(t, _)| t == shown)
+            .unwrap_or_else(|| panic!("{shown} is not on screen: {texts:?}"))
+            .1;
+        let to = |x: f32| Event::PointerMoved(at + Vec2::new(x, 0.0));
+        let press = Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        };
+        board_frame(&ctx, &mut win, id, vec![to(0.0), press]);
+        points
+            .iter()
+            .map(|x| {
+                board_frame(&ctx, &mut win, id, vec![to(*x)]);
+                win.site.instances[&id]
+                    .wizard
+                    .get(board_feed::LENGTH)
+                    .map_or(f64::NAN, |v| v.parse().unwrap())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn dragging_the_feeder_length_moves_it_half_a_metre_per_point() {
+        let got = drag_length(Some("100"), "100.0", &[20.0, 120.0]);
+        assert!((got[1] - got[0] - 50.0).abs() < 2.0, "{got:?}");
+    }
+
+    #[test]
+    fn the_feeder_length_runs_from_nothing_to_a_kilometre() {
+        assert_eq!(drag_length(Some("10"), "10.0", &[-20.0, -3000.0])[1], 0.0);
+        assert_eq!(drag_length(Some("10"), "10.0", &[20.0, 3000.0])[1], 1000.0);
+    }
+
+    #[test]
+    fn the_feeder_length_says_not_entered_only_while_there_is_none() {
+        for (length, shown) in [(None, "not entered"), (Some("0.5"), "0.5")] {
+            let ctx = egui::Context::default();
+            let (mut win, id) = board_win(length);
+            board_frame(&ctx, &mut win, id, Vec::new());
+            let texts = board_frame(&ctx, &mut win, id, Vec::new());
+            assert!(texts.iter().any(|(t, _)| t == shown), "{shown}: {texts:?}");
+        }
     }
 }

@@ -14,7 +14,7 @@ use novo_site::matcher::{Code, Verdict, connect};
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
-    Placement, PortKind, PortRef, Rect, Site,
+    Placement, PortKind, PortRef, PortSnapshot, Rect, Site,
 };
 use novo_site::plan::PlanData;
 use novo_site::report::{Ratings, ratings_of};
@@ -263,9 +263,53 @@ pub(in crate::app) fn link_by_hand(
     a: PortRef,
     b: PortRef,
 ) -> Result<LinkId, String> {
+    refuse_two_ends_alike(site, ratings, &a, &b)?;
     let id = link(site, a.clone(), b.clone())?;
     novo_site::report::autowire::stop_linked(site, ratings, &a, &b);
     Ok(id)
+}
+
+/// A safety or interlock signal goes from an output to an input: two inputs cannot drive each
+/// other, nor two outputs. A port whose descriptor is not at hand is left to the model.
+fn refuse_two_ends_alike(
+    site: &Site,
+    ratings: &Ratings,
+    a: &PortRef,
+    b: &PortRef,
+) -> Result<(), String> {
+    match two_ends_alike(site, ratings, a, b) {
+        Some(both) => Err(format!("{both}: link an output to an input")),
+        None => Ok(()),
+    }
+}
+
+/// Which way a safety or interlock port of this machine goes; `None` for other ports and where
+/// the descriptor is not at hand.
+pub(in crate::app) fn signal_direction(
+    ratings: &Ratings,
+    module_id: &str,
+    port: &PortSnapshot,
+) -> Option<Direction> {
+    if !matches!(port.kind, PortKind::Safety | PortKind::Interlock) {
+        return None;
+    }
+    let d = ratings.get(module_id)?;
+    Some(d.ports.iter().find(|p| p.id.as_str() == port.id)?.direction)
+}
+
+fn two_ends_alike(site: &Site, ratings: &Ratings, a: &PortRef, b: &PortRef) -> Option<String> {
+    let end = |r: &PortRef| {
+        let (inst, port) = site.port(r).ok()?;
+        let direction = signal_direction(ratings, &inst.snapshot.module_id, port)?;
+        Some((format!("{} {}", inst.name, port.shown()), direction))
+    };
+    let ((a, da), (b, db)) = (end(a)?, end(b)?);
+    let word = match (da, db) {
+        (Direction::In, Direction::In) => "inputs",
+        (Direction::Out, Direction::Out) => "outputs",
+        _ => return None,
+    };
+    Some(format!("{a} and {b} are both {word}"))
 }
 
 /// Removes a link, and with a stop link the machine's place under the stop function.
@@ -436,6 +480,15 @@ fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
         let (Ok((fi, fp)), Ok((ti, tp))) = (site.port(&l.from), site.port(&l.to)) else {
             continue;
         };
+        // A link made before two inputs or two outputs were refused is still in the site.
+        if let Some(both) = two_ends_alike(site, ratings, &l.from, &l.to) {
+            out.push(Finding {
+                code: "SB-02",
+                severity: novo_site::model::Severity::Warning,
+                message: format!("{both}: delete the link and link an output to an input"),
+                basis: "The directions of the two ports in the machine descriptions",
+            });
+        }
         if !matches!(
             fp.kind,
             PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut
@@ -534,7 +587,8 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
     ));
     pages.insert(key, overview);
     for i in site.instances.values() {
-        let page = machine_page(site, i);
+        let mut page = machine_page(site, i);
+        page.lines.extend(super::board_feed::page_lines(site, i));
         let key = "machine-page".to_string();
         want.push(Desired::new(
             Owner::Instance(i.id),
@@ -543,7 +597,9 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
             &page.hash_text(),
         ));
         pages.insert(format!("{}:{}", i.id, key), page);
-        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i)) {
+        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i))
+            && !super::board_feed::undrawn(site, i)
+        {
             want.push(Desired::new(
                 Owner::Instance(i.id),
                 PROJECT_KEY,
@@ -682,7 +738,7 @@ fn machine_page(site: &Site, inst: &Instance) -> PageText {
     }
 }
 
-fn wrap(text: &str, width: usize) -> Vec<String> {
+pub(super) fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut out = vec![String::new()];
     for word in text.split_whitespace() {
         let line = out.last_mut().expect("never empty");

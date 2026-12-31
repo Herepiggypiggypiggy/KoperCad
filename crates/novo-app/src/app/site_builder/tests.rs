@@ -364,6 +364,60 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
     assert!(doc.project().pages().count() > site.instances.len());
 }
 
+/// A board drawn at 6 kA keeps its drawing and its mark when the supply later turns out too
+/// strong for it: Generate is refused, nothing is left behind unmarked.
+#[test]
+fn a_drawn_board_that_becomes_too_weak_refuses_the_next_generate() {
+    use novo_site::model::regen::Accept;
+    use novo_site::model::store;
+    let text =
+        include_str!("../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml");
+    let module = novo_site::interface::ModuleDescriptor::from_toml(text).unwrap();
+    let mut site = Site::new("T");
+    let entry = super::logic::entry_of(&module);
+    let id = place(&mut site, &entry, 20_000.0, 1000.0, 100.0).unwrap();
+    site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
+    let mut doc = novo_core::Document::default();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (want, pages) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let projects = build_projects(&site, &plan).unwrap();
+    let accept = Accept::all(&plan);
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
+    store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+    let mut site = store::load(doc.project()).unwrap().unwrap();
+    assert!(
+        super::board_feed::findings(&site, &Default::default()).is_empty(),
+        "drawn at 6 kA"
+    );
+
+    site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+    let found = super::board_feed::findings(&site, &Default::default());
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].severity, novo_site::model::Severity::Error);
+    assert!(
+        found[0].message.contains("drawing in the project"),
+        "{}",
+        found[0].message
+    );
+    assert!(!super::board_feed::undrawn(&site, &site.instances[&id]));
+    let (want, _) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    assert!(
+        !plan
+            .entries
+            .iter()
+            .any(|e| matches!(e.action, novo_site::model::regen::Action::Remove)),
+        "{:?}",
+        plan.counts()
+    );
+}
+
 #[test]
 fn generate_draws_the_machines_and_links_on_the_pages() {
     use novo_core::{Document, TextContent};
@@ -1217,6 +1271,32 @@ fn a_refused_link_names_the_ports_as_the_user_reads_them() {
     assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
 }
 
+/// The box that Generate shows before it writes says which board stays without circuits.
+#[test]
+fn the_generate_box_says_which_board_is_left_undrawn() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame_with(Vec::new());
+    d.app.toggle_site_builder();
+    let mut win = d.app.wb.engineering.site_builder.take().unwrap();
+    let module = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+        "../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml"
+    ))
+    .unwrap();
+    let entry = super::logic::entry_of(&module);
+    place(&mut win.site, &entry, 1000.0, 1000.0, 100.0).unwrap();
+    win.changed();
+    d.app.site_generate(&mut win, false);
+    let notes = &win.preview.as_ref().expect("the box").notes;
+    let told = notes
+        .iter()
+        .filter(|n| n.contains("its circuits are not drawn"))
+        .count();
+    assert_eq!(told, 1, "{notes:?}");
+}
+
 /// The app with the builder open on a site of two cranes, and Generate asked for with the
 /// drawings made on the worker, as in the real program.
 fn generating() -> (tempfile::TempDir, crate::app::gate1_tests::Drive, usize) {
@@ -1952,4 +2032,65 @@ fn a_building_board_takes_the_sites_fault_current_and_refuses_what_its_breakers_
             }
         }
     }
+}
+
+/// PW-B-313: an e-stop's trip input linked to a machine's e-stop input said "Linked".
+#[test]
+fn two_safety_inputs_are_not_linked_to_each_other() {
+    let palette = example_palette();
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    let ratings = novo_site::report::ratings_of(
+        novo_site::standin::catalog::core_descriptors()
+            .into_iter()
+            .chain(kit_descriptors()),
+    );
+    let mut site = Site::new("T");
+    let stop = place(&mut site, pick("core.e-stop"), 0.0, 0.0, 100.0).unwrap();
+    let filler = place(
+        &mut site,
+        pick("packaging.filler-water"),
+        6000.0,
+        0.0,
+        100.0,
+    )
+    .unwrap();
+    let input = site.instances[&filler]
+        .snapshot
+        .ports
+        .iter()
+        .find(|p| p.kind == novo_site::model::PortKind::Safety)
+        .unwrap()
+        .id
+        .clone();
+    let refused = super::logic::link_by_hand(
+        &mut site,
+        &ratings,
+        PortRef::new(stop, "trip"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap_err();
+    assert!(refused.contains("both inputs"), "{refused}");
+    assert!(site.links.is_empty());
+    // A site saved before that refusal may hold such a link: Check names it.
+    let old = super::logic::link(
+        &mut site,
+        PortRef::new(stop, "trip"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap();
+    let found = super::logic::all_findings(&site, &Default::default(), &ratings);
+    assert!(
+        found
+            .iter()
+            .any(|f| f.code == "SB-02" && f.message.contains("both inputs")),
+        "{found:?}"
+    );
+    site.links.remove(&old);
+    super::logic::link_by_hand(
+        &mut site,
+        &ratings,
+        PortRef::new(stop, "chain"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap();
 }

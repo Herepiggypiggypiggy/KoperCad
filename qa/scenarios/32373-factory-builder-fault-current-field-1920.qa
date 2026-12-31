@@ -22,6 +22,15 @@ wait 10
 expect "Fault current at the main switchboard"
 expect "Assumed: a typical value"
 shot assumed
+# A short entered feeder is refused.
+click 1362 580
+click 1362 580
+wait 5
+key Ctrl+A
+text 10
+key Enter
+wait 10
+expect "10.0 m"
 click_text "Generate…"
 wait 10
 expect "Cannot generate yet"

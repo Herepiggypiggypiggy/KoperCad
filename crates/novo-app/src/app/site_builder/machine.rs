@@ -45,7 +45,7 @@ pub(in crate::app) fn wizard(site: &Site, inst: &Instance) -> BTreeMap<String, S
     let mut ka = site.supply.short_circuit_ka.value;
     // A board is judged at the board, behind its feeder cable.
     if super::board_feed::is_board(inst) {
-        let feed = super::board_feed::feed(site, &inst.wizard);
+        let feed = super::board_feed::feed(site, inst);
         ka = feed.ik_ka;
         all.insert(FAULT_BASIS.to_owned(), feed.basis());
     }
