@@ -16,5 +16,7 @@ wait 6
 shot palette
 key Enter
 wait 20
+expect "%IX0.0 - %IX1.7"
+expect "24 / 24"
 shot report
 check_layout

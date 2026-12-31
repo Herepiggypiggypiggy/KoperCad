@@ -2,7 +2,7 @@
 //! what the hardware configuration in the programming tool is typed from.
 
 use novo_core::{AnyId, DeviceId, Project};
-use novo_plc::{Address, AddressStyle, ChannelType, PlcIndex, Space, cards};
+use novo_plc::{Address, AddressStyle, ChannelType, LayoutSource, PlcIndex, Space, cards};
 
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
@@ -73,10 +73,14 @@ impl Report for PlcHardware {
                 sections.push(Section::new(key, title, columns()));
             }
             let section = sections.last_mut().expect("just pushed");
-            let part = project
-                .device(card.device)
-                .and_then(|d| d.parts.first())
-                .and_then(|&id| project.part(id));
+            // the article the channels come from; a front connector assigned first is not the card
+            let part = match card.layout_source {
+                LayoutSource::Part(id) => Some(id),
+                _ => project
+                    .device(card.device)
+                    .and_then(|d| d.parts.first().copied()),
+            }
+            .and_then(|id| project.part(id));
             let layout = card.channels();
             let channels = layout.channels();
             let spare = channels
@@ -98,7 +102,7 @@ impl Report for PlcHardware {
                     match (list.first(), list.last()) {
                         (Some(a), Some(b)) if a == b => Some(a.format(style)),
                         (Some(a), Some(b)) => {
-                            Some(format!("{} to {}", a.format(style), b.format(style)))
+                            Some(format!("{} - {}", a.format(style), b.format(style)))
                         }
                         _ => None,
                     }
@@ -128,7 +132,7 @@ impl Report for PlcHardware {
                 Cell::text(if channels.is_empty() {
                     String::new()
                 } else {
-                    format!("{spare} of {}", channels.len())
+                    format!("{spare} / {}", channels.len())
                 }),
             ];
             if safety {

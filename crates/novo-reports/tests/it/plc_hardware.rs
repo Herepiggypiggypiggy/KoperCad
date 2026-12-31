@@ -33,9 +33,9 @@ fn cards_are_listed_by_station_and_slot_with_their_addresses() {
     assert_eq!(rows[0][col("maker")], "Acme");
     assert_eq!(rows[0][col("order")], "IO--K1");
     assert_eq!(rows[0][col("channels")], "DI8");
-    assert_eq!(rows[0][col("inputs")], "%IX0.0 to %IX0.7");
-    assert_eq!(rows[1][col("inputs")], "%IX2.0 to %IX3.7");
-    assert_eq!(rows[1][col("spare")], "16 of 16");
+    assert_eq!(rows[0][col("inputs")], "%IX0.0 - %IX0.7");
+    assert_eq!(rows[1][col("inputs")], "%IX2.0 - %IX3.7");
+    assert_eq!(rows[1][col("spare")], "16 / 16");
     assert!(section.column("safety").is_none());
     assert_eq!(out.sections[1].text_rows()[0][col("inputs")], "%IX10.0");
 }
@@ -50,8 +50,29 @@ fn digital_and_analog_channels_get_a_range_each() {
     let inputs = section.column("inputs").expect("inputs");
     assert_eq!(
         section.text_rows()[0][inputs],
-        "%IX0.0 to %IX1.5, %IW2 to %IW4"
+        "%IX0.0 - %IX1.5, %IW2 - %IW4"
     );
+}
+
+/// A front connector assigned before the card: the row still names the card.
+#[test]
+fn the_article_is_the_one_the_channels_come_from() {
+    let mut doc = Document::default();
+    doc.transact("card", |tx| {
+        let card = tx.add_device_of_kind(DeviceTag::parse("-A1")?, "", DeviceKind::Plc)?;
+        let front = tx.add_part("Acme", "FRONT-CONNECTOR")?;
+        tx.assign_part(card, front)?;
+        let part = tx.add_part("Acme", "DI8-CARD")?;
+        tx.set_property(part, CHANNELS, Some(Value::from("DI8")))?;
+        tx.assign_part(card, part)?;
+        tx.set_property(card, SLOT, Some(Value::Int(1)))?;
+        Ok(card)
+    })
+    .expect("card");
+    let out = PlcHardware.generate(doc.project());
+    let section = &out.sections[0];
+    let order = section.column("order").expect("order");
+    assert_eq!(section.text_rows()[0][order], "DI8-CARD");
 }
 
 #[test]
