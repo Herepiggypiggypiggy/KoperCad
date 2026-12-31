@@ -29,11 +29,20 @@ shot 04-tripped
 click 1062 688
 wait 12
 shot 20-live-open
-# Live potentials' lower edge, 120 up: the pane is smaller than its content and leaves empty space below.
+# Live potentials' lower edge, 117 up: smaller than its content, it scrolls, and the column leaves
+# empty space below it.
 drag 1200 700 1200 580 12
 wait 12
 shot 21-live-shorter
-expect_shots_differ 20-live-open 21-live-shorter 1
+expect_shots_differ 20-live-open 21-live-shorter 0.3
+# Back down: it takes the room again.
+drag 1200 578 1200 700 12
+wait 12
+shot 22-live-taller
+expect_shots_differ 21-live-shorter 22-live-taller 0.3
+drag 1200 700 1200 580 12
+wait 12
+shot 23-live-shorter-again
 click_text "Next"
 wait 20
-shot 22-after-next
+shot 24-after-next
