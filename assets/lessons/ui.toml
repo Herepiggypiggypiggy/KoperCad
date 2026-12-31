@@ -116,6 +116,10 @@ text_nl = "Sleep de kaart om haar te verplaatsen"
 text = "All lessons"
 text_nl = "Alle lessen"
 
+[course_overview]
+text = "Course overview"
+text_nl = "Cursusoverzicht"
+
 [done]
 text = "Done"
 text_nl = "Klaar"
