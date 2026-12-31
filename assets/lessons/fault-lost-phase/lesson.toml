@@ -75,8 +75,8 @@ text_nl = """
 Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1** (afgedrukt als **=A1+FLD-M1**): welke van **U1**, **V1** en **W1** voeren spanning?
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
-how = ["**-M1** is drawn on page 1, **Main circuit**: if page 2 is open, press {key:nav.previous_page}."]
-how_nl = ["**-M1** staat op pagina 1, **Main circuit**: is pagina 2 open, druk dan op {key:nav.previous_page}."]
+how = ["The buttons are on page 2, **Control circuit**, where the lesson opens: press and hold **-S1**.", "**-M1** is drawn on page 1, **Main circuit**: then press {key:nav.previous_page}."]
+how_nl = ["De knoppen staan op pagina 2, **Control circuit**, waar de les opent: houd **-S1** even ingedrukt.", "**-M1** staat op pagina 1, **Main circuit**: druk daarna op {key:nav.previous_page}."]
 
 [[step]]
 id = "kind"
