@@ -14,7 +14,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 62,"=""=CNV+CAB-Q14:5""","=""=CNV+CAB-Q15:5""",L3,,2.5,,"=""=CNV+CAB/3.2""",175,routed,1.5 (estimate),ok (estimate),
 72,"=""=CNV+CAB-Q15:5""","=""=CNV+CAB-Q16:5""",L3,,2.5,,"=""=CNV+CAB/3.4""",175,routed,1.5 (estimate),ok (estimate),
 6,"=""=CNV+CAB-X0:L3""","=""=CNV+CAB-Q0:5""",L3.IN,,2.5,,"=""=CNV+CAB/1.2""",950,"routed, no depth",1.5 (estimate),ok (estimate),
-9,"=""=CNV+CAB-Q0:2""","=""=CNV+CAB-Q10:1""",L1,,2.5,,"=""=CNV+CAB/1.1""",441,routed,1.5 (estimate),ok (estimate),
+9,"=""=CNV+CAB-Q0:2""","=""=CNV+CAB-Q10:1""",L1,,2.5,,"=""=CNV+CAB/1.1""",441,routed,1.5 (estimate),"drawn 1.5, carries the whole supply",
 16,"=""=CNV+CAB-Q10:1""","=""=CNV+CAB-Q11:1""",L1,,2.5,,"=""=CNV+CAB/1.3""",192,routed,1.5 (estimate),ok (estimate),
 26,"=""=CNV+CAB-Q11:1""","=""=CNV+CAB-Q12:1""",L1,,2.5,,"=""=CNV+CAB/2.1""",175,routed,1.5 (estimate),ok (estimate),
 36,"=""=CNV+CAB-Q12:1""","=""=CNV+CAB-Q13:1""",L1,,2.5,,"=""=CNV+CAB/2.4""",175,routed,1.5 (estimate),ok (estimate),

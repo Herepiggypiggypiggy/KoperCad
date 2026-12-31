@@ -1431,8 +1431,10 @@ pub fn switched_potentials(
                 name(l)
                     .and_then(|n| n.strip_suffix(".IN"))
                     .zip(name(p))
-                    // `C1.L1` comes out of the switch that takes in `L1.IN`.
-                    .is_some_and(|(sup, out)| out.rsplit_once('.').map_or(out, |o| o.1) == sup)
+                    // `C1.L1` comes out of the switch that takes in `L1.IN` or `C1.L1.IN`.
+                    .is_some_and(|(sup, out)| {
+                        out == sup || out.rsplit_once('.').is_some_and(|o| o.1 == sup)
+                    })
             };
             line.iter().any(|&l| takes_in(l))
                 || netlist

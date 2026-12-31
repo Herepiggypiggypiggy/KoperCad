@@ -360,3 +360,35 @@ fn the_wire_out_of_the_main_switch_is_judged_like_the_wire_into_it() {
     assert!(checked > 0, "no main switch was checked");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// A thin wire drawn behind the switch is listed with the supply's size, and says so.
+#[test]
+fn a_thin_wire_behind_the_main_switch_is_never_ok() {
+    let example = examples()
+        .iter()
+        .find(|e| e.id == "production-hall-mcc")
+        .expect("the example");
+    let rows: Vec<String> = WireList
+        .generate(example.project())
+        .sections
+        .iter()
+        .flat_map(|s| &s.rows)
+        .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .filter(|c| c.iter().any(|c| c.starts_with("drawn ")))
+        .map(|c| c.join(" | "))
+        .collect();
+    assert!(!rows.is_empty(), "no thin wire is reported");
+    assert!(
+        rows.iter()
+            .all(|r| r.ends_with("carries the whole supply | ")),
+        "{rows:?}"
+    );
+    let cut = novo_reports::WireCut.generate(example.project());
+    assert!(
+        cut.sections
+            .iter()
+            .flat_map(|s| &s.rows)
+            .any(|r| r.cells.iter().any(|c| c.to_string().contains("(drawn "))),
+        "the cut list does not say the drawn size differs"
+    );
+}

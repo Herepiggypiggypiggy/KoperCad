@@ -940,8 +940,16 @@ impl Report for WireCut {
                 Column::new("sleeve", "Sleeve text", 18.0),
             ],
         );
+        // A link drawn thinner than the supply it carries is cut larger than drawn: say so.
+        let thin: std::collections::HashMap<Vec<WireId>, f64> = items(project, true)
+            .iter()
+            .filter_map(|i| Some((i.wires.iter().map(|w| w.id).collect(), i.drawn_thinner()?)))
+            .collect();
         for (i, j) in jobs.iter().enumerate() {
-            let cells = job_cells(i + 1, j);
+            let mut cells = job_cells(i + 1, j);
+            if let (Some(drawn), Some(mm2)) = (thin.get(&j.wires), j.cross_section_mm2) {
+                cells[3] = Cell::text(format!("{mm2} (drawn {drawn})"));
+            }
             let wires: Vec<AnyId> = j.wires.iter().map(|w| AnyId::from(*w)).collect();
             let pick = |idx: &[usize]| idx.iter().map(|&k| cells[k].clone()).collect::<Vec<_>>();
             cuts.push(

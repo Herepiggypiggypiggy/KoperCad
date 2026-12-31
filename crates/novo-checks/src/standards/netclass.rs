@@ -209,7 +209,8 @@ impl<'a> Nets<'a> {
         let mut dist: Vec<Option<u32>> = vec![None; n];
         let walk = |from: &[usize], dist: &mut Vec<Option<u32>>| {
             let mut queue: VecDeque<usize> = VecDeque::new();
-            // Nearest first, so that each net gets its shortest way.
+            // Nearest first. Starts that differ by more than one step can leave a net with
+            // a longer way than its shortest.
             let mut from = from.to_vec();
             from.sort_by_key(|&s| dist[s].unwrap_or(0));
             for s in from {

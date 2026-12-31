@@ -230,6 +230,10 @@ impl WireList {
                     judged => judged,
                 }
             };
+            let sizing = match connection.drawn_thinner() {
+                Some(mm2) => Cell::text(format!("drawn {mm2}, carries the whole supply")),
+                None => sizing,
+            };
             let designation = |pin| crate::wirecut::end_designation(project, pin);
             section.push(
                 vec![
@@ -391,6 +395,21 @@ impl<'a> Item<'a> {
     /// The wires that decide the link's cross-section.
     pub fn sized_by(&self) -> impl Iterator<Item = &'a Wire> + '_ {
         self.wires.iter().chain(&self.carries).copied()
+    }
+
+    /// The size drawn, where the supply this link carries is larger.
+    pub fn drawn_thinner(&self) -> Option<f64> {
+        if self.carries.is_empty() {
+            return None;
+        }
+        let largest = |wires: &[&Wire]| {
+            wires
+                .iter()
+                .filter_map(|w| w.cross_section_mm2)
+                .max_by(f64::total_cmp)
+        };
+        let drawn = largest(&self.wires)?;
+        (drawn < largest(&self.carries)?).then_some(drawn)
     }
 }
 
@@ -569,6 +588,18 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
             }
             for feed in feed_pins {
                 if feed_name(feed).is_some_and(|n| uses[n] > 1) {
+                    continue;
+                }
+                // A name written on a wire drawn apart from the feed is a second place too.
+                let here: Vec<usize> = members
+                    .iter()
+                    .filter(|&&i| wires[i].ends().iter().any(|e| e.as_pin() == Some(feed)))
+                    .map(|&i| drawn[i])
+                    .collect();
+                if members.iter().any(|&i| {
+                    !here.contains(&drawn[i])
+                        && wires[i].potential.and_then(name_of) == feed_name(feed)
+                }) {
                     continue;
                 }
                 let start = Joint::End(Endpoint::from(feed));
