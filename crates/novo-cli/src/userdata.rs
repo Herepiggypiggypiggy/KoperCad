@@ -194,15 +194,13 @@ impl Sweep {
         );
         self.named(&root.join("data"), &["app.ron"]);
         self.prune(&root.join("data"));
-        self.named(&root.join("cogs"), &["trusted.txt"]);
-        self.prune(&root.join("cogs"));
         self.matching(&root.join("lesson-files"), false, &|n| {
             n == "3RT2016-1AP01-practice.stp"
         });
         // Everything the person made stays: parts, maker aliases and part reviews, macros,
         // custom devices, report designs, controller profiles, crane configurations,
         // enclosure and cooling lists, placing rules, pin templates, the ETIM model they
-        // read in, lesson progress and drawings, and their lessons, cogs and fonts.
+        // read in, lesson progress and drawings, their lessons, cogs and fonts, and which cogs they trust.
         self.prune(root);
     }
 
@@ -327,7 +325,6 @@ mod tests {
         "KoperCAD/app.ron",
         "KoperCAD/keymap.txt",
         "KoperCAD/lesson-files/3RT2016-1AP01-practice.stp",
-        "KoperCAD/cogs/trusted.txt",
         "KoperCAD/traceparts.json",
         "KoperCAD/traceparts.json.tmp",
         "NovoElectric/app.ron",
@@ -336,6 +333,7 @@ mod tests {
     /// What the person made. A new install does not bring any of it back.
     const MADE_BY_THE_PERSON: &[&str] = &[
         "KoperCAD/parts.json",
+        "KoperCAD/cogs/trusted.txt",
         "KoperCAD/maker-aliases.json",
         "KoperCAD/parts-review.json",
         "KoperCAD/place-rules.txt",
@@ -509,10 +507,13 @@ mod tests {
     fn a_link_to_another_folder_is_not_followed() {
         let dir = tempfile::tempdir().unwrap();
         let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
-        let elsewhere = put(dir.path(), "elsewhere/dol.kcmacro");
+        let elsewhere = put(dir.path(), "elsewhere/3RT2016-1AP01-practice.stp");
         fs::create_dir_all(roaming.join("KoperCAD")).unwrap();
-        std::os::unix::fs::symlink(elsewhere.parent().unwrap(), roaming.join("KoperCAD/Macros"))
-            .unwrap();
+        std::os::unix::fs::symlink(
+            elsewhere.parent().unwrap(),
+            roaming.join("KoperCAD/lesson-files"),
+        )
+        .unwrap();
         assert_eq!(remove(&local, &roaming, false), 0);
         assert!(elsewhere.is_file());
     }
