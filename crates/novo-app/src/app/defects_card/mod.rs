@@ -379,6 +379,15 @@ impl DefectsLive {
         self.set.defects().contains(defect)
     }
 
+    /// Whether a trip of this device is in the plant, however its tag was written: a lesson
+    /// plants `-Q1` on a device whose full tag is `=MCC+CAB-Q1`.
+    pub(super) fn trips(&self, project: &novo_core::Project, device: novo_core::DeviceId) -> bool {
+        self.set.defects().iter().any(|d| {
+            matches!(d, Defect::Tripped { device: tag }
+                if novo_sim::inject::device_by_text(project, tag).is_ok_and(|id| id == device))
+        })
+    }
+
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {

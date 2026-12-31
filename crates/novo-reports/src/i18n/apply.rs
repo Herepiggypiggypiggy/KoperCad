@@ -118,6 +118,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Holes, right",
     "Holes, roof",
     "Holes, floor",
+    "NFPA-style (not verified)",
     "PL below a",
     "below SIL 1",
     "SIL below SIL 1",

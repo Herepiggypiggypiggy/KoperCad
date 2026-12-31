@@ -1,0 +1,62 @@
+@title Autotransformer starter: parts are assigned to its contactors and Issues agrees with them
+@area Schematic
+@sizes 1366x768
+# PW-A-032: sizing and checking must use one current.
+click_text "New project"
+wait 20
+try key ctrl+k
+wait 3
+text place macro
+wait 5
+key Enter
+wait 10
+click 1205 103
+key ctrl+a
+text autotransformer
+wait 5
+click_text "Autotransformer starter" Label
+wait 10
+shot 01-parameters
+click 1154 193
+wait 3
+key ctrl+a
+text 11
+key Enter
+wait 5
+click_text Place Button
+wait 20
+click 560 300
+wait 20
+key Escape
+wait 10
+click_text "Choose parts"
+wait 20
+shot 02-choose-parts
+try click_text "Accept all (9)"
+try click_text "Accept all (10)"
+try click_text "Accept all (11)"
+wait 20
+shot 02b-accepted
+click_text "Close"
+wait 10
+click 1315 28
+wait 15
+shot 03-issues
+expect_not "AC-3"
+# The accepted contactors are on -K1.
+click 323 200
+wait 30
+expect "3RT2026"
+shot 03b-contactor
+# A larger plate current on the motor: the accepted contactors are now too small.
+click 338 632
+wait 30
+click 1219 367
+key ctrl+a
+text 60
+key Enter
+wait 30
+click 1315 28
+wait 30
+shot 04-too-small
+expect "AC-3"

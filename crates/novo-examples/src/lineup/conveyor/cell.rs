@@ -62,21 +62,44 @@ pub struct Plan {
     pub notes: Vec<String>,
 }
 
+/// The name a machine is shown under: its own name, or "Machine N" (its place in the row, from 1)
+/// when the name was left empty. A name that would clash gets " (row N)" so a line says which
+/// machine it means.
+pub fn shown_name(machines: &[Machine], k: usize) -> String {
+    let base = |i: usize| {
+        let name = machines[i].name.trim();
+        if name.is_empty() {
+            format!("Machine {}", i + 1)
+        } else {
+            name.to_owned()
+        }
+    };
+    let mine = base(k);
+    if (0..machines.len()).filter(|i| base(*i) == mine).count() > 1 {
+        format!("{mine} (row {})", k + 1)
+    } else {
+        mine
+    }
+}
+
 /// Plan the cell. Machines are in flow order.
 pub fn plan(machines: &[Machine], target: &Target) -> Result<Plan, String> {
     if machines.is_empty() {
         return Err("the cell has no machines".into());
     }
-    for m in machines {
+    for (k, m) in machines.iter().enumerate() {
         if !(m.rate_per_min > 0.0 && (0.0..=1.0).contains(&m.availability) && m.availability > 0.0)
         {
             return Err(format!(
                 "{} needs a speed above 0 and an availability above 0 and up to 1",
-                m.name
+                shown_name(machines, k)
             ));
         }
         if m.mttr_min < 0.0 {
-            return Err(format!("{} has a negative repair time", m.name));
+            return Err(format!(
+                "{} has a negative repair time",
+                shown_name(machines, k)
+            ));
         }
     }
     if !(target.items_per_min > 0.0 && target.pitch_mm > 0.0) {
@@ -125,7 +148,7 @@ pub fn plan(machines: &[Machine], target: &Target) -> Result<Plan, String> {
     if rate < target.items_per_min {
         notes.push(format!(
             "{} limits the row to {:.1} items per minute, below the {:.1} wanted: a faster machine or a second one in parallel is needed",
-            machines[limiting].name, rate, target.items_per_min
+            shown_name(machines, limiting), rate, target.items_per_min
         ));
     }
     if rate_unbuffered < target.items_per_min && rate >= target.items_per_min {
@@ -151,17 +174,19 @@ pub fn report(machines: &[Machine], target: &Target) -> Result<String, String> {
     let mut out = String::from("Packaging cell plan\n\n");
     out.push_str(&format!(
         "Target {:.1} items per minute. The row delivers {:.1}, limited by {}.\n",
-        target.items_per_min, p.rate_per_min, machines[p.limiting].name
+        target.items_per_min,
+        p.rate_per_min,
+        shown_name(machines, p.limiting)
     ));
     out.push_str(&format!(
         "Without buffer belts every stop stops the row: efficiency {:.1} %, {:.1} items per minute.\n\nMachines\n",
         p.efficiency_unbuffered * 100.0,
         p.rate_unbuffered
     ));
-    for m in machines {
+    for (k, m) in machines.iter().enumerate() {
         out.push_str(&format!(
             "  {}: {:.0} per minute, available {:.0} %, repair {:.1} min\n",
-            m.name,
+            shown_name(machines, k),
             m.rate_per_min,
             m.availability * 100.0,
             m.mttr_min
@@ -174,11 +199,11 @@ pub fn report(machines: &[Machine], target: &Target) -> Result<String, String> {
     for b in &p.buffers {
         out.push_str(&format!(
             "  after {}: {:.0} items, {:.1} m of belt at {:.0} mm pitch, rides through a stop of {}\n",
-            machines[b.after].name,
+            shown_name(machines, b.after),
             b.items,
             b.length_m,
             target.pitch_mm,
-            machines[b.after + 1].name
+            shown_name(machines, b.after + 1)
         ));
     }
     out.push_str("\nFindings\n");
@@ -220,6 +245,20 @@ mod tests {
             items_per_min: 100.0,
             pitch_mm: 100.0,
         }
+    }
+
+    #[test]
+    fn a_machine_without_a_name_is_shown_as_its_place_in_the_row_and_clashes_say_which() {
+        let mut c = cell();
+        c[0].name = String::new();
+        let text = report(&c, &target()).unwrap();
+        assert!(text.contains("  Machine 1: "), "{text}");
+        assert!(!text.contains("  : "), "{text}");
+        let mut d = cell();
+        d[0].name = "Machine 2".into();
+        d[1].name = String::new();
+        assert_eq!(shown_name(&d, 0), "Machine 2 (row 1)");
+        assert_eq!(shown_name(&d, 1), "Machine 2 (row 2)");
     }
 
     #[test]
