@@ -82,7 +82,7 @@ impl SchematicView {
                         for (label, id) in [
                             ("Place symbol  ›", "tool.place_wheel"),
                             ("Connect", "tool.connect"),
-                            ("Cable", "tool.cable"),
+                            ("Draw cable", "tool.cable"),
                         ] {
                             if menu_row(ui, &self.shortcuts, label, id) {
                                 chosen = Some(MenuChoice::Command(id));

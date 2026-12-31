@@ -304,6 +304,20 @@ pub const CABLE: Icon = Icon {
     ],
 };
 
+pub const CABLE_LIST: Icon = Icon {
+    name: "cable-list",
+    group: Group::Wiring,
+    title: "Cable list",
+    shapes: &[
+        Shape::Circle { cx: 5.0, cy: 6.0, r: 2.0, filled: false },
+        Shape::Circle { cx: 5.0, cy: 12.0, r: 2.0, filled: false },
+        Shape::Circle { cx: 5.0, cy: 18.0, r: 2.0, filled: false },
+        Shape::Line([10.0, 6.0, 20.5, 6.0]),
+        Shape::Line([10.0, 12.0, 20.5, 12.0]),
+        Shape::Line([10.0, 18.0, 20.5, 18.0]),
+    ],
+};
+
 pub const CABLE_SECTION: Icon = Icon {
     name: "cable-section",
     group: Group::Wiring,
@@ -561,7 +575,7 @@ pub const EMC: Icon = Icon {
 };
 
 /// Every drawn icon, in the order of the source.
-pub const ALL: [&Icon; 44] = [
+pub const ALL: [&Icon; 45] = [
     &SCHEMATIC,
     &CABINET,
     &REPORT,
@@ -586,6 +600,7 @@ pub const ALL: [&Icon; 44] = [
     &GROUND,
     &POTENTIAL,
     &CABLE,
+    &CABLE_LIST,
     &CABLE_SECTION,
     &XREF,
     &BRIDGE,

@@ -92,7 +92,7 @@ CommandInfo { id: "device.create", label: "Create custom device", group: "Draw",
 CommandInfo { id: "terminal.custom", label: "Custom terminal", group: "Draw", keywords: ["terminal", "block", "comb", "bar", "chain", "stack", "distribution", "bridge", "levels", "potential", "multi"], verbs: ["custom terminal", "terminal block", "comb terminal"], arguments: [], needs: Nothing }
 CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["wire", "chain"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route"], verbs: ["wiring mode"], arguments: ["corners", "lines"], needs: Nothing }
-CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "tool.cable", label: "Draw cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.text", label: "Add text", group: "Draw", keywords: ["note", "annotation", "comment"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
@@ -253,7 +253,7 @@ CommandInfo { id: "view.iso", label: "Isometric view (of the selection, if any)"
 CommandInfo { id: "view.front", label: "Front view (of the selection, if any)", group: "View", keywords: ["3d", "door side", "look at the door"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.top", label: "Top view (of the selection, if any)", group: "View", keywords: ["3d", "from above", "plan"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.terminals_drawer", label: "Terminals", group: "View", keywords: ["drawer", "strips", "connections"], verbs: [], arguments: [], needs: Project }
-CommandInfo { id: "view.cables_drawer", label: "Cables", group: "View", keywords: ["drawer", "cores", "connections"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.cables_drawer", label: "Cable list", group: "View", keywords: ["drawer", "cores", "connections", "cables"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywords: ["drawer", "parts", "locations"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "View", keywords: ["light mode", "dark mode", "colours", "sunlight"], verbs: [], arguments: [], needs: Nothing }
@@ -377,6 +377,7 @@ CommandInfo { id: "report.labels", label: "Labels", group: "View", keywords: ["l
 CommandInfo { id: "report.wirecut", label: "Wire production", group: "View", keywords: ["wire cut list", "machine job", "wire machine", "cut and strip"], verbs: ["wire cut report"], arguments: [], needs: Project }
 CommandInfo { id: "report.io", label: "I/O list", group: "View", keywords: ["plc", "inputs", "outputs", "addresses", "address style", "siemens", "rockwell"], verbs: ["io list", "i/o list"], arguments: [], needs: Project }
 CommandInfo { id: "report.cable_schedule", label: "Cable schedule", group: "View", keywords: ["cable list", "from to", "lengths"], verbs: ["cable schedule"], arguments: [], needs: Project }
+CommandInfo { id: "report.plc_hardware", label: "PLC hardware", group: "View", keywords: ["plc", "hardware configuration", "rack", "slots", "order numbers"], verbs: ["hardware list", "rack layout"], arguments: [], needs: Project }
 CommandInfo { id: "report.plugs", label: "Plug connection list", group: "View", keywords: ["plug list", "connectors", "plugs", "sockets", "mating"], verbs: ["plug list"], arguments: [], needs: Project }
 CommandInfo { id: "report.singleline", label: "Single-line diagram", group: "View", keywords: ["one-line diagram", "one line", "power distribution", "distribution diagram", "feeders", "voltage drop overview", "cable size and length"], verbs: ["single line"], arguments: [], needs: Project }
 CommandInfo { id: "report.queries", label: "My reports", group: "View", keywords: ["custom report", "query", "sql", "saved report", "report builder", "own report"], verbs: ["my reports"], arguments: [], needs: Project }
@@ -913,6 +914,7 @@ Aliases { command: "report.labels", verbs: ["labels", "etiketten"], words: ["mar
 Aliases { command: "report.wirecut", verbs: ["afkortlijst draden"], words: ["kabelmachine"] }
 Aliases { command: "report.io", verbs: ["io lijst", "i/o lijst"], words: ["ingangen", "uitgangen"] }
 Aliases { command: "report.cable_schedule", verbs: ["kabelstaat"], words: ["kabelschema"] }
+Aliases { command: "report.plc_hardware", verbs: ["plc-hardwarelijst"], words: ["rekindeling"] }
 Aliases { command: "report.plugs", verbs: ["connectorenlijst"], words: ["stekkers", "stekkerlijst"] }
 Aliases { command: "report.queries", verbs: ["mijn rapporten", "eigen rapport"], words: ["query", "eigen lijst"] }
 Aliases { command: "report.singleline", verbs: ["eenlijnschema", "enkelpolig schema"], words: ["verdeling", "stroomverdeling", "spanningsval"] }

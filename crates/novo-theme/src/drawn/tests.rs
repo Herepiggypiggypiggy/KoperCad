@@ -33,6 +33,7 @@ const SPEC: &[(Group, &[&str])] = &[
         Group::Wiring,
         &[
             "cable",
+            "cable-list",
             "cable-section",
             "xref",
             "bridge",
@@ -57,8 +58,8 @@ const SPEC: &[(Group, &[&str])] = &[
 ];
 
 #[test]
-fn the_set_is_the_forty_icons_of_the_design_and_the_four_suite_marks() {
-    assert_eq!(ALL.len(), 44);
+fn the_set_is_the_icons_of_the_design_and_the_suite_marks() {
+    assert_eq!(ALL.len(), 45);
     for (group, names) in SPEC {
         let have: Vec<&str> = Icon::of_group(*group).map(|i| i.name).collect();
         assert_eq!(&have, names, "group {}", group.id());
@@ -383,7 +384,7 @@ fn an_add_on_icon_is_found_by_name_paints_and_unloads() {
     assert_eq!(unregister_prefix("pt-icons."), 1);
     assert_eq!(Icon::by_name("pt-icons.demo"), None);
     // The built-in set is untouched by any of this.
-    assert_eq!(ALL.len(), 44);
+    assert_eq!(ALL.len(), 45);
 }
 
 #[test]

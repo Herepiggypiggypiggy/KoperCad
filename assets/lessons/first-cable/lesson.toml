@@ -49,10 +49,10 @@ text_nl = """
 KoperCAD toont elke kabel in een tabel onder het blad, met elk van zijn aders.
 """
 how = [
-  "Click the drawing once, then press {key:view.cables_drawer}. Or click the Cables icon in the bar at the bottom; point at an icon to see its name.",
+  "Click the drawing once, then press {key:view.cables_drawer}. Or click the Cable list icon in the bar at the bottom; point at an icon to see its name.",
 ]
 how_nl = [
-  "Klik eerst op de tekening en druk op {key:view.cables_drawer}. Of klik op het icoon Cables in de balk onderin; wijs een icoon aan om de naam te zien.",
+  "Klik eerst op de tekening en druk op {key:view.cables_drawer}. Of klik op het icoon Cable list in de balk onderin; wijs een icoon aan om de naam te zien.",
 ]
 expect = { command = "view.cables_drawer" }
 solve = [ { command = "view.cables_drawer" } ]
