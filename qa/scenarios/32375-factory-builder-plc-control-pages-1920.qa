@@ -31,6 +31,7 @@ click_text Pages
 wait 10
 click 112 138
 wait 5
+key ctrl+a
 text stop, start
 wait 10
 click 115 292
@@ -41,9 +42,10 @@ click_text Pages
 wait 10
 click 112 138
 wait 5
+key ctrl+a
 text Pump alternation
 wait 10
-click 115 292
+click 115 263
 wait 20
 expect "Pump alternation controller"
 shot pump-alternation
@@ -51,6 +53,7 @@ click_text Pages
 wait 10
 click 112 138
 wait 5
+key ctrl+a
 text Controller signals
 wait 10
 click 115 292
