@@ -144,13 +144,47 @@ pub(crate) fn binary_provenance(app: &Path, root: &Path) -> Value {
     for f in ["Cargo.lock", "assets/lessons"] {
         newest = newest.max(mtime(&root.join(f)).unwrap_or(0));
     }
-    let warning = stale_reason(built, (newest > 0).then_some(newest), head_time);
+    let warning = judge(
+        recorded(root, app),
+        stale_reason(built, (newest > 0).then_some(newest), head_time),
+    );
     json!({
         "path": std::fs::canonicalize(app).unwrap_or_else(|_| app.to_path_buf()).display().to_string(),
         "built": built.map(|t| format!("{t} (unix time)")),
         "git_head": head,
         "warning": warning,
     })
+}
+
+/// Whether the program was built from the sources as they are now, by the record
+/// `scripts/build-inputs.sh build` leaves beside it. `None`: nothing recorded.
+pub(crate) fn recorded(root: &Path, program: &Path) -> Option<bool> {
+    // The script runs in the repository, so a relative path needs to be made whole.
+    let program = std::fs::canonicalize(program).ok()?;
+    let status = std::process::Command::new("bash")
+        .arg("scripts/build-inputs.sh")
+        .arg("check")
+        .arg(program)
+        .current_dir(root)
+        .status()
+        .ok()?;
+    match status.code() {
+        Some(0) => Some(true),
+        Some(1) => Some(false),
+        _ => None,
+    }
+}
+
+/// The record decides where there is one; without one the times do, as before.
+pub(crate) fn judge(recorded: Option<bool>, by_time: Option<String>) -> Option<String> {
+    match recorded {
+        Some(true) => None,
+        Some(false) => Some(
+            "the program is older than the source: it was built from other content, rebuild before testing"
+                .into(),
+        ),
+        None => by_time,
+    }
 }
 
 /// Newest modification time (unix seconds) of a source file below `dir`.

@@ -326,6 +326,8 @@ Not verified on Windows yet.
 
 `qa.sh` finds the folder cargo really builds into (`CARGO_TARGET_DIR` included), prints the program path, build time and git HEAD, and refuses to run (exit 4) when the program is older than the newest source file. `report.md` repeats the path, build time and git HEAD in its header and shows a warning when `kopercad-cli qa run` finds the program older than the source or the HEAD commit.
 
+Times lie when a program is built before the commit and cargo then has nothing to do. So `scripts/build-inputs.sh build` (which `qa.sh` uses for its own build) records beside `kopercad` a hash of every file that can go into it, uncommitted changes included. A run then compares content instead of times: the same content gives no warning, other content gives one. A program with no record (built with plain `cargo build`, or replaced since) is judged by the times as above. With `KOPERCAD_BIN_DIR`, build with `scripts/build-inputs.sh build` to get the record.
+
 ## Gaps, said plainly
 
 * Linux headless (Xvfb, lavapipe software Vulkan, debug build) is what is verified.
