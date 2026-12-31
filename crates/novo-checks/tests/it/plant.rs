@@ -500,7 +500,12 @@ fn a_remote_switch_rating_does_not_stand_for_the_cable_current() {
 /// stating the motor's current counts.
 #[test]
 fn a_long_motor_cable_warns_without_a_distance() {
-    for (key, value) in [("flc_a", 28.0), ("power_kw", 15.0)] {
+    for (key, value, first) in [
+        ("flc_a", 28.0, "U1"),
+        ("power_kw", 15.0, "U1"),
+        ("flc_a", 28.0, "1U"),
+        ("flc_a", 28.0, "A1"),
+    ] {
         let (mut doc, ms) = starter();
         doc.transact("Long cable", |tx| {
             set_info_property(
@@ -512,6 +517,20 @@ fn a_long_motor_cable_warns_without_a_distance() {
             tx.set_property(ms.m1, "power_kw", None)?;
             tx.set_property(ms.m1, "rated_current_a", None)?;
             tx.set_property(ms.m1, key, Some(value.into()))?;
+            // Other motors name their windings otherwise.
+            let motor: Vec<_> = tx
+                .project()
+                .symbols_of_device(ms.m1)
+                .iter()
+                .map(|s| s.id)
+                .collect();
+            for id in motor {
+                tx.update::<SymbolInstance>(id, |s| {
+                    for pin in s.pins.iter_mut().filter(|p| p.name != "PE") {
+                        pin.name = first.into();
+                    }
+                })?;
+            }
             for wire in ms.motor_wires {
                 tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(2.5))?;
             }
@@ -519,7 +538,7 @@ fn a_long_motor_cable_warns_without_a_distance() {
         })
         .unwrap();
         let drops = of_kind(&doc, ProblemKind::VoltageDrop);
-        assert!(!drops.is_empty(), "{key}");
+        assert!(!drops.is_empty(), "{key} {first}");
     }
 }
 

@@ -481,19 +481,23 @@ pub(crate) fn supply_max_ka(project: &Project) -> Option<f64> {
     network.fault(network.root()).map(|f| f.ik3_max_a / 1000.0)
 }
 
-/// Voltage drop of every wire with a length, a cross-section, a load and a
-/// net of known voltage. Neutral, earth and DC return carry the same
-/// current as the line they pair with and are counted there.
-/// Whether `end` is a motor winding connection (`U1`, `V2`, ...), not a brake or sensor.
+/// Whether `end` is a motor winding connection (`U1`, `2V`, a DC motor's `A1`), not a brake
+/// or sensor.
 fn is_winding(project: &Project, end: Endpoint) -> bool {
     end.as_pin()
         .and_then(|p| {
             let symbol = project.symbol(p.symbol)?;
             symbol.pins.get(usize::from(p.pin))
         })
-        .is_some_and(|pin| pin.name.starts_with(['U', 'V', 'W']))
+        .is_some_and(|pin| {
+            let name = pin.name.trim_start_matches(|c: char| c.is_ascii_digit());
+            name.starts_with(['U', 'V', 'W']) || matches!(pin.name.as_str(), "A1" | "A2")
+        })
 }
 
+/// Voltage drop of every wire with a length, a cross-section, a load and a
+/// net of known voltage. Neutral, earth and DC return carry the same
+/// current as the line they pair with and are counted there.
 fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let stated = number(&project.info().properties, VOLTAGE_DROP_PCT).filter(|l| *l > 0.0);
