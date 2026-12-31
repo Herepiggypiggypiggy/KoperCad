@@ -1,0 +1,149 @@
+format = 1
+id = "conveyor-read-a-line"
+version = 1
+status = "ready"
+title = "Read a conveyor line: from the Start button to a motor"
+title_nl = "Lees een transportbandlijn: van de startknop tot een motor"
+explain = "Start does not switch a motor. It pulls in the run relay, the run relay releases the discharge belt, and each belt that runs releases the one before it."
+explain_nl = "Start schakelt geen motor. De knop trekt het looprelais aan, het looprelais geeft de afvoerband vrij en elke band die loopt geeft de band ervoor vrij."
+summary = "Find your way through the three-belt line: the Start button, the run relay, the discharge contactor and its motor."
+summary_nl = "Vind je weg in de lijn met drie banden: de startknop, het looprelais, de contactor van de afvoerband en zijn motor."
+track = "conveyor-kit"
+order = 1
+level = "beginner"
+minutes = 12
+topics = ["conveyor", "reading", "cross reference"]
+needs = []
+next = ["conveyor-motor-feeders"]
+project = "@example:conveyor-line-three-belts"
+page = "Incoming supply and 24 V"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Three belts, six pages"
+title_nl = "Drie banden, zes pagina's"
+text = "This line has an infeed belt, a transfer belt and a discharge belt. Goods travel in that order. The drawing has six pages: supply, motor feeders, sensors and three control pages."
+text_nl = "Deze lijn heeft een aanvoerband, een overzetband en een afvoerband. Het product gaat in die volgorde. De tekening heeft zes pagina's: voeding, motorgroepen, sensoren en drie stuurpagina's."
+manual = "A reading step: nothing changes and there is nothing to check."
+
+[[step]]
+id = "open-run"
+title = "Open the run page"
+title_nl = "Open de looppagina"
+text = "The page with Stop, Start and the run relay is the place to begin."
+text_nl = "Begin op de pagina met Stop, Start en het looprelais."
+how = ["Click the {ui:page.switcher} in the top bar and choose **Control: stop, start and line run**.", "Or step through the pages with {key:nav.next_page} and {key:nav.previous_page}."]
+how_nl = ["Klik op de {ui:page.switcher} in de bovenbalk en kies **Control: stop, start and line run**.", "Of blader met {key:nav.next_page} en {key:nav.previous_page} door de pagina's."]
+point = { ui = "page.switcher" }
+expect = { page = "Control: stop, start and line run" }
+solve = [ { page = "Control: stop, start and line run" } ]
+
+[[step]]
+id = "start-button"
+title = "Find the Start button"
+title_nl = "Vind de startknop"
+text = "**-S2** is the Start button. It is drawn twice on this page: one make and one break contact of the same button."
+text_nl = "**-S2** is de startknop. Hij staat twee keer op deze pagina: een maakcontact en een verbreekcontact van dezelfde knop."
+how = ["Click a contact of **-S2** on the drawing."]
+how_nl = ["Klik in de tekening op een contact van **-S2**."]
+point = { at = { device = "-S2" } }
+expect = { selected = "-S2" }
+solve = [ { select = "-S2" } ]
+
+[[step]]
+id = "run-relay"
+title = "Find the run relay"
+title_nl = "Vind het looprelais"
+text = "Start pulls in **-K10**, the line run relay, which then holds itself in."
+text_nl = "Start trekt **-K10** aan, het looprelais van de lijn, dat zichzelf daarna vasthoudt."
+how = ["Click the coil of **-K10** on the drawing."]
+how_nl = ["Klik in de tekening op de spoel van **-K10**."]
+point = { at = { device = "-K10" } }
+expect = { selected = "-K10" }
+solve = [ { select = "-K10" } ]
+
+[[step]]
+id = "which-first"
+title = "Predict: which belt starts first?"
+title_nl = "Voorspel: welke band start het eerst?"
+text = "The run relay releases one belt. Which one?"
+text_nl = "Het looprelais geeft één band vrij. Welke?"
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+pause = true
+[step.predict]
+options = ["The belt at the infeed", "The belt in the middle", "The discharge belt"]
+options_nl = ["De band bij de aanvoer", "De band in het midden", "De afvoerband"]
+answer = 2
+why = "The line starts at the discharge end, so no belt ever feeds a belt that stands still."
+why_nl = "De lijn start aan de afvoerkant, zodat geen band ooit een stilstaande band voedt."
+
+[[step]]
+id = "open-belts"
+title = "Open the belt sequence"
+title_nl = "Open de bandvolgorde"
+text = "One column per belt: **-K11** infeed, **-K12** transfer, **-K13** discharge."
+text_nl = "Eén kolom per band: **-K11** aanvoer, **-K12** overzet, **-K13** afvoer."
+how = ["Click the {ui:page.switcher} in the top bar and choose **Control: belts 1 to 3**.", "Or step through the pages with {key:nav.next_page} and {key:nav.previous_page}."]
+how_nl = ["Klik op de {ui:page.switcher} in de bovenbalk en kies **Control: belts 1 to 3**.", "Of blader met {key:nav.next_page} en {key:nav.previous_page} door de pagina's."]
+point = { ui = "page.switcher" }
+expect = { page = "Control: belts 1 to 3" }
+solve = [ { page = "Control: belts 1 to 3" } ]
+
+[[step]]
+id = "contactor"
+title = "Select the discharge contactor"
+title_nl = "Selecteer de contactor van de afvoerband"
+text = "**-K13** is the contactor coil of the discharge belt."
+text_nl = "**-K13** is de spoel van de contactor van de afvoerband."
+how = ["Click the coil of **-K13** on the drawing."]
+how_nl = ["Klik in de tekening op de spoel van **-K13**."]
+point = { at = { device = "-K13" } }
+expect = { selected = "-K13" }
+solve = [ { select = "-K13" } ]
+
+[[step]]
+id = "follow"
+title = "Follow it to the power page"
+title_nl = "Volg hem naar de vermogenspagina"
+text = "A coil and its contacts share one tag. Jump from the coil to its main contacts."
+text_nl = "Een spoel en zijn contacten dragen dezelfde naam. Spring van de spoel naar de hoofdcontacten."
+how = ["Click the coil of **-K13** on the drawing once, then press {key:nav.partner}."]
+how_nl = ["Klik in de tekening een keer op de spoel van **-K13** en druk dan op {key:nav.partner}."]
+point = { at = { device = "-K13" } }
+expect = { page = "Belt motor feeders 1 to 3" }
+solve = [ { select = "-K13" }, { command = "nav.partner" } ]
+
+[[step]]
+id = "motor"
+title = "Select the discharge motor"
+title_nl = "Selecteer de motor van de afvoerband"
+text = "Below the contactor and the terminals sits the motor of that belt."
+text_nl = "Onder de contactor en de klemmen staat de motor van die band."
+how = ["Click motor **-M13** on the drawing."]
+how_nl = ["Klik in de tekening op motor **-M13**."]
+point = { at = { device = "=CNV+FLD-M13" } }
+expect = { selected = "=CNV+FLD-M13" }
+solve = [ { select = "=CNV+FLD-M13" } ]
+
+[[step]]
+id = "alone"
+title = "Now alone: the transfer contactor"
+title_nl = "Nu zelf: de contactor van de overzetband"
+text = "Go back to wherever you like and select the contactor of the transfer belt."
+text_nl = "Ga waarheen je wilt en selecteer de contactor van de overzetband."
+how = ["Click the contactor of the transfer belt on the drawing."]
+how_nl = ["Klik in de tekening op de contactor van de overzetband."]
+hints = ["The belts are numbered from the infeed: 11, 12, 13."]
+hints_nl = ["De banden zijn genummerd vanaf de aanvoer: 11, 12, 13."]
+expect = { selected = "-K12" }
+solve = [ { select = "-K12" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can follow a press on Start to the run relay, find the contactor of a belt and jump from its coil to the motor it switches."
+text_nl = "Je kunt een druk op Start volgen tot het looprelais, de contactor van een band vinden en van de spoel naar de geschakelde motor springen."
+manual = "A reading step: nothing changes and there is nothing to check."

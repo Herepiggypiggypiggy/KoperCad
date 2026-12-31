@@ -1,0 +1,117 @@
+format = 1
+id = "conveyor-supply-and-24v"
+version = 1
+status = "ready"
+title = "The supply of the line and its 24 V"
+title_nl = "De voeding van de lijn en de 24 V"
+explain = "The main switch is chosen from 16, 32, 63 and 125 A for the sum of the motor currents plus 1.5 A of control. The control supply has its own breaker, so it can be off while the motor feeders are still live."
+explain_nl = "De hoofdschakelaar wordt gekozen uit 16, 32, 63 en 125 A voor de som van de motorstromen plus 1,5 A stuurstroom. De stuurvoeding heeft een eigen automaat en kan dus uit zijn terwijl de motorgroepen onder spanning staan."
+summary = "Read the incoming page: main switch, control supply breaker and 24 V supply, and say what stays live with each switched off."
+summary_nl = "Lees de voedingspagina: hoofdschakelaar, stuurstroomautomaat en 24V-voeding, en zeg wat onder spanning blijft als je ze uitschakelt."
+track = "conveyor-kit"
+order = 4
+level = "beginner"
+minutes = 12
+topics = ["conveyor", "supply", "24 V"]
+needs = ["conveyor-motor-feeders"]
+next = ["conveyor-safety-set-coverage"]
+project = "@example:conveyor-line-three-belts"
+page = "Incoming supply and 24 V"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Where the power comes in"
+title_nl = "Waar de voeding binnenkomt"
+text = "The incoming cable lands on terminals, goes through the main switch and then splits: to the motor feeders, and through a small breaker to the 24 V supply."
+text_nl = "De voedingskabel komt aan op klemmen, gaat door de hoofdschakelaar en splitst dan: naar de motorgroepen, en via een kleine automaat naar de 24V-voeding."
+manual = "A reading step: nothing changes and there is nothing to check."
+
+[[step]]
+id = "main"
+title = "Select the main switch"
+title_nl = "Selecteer de hoofdschakelaar"
+text = "**-Q0** takes the whole line off the supply."
+text_nl = "**-Q0** schakelt de hele lijn van het net."
+how = ["Click the main switch **-Q0** on the drawing."]
+how_nl = ["Klik in de tekening op de hoofdschakelaar **-Q0**."]
+point = { at = { device = "-Q0" } }
+expect = { selected = "-Q0" }
+solve = [ { select = "-Q0" } ]
+
+[[step]]
+id = "size"
+title = "Predict: which size?"
+title_nl = "Voorspel: welke maat?"
+text = "Three motors of 1.0 A and 1.5 A for the control make 4.5 A. The switches to choose from are 16, 32, 63 and 125 A. Which one is drawn?"
+text_nl = "Drie motoren van 1,0 A en 1,5 A voor de besturing geven samen 4,5 A. Er is keuze uit 16, 32, 63 en 125 A. Welke is getekend?"
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+pause = true
+[step.predict]
+options = ["16 A", "32 A", "63 A"]
+options_nl = ["16 A", "32 A", "63 A"]
+answer = 0
+why = "The smallest switch that carries the current is taken: 16 A."
+why_nl = "De kleinste schakelaar die de stroom aankan: 16 A."
+
+[[step]]
+id = "control"
+title = "Select the control supply breaker"
+title_nl = "Selecteer de stuurstroomautomaat"
+text = "**-Q10** feeds only the 24 V supply."
+text_nl = "**-Q10** voedt alleen de 24V-voeding."
+how = ["Click the breaker **-Q10** on the drawing."]
+how_nl = ["Klik in de tekening op de automaat **-Q10**."]
+point = { at = { device = "-Q10" } }
+expect = { selected = "-Q10" }
+solve = [ { select = "-Q10" } ]
+
+[[step]]
+id = "psu"
+title = "Select the 24 V supply"
+title_nl = "Selecteer de 24V-voeding"
+text = "**-G1** makes the 24 V that every relay, sensor and lamp runs on."
+text_nl = "**-G1** maakt de 24 V waarop elk relais, elke sensor en lamp werkt."
+how = ["Click the supply **-G1** on the drawing."]
+how_nl = ["Klik in de tekening op de voeding **-G1**."]
+point = { at = { device = "-G1" } }
+expect = { selected = "-G1" }
+solve = [ { select = "-G1" } ]
+
+[[step]]
+id = "off"
+title = "Predict: -Q10 is off"
+title_nl = "Voorspel: -Q10 staat uit"
+text = "You switch off **-Q10** and nothing else. What still has voltage?"
+text_nl = "Je schakelt alleen **-Q10** uit. Wat staat er nog onder spanning?"
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+pause = true
+[step.predict]
+options = ["Nothing in the cabinet is live", "The motor feeders", "The sensors and their relays"]
+options_nl = ["Niets in de kast staat onder spanning", "De motorgroepen", "De sensoren met hun relais"]
+answer = 1
+why = "Only the 24 V side is dead. The protection breakers and contactors are still fed from the main switch. Never treat a dead control circuit as a dead cabinet."
+why_nl = "Alleen de 24V-kant is spanningsloos. De motorbeveiligingen en contactoren worden nog uit de hoofdschakelaar gevoed. Zie een dode stuurstroom nooit als een dode kast."
+
+[[step]]
+id = "alone"
+title = "Now alone: before work on a motor"
+title_nl = "Nu zelf: voor werk aan een motor"
+text = "Select the one switch that takes every motor feeder off the supply. Its own supply terminals stay live."
+text_nl = "Selecteer de ene schakelaar die alle motorgroepen van het net haalt. Zijn eigen voedingsklemmen blijven onder spanning."
+how = ["Click that switch on the drawing."]
+how_nl = ["Klik in de tekening op die schakelaar."]
+hints = ["It is the switch the incoming terminals run to."]
+hints_nl = ["Het is de schakelaar waar de voedingsklemmen naartoe gaan."]
+expect = { selected = "-Q0" }
+solve = [ { select = "-Q0" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can read the supply page, say why the main switch has its size and what stays live when the control breaker is off."
+text_nl = "Je kunt de voedingspagina lezen, zeggen waarom de hoofdschakelaar die maat heeft en wat onder spanning blijft als de stuurstroomautomaat uit is."
+manual = "A reading step: nothing changes and there is nothing to check."

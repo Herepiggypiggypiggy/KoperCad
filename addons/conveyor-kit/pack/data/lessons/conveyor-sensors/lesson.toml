@@ -1,0 +1,117 @@
+format = 1
+id = "conveyor-sensors"
+version = 1
+status = "ready"
+title = "The full-belt sensor and its relay"
+title_nl = "De bandvol-sensor en zijn relais"
+explain = "Each sensor comes into the cabinet through two terminals and pulls in its own relay. A contact of that relay sits in the coil path of the belt."
+explain_nl = "Elke sensor komt via twee klemmen de kast in en trekt een eigen relais aan. Een contact van dat relais zit in de spoelketen van de band."
+summary = "Follow a photoelectric sensor on the six-belt line from the field to its relay and on to the belt it stops."
+summary_nl = "Volg een fotocel op de lijn met zes banden van het veld tot het relais en verder tot de band die hij stopt."
+track = "conveyor-kit"
+order = 3
+level = "beginner"
+minutes = 12
+topics = ["conveyor", "sensor", "relay"]
+needs = ["conveyor-read-a-line"]
+next = ["conveyor-supply-and-24v"]
+project = "@example:conveyor-line-long-six"
+page = "Photoelectric sensors 1"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Six belts, six sensors"
+title_nl = "Zes banden, zes sensoren"
+text = "At the end of every belt of this line a photoelectric sensor sees goods piling up. Five fit on the first sensor page and one on the second."
+text_nl = "Aan het eind van elke band van deze lijn ziet een fotocel dat het product zich opstapelt. Vijf staan op de eerste sensorpagina en een op de tweede."
+manual = "A reading step: nothing changes and there is nothing to check."
+
+[[step]]
+id = "sensor"
+title = "Select the third sensor"
+title_nl = "Selecteer de derde sensor"
+text = "**-B3** sits in the field at the end of belt 3."
+text_nl = "**-B3** zit in het veld aan het eind van band 3."
+how = ["Click sensor **-B3** on the drawing."]
+how_nl = ["Klik in de tekening op sensor **-B3**."]
+point = { at = { device = "=CNV+FLD-B3" } }
+expect = { selected = "=CNV+FLD-B3" }
+solve = [ { select = "=CNV+FLD-B3" } ]
+
+[[step]]
+id = "relay"
+title = "Select its relay"
+title_nl = "Selecteer zijn relais"
+text = "**-K53** is the relay that belongs to **-B3**: sensor number plus fifty."
+text_nl = "**-K53** is het relais bij **-B3**: sensornummer plus vijftig."
+how = ["Click the coil of **-K53** on the drawing."]
+how_nl = ["Klik in de tekening op de spoel van **-K53**."]
+point = { at = { device = "-K53" } }
+expect = { selected = "-K53" }
+solve = [ { select = "-K53" } ]
+
+[[step]]
+id = "path"
+title = "Predict: what is between sensor and relay?"
+title_nl = "Voorspel: wat zit er tussen sensor en relais?"
+text = "The signal leaves **-B3** in the field. What does it pass before it reaches the coil of **-K53**?"
+text_nl = "Het signaal verlaat **-B3** in het veld. Wat passeert het voor het bij de spoel van **-K53** komt?"
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+pause = true
+[step.predict]
+options = ["Nothing, one unbroken wire", "A terminal at the cabinet", "The motor contactor"]
+options_nl = ["Niets, één doorlopende draad", "Een klem in de kast", "De motorcontactor"]
+answer = 1
+why = "Field wiring ends on terminals. Terminal B3S takes the signal in; a cabinet wire goes on to the relay."
+why_nl = "Veldbedrading eindigt op klemmen. Klem B3S neemt het signaal aan; een kastdraad gaat verder naar het relais."
+
+[[step]]
+id = "follow"
+title = "Follow the relay to its contact"
+title_nl = "Volg het relais naar zijn contact"
+text = "Jump from the coil to where its contact is used."
+text_nl = "Spring van de spoel naar de plek waar het contact gebruikt wordt."
+how = ["Click the coil of **-K53** on the drawing once, then press {key:nav.partner}."]
+how_nl = ["Klik in de tekening een keer op de spoel van **-K53** en druk dan op {key:nav.partner}."]
+point = { at = { device = "-K53" } }
+expect = { page = "Control: belts 1 to 3" }
+solve = [ { select = "-K53" }, { command = "nav.partner" } ]
+
+[[step]]
+id = "effect"
+title = "Predict: belt 3 is full"
+title_nl = "Voorspel: band 3 is vol"
+text = "The contact of **-K53** sits in the path to **-K13**, the contactor of belt 3, and opens when the relay pulls in. What stops?"
+text_nl = "Het contact van **-K53** zit in de keten naar **-K13**, de contactor van band 3, en opent als het relais aantrekt. Wat stopt er?"
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+pause = true
+[step.predict]
+options = ["Belt 3 only, the others go on", "Belts 1, 2 and 3", "All six belts of the line at once"]
+options_nl = ["Alleen band 3, de rest loopt door", "Band 1, 2 en 3", "Alle zes banden van de lijn tegelijk"]
+answer = 1
+why = "A belt releases the one before it only while it runs, so belts 1 and 2 follow. Belts 4 to 6 run on and empty."
+why_nl = "Een band geeft de band ervoor alleen vrij zolang hij loopt, dus band 1 en 2 volgen. Band 4 tot 6 lopen door en leeg."
+
+[[step]]
+id = "alone"
+title = "Now alone: the relay of the fifth sensor"
+title_nl = "Nu zelf: het relais van de vijfde sensor"
+text = "Find the relay that belongs to sensor **-B5** and select its coil or contact."
+text_nl = "Zoek het relais bij sensor **-B5** en selecteer de spoel of het contact."
+how = ["Click the relay of the fifth sensor on the drawing."]
+how_nl = ["Klik in de tekening op het relais van de vijfde sensor."]
+hints = ["Add fifty to the sensor number."]
+hints_nl = ["Tel vijftig op bij het sensornummer."]
+expect = { selected = "-K55" }
+solve = [ { select = "-K55" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can follow a full-belt sensor to its terminals and relay, and say which belts stop when it sees goods."
+text_nl = "Je kunt een bandvol-sensor volgen tot zijn klemmen en relais en zeggen welke banden stoppen als hij product ziet."
+manual = "A reading step: nothing changes and there is nothing to check."
