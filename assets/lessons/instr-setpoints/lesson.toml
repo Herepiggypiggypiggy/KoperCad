@@ -103,8 +103,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can turn a setpoint into a raw value, choose where it clears and see which alarms a broken wire hides. The PLC kit's alarm and trip list checks this for every setpoint. A trip in a standard PLC program is not a safety function.
+You can turn a setpoint into a raw value, choose where it clears and see which alarms a broken wire hides. The PLC kit's alarm and trip list says this once, in its report. A trip in a standard PLC program is not a safety function.
 """
 text_nl = """
-Je kunt een grens in een ruwe waarde omzetten, kiezen waar hij weer uitgaat en zien welke alarmen een draadbreuk verbergt. De alarm- en triplijst van de PLC-kit controleert dit per grens. Een trip in een gewoon PLC-programma is geen veiligheidsfunctie.
+Je kunt een grens in een ruwe waarde omzetten, kiezen waar hij weer uitgaat en zien welke alarmen een draadbreuk verbergt. De alarm- en triplijst van de PLC-kit meldt dit één keer, in het rapport. Een trip in een gewoon PLC-programma is geen veiligheidsfunctie.
 """

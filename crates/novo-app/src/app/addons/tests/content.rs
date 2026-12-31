@@ -2292,4 +2292,11 @@ fn what_was_typed_is_kept_when_another_loop_is_opened() {
     let index = d.app.instrument_index();
     assert_eq!(index.entry("PT101").unwrap().service, "typed");
     assert_eq!(index.entry("TT102").unwrap().service, "");
+    // a taken tag is not kept, the rest of what was typed is
+    let draft = loops.draft.as_mut().unwrap();
+    draft.tag = "PT101".into();
+    draft.service = "level".into();
+    d.app.select_loop(&mut loops, "PT101");
+    let index = d.app.instrument_index();
+    assert_eq!(index.entry("TT102").unwrap().service, "level");
 }

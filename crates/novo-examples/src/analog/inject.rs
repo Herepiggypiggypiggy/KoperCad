@@ -57,7 +57,7 @@ impl InjectLoop {
                 counts: 32767,
                 value: None,
                 state: format!(
-                    "broken wire: below {break_ma} mA a card with wire break diagnostics on reads 32767; off, the raw value follows the signal down to -32768. See the card's manual"
+                    "broken wire: below {break_ma} mA a card with wire break diagnostics on reads 32767; off, the raw value follows the signal down to 1.185 mA (-4864) and reads -32768 below that. See the card's manual"
                 ),
                 level: Level::Fail,
             };

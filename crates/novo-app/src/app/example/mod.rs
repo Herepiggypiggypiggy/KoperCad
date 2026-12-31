@@ -608,7 +608,7 @@ impl NovoApp {
                 return false;
             }
         };
-        self.open_built(
+        let opened = self.open_built(
             &list.name,
             |doc| {
                 novo_examples::build::build_spec(doc, &spec)
@@ -621,6 +621,9 @@ impl NovoApp {
             "New project with your instrument list, data sheets and loop diagrams. Figures without a data sheet are estimates.",
             false,
         );
+        if !opened {
+            return false;
+        }
         let (kept_report, kept_csv) = (report.clone(), csv.clone());
         self.edit_project("Instrument list", |tx| {
             novo_checks::standards::set_info_property(

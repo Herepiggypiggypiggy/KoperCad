@@ -120,7 +120,9 @@ fn limits(ui: &mut egui::Ui, e: &mut IndexEntry) {
         });
         ui.horizontal(|ui| {
             ui.label("Hysteresis");
-            let mut field = novo_theme::kit::NumberField::new(&mut s.hysteresis).step(0.1);
+            let mut field = novo_theme::kit::NumberField::new(&mut s.hysteresis)
+                .range(0.0..=f64::MAX)
+                .step(0.1);
             if !unit.is_empty() {
                 field = field.unit(&unit);
             }
@@ -128,6 +130,7 @@ fn limits(ui: &mut egui::Ui, e: &mut IndexEntry) {
             ui.label("Delay");
             ui.add(
                 novo_theme::kit::NumberField::new(&mut s.delay_s)
+                    .range(0.0..=f64::MAX)
                     .step(1.0)
                     .unit("s"),
             );
@@ -294,6 +297,14 @@ impl NovoApp {
 
     /// Opens the loop `tag`, keeping what was typed into the one open before.
     pub(in crate::app) fn select_loop(&mut self, state: &mut Loops, tag: &str) {
+        // a tag that cannot be kept must not take the other typed fields with it
+        let index = self.instrument_index();
+        if let (Some(old), Some(draft)) = (&state.selected, &mut state.draft)
+            && (draft.tag.trim().is_empty()
+                || (draft.tag != *old && index.entry(&draft.tag).is_some()))
+        {
+            draft.tag = old.clone();
+        }
         self.keep_loop_draft(state);
         if let Some(e) = self.instrument_index().entry(tag) {
             state.selected = Some(e.tag.clone());
