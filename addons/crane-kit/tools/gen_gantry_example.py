@@ -328,7 +328,7 @@ article = "LIMIT-ROT-1NC"
 [[device]]
 tag = "=GNT+CAB-Q41"
 description = "Cable reel motor protection"
-catalog = ["Siemens", "3RV2011-1FA10"]
+catalog = ["Siemens", "3RV2011-1GA10"]
 
 
 [[device]]
