@@ -66,20 +66,22 @@ shot 20-live-open
 click 1062 659
 wait 12
 shot 21-inspector-open
+shot 25-start
 # Inspector's lower edge: 150 up (the pane is smaller than its content, it scrolls), then back down.
 drag 1200 673 1200 523 12
 wait 12
 shot 30-inspector-up
+expect_shots_differ 25-start 30-inspector-up 1
 scroll 1200 500 -600
 wait 6
 shot 31-inspector-scrolled-to-last-line
-drag 1200 523 1200 673 12
+expect_shots_differ 30-inspector-up 31-inspector-scrolled-to-last-line 1
+drag 1200 521 1200 673 12
 wait 12
 shot 32-inspector-down
-# The Learn card's lower edge: 100 down.
+expect_shots_differ 31-inspector-scrolled-to-last-line 32-inspector-down 1
+# The Learn card's lower edge: 100 down, the Inspector under it gives way.
 drag 1200 374 1200 474 12
 wait 12
 shot 33-card-down
-move 1200 477
-wait 3
-shot 34-card-down-pointer
+expect_shots_differ 32-inspector-down 33-card-down 1

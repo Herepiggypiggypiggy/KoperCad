@@ -61,21 +61,23 @@ wait 20
 
 shot 10-repaired
 shot 20-start
-# Live potentials, lower edge: 200 up (shorter than its content, it scrolls), then 200 down again.
-drag 1700 954 1700 754 12
+# The Learn card's lower edge, 150 down: Live potentials under it gives way, down to a strip.
+drag 1700 680 1700 830 12
 wait 12
-shot 30-live-up
-scroll 1700 740 -900
-wait 6
-shot 31-live-scrolled-to-last-line
-drag 1700 754 1700 954 12
+shot 30-card-down
+expect_shots_differ 20-start 30-card-down 1
+# The same edge back up: Live potentials gets the room again.
+drag 1700 828 1700 680 12
 wait 12
-shot 32-live-down
-# The Learn card's lower edge: 150 down, the panes under it give way.
-drag 1700 677 1700 827 12
+shot 31-card-up
+expect_shots_differ 30-card-down 31-card-up 1
+# Live potentials, lower edge: dragged far up it stops at its least height (it scrolls).
+drag 1700 954 1700 700 12
 wait 12
-shot 33-card-down
-# The same edge 150 up again.
-drag 1700 827 1700 677 12
+shot 32-live-up
+expect_shots_differ 31-card-up 32-live-up 1
+# From where its edge now is: down again, the panes under it move down.
+drag 1700 798 1700 1000 12
 wait 12
-shot 34-card-up
+shot 33-live-down
+expect_shots_differ 32-live-up 33-live-down 1
