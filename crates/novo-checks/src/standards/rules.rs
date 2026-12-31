@@ -351,7 +351,7 @@ rules! {
     UL_SCCR_COMPONENTS = "ul508a.sccr-components", Ul508a, "SB",
         "Component short-circuit ratings known", Warning,
         "Every power-circuit component has a short-circuit rating: marked on the part, or taken from the unmarked-component table of your copy.",
-        "The property “SCCR” of the device (Inspector) or part (for protective devices the breaking capacity counts), or a default the project enters for that type.",
+        "“SCCR” on the device (Inspector), or the property “SCCR kA” of its part (for protective devices the breaking capacity counts), or a default the project enters for that type.",
         Some("Unmarked-component defaults are not built in: enter the values from your own copy of UL 508A Supplement SB.");
     UL_SCCR_ADEQUATE = "ul508a.sccr-adequate", Ul508a, "SB",
         "Panel short-circuit rating covers the available fault current", Error,

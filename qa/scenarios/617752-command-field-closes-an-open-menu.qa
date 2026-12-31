@@ -22,6 +22,7 @@ wait 30
 click_text "Export" Button #2
 wait 6
 shot export-menu
+expect "Project PDF"
 key ctrl+k
 wait 8
 expect_not "Project PDF"

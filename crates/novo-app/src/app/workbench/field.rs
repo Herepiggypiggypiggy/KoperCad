@@ -185,8 +185,8 @@ pub(in crate::app) fn sources<'a>(
 #[cfg(test)]
 mod tests {
     use crate::app::gate1_tests::Drive;
-    use novo_workflow::palette::Mode;
     use eframe::egui;
+    use novo_workflow::palette::Mode;
 
     /// B7-143: a menu left open beside the command field took its Enter.
     #[test]

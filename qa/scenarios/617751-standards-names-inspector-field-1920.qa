@@ -12,6 +12,8 @@ key Enter
 wait 10
 click_text "UL 508A" #1
 wait 15
+expect "Full-load current"
 expect_not "flc a"
+expect_not "sccr ka"
 shot standards
 check_layout
