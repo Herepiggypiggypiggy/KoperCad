@@ -176,7 +176,7 @@ pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};
 pub use single_line::SingleLineDiagram;
 pub use spare::SpareSpace;
-pub use stock_bars::StockBars;
+pub use stock_bars::{StockBars, stock_of};
 pub use strip_diagram::{
     sheet_count as strip_sheet_count, strip_diagram, strip_sheet, terminals_per_sheet,
 };

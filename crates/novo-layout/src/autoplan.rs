@@ -6,6 +6,7 @@
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, place_all_around};
 use crate::state::CabinetLayout;
+use crate::{Placement, Rect};
 use novo_core::{Project, StructureId};
 
 /// The devices not yet placed, sorted by the structure's surface rules
@@ -226,44 +227,65 @@ pub fn plan(
                 .map(|b| b.planning_block(&layout.plate)),
         )
         .chain(on_plate.iter().map(|p| p.footprint()))
-        .chain(
-            layout
-                .openings
-                .iter()
-                .filter(|o| o.surface == crate::surfaces::MAIN_PLATE)
-                .map(crate::openings::Opening::keep_out),
-        )
         .collect();
-    let (mut plan, mut why) = place_all_around(
-        &layout.plate,
-        &specs,
-        rules,
-        layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
-        0.0,
-        &blocked,
-    );
-    // Rails the person added by hand and left empty take the rows planned
-    // beside them instead of staying empty (CAB-210).
-    let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
-    crate::reuse::reuse_empty_rails(
-        &mut plan,
-        &mut why,
-        &layout.rails,
-        &on_plate,
-        &ducts,
-        layout.plate.usable(),
-        &specs,
-    );
-    // A device taken off a rail goes back into its slot when the plate has no room for a new row.
-    crate::reuse::fill_rail_gaps(
-        &mut plan,
-        &layout.rails,
-        &on_plate,
-        &ducts,
-        layout.plate.usable(),
-        &specs,
-        rules.gap,
-    );
+    let around = |blocked: &[Rect]| {
+        let (mut plan, mut why) = place_all_around(
+            &layout.plate,
+            &specs,
+            rules,
+            layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
+            0.0,
+            blocked,
+        );
+        // Rails the person added by hand and left empty take the rows planned
+        // beside them instead of staying empty (CAB-210).
+        let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
+        crate::reuse::reuse_empty_rails(
+            &mut plan,
+            &mut why,
+            &layout.rails,
+            &on_plate,
+            &ducts,
+            layout.plate.usable(),
+            &specs,
+        );
+        // A device taken off a rail goes back into its slot when the plate has no room for a new row.
+        crate::reuse::fill_rail_gaps(
+            &mut plan,
+            &layout.rails,
+            &on_plate,
+            &ducts,
+            layout.plate.usable(),
+            &specs,
+            rules.gap,
+        );
+        (plan, why)
+    };
+    let (mut plan, mut why) = around(&blocked);
+    // Openings cut the plate into pieces, which costs ducts, so they are kept clear only when the
+    // plan without them would put a device over one.
+    let openings: Vec<Rect> = layout
+        .openings
+        .iter()
+        .filter(|o| o.surface == crate::surfaces::MAIN_PLATE)
+        .map(crate::openings::Opening::keep_out)
+        .collect();
+    let covered = plan.placements.iter().any(|p| {
+        specs.iter().any(|s| {
+            s.id == p.id
+                && openings.iter().any(|o| {
+                    o.overlaps(&Rect {
+                        x: p.x,
+                        y: p.y,
+                        w: s.size.width,
+                        h: s.size.height,
+                    })
+                })
+        })
+    });
+    if covered {
+        (plan, why) = around(&[blocked.clone(), openings].concat());
+    }
     why.unplaced.retain(|(id, _)| plan.unplaced.contains(id));
     (plan, why)
 }

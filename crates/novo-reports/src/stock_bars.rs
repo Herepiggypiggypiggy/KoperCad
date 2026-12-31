@@ -4,7 +4,8 @@
 use std::collections::BTreeMap;
 
 use novo_core::{AnyId, Project, Rail, RailId, RailKind, StructureId, Value};
-use novo_layout::stock::Stock;
+use novo_layout::model::load;
+use novo_layout::stock::{Stock, rail_pieces};
 
 use crate::kitting::KitSettings;
 use crate::report::{Dependencies, Report};
@@ -14,6 +15,22 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 pub const STOCK_LENGTH_KEY: &str = "cabinet.stock_length_mm";
 /// The usual bar length, used when the project states none.
 pub const STOCK_LENGTH_MM: f64 = 2000.0;
+/// The bars to saw from: the project's bar length and the kitting saw cut and offcut. The
+/// Cabinet's Cut list and this report both plan with it.
+pub fn stock_of(project: &Project) -> Stock {
+    let length = match project.info().properties.get(STOCK_LENGTH_KEY) {
+        Some(Value::Float(f)) if f.is_finite() && *f > 0.0 => *f,
+        Some(Value::Int(i)) if *i > 0 => *i as f64,
+        _ => STOCK_LENGTH_MM,
+    };
+    let settings = KitSettings::of(project);
+    Stock {
+        length,
+        kerf: settings.kerf_mm,
+        min_offcut: settings.min_offcut_mm,
+    }
+}
+
 /// One table for DIN rail and one for wiring duct; a bar holds pieces of one profile only. The plan and the saw cut are the
 /// Cabinet's Cut list's (`novo_layout::stock`, the kitting saw cut).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -25,6 +42,7 @@ impl StockBars {
 
 struct Piece {
     label: String,
+    min: f64,
     length: f64,
     id: u64,
 }
@@ -55,11 +73,8 @@ impl Report for StockBars {
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
-        let stock = match project.info().properties.get(STOCK_LENGTH_KEY) {
-            Some(Value::Float(f)) if f.is_finite() && *f > 0.0 => *f,
-            Some(Value::Int(i)) if *i > 0 => *i as f64,
-            _ => STOCK_LENGTH_MM,
-        };
+        let bars = stock_of(project);
+        let stock = bars.length;
         let mut cabinets: Vec<(String, StructureId)> = project
             .structures()
             .map(|s| (s.tag.to_string(), s.id))
@@ -72,10 +87,20 @@ impl Report for StockBars {
                 .filter(|r| r.structure == *id)
                 .collect();
             rails.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+            // A rail may be sawn shorter, to what its devices need, when that saves a bar: the
+            // same pieces as the Cabinet's Cut list.
+            let needed = load(project, *id)
+                .map(|l| rail_pieces(&l.rails, &l.placements))
+                .unwrap_or_default();
             for r in rails {
                 let Some(key) = profile(r) else { continue };
+                let min = needed
+                    .iter()
+                    .find(|p| key.0 == 0 && p.id == r.id.raw())
+                    .map_or(r.length, |p| p.min.min(r.length));
                 profiles.entry(key).or_default().push(Piece {
-                    label: format!("{tag} {:.0}", r.length),
+                    label: tag.clone(),
+                    min,
                     length: r.length,
                     id: r.id.raw(),
                 });
@@ -103,19 +128,11 @@ impl Report for StockBars {
                     .iter()
                     .map(|p| novo_layout::stock::Piece {
                         id: p.id,
-                        min: p.length,
+                        min: p.min,
                         max: p.length,
                     })
                     .collect();
-                let settings = KitSettings::of(project);
-                let plan = novo_layout::stock::optimise(
-                    &cuts,
-                    Stock {
-                        length: stock,
-                        kerf: settings.kerf_mm,
-                        min_offcut: settings.min_offcut_mm,
-                    },
-                );
+                let plan = novo_layout::stock::optimise(&cuts, bars);
                 let label = |id: u64| {
                     pieces
                         .iter()
@@ -130,8 +147,10 @@ impl Report for StockBars {
                         .cuts
                         .iter()
                         .map(|c| match c.part {
-                            Some((n, of)) => format!("{} ({n}/{of})", label(c.id)),
-                            None => label(c.id).to_owned(),
+                            Some((n, of)) => {
+                                format!("{} {:.0} ({n}/{of})", label(c.id), c.length)
+                            }
+                            None => format!("{} {:.0}", label(c.id), c.length),
                         })
                         .collect::<Vec<_>>()
                         .join(", ");

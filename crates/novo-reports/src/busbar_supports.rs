@@ -11,7 +11,6 @@ use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
 
 /// Project property: prospective short-circuit current of the supply, kA.
-const SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 /// Busbar property: `copper` (default) or `aluminium`.
 const MATERIAL: &str = "busbar.material";
 /// Busbar property: number of bars in the set (phases, N), 3 when not given.
@@ -162,11 +161,8 @@ impl Report for BusbarSupports {
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
-        let ik = match project.info().properties.get(SHORT_CIRCUIT_KA) {
-            Some(Value::Float(f)) if f.is_finite() && *f > 0.0 => Some(*f),
-            Some(Value::Int(i)) if *i > 0 => Some(*i as f64),
-            _ => None,
-        };
+        // The same current as the checks: a transformer, when stated, before a typed current.
+        let ik = novo_checks::supply_max_ka(project);
         let mut cabinets: Vec<(String, StructureId)> = project
             .structures()
             .filter(|s| s.plate.is_some())
@@ -183,7 +179,9 @@ impl Report for BusbarSupports {
             bars.sort_by_key(|r| r.id.raw());
             let mut section = Section::new(
                 &format!("busbars-{}", id.raw()),
-                &format!("{tag} busbar supports (model, not a type test)"),
+                &format!(
+                    "{tag} busbar supports (model without the dynamic factor, not a type test)"
+                ),
                 vec![
                     Column::new("bar", "Bar", 5.0),
                     Column::new("count", "Supports", 8.0).right(),

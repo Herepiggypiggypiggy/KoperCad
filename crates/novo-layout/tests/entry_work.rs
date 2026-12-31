@@ -51,12 +51,31 @@ fn an_entry_on_the_bottom_is_a_round_cutout_in_the_floor_at_mid_depth() {
     // The plate is centred: 100 mm from the left wall; a bottom entry at plate x 250 is at 350.
     let l = layout(&[("g1", "bottom 250 790 M25")], &[]);
     let t = drill_table(&l, &[]);
-    assert!(t.problems.is_empty(), "{:?}", t.problems);
+    // No depth is stated, so the plan says that the position from the back is assumed.
+    assert_eq!(t.problems.len(), 1, "{:?}", t.problems);
+    assert!(
+        t.problems[0].starts_with("No depth is stated for g1: "),
+        "{:?}",
+        t.problems
+    );
     let (_, floor) = t.on(&Surface::Named("floor".into()));
     assert_eq!(floor.len(), 1);
     assert_eq!(floor[0].shape, CutoutShape::Round { dia: 25.5 });
     assert_eq!((floor[0].x, floor[0].y), (350.0, 150.0));
     assert_eq!(floor[0].source, "Entry g1");
+}
+
+#[test]
+fn only_an_assumed_depth_is_said_to_be_assumed() {
+    let l = layout(
+        &[
+            ("a", "left 0 400 PG21 depth 80"),
+            ("b", "right 600 100 hole 22"),
+        ],
+        &[],
+    );
+    let said = drill_table(&l, &[]).problems.join(" ");
+    assert!(said.starts_with("No depth is stated for b: "), "{said}");
 }
 
 #[test]
@@ -88,7 +107,13 @@ fn a_gland_plate_is_a_rect_cutout_and_its_entries_are_holes_on_its_own_sheet() {
         &[("gp", "bottom 180 770 120 60")],
     );
     let t = drill_table(&l, &[]);
-    assert!(t.problems.is_empty(), "{:?}", t.problems);
+    // No depth is stated, so the plan says that the position from the back is assumed.
+    assert_eq!(t.problems.len(), 1, "{:?}", t.problems);
+    assert!(
+        t.problems[0].starts_with("No depth is stated for gp: "),
+        "{:?}",
+        t.problems
+    );
     let (_, floor) = t.on(&Surface::Named("floor".into()));
     assert_eq!(floor.len(), 1);
     assert_eq!(floor[0].shape, CutoutShape::Rect { w: 120.0, h: 60.0 });

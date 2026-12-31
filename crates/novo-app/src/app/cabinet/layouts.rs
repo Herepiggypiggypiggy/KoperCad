@@ -97,7 +97,8 @@ impl NovoApp {
         };
         let project = doc.project();
         let rows = layout_options_then(project, structure, &rules, &|tx, cab| {
-            super::hinge_loops::add_loop_if_needed(tx, cab);
+            // A refusal shows in the row's figures and is said on Use.
+            let _ = super::hinge_loops::add_loop_if_needed(tx, cab);
         });
         self.cabinet.layouts = Some(Comparison {
             structure,
@@ -116,17 +117,26 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         let structure = found.structure;
         let rules = found.rules;
-        let mut looped = false;
+        let mut looped = Ok(false);
         let done = self.cabinet_edit("Use compared layout", |tx| {
             apply_layout_option(tx, structure, key, &rules)?;
             looped = super::hinge_loops::add_loop_if_needed(tx, structure);
             Ok(())
         });
-        if done && looped {
-            self.message(
+        if done {
+            self.say_hinge_loop(looped);
+        }
+    }
+
+    /// What happened to the door wires' way across, after devices went to the door.
+    pub(in crate::app) fn say_hinge_loop(&mut self, looped: Result<bool, String>) {
+        match looped {
+            Ok(true) => self.message(
                 Level::Info,
                 "Added a hinge loop so the wires reach the door. Move or split it under Cable entries.",
-            );
+            ),
+            Ok(false) => {}
+            Err(why) => self.message(Level::Warning, why),
         }
     }
 

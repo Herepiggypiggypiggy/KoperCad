@@ -4332,7 +4332,7 @@ impl NovoApp {
                 };
                 let others = std::mem::take(&mut self.cabinet.surface_preview);
                 let label = plan.title.clone().unwrap_or_else(|| "Place all".into());
-                let mut looped = false;
+                let mut looped = Ok(false);
                 let added = &mut looped;
                 if self.cabinet_edit(&label, move |tx| {
                     apply_plan(tx, structure, &plan)?;
@@ -4349,12 +4349,7 @@ impl NovoApp {
                     Ok(())
                 }) {
                     self.learn_signal("cabinet_plan_accepted");
-                    if looped {
-                        self.message(
-                            Level::Info,
-                            "Added a hinge loop so the wires reach the door. Move or split it under Cable entries.",
-                        );
-                    }
+                    self.say_hinge_loop(looped);
                 }
             }
             Ask::Drop(device, x, y) => {

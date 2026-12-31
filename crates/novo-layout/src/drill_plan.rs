@@ -907,7 +907,11 @@ fn notes(sheet: &Sheet, problems: &[String]) -> Vec<String> {
         ));
     }
     for p in problems {
-        out.push(format!("Not read, not in this plan: {p}"));
+        if p.starts_with(crate::entry_work::NO_DEPTH) {
+            out.push(p.clone());
+        } else {
+            out.push(format!("Not read, not in this plan: {p}"));
+        }
     }
     out
 }

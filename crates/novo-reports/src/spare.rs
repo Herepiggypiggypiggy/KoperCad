@@ -56,7 +56,7 @@ impl Report for SpareSpace {
                     Column::new("at", "At x, y mm", 14.0),
                     Column::new("length", "Length mm", 10.0).right(),
                     Column::new("used", "Used mm", 10.0).right(),
-                    Column::new("free", "Free mm", 10.0).right(),
+                    Column::new("free", "Free mm in total", 14.0).right(),
                     Column::new("share", "Free %", 8.0).right(),
                 ],
             );

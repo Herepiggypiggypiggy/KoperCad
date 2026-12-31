@@ -65,7 +65,7 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "DIN rail, bars of {n} mm",
     "Wiring duct, bars of {n} mm",
     "{cabinet} door wiring (bundle size estimated from the wire sizes)",
-    "{cabinet} busbar supports (model, not a type test)",
+    "{cabinet} busbar supports (model without the dynamic factor, not a type test)",
     "{cabinet} wiring ducts (fill estimated from the routing)",
 ];
 

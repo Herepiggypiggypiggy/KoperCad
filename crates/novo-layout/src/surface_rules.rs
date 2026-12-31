@@ -9,7 +9,8 @@
 //! is the longest prefix of the device's letter code, like the kind rules in
 //! `rules.rs`. Blank lines and `#` comments are ignored. A line that is not
 //! understood, or names a surface the enclosure does not have, is a sentence
-//! and its devices stay on the plate; nothing is dropped silently.
+//! and its devices stay on the plate, except those for a door the enclosure does not have:
+//! they stay unplaced. Nothing is dropped silently.
 
 use crate::plan::{Candidate, Plan, place_all};
 use crate::rules::Spec;
