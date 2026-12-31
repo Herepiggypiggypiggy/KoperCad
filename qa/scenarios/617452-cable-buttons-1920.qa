@@ -1,0 +1,21 @@
+@title Bottom bar: Draw cable and Cable list have their own names, icons and hover text (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+shot bar
+move 343 1037
+wait 60
+expect "Draw a line across"
+shot draw-cable-hover
+move 1596 1037
+wait 60
+expect "Show every cable and its cores"
+shot cable-list-hover
+key Escape
+wait 5
+click_sheet 250 150 right
+wait 15
+expect "Draw cable"
+shot right-click-menu
+check_layout

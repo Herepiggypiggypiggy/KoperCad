@@ -983,6 +983,7 @@ fn a_fixed_query_set_finds_the_expected_command_first() {
         ("rotate", "edit.rotate"),
         ("bom", "report.bom"),
         ("cable", "tool.cable"),
+        ("cables", "view.cables_drawer"),
         ("vents", "heat.vents"),
         ("export", "file.export_centre"),
         ("import", "file.import_centre"),

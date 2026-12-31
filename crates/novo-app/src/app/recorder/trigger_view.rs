@@ -84,6 +84,9 @@ impl Form {
                     } else {
                         "Choose a signal."
                     })?;
+                if states.iter().any(|&(k, on)| states.contains(&(k, !on))) {
+                    return Err("A signal cannot be on and off at once.");
+                }
                 Condition::State(states)
             }
             Kind::Current => Condition::Current {
@@ -359,6 +362,11 @@ mod tests {
         assert_eq!(
             form.trigger().expect("complete").condition,
             Condition::State(vec![(key, false)])
+        );
+        form.states = vec![(Some(key), false), (Some(key), true)];
+        assert_eq!(
+            form.trigger(),
+            Err("A signal cannot be on and off at once.")
         );
         form.kind = Kind::Current;
         assert_eq!(form.trigger(), Err("Choose a motor."));

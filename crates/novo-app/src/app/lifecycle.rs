@@ -30,6 +30,11 @@ impl NovoApp {
             }
             other => other,
         };
+        // Quit asks about edited recipes before anything else: asked only when the window
+        // closes, `quitting` stayed set and a later close skipped "Save changes?".
+        if matches!(next, Leaving::Quit) && self.ask_about_recipes_before_closing() {
+            return;
+        }
         if self.leave_later(next.clone()) {
             return;
         }
@@ -66,6 +71,7 @@ impl NovoApp {
             Leaving::OpenReadOnlyPath(path) => self.open_path_as(&path, true),
             Leaving::RecoverPath(path) => self.recover_path(&path),
             Leaving::OpenPath(path) => self.open_path(&path),
+            Leaving::OpenBackupCopy { made, bytes } => self.copy_backup_and_open(made, &bytes),
             Leaving::Finished => {
                 self.learn_open_finished();
             }
@@ -356,6 +362,16 @@ impl NovoApp {
         }
     }
 
+    /// Where the kept copies of a file that cannot be opened are, if there are any.
+    fn backup_hint(&self, path: &Path) -> String {
+        self.backend
+            .backups_of(path)
+            .first()
+            .and_then(|b| b.path.parent())
+            .map(|dir| format!(" Kept backups of it are in {}.", dir.display()))
+            .unwrap_or_default()
+    }
+
     /// Opens the damaged project at `path` as a recovered copy, and says
     /// plainly what was and was not read back. The damaged file is only read.
     pub(super) fn open_salvaged(&mut self, path: &Path) {
@@ -371,10 +387,15 @@ impl NovoApp {
                     // Until the person says they checked it, no green
                     // "No issues": the checks only see what survived.
                     self.wb.recovered = Some(salvaged.report_lines());
+                    let backups = if self.backend.backups_of(path).is_empty() {
+                        ""
+                    } else {
+                        " Ctrl+K, \"Backups\" lists the copies kept of the original."
+                    };
                     self.raise(
                         Level::Warning,
                         format!(
-                            "{name} is damaged. {}. In the copy: {}. This is a recovered copy, written beside the original as {}; {name} itself was not changed. Check every page. Ctrl+K, \"Recover a damaged project\" does the same for any file.",
+                            "{name} is damaged. {}. In the copy: {}. This is a recovered copy, written beside the original as {}; {name} itself was not changed. Check every page. Ctrl+K, \"Recover a damaged project\" does the same for any file.{backups}",
                             salvaged.summary(),
                             salvaged.kept_text(),
                             copy.file_name().map_or_else(
@@ -388,17 +409,21 @@ impl NovoApp {
             }
             Ok(salvaged) => {
                 let _ = std::fs::remove_file(&salvaged.copy);
+                let backups = self.backup_hint(path);
                 self.message(
                     Level::Error,
-                    format!("{name} is damaged and nothing could be read back from it. The file was not changed."),
+                    format!("{name} is damaged and nothing could be read back from it. The file was not changed.{backups}"),
                 );
             }
-            Err(e) => self.message(
-                Level::Error,
-                format!(
-                    "{name} is damaged and could not be recovered: {e}. The file was not changed."
-                ),
-            ),
+            Err(e) => {
+                let backups = self.backup_hint(path);
+                self.message(
+                    Level::Error,
+                    format!(
+                        "{name} is damaged and could not be recovered: {e}. The file was not changed.{backups}"
+                    ),
+                );
+            }
         }
     }
 

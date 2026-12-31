@@ -708,6 +708,18 @@ impl NovoApp {
         if let Some(v) = self.lesson_json() {
             dump["lesson"] = v;
         }
+        if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("protection_chart_place")))
+        {
+            // For `expect_scene`: whether the Protection chart lies whole inside its pane.
+            dump["protection_chart"] = serde_json::Value::String(v);
+        }
+        if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("protection_verdict")))
+        {
+            // For `expect_scene`: the worst verdict word of the devices the Protection chart draws.
+            dump["protection_verdict"] = serde_json::Value::String(v);
+        }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
         }

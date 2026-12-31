@@ -40,12 +40,17 @@ shot 04-protection-open
 wait 120
 click_text "Next"
 wait 4
+# Steps 5 and 6 describe the chart: it lies whole inside its pane (under the card at 1366 too).
+expect_scene "protection chart inside pane"
 shot 06-cable
 wait 120
 click_text "Next"
 wait 4
 note step 7 thinner cable: wire 19 to 0.75 gives Check
 click 433 720
+wait 10
+# The Inspector is folded under the card now; its header opens it (the card says so).
+click_text "Inspector"
 wait 10
 shot 07-wire-picked
 scroll 1750 580 1000 line
@@ -57,13 +62,18 @@ key ctrl+a
 text "0.75"
 key Enter
 wait 20
+click_text "Protection"
+wait 8
+scroll 1700 700 -400
+wait 6
 expect "Wire 19"
-# -Q2, the other drive, keeps its OK in the list; -Q1 reads Check.
-expect "Check"
+expect_scene "protection verdict Check"
 shot 07-thin-typed
 click_text "Next"
 wait 8
 note step 8 thinner still: Fails
+click 1586 604
+wait 8
 scroll 1750 580 1000 line
 wait 4
 scroll 1750 580 -90
@@ -73,12 +83,20 @@ key ctrl+a
 text "0.5"
 key Enter
 wait 20
+click 1588 1000
+wait 8
+shot 08-protection-opened
+scroll 1700 700 -250
+wait 6
 expect "Fails"
+expect_scene "protection verdict Fails"
 move_text "Fails" #2
 shot 08-thinner-typed
 click_text "Next"
 wait 8
 note step 9 back to 1.5: OK
+click 1586 604
+wait 8
 scroll 1750 580 1000 line
 wait 4
 scroll 1750 580 -90
@@ -88,8 +106,12 @@ key ctrl+a
 text "1.5"
 key Enter
 wait 20
-expect "OK"
-expect_not "Fails"
+click 1588 1000
+wait 8
+scroll 1700 700 -250
+wait 6
+expect_scene "protection verdict OK"
+expect_scene_not "protection verdict Fails"
 shot 09-back-typed
 click_text "Next"
 wait 8

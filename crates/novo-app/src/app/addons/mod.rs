@@ -123,6 +123,8 @@ pub(super) enum Origin {
 #[derive(Default)]
 pub(super) struct Manager {
     selected: Option<String>,
+    /// An add-on somebody asked for that may not be installed, as (id, name).
+    wanted: Option<(String, String)>,
     filter: String,
     pub(super) prompt: Option<Prompt>,
     confirm_remove: Option<String>,
@@ -570,6 +572,16 @@ impl NovoApp {
             selected,
             ..Manager::default()
         });
+    }
+
+    /// Opens the manager at one add-on. One that is not installed says so in the details pane.
+    pub(super) fn open_addons_for(&mut self, id: &str, name: &str) {
+        self.open_addons();
+        if let Some(manager) = &mut self.wb.addons.manager {
+            manager.selected = Some(id.to_owned());
+            manager.wanted = Some((id.to_owned(), name.to_owned()));
+            manager.filter.clear();
+        }
     }
 
     /// Opens an example an add-on carries as a new project, built like the shipped ones.
@@ -1501,6 +1513,23 @@ fn manager_ui(
                     engines.load.get(&entry.id).copied(),
                     actions,
                 ),
+                None if m.wanted.as_ref().map(|w| &w.0) == m.selected.as_ref()
+                    && m.wanted.is_some() =>
+                {
+                    let name = m.wanted.as_ref().map_or("", |w| w.1.as_str());
+                    widgets::empty_state(
+                        ui,
+                        EmptySize::Panel,
+                        icons::ADDON_ICON,
+                        &format!("The add-on \"{name}\" is not installed"),
+                        "Press Refresh under Available to look for it, or install its .kcaddon file.",
+                        |ui| {
+                            if widgets::primary_button(ui, "Install from file...").clicked() {
+                                actions.push(Act::Pick(None));
+                            }
+                        },
+                    )
+                }
                 None if set.entries.is_empty() => widgets::empty_state(
                     ui,
                     EmptySize::Panel,
