@@ -2588,7 +2588,9 @@ impl NovoApp {
     /// by the lesson's, and what was open belonged to it.
     pub(in crate::app) fn reset_workspace_for_lesson(&mut self) {
         self.wb.sheet_windows = Default::default();
+        let recipes = self.take_edited_recipes();
         self.wb.interop = Default::default();
+        self.wb.interop.describe = recipes;
         self.wb.shell = Default::default();
         self.wb.changes_ui = Default::default();
         self.wb.parts_ui = Default::default();
