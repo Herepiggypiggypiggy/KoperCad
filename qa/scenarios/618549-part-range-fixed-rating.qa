@@ -1,0 +1,82 @@
+@title A rating stated on a fuse: a holder is noted as unchecked, a current above it or a fuse of another rating is an error
+@area Problems
+@sizes 1366x768
+open_starter_example
+wait 30
+click 223 238
+wait 30
+click 1228 367
+key ctrl+a
+text 10
+key Enter
+wait 20
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "cannot be checked against it"
+shot rating-unchecked
+key Escape
+wait 6
+click 1310 182
+wait 20
+click 1180 200
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "is a fuse holder rated 100 A, so"
+shot holder-unchecked
+key Escape
+wait 6
+click 1228 240
+key ctrl+a
+text 125
+key Enter
+wait 20
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "a fuse holder rated 100 A: choose a holder"
+shot holder-over
+key Escape
+wait 6
+click 1228 240
+key ctrl+a
+text 10
+key Enter
+wait 20
+key Escape
+wait 6
+scroll 1180 300 3000
+wait 20
+click 1310 182
+wait 20
+text GEN-FUSE-BLADE-30A
+wait 20
+click 1180 134
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "is rated 30 A"
+shot rating-wrong

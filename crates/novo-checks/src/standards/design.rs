@@ -112,6 +112,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::TransformerTap,
             ProblemKind::TransformerRegulation,
             ProblemKind::SizingMismatch,
+            ProblemKind::PartRange,
             ProblemKind::MotorStart,
             ProblemKind::StarterCoordination,
             ProblemKind::IncomingSupply,

@@ -648,6 +648,25 @@ fn circuit_entry(
                 );
             }
         }
+        // The overload relays on the way, a fixed rating and a part with no figures are
+        // judged as well (PC2-365); the device's own range is said above.
+        for (owner, fit) in std::iter::once(device)
+            .chain(conductor.relays.iter().copied())
+            .filter_map(|d| Some((d, crate::part_range::judge(project, d)?)))
+        {
+            match fit {
+                crate::part_range::PartFit::Outside(text) => {
+                    if owner == device && unsettable.is_some() {
+                        continue;
+                    }
+                    if let Some(row) = report.rows.iter_mut().find(|r| r.title == "Overload") {
+                        row.status = crate::calc::circuit::Status::Fail;
+                        row.text = text;
+                    }
+                }
+                crate::part_range::PartFit::Unknown(text) => report.assumptions.push(text),
+            }
+        }
         let failures = report.failures().count();
         if report
             .rows

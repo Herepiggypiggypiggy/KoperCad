@@ -462,8 +462,10 @@ fn every_deliberate_error_is_flagged_exactly_once() {
     let summary = Summary::of(&problems);
     assert_eq!(
         (summary.errors, summary.warnings, summary.infos),
-        (3, 13, 1)
+        (3, 13, 2)
     );
+    // -F1's part is a fuse holder, which has no rating to hold the stated 16 A against.
+    assert_eq!(one(ProblemKind::PartRange).severity, Severity::Info);
     assert_eq!(summary.pill_text(), "3 errors · 13 warnings");
 
     // Reading order: main circuit page, then control page.

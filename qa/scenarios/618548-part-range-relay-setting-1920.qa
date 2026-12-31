@@ -1,0 +1,37 @@
+@title A relay setting its part cannot reach is an error in Problems
+@area Problems
+@sizes 1920x1080
+open_starter_example
+wait 30
+click 474 583
+wait 30
+shot relay-inspector
+scroll 1760 700 -1000
+wait 15
+shot relay-scrolled
+click 1782 774
+key ctrl+a
+text 8
+key Enter
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "3.5 to 5 A"
+shot relay-problem
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 60
+expect "Overload"
+shot relay-calculation
+check_layout

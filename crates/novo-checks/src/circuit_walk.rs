@@ -30,6 +30,8 @@ pub(crate) struct Conductor {
     pub share: f64,
     /// The setting of an overload relay the current passes through before it.
     pub relay_setting_a: Option<f64>,
+    /// The overload relays on the way.
+    pub relays: Vec<DeviceId>,
     /// An overload relay is on the way and states no setting.
     pub relay_unset: bool,
     /// How the current was found, when it is not simply stated.
@@ -419,6 +421,7 @@ fn walk(
                 load_a: stated.or(current),
                 share,
                 relay_setting_a,
+                relays: relays.keys().copied().collect(),
                 relay_unset,
                 note,
                 feeds_motor: fed.iter().any(|&(_, _, k)| k == Load::Motor) || star_side,

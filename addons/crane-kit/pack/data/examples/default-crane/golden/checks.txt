@@ -18,6 +18,9 @@ Info check.missing_part: =CRN+A1-WS01 has no part
 Info check.not_checked: 3 devices not checked for earth fault: wires without length or cross-section
 Info check.not_checked: 7 devices not checked for breaking capacity: not stated
 Info check.not_checked: 7 devices not checked for cable rating: no installation method on the wires
+Info check.part_range: =V1CRB+A1P1-Q08b: its part Generic GEN-breaker.mpcb carries no setting range, so the 12 A stated cannot be checked against it
+Info check.part_range: =V1HST+A1P1-Q15b: its part Generic GEN-breaker.mpcb carries no setting range, so the 12 A stated cannot be checked against it
+Info check.part_range: =WTRV+A1P1-Q22b: its part Generic GEN-breaker.mpcb carries no setting range, so the 24 A stated cannot be checked against it
 Info check.plug_pins: Plug =QPND+A1P1-X06c: 20 pins; wired 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 20, 3, 4, 5, 6, 7, 8, 9
 Info check.power_converter_voltage: Power converter =WCTL+A1P1-T02b has no output voltage assigned
 Info check.unconnected_pin: =CRN+A1P1-T4:12: 1 is the free side of a wired terminal
