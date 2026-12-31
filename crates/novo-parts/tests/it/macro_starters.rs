@@ -349,3 +349,36 @@ fn an_untouched_coils_only_emergency_stop_macro_is_brought_up_to_date() {
     lib.install_starters().unwrap();
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }
+
+/// The heater's PE terminal stands in the supply row, straight above the pin it serves: the
+/// place the learner looks for it, and clear of the control circuit beside it.
+#[test]
+fn the_heater_pe_terminal_is_above_its_pin_in_the_supply_row() {
+    let file = starter("Heater with thermostat");
+    let at = |key: &str, name: &str| {
+        file.definition
+            .members
+            .iter()
+            .find_map(|m| match m {
+                Record::Symbol(s) if s.symbol.0.as_str() == key => {
+                    let i = s
+                        .pins
+                        .iter()
+                        .position(|p| name.is_empty() || p.name == name)?;
+                    s.pin_position(i as u16)
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("no {key} pin {name}"))
+    };
+    let terminal = at("iec/terminals/terminal_pe", "");
+    let heater = at("iec/passive/heater_3ph", "PE");
+    let breaker = at("iec/protection/mcb_3p", "1");
+    assert_eq!(terminal.x, heater.x, "not above the heater's PE pin");
+    assert!(
+        (terminal.y - breaker.y).abs() < 10.0,
+        "not in the supply row: {} against {}",
+        terminal.y,
+        breaker.y
+    );
+}
