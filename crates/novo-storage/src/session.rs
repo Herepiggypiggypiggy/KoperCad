@@ -273,12 +273,19 @@ impl Session {
         self.file.put_sidecar(key, data)
     }
 
-    /// Takes over what `source` keeps beside its model: the snapshots of
-    /// issued revisions and the sidecar documents (save as from a file that
-    /// is open read-only).
-    pub fn take_kept_from(&mut self, source: &ProjectFile) -> Result<()> {
-        source.copy_snapshots_to(&mut self.file)?;
-        source.copy_sidecars_to(&mut self.file)
+    /// Like [`Session::create_in`], with what `source` keeps beside its
+    /// model: the snapshots of issued revisions and the sidecar documents
+    /// (save as from a file that is open read-only).
+    pub fn create_keeping(
+        path: impl AsRef<Path>,
+        project: &Project,
+        source: &ProjectFile,
+        recovery_dir: Option<&Path>,
+    ) -> Result<Session> {
+        Ok(Session::with_file(
+            ProjectFile::create_keeping(path.as_ref(), project, source)?,
+            recovery_dir,
+        ))
     }
 
     /// The document kept under `key`, if any.
@@ -307,10 +314,8 @@ impl Session {
         if same_file(path, self.file.path()) {
             return self.save(project);
         }
-        let mut file = ProjectFile::create(path, project)?;
         // Snapshots of issued revisions travel with the project.
-        self.file.copy_snapshots_to(&mut file)?;
-        self.file.copy_sidecars_to(&mut file)?;
+        let file = ProjectFile::create_keeping(path, project, &self.file)?;
         self.drop_autosave_quietly();
         let old = std::mem::replace(&mut self.file, file);
         let _ = old.close();

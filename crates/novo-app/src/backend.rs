@@ -361,6 +361,9 @@ pub struct StorageBackend {
     /// What the read-only file keeps beside its model (revision snapshots,
     /// sidecars), held in memory for viewing and for Save as.
     read_only_kept: Option<novo_storage::ProjectFile>,
+    /// Notes or commissioning ticks were changed in the read-only project.
+    /// Only Save as can keep them, so closing has to ask.
+    read_only_changed: bool,
     /// The person's autosave interval; `None` keeps the storage default.
     autosave_interval: Option<Duration>,
     /// Tests: writes to the project file fail, as for a locked file or a
@@ -477,7 +480,12 @@ impl StorageBackend {
     /// In a read-only project this stays in memory and goes with Save as.
     fn put_sidecar_json(&mut self, key: &str, json: &str) -> Result<(), BackendError> {
         match (&mut self.read_only_kept, &mut self.session) {
-            (Some(kept), _) => kept.put_sidecar(key, json)?,
+            (Some(kept), _) => {
+                if kept.sidecar(key)?.as_deref() != Some(json) {
+                    kept.put_sidecar(key, json)?;
+                    self.read_only_changed = true;
+                }
+            }
             (None, Some(session)) => session.put_sidecar(key, json)?,
             (None, None) => {}
         }
@@ -534,6 +542,7 @@ impl StorageBackend {
         self.keep = false;
         self.read_only = None;
         self.read_only_kept = None;
+        self.read_only_changed = false;
         let untitled = self.untitled.take();
         let Some(session) = self.session.take() else {
             return Ok(());
@@ -711,18 +720,18 @@ impl ProjectBackend for StorageBackend {
                 session.set_recovery_dir(recovery_dir.as_deref());
             }
             None => {
-                let mut session =
-                    Session::create_in(path, document.project(), recovery_dir.as_deref())?;
-                if let Some(kept) = &self.read_only_kept {
-                    session.take_kept_from(kept)?;
-                }
-                self.session = Some(session);
+                let dir = recovery_dir.as_deref();
+                self.session = Some(match &self.read_only_kept {
+                    Some(kept) => Session::create_keeping(path, document.project(), kept, dir)?,
+                    None => Session::create_in(path, document.project(), dir)?,
+                });
             }
         }
         document.mark_saved();
         self.restored_unsaved = false;
         self.read_only = None;
         self.read_only_kept = None;
+        self.read_only_changed = false;
         if let Some(temp) = self.untitled.take() {
             remove_file_if_exists(&temp);
         }
@@ -874,8 +883,9 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn is_dirty(&self) -> bool {
-        self.read_only.is_none()
-            && (self.restored_unsaved || self.document().is_some_and(|d| d.is_dirty()))
+        self.read_only_changed
+            || self.read_only.is_none()
+                && (self.restored_unsaved || self.document().is_some_and(|d| d.is_dirty()))
     }
 
     fn recovery_offer(&self) -> Option<RecoveryOffer> {
@@ -903,6 +913,7 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn discard_unsaved(&mut self) {
+        self.read_only_changed = false;
         if let Some(document) = self.document.as_mut() {
             document.mark_saved();
         }
@@ -1701,7 +1712,14 @@ pub(crate) mod tests {
         let mut ro = StorageBackend::default();
         ro.open_read_only(&path).unwrap();
         assert!(ro.revision_snapshot(revision).is_some());
+        // Writing what is already there is no change; a new note is.
+        ro.set_review_notes_json("notes");
+        assert!(!ro.is_dirty());
+        ro.set_review_notes_json("more notes");
+        assert!(ro.is_dirty(), "closing has to ask");
+        ro.set_review_notes_json("notes");
         ro.save(&copy).unwrap();
+        assert!(!ro.is_dirty());
         ro.close().unwrap();
 
         let mut reopened = StorageBackend::default();
