@@ -324,6 +324,7 @@ impl NovoApp {
                     c.scope = SCOPES[at].into();
                 }
                 if c.scope == "changed" {
+                    ui.weak("List pages made by the program are not judged.");
                     ui.weak(match &latest {
                         None => "No revision is issued yet: File > Revisions".to_owned(),
                         Some(index) => format!(

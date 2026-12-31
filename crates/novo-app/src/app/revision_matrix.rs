@@ -120,8 +120,8 @@ impl NovoApp {
                 crate::app::window_help::add(
                     ui.ctx(),
                     "Which page changed in which revision. \"new\" is the revision a page came in, \
-x one that changed it, and the last column what changed since the last revision. It tells which \
-sheets to replace in a printed folder.",
+x one that changed it, and the last column what changed since the last revision. List pages made \
+by the program (parts, terminals, wires) are not judged: print those again.",
                 );
                 ui.checkbox(only_changed, "Only pages that changed after they were new");
                 ui.add_space(4.0);
