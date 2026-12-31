@@ -1,7 +1,7 @@
-@title Ctrl+K "plc": the command named by the word leads, a page with the word in its title follows right after
+@title Ctrl+K "plc" in a project with a page called PLC outputs: the command leads, the page is second
 @area Workflow
 @env KOPERCAD_MENU_NAMES=1
-open_starter_example
+open qa/fixtures/page-plc-outputs.novo
 wait 25
 key ctrl+k
 wait 4
@@ -9,5 +9,6 @@ text plc
 wait 8
 expect "PLC input card"
 expect "PLC CPU"
+expect "PLC outputs"
 shot plc
 check_layout

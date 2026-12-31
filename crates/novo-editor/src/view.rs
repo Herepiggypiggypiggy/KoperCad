@@ -1400,6 +1400,10 @@ impl SchematicView {
                 Some(w) => {
                     // The same answer as the second of two clicks, a refusal included.
                     self.click_or_refuse(document, page, w, tolerance);
+                    // A refused drag leaves nothing started: the next drag from another pin works.
+                    if self.refusal.is_some() {
+                        self.editor.cancel_step();
+                    }
                 }
                 None => {
                     self.editor.cancel_step();

@@ -557,9 +557,10 @@ impl Palette {
             }
         }
         // A command that can run and has the typed word in its name leads the pages that only
-        // mention it ("plc" put Page 2, titled "PLC outputs", above "Send signal to PLC"): the
-        // page goes right after the best such command, not below all of them. A page whose
-        // whole title is the typed word stays where it is.
+        // mention it ("plc" put Page 2, titled "PLC outputs", above "Send signal to PLC"): the best
+        // such command is lifted to just above the best page with the word, and the pages keep their
+        // places (the page is second, the symbols follow). A page whose whole title is the typed
+        // word is what was asked for: it stays on top.
         let word = query.trim().to_lowercase();
         if word.len() >= 3 {
             let has_word = |label: &str| {
@@ -567,18 +568,28 @@ impl Palette {
                     .split(|c: char| !c.is_alphanumeric())
                     .any(|w| w.to_lowercase() == word)
             };
-            let command = rows
+            let page_top = rows
                 .iter()
-                .filter(|r| r.kind == Kind::Command && r.disabled.is_none() && has_word(&r.label))
+                .filter(|r| r.kind == Kind::Page)
+                .filter(|r| {
+                    let title = r.detail.trim().to_lowercase();
+                    title != word
+                        && (title.contains(&word) || r.label.to_lowercase().contains(&word))
+                })
                 .map(|r| r.score)
                 .max();
-            if let Some(least) = command {
-                for row in rows.iter_mut().filter(|r| r.kind == Kind::Page) {
-                    let titled = row.detail.trim().to_lowercase() == word;
-                    if !titled && !row.label.to_lowercase().contains(&word) {
-                        row.score = row.score.min(least - 1);
-                    }
-                }
+            let best = rows
+                .iter()
+                .enumerate()
+                .filter(|(_, r)| {
+                    r.kind == Kind::Command && r.disabled.is_none() && has_word(&r.label)
+                })
+                .max_by_key(|(_, r)| r.score)
+                .map(|(i, _)| i);
+            if let (Some(top), Some(i)) = (page_top, best)
+                && rows[i].score <= top
+            {
+                rows[i].score = top + 1;
             }
         }
         // A lesson typed by its whole title also leads a command that only takes the

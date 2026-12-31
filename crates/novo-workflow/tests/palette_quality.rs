@@ -1257,7 +1257,7 @@ fn a_command_named_by_the_word_comes_before_a_page_that_only_mentions_it() {
     let page = rows
         .iter()
         .position(|r| matches!(r.target, Target::Page(_)));
-    // The page stands right after the best command with the word, not above it.
+    // The best command with the word leads, the page is second.
     let command = rows
         .iter()
         .position(|r| {
@@ -1266,7 +1266,7 @@ fn a_command_named_by_the_word_comes_before_a_page_that_only_mentions_it() {
                 && r.label.to_lowercase().contains("plc")
         })
         .expect("a command with the word is listed");
-    assert!(page.is_none_or(|p| command < p), "{:?}", &rows[..5]);
+    assert_eq!((command, page), (0, Some(1)), "{:?}", &rows[..5]);
 }
 
 /// A page whose whole title is the typed word is what was asked for: it stays on top.
@@ -1302,8 +1302,8 @@ fn a_page_titled_by_the_word_stays_above_the_command() {
     assert!(page < command, "{:?}", &rows[..5]);
 }
 
-/// A page whose title holds the typed word stays near the top: right after the best command with
-/// that word, not below every one of them.
+/// A page whose title holds the typed word stays at the top: first, or second right after the best
+/// command with that word.
 #[test]
 fn a_page_with_the_word_in_its_title_stays_near_the_top() {
     for (word, title) in [
@@ -1335,7 +1335,7 @@ fn a_page_with_the_word_in_its_title_stays_near_the_top() {
             .position(|r| matches!(r.target, Target::Page(_)))
             .unwrap_or(usize::MAX);
         assert!(
-            page < 15,
+            page < 2,
             "{word}: the page is at place {} of {}",
             page + 1,
             rows.len()

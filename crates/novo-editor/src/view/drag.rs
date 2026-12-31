@@ -25,9 +25,6 @@ impl SchematicView {
         self.text_click = None;
     }
 
-    /// A drag whose release never came (the widget lost it, the window lost
-    /// focus) is dropped, so that no later release can finish it: without
-    /// this the next drag's end would be wired to the lost drag's start.
     /// A click of the tool at `w`, with the bubble that says why when it is refused.
     pub(super) fn click_or_refuse(
         &mut self,
@@ -50,6 +47,9 @@ impl SchematicView {
         };
     }
 
+    /// A drag whose release never came (the widget lost it, the window lost
+    /// focus) is dropped, so that no later release can finish it: without
+    /// this the next drag's end would be wired to the lost drag's start.
     pub(super) fn drop_lost_drag(&mut self) {
         if self.editor.row_active()
             || self.editor.dragging()
