@@ -1955,13 +1955,13 @@ pub(super) fn show_docked<R>(
             by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
         // A pane the person sized by hand is not folded by the rules of a short window: they
-        // made it that tall, and it is what they asked to see.
-        let (mut items, mut auto) = (items, auto);
+        // made it that tall, and it is what they asked to see. The rules still lay the stack out
+        // with it folded (the Learn card keeps its room); its height comes after them.
+        let mut auto = auto;
+        let mut by_hand_open = vec![false; items.len()];
         for (i, n) in order.iter().enumerate() {
             if hand_height(ctx, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
-                if let Some(item) = items.get_mut(i) {
-                    item.1 = false;
-                }
+                by_hand_open[i] = true;
                 if let Some(a) = auto.get_mut(i) {
                     *a = false;
                 }
@@ -1981,7 +1981,7 @@ pub(super) fn show_docked<R>(
             let shut: Vec<bool> = items
                 .iter()
                 .enumerate()
-                .map(|(i, (_, f))| *f || auto.get(i).copied().unwrap_or(false))
+                .map(|(i, (_, f))| *f && !by_hand_open[i])
                 .collect();
             over = apply_hand(&mut rects, &shut, &hand, slot_area.height());
         }
@@ -3046,6 +3046,7 @@ mod tests {
             "{:?}",
             heights(&out)
         );
+        let card = heights(&out)[0];
         set_by_hand(&h.ctx, "dock_test_a", Some(250.0));
         let out = h.settle(CARD3);
         assert!(
@@ -3053,6 +3054,12 @@ mod tests {
             "{:?}",
             heights(&out)
         );
+        assert!(
+            (heights(&out)[0] - card).abs() < 1.0,
+            "the card keeps its room: {card} -> {:?}",
+            heights(&out)
+        );
+        assert!(heights(&out)[0] >= PINNED_FLOOR, "{:?}", heights(&out));
     }
 
     #[test]
