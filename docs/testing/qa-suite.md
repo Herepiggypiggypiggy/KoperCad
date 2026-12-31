@@ -18,7 +18,7 @@ Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
 The whole list (2,900 scenarios, more than 45 hours on one 4-core machine by estimate) runs every day on main as
-sixteen shards, at most four at a time, sweeps too (`.github/workflows/full-qa.yml`, `--slow --shard N/16`; by hand:
+sixteen shards, at most eight at a time, sweeps too (`.github/workflows/full-qa.yml`, `--slow --shard N/16`; by hand:
 Actions > Full QA). A red shard names scenarios that fail on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
 `--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
 `wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
@@ -89,6 +89,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `open FILE` | restart the app with this project (fresh profile); paths are relative to the repository root |
 | `user_catalog FILE` | restart with this parts catalog file (`parts.json` format) as the user catalog in the profile, so parts with terminals or other data the starter set lacks are there; every later launch of the scenario has it too |
 | `fresh` | restart with no project |
+| `learn_progress FILE` | restart with this `learn.json` (lessons done, questions waiting for review) in the profile; every later launch of the scenario has it too |
 | `supplier_list FILE` | restart with this `suppliers.json` in the profile's browser folder, so the supplier list (or its problem) is there from the start; every later launch of the scenario has it too |
 | `macro_library FOLDER` | restart with the `.kcmacro` files of this folder in the user's macro library, so broken or newer macros are there from the start; every later launch of the scenario has them too |
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
@@ -325,6 +326,8 @@ the 3D view cropped to 1920x1080); it is not a gate scenario.
 Not verified on Windows yet.
 
 `qa.sh` finds the folder cargo really builds into (`CARGO_TARGET_DIR` included), prints the program path, build time and git HEAD, and refuses to run (exit 4) when the program is older than the newest source file. `report.md` repeats the path, build time and git HEAD in its header and shows a warning when `kopercad-cli qa run` finds the program older than the source or the HEAD commit.
+
+Times lie when a program is built before the commit and cargo then has nothing to do. So `scripts/build-inputs.sh build` (which `qa.sh` uses for its own build) records beside `kopercad` a hash of every file that can go into it, uncommitted changes included. A run then compares content instead of times: the same content gives no warning, other content gives one. A program with no record (built with plain `cargo build`, or replaced since) is judged by the times as above. With `KOPERCAD_BIN_DIR`, build with `scripts/build-inputs.sh build` to get the record.
 
 ## Gaps, said plainly
 

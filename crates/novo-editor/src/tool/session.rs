@@ -75,7 +75,7 @@ impl Editor {
                     .map_or(p.symbol.as_str(), |s| s.name.as_str())
             )),
             Tool::Wire(_) => Some("Wire".into()),
-            Tool::Cable(_) => Some("Cable".into()),
+            Tool::Cable(_) => Some("Draw cable".into()),
             // A shape in hand is not brought back: it needs its window.
             Tool::Text => Some("Text".into()),
             _ => None,

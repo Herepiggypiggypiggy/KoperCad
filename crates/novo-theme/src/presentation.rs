@@ -245,6 +245,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::FIRST_AID_KIT),
         "Recover damaged project",
     ),
+    row("file.backups", p(icons::CLOCK_COUNTER_CLOCKWISE), "Backups"),
     row("file.example", p(icons::LIGHTBULB), "Open example"),
     row(
         "file.example_starter",
@@ -412,6 +413,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::CHECKERBOARD),
         "Pages by revision",
     ),
+    row(
+        "revision.history",
+        p(icons::CLOCK_COUNTER_CLOCKWISE),
+        "Revision history",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",
@@ -487,7 +493,7 @@ pub const TABLE: &[Presentation] = &[
     row("tool.place", d(&drawn::PLACE), "Place symbol"),
     row("tool.connect", p(icons::LINE_SEGMENT), "Connect"),
     row("wire.mode", p(icons::ARROW_ELBOW_RIGHT_DOWN), "Wiring mode"),
-    row("tool.cable", d(&drawn::CABLE), "Cable"),
+    row("tool.cable", d(&drawn::CABLE), "Draw cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
     row("draw.repeat", p(icons::COPY_SIMPLE), "Repeat on pages"),
     row("wire.cut", p(icons::SCISSORS), "Cut wire"),
@@ -923,7 +929,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::TERMINAL_STRIP),
         "Terminals",
     ),
-    row("view.cables_drawer", d(&drawn::CABLE), "Cables"),
+    row("view.cables_drawer", d(&drawn::CABLE_LIST), "Cable list"),
     row("view.devices_drawer", p(icons::PACKAGE), "Devices"),
     row("view.focus", p(icons::ARROWS_IN), "Focus mode"),
     row("view.theme_toggle", p(icons::SUN), "Light or dark"),
@@ -1214,6 +1220,7 @@ pub const TABLE: &[Presentation] = &[
         "Cable schedule",
     ),
     row("report.plugs", p(icons::PLUGS), "Plug connection list"),
+    row("report.plc_hardware", d(&drawn::PLC), "PLC hardware"),
     row(
         "report.singleline",
         d(&drawn::SCHEMATIC),

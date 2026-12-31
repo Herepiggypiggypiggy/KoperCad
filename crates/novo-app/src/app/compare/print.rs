@@ -37,6 +37,10 @@ impl NovoApp {
         let project = self.backend.document()?.project();
         let name = |side: Side| match side {
             Side::Now => "Now".to_owned(),
+            Side::File => win
+                .other
+                .as_ref()
+                .map_or_else(|| "?".to_owned(), |(name, _)| name.clone()),
             Side::Revision(id) => project
                 .issued_revision(id)
                 .map_or_else(|| "?".to_owned(), |r| r.index.clone()),

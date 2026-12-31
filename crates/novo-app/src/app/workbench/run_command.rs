@@ -1027,6 +1027,8 @@ impl NovoApp {
             "revision.issue" => self.open_issue_revision(argument),
             "revision.compare" => self.open_compare(argument),
             "revision.matrix" => self.open_revision_matrix(),
+            "revision.history" => self.open_revision_history(),
+            "file.backups" => self.open_backups(),
             "revision.lock_page" => self.set_page_lock(true),
             "revision.unlock_page" => self.set_page_lock(false),
             "revision.restore_page" => self.restore_page_command(argument),

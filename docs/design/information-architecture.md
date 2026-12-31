@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 119 |
 | drawer toolbar | 19 |
 | panel | 51 |
-| palette only | 42 |
+| palette only | 45 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `proposal.accept_all` | Accept all proposals | Draw |  |
 | `proposal.next` | Next proposal | Keys | Tab |
 | `terminal.custom` | Custom terminal | Keys |  |
-| `tool.cable` | Cable | Draw | C |
+| `tool.cable` | Draw cable | Draw | C |
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
 | `tool.repeat` | Repeat last tool | Keys |  |
@@ -222,6 +222,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `nav.show_schematic` | Show in schematic | View › Go to |  |
 | `addons.manage` | Add-ons | File |  |
 | `app.preferences` | Preferences | File |  |
+| `file.backups` | Backups | Keys |  |
 | `file.choose_dwg_converter` | Choose the DWG converter | File › Import |  |
 | `file.close` | Close project | File | Ctrl+W |
 | `file.eplan_export_script` | Get the EPLAN export script | File › Import |  |
@@ -302,6 +303,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.variant` | Switch variant | Keys |  |
 | `project.wire_texts` | Texts on wires... | File › Project settings |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
+| `revision.history` | Revision history | Keys |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
 | `revision.matrix` | Pages by revision... | Compare revisions window |  |
@@ -375,6 +377,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.distribution` | Terminal distribution | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
+| `report.plc_hardware` | PLC hardware | Keys |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |
@@ -459,7 +462,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.background_place` | Move and scale the DXF background | View › Layers |  |
 | `view.cabinet` | Cabinet | View › Workspace | Ctrl+2 |
 | `view.cabinet_table` | Cabinet as table | Tool rail | Ctrl+T |
-| `view.cables_drawer` | Cables | Tool rail | Ctrl+4 |
+| `view.cables_drawer` | Cable list | Tool rail | Ctrl+4 |
 | `view.changes` | Show changes since a revision | View › Layers |  |
 | `view.command_field_here` | Command field at the pointer | Keys | Space |
 | `view.command_palette` | Command field | View | Ctrl+K |

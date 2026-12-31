@@ -219,6 +219,8 @@ crates/novo-app/src/app/shortcuts_sheet/* @chrome Help
 crates/novo-app/src/app/preferences.rs    @chrome Options Preferences Display
 crates/novo-app/src/app/project_settings.rs  @chrome Reports
 crates/novo-app/src/app/layout_presets/*  @chrome
+crates/novo-app/src/app/backups/*          @reports Windows
+crates/novo-app/src/app/revision_history/* @reports Windows
 crates/novo-app/src/app/workspace.rs      @frame
 crates/novo-app/src/app/workbench.rs      @chrome Cabinet
 crates/novo-app/src/app/workbench/*       @chrome Cabinet
@@ -362,6 +364,7 @@ crates/novo-app/src/app/variants/*        Options Schematic
 crates/novo-app/src/app/electrical.rs     Schematic Check
 crates/novo-app/src/app/electrical_plant.rs  Schematic Check Simulate
 crates/novo-app/src/app/electrical_typed_tests.rs  Schematic Check
+crates/novo-app/src/app/signals_page_tests.rs  Schematic
 crates/novo-app/src/app/model_labels.rs   Schematic Cabinet
 crates/novo-app/src/app/probe.rs          Schematic Simulate
 crates/novo-app/src/app/diagnostics.rs    Start Hostile

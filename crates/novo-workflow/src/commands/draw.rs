@@ -167,7 +167,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     // C: draw a line; every wire it touches becomes a core of one cable.
     cmd(
         "tool.cable",
-        "Cable",
+        "Draw cable",
         "Draw",
         &["cable", "cores", "bundle"],
         Needs::Page,

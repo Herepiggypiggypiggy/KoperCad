@@ -1,4 +1,4 @@
-//! The revision windows: Issue revision, Restore page, Handover and Compare revisions.
+//! The revision windows: Issue revision, Restore page, Handover, Compare revisions and Revision history.
 
 /// The revision windows: Issue revision, Restore page, Handover and Compare revisions.
 #[derive(Default)]
@@ -13,4 +13,8 @@ pub(crate) struct RevisionWindows {
     pub(in crate::app) compare: Option<crate::app::compare::CompareWindow>,
     /// The Pages by revision window, while it is open.
     pub(in crate::app) matrix: Option<crate::app::revision_matrix::MatrixWindow>,
+    /// The Backups window, while it is open.
+    pub(in crate::app) backups: Option<crate::app::backups::BackupsWindow>,
+    /// The Revision history window, while it is open.
+    pub(in crate::app) history: Option<crate::app::revision_history::HistoryWindow>,
 }
