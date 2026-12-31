@@ -118,7 +118,9 @@ impl NovoApp {
         let wet_count = self
             .current_page
             .and_then(|p| project.page(p))
-            .map_or(0, |p| wet::wet(p).len());
+            .into_iter()
+            .flat_map(wet::wet)
+            .count();
         let walls = self
             .current_page
             .and_then(|p| project.page(p))
