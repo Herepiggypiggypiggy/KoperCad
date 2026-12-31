@@ -21,9 +21,9 @@ thread_local! {
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
-    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
     /// Filled by [`Drive::replay_lesson`]: `lesson/step -S0` for each device named off its page.
     static OFF_PAGE: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
     static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// Filled by [`Drive::replay_lesson`]: steps with a `not` check that already held as they
     /// opened, so they tick only if the learner undoes it first.
@@ -1008,7 +1008,6 @@ const RELEASED_BY_THE_LEARNER: &[&str] = &[
     "tin-fault-two-coil-and-pole/try",
 ];
 
-/// The lessons one shard plays.
 /// The device tags in a step's words: `-S0` in "stop (**-S0**)", not the 3 of "3-F".
 fn device_names(words: &str) -> std::collections::BTreeSet<String> {
     let chars: Vec<char> = words.chars().collect();
@@ -1035,6 +1034,7 @@ fn device_names(words: &str) -> std::collections::BTreeSet<String> {
 /// names a device the learner cannot see fails instead; say which page to open.
 const OFF_PAGE_READ: &str = include_str!("../../../../../assets/lessons/off-page-names.txt");
 
+/// The lessons one shard plays.
 fn shard_of(ids: &[String], shard: usize) -> Vec<String> {
     ids.iter().skip(shard).step_by(SHARDS).cloned().collect()
 }

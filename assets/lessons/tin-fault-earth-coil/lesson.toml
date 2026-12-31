@@ -2,7 +2,7 @@
 # step opens (`plant`). Base: the Gate 1 motor starter. The readings are what the Measure card shows.
 format = 1
 id = "tin-fault-earth-coil"
-version = 2
+version = 3
 status = "early"
 kind = "challenge"
 title = "Fault: start trips the control breaker"
@@ -191,10 +191,10 @@ text_nl = """
 Meet eerst opnieuw, voor er weer spanning op komt: **-K1:A1** naar **-M1:PE** moet nu OL lezen.
 """
 how = [
-  "If the Measure card is folded, click its title. Press Clear leads, then click **A1** of **-K1** and **PE** of **-M1**.",
+  "If the Measure card is folded, click its title. Press Clear leads, click **A1** of **-K1** on the Control circuit page, then open the Main circuit page and click **PE** of **-M1**.",
 ]
 how_nl = [
-  "Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op **A1** van **-K1** en op **PE** van **-M1**.",
+  "Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads, klik op **A1** van **-K1** op de pagina Control circuit, open dan de pagina Main circuit en klik op **PE** van **-M1**.",
 ]
 hints = ["Use the same two pins as before. The order of the two does not matter."]
 hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]

@@ -23,7 +23,6 @@ tags-and-pages/copy-tags -K1
 tags-and-pages/renumber -S0
 tags-and-pages/renumber -S1
 tin-214-standby/read-standby -G1
-tin-fault-earth-coil/prove -M1
 tin201-naming-and-tags/renumber -S0
 tin201-naming-and-tags/renumber -S1
 tin206-first-program/press-stop -K21
