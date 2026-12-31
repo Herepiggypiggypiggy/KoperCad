@@ -160,9 +160,14 @@ impl Clip {
             .collect();
         potentials.extend(terminals.iter().filter_map(|t| t.feed));
         // A name that states what it continues brings that potential along.
+        let holding: BTreeMap<PotentialId, PotentialId> = novo_sim::same::statements(project)
+            .into_iter()
+            .filter(|s| s.holds.is_ok())
+            .map(|s| (s.name, s.earlier))
+            .collect();
         let mut stating: Vec<PotentialId> = potentials.iter().copied().collect();
         while let Some(id) = stating.pop() {
-            if let Some(earlier) = project.potential(id).and_then(novo_wiring::clash::stated)
+            if let Some(&earlier) = holding.get(&id)
                 && potentials.insert(earlier)
             {
                 stating.push(earlier);
@@ -224,7 +229,15 @@ impl Clip {
                 .collect(),
             potentials: potentials
                 .iter()
-                .filter_map(|&p| project.potential(p).cloned())
+                .filter_map(|&p| project.potential(p))
+                // A statement travels only if it holds where it is copied from.
+                .map(|p| {
+                    if holding.contains_key(&p.id) {
+                        p.clone()
+                    } else {
+                        novo_sim::same::unstated(p)
+                    }
+                })
                 .collect(),
             symbols,
             junctions,
@@ -508,14 +521,14 @@ pub(crate) fn paste_on(
         let id = match found {
             Some(id) => id,
             None => {
-                let p = p.clone();
+                let p = novo_sim::same::unstated(p);
                 tx.insert(|id| Potential { id, ..p })?
             }
         };
         potentials.insert(p.id, id);
         brought.push((p, id, added));
     }
-    novo_wiring::clash::bring_continues(tx, &brought)?;
+
     let mut parts: BTreeMap<PartId, PartId> = BTreeMap::new();
     for p in &clip.parts {
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
@@ -731,6 +744,7 @@ pub(crate) fn paste_on(
             }
         }
     }
+    novo_sim::same::bring_continues(tx, &brought)?;
     Ok(out)
 }
 

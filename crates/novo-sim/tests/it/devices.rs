@@ -289,14 +289,7 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
 }
 
 fn state_continues(tx: &mut Tx<'_>, name: PotentialId, earlier: PotentialId) {
-    let earlier = i64::try_from(earlier.raw()).unwrap();
-    tx.update::<novo_core::Potential>(name, |p| {
-        p.properties.insert(
-            novo_sim::CONTINUES_KEY.to_owned(),
-            novo_core::Value::Int(earlier),
-        );
-    })
-    .unwrap();
+    novo_sim::same::state(tx, name, Some(earlier)).unwrap();
 }
 
 /// What a motor on these supplies does when the second name is stated to continue the first.
@@ -841,6 +834,10 @@ fn a_statement_that_would_say_nothing_is_refused() {
             let a = tx.add_potential("MA1", Line)?;
             let b = tx.add_potential("MB1", Line)?;
             let n = tx.add_potential("N", Neutral)?;
+            let page = tx.add_page("1")?;
+            for (x, p) in [(0.0, a), (10.0, b), (20.0, n)] {
+                feed(tx, page, x, p);
+            }
             state_continues(tx, b, a);
             Ok((a, b, n))
         })
@@ -854,6 +851,8 @@ fn a_statement_that_would_say_nothing_is_refused() {
     let (signal, _) = doc
         .transact("Chain", |tx| {
             let s = tx.add_potential("S", PotentialKind::Signal)?;
+            let page = tx.add_page("2")?;
+            feed(tx, page, 0.0, s);
             state_continues(tx, s, n);
             Ok(s)
         })
@@ -861,6 +860,16 @@ fn a_statement_that_would_say_nothing_is_refused() {
     assert!(
         novo_sim::can_continue(doc.project(), a, signal).is_err(),
         "a phase into N"
+    );
+    doc.transact("Other order", |tx| {
+        novo_sim::same::state(tx, signal, None)?;
+        state_continues(tx, a, signal);
+        Ok(())
+    })
+    .unwrap();
+    assert!(
+        novo_sim::can_continue(doc.project(), signal, n).is_err(),
+        "N under a signal that already has a phase behind it"
     );
     doc.transact("Text", |tx| {
         tx.update::<novo_core::Potential>(b, |p| {

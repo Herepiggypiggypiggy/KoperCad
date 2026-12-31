@@ -40,6 +40,7 @@ pub mod protection;
 mod pull_in;
 pub mod recorder;
 pub mod recorder_measure;
+pub mod same;
 pub mod scenario;
 pub mod study;
 pub mod timing;
@@ -48,6 +49,8 @@ pub mod transformer;
 pub mod walkthrough;
 pub mod winch_build;
 pub mod winch_check;
+
+pub use same::{CONTINUES_KEY, can_continue, kinds_can_be_one, stated_continues};
 
 pub use coupling::{
     Clock, DEFAULT_DELAY, Faults, Settled, TimerMode, delay_seconds, is_coil, is_timer_contact,
@@ -64,7 +67,7 @@ pub use loads::{is_load, loads_on};
 
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
-use novo_core::{Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId};
+use novo_core::{Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
 
 /// Which switched poles are closed: `(symbol, group index into
 /// `SymbolInstance::pass_through`)`. Everything not listed is open, so the
@@ -195,85 +198,8 @@ pub(crate) struct Wiring {
     continues: Continues,
 }
 
-/// Potential property: the potential that this one is a further name of (`MB1` behind the main
-/// contactor continues `MA1`), as that potential's id. Only what the project states is read as
-/// one conductor; a supply's name alone says nothing, so without it two names meeting are a
-/// short circuit.
-pub const CONTINUES_KEY: &str = "continues";
-
 /// For each name that states one, the potential it is a further name of, followed to the first.
 type Continues = BTreeMap<PotentialId, PotentialId>;
-
-/// The potential that `potential` states it continues, whether or not the statement holds.
-pub fn stated_continues(potential: &novo_core::Potential) -> Option<PotentialId> {
-    match potential.properties.get(CONTINUES_KEY) {
-        Some(novo_core::Value::Int(raw)) => u64::try_from(*raw).ok().map(PotentialId),
-        _ => None,
-    }
-}
-
-/// Whether two names of these kinds can be one conductor. A signal name says nothing about the
-/// kind; otherwise a phase is never a neutral or an earth, and plus is never minus.
-#[must_use]
-pub fn kinds_can_be_one(a: PotentialKind, b: PotentialKind) -> bool {
-    a == b || a == PotentialKind::Signal || b == PotentialKind::Signal
-}
-
-/// Why `potential` can't be stated to be a further name of `earlier`, in words for the user;
-/// what [`settle`] would drop without a sign is refused here.
-///
-/// # Errors
-/// The reason, when the statement would say nothing.
-pub fn can_continue(
-    project: &Project,
-    potential: PotentialId,
-    earlier: PotentialId,
-) -> Result<(), String> {
-    let (Some(own), Some(first)) = (project.potential(potential), project.potential(earlier))
-    else {
-        return Err("that potential is no longer in the project".to_owned());
-    };
-    if !kinds_can_be_one(own.kind, first.kind) {
-        return Err(format!(
-            "{} and {} can't be one conductor: they are different kinds of potential",
-            own.name, first.name
-        ));
-    }
-    let netlist = project.netlist();
-    if converter_names(project, &netlist).contains(&potential) {
-        return Err(format!(
-            "{} is the output of a converter or transformer: a source of its own",
-            own.name
-        ));
-    }
-    let mut at = earlier;
-    let mut passed = BTreeSet::new();
-    let mut chain = vec![own];
-    while passed.insert(at) {
-        if at == potential {
-            return Err(format!(
-                "{} already counts as {}: names can't continue each other",
-                first.name, own.name
-            ));
-        }
-        let Some(p) = project.potential(at) else {
-            break;
-        };
-        // The whole chain must be able to be one conductor, not only its links.
-        if let Some(other) = chain.iter().find(|q| !kinds_can_be_one(q.kind, p.kind)) {
-            return Err(format!(
-                "{} and {} can't be one conductor: they are different kinds of potential",
-                other.name, p.name
-            ));
-        }
-        chain.push(p);
-        let Some(next) = stated_continues(p) else {
-            break;
-        };
-        at = next;
-    }
-    Ok(())
-}
 
 /// The names on the outputs of converters and transformers.
 fn converter_names(project: &Project, netlist: &Netlist) -> BTreeSet<PotentialId> {
@@ -284,40 +210,22 @@ fn converter_names(project: &Project, netlist: &Netlist) -> BTreeSet<PotentialId
         .collect()
 }
 
-/// Reads [`CONTINUES_KEY`]. A name on a converter's output is a source of its own and continues
-/// nothing, a statement between kinds that can't be one conductor says nothing, and neither do
-/// names that go round in a circle.
+/// The statements that hold, each name followed to the first of its conductor.
 fn continues(project: &Project, netlist: &Netlist) -> Continues {
-    let sources = converter_names(project, netlist);
-    let stated: BTreeMap<PotentialId, PotentialId> = project
-        .potentials()
-        .filter(|p| !sources.contains(&p.id))
-        .filter_map(|p| {
-            let earlier = project.potential(stated_continues(p)?)?;
-            kinds_can_be_one(p.kind, earlier.kind).then_some((p.id, earlier.id))
-        })
+    let links: Continues = same::statements_with(project, netlist)
+        .into_iter()
+        .filter(|s| s.holds.is_ok())
+        .map(|s| (s.name, s.earlier))
         .collect();
-    stated
+    links
         .keys()
-        .filter_map(|&name| {
-            let mut passed = vec![name];
+        .map(|&name| {
+            // Statements that hold never form a circle.
             let mut at = name;
-            while let Some(&next) = stated.get(&at) {
-                if passed.contains(&next) {
-                    return None;
-                }
-                passed.push(next);
+            while let Some(&next) = links.get(&at) {
                 at = next;
             }
-            // The whole chain must be able to be one conductor, not only its links.
-            let kinds: Vec<PotentialKind> = passed
-                .iter()
-                .filter_map(|&p| project.potential(p).map(|p| p.kind))
-                .collect();
-            kinds
-                .iter()
-                .all(|&a| kinds.iter().all(|&b| kinds_can_be_one(a, b)))
-                .then_some((name, at))
+            (name, at)
         })
         .collect()
 }

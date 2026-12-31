@@ -1739,8 +1739,8 @@ pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<(
     Ok(())
 }
 
-/// Puts the spec's `[continues]` table on the potentials, by id: after the sources are
-/// declared, because a converter's output name exists only from then on.
+/// States the spec's `[continues]` table: after the sources are declared, because a converter's
+/// output name exists only from then on and what gives each name is recorded with it.
 fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     let ids: BTreeMap<String, PotentialId> = tx
         .project()
@@ -1757,14 +1757,7 @@ fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                 })
         };
         let (id, earlier) = (id_of(name)?, id_of(earlier)?);
-        if let Ok(earlier) = i64::try_from(earlier.raw()) {
-            tx.update::<novo_core::Potential>(id, |p| {
-                p.properties.insert(
-                    novo_sim::CONTINUES_KEY.to_owned(),
-                    novo_core::Value::Int(earlier),
-                );
-            })?;
-        }
+        novo_sim::same::state(tx, id, Some(earlier))?;
     }
     Ok(())
 }

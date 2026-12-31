@@ -51,26 +51,27 @@ rail or the project is generated again. That is what main does today.
 The private template source of the crane module sets needs the same `continues` lines, or the next
 `scripts/sync-crane-kit-data.sh` drops them.
 
-## Where a potential is created, copied, renamed, merged or removed
+## The statement and when it is followed
 
-A statement holds the id of the potential it names. Every place that can change which id a name has,
-or copy a potential elsewhere, and what happens to a statement there:
+A statement holds the other potential's id and what gave each of the two names when it was made
+(feed arrows, source pins, supply terminals, wires). One function, `novo_sim::same::statements`,
+decides for the live view, the field, copying and the Issues list: it is followed only while both
+potentials exist and each is still given by one of the recorded things, and kinds, converter and
+circle rules allow it. No operation moves a statement. One that is not followed shows the short and
+an Issues line that points at what it was about.
 
-| Place | What happens to a statement | Test |
+## Every operation that creates, copies, renames, merges or removes a potential
+
+| Operation | What happens | Test (`novo-tests/tests/same_conductor_walk.rs`) |
 | --- | --- | --- |
-| Append a project; site builder (`append_stamped`) | put through the same id map as the potentials; a rail already there takes it only if it states nothing and no circle would form | novo-workflow `append.rs`: three tests |
-| Paste, library clips, insert pages from another project | the named potential travels in the clip; same map and rule | novo-workflow `clipboard.rs`: `a_pasted_statement_points_at_the_same_name_in_another_project` |
-| Copy, paste, duplicate inside one project | names match, nothing changes | same rule as above |
-| Rename a feed's label | when the last feed leaves a name, followers move to the new name; the new name takes the statement if it has none | novo-editor `feed_names.rs`: renamed rail, two feeds, existing name |
-| Set potential on feeds | same | `set_potential_on_all_feeds_of_a_rail_moves_the_statements`, `a_rail_split_over_two_names_moves_nothing` |
-| Number automatically (phases), including swaps | same; in a swap each statement moves with its conductor | `number_automatically_takes_statements_with_the_conductors_when_names_swap` |
-| A provisional feed name gives way and is removed | same | `a_provisional_name_that_gives_way_takes_its_followers_along` |
-| Merge two potentials | followers move to the kept one; its own statement stays | `a_merge_moves_the_followers` |
-| Rename in place (find and replace, a source's name following its device) | id stays, nothing to do | novo-tests `power_up_no_short.rs` rename test |
-| New potential (wiring, sources, placing, supply feeds, scripts, examples) | states nothing | no change |
-| Example spec `[continues]` | ids put on after the sources are declared; an unknown name stops the build | novo-examples `spec.rs` |
-| Delete a feed | the potential stays, so does the statement | no change |
-| Revisions restore, save and reopen | whole project, ids kept | no change |
-
-A name split over several names keeps the statement on the old name. It then joins nothing, so two
-names meeting show as a short and the user states it again.
+| Rename in place (find and replace, a source's name following its device) | same conductors, followed | walk, `power_up_no_short.rs` |
+| Retype a feed, set potential, number automatically | followed only while each name is still given by a recorded thing | walk |
+| Retype one of several feeds of a rail | the rest keep the statement; the retyped one states nothing and shorts | walk |
+| A source pin or supply terminal still gives the old name | stays with that name | `a_name_still_given_by_a_source_pin_or_terminal_keeps_the_statement` |
+| Merge | not followed | walk |
+| Draw a feed again, or cut and paste it | new object: not followed, state it again | walk, `a_cut_and_pasted_feed_has_to_be_stated_again` |
+| Copy and paste inside one project | nothing is stated or changed | `a_paste_never_states_anything_between_names_the_project_has` |
+| Append, paste, library clips, insert pages, site builder | taken over only when both names are new to the project; if one was there, an Issues line asks | `pasted_and_appended_copies_hold_only_between_two_new_names` |
+| Delete an unrelated feed, undo, save and reopen | followed | walk, `saved_and_opened_again_the_statement_holds` |
+| Stated again, or emptied, where the Issues line points | the line goes | `stating_again_or_emptying_clears_the_line` |
+| Example builds and the crane configurator | stated after the last step that names feeds | `the_default_crane_as_built_has_no_statement_that_is_not_followed` |

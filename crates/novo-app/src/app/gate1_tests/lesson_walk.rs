@@ -93,7 +93,14 @@ fn a_feed_states_in_the_inspector_which_conductor_it_is_a_second_name_of() {
         .document_mut()
         .unwrap()
         .transact("setup", |tx| {
-            tx.add_potential("MA1", novo_core::PotentialKind::Line)?;
+            let earlier = tx.add_potential("MA1", novo_core::PotentialKind::Line)?;
+            tx.place_symbol(
+                page,
+                "t/feed",
+                Placement::at(Point::new(100.0, 60.0)),
+                vec![novo_core::Pin::new("1", 0.0, 0.0)],
+                SymbolRole::PotentialFeed { potential: earlier },
+            )?;
             let potential = tx.add_potential("MB1", novo_core::PotentialKind::Line)?;
             tx.place_symbol(
                 page,
@@ -156,7 +163,7 @@ fn a_feed_states_in_the_inspector_which_conductor_it_is_a_second_name_of() {
     // A name that no potential has is refused and leaves what was stated.
     enter(&mut d, "MA9");
     assert_eq!(stated(&d), Some("MA1".to_owned()));
-    // Renaming the second name itself makes a new potential: it keeps the statement.
+    // Renaming the second name itself makes a new potential: nothing moves the statement.
     enter(&mut d, "MA1");
     let name_field = egui::Id::new("feed_potential");
     d.ctx.memory_mut(|m| m.request_focus(name_field));
@@ -178,7 +185,13 @@ fn a_feed_states_in_the_inspector_which_conductor_it_is_a_second_name_of() {
     );
     d.key(egui::Key::Enter, egui::Modifiers::NONE);
     d.frame();
+    assert_eq!(stated(&d), None);
+    // The field still shows what was stated; Enter on the same name states it again here.
+    enter(&mut d, "MA1");
     assert_eq!(stated(&d), Some("MA1".to_owned()));
+    let said = novo_sim::same::statements(d.doc().project());
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].holds.is_ok(), "{said:?}");
     enter(&mut d, "");
     assert_eq!(stated(&d), None);
 }

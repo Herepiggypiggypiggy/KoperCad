@@ -67,7 +67,6 @@ pub fn retarget(tx: &mut Tx<'_>, page: PageId) -> Result<()> {
         }
         // Alone on its own net there is nothing to go by: untouched.
     }
-    let named = crate::clash::Named::of(tx.project());
     // A provisional name says nothing about a net (two feeds wired together
     // must not rename each other), so all attached provisional feeds are
     // taken out of the picture while each one looks at its net.
@@ -97,7 +96,6 @@ pub fn retarget(tx: &mut Tx<'_>, page: PageId) -> Result<()> {
             retire(tx, feed, potential, target)?;
         }
     }
-    named.carry(tx)?;
     Ok(())
 }
 

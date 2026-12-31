@@ -5,7 +5,7 @@
 use eframe::egui;
 use novo_canvas::model::item_id;
 use novo_canvas::{Mark, MarkKind};
-use novo_core::{AnyId, PageId, Potential, PotentialId, Project, SymbolId, SymbolRole, Value};
+use novo_core::{AnyId, PageId, PotentialId, Project, SymbolId, SymbolRole};
 
 use super::{Level, NovoApp};
 
@@ -14,7 +14,7 @@ fn target_of(
     project: &Project,
     potential: PotentialId,
     earlier: &str,
-) -> Result<Option<i64>, String> {
+) -> Result<Option<PotentialId>, String> {
     if earlier.is_empty() {
         return Ok(None);
     }
@@ -24,7 +24,7 @@ fn target_of(
     match (named.next(), named.next()) {
         (Some(target), None) => {
             novo_sim::can_continue(project, potential, target.id)?;
-            Ok(i64::try_from(target.id.raw()).ok())
+            Ok(Some(target.id))
         }
         (Some(_), Some(_)) => Err(format!("more than one potential is called {earlier}")),
         _ => Err(format!("there is no other potential called {earlier}")),
@@ -57,14 +57,13 @@ impl NovoApp {
             .filter(|(of, _)| typing && *of == symbol)
             .map_or_else(|| potential.name.clone(), |(_, text)| text);
         let mut commit = false;
-        let stated = self
-            .backend
-            .document()
-            .and_then(|doc| {
-                let earlier = novo_sim::stated_continues(&potential)?;
-                Some(doc.project().potential(earlier)?.name.clone())
-            })
-            .unwrap_or_default();
+        let said = self.backend.document().and_then(|doc| {
+            let said = novo_sim::same::shown(doc.project(), potential.id)?;
+            let name = doc.project().potential(said.earlier)?.name.clone();
+            Some((name, said.holds.is_ok()))
+        });
+        let dead = said.as_ref().is_some_and(|(_, holds)| !holds);
+        let stated = said.map(|(name, _)| name).unwrap_or_default();
         let same_id = egui::Id::new("feed_same_conductor");
         let typing_same = crate::app::inspector::still_typing(ctx, same_id);
         let mut same = ctx
@@ -72,6 +71,7 @@ impl NovoApp {
             .filter(|(of, _)| typing_same && *of == symbol)
             .map_or_else(|| stated.clone(), |(_, text)| text);
         let mut commit_same = false;
+        let mut entered_same = false;
         crate::app::panel::Panel::new(
             "inspector",
             "Inspector",
@@ -109,7 +109,15 @@ impl NovoApp {
                     .labelled_by(label.id);
                 crate::app::field_anchors::note(ui.ctx(), "inspector.same_conductor", field.rect);
                 commit_same = field.lost_focus() && ui.input(|i| !i.key_pressed(egui::Key::Escape));
+                entered_same = commit_same && ui.input(|i| i.key_pressed(egui::Key::Enter));
             });
+            if dead {
+                ui.colored_label(
+                    ui.visuals().warn_fg_color,
+                    "Not followed any more: the drawing changed. Press Enter in the field to state \
+                     it again, or empty it.",
+                );
+            }
             ui.weak(
                 "Only for a second name of one wire, such as a rail behind a contactor or a \
                  breaker, not for a motor wire that swaps phases. Other names that meet are a \
@@ -138,14 +146,15 @@ impl NovoApp {
                 None => {}
             }
         }
-        if commit_same && same.trim() != stated {
+        // A statement that is not followed is made again by Enter on the same name.
+        if commit_same && (same.trim() != stated || dead && entered_same) {
             self.set_same_conductor(potential.id, &same);
         }
         true
     }
 
     /// States that `potential` is a further name of the potential called `earlier`
-    /// ([`novo_sim::CONTINUES_KEY`]); an empty name takes the statement away. One undo step.
+    /// ([`novo_sim::same`]); an empty name takes the statement away. One undo step.
     pub(super) fn set_same_conductor(&mut self, potential: PotentialId, earlier: &str) {
         let earlier = earlier.trim().to_owned();
         let Some(doc) = self.backend.document() else {
@@ -157,18 +166,10 @@ impl NovoApp {
         }
     }
 
-    fn write_same_conductor(&mut self, potential: PotentialId, target: Option<i64>) {
+    fn write_same_conductor(&mut self, potential: PotentialId, target: Option<PotentialId>) {
         let done = self.backend.document_mut().map(|doc| {
             doc.transact("Same conductor", |tx| {
-                tx.update::<Potential>(potential, |p| match target {
-                    None => {
-                        p.properties.remove(novo_sim::CONTINUES_KEY);
-                    }
-                    Some(id) => {
-                        p.properties
-                            .insert(novo_sim::CONTINUES_KEY.to_owned(), Value::Int(id));
-                    }
-                })
+                novo_sim::same::state(tx, potential, target)
             })
             .map_err(|e| e.to_string())
         });

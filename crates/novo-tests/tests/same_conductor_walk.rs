@@ -1,0 +1,531 @@
+//! PW-B-318: "Same conductor as" through every operation that renames, copies, merges or removes
+//! a supply name. After each one the statement is either still about the same two conductors, or
+//! it is not followed: then the two show as a short where they meet and the Issues list says so.
+//! Nothing moves a statement to another conductor.
+
+use std::collections::BTreeSet;
+
+use novo_core::{
+    AnyId, Document, Endpoint, PageId, Pin, Placement, Point, PotentialId, PotentialKind, Project,
+    Result, SymbolId, SymbolRole, Tx,
+};
+use novo_editor::potential::{
+    FEED_SYMBOL, FeedSymbols, PotentialSpec, renumber_feeds, set_feed_potential,
+};
+use novo_editor::{clash, edit};
+use novo_sim::cog::{CogBench, embedded_lookup};
+use novo_sim::{Clock, Faults, Live, PoleState};
+use novo_workflow::append::append_project;
+use novo_workflow::clipboard::{Clip, paste};
+use novo_workflow::duplicate::TagMode;
+
+fn at(x: f64, y: f64) -> Placement {
+    Placement::at(Point::new(x, y))
+}
+
+fn feed(tx: &mut Tx<'_>, page: PageId, x: f64, potential: PotentialId) -> Result<SymbolId> {
+    tx.place_symbol(
+        page,
+        FEED_SYMBOL,
+        at(x, 20.0),
+        vec![Pin::new("1", 0.0, 8.0)],
+        SymbolRole::PotentialFeed { potential },
+    )
+}
+
+/// `L4` wired to `L5` on one page, with the statement that `L5` is a further name of `L4`.
+struct Drawing {
+    doc: Document,
+    page: PageId,
+    /// The feed of the earlier name.
+    a: SymbolId,
+    /// The feed of the name that states.
+    b: SymbolId,
+    /// A second feed of the earlier name, on nothing.
+    spare: SymbolId,
+    /// A feed of an unrelated name.
+    other: SymbolId,
+}
+
+fn id_of(project: &Project, name: &str) -> Option<PotentialId> {
+    project.potentials().find(|p| p.name == name).map(|p| p.id)
+}
+
+fn name_of(project: &Project, symbol: SymbolId) -> String {
+    let Some(SymbolRole::PotentialFeed { potential }) = project.symbol(symbol).map(|s| &s.role)
+    else {
+        panic!("not a feed");
+    };
+    project.potential(*potential).unwrap().name.clone()
+}
+
+fn drawing() -> Drawing {
+    let mut doc = Document::default();
+    let ((page, a, b, spare, other), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let earlier = tx.add_potential("L4", PotentialKind::Line)?;
+            let second = tx.add_potential("L5", PotentialKind::Line)?;
+            let third = tx.add_potential("L6", PotentialKind::Line)?;
+            let a = feed(tx, page, 20.0, earlier)?;
+            let b = feed(tx, page, 60.0, second)?;
+            let spare = feed(tx, page, 100.0, earlier)?;
+            let other = feed(tx, page, 140.0, third)?;
+            tx.connect(Endpoint::pin(a, 0), Endpoint::pin(b, 0))?;
+            novo_sim::same::state(tx, second, Some(earlier))?;
+            Ok((page, a, b, spare, other))
+        })
+        .unwrap();
+    Drawing {
+        doc,
+        page,
+        a,
+        b,
+        spare,
+        other,
+    }
+}
+
+fn shorts(project: &Project) -> bool {
+    let netlist = project.netlist();
+    let mut bench = CogBench::new();
+    bench.sync(project, &embedded_lookup(project));
+    let none = BTreeSet::new();
+    let settled = bench.run(
+        project,
+        &netlist,
+        &PoleState::default(),
+        &none,
+        &BTreeSet::new(),
+        &mut Clock::new(),
+        &Faults::default(),
+        0.1,
+    );
+    netlist.nets().iter().any(|net| {
+        net.endpoints
+            .first()
+            .is_some_and(|&end| matches!(settled.solution.of(&netlist, end), Live::Shorted(_)))
+    })
+}
+
+fn asked(project: &Project) -> bool {
+    novo_checks::check(project)
+        .iter()
+        .any(|p| p.kind == novo_checks::ProblemKind::SameConductor)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum After {
+    /// Still followed: no short, nothing asked.
+    Holds,
+    /// The two feeds now give one potential: nothing to state.
+    OneName,
+    /// Still about `L5` and `L4`, which another feed goes on giving: the feed that was given a
+    /// new name shorts against `L5`.
+    Kept,
+    /// Not followed: the short shows and the Issues list asks.
+    Dead,
+}
+
+fn expect(doc: &Document, a: SymbolId, b: SymbolId, after: After, what: &str) {
+    let project = doc.project();
+    let (first, second) = (name_of(project, a), name_of(project, b));
+    let holding: Vec<(PotentialId, PotentialId)> = novo_sim::same::statements(project)
+        .iter()
+        .filter(|s| s.holds.is_ok())
+        .map(|s| (s.name, s.earlier))
+        .collect();
+    match after {
+        After::Holds => {
+            let pair = (
+                id_of(project, &second).unwrap(),
+                id_of(project, &first).unwrap(),
+            );
+            assert_eq!(holding, vec![pair], "{what}");
+            assert!(!shorts(project), "{what}: a short");
+            assert!(!asked(project), "{what}: asked");
+        }
+        After::OneName => {
+            assert_eq!(first, second, "{what}");
+            assert!(holding.is_empty(), "{what}: {holding:?}");
+            assert!(!shorts(project), "{what}: a short");
+        }
+        After::Kept => {
+            let pair = (id_of(project, "L5").unwrap(), id_of(project, "L4").unwrap());
+            assert_eq!(holding, vec![pair], "{what}");
+            assert!(shorts(project), "{what}: no short");
+        }
+        After::Dead => {
+            assert!(holding.is_empty(), "{what}: {holding:?}");
+            assert!(shorts(project), "{what}: no short");
+            assert!(asked(project), "{what}: not asked");
+        }
+    }
+}
+
+type Operation = fn(&mut Tx<'_>, &Feeds) -> Result<()>;
+
+/// What an operation may touch.
+#[derive(Clone, Copy)]
+struct Feeds {
+    page: PageId,
+    a: SymbolId,
+    b: SymbolId,
+    spare: SymbolId,
+    other: SymbolId,
+}
+
+fn retype(tx: &mut Tx<'_>, symbol: SymbolId, name: &str) -> Result<()> {
+    edit::rename_label(tx, symbol, name).map_err(|reason| novo_core::ModelError::Refused {
+        what: "rename".into(),
+        reason,
+    })
+}
+
+fn set(tx: &mut Tx<'_>, feeds: &[SymbolId], name: &str) -> Result<()> {
+    let spec = PotentialSpec::new(name, PotentialKind::Line, None);
+    set_feed_potential(tx, feeds, &spec, &FeedSymbols::default()).map(drop)
+}
+
+fn potential(tx: &Tx<'_>, name: &str) -> PotentialId {
+    id_of(tx.project(), name).unwrap()
+}
+
+#[test]
+fn after_every_operation_the_statement_holds_or_the_short_shows() {
+    use After::{Dead, Holds, Kept, OneName};
+    let operations: [(&str, Operation, After); 14] = [
+        ("nothing", |_, _| Ok(()), Holds),
+        (
+            "rename in place",
+            |tx, _| {
+                let id = potential(tx, "L4");
+                tx.update::<novo_core::Potential>(id, |p| p.name = "L9".into())
+            },
+            Holds,
+        ),
+        (
+            "retype the stating feed",
+            |tx, d| retype(tx, d.b, "L8"),
+            Dead,
+        ),
+        (
+            "retype one of two earlier feeds, the wired one",
+            |tx, d| retype(tx, d.a, "L8"),
+            Kept,
+        ),
+        (
+            "retype the spare earlier feed",
+            |tx, d| retype(tx, d.spare, "L8"),
+            Holds,
+        ),
+        (
+            "retype both earlier feeds",
+            |tx, d| {
+                retype(tx, d.a, "L8")?;
+                retype(tx, d.spare, "L8")
+            },
+            Dead,
+        ),
+        (
+            "retype onto an existing name",
+            |tx, d| retype(tx, d.b, "L6"),
+            Dead,
+        ),
+        (
+            "retype away and back",
+            |tx, d| {
+                retype(tx, d.b, "L8")?;
+                retype(tx, d.b, "L5")
+            },
+            Holds,
+        ),
+        (
+            "set potential on the earlier feeds",
+            |tx, d| set(tx, &[d.a, d.spare], "L8"),
+            Dead,
+        ),
+        (
+            "set potential to the stating name",
+            |tx, d| set(tx, &[d.a, d.spare], "L5"),
+            OneName,
+        ),
+        // Left to right the feeds become L1, L2, L3, L4: every name moves to another wire.
+        (
+            "number automatically",
+            |tx, _| renumber_feeds(tx, &[]).map(drop),
+            Dead,
+        ),
+        (
+            "merge the earlier name away",
+            |tx, _| {
+                let (from, into) = (potential(tx, "L4"), potential(tx, "L6"));
+                clash::merge_potential(tx, from, into)
+            },
+            Dead,
+        ),
+        (
+            "draw the stating feed again",
+            |tx, d| {
+                let id = potential(tx, "L5");
+                edit::delete(tx, &[AnyId::Symbol(d.b)])?;
+                let again = feed(tx, d.page, 60.0, id)?;
+                tx.connect(Endpoint::pin(d.a, 0), Endpoint::pin(again, 0))?;
+                Ok(())
+            },
+            Dead,
+        ),
+        (
+            "delete an unrelated feed",
+            |tx, d| edit::delete(tx, &[AnyId::Symbol(d.other)]),
+            Holds,
+        ),
+    ];
+    for (what, operation, after) in operations {
+        let mut d = drawing();
+        let ids = Feeds {
+            page: d.page,
+            a: d.a,
+            b: d.b,
+            spare: d.spare,
+            other: d.other,
+        };
+        d.doc.transact(what, |tx| operation(tx, &ids)).unwrap();
+        // The feed drawn again has a new id.
+        let b = if d.doc.project().symbol(d.b).is_some() {
+            d.b
+        } else {
+            d.doc.project().symbols().map(|s| s.id).max().unwrap()
+        };
+        expect(&d.doc, d.a, b, after, what);
+        // Undo brings the statement back, and it is followed again.
+        if d.doc.undo_depth() > 1 {
+            d.doc.undo().unwrap();
+            expect(&d.doc, d.a, d.b, Holds, &format!("{what}, undone"));
+        }
+    }
+}
+
+#[test]
+fn saved_and_opened_again_the_statement_holds() {
+    let mut d = drawing();
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("walk.novo");
+    drop(novo_storage::ProjectFile::create(&path, d.doc.project()).unwrap());
+    let opened = novo_storage::ProjectFile::open(&path)
+        .unwrap()
+        .load()
+        .unwrap();
+    d.doc = Document::new(opened);
+    expect(&d.doc, d.a, d.b, After::Holds, "reopened");
+}
+
+/// A source's pin goes on giving the earlier name after the arrow is retyped: the statement stays
+/// with the pin's name and does not follow the arrow.
+#[test]
+fn a_name_still_given_by_a_source_pin_or_terminal_keeps_the_statement() {
+    for terminal in [false, true] {
+        let mut d = drawing();
+        let (page, a, spare) = (d.page, d.a, d.spare);
+        d.doc
+            .transact("Source", |tx| {
+                let earlier = potential(tx, "L4");
+                if terminal {
+                    let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+                    let t = tx.add_terminal(strip, "1")?;
+                    tx.update::<novo_core::Terminal>(t, |t| t.feed = Some(earlier))?;
+                } else {
+                    let source = tx.place_symbol(
+                        page,
+                        "x",
+                        at(180.0, 20.0),
+                        vec![Pin::new("L+", 0.0, 8.0)],
+                        SymbolRole::Unassigned,
+                    )?;
+                    tx.set_pin_feed(source, 0, Some(earlier))?;
+                }
+                let second = potential(tx, "L5");
+                novo_sim::same::state(tx, second, Some(earlier))
+            })
+            .unwrap();
+        d.doc
+            .transact("Retype", |tx| {
+                retype(tx, a, "L8")?;
+                retype(tx, spare, "L8")
+            })
+            .unwrap();
+        let project = d.doc.project();
+        let holding: Vec<_> = novo_sim::same::statements(project)
+            .iter()
+            .filter(|s| s.holds.is_ok())
+            .map(|s| s.earlier)
+            .collect();
+        assert_eq!(holding, vec![id_of(project, "L4").unwrap()]);
+        assert!(shorts(project), "the retyped arrow L8 meets L5");
+    }
+}
+
+/// Stated again where the Issues line points, the dead statement goes.
+#[test]
+fn stating_again_or_emptying_clears_the_line() {
+    for again in [true, false] {
+        let mut d = drawing();
+        let b = d.b;
+        d.doc.transact("Retype", |tx| retype(tx, b, "L8")).unwrap();
+        assert!(asked(d.doc.project()));
+        let id = id_of(d.doc.project(), "L8").unwrap();
+        let said = novo_sim::same::shown(d.doc.project(), id).expect("shown at the new name");
+        assert!(said.holds.is_err());
+        d.doc
+            .transact("Answer", |tx| {
+                novo_sim::same::state(tx, id, again.then_some(said.earlier))
+            })
+            .unwrap();
+        assert!(!asked(d.doc.project()), "again: {again}");
+        assert_eq!(shorts(d.doc.project()), !again);
+    }
+}
+
+fn copied(d: &Drawing) -> Clip {
+    let items = [AnyId::Symbol(d.a), AnyId::Symbol(d.b)];
+    let wires = d.doc.project().wires().map(|w| AnyId::from(w.id));
+    let items: Vec<AnyId> = items.into_iter().chain(wires).collect();
+    Clip::capture(d.doc.project(), &items, "drawing", false).unwrap()
+}
+
+/// The feeds the paste added, the earlier name first as they stand left to right.
+fn pasted(doc: &Document, before: &BTreeSet<SymbolId>) -> (SymbolId, SymbolId) {
+    let mut new: Vec<_> = doc
+        .project()
+        .symbols()
+        .filter(|s| !before.contains(&s.id))
+        .collect();
+    new.sort_by(|a, b| a.placement.origin.x.total_cmp(&b.placement.origin.x));
+    (new[0].id, new[1].id)
+}
+
+#[test]
+fn pasted_and_appended_copies_hold_only_between_two_new_names() {
+    for existing in [false, true] {
+        for appended in [false, true] {
+            let source = drawing();
+            let mut target = Document::default();
+            let (page, _) = target
+                .transact("Page", |tx| {
+                    for name in ["L1", "L2", "L3"] {
+                        tx.add_potential(name, PotentialKind::Line)?;
+                    }
+                    if existing {
+                        tx.add_potential("L4", PotentialKind::Line)?;
+                    }
+                    tx.add_page("1")
+                })
+                .unwrap();
+            let before = BTreeSet::new();
+            target
+                .transact("Bring", |tx| {
+                    if appended {
+                        let structure = novo_core::DeviceTag::parse("=A2")?;
+                        append_project(tx, source.doc.project(), &structure).map(drop)
+                    } else {
+                        let clip = copied(&source);
+                        paste(
+                            tx,
+                            &clip,
+                            page,
+                            Point::new(0.0, 0.0),
+                            TagMode::NextFree,
+                            "t",
+                        )
+                        .map(drop)
+                    }
+                })
+                .unwrap();
+            let (a, b) = pasted(&target, &before);
+            let what = format!("existing {existing}, appended {appended}");
+            let after = if existing { After::Dead } else { After::Holds };
+            expect(&target, a, b, after, &what);
+        }
+    }
+}
+
+/// Inside one project both names are there already: nothing is touched, also after the person
+/// emptied the field.
+#[test]
+fn a_paste_never_states_anything_between_names_the_project_has() {
+    let mut d = drawing();
+    let clip = copied(&d);
+    let id = id_of(d.doc.project(), "L5").unwrap();
+    d.doc
+        .transact("Empty", |tx| novo_sim::same::state(tx, id, None))
+        .unwrap();
+    let page = d.page;
+    d.doc
+        .transact("Paste", |tx| {
+            paste(
+                tx,
+                &clip,
+                page,
+                Point::new(0.0, 60.0),
+                TagMode::NextFree,
+                "drawing",
+            )
+            .map(drop)
+        })
+        .unwrap();
+    assert!(novo_sim::same::statements(d.doc.project()).is_empty());
+    assert!(shorts(d.doc.project()));
+}
+
+#[test]
+fn a_cut_and_pasted_feed_has_to_be_stated_again() {
+    let mut d = drawing();
+    let (page, a, b) = (d.page, d.a, d.b);
+    let clip = Clip::capture(d.doc.project(), &[AnyId::Symbol(b)], "drawing", true).unwrap();
+    d.doc
+        .transact("Cut", |tx| edit::delete(tx, &[AnyId::Symbol(b)]))
+        .unwrap();
+    let before: BTreeSet<SymbolId> = d.doc.project().symbols().map(|s| s.id).collect();
+    d.doc
+        .transact("Paste", |tx| {
+            paste(
+                tx,
+                &clip,
+                page,
+                Point::new(0.0, 0.0),
+                TagMode::Keep,
+                "drawing",
+            )?;
+            let new = tx
+                .project()
+                .symbols()
+                .map(|s| s.id)
+                .find(|s| !before.contains(s))
+                .unwrap();
+            tx.connect(Endpoint::pin(a, 0), Endpoint::pin(new, 0))
+                .map(drop)
+        })
+        .unwrap();
+    let new = d.doc.project().symbols().map(|s| s.id).max().unwrap();
+    expect(&d.doc, a, new, After::Dead, "cut and paste");
+}
+
+#[test]
+fn the_default_crane_as_built_has_no_statement_that_is_not_followed() {
+    let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let example =
+        novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+            .unwrap();
+    let mut doc = Document::new(Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &example.spec).unwrap();
+    let project = doc.project().clone();
+    let all = novo_sim::same::statements(&project);
+    assert!(all.len() >= 10, "{}", all.len());
+    let dead: Vec<_> = all.iter().filter(|s| s.holds.is_err()).collect();
+    assert!(dead.is_empty(), "{dead:?}");
+}

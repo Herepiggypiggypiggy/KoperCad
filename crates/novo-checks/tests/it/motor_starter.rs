@@ -329,6 +329,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::DeadSafetyOutput,
         // Needs an incoming rating stated in the project; see tests/incoming_supply.
         ProblemKind::IncomingSupply,
+        // Needs a statement that is no longer followed; see novo-tests tests/same_conductor_walk.
+        ProblemKind::SameConductor,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.
