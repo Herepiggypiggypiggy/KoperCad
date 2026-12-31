@@ -522,7 +522,7 @@ fn autotransformer_starter() -> Result<MacroFile> {
             s.wire_via(
                 Endpoint::pin(k2c, 0),
                 Endpoint::pin(k5c, 0),
-                &[(188.0, 228.0), (236.0, 228.0)],
+                &[(188.0, 236.0), (236.0, 236.0)],
             )?;
             s.wire((k2i, 1), (k5i, 0))?;
             s.wire((k5i, 1), (k1c, 0))?;
