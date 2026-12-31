@@ -505,9 +505,16 @@ impl NovoApp {
         let cards = self.addon_cards();
         let usual = addons::card_height(view.height());
         let jump_top = self.learn.addon_jump == Some(0);
+        // The arrow's strip is left free under the scrolled page.
+        let strip = if cards.is_empty() {
+            0.0
+        } else {
+            addons::ARROW_H
+        };
         let out = egui::ScrollArea::vertical()
             .id_salt("learn_home")
             .auto_shrink([false, false])
+            .max_height(view.height() - strip)
             .show(ui, |ui| {
                 // The glow of the polished tile reaches above the page's first line.
                 if ui.clip_rect().top() >= view.top() - 1.0 && ui.cursor().top() >= view.top() - 1.0
@@ -530,7 +537,7 @@ impl NovoApp {
                 let tile_w = ((width - 3.0 * gap) / 4.0).clamp(150.0, 330.0);
                 let card_h = self.addon_card_height(ui, &cards, tile_w, usual);
                 let row = addons::band_height(card_h);
-                let (page, tall) = addons::first_screen(view.height(), card_h);
+                let (page, tall) = addons::first_screen(view.height() - strip, card_h);
                 let area = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(width, page));
                 let total = 4.0 * tile_w + 3.0 * gap;
                 let left = area.left() + (area.width() - total) / 2.0;
@@ -612,7 +619,7 @@ impl NovoApp {
         let (open, first_row_top, card_h) = out.inner;
         self.addon_arrow(
             ui,
-            out.inner_rect,
+            out.inner_rect.with_max_y(out.inner_rect.bottom() + strip),
             shown,
             first_row_top,
             card_h,
