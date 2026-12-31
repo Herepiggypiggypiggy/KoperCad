@@ -68,6 +68,20 @@ pub struct ProjectFile {
     path: PathBuf,
 }
 
+/// A copy of `source` in memory. One step, not `run_to_completion`: that one
+/// retries for as long as another program holds the file, and the window would
+/// hang with it.
+fn copy_to_memory(source: &Connection, path: &Path) -> Result<Connection> {
+    let mut memory = Connection::open_in_memory()?;
+    // rusqlite refuses -1 ("all pages") here; one step of any realistic file
+    // size copies everything.
+    let step = rusqlite::backup::Backup::new(source, &mut memory)?.step(i32::MAX)?;
+    if step != rusqlite::backup::StepResult::Done {
+        return Err(StorageError::Locked(path.to_owned()));
+    }
+    Ok(memory)
+}
+
 impl ProjectFile {
     /// Writes `project` to a new file at `path`, replacing any file there.
     ///
@@ -130,14 +144,7 @@ impl ProjectFile {
     /// stays open on the file. Changes to it are never written there.
     pub fn read_to_memory(path: impl AsRef<Path>) -> Result<ProjectFile> {
         let mut file = Self::read_only(path)?;
-        let mut memory = Connection::open_in_memory()?;
-        // One step, not `run_to_completion`: that one retries for as long as
-        // another program holds the file, and the window would hang with it.
-        let step = rusqlite::backup::Backup::new(&file.conn, &mut memory)?.step(i32::MAX)?;
-        if step != rusqlite::backup::StepResult::Done {
-            return Err(StorageError::Locked(file.path));
-        }
-        file.conn = memory;
+        file.conn = copy_to_memory(&file.conn, &file.path)?;
         Ok(file)
     }
 
@@ -184,14 +191,7 @@ impl ProjectFile {
             .map_err(|e| blocked_by_other(&e, path).unwrap_or(e.into()))?;
         let version = check_existing(&conn, path, schema::SCHEMA_VERSION)?;
         let conn = if version < schema::SCHEMA_VERSION || !schema::has_side_tables(&conn)? {
-            let mut memory = Connection::open_in_memory()?;
-            // rusqlite refuses -1 ("all pages") here; one step of any
-            // realistic file size copies everything.
-            rusqlite::backup::Backup::new(&conn, &mut memory)?.run_to_completion(
-                i32::MAX,
-                Duration::ZERO,
-                None,
-            )?;
+            let mut memory = copy_to_memory(&conn, path)?;
             schema::migrate(&mut memory, path, MIGRATIONS, false)?;
             schema::restore_side_tables(&memory)?;
             memory
