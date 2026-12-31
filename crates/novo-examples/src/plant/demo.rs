@@ -1100,3 +1100,42 @@ mod tests {
         assert_eq!(run(), run());
     }
 }
+
+#[cfg(test)]
+mod hold_tests {
+    use super::*;
+
+    /// One press must start one action: every plant, every momentary button, after the other buttons were pressed once.
+    #[test]
+    fn a_button_held_for_two_seconds_does_the_same_as_a_press() {
+        for kind in DemoKind::ALL {
+            if kind == DemoKind::Custom {
+                continue;
+            }
+            let ops: Vec<Operator> = kind.build().operators().to_vec();
+            for op in ops.iter().filter(|o| o.momentary) {
+                let run = |hold: f64| {
+                    let mut sim = CoSim::new(kind).unwrap();
+                    sim.advance(1.0);
+                    for other in ops.iter().filter(|o| o.momentary) {
+                        sim.set_operator(other.address, true);
+                        sim.advance(0.2);
+                        sim.set_operator(other.address, false);
+                        sim.advance(3.0);
+                    }
+                    sim.set_operator(op.address, true);
+                    sim.advance(hold);
+                    sim.set_operator(op.address, false);
+                    sim.advance(240.0 - hold);
+                    sim.demo.status()
+                };
+                let (a, b) = (run(0.2), run(2.0));
+                assert_eq!(
+                    a, b,
+                    "{kind:?}: {} acts differently when it is held for 2 s than when it is pressed",
+                    op.label
+                );
+            }
+        }
+    }
+}

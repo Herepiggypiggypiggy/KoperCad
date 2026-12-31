@@ -59,22 +59,41 @@ pub(in crate::app) fn drawn_rest(
                 why: format!("safety relay {}", d.tag),
             });
         }
-        if key.ends_with("_nc") {
-            return Some(DrawnRest {
-                closed: true,
-                latching: false,
-                why: format!("normally closed contact {}", d.tag),
-            });
-        }
-        if key.ends_with("_no") || key.ends_with("/no") {
-            return Some(DrawnRest {
-                closed: false,
-                latching: false,
-                why: format!("normally open contact {}", d.tag),
-            });
+        match contact_rest(key) {
+            Some(true) => {
+                return Some(DrawnRest {
+                    closed: true,
+                    latching: false,
+                    why: format!("normally closed contact {}", d.tag),
+                });
+            }
+            Some(false) => {
+                return Some(DrawnRest {
+                    closed: false,
+                    latching: false,
+                    why: format!("normally open contact {}", d.tag),
+                });
+            }
+            None => {}
         }
     }
     None
+}
+
+/// Whether a symbol key is a contact that rests closed (`Some(true)`), open (`Some(false)`), or neither or not known
+/// (`None`: a changeover, or something that is not a contact). Looks at the words of the last part of the key:
+/// `nc`, `pushbutton_nc`, `nc_delay_on` and `position_nc` are normally closed, `no`, `no_delay_off` ... normally open;
+/// an emergency stop is a normally closed contact.
+pub(in crate::app) fn contact_rest(key: &str) -> Option<bool> {
+    let last = key.rsplit('/').next().unwrap_or(key);
+    let words: Vec<&str> = last.split('_').collect();
+    if words.contains(&"nc") || last == "emergency_stop" {
+        Some(true)
+    } else if words.contains(&"no") {
+        Some(false)
+    } else {
+        None
+    }
 }
 
 /// The program a plant from the I/O list starts with: the plant is only the field side, the program is the learner's.
@@ -190,11 +209,18 @@ impl PlantRun {
             .collect();
         self.io_rows = rows.to_vec();
         self.io_user.clear();
-        self.rebuild_from_io();
+        self.rebuild_from_io(true);
+    }
+
+    /// The rest-state list belongs to the plant built from the I/O list, so it shows on Your own plant only.
+    fn io_list_visible(&self) -> bool {
+        self.kind == DemoKind::Custom && !self.io_rests.is_empty()
     }
 
     /// Builds the plant again from the remembered rows, hints and the user's rest states.
-    fn rebuild_from_io(&mut self) {
+    /// `first`: the plant is picked and gets the starter program; later rebuilds (a rest state ticked in the list)
+    /// keep the program text the user has written.
+    fn rebuild_from_io(&mut self, first: bool) {
         use novo_examples::plant::from_io::{Gap, from_io_list_with};
         let line = |g: &Gap| {
             let place = [g.station.as_str(), g.card_tag.as_str(), g.signal.as_str()]
@@ -213,9 +239,11 @@ impl PlantRun {
             move |r: &novo_plc::IoRow| r.address.as_ref().and_then(|a| hints.get(a).cloned());
         match from_io_list_with(&self.io_rows, &drawn, &self.io_user) {
             Ok(built) => {
-                self.pick(DemoKind::Custom);
+                if first {
+                    self.pick(DemoKind::Custom);
+                    self.text = IO_STARTER_PROGRAM.to_owned();
+                }
                 self.blocks = built.text;
-                self.text = IO_STARTER_PROGRAM.to_owned();
                 self.io_notes = built.gaps.iter().map(line).collect();
                 self.io_rests = built.rests;
                 self.start();
@@ -467,7 +495,7 @@ impl NovoApp {
                     {
                         p.io_request = true;
                     }
-                    if !p.io_rests.is_empty() {
+                    if p.io_list_visible() {
                         let guessed = p.io_rests.iter().filter(|r| r.safety_unknown).count();
                         let title = if guessed > 0 {
                             format!("Rest state of the inputs, {guessed} to check")
@@ -479,7 +507,7 @@ impl NovoApp {
                             .id_salt("plant-io-rests")
                             .default_open(guessed > 0)
                             .show(ui, |ui| {
-                                ui.weak("A normally closed contact reads TRUE at rest. Where the drawing does not say, the input is assumed normally open: set it here.");
+                                ui.weak("A normally closed contact reads TRUE at rest. Where the drawing does not say, the input is assumed normally open: set it here. Changing one rebuilds the plant blocks from the list and keeps your program.");
                                 for r in &p.io_rests {
                                     ui.horizontal_wrapped(|ui| {
                                         let mut closed = r.closed;
@@ -503,7 +531,7 @@ impl NovoApp {
                             });
                         if let Some((address, closed)) = changed {
                             p.io_user.insert(address, closed);
-                            p.rebuild_from_io();
+                            p.rebuild_from_io(false);
                         }
                     }
                     if !p.io_notes.is_empty() {
@@ -867,11 +895,87 @@ mod tests {
             .address
             .clone();
         p.io_user.insert(start.clone(), true);
-        p.rebuild_from_io();
+        p.rebuild_from_io(false);
         let r = p.io_rests.iter().find(|r| r.address == start).unwrap();
         assert!(r.closed);
         assert_eq!(r.source, novo_examples::plant::from_io::RestSource::User);
         assert!(p.sim.as_ref().unwrap().inputs().bool_at(&start));
+    }
+
+    #[test]
+    fn every_contact_symbol_of_the_library_that_is_nc_or_no_gives_its_rest_state() {
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let mut seen = 0;
+        for sym in library.iter() {
+            let last = sym.id.rsplit('/').next().unwrap();
+            let words: Vec<&str> = last.split('_').collect();
+            let expect = if words.contains(&"nc") {
+                Some(true)
+            } else if words.contains(&"no") {
+                Some(false)
+            } else {
+                None
+            };
+            if expect.is_some() {
+                seen += 1;
+            }
+            assert_eq!(
+                contact_rest(&sym.id),
+                expect.or(if last == "emergency_stop" {
+                    Some(true)
+                } else {
+                    None
+                }),
+                "{}",
+                sym.id
+            );
+        }
+        assert!(seen > 30, "{seen} contact symbols walked");
+        // The ones the review named.
+        for key in [
+            "iec/contacts/nc",
+            "iec/contacts/nc_delay_on",
+            "iec/contacts/nc_delay_off",
+        ] {
+            assert_eq!(contact_rest(key), Some(true), "{key}");
+        }
+        for key in [
+            "iec/contacts/no",
+            "iec/contacts/no_delay_on",
+            "iec/contacts/no_delay_off",
+        ] {
+            assert_eq!(contact_rest(key), Some(false), "{key}");
+        }
+        assert_eq!(contact_rest("iec/contacts/changeover"), None);
+    }
+
+    #[test]
+    fn a_rest_state_ticked_in_the_list_keeps_the_learners_program_and_the_list_shows_only_on_your_own_plant()
+     {
+        let mut doc = crate::backend::new_document("PLC cabinet").unwrap();
+        novo_examples::gallery::plc::build_plc_example(&mut doc).unwrap();
+        let project = doc.into_project();
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
+        let mut p = PlantRun::default();
+        let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+        p.use_io_rows(&rows, hints);
+        assert!(p.io_list_visible());
+        p.text = "(* the learner's own program *)\n".to_owned();
+        let start = p
+            .io_rests
+            .iter()
+            .find(|r| r.signal == "Start")
+            .unwrap()
+            .address
+            .clone();
+        p.io_user.insert(start, true);
+        p.rebuild_from_io(false);
+        assert_eq!(p.text, "(* the learner's own program *)\n");
+        assert!(p.io_list_visible());
+        // On another plant's tab the list is gone, and picking back does not bring the old list's plant with it.
+        p.pick(DemoKind::SortingConveyor);
+        assert!(!p.io_list_visible());
     }
 
     #[test]

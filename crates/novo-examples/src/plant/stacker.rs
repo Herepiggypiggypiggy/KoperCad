@@ -54,6 +54,7 @@ VAR
     job     : INT;
     step    : INT;
     want    : BOOL;
+    fetch_edge : R_TRIG;
     in_pos  : BOOL;
     pos_ok  : TON;
 END_VAR
@@ -87,7 +88,8 @@ in_pos := ex < 0.02 AND ex > -0.02 AND ey < 0.012 AND ey > -0.012;
 pos_ok(IN := in_pos AND (step = 1 OR step = 3 OR step = 5 OR step = 7), PT := T#500ms);
 
 (* A Retrieve pressed while the crane is busy is remembered until it can be taken up. *)
-IF fetch AND NOT dock THEN
+fetch_edge(CLK := fetch);
+IF fetch_edge.Q AND NOT dock THEN
     want := TRUE;
 END_IF;
 IF stored = 0 THEN
@@ -1013,6 +1015,24 @@ mod tests {
         // And the dock is free for the next Store.
         press(&mut sim, "%IX1.0");
         sim.advance(80.0);
+        assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
+    }
+
+    #[test]
+    fn one_press_of_retrieve_ships_exactly_one_pallet_of_three() {
+        let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+        sim.advance(0.5);
+        for _ in 0..3 {
+            press(&mut sim, "%IX1.0");
+            sim.advance(90.0);
+        }
+        assert_eq!(get(&sim, "In the racks"), "3", "{:?}", sim.demo.status());
+        // A press held for 0.3 s must not order a second pallet when the first has left the rack.
+        sim.set_operator("%IX1.1", true);
+        sim.advance(0.3);
+        sim.set_operator("%IX1.1", false);
+        sim.advance(250.0);
+        assert_eq!(get(&sim, "Shipped"), "1", "{:?}", sim.demo.status());
         assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
     }
 
