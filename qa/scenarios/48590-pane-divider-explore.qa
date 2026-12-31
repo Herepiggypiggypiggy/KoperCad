@@ -1,0 +1,85 @@
+@title Pane dividers (1366): drag by hand in the overload lesson, at the step Run the motor again
+@sizes 1366x768
+@area Learn
+@auto_next
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The overload relay
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+key shift+l
+wait 20
+shot 02-live-on
+check_layout
+click_sheet 40 136
+wait 20
+shot 03-running
+check_layout
+# The start step waits for Next before the overload trips.
+click_text "Next"
+wait 20
+shot 04-tripped
+check_layout
+click_text "Next"
+wait 20
+shot 05-restart
+check_layout
+click_sheet 40 136
+wait 15
+shot 06-restart-pressed
+click_text "Next"
+wait 20
+shot 07-find
+check_layout
+click_sheet 31 168
+wait 20
+shot 08-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 09-defects
+check_layout
+# The card is found by its field, not by fixed positions, which go stale as cards change.
+click_anchor defects.guess
+wait 10
+text -F2
+wait 10
+shot 09c-chosen
+click_text "Repair this device"
+wait 20
+
+shot 10-repaired
+click 1062 630
+wait 12
+shot 20-live-open
+click 1062 659
+wait 12
+shot 21-inspector-open
+# Inspector's lower edge: 150 up (the pane is smaller than its content, it scrolls), then back down.
+drag 1200 673 1200 523 12
+wait 12
+shot 30-inspector-up
+scroll 1200 500 -600
+wait 6
+shot 31-inspector-scrolled-to-last-line
+drag 1200 523 1200 673 12
+wait 12
+shot 32-inspector-down
+# The Learn card's lower edge: 100 down.
+drag 1200 374 1200 474 12
+wait 12
+shot 33-card-down
+move 1200 477
+wait 3
+shot 34-card-down-pointer
