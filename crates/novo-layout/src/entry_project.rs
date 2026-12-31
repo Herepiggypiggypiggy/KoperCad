@@ -283,7 +283,9 @@ pub fn propose_entries(
     } else {
         0.0
     };
-    let crowded = existing.iter().any(|e| e.side == Side::Bottom);
+    let crowded = existing
+        .iter()
+        .any(|e| matches!(e.side, Side::Bottom | Side::Floor));
     let mut names = existing.clone();
     let mut out = Vec::new();
     for (i, c) in rest.into_iter().enumerate() {
@@ -342,7 +344,7 @@ fn clear_x(x: f64, size: Size, taken: &[Entry], width: f64) -> f64 {
     let free = |at: f64| {
         taken
             .iter()
-            .filter(|e| e.side == Side::Bottom)
+            .filter(|e| matches!(e.side, Side::Bottom | Side::Floor))
             .all(|e| (at - e.x).abs() >= (nut(size) + nut(e.size)) / 2.0 + NUT_GAP_MM)
     };
     if free(x) {
