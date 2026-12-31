@@ -86,7 +86,8 @@ fn differences(original: &CatalogPart, candidate: &CatalogPart) -> (Vec<String>,
             }
             continue;
         };
-        if other == value {
+        // 16 and 16.0 are the same value.
+        if other == value || number(value).is_some_and(|a| number(other) == Some(a)) {
             continue;
         }
         let more = AT_LEAST.contains(&key.as_str())
@@ -137,10 +138,88 @@ fn io_kind(part: &CatalogPart) -> (bool, bool, bool) {
     )
 }
 
-/// Whether the data says enough for a part to be offered as equal: a PLC module needs the
-/// same direction and kind of channels, and an overload relay is never matched by data,
-/// because it has to plug onto its contactor.
+/// Words of a description that change the job however equal the numbers are: what a conductor
+/// or a device protects, its colour, how it trips and what it speaks.
+const DECIDING_WORDS: &[&str] = &[
+    "pe",
+    "n",
+    "protective",
+    "earth",
+    "ground",
+    "neutral",
+    "emergency",
+    "safety",
+    "residual",
+    "gray",
+    "grey",
+    "blue",
+    "green",
+    "yellow",
+    "red",
+    "black",
+    "white",
+    "orange",
+    "profibus",
+    "profinet",
+    "canopen",
+    "ethercat",
+    "devicenet",
+    "modbus",
+    "siren",
+    "horn",
+    "flash",
+    "beacon",
+    "buzzer",
+    "fuse",
+    "disconnect",
+    "no",
+    "nc",
+];
+
+/// The words that decide the job, a trip curve (C16), a thread or gland size (M12, PG11) and a
+/// "type" letter: two parts must say the same ones.
+fn marks(part: &CatalogPart) -> std::collections::BTreeSet<String> {
+    let mut words: Vec<String> = part
+        .description
+        .replace(&part.order_number, " ")
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_owned)
+        .collect();
+    // "Type A" and "type AC" residual current devices: the letters after "type" decide.
+    for i in 1..words.len() {
+        if words[i - 1] == "type" {
+            words[i] = format!("type {}", words[i]);
+        }
+    }
+    words
+        .into_iter()
+        .filter(|w| w.starts_with("type ") || is_size(w) || DECIDING_WORDS.contains(&w.as_str()))
+        .collect()
+}
+
+/// A trip curve with its current (B16, C6) or a thread size (M12, PG11).
+fn is_size(word: &str) -> bool {
+    ["pg", "b", "c", "d", "k", "z", "m"].iter().any(|start| {
+        word.strip_prefix(start)
+            .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
+    })
+}
+
+/// Whether the data says enough for a part to be offered as equal. It does not when the part's
+/// function is not stated or one value alone decides: an earth terminal and a plain one both
+/// state only a cross section. A PLC module needs the same direction and kind of channels, and
+/// an overload relay is never matched by data, because it has to plug onto its contactor.
 fn may_match_by_data(original: &CatalogPart, candidate: &CatalogPart) -> bool {
+    let decides = original
+        .data
+        .keys()
+        .filter(|k| !INFORMATION.contains(&k.as_str()))
+        .count();
+    if original.function.trim().is_empty() || decides < 2 || marks(original) != marks(candidate) {
+        return false;
+    }
     let words = format!("{} {}", original.function, original.description).to_lowercase();
     if words.contains("overload relay") {
         return false;
@@ -165,11 +244,6 @@ pub fn stand_ins<'c>(
     limit: usize,
 ) -> Vec<StandIn<'c>> {
     let own = PartKey::new(&original.manufacturer, &original.order_number);
-    let decides = original
-        .data
-        .keys()
-        .filter(|k| !INFORMATION.contains(&k.as_str()))
-        .count();
     let mut out: Vec<StandIn<'c>> = catalog
         .parts()
         .iter()
@@ -187,8 +261,7 @@ pub fn stand_ins<'c>(
                 Why::SameData
             };
             let (notes, fits) = differences(original, part);
-            let by_data = decides > 0
-                && fits
+            let by_data = fits
                 && same_job(original, part)
                 && may_match_by_data(original, part)
                 && part.lifecycle != Lifecycle::Discontinued;
@@ -196,10 +269,20 @@ pub fn stand_ins<'c>(
         })
         .collect();
     out.sort_by(|a, b| {
-        let price = |s: &StandIn<'_>| s.part.price.as_ref().map_or(f64::MAX, |p| p.amount);
+        // Per piece, and another currency after the old part's: the amounts do not compare.
+        let currency = original.price.as_ref().map(|p| p.currency.clone());
+        let price = |s: &StandIn<'_>| {
+            s.part.price.as_ref().map_or((true, f64::MAX), |p| {
+                (
+                    currency.as_ref().is_some_and(|c| *c != p.currency),
+                    p.each(),
+                )
+            })
+        };
         (a.why, a.part.manufacturer != original.manufacturer)
             .cmp(&(b.why, b.part.manufacturer != original.manufacturer))
-            .then_with(|| price(a).total_cmp(&price(b)))
+            .then_with(|| price(a).0.cmp(&price(b).0))
+            .then_with(|| price(a).1.total_cmp(&price(b).1))
             .then_with(|| a.part.order_number.cmp(&b.part.order_number))
     });
     out.truncate(limit);
@@ -269,10 +352,13 @@ mod tests {
 
     #[test]
     fn a_value_only_the_candidate_states_is_not_counted_as_equal() {
-        let old = part("bus", &[("shielded", 1)]);
+        let old = part("bus", &[("shielded", 1), ("poles", 2)]);
         let mut catalog = Catalog::new();
         catalog.upsert(old.clone());
-        catalog.upsert(part("control", &[("shielded", 1), ("cores", 4)]));
+        catalog.upsert(part(
+            "control",
+            &[("shielded", 1), ("poles", 2), ("cores", 4)],
+        ));
         assert!(stand_ins(&catalog, &old, 10).is_empty());
     }
 
@@ -308,6 +394,44 @@ mod tests {
                 .iter()
                 .all(|s| s.why != Why::SameData)
         );
+    }
+
+    #[test]
+    fn nothing_shipped_is_offered_by_data_across_jobs() {
+        let mut catalog = Catalog::starter();
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+        for pack in std::fs::read_dir(root).unwrap() {
+            let parts = pack.unwrap().path().join("pack/data/parts");
+            for file in std::fs::read_dir(parts).into_iter().flatten() {
+                let file = file.unwrap().path();
+                if !file.to_string_lossy().ends_with(".parts.toml") {
+                    continue;
+                }
+                let text = std::fs::read_to_string(file).unwrap();
+                for part in crate::parse_parts_file(&text).unwrap() {
+                    catalog.upsert(part);
+                }
+            }
+        }
+        let by_order = |order: &str| {
+            catalog
+                .parts()
+                .iter()
+                .find(|p| p.order_number == order)
+                .unwrap()
+        };
+        // An earth terminal, a plain one, and a sensor with another thread.
+        for order in ["2002-1207", "2002-1201", "1010000000", "IFS298"] {
+            let found = stand_ins(&catalog, by_order(order), 50);
+            assert!(found.iter().all(|s| s.why != Why::SameData), "{order}");
+        }
+        for old in catalog.parts().iter().filter(|p| !p.function.is_empty()) {
+            for s in stand_ins(&catalog, old, 50) {
+                if s.why == Why::SameData {
+                    assert_eq!(marks(old), marks(s.part), "{}", old.order_number);
+                }
+            }
+        }
     }
 
     #[test]

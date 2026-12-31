@@ -19,6 +19,8 @@ pub(crate) struct PartsCompare {
     pub(crate) query: String,
     pub(crate) picked: Vec<PartKey>,
     only_differences: bool,
+    /// Selected devices' parts that the catalog lacks: they take no column.
+    unknown: Vec<String>,
     /// Puts the cursor in the search field when the window opens.
     focus: u8,
 }
@@ -53,6 +55,7 @@ impl NovoApp {
             query: String::new(),
             picked: Vec::new(),
             only_differences: false,
+            unknown: Vec::new(),
             focus: FOCUS_FRAMES,
         };
         let selected = self.selection();
@@ -64,7 +67,15 @@ impl NovoApp {
                     .flat_map(|d| &d.parts)
                     .filter_map(|id| project.part(*id))
                 {
-                    win.add(PartKey::of_model(part));
+                    let key = PartKey::of_model(part);
+                    if win.catalog.get(&key).is_some() {
+                        win.add(key);
+                        continue;
+                    }
+                    let name = format!("{} {}", part.manufacturer, part.order_number);
+                    if !win.unknown.contains(&name) {
+                        win.unknown.push(name);
+                    }
                 }
             }
         }
@@ -119,6 +130,14 @@ fn body(ui: &mut egui::Ui, win: &mut PartsCompare) {
                 add = Some(key_of(part));
             }
         }
+    }
+    for name in &win.unknown {
+        ui.weak(format!(
+            "{name} is not in the parts catalog, so it cannot be compared."
+        ));
+    }
+    if win.picked.len() >= MAX_PARTS {
+        ui.weak("Four parts is the most. Remove one to add another.");
     }
     ui.separator();
     let mut only = win.only_differences;

@@ -22,7 +22,8 @@ impl NovoApp {
             return None;
         }
         let path = self.bench_path("spare parts", "csv")?;
-        let what = format!("spare parts list ({} part types)", lines.len());
+        let types = if lines.len() == 1 { "type" } else { "types" };
+        let what = format!("spare parts list ({} part {types})", lines.len());
         self.bench_write(
             "export.spares",
             &path,

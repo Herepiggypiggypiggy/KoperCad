@@ -21,6 +21,17 @@ wait 12
 shot 03-two-parts
 expect "Order number"
 check_layout
+text "safety relay"
+wait 12
+click_text "Add Pilz" Button
+wait 8
+text "motor circuit breaker"
+wait 12
+click_text "Add Schneider" Button
+wait 12
+expect "Four parts is the most"
+shot 05-four-parts
+check_layout
 click_text "Only the differences"
 wait 16
 shot 04-differences

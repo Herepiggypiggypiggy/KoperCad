@@ -5,7 +5,7 @@
 //! "alternatives". With a device selected, its part is already chosen when it opens.
 
 use eframe::egui;
-use novo_parts::{Catalog, CatalogPart, PartKey, Users, stand_ins, swap_part, users_of};
+use novo_parts::{Catalog, CatalogPart, PartKey, Users, Why, stand_ins, swap_part, users_of};
 
 use super::{Level, NovoApp};
 
@@ -21,6 +21,18 @@ pub(crate) struct PartsAlternatives {
     pub(crate) part: Option<PartKey>,
     /// Puts the cursor in the search field when the window opens without a part.
     focus: u8,
+    /// The stand-ins for the chosen part. The search reads the whole catalog, so it runs
+    /// once per choice and not in every frame.
+    found: Option<(PartKey, Vec<Found>)>,
+    /// A selected device's part that the catalog lacks, so nothing could be chosen.
+    unknown: Option<String>,
+}
+
+/// A stand-in kept between frames.
+struct Found {
+    part: CatalogPart,
+    why: Why,
+    notes: Vec<String>,
 }
 
 impl PartsAlternatives {
@@ -42,6 +54,7 @@ impl NovoApp {
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
         let selected = self.selection();
+        let mut unknown = None;
         let part = self.backend.document().and_then(|d| {
             let project = d.project();
             crate::app::part_picker::selected_devices(project, &selected)
@@ -49,8 +62,14 @@ impl NovoApp {
                 .filter_map(|id| project.device(id))
                 .flat_map(|d| &d.parts)
                 .filter_map(|id| project.part(*id))
-                .map(PartKey::of_model)
-                .find(|k| catalog.get(k).is_some())
+                .find_map(|p| {
+                    let key = PartKey::of_model(p);
+                    if catalog.get(&key).is_some() {
+                        return Some(key);
+                    }
+                    unknown = Some(format!("{} {}", p.manufacturer, p.order_number));
+                    None
+                })
         });
         let focus = if part.is_none() { FOCUS_FRAMES } else { 0 };
         self.wb.parts_alternatives = Some(PartsAlternatives {
@@ -58,6 +77,8 @@ impl NovoApp {
             query: String::new(),
             part,
             focus,
+            found: None,
+            unknown,
         });
     }
 
@@ -140,6 +161,7 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: Users, swap: &mut
         }
     }
     ui.separator();
+    let mut found = win.found.take();
     if let Some(original) = win.chosen() {
         ui.strong(format!(
             "{} {}  {}",
@@ -151,15 +173,26 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: Users, swap: &mut
         });
         ui.add_space(6.0);
         let old = PartKey::new(&original.manufacturer, &original.order_number);
-        let found = stand_ins(&win.catalog, original, STAND_INS);
-        if found.is_empty() {
+        if found.as_ref().is_none_or(|(key, _)| *key != old) {
+            let list = stand_ins(&win.catalog, original, STAND_INS)
+                .into_iter()
+                .map(|s| Found {
+                    part: s.part.clone(),
+                    why: s.why,
+                    notes: s.notes,
+                })
+                .collect();
+            found = Some((old.clone(), list));
+        }
+        let list: &[Found] = found.as_ref().map_or(&[], |(_, list)| list);
+        if list.is_empty() {
             ui.label("Nothing in the catalog can be shown to stand in for it.");
             ui.weak("Import the maker's price list or add the replacement to the part's data.");
         }
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                for s in found {
+                for s in list {
                     ui.strong(format!(
                         "{} {}  {}",
                         s.part.manufacturer, s.part.order_number, s.part.description
@@ -182,8 +215,14 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: Users, swap: &mut
                 }
             });
     } else if win.query.trim().is_empty() {
-        ui.weak("No part chosen yet.");
+        match &win.unknown {
+            Some(name) => ui.weak(format!(
+                "{name} is not in the parts catalog, so no alternatives can be looked up. Search for a part instead."
+            )),
+            None => ui.weak("No part chosen yet."),
+        };
     }
+    win.found = found;
     if let Some(key) = pick {
         win.part = Some(key);
         win.query.clear();

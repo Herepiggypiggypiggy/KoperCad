@@ -339,7 +339,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "vervanger",
             "opvolger",
             "niet leverbaar",
-            "uit voorraad",
+            "niet op voorraad",
             "vervallen",
         ],
     ),
