@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use novo_core::Document;
 use novo_examples::lineup::{MachinePanel, MachineSignal, MachineSupply};
-use novo_site::interface::{Direction, PortSpec, SafetyFunction};
+use novo_site::interface::{Direction, PortSpec, SafeState, SafetyFunction, SignalForm};
 use novo_site::model::{Instance, InstanceId, Site};
 use novo_site::report::Ratings;
 
@@ -34,6 +34,7 @@ fn panel(site: &Site, ratings: &Ratings, inst: &Instance) -> Option<MachinePanel
         .map(|p| MachineSignal {
             name: p.name.clone(),
             from_machine: p.direction == Direction::Out,
+            analog: matches!(&p.spec, PortSpec::Signal(s) if s.form == SignalForm::Analog),
         })
         .collect();
     let has = |function: SafetyFunction| {
@@ -41,6 +42,32 @@ fn panel(site: &Site, ratings: &Ratings, inst: &Instance) -> Option<MachinePanel
             .iter()
             .any(|p| matches!(&p.spec, PortSpec::Safety(s) if s.function == function))
     };
+    // Everything asked for that the pages below do not carry.
+    let mut left_out = Vec::new();
+    for p in &d.ports {
+        match &p.spec {
+            PortSpec::Signal(_) | PortSpec::Interlock(_) if p.direction == Direction::Both => {
+                left_out.push(format!("{} (both directions)", p.name));
+            }
+            PortSpec::Bus(_) => left_out.push(format!("{} (field bus cable)", p.name)),
+            PortSpec::Safety(s) => {
+                if !matches!(
+                    s.function,
+                    SafetyFunction::EStop
+                        | SafetyFunction::LightCurtain
+                        | SafetyFunction::GuardDoor
+                ) {
+                    left_out.push(format!("{} (safety function)", p.name));
+                } else if s.safe_state == SafeState::Ss1 {
+                    left_out.push(format!(
+                        "{}: SS1 ramp-down, the supply is cut at once",
+                        p.name
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
     Some(MachinePanel {
         id: "machine-panel".to_owned(),
         name: inst.name.clone(),
@@ -60,6 +87,8 @@ fn panel(site: &Site, ratings: &Ratings, inst: &Instance) -> Option<MachinePanel
         signals,
         emergency_stop: has(SafetyFunction::EStop),
         light_curtain: has(SafetyFunction::LightCurtain),
+        guard_door: has(SafetyFunction::GuardDoor),
+        left_out,
     })
 }
 
@@ -69,6 +98,21 @@ pub(super) fn plan(site: &Site, ratings: &Ratings) -> BTreeMap<InstanceId, Machi
         .values()
         .filter(|i| i.wizard.get("generator").is_some_and(|g| draws_panel(g)))
         .filter_map(|i| Some((i.id, panel(site, ratings, i)?)))
+        .collect()
+}
+
+/// What the panels of the site do not draw, one line per machine.
+pub(super) fn left_out(site: &Site, ratings: &Ratings) -> Vec<String> {
+    plan(site, ratings)
+        .values()
+        .filter(|p| !p.left_out.is_empty())
+        .map(|p| {
+            format!(
+                "{}: the panel does not draw {}",
+                p.name,
+                p.left_out.join("; ")
+            )
+        })
         .collect()
 }
 

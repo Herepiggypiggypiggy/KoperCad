@@ -57,4 +57,34 @@ wait 10
 click 126 325
 wait 20
 shot panel-signals
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Light curtain
+wait 10
+click 126 325
+wait 20
+shot panel-curtain
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Guard door
+wait 10
+click 126 325
+wait 20
+shot panel-guard
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Machine supply
+wait 10
+click 126 385
+wait 20
+shot panel-supply-one-phase
 check_layout

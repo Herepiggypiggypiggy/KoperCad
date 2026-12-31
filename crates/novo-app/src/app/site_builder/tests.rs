@@ -1185,12 +1185,39 @@ fn every_packaging_module_of_the_conveyor_kit_has_a_panel_that_builds() {
             .unwrap()
             .wizard
             .insert("generator".to_owned(), "generate.packaging_cell".to_owned());
-        let ratings = novo_site::report::ratings_of([kit]);
+        let ratings = novo_site::report::ratings_of([kit.clone()]);
         let panels = super::panels::plan(&site, &ratings);
         let p = panels
             .get(&id)
             .unwrap_or_else(|| panic!("{name}: no panel"));
-        super::panels::build(p).unwrap_or_else(|e| panic!("{name}: {e}"));
+        // Every signal and safety port is on a page, or named as not drawn.
+        for port in &kit.ports {
+            use novo_site::interface::{PortSpec, SafetyFunction, SignalForm};
+            let on_a_page = match &port.spec {
+                PortSpec::Signal(spec) => p
+                    .signals
+                    .iter()
+                    .any(|s| s.name == port.name && s.analog == (spec.form == SignalForm::Analog)),
+                PortSpec::Interlock(_) => p.signals.iter().any(|s| s.name == port.name),
+                PortSpec::Safety(spec) => match spec.function {
+                    SafetyFunction::EStop => p.emergency_stop,
+                    SafetyFunction::LightCurtain => p.light_curtain,
+                    SafetyFunction::GuardDoor => p.guard_door,
+                    _ => false,
+                },
+                _ => continue,
+            };
+            let named = p.left_out.iter().any(|l| l.starts_with(&port.name));
+            assert!(on_a_page || named, "{name}: {} is dropped", port.name);
+        }
+        let doc = super::panels::build(p).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let warnings: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.severity != novo_checks::Severity::Info)
+            .map(|p| p.message)
+            .filter(|m| !m.ends_with("K5: S21 not connected"))
+            .collect();
+        assert_eq!(warnings, Vec::<String>::new(), "{name}");
     }
 }
 

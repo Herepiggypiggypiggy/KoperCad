@@ -322,6 +322,14 @@ impl NovoApp {
 
     /// Opens the window, or closes it and keeps what was drawn.
     pub(in crate::app) fn toggle_site_builder(&mut self) {
+        // The Start screen's card never closes the suite: an open window fills the screen.
+        if self.wb.engineering.site_builder_full
+            && let Some(win) = self.wb.engineering.site_builder.as_mut()
+        {
+            win.full = true;
+            self.wb.engineering.site_builder_full = false;
+            return;
+        }
         match self.wb.engineering.site_builder.take() {
             Some(win) => {
                 if win.dirty {

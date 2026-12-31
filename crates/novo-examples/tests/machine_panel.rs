@@ -22,10 +22,13 @@ fn panel(phases: u8, current_a: f64, signals: usize, stop: bool, curtain: bool) 
             .map(|i| MachineSignal {
                 name: format!("Signal {i}"),
                 from_machine: i % 2 == 0,
+                analog: i % 5 == 4,
             })
             .collect(),
         emergency_stop: stop,
         light_curtain: curtain,
+        guard_door: !curtain,
+        left_out: Vec::new(),
     }
 }
 

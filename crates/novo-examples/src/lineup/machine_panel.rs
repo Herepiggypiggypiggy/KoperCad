@@ -25,6 +25,8 @@ pub struct MachineSignal {
     pub name: String,
     /// True for a status the machine reports; false for a command the PLC gives.
     pub from_machine: bool,
+    /// True for a 4-20 mA or 0-10 V value: it runs straight through, never through a relay.
+    pub analog: bool,
 }
 
 /// What the panel is drawn from.
@@ -42,6 +44,10 @@ pub struct MachinePanel {
     pub signals: Vec<MachineSignal>,
     pub emergency_stop: bool,
     pub light_curtain: bool,
+    /// A two-channel guard door switch on its own safety relay, with a manual reset.
+    pub guard_door: bool,
+    /// What the machine asks for that the panel does not draw, in words.
+    pub left_out: Vec<String>,
 }
 
 /// The most signals one panel takes.
@@ -80,7 +86,8 @@ impl MachinePanel {
             })?;
         let mm2 = sizing::conductor_mm2(breaker_a)
             .ok_or_else(|| LineupError("no planning conductor for that breaker".into()))?;
-        let incomer = incomer_for(s.current_a + CONTROL_A)
+        // The main switch carries at least what the breaker behind it lets through.
+        let incomer = incomer_for((s.current_a + CONTROL_A).max(breaker_a))
             .ok_or_else(|| LineupError("the current is above the largest main switch".into()))?;
         Ok((incomer, Sized { breaker_a, mm2 }))
     }
@@ -130,7 +137,16 @@ impl MachinePanel {
         ));
 
         if self.emergency_stop {
-            safety::safety_area_keyed(&mut s, 1, &self.name, &format!("-{}", self.key));
+            let mirrors = [s.tag("K20"), s.tag("K21")];
+            safety::safety_area_mirrored(
+                &mut s,
+                1,
+                &self.name,
+                &format!("-{}", self.key),
+                &mirrors,
+            );
+        }
+        if self.emergency_stop || self.guard_door {
             s.properties.push((
                 "cog:safety-relay-2ch.cog.toml".into(),
                 include_str!("safety-relay-2ch.cog.toml").into(),
@@ -144,6 +160,9 @@ impl MachinePanel {
         if self.light_curtain {
             self.curtain_page(&mut s);
         }
+        if self.guard_door {
+            self.guard_page(&mut s);
+        }
         self.signal_pages(&mut s);
         field::pilots_on_the_door(&mut s);
 
@@ -152,9 +171,15 @@ impl MachinePanel {
             name: self.name.clone(),
             description: format!(
                 "Interface panel for {}: main switch, 24 V supply, safety-switched machine supply, \
-emergency stop, signals to the PLC through interface relays. The inside of the machine is its maker's. \
-Sizes and ratings are planning values (estimate), not a verified design.",
-                self.name
+emergency stop, signals to the PLC through interface relays (analog values straight through). \
+The inside of the machine is its maker's. Sizes, ratings and the {} m supply cable are planning \
+values (estimate), not a verified design.{}",
+                self.name,
+                self.supply.cable_m,
+                self.left_out
+                    .iter()
+                    .map(|l| format!(" Not drawn: {l}."))
+                    .collect::<String>()
             ),
             plant: self.plant.clone(),
             short_circuit_ka: self.short_circuit_ka,
@@ -179,7 +204,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             .map_err(|e| LineupError(format!("generated spec does not parse: {e}")))
     }
 
-    /// What the supply contactor's coil hangs on: the emergency stop's area supply, else 24 V.
+    /// Where the stop chain starts: the emergency stop's area supply, else 24 V.
     fn stop_supply(&self) -> String {
         if self.emergency_stop {
             format!("AREA1-{}.24V", self.key)
@@ -188,8 +213,44 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         }
     }
 
-    /// Breaker, safety contactor, terminals, cable and the machine as one load; the contactor's
-    /// coil with the stop chain in front of it and the supply-on lamp beside it.
+    /// The chain behind the light curtain's relay.
+    fn curtain_supply(&self) -> String {
+        if self.light_curtain {
+            format!("AREA9-{}.24V", self.key)
+        } else {
+            self.stop_supply()
+        }
+    }
+
+    /// What the supply contactors' coils hang on: the end of the stop chain.
+    fn coil_supply(&self) -> String {
+        if self.guard_door {
+            format!("AREA8-{}.24V", self.key)
+        } else {
+            self.curtain_supply()
+        }
+    }
+
+    /// The number of each supply contactor's auxiliary contact on the supply page: they are
+    /// numbered in the order drawn, and the emergency stop's relay page holds the first one.
+    fn lamp_contact(&self) -> u8 {
+        1 + u8::from(self.emergency_stop)
+    }
+
+    /// The reset loop of a stop relay: the mirror contacts of both supply contactors in series,
+    /// from `from` to `to`.
+    fn mirrors(s: &mut Draft, p: &str, x: f64, n: u8, from: String, to: String) {
+        let mut last = from;
+        for (i, k) in ["K20", "K21"].into_iter().enumerate() {
+            let m = s.sym(p, "iec/contacts/nc", (x, 40.0 + 24.0 * i as f64), s.tag(k));
+            s.wire(p, &last, &format!("{m}:{n}1"), 0.75, &[], None);
+            last = format!("{m}:{n}2");
+        }
+        s.wire(p, &last, &to, 0.75, &[], None);
+    }
+
+    /// Breaker, two safety contactors in series, terminals, cable and the machine as one load; the
+    /// coils with the stop chain in front of them and the supply-on lamp beside them.
     fn supply_page(&self, s: &mut Draft, z: &Sized) {
         let page = s.page("Machine supply");
         let p = page.as_str();
@@ -213,8 +274,9 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let x0 = 40.0;
         let strip = s.strip(4);
         let q = s.sym(p, breaker_symbol, (x0, 48.0), s.tag("Q1"));
-        let k = s.sym(p, contactor_symbol, (x0, 84.0), s.tag("K20"));
-        let load = s.sym(p, load_symbol, (x0, 160.0), format!("{}+FLD-E1", s.plant));
+        let k = s.sym(p, contactor_symbol, (x0, 76.0), s.tag("K20"));
+        let k2 = s.sym(p, contactor_symbol, (x0, 104.0), s.tag("K21"));
+        let load = s.sym(p, load_symbol, (x0, 180.0), format!("{}+FLD-E1", s.plant));
         let cable = format!("{}-W1", s.plant);
         let pots: Vec<&str> = if three {
             live.to_vec()
@@ -230,12 +292,18 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         for (i, pot) in pots.iter().enumerate() {
             let x = x0 + 8.0 * i as f64;
             let feed = s.feed(p, pot, (x, 24.0), false);
-            let t = s.term(p, &strip, names[i], (x, 124.0), false);
+            let t = s.term(p, &strip, names[i], (x, 140.0), false);
+            if names[i] == "N"
+                && let Some(e) = s.elements.last_mut()
+            {
+                e.symbol = Some("terminal_n".to_owned());
+            }
             let (top, bottom) = (2 * i + 1, 2 * i + 2);
             for (a, b, c) in [
                 (format!("{feed}:1"), format!("{q}:{top}"), None),
                 (format!("{q}:{bottom}"), format!("{k}:{top}"), None),
-                (format!("{k}:{bottom}"), format!("{t}:1"), None),
+                (format!("{k}:{bottom}"), format!("{k2}:{top}"), None),
+                (format!("{k2}:{bottom}"), format!("{t}:1"), None),
                 (
                     format!("{t}:2"),
                     format!("{load}:{}", load_pins[i]),
@@ -253,7 +321,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         for (j, (pot, name, pin, pe)) in straight.into_iter().enumerate() {
             let x = x0 + 8.0 * (pots.len() + j) as f64;
             let feed = s.feed(p, pot, (x, 24.0), pe);
-            let t = s.term(p, &strip, name, (x, 124.0), pe);
+            let t = s.term(p, &strip, name, (x, 140.0), pe);
             if name == "N"
                 && let Some(e) = s.elements.last_mut()
             {
@@ -270,32 +338,39 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             );
         }
 
-        // The coil, fed from the stop chain: the area supply, then the light curtain's contacts.
-        let pot = if self.light_curtain {
-            format!("AREA9-{}.24V", self.key)
-        } else {
-            self.stop_supply()
-        };
-        let from = s.supply(p, &pot, (140.0, 24.0), false);
-        let at = format!("{from}:1");
-        let coil = s.sym(p, "iec/coils/contactor", (140.0, 80.0), s.tag("K20"));
-        let f0 = s.feed_dir(p, "0V", (140.0, 104.0), false, true);
-        s.wire(p, &at, &format!("{coil}:A1"), 0.75, &[], None);
-        s.wire(
-            p,
-            &format!("{coil}:A2"),
-            &format!("{f0}:1"),
-            0.75,
-            &[],
-            None,
-        );
+        // Both coils, fed from the end of the stop chain.
+        let pot = self.coil_supply();
+        for (k, x) in [("K20", 120.0), ("K21", 150.0)] {
+            let from = s.supply(p, &pot, (x, 24.0), false);
+            let coil = s.sym(p, "iec/coils/contactor", (x, 80.0), s.tag(k));
+            let f0 = s.feed_dir(p, "0V", (x, 104.0), false, true);
+            s.wire(
+                p,
+                &format!("{from}:1"),
+                &format!("{coil}:A1"),
+                0.75,
+                &[],
+                None,
+            );
+            s.wire(
+                p,
+                &format!("{coil}:A2"),
+                &format!("{f0}:1"),
+                0.75,
+                &[],
+                None,
+            );
+        }
         let l24 = s.feed(p, "+24V", (180.0, 24.0), false);
-        let aux = s.sym(p, "iec/contacts/no", (180.0, 48.0), s.tag("K20"));
+        let aux = s.sym(p, "iec/contacts/no", (180.0, 40.0), s.tag("K20"));
+        let aux2 = s.sym(p, "iec/contacts/no", (180.0, 62.0), s.tag("K21"));
         let lamp = s.sym(p, "iec/signalling/lamp_green", (180.0, 80.0), s.tag("H1"));
         let l0 = s.feed_dir(p, "0V", (180.0, 104.0), false, true);
+        let n = self.lamp_contact();
         for (a, b) in [
-            (format!("{l24}:1"), format!("{aux}:13")),
-            (format!("{aux}:14"), format!("{lamp}:X1")),
+            (format!("{l24}:1"), format!("{aux}:{n}3")),
+            (format!("{aux}:{n}4"), format!("{aux2}:{n}3")),
+            (format!("{aux2}:{n}4"), format!("{lamp}:X1")),
             (format!("{lamp}:X2"), format!("{l0}:1")),
         ] {
             s.wire(p, &a, &b, 0.75, &[], None);
@@ -322,7 +397,8 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             cores,
             mm2: z.mm2,
             length_m: self.supply.cable_m,
-            description: format!("{} supply cable", self.name),
+            // No machine name here: "6 x 1 l" in a cable text reads as its core count.
+            description: "Machine supply cable, length assumed".into(),
             shields: vec![],
         });
         s.cable_parts.push((cable, Part::Article(cable_id)));
@@ -353,16 +429,21 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             0.2 * z.breaker_a,
             &[("max_ambient_c", 60.0), ("poles", poles)],
         );
-        let kw = if three {
+        let kva = if three {
             self.supply.current_a * 3f64.sqrt() * self.supply.voltage_v / 1000.0
         } else {
             self.supply.current_a * self.supply.voltage_v / 1000.0
         };
-        let kw = (kw * 10.0).round() / 10.0;
-        let machine = format!("MACHINE-{}W-{poles}P", (kw * 1000.0).round());
+        // The real power, with a power factor of 0.85 assumed.
+        let kw = (kva * 0.85 * 10.0).round() / 10.0;
+        let kva = (kva * 10.0).round() / 10.0;
+        let machine = format!("MACHINE-{}VA-{poles}P", (kva * 1000.0).round());
         s.article(
             &machine,
-            &format!("Machine with its own control, about {kw} kW (planning value)"),
+            &format!(
+                "Machine with its own control, about {kva} kVA, {kw} kW at power factor 0.85 \
+(planning values)"
+            ),
             (600.0, 600.0, 1200.0),
             0.0,
             &[("rated_current_a", self.supply.current_a)],
@@ -372,11 +453,13 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             format!("{} supply protection", self.name),
             Part::Article(mcb),
         );
-        s.device(
-            s.tag("K20"),
-            format!("{} supply contactor", self.name),
-            Part::Article(contactor),
-        );
+        for (tag, which) in [("K20", "A"), ("K21", "B")] {
+            s.device(
+                s.tag(tag),
+                format!("{} supply contactor {which}", self.name),
+                Part::Article(contactor.clone()),
+            );
+        }
         s.device(
             s.tag("H1"),
             format!("{} supply on", self.name),
@@ -390,8 +473,8 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         );
     }
 
-    /// The light curtain on its own safety relay, restarting by itself; the relay's 13-14 sits in
-    /// front of the supply contactor's coil.
+    /// The light curtain on its own safety relay, restarting by itself once both supply
+    /// contactors have dropped; the relay's contacts sit in front of their coils.
     fn curtain_page(&self, s: &mut Draft) {
         let page = s.page("Light curtain");
         let p = page.as_str();
@@ -434,17 +517,18 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             (format!("{kr}:A2"), format!("{a2}:1")),
             (format!("{rx}:OSSD1"), format!("{kr}:S12")),
             (format!("{rx}:OSSD2"), format!("{kr}:S22")),
-            (format!("{kr}:S11"), format!("{kr}:S34")),
             (format!("{rx}:RES"), format!("{res}:1")),
         ] {
             s.wire(p, &a, &b, 0.75, &[], None);
         }
-        // Both relay contacts in series in front of the supply contactor, and a lamp on the
+        let n = self.lamp_contact() + 1;
+        Self::mirrors(s, p, 200.0, n, format!("{kr}:S11"), format!("{kr}:S34"));
+        // Both relay contacts in series in front of the supply contactors, and a lamp on the
         // relay's signalling contact while the curtain is not clear.
         let from = s.supply(p, &self.stop_supply(), (120.0, 100.0), false);
         let out = s.supply(p, &format!("AREA9-{}.24V", self.key), (120.0, 176.0), true);
         let lamp_feed = s.feed(p, "+24V", (170.0, 96.0), false);
-        let lamp = s.sym(p, "iec/signalling/lamp_green", (170.0, 150.0), s.tag("H2"));
+        let lamp = s.sym(p, "iec/signalling/lamp_amber", (170.0, 150.0), s.tag("H2"));
         let lamp_0v = s.feed_dir(p, "0V", (170.0, 176.0), false, true);
         for (a, b) in [
             (format!("{from}:1"), format!("{kr}:13")),
@@ -459,7 +543,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         s.device(
             s.tag("H2"),
             "Light curtain not clear".into(),
-            Part::Article("LAMP-22MM-GN-24V".into()),
+            Part::Article("LAMP-22MM-YE-24V".into()),
         );
         s.device(
             k,
@@ -478,6 +562,88 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         }
     }
 
+    /// The guard door on its own two-channel safety relay with a manual reset; the relay's two
+    /// contacts sit in front of the supply contactors' coils.
+    fn guard_page(&self, s: &mut Draft) {
+        let page = s.page("Guard door");
+        let p = page.as_str();
+        let k = s.tag("K6");
+        let plant = s.plant.clone();
+        let door = s.sym(
+            p,
+            "iec/safety/door_switch_nc",
+            (100.0, 40.0),
+            format!("{plant}+FLD-S60"),
+        );
+        let kr = s.sym(p, "iec/safety/relay", (40.0, 100.0), k.clone());
+        let a1 = s.feed(p, "+24V", (40.0, 70.0), false);
+        let a2 = s.feed_dir(p, "0V", (40.0, 150.0), false, true);
+        let reset_feed = s.feed(p, "+24V", (180.0, 24.0), false);
+        let button = s.sym(
+            p,
+            "iec/operators/pushbutton_no",
+            (180.0, 88.0),
+            s.tag("S61"),
+        );
+        let from = s.supply(p, &self.curtain_supply(), (120.0, 100.0), false);
+        let out = s.supply(p, &format!("AREA8-{}.24V", self.key), (120.0, 176.0), true);
+        for (a, b) in [
+            (format!("{a1}:1"), format!("{kr}:A1")),
+            (format!("{kr}:A2"), format!("{a2}:1")),
+            (format!("{kr}:S11"), format!("{door}:11")),
+            (format!("{door}:12"), format!("{kr}:S12")),
+            (format!("{kr}:S21"), format!("{door}:21")),
+            (format!("{door}:22"), format!("{kr}:S22")),
+            (format!("{button}:14"), format!("{kr}:S34")),
+            (format!("{from}:1"), format!("{kr}:13")),
+            (format!("{kr}:14"), format!("{kr}:23")),
+            (format!("{kr}:24"), format!("{out}:1")),
+        ] {
+            s.wire(p, &a, &b, 0.75, &[], None);
+        }
+        let n = self.lamp_contact() + 1 + u8::from(self.light_curtain);
+        // A lamp on the relay's signalling contact while the door is not closed.
+        let lamp_feed = s.feed(p, "+24V", (150.0, 96.0), false);
+        let lamp = s.sym(p, "iec/signalling/lamp_amber", (150.0, 150.0), s.tag("H3"));
+        let lamp_0v = s.feed_dir(p, "0V", (150.0, 176.0), false, true);
+        for (a, b) in [
+            (format!("{lamp_feed}:1"), format!("{kr}:41")),
+            (format!("{kr}:42"), format!("{lamp}:X1")),
+            (format!("{lamp}:X2"), format!("{lamp_0v}:1")),
+        ] {
+            s.wire(p, &a, &b, 0.75, &[], None);
+        }
+        s.device(
+            s.tag("H3"),
+            "Guard door not closed".into(),
+            Part::Article("LAMP-22MM-YE-24V".into()),
+        );
+        Self::mirrors(
+            s,
+            p,
+            220.0,
+            n,
+            format!("{reset_feed}:1"),
+            format!("{button}:13"),
+        );
+        s.device_with(
+            k,
+            "Guard door safety relay".into(),
+            Part::Catalog(("Pilz", "777313")),
+            &[("sim.cog", "safety-relay-2ch.cog.toml")],
+        );
+        s.device(
+            format!("{plant}+FLD-S60"),
+            "Guard door switch".into(),
+            Part::Article("GUARD-SWITCH-2NC".into()),
+        );
+        s.device(
+            s.tag("S61"),
+            "Reset guard door".into(),
+            Part::Catalog(super::cat("start").expect("start button part")),
+        );
+    }
+
     /// Every signal through its own interface relay: the coil on the source side, a
     /// potential-free contact on the other.
     fn signal_pages(&self, s: &mut Draft) {
@@ -489,6 +655,30 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             for (j, sig) in chunk.iter().enumerate() {
                 let n = pi * PER_PAGE + j + 1;
                 let x = 30.0 + 55.0 * j as f64;
+                if sig.analog {
+                    let (near, far) = if sig.from_machine {
+                        (&x2, &x3)
+                    } else {
+                        (&x3, &x2)
+                    };
+                    for (dx, pole) in [(0.0, "+"), (16.0, "-")] {
+                        // One conductor, so one potential name at both ends.
+                        let pa = format!("AI.{}.{n}{pole}", self.key);
+                        s.potential(&pa, "signal");
+                        let fa = s.feed(p, &pa, (x + dx, 24.0), false);
+                        let ta = s.term(p, near, &format!("{n}{pole}"), (x + dx, 44.0), false);
+                        let tb = s.term(p, far, &format!("{n}{pole}"), (x + dx, 176.0), false);
+                        let fb = s.feed_dir(p, &pa, (x + dx, 196.0), false, true);
+                        for (a, b) in [
+                            (format!("{fa}:1"), format!("{ta}:1")),
+                            (format!("{ta}:2"), format!("{tb}:1")),
+                            (format!("{tb}:2"), format!("{fb}:1")),
+                        ] {
+                            s.wire(p, &a, &b, 0.75, &[], None);
+                        }
+                    }
+                    continue;
+                }
                 let (src, src_strip, dst, dst_strip) = if sig.from_machine {
                     ("M", &x2, "PLC", &x3)
                 } else {
@@ -586,6 +776,18 @@ fn articles(s: &mut Draft, incomer: &Incomer, supply_ka: f64) {
             "Pilot light 22 mm, green, LED, 24 V",
             (30.0, 30.0, 40.0),
             0.1,
+        ),
+        (
+            "LAMP-22MM-YE-24V",
+            "Pilot light 22 mm, amber, LED, 24 V",
+            (30.0, 30.0, 40.0),
+            0.1,
+        ),
+        (
+            "GUARD-SWITCH-2NC",
+            "Guard door safety switch, 2 NC positively opened (planning article)",
+            (40.0, 120.0, 45.0),
+            0.0,
         ),
         (
             "LIGHT-CURTAIN-HEAD",

@@ -388,6 +388,16 @@ pub(in crate::app) fn all_findings(
     let mut out = findings(site, plan);
     out.extend(link_findings(site, ratings));
     out.extend(open_signal_findings(site, plan, ratings));
+    out.extend(
+        super::panels::left_out(site, ratings)
+            .into_iter()
+            .map(|message| Finding {
+                code: "SB-10",
+                severity: novo_site::model::Severity::Warning,
+                message,
+                basis: "What the machine's descriptor asks for, against what the interface panel draws",
+            }),
+    );
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     out
 }
