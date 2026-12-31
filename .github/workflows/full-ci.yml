@@ -1,6 +1,6 @@
 name: Full CI on a pull request
 
-# A pull request normally runs the tests of the crates it changes (docs/testing/ci-tiers.md). A reviewer or an owner who wants
+# A pull request normally runs only the tests it adds or changes (docs/testing/ci-tiers.md). A reviewer or an owner who wants
 # everything adds the label `full-ci`: this starts ci.yml by hand on the pull request's branch, which runs the nightly set
 # (whole workspace, Windows clippy and tests, novo-cfd, add-on jobs); the result shows on the pull request like any check.
 # Only pull requests from this repository (a fork's branch is not ours to run). A new push to a labelled pull request starts it
