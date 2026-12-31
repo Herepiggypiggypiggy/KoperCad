@@ -238,11 +238,11 @@ Het herstel stopt de pomp, dus bewijs het zoals de bediener dat doet: start hem 
 """
 how = [
   "Open the page Control circuit and hold the mouse button on the round badge of **-S1** for a moment.",
-  "Open the page Main circuit, then in the Measure card click pin **U1** of -M1 and then pin **V1**.",
+  "Open the page Main circuit, then click pin **U1** of -M1 on the drawing and then pin **V1**.",
 ]
 how_nl = [
   "Open de pagina Control circuit en houd de muisknop even ingedrukt op de ronde knop van **-S1**.",
-  "Open de pagina Main circuit en klik in de kaart Measure op pin **U1** van -M1 en dan op pin **V1**.",
+  "Open de pagina Main circuit en klik op de tekening op pin **U1** van -M1 en dan op pin **V1**.",
 ]
 hints = [
   "If the reading does not come, click the two pins once more.",

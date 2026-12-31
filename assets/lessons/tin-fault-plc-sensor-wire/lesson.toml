@@ -198,8 +198,8 @@ Test the same wire again. A repaired wire beeps.
 text_nl = """
 Test dezelfde draad opnieuw. Een herstelde draad piept.
 """
-how = ["In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing."]
-how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2."]
+how = ["In the Live potentials section press Measure, then Resistance. If Measure is still on, leave it on. Click pin -B3:14 and then pin -X1:B3.2 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Staat Measure nog aan, laat het dan aan. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2."]
 hints = ["The same two pins as before."]
 hints_nl = ["Dezelfde twee pennen als eerst."]
 expect = { measured = { kind = "resistance", between = ["-B3:14", "-X1:B3.2"], at_most = 30 } }
