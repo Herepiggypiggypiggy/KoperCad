@@ -573,6 +573,13 @@ fn a_one_phase_remote_motor_runs_on_its_plate_current() {
 /// away the motor is.
 #[test]
 fn a_motors_sensor_wire_does_not_carry_the_motor_current() {
+    // A thermistor, and a brake coil drawn as part of the motor.
+    for names in [["T1", "T2"], ["A1", "A2"]] {
+        a_wire_on_pins_carries_no_motor_current(names);
+    }
+}
+
+fn a_wire_on_pins_carries_no_motor_current(names: [&str; 2]) {
     let (mut doc, ms) = starter();
     let wire = doc
         .transact("Sensor", |tx| {
@@ -581,7 +588,7 @@ fn a_motors_sensor_wire_does_not_carry_the_motor_current() {
             let supply = tx.add_potential("24VS", PotentialKind::DcPositive)?;
             tx.update::<Potential>(supply, |p| p.voltage = Some(24.0))?;
             let page = tx.add_page("Sensor")?;
-            let pins = vec![Pin::new("T1", 0.0, 0.0), Pin::new("T2", 0.0, 8.0)];
+            let pins = vec![Pin::new(names[0], 0.0, 0.0), Pin::new(names[1], 0.0, 8.0)];
             let sensor = tx.place_symbol(
                 page,
                 "test/block",

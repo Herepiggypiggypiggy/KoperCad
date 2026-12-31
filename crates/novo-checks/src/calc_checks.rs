@@ -487,11 +487,14 @@ fn is_winding(project: &Project, end: Endpoint) -> bool {
     end.as_pin()
         .and_then(|p| {
             let symbol = project.symbol(p.symbol)?;
-            symbol.pins.get(usize::from(p.pin))
+            Some((symbol, symbol.pins.get(usize::from(p.pin))?))
         })
-        .is_some_and(|pin| {
+        .is_some_and(|(symbol, pin)| {
             let name = pin.name.trim_start_matches(|c: char| c.is_ascii_digit());
-            name.starts_with(['U', 'V', 'W']) || matches!(pin.name.as_str(), "A1" | "A2")
+            // A1 and A2 are windings on a motor symbol only: on a coil they are a brake.
+            name.starts_with(['U', 'V', 'W'])
+                || (matches!(pin.name.as_str(), "A1" | "A2")
+                    && symbol.symbol.0.contains("/motors/"))
         })
 }
 
