@@ -1439,7 +1439,7 @@ mod touch_tests {
 }
 
 #[cfg(test)]
-mod supply_field_tests {
+mod tests {
     use super::*;
     use egui::Event;
 
