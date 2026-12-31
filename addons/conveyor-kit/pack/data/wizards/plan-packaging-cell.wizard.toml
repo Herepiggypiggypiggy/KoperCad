@@ -1,0 +1,50 @@
+format = 1
+
+[wizard]
+id = "plan-packaging-cell"
+title = "Packaging cell plan"
+generator = "generate.packaging_cell"
+submit = "Write the plan"
+help = "Plans a row of packaging machines joined by buffer belts: the rate the row delivers, the machine that limits it, the efficiency with and without buffers and the belt length each buffer needs to ride through the stops of the next machine. Planning values (estimate)."
+
+[[field]]
+id = "machines"
+label = "Machines"
+kind = "table"
+param = "machines"
+min_rows = 1
+max_rows = 12
+section = "Machines"
+help = "One row per machine in flow order: filler, capper, labeller, case packer, palletiser. Use the speed and availability from the maker's data."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "rate_per_min", label = "Speed", kind = "number", unit = "per min", min = 1, max = 2000, default = 100 },
+  { id = "availability_pct", label = "Availability", kind = "number", unit = "%", min = 1, max = 100, default = 95 },
+  { id = "mttr_min", label = "Repair time", kind = "number", unit = "min", min = 0, max = 240, default = 3 },
+]
+
+[[field]]
+id = "target_per_min"
+label = "Wanted output"
+kind = "number"
+param = "target_per_min"
+unit = "per min"
+min = 1
+max = 2000
+step = 1
+default = 100
+section = "Target"
+help = "Items per minute the cell has to deliver."
+
+[[field]]
+id = "pitch_mm"
+label = "Item pitch on the buffers"
+kind = "number"
+param = "pitch_mm"
+unit = "mm"
+min = 20
+max = 3000
+step = 10
+default = 100
+section = "Target"
+help = "Item length plus gap on a buffer belt."
