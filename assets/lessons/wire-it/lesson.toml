@@ -43,11 +43,11 @@ id = "start"
 title = "Start Wire-it"
 title_nl = "Start Wire-it"
 text = """
-The strip appears at the bottom and the camera frames the first wire. A project that is half wired opens at the next wire still to run.
+The strip appears on the right and the camera frames the first wire. A project that is half wired opens at the next wire still to run.
 Wire-it and the build order switch each other off: one pass is on screen at a time.
 """
 text_nl = """
-De strook verschijnt onderaan en de camera kadert de eerste draad. Een half bedraad project opent bij de volgende draad die nog moet.
+De strook verschijnt rechts en de camera kadert de eerste draad. Een half bedraad project opent bij de volgende draad die nog moet.
 Wire-it en de bouwvolgorde schakelen elkaar uit: er is steeds een ronde in beeld.
 """
 how = [

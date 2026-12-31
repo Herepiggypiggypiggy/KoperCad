@@ -153,9 +153,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can add up a year from a profile and say why sizing and energy use different numbers.
-The Energy tab takes a profile per motor and adds up the year; it is a planning model, not a measurement. Next: what a drive does to a profile like this.
+The Energy tab takes a profile per motor and adds up the year; it is a planning model, not a measurement.
 """
 text_nl = """
 Je kunt een jaar optellen uit een profiel en uitleggen waarom dimensioneren en energie andere getallen gebruiken.
-Het tabblad Energy neemt een profiel per motor en telt het jaar op; het is een planningsmodel, geen meting. Hierna: wat een frequentieregelaar met zo'n profiel doet.
+Het tabblad Energy neemt een profiel per motor en telt het jaar op; het is een planningsmodel, geen meting.
 """

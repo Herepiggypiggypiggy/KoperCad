@@ -7,8 +7,8 @@ version = 1
 status = "early"
 title = "The emergency stop and its stop category"
 title_nl = "De noodstop en zijn stopcategorie"
-summary = "An emergency stop works as stop category 0 or 1, never 2. You wrote one down in the Safety functions window and saw the window refuse category 2."
-summary_nl = "Een noodstop werkt als stopcategorie 0 of 1, nooit 2. Je schreef er een op in het venster Veiligheidsfuncties en zag het venster categorie 2 afwijzen."
+summary = "An emergency stop works as stop category 0 or 1, never 2. You wrote one down in the Safety functions window and saw the window warn against category 2."
+summary_nl = "Een noodstop werkt als stopcategorie 0 of 1, nooit 2. Je schreef er een op in het venster Veiligheidsfuncties en zag het venster tegen categorie 2 waarschuwen."
 track = "machines"
 paths = [{ id = "safety-fundamentals", order = 20 }]
 order = 6
@@ -122,8 +122,8 @@ text_nl = """
 """
 how = ["Open {ui:safety.stop.category}.", "Choose {ui:safety.stop.category.c2}."]
 how_nl = ["Open {ui:safety.stop.category}.", "Kies {ui:safety.stop.category.c2}."]
-hints = ["The list is right of the three stop function choices."]
-hints_nl = ["De lijst staat rechts van de drie stopfunctiekeuzes."]
+hints = ["The list sits with the stop function choices."]
+hints_nl = ["De lijst staat bij de drie stopfunctiekeuzes."]
 point = { ui = "safety.stop.category" }
 expect = { safety = { function = "Safety function", field = "stop_category", equals = 2 } }
 solve = [ { ui_click = "safety.stop.category" }, { ui_click = "safety.stop.category.c2" } ]

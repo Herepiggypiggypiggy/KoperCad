@@ -147,11 +147,11 @@ text_nl = """
 Een noodstop is stopcategorie 0 of 1. Categorie 0 haalt de spanning direct weg en een pomp zonder bewegende last kan dat hebben. Kies Stop category 0.
 """
 how = [
-  "Open the Stop category list with {ui:safety.stop.category}.",
+  "Open {ui:safety.stop.category}.",
   "Choose {ui:safety.stop.category.c0}.",
 ]
 how_nl = [
-  "Open de lijst Stop category met {ui:safety.stop.category}.",
+  "Open {ui:safety.stop.category}.",
   "Kies {ui:safety.stop.category.c0}.",
 ]
 point = { ui = "safety.stop.category" }
@@ -169,12 +169,12 @@ text_nl = """
 De resultaatregel zegt dat de functie niet beoordeeld is: geen blok is gekoppeld aan een apparaat met gegevens. Een gewone PLC-ingang is geen veiligheidsingang, dus het logicablok heeft een fail-safe module of een veiligheidsrelais ervoor nodig.
 """
 how = [
-  "Scroll down in the Safety functions window and read the result line under the blocks.",
-  "Read the logic block: its part has no device bound.",
+  "Read the result line at the very top of the Safety functions window. Scroll up if it is out of view.",
+  "Scroll down to the Logic block: its part says no device.",
 ]
 how_nl = [
-  "Schuif omlaag in het venster Safety functions en lees de resultaatregel onder de blokken.",
-  "Lees het logicablok: het onderdeel heeft geen gekoppeld apparaat.",
+  "Lees de resultaatregel helemaal bovenin het venster Safety functions. Schuif omhoog als je hem niet ziet.",
+  "Schuif omlaag naar het blok Logic: bij het onderdeel staat no device.",
 ]
 manual = "A reading step: the result line is read, nothing is changed."
 

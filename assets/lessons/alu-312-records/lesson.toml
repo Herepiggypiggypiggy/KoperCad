@@ -97,10 +97,10 @@ id = "routine"
 title = "The routine tab, per unit"
 title_nl = "Het tabblad Routine, per eenheid"
 text = """
-Routine lists the items checked on every unit that leaves the workshop, each with its clause number. Type the unit serial on top. Per item you record Pass, Fail or Not applicable with a name, a date and, where it asks, a value, then Save record.
+Click the Routine tab. It lists the items checked on every unit that leaves the workshop, each with its clause number. Type the unit serial on top. Per item you record Pass, Fail or Not applicable with a name, a date and, where it asks, a value, then Save record.
 """
 text_nl = """
-Routine toont de punten die op elke eenheid worden gecontroleerd die de werkplaats verlaat, elk met zijn artikelnummer. Typ bovenaan het serienummer van de eenheid. Per punt leg je Pass, Fail of Not applicable vast met een naam, een datum en, waar erom gevraagd wordt, een waarde, en daarna Save record.
+Klik op het tabblad Routine. Dat toont de punten die op elke eenheid worden gecontroleerd die de werkplaats verlaat, elk met zijn artikelnummer. Typ bovenaan het serienummer van de eenheid. Per punt leg je Pass, Fail of Not applicable vast met een naam, een datum en, waar erom gevraagd wordt, een waarde, en daarna Save record.
 """
 point = { ui = "cmd.check.assembly" }
 

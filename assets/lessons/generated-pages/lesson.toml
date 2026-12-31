@@ -48,10 +48,10 @@ title_nl = "Open de inhoudsopgave"
 # a row shows the page and closes the flyout. The title of the contents page is
 # "Table of contents" (novo-reports defaults.rs).
 text = """
-Open the table of contents, the first page KoperCAD writes. In the page list your drawn pages are **1** and **2**; the six written pages are under **Contents and reports**.
+Open the table of contents, the first page KoperCAD writes. In the page list your drawn pages are **1** and **2**; the pages KoperCAD writes are under **Contents and reports**.
 """
 text_nl = """
-Open de inhoudsopgave, de eerste pagina die KoperCAD schrijft. In de paginalijst zijn **1** en **2** je getekende pagina's; de zes geschreven pagina's staan onder **Contents and reports**.
+Open de inhoudsopgave, de eerste pagina die KoperCAD schrijft. In de paginalijst zijn **1** en **2** je getekende pagina's; de pagina's die KoperCAD schrijft staan onder **Contents and reports**.
 """
 how = ["Click **Pages** in the top bar (on a window 1700 pixels wide or more the list is already open)", "Under the folder **Contents and reports** click **0a  Table of contents**"]
 how_nl = ["Klik linksboven bij de tekening op **Pages** (op een scherm van 1700 pixels of breder staat de lijst al open)", "Klik onder de map **Contents and reports** op **0a  Table of contents**"]
@@ -108,8 +108,8 @@ Add a green pilot lamp to the right of the coil, so you can watch the lists reac
 text_nl = """
 Plaats een groene signaallamp rechts van de spoel, zodat je de lijsten kunt zien reageren. Een nieuw apparaat krijgt een eigen naam, zoals -P1: zijn **tag**.
 """
-how = ["Press {key:tool.place}", "Type **lamp green** and press Enter", "Click the empty spot right of the coil"]
-how_nl = ["Druk op {key:tool.place}", "Typ **lamp green** en druk op Enter", "Klik op de lege plek rechts van de spoel"]
+how = ["Press {key:tool.place}", "Type **lamp green** and press Enter", "Click the empty spot right of the coil, then press {key:edit.escape}"]
+how_nl = ["Druk op {key:tool.place}", "Typ **lamp green** en druk op Enter", "Klik op de lege plek rechts van de spoel en druk dan op {key:edit.escape}"]
 demo = [ { press = "tool.place" }, { type = "lamp green" }, { key = "Enter" }, { move = { at = { page = "Control circuit", x = 104, y = 168 } } }, { click = true } ]
 point = { area = { page = "Control circuit", x = 96, y = 164, w = 16, h = 24 } }
 note = [
