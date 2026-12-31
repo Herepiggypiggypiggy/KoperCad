@@ -35,3 +35,4 @@ mod wire_defaults;
 mod wire_rules;
 mod wirecut;
 mod wireit;
+mod workshop_values;

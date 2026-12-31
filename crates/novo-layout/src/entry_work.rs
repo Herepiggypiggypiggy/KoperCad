@@ -590,3 +590,71 @@ pub fn part_lines(entries: &[Entry], plates: &[EntryPlate]) -> Vec<PartLine> {
 fn natural(a: &str, b: &str) -> std::cmp::Ordering {
     novo_core::natural_cmp(a, b)
 }
+
+#[cfg(test)]
+mod tests {
+    use novo_core::{MountingPlate, Project, Structure, Value};
+
+    use super::*;
+    use crate::enclosure::Enclosure;
+    use crate::model::{load, set_enclosure};
+
+    /// A hole past one edge of its gland plate is off the plate, whatever the other figure says.
+    #[test]
+    fn a_hole_past_any_one_edge_of_its_gland_plate_has_no_place() {
+        let mut project = Project::new("t");
+        let cab = project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 900.0,
+                        height: 1300.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    cab,
+                    &Enclosure {
+                        width: 1000.0,
+                        height: 1400.0,
+                        depth: 300.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                // Covers x 180..300 and y 770..830.
+                tx.set_property(
+                    cab,
+                    "entryplate.gp",
+                    Some(Value::Text("bottom 180 770 120 60".into())),
+                )?;
+                Ok(cab)
+            })
+            .unwrap()
+            .0;
+        let layout = load(&project, cab).unwrap();
+        let place = |x: f64, y: f64| {
+            let e = Entry::parse("e", &format!("bottom {x} {y} M20 plate gp")).unwrap();
+            hole_place(&layout, &e)
+        };
+        for (x, y) in [(200.0, 780.0), (180.0, 770.0), (300.0, 830.0)] {
+            assert!(place(x, y).is_ok(), "{x} {y}");
+        }
+        for (x, y) in [
+            (170.0, 780.0),
+            (310.0, 780.0),
+            (200.0, 760.0),
+            (200.0, 840.0),
+        ] {
+            assert_eq!(
+                place(x, y),
+                Err(NoPlace::OutsidePlate("gp".into())),
+                "{x} {y}"
+            );
+        }
+    }
+}
