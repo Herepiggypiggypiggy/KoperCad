@@ -23,6 +23,8 @@ key Enter
 wait 2
 click_text "Add pasted rows"
 wait 4
+scroll 1600 500 -600
+wait 1
 click_text "Form 1"
 wait 1
 click_text "Form 3b"
@@ -44,6 +46,7 @@ wait 10
 click_text "Run the check"
 wait 8
 expect "Form 3b"
+expect "Withdrawable units with the busbars separated"
 shot lineup-check
 key ctrl+k
 wait 6

@@ -180,8 +180,9 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
     let mut notes = Vec::new();
     if out.iter().any(|f| !f.breaking_ok) {
         notes.push(format!(
-            "The bus current with the running motors, {:.1} kA, is above the {:.0} kA breaking capacity of the motor protection, which has to clear a fault at its own terminals: back-up protection or a breaker with a higher breaking capacity (a longer cable does not help)",
-            bus_with_motors, i.breaking_ka
+            "The bus current with the running motors, {:.1} kA, is above the {:.1} kA breaking capacity of the motor protection, which has to clear a fault at its own terminals: back-up protection or a breaker with a higher breaking capacity (a longer cable does not help)",
+            shown_above(bus_with_motors, i.breaking_ka),
+            i.breaking_ka
         ));
     }
     if out.iter().any(|f| f.release_ok == Some(false)) {
@@ -547,5 +548,29 @@ mod tests {
         let mixed =
             check_faults(&input(vec![drive("A", 2.5, 10.0), feeder("B", 2.5, 10.0)])).unwrap();
         assert!((mixed.bus_with_motors_ka - 25.06075).abs() < 1e-9);
+    }
+}
+
+/// A current shown with one decimal that is known to be above `limit_ka`: rounded to the nearest
+/// 0.1 kA, or up to the next one when the nearest would read as not above the limit
+/// (25.04 kA against 25 kA reads "25.1 kA", not "25.0 kA"; 25.1215 kA reads "25.1 kA").
+fn shown_above(ka: f64, limit_ka: f64) -> f64 {
+    let near = (ka * 10.0).round() / 10.0;
+    if near > limit_ka {
+        near
+    } else {
+        (ka * 10.0 - 1e-9).ceil() / 10.0
+    }
+}
+
+#[cfg(test)]
+mod shown_above_tests {
+    use super::shown_above;
+
+    #[test]
+    fn a_current_above_a_limit_is_shown_above_it() {
+        assert_eq!(format!("{:.1}", shown_above(25.04, 25.0)), "25.1");
+        assert_eq!(format!("{:.1}", shown_above(25.1215, 25.0)), "25.1");
+        assert_eq!(format!("{:.1}", shown_above(30.26, 30.0)), "30.3");
     }
 }
