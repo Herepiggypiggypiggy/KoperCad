@@ -126,13 +126,13 @@ title_nl = "Kies een norm"
 text = "IEC 60617 is the default. The other entry gives new symbols another look; those symbols are not checked against the standard they are named after. Symbols already placed stay as drawn, so changing it never breaks a finished page."
 text_nl = "IEC 60617 is de standaard. De andere keuze geeft nieuwe symbolen een ander uiterlijk; die symbolen zijn niet gecontroleerd tegen de norm waarnaar ze vernoemd zijn. Symbolen die al staan blijven zoals getekend, dus wijzigen breekt nooit een afgeronde pagina."
 how = [
-  "Under **Drawing standard**, keep **IEC 60617 (default)** or try the other entry.",
+  "Under **Drawing standard**, keep **IEC 60617** or try the other entry.",
   "If the window offers to switch the symbols already placed, that is optional: this lesson does not need it.",
   "Close the window with **Done**.",
   "The lesson **IEC or NFPA** shows the effect in detail.",
 ]
 how_nl = [
-  "Houd onder **Drawing standard** **IEC 60617 (default)** of probeer de andere keuze.",
+  "Houd onder **Drawing standard** **IEC 60617** of probeer de andere keuze.",
   "Biedt het venster aan om de al geplaatste symbolen om te zetten, dan is dat niet verplicht: deze les heeft dat niet nodig.",
   "Sluit het venster met **Done**.",
   "De les **IEC of NFPA** toont het effect in detail.",
