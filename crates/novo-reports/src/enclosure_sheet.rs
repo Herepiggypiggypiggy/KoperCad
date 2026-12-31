@@ -7,11 +7,12 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{Project, Structure};
+use novo_core::{Device, DeviceId, Project, Structure};
+use novo_layout::drill::Surface;
 use novo_layout::entries::{Entry, Size};
 use novo_layout::entry_project as ep;
 use novo_layout::entry_work::{NoPlace, PLATE_PREFIX, hole_place, on_wall};
-use novo_layout::model::{keys, load};
+use novo_layout::model::{features, keys, load};
 use novo_layout::openings::OpeningShape;
 use novo_layout::spec::{EnclosureSpec, PartKind};
 
@@ -183,6 +184,23 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
                 "",
             );
         }
+    }
+    // The supplier takes this sheet as the complete hole list, so what devices need in the
+    // door is counted; their positions are in the drilling plan.
+    let in_door: usize = layout
+        .iter()
+        .flat_map(|l| &l.placements)
+        .filter_map(|p| project.get::<Device>(DeviceId::from(p.id)))
+        .map(|d| features(project, d))
+        .filter(|f| f.surface == Surface::Door)
+        .map(|f| f.holes.len() + usize::from(f.cutout.is_some()))
+        .sum();
+    if in_door > 0 {
+        row(
+            "Devices on the door",
+            format!("holes and cut-outs: {in_door}, see the drilling plan"),
+            "",
+        );
     }
     let (list, unread) = ep::read(project, cabinet.id);
     // A hole in a gland plate is drilled in the plate; the wall gets the plate's cut-out.

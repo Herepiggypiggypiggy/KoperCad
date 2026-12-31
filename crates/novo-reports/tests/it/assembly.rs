@@ -480,3 +480,20 @@ fn the_checklist_reads_in_dutch_with_a_decimal_comma() {
     assert!(all.iter().any(|c| c == ASSEMBLY_BOX));
     assert!(all.iter().any(|c| c == "=A1+CAB-F1"));
 }
+
+/// The enclosure supplier takes the order sheet as the complete hole list.
+#[test]
+fn the_order_sheet_counts_what_door_devices_need() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    machined(&mut doc, &h);
+    let sheet = novo_reports::enclosure_sheet::EnclosureSheet
+        .generate(doc.project())
+        .sections[0]
+        .text_rows();
+    let door = sheet.iter().find(|r| r[0] == "Devices on the door");
+    assert_eq!(
+        door.expect("a door row")[1],
+        "holes and cut-outs: 1, see the drilling plan"
+    );
+}

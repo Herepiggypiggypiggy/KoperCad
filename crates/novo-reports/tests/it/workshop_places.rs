@@ -83,3 +83,14 @@ fn a_stated_and_an_assumed_middle_are_the_same_place() {
         .text_rows();
     assert!(rows[0][8].contains("same place as entry b"), "{rows:?}");
 }
+
+/// What a user wrote about a strip stays as written; only the program's own row is translated.
+#[test]
+fn a_description_that_starts_with_terminal_strip_is_not_translated() {
+    let nl = Translator::new("nl", &ProjectTable::default());
+    assert_eq!(nl.translate("Terminal strip field side"), None);
+    assert_eq!(
+        nl.translate("Terminal strip -X1").as_deref(),
+        Some("Klemmenstrook -X1")
+    );
+}

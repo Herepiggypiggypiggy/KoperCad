@@ -110,7 +110,7 @@ impl Translator {
             .filter(|(k, _)| k.contains('{'))
             .find_map(|(key, translation)| {
                 let mut captures = match_pattern(key, text)?;
-                if !captures.iter().all(|(n, v)| capture_ok(n, v)) {
+                if !captures.iter().all(|(n, v)| capture_ok(n, v)) || !own_tag(key, &captures) {
                     return None;
                 }
                 // A capture named `k_...` is itself program text that must have a
@@ -185,6 +185,12 @@ fn capture_ok(name: &str, value: &str) -> bool {
             && part.bytes().all(|c| c.is_ascii_digit());
     }
     true
+}
+
+/// A strip's tag starts with its IEC 81346 sign. "Terminal strip field side" is what a user
+/// wrote about a strip, not the program's row name.
+fn own_tag(key: &str, captures: &[(String, String)]) -> bool {
+    key != "Terminal strip {tag}" || captures.iter().all(|(_, v)| v.starts_with(['=', '+', '-']))
 }
 
 /// Whether `text` fills the `{name}` pattern: used to tell fixed program
