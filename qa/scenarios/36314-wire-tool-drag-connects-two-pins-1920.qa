@@ -1,0 +1,30 @@
+@title With the wire tool in hand a drag from pin to pin connects them and the tool stays in hand; a second drag between wired pins says why it is refused (B7-56)
+@area Schematic
+@sizes 1920x1080
+click_text "New project"
+wait 20
+key q
+text coil
+key Return
+click_sheet 40 80
+wait 10
+key Escape
+wait 6
+key q
+text coil
+key Return
+click_sheet 148 124
+wait 10
+key Escape
+wait 6
+key w
+wait 6
+shot 01-before
+drag 564 376 894 461 12
+wait 15
+shot 02-connected
+expect_scene "wire"
+drag 564 376 894 461 12
+wait 15
+shot 03-refused
+expect "already wired"

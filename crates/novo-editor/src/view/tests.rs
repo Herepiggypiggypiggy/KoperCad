@@ -2047,3 +2047,77 @@ fn ctrl_and_shift_clicks_gather_wires() {
         );
     }
 }
+
+/// B7-56: with the wire tool in hand a drag from pin to pin did nothing at all.
+#[test]
+fn a_drag_from_pin_to_pin_with_the_wire_tool_connects_and_keeps_the_tool() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    h.view.editor.begin_wire();
+    h.frame(Vec::new());
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.editor.tool_active(), "the wire tool stays in hand");
+    assert!(!h.view.editor.line_in_progress());
+    assert!(h.view.canvas.selection.is_empty());
+}
+
+/// A press that ends where it began (a slow click) keeps the wire started; a drag that ends
+/// outside the canvas does not leave the wire hanging on the pointer.
+#[test]
+fn a_wire_drag_ending_on_its_start_or_outside_the_canvas_does_not_connect() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.view.editor.begin_wire();
+    h.frame(Vec::new());
+    h.drag((a.x, a.y), (a.x, a.y));
+    assert_eq!(h.doc.project().wires().count(), 0);
+    assert!(h.view.editor.line_in_progress(), "the wire is started");
+    h.view.editor.cancel_step();
+    h.drag((a.x, a.y), (-500.0, -500.0));
+    assert_eq!(h.doc.project().wires().count(), 0);
+    assert!(
+        !h.view.editor.line_in_progress(),
+        "nothing hangs on the pointer"
+    );
+}
+
+/// A drag that the second click would refuse says why, as the two clicks do.
+#[test]
+fn a_wire_drag_between_wired_pins_is_refused_with_the_reason() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    h.view.editor.begin_wire();
+    h.frame(Vec::new());
+    h.drag((a.x, a.y), (b.x, b.y));
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    let refusal = h.view.refusal.as_ref().expect("the reason is shown");
+    assert!(
+        refusal.reason.contains("already wired"),
+        "{}",
+        refusal.reason
+    );
+    // A refused drag leaves nothing started: a drag from another pin connects.
+    assert!(!h.view.editor.line_in_progress());
+    let c = pin_at(&h.doc, Point::new(60.0, 60.0), "A1");
+    let d = pin_at(&h.doc, Point::new(140.0, 120.0), "A2");
+    h.drag((c.x, c.y), (d.x, d.y));
+    assert_eq!(h.doc.project().wires().count(), 2);
+}

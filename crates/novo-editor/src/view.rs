@@ -253,6 +253,8 @@ pub struct SchematicView {
     wire_focus: Option<WirePart>,
     /// A label picked up on its own: only the text follows the pointer.
     label_drag: Option<LabelDrag>,
+    /// The wire tool's wire was started by the press of a drag that is still held.
+    tool_drag: Option<egui::Pos2>,
     /// Where the canvas was drawn last frame, in screen points.
     rect: egui::Rect,
     /// Text the shell draws next to symbols (cross references).
@@ -517,6 +519,7 @@ impl SchematicView {
             part_drag: None,
             wire_focus: None,
             label_drag: None,
+            tool_drag: None,
             rect: egui::Rect::NOTHING,
             notes: Vec::new(),
             notes_dirty: false,
@@ -1245,6 +1248,28 @@ impl SchematicView {
                 self.canvas.escape();
             }
         }
+        // With the wire tool in hand, a press on a pin and a drag to another pin is the two
+        // clicks (B7-56): the press starts the wire here and the release below finishes it.
+        if response.drag_started_by(egui::PointerButton::Primary)
+            && !self.swallow
+            && !self.popup_open()
+            && matches!(self.editor.tool(), crate::tool::Tool::Wire(w) if w.start.is_none())
+            && let Some(o) = ui.input(|i| i.pointer.press_origin())
+        {
+            let local = o - rect.min;
+            let w = self
+                .canvas
+                .viewport
+                .screen_to_world(Vec2::new(local.x, local.y));
+            // The pin is the one under the press, not under where the pointer is now.
+            let at_press = reach(self, Some(w));
+            self.editor.hover(document, page, point(w), at_press);
+            if self.editor.wire_target_is_a_node() {
+                self.editor.click(document, page, point(w), at_press);
+                self.tool_drag = Some(o);
+                self.canvas.escape();
+            }
+        }
         // A press and drag with a symbol on the pointer places a row
         // (DESIGN.md §4): the first symbol at the press, the rest as far as
         // the pointer stretches.
@@ -1357,6 +1382,33 @@ impl SchematicView {
             self.editor.hover(document, page, point(w), tolerance);
             self.editor
                 .follow_pointer(point(w), f64::from(HOLD_PX / zoom));
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary)
+            && let Some(from) = self.tool_drag.take()
+            && self.editor.line_in_progress()
+        {
+            let to = ui.input(|i| i.pointer.interact_pos());
+            let moved = to.is_some_and(|to| to.distance(from) > 6.0);
+            match out.cursor_raw {
+                // Released on the press point (a slow click): the wire stays started, as after
+                // the first of two clicks.
+                _ if !moved => {}
+                // Released outside the canvas: the wire does not hang on the pointer.
+                _ if !to.is_some_and(|to| rect.contains(to)) => {
+                    self.editor.cancel_step();
+                }
+                Some(w) => {
+                    // The same answer as the second of two clicks, a refusal included.
+                    self.click_or_refuse(document, page, w, tolerance);
+                    // A refused drag leaves nothing started: the next drag from another pin works.
+                    if self.refusal.is_some() {
+                        self.editor.cancel_step();
+                    }
+                }
+                None => {
+                    self.editor.cancel_step();
+                }
+            }
         }
         if self.editor.dragging() && response.drag_stopped_by(egui::PointerButton::Primary) {
             if let Some(w) = out.cursor_raw {
@@ -1500,18 +1552,7 @@ impl SchematicView {
                 && self.editor.pin_hovered())
             && let Some(w) = out.cursor_raw
         {
-            let clicked = self.editor.click(document, page, point(w), tolerance);
-            self.refusal = match (clicked, self.editor.notice()) {
-                (crate::tool::Clicked::Refused, Some(reason)) if !reason.is_empty() => {
-                    Some(RefusalMark {
-                        at: w,
-                        reason: reason.to_string(),
-                        since: Instant::now(),
-                        clash: self.editor.notice_clash().cloned(),
-                    })
-                }
-                _ => None,
-            };
+            self.click_or_refuse(document, page, w, tolerance);
         }
         if let Some(fix) = self.paint_refusal(ui) {
             self.refusal = None;

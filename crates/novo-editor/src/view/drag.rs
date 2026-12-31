@@ -16,10 +16,35 @@ impl SchematicView {
         if std::mem::take(&mut self.drag_move) {
             self.editor.cancel_step();
         }
+        if self.tool_drag.take().is_some() {
+            self.editor.cancel_step();
+        }
         self.label_drag = None;
         self.part_drag = None;
         self.wire_part = None;
         self.text_click = None;
+    }
+
+    /// A click of the tool at `w`, with the bubble that says why when it is refused.
+    pub(super) fn click_or_refuse(
+        &mut self,
+        document: &mut Document,
+        page: PageId,
+        w: Vec2,
+        tolerance: f64,
+    ) {
+        let clicked = self.editor.click(document, page, point(w), tolerance);
+        self.refusal = match (clicked, self.editor.notice()) {
+            (crate::tool::Clicked::Refused, Some(reason)) if !reason.is_empty() => {
+                Some(RefusalMark {
+                    at: w,
+                    reason: reason.to_string(),
+                    since: Instant::now(),
+                    clash: self.editor.notice_clash().cloned(),
+                })
+            }
+            _ => None,
+        };
     }
 
     /// A drag whose release never came (the widget lost it, the window lost
@@ -31,6 +56,7 @@ impl SchematicView {
             || self.drag_move
             || self.label_drag.is_some()
             || self.part_drag.is_some()
+            || self.tool_drag.is_some()
         {
             self.cancel_drags();
         }
