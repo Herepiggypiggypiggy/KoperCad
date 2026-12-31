@@ -10,7 +10,6 @@ use std::time::{Duration, Instant};
 use super::frame_budget::{BUDGETS, Screen};
 use super::gate1_tests::Drive;
 use super::workspace::Workspace;
-use super::{Level, TOAST_INFO};
 
 const SLACK: u32 = if cfg!(debug_assertions) { 4 } else { 2 };
 const WARM: usize = 5;
@@ -94,14 +93,14 @@ fn next_frame_in(d: &mut Drive, at: &mut f64) -> Duration {
 /// such a moment and the request reads as "right away". It is met by the
 /// clock, so wait for it and look again: a view that keeps redrawing still
 /// asks right away after every wait.
-fn after_clock_moments(d: &mut Drive, at: &mut f64, mut delay: Duration) -> Duration {
+fn after_clock_moments(mut delay: Duration, mut frame: impl FnMut() -> Duration) -> Duration {
     for _ in 0..3 {
         if delay >= SOON {
             break;
         }
         // egui takes one frame's length off a request, so wait a little more.
         std::thread::sleep(delay + SOON);
-        delay = next_frame_in(d, at);
+        delay = frame();
     }
     delay
 }
@@ -112,7 +111,7 @@ fn idle_delay(d: &mut Drive, at: &mut f64) -> Duration {
     for _ in 0..SETTLE {
         delay = next_frame_in(d, at);
     }
-    after_clock_moments(d, at, delay)
+    after_clock_moments(delay, || next_frame_in(d, at))
 }
 
 #[test]
@@ -137,19 +136,18 @@ fn an_idle_view_does_not_keep_redrawing() {
     assert!(busy.is_empty(), "redraws while idle: {busy:#?}");
 }
 
-/// What failed on a loaded PC: the last frame fell just before a message faded.
+/// What failed on a loaded PC: the last frame fell just before a moment on
+/// the clock. Made-up answers, so that no load can change the outcome.
 #[test]
-fn a_message_about_to_fade_is_not_a_view_that_keeps_redrawing() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.open_example();
-    d.frame();
-    let mut at = 10.0;
-    idle_delay(&mut d, &mut at);
-    d.app.message(Level::Info, "about to fade");
-    std::thread::sleep(TOAST_INFO - Duration::from_millis(60));
-    let delay = next_frame_in(&mut d, &mut at);
-    assert!(delay < SOON, "the case is not set up: {delay:?}");
-    let delay = after_clock_moments(&mut d, &mut at, delay);
-    assert!(delay >= SOON, "{delay:?}");
+fn one_soon_frame_is_waited_out_and_a_view_that_keeps_redrawing_is_not() {
+    let soon = Duration::from_millis(1);
+    let mut once = [Duration::MAX].into_iter();
+    let delay = after_clock_moments(soon, || once.next().expect("one more frame"));
+    assert_eq!(delay, Duration::MAX);
+    let mut frames = 0;
+    let delay = after_clock_moments(soon, || {
+        frames += 1;
+        soon
+    });
+    assert_eq!((delay, frames), (soon, 3));
 }
