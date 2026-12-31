@@ -422,8 +422,8 @@ pub(super) const MAIN_SWITCH_A: [u32; 10] =
 /// Cables 5G150 mm2 in parallel above the 400 A switch (planning values, not read from an
 /// installation standard: about 300 A per cable, to be checked). The page draws one line for all
 /// of them; the property `parallel` on the cable and its phase wires carries the real count (the cable
-/// list, the bill, the cable entry and the fault-current calculation read it; the voltage drop and the
-/// cable rating still take one cable); the length stays that of one run.
+/// list, the bill, the cable entry, the voltage drop, the cable rating and the fault-current
+/// calculation read it: each cable carries its part of the current); the length stays that of one run.
 pub(super) fn parallel_cables(rated_a: u32) -> u32 {
     rated_a.div_ceil(300).max(2)
 }
@@ -432,9 +432,7 @@ pub(super) fn parallel_cables(rated_a: u32) -> u32 {
 /// trunking (a planning choice: many parallel cables are not a sensible supply).
 pub(super) const MAX_PARALLEL_CABLES: u32 = 4;
 
-/// The supply run of a main switch above 400 A: the planning article and the cross-section the
-/// drawn line stands for. Cables 5G150 in parallel up to `MAX_PARALLEL_CABLES`, busbar trunking
-/// above (its equivalent copper, 2 A per mm2, is only for the checks that compare a section).
+/// Busbar trunking articles by the rated current of the main switch (planning choices).
 const TRUNKING: [(u32, &str); 6] = [
     (1250, "BUSDUCT-1250A"),
     (1600, "BUSDUCT-1600A"),
@@ -443,6 +441,7 @@ const TRUNKING: [(u32, &str); 6] = [
     (3200, "BUSDUCT-3200A"),
     (4000, "BUSDUCT-4000A"),
 ];
+/// Main switch articles by rated current.
 const SWITCHES: [(u32, &str); 9] = [
     (630, "SD-3P-630A"),
     (800, "SD-3P-800A"),
@@ -458,7 +457,10 @@ const SWITCHES: [(u32, &str); 9] = [
 /// The main switch and supply cable of a lineup with sections for an estimated demand in A and a
 /// supply short-circuit current in kA; `None` above the largest planning size. A 400 A incomer
 /// becomes a molded-case circuit breaker when the supply is above what our planning figure for the
-/// 400 A switch withstands (the figure of a breaker is its breaking capacity).
+/// 400 A switch withstands (the figure of a breaker is its breaking capacity). Above 400 A the supply
+/// run is the planning article and the cross-section the drawn line stands for: cables 5G150 in
+/// parallel up to `MAX_PARALLEL_CABLES`, busbar trunking above (its equivalent copper, 2 A per mm2,
+/// is only for the checks that compare a section).
 pub(super) fn main_incomer_at(demand_a: f64, short_circuit_ka: f64) -> Option<Incomer> {
     let rated_a = MAIN_SWITCH_A
         .into_iter()

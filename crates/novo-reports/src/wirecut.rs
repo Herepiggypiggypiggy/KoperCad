@@ -198,11 +198,11 @@ pub struct CableRun {
 }
 
 impl CableRun {
-    /// Metres to buy in all, rounded up to 0.1 m (as in the bench cut list and the wire production
-    /// workbook): the length of every cable of a run in parallel, so the bill of materials and the
-    /// lists say the same.
+    /// Metres to buy in all: the length of one cable rounded up to 0.1 m (as in the bench cut list
+    /// and the wire production workbook), times the cables of a run in parallel. Rounded once, so
+    /// the total is always the printed length times the number.
     pub fn metres(&self) -> f64 {
-        (self.length_mm * f64::from(self.count.max(1)) / 1000.0 * 10.0).ceil() / 10.0
+        (self.metres_each() * f64::from(self.count.max(1)) * 10.0).round() / 10.0
     }
 
     /// The length of one cable, rounded up to 0.1 m.
@@ -1196,4 +1196,34 @@ pub(crate) fn torque_text(project: &Project, pin: PinRef) -> String {
             }
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod cable_run_tests {
+    use super::*;
+
+    fn run(length_mm: f64, count: u32) -> CableRun {
+        CableRun {
+            cable: CableId::from(1),
+            tag: "-W0".into(),
+            cores: 5,
+            length_mm,
+            stated: false,
+            count,
+        }
+    }
+
+    #[test]
+    fn the_total_is_the_printed_length_times_the_number() {
+        // 4.32 m rounds up to 4.4 m; three of them are 13.2 m, not 13 m.
+        let r = run(4320.0, 3);
+        assert_eq!(r.metres_each(), 4.4);
+        assert_eq!(r.metres(), 13.2);
+        assert_eq!(r.metres_text(), "3 x 4.4 m = 13.2 m");
+        // An exact length stays exact: 12 m times three is 36 m.
+        assert_eq!(run(12000.0, 3).metres_text(), "3 x 12 m = 36 m");
+        // One cable is its rounded length.
+        assert_eq!(run(4320.0, 1).metres(), 4.4);
+        assert_eq!(run(4320.0, 1).metres_text(), "4.4 m");
+    }
 }
