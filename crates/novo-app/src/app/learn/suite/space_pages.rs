@@ -1407,6 +1407,19 @@ impl NovoApp {
     }
 }
 
+/// Searching the lesson list: the track that holds the first (best) hit comes first, so the
+/// lesson Enter starts is the first one drawn.
+pub(in crate::app) fn order_tracks_by_best_hit(
+    tracks: &mut [novo_learn::catalog::Track],
+    rows: &[Entry],
+) {
+    tracks.sort_by_key(|tr| {
+        rows.iter()
+            .position(|e| e.lesson.track == tr.id)
+            .unwrap_or(usize::MAX)
+    });
+}
+
 #[cfg(test)]
 mod lane_tag_tests {
     use super::*;
@@ -1471,14 +1484,4 @@ mod lane_tag_tests {
             assert!(!forked.contains(&trunk), "course {trunk} is on the trunk");
         }
     }
-}
-
-/// Searching the lesson list: the track that holds the first (best) hit comes first, so the
-/// lesson Enter starts is the first one drawn.
-pub(in crate::app) fn order_tracks_by_best_hit(tracks: &mut [novo_learn::catalog::Track], rows: &[Entry]) {
-    tracks.sort_by_key(|tr| {
-        rows.iter()
-            .position(|e| e.lesson.track == tr.id)
-            .unwrap_or(usize::MAX)
-    });
 }
