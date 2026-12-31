@@ -5,10 +5,21 @@
 
 use std::path::PathBuf;
 
-use novo_parts::{Catalog, PartKey};
+use novo_parts::{Catalog, CatalogPart, PartKey};
 use novo_reports::{CostEstimate, UnitPrice};
 
 use super::{Level, NovoApp};
+
+/// The list price of one piece or one metre. A price per pair, kilogram or other unit cannot
+/// be multiplied by the bill's quantities, so it counts as no price.
+pub(super) fn unit_price(part: &CatalogPart) -> Option<UnitPrice> {
+    let price = part.price.as_ref()?;
+    matches!(price.unit.as_str(), "" | "m").then(|| UnitPrice {
+        each: price.each(),
+        currency: price.currency.clone(),
+        per_metre: price.unit == "m",
+    })
+}
 
 impl NovoApp {
     /// Writes the estimate as CSV next to the project.
@@ -18,14 +29,8 @@ impl NovoApp {
             Some(c) if !c.is_empty() => c.clone(),
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
-        let price = |maker: &str, order: &str| {
-            let price = catalog.get(&PartKey::new(maker, order))?.price.as_ref()?;
-            Some(UnitPrice {
-                each: price.each(),
-                currency: price.currency.clone(),
-                per_metre: price.unit == "m",
-            })
-        };
+        let price =
+            |maker: &str, order: &str| unit_price(catalog.get(&PartKey::new(maker, order))?);
         let estimate = CostEstimate::of(&project, &price);
         if estimate.lines.is_empty() {
             self.message(
@@ -57,6 +62,18 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn a_price_per_kilogram_is_no_price_per_piece() {
+        let mut part: novo_parts::CatalogPart = serde_json::from_value(serde_json::json!({
+            "manufacturer": "Acme", "order_number": "K", "function": "other",
+            "price": {"amount": 5.0, "currency": "EUR", "unit": "kg"},
+        }))
+        .unwrap();
+        assert!(super::unit_price(&part).is_none());
+        part.price.as_mut().unwrap().unit = "m".to_owned();
+        assert!(super::unit_price(&part).unwrap().per_metre);
+    }
 
     #[test]
     fn the_command_writes_the_estimate_of_an_example() {

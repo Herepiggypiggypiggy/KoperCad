@@ -243,6 +243,17 @@ pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option
             next.properties
                 .insert(novo_terminals::strip_part_key(*kind), Value::Int(as_value));
         }
+        // A device that already carried the new part must not list it twice.
+        if let Some(first) = next.parts.iter().position(|id| *id == new_id)
+            && device.parts.iter().any(|id| old_ids.contains(id))
+        {
+            let mut at = 0;
+            next.parts.retain(|id| {
+                let keep = at <= first || *id != new_id;
+                at += 1;
+                keep
+            });
+        }
         if next != *device {
             commands.push(Command::Replace {
                 record: Record::Device(next),

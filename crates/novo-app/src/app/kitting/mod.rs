@@ -464,12 +464,7 @@ impl NovoApp {
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
         let price = |maker: &str, order: &str| {
-            let price = catalog.get(&PartKey::new(maker, order))?.price.as_ref()?;
-            Some(novo_reports::UnitPrice {
-                each: price.each(),
-                currency: price.currency.clone(),
-                per_metre: price.unit == "m",
-            })
+            crate::app::cost_export::unit_price(catalog.get(&PartKey::new(maker, order))?)
         };
         let lists = purchase_lists(&kit_plan(&project, &settings), &project, &price);
         if lists.is_empty() {

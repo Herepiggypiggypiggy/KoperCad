@@ -28,11 +28,13 @@ fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static
     let tenth = used.div_ceil(10);
     let text = description.to_lowercase();
     let holder = text.contains("holder") || text.contains("fuse base");
+    // A fused switch is a switch: its fuse links are what is used up.
+    let holder = holder || (text.contains("fuse") && text.contains("switch"));
     let fuse = text.contains("fuse") && !holder;
     Some(match letter.to_ascii_uppercase() {
         'F' if holder => (
             tenth.max(1),
-            "Holders and bases: 1 in 10, at least 1. Their fuse links are not in the project",
+            "Fuse holders, bases and fused switches: 1 in 10. Their links are not in the project",
         ),
         'F' if fuse => (used.max(3), "Fuses are used up: one each, at least 3"),
         'F' | 'Q' | 'K' => (tenth.max(1), "Switching parts wear: 1 in 10, at least 1"),
@@ -46,7 +48,7 @@ fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static
 
 /// The list, by maker and order number. Parts no rule keeps are left out.
 pub fn spare_parts(project: &Project) -> Vec<SpareLine> {
-    let mut used: BTreeMap<PartId, (usize, char)> = BTreeMap::new();
+    let mut used: BTreeMap<PartId, (usize, Vec<char>)> = BTreeMap::new();
     for device in project.devices() {
         let Some(letter) = device
             .tag
@@ -57,14 +59,20 @@ pub fn spare_parts(project: &Project) -> Vec<SpareLine> {
             continue;
         };
         for part in &device.parts {
-            used.entry(*part).or_insert((0, letter)).0 += 1;
+            let entry = used.entry(*part).or_default();
+            entry.0 += 1;
+            entry.1.push(letter);
         }
     }
     let mut lines: Vec<SpareLine> = used
         .into_iter()
-        .filter_map(|(id, (count, letter))| {
+        .filter_map(|(id, (count, letters))| {
             let part = project.part(id)?;
-            let (keep, basis) = rule(letter, &part.description, count)?;
+            // A part used under several letters gets the rule that keeps the most.
+            let (keep, basis) = letters
+                .iter()
+                .filter_map(|&letter| rule(letter, &part.description, count))
+                .max_by_key(|r| r.0)?;
             Some(SpareLine {
                 maker: part.manufacturer.clone(),
                 order_number: part.order_number.clone(),
@@ -116,7 +124,12 @@ mod tests {
         assert_eq!(rule('F', "Fuse 2 A", 1).map(|r| r.0), Some(3));
         let holder = rule('F', "Cylindrical fuse holder 10 x 38 mm, 3 pole", 1).unwrap();
         assert_eq!(holder.0, 1);
-        assert!(holder.1.contains("fuse links are not"), "{}", holder.1);
+        assert!(holder.1.contains("links are not"), "{}", holder.1);
+        assert_eq!(
+            rule('Q', "Fuse switch disconnector 63 A", 1).map(|r| r.0),
+            Some(1)
+        );
+        assert_eq!(rule('F', "Fused switch 32 A", 1).map(|r| r.0), Some(1));
         assert_eq!(rule('K', "Contactor", 25).map(|r| r.0), Some(3));
         assert_eq!(rule('P', "Lamp", 4).map(|r| r.0), Some(2));
         assert_eq!(rule('T', "Power supply", 2).map(|r| r.0), Some(1));

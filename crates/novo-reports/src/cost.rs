@@ -253,7 +253,7 @@ mod tests {
         let mut doc = project();
         doc.transact("cables", |tx| {
             for (tag, length) in [("-W1", Some(10.0)), ("-W2", None)] {
-                let id = tx.add_cable(tag.parse().unwrap(), "")?;
+                let id = tx.add_cable(tag.parse().unwrap(), Vec::new())?;
                 tx.update::<novo_core::Cable>(id, |c| {
                     c.part = Some(PartId::from(900_u64));
                     c.length_m = length;

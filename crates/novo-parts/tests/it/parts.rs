@@ -1668,3 +1668,40 @@ fn where_used_and_swap_cover_terminals_and_strip_styles() {
     doc.undo().unwrap();
     assert_eq!(novo_parts::users_of(doc.project(), &old), users);
 }
+
+#[test]
+fn a_swap_does_not_leave_the_new_part_on_a_device_twice() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let catalog = Catalog::starter();
+    let block = suggest_for_device(&catalog, doc.project(), gate.x1, "", 1)[0].clone();
+    let mut second = block.clone();
+    second.order_number = "SECOND".to_owned();
+    let (old, new) = (
+        novo_core::PartId::from(8001_u64),
+        novo_core::PartId::from(8002_u64),
+    );
+    for (id, part) in [(old, &block), (new, &second)] {
+        let mut record = part.to_model(id);
+        record.order_number = if id == old {
+            "OLD".to_owned()
+        } else {
+            "SECOND".to_owned()
+        };
+        doc.execute(novo_core::Command::Insert {
+            record: novo_core::Record::Part(record),
+        })
+        .unwrap();
+    }
+    let mut device = doc.project().device(gate.x1).unwrap().clone();
+    device.parts = vec![new, old];
+    doc.execute(novo_core::Command::Replace {
+        record: novo_core::Record::Device(device),
+    })
+    .unwrap();
+    let mut key = block.clone();
+    key.order_number = "OLD".to_owned();
+    let command = novo_parts::swap_part(doc.project(), &key.key(), &second).expect("a change");
+    doc.execute(command).unwrap();
+    assert_eq!(doc.project().device(gate.x1).unwrap().parts, vec![new]);
+}
