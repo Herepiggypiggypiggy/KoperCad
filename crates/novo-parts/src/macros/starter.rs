@@ -17,6 +17,7 @@ use super::{Imported, MacroError, MacroFile, MacroLibrary};
 mod more;
 mod safety;
 
+pub use more::heater_thermostat_before_earth;
 pub use safety::estop_relay_lesson_drawing;
 
 /// Folder the starter macros are kept in.
@@ -47,6 +48,7 @@ impl MacroLibrary {
     pub fn install_starters(&self) -> std::result::Result<Vec<Imported>, MacroError> {
         let done = self.install_once(starter_macros(), ".installed-starters")?;
         self.complete_the_estop_macro()?;
+        self.complete_the_heater_macro()?;
         Ok(done)
     }
 
@@ -55,6 +57,25 @@ impl MacroLibrary {
     /// drawing is replaced; anything else is the user's and stays.
     fn complete_the_estop_macro(&self) -> std::result::Result<(), MacroError> {
         let old = safety::estop_relay_lesson_drawing().expect("built from valid symbols");
+        let path = format!("{STARTER_FOLDER}/{}.{}", old.name, super::MACRO_EXTENSION);
+        match self.load(&path) {
+            Ok(file) if file.definition == old.definition => {}
+            _ => return Ok(()),
+        }
+        match starter_macros()
+            .into_iter()
+            .find(|(_, f)| f.name == old.name)
+        {
+            Some((_, new)) => self.replace(&path, &new),
+            None => Ok(()),
+        }
+    }
+
+    /// Earlier builds installed "Heater with thermostat" without a PE terminal, with a heater
+    /// symbol of three pins and a control thermostat that closed when hot. An untouched copy is
+    /// replaced, so its earth sign has a pin behind it; a copy the user changed stays.
+    fn complete_the_heater_macro(&self) -> std::result::Result<(), MacroError> {
+        let old = more::heater_thermostat_before_earth().expect("built from valid symbols");
         let path = format!("{STARTER_FOLDER}/{}.{}", old.name, super::MACRO_EXTENSION);
         match self.load(&path) {
             Ok(file) if file.definition == old.definition => {}

@@ -63,8 +63,12 @@ expect "Incoming supply"
 check_layout
 key PageDown
 wait 12
-shot example-electric-heater-control
+shot example-fans-page
 key PageDown
 wait 12
 shot example-electric-heater-power
+check_layout
+click_text Cabinet
+wait 25
+shot example-cabinet
 check_layout

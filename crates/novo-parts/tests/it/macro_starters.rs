@@ -382,3 +382,50 @@ fn the_heater_pe_terminal_is_above_its_pin_in_the_supply_row() {
         breaker.y
     );
 }
+
+/// The control thermostat of the heater circuit opens when it is hot: a heater that switched on
+/// when hot would heat without end.
+#[test]
+fn the_heater_control_thermostat_opens_when_hot() {
+    let file = starter("Heater with thermostat");
+    let keys: Vec<&str> = file
+        .definition
+        .members
+        .iter()
+        .filter_map(|m| match m {
+            Record::Symbol(s) => Some(s.symbol.0.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        keys.iter()
+            .filter(|k| **k == "iec/sensors/temperature_nc")
+            .count(),
+        2,
+        "{keys:?}"
+    );
+    assert!(!keys.contains(&"iec/sensors/temperature_no"));
+}
+
+/// Earlier builds installed "Heater with thermostat" with a three-pin heater and no PE terminal,
+/// and an installed starter is never written again: an untouched copy is renewed, a changed one
+/// is the user's.
+#[test]
+fn an_untouched_heater_circuit_without_earth_is_brought_up_to_date() {
+    let path = "Starter/Heater with thermostat.kcmacro";
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    let old = novo_parts::heater_thermostat_before_earth().unwrap();
+    assert_eq!(count(&old, "iec/terminals/terminal_pe"), 0);
+    lib.replace(path, &old).unwrap();
+    lib.install_starters().unwrap();
+    let now = lib.load(path).unwrap();
+    assert_eq!(count(&now, "iec/terminals/terminal_pe"), 1);
+
+    let mut edited = old.clone();
+    edited.definition.members.pop();
+    lib.replace(path, &edited).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+}

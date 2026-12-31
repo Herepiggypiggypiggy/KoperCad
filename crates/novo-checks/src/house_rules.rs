@@ -626,6 +626,25 @@ pub(crate) fn motor_earth(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
     }
 }
 
+/// A three-phase heater that was placed before its symbol got a PE pin is drawn with the earth
+/// sign but has no pin to wire it to. Placing it again brings the pin.
+pub(crate) fn heater_without_earth_pin(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    for symbol in cx.project.symbols() {
+        if symbol.symbol.0.as_str().ends_with("/passive/heater_3ph")
+            && symbol.pin_index("PE").is_none()
+        {
+            out.push(Problem::new(
+                ProblemKind::ConductorContinuity,
+                vec![symbol.id.into()],
+                format!(
+                    "{}: the heater symbol shows an earth sign but this one has no PE pin; place the heater again to wire its earth",
+                    cx.symbol_label(symbol)
+                ),
+            ));
+        }
+    }
+}
+
 /// C14: the three windings of a motor (`U1`, `V1`, `W1`) must be able to
 /// receive three different phases: separate nets, and where the nets carry a
 /// potential, three different line potentials.

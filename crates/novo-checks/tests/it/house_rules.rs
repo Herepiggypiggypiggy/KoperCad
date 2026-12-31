@@ -490,3 +490,32 @@ fn h01_codes_missing_from_the_structure_list() {
     assert!(found.iter().any(|p| p.message.starts_with("=B7 ")));
     assert!(found.iter().any(|p| p.message.starts_with("+HALL ")));
 }
+
+#[test]
+fn a_heater_placed_before_its_symbol_had_a_pe_pin_is_reported() {
+    let (project, old) = build(|tx| {
+        let page = tx.add_page("1")?;
+        let heater = |tx: &mut Tx<'_>, x: f64, pins: Vec<Pin>| {
+            tx.place_symbol(
+                page,
+                "iec/passive/heater_3ph",
+                Placement::at(Point::new(x, 0.0)),
+                pins,
+                SymbolRole::Unassigned,
+            )
+        };
+        let three = vec![
+            Pin::new("1", 0.0, 0.0),
+            Pin::new("2", 8.0, 0.0),
+            Pin::new("3", 16.0, 0.0),
+        ];
+        let mut four = three.clone();
+        four.push(Pin::new("PE", 24.0, 8.0));
+        heater(tx, 100.0, four)?;
+        heater(tx, 0.0, three)
+    });
+    let found = count(&project, ProblemKind::ConductorContinuity);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].at.contains(&old.into()));
+    assert!(found[0].message.contains("no PE pin"));
+}

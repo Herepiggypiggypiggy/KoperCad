@@ -4,7 +4,7 @@
 //! symbols. Where several wires meet, a bus of junctions keeps each wire on
 //! its own stretch of line.
 
-use novo_core::{DeviceId, Endpoint, Result, SymbolId, Value};
+use novo_core::{DeviceId, Endpoint, Record, Result, SymbolId, Value};
 
 use super::{MacroFile, Sheet, capture, parameter, start_stop};
 
@@ -753,6 +753,26 @@ fn pump_float() -> Result<MacroFile> {
 /// safety limit thermostat. Open points: L1 L2 L3 and PE above the breaker,
 /// the control supply, N below the coil.
 fn heater_thermostat() -> Result<MacroFile> {
+    heater_thermostat_drawing(false)
+}
+
+/// The drawing earlier builds installed: no PE terminal, and a control thermostat that closed
+/// when hot. The heater symbol in it had three pins; see `starter.rs`, which compares an
+/// installed copy against this one.
+#[doc(hidden)]
+pub fn heater_thermostat_before_earth() -> Result<MacroFile> {
+    let mut file = heater_thermostat_drawing(true)?;
+    for member in &mut file.definition.members {
+        if let Record::Symbol(s) = member
+            && s.symbol.0.as_str() == "iec/passive/heater_3ph"
+        {
+            s.pins.truncate(3);
+        }
+    }
+    Ok(file)
+}
+
+fn heater_thermostat_drawing(old: bool) -> Result<MacroFile> {
     capture(
         "Heater with thermostat",
         "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
@@ -780,9 +800,16 @@ fn heater_thermostat() -> Result<MacroFile> {
             for p in 0..3u16 {
                 s.wire((k1m, 2 * p + 1), (e1s, p))?;
             }
-            s.pe_entry(64.0, 40.0, (e1s, 3))?;
+            if !old {
+                s.pe_entry(64.0, 40.0, (e1s, 3))?;
+            }
             let f2s = s.put("iec/protection/mcb_1p", 100.0, 40.0, f2, true)?;
-            let t1 = s.put("iec/sensors/temperature_no", 100.0, 72.0, b1, true)?;
+            let control = if old {
+                "iec/sensors/temperature_no"
+            } else {
+                "iec/sensors/temperature_nc"
+            };
+            let t1 = s.put(control, 100.0, 72.0, b1, true)?;
             let t2 = s.put("iec/sensors/temperature_nc", 100.0, 96.0, b2, true)?;
             let coil = s.put("iec/coils/contactor", 100.0, 120.0, k1, true)?;
             s.wire((f2s, 1), (t1, 0))?;
