@@ -83,7 +83,7 @@ impl InstrumentList {
         );
         if isolators > 0 {
             line.push_str(&format!(
-                ". The {isolators} isolators' own consumption is not included"
+                ". The isolators' own consumption ({isolators}) is not included"
             ));
         }
         line

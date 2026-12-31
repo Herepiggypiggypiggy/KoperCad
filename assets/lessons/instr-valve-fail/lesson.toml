@@ -29,7 +29,6 @@ An analog output drives a positioner with 4 to 20 mA. The valve has a spring: wi
 text_nl = """
 Een analoge uitgang stuurt een klepstandsteller met 4 tot 20 mA. De klep heeft een veer: zonder signaal gaat hij naar zijn faalstand. Hier is het een koelwaterklep die bij een storing **open** moet.
 """
-point = { at = { device = "-B6" } }
 
 [[step]]
 id = "fail"

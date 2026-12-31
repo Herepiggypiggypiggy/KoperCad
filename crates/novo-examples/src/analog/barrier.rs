@@ -212,6 +212,16 @@ impl BarrierLoop {
                 ),
             });
         }
+        // Some certificates allow only half of Co and Lo when the device has both Ci and Li.
+        if let (Some(ci), Some(li), Some(co), Some(lo)) =
+            (self.tx.ci_nf, self.tx.li_uh, self.co_nf, self.lo_uh)
+            && (ci + cable_nf > co / 2.0 || li + cable_uh > lo / 2.0)
+        {
+            checks.push((
+                Level::Warn,
+                "both Ci and Li are given and a total is over half of Co or Lo: read whether the certificate then allows only half".into(),
+            ));
+        }
         Ok(BarrierResult {
             device_v,
             lines,
@@ -227,7 +237,11 @@ impl BarrierLoop {
             Level::Warn => "CHECK",
             Level::Fail => "NOT OK",
         };
-        let mut out = format!("Barrier loop {}: {verdict}\n", self.tag);
+        let mut out = format!(
+            "Barrier loop{}{}: {verdict}\n",
+            if self.tag.is_empty() { "" } else { " " },
+            self.tag
+        );
         for l in &r.lines {
             out.push_str(&format!("  {l}\n"));
         }
@@ -241,7 +255,8 @@ impl BarrierLoop {
         }
         out.push_str(
             "Not checked: the zone, the certificates' special conditions, the barrier's earthing, \
-             cable separation, simple apparatus and the protection level. A competent person \
+             cable separation, simple apparatus, the protection level and any reduction of Co and Lo the \
+             certificate asks for when the device has both Ci and Li. A competent person \
              assesses the circuit; this is not that assessment.\n",
         );
         Ok(out)

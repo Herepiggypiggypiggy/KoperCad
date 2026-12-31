@@ -41,8 +41,9 @@ fn scaling_lesson_quotes_the_wrong_range_and_wire_break() {
         alarm_low: None,
         alarm_high: None,
     };
-    assert_eq!(l.inject(0.0).counts, -32768);
-    says(SCALING, "-32768");
+    assert_eq!(l.inject(0.0).counts, 32767);
+    says(SCALING, "reports 32767");
+    says(SCALING, "reads -32768");
     says(SCALING, "1.185 mA");
 }
 
@@ -138,9 +139,9 @@ fn setpoint_lesson_quotes_the_raw_value_reset_and_wire_break() {
     says(SETPOINTS, "20736");
     assert!((rows[1].reset - 7.4).abs() < 1e-9);
     says(SETPOINTS, "7.4 bar");
-    assert!(rows[1].checks.iter().any(|c| c.1.contains("broken wire")));
-    assert!(!rows[0].checks.iter().any(|c| c.1.contains("broken wire")));
-    says(SETPOINTS, "low alarm fires");
+    assert!(list.report().unwrap().contains("reads 32767"));
+    says(SETPOINTS, "reports 32767");
+    says(SETPOINTS, "high alarm fires");
 }
 
 #[test]

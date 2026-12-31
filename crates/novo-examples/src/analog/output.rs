@@ -180,8 +180,23 @@ fn row(v: &Valve, card: &OutputCard) -> ValveRow {
             ),
         ));
     }
-    match v.on_stop {
-        // no signal: covered by the line above
+    // 0 V is a valid command, 0 %, so a positioner cannot tell it from a broken wire.
+    let volts = v.signal == Signal::Voltage;
+    if volts && at_command(v.range, 0.0) != Some(v.wanted) {
+        checks.push((
+            Level::Fail,
+            format!(
+                "a broken 0-10 V wire looks like 0 %, which does not put the valve {}",
+                v.wanted.words()
+            ),
+        ));
+    }
+    let on_stop = match v.on_stop {
+        OnStop::Zero if volts => OnStop::Substitute(0.0),
+        other => other,
+    };
+    match on_stop {
+        // no current: covered by the fail position above
         OnStop::Zero => {}
         OnStop::Hold => {
             if v.wanted != Position::Stays {

@@ -81,22 +81,22 @@ id = "broken"
 title = "The wire breaks"
 title_nl = "De draad breekt"
 text = """
-The wire of **-B6** breaks and the card reports underflow. Which of the two alarms, low at 2 bar or high at 7.5 bar, does a program that only compares values raise?
+The wire of **-B6** breaks. The card has wire break diagnostics on and reports 32767, the top of the number range. Which of the two alarms, low at 2 bar or high at 7.5 bar, does a program that only compares values raise?
 """
 text_nl = """
-De draad van **-B6** breekt en de kaart meldt onderschrijding. Welk van de twee alarmen, laag bij 2 bar of hoog bij 7,5 bar, geeft een programma dat alleen waarden vergelijkt?
+De draad van **-B6** breekt. De draadbreukdiagnose van de kaart staat aan en die meldt 32767, het hoogste getal. Welk van de twee alarmen, laag bij 2 bar of hoog bij 7,5 bar, geeft een programma dat alleen waarden vergelijkt?
 """
 how = ["Pick the answer."]
 how_nl = ["Kies het antwoord."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 0 } ]
 [step.predict]
 options = ["The high alarm", "The low alarm", "Both", "Neither, whatever the program does"]
 options_nl = ["Het hoog alarm", "Het laag alarm", "Allebei", "Geen, wat het programma ook doet"]
-answer = 1
-why = "Underflow is far below the range, so the low alarm fires and the high alarm stays silent. A high alarm needs a separate wire break check."
-why_nl = "Onderschrijding ligt ver onder het bereik, dus het laag alarm gaat af en het hoog alarm blijft stil. Een hoog alarm heeft een aparte draadbreukcontrole nodig."
+answer = 0
+why = "32767 is far above the range, so the high alarm fires and the low alarm stays silent. With the diagnostics off the card reads -32768 and it is the other way round. Either way the program needs its own wire break check."
+why_nl = "32767 ligt ver boven het bereik, dus het hoog alarm gaat af en het laag alarm blijft stil. Met de diagnose uit leest de kaart -32768 en is het andersom. In beide gevallen heeft het programma een eigen draadbreukcontrole nodig."
 
 [[step]]
 id = "done"

@@ -54,9 +54,11 @@ impl InjectLoop {
         let break_ma = self.card.data().wire_break_ma;
         if self.signal == Signal::Current && signal < break_ma {
             return Injection {
-                counts: -32768,
+                counts: 32767,
                 value: None,
-                state: format!("broken wire: below {break_ma} mA the card reports underflow"),
+                state: format!(
+                    "broken wire: below {break_ma} mA a card with wire break diagnostics on reads 32767; off, the raw value follows the signal down to -32768. See the card's manual"
+                ),
                 level: Level::Fail,
             };
         }
@@ -77,6 +79,11 @@ impl InjectLoop {
             ("above the range (overshoot)".to_owned(), Level::Warn)
         } else if c < 0 {
             ("below the range (undershoot)".to_owned(), Level::Warn)
+        } else if self.signal == Signal::Voltage && signal <= 0.0 {
+            (
+                "bottom of the range, and what a broken 0-10 V wire reads too".to_owned(),
+                Level::Warn,
+            )
         } else {
             ("normal".to_owned(), Level::Ok)
         };

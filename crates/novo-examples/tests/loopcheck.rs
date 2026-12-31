@@ -32,6 +32,7 @@ fn the_sheet_walks_the_range_then_setpoints_then_the_wire_break() {
     assert_eq!(steps[2].expect, "raw 13824, 5.000 bar");
     assert_eq!(steps[5].action, "rising past 16.00 mA");
     assert_eq!(steps[5].expect, "H alarms at 7.5 bar after 2 s");
+    assert!(steps[6].expect.contains("32767"));
     assert!(steps[6].expect.contains("-32768"));
     assert!(sheets_report(&sheets).contains("1 loop check sheets"));
     assert_eq!(sheet_pages(&sheets)[0].title, "Loop check PT1");

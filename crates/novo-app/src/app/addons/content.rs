@@ -837,10 +837,7 @@ Create the board with the board wizard of the Building kit first.",
     /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
     fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{AnalogProject, LoopSpec};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let mut loops = Vec::new();
         for (i, row) in get("loops").as_array().into_iter().flatten().enumerate() {
             let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
@@ -894,12 +891,24 @@ Create the board with the board wizard of the Building kit first.",
     /// diagrams, with the loop budgets and a CSV of the list in the window.
     fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured, Scaling};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let parts = get("parts");
         let scaling = get("scaling");
+        const FIGURES: [&str; 7] = [
+            "sensor_low",
+            "sensor_high",
+            "plc_low",
+            "plc_high",
+            "normal",
+            "alarm_low",
+            "alarm_high",
+        ];
+        if let Err(why) = check_cells("Scaling", &scaling, &FIGURES)
+            .and_then(|()| check_cells("Parts", &parts, &["accuracy_pct", "tx_min_v"]))
+        {
+            self.message(Level::Error, why);
+            return;
+        }
         let mut instruments = Vec::new();
         for (i, row) in get("instruments")
             .as_array()
@@ -1005,7 +1014,9 @@ Create the board with the board wizard of the Building kit first.",
             instruments,
             ..InstrumentList::default()
         };
-        self.new_plc_instruments(&list);
+        if !self.new_plc_instruments(&list) {
+            return;
+        }
         let mut index = self.instrument_index();
         for i in &list.instruments {
             index.upsert(index_entry(i));
@@ -1017,10 +1028,7 @@ Create the board with the board wizard of the Building kit first.",
     /// the readings. It needs no project; with one open the report is kept with it.
     fn run_plc_calibration(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{Calibration, LoopSpec, Reading};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let Some((signal, _)) = LoopSpec::words(get("signal").as_str().unwrap_or("ma"), "2") else {
             self.message(Level::Error, "That signal is not known".to_owned());
             return;
@@ -1030,13 +1038,17 @@ Create the board with the board wizard of the Building kit first.",
             _ => d.to_owned(),
         };
         let calibration = Calibration {
-            tag: text("tag", "Instrument"),
+            tag: text("tag", ""),
             signal,
             low: get("low").as_f64().unwrap_or(0.0),
             high: get("high").as_f64().unwrap_or(100.0),
             unit: text("unit", "%"),
             tolerance_pct: get("tolerance_pct").as_f64().unwrap_or(0.5),
         };
+        if let Err(why) = check_cells("Readings", &get("readings"), &["percent", "up", "down"]) {
+            self.message(Level::Error, why);
+            return;
+        }
         let readings: Vec<Reading> = get("readings")
             .as_array()
             .into_iter()
@@ -1062,7 +1074,10 @@ Create the board with the board wizard of the Building kit first.",
         };
         if self.backend.document().is_some() {
             let kept = report.clone();
-            let key = format!("plc.calibration.{}", calibration.tag);
+            let key = match calibration.tag.as_str() {
+                "" => "plc.calibration.loop".to_owned(),
+                t => format!("plc.calibration.{t}"),
+            };
             self.edit_project("Calibration check", |tx| {
                 novo_checks::standards::set_info_property(tx, &key, Some(kept.into()))
             });
@@ -1071,16 +1086,11 @@ Create the board with the board wizard of the Building kit first.",
         self.wb.addons.sizing_report = Some(report);
     }
 
-    /// The PLC kit's IO-Link port check: length, cross section, current and voltage per port. It
-    /// needs no project; with one open the report is kept with it.
     /// The PLC kit's alarm and trip setpoint list. With a project open the list is added to it as
     /// pages, replacing the pages an earlier run added.
     fn run_plc_setpoints(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{SetpointList, SetpointRange, Signal};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let text = |row: &Value, k: &str| {
             row.get(k)
                 .and_then(Value::as_str)
@@ -1125,10 +1135,9 @@ Create the board with the board wizard of the Building kit first.",
             }
         }
         // an empty table takes the limits of the loop list; a filled one is kept in it
-        if list.setpoints.is_empty() {
+        let typed = !list.setpoints.is_empty();
+        if !typed {
             list.setpoints = self.instrument_index().setpoints();
-        } else {
-            self.keep_setpoints(&list.setpoints);
         }
         let made = list
             .report()
@@ -1140,6 +1149,9 @@ Create the board with the board wizard of the Building kit first.",
                 return;
             }
         };
+        if typed {
+            self.keep_setpoints(&list.setpoints);
+        }
         if self.backend.document().is_some() {
             let (kept_report, kept_csv) = (report.clone(), csv.clone());
             self.edit_project("Alarm and trip list", |tx| {
@@ -1166,10 +1178,7 @@ Create the board with the board wizard of the Building kit first.",
         use novo_examples::analog::{
             OnStop, OutputCard, Position, Signal, Valve, valve_pages, valve_rows, valves_report,
         };
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let mut valves = Vec::new();
         for (i, row) in get("valves").as_array().into_iter().flatten().enumerate() {
             let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
@@ -1243,10 +1252,7 @@ Create the board with the board wizard of the Building kit first.",
     /// to it as pages.
     fn run_plc_junction_boxes(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{FieldDevice, FieldSignal, JunctionBox, JunctionPlan};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let text = |row: &Value, k: &str| {
             row.get(k)
                 .and_then(Value::as_str)
@@ -1273,7 +1279,7 @@ Create the board with the board wizard of the Building kit first.",
             }
             let Some(signal) = FieldSignal::from_word(&text(row, "signal")) else {
                 let why = format!(
-                    "The schedule cannot be made: {tag} has a signal that is not ma, rtd or di"
+                    "The schedule cannot be made: {tag} has a signal that is not ma, rtd, tc or di"
                 );
                 self.message(Level::Error, why);
                 return;
@@ -1334,7 +1340,6 @@ Create the board with the board wizard of the Building kit first.",
         self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
     }
 
-    /// The PLC kit's loop check sheets. With a project open they are added to it as pages.
     /// The measuring ranges of the instrument list kept in the open project, for the wizards whose
     /// instruments table was left empty.
     fn kept_ranges(&mut self) -> Vec<novo_examples::analog::SetpointRange> {
@@ -1388,14 +1393,12 @@ Create the board with the board wizard of the Building kit first.",
         }
     }
 
+    /// The PLC kit's loop check sheets. With a project open they are added to it as pages.
     fn run_plc_loop_checks(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{
             AnalogCard, SetpointRange, Signal, check_sheets, sheet_pages, sheets_report,
         };
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let text = |row: &Value, k: &str| {
             row.get(k)
                 .and_then(Value::as_str)
@@ -1462,12 +1465,11 @@ Create the board with the board wizard of the Building kit first.",
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// The PLC kit's IO-Link port check: length, cross section, current and voltage per port. It
+    /// needs no project; with one open the report is kept with it.
     fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{IoLinkPort, check_ports, ports_report};
-        let number = |v: &Value| {
-            v.as_f64()
-                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-        };
+        let number = typed_number;
         let ports: Vec<IoLinkPort> = get("devices")
             .as_array()
             .into_iter()
@@ -1520,10 +1522,7 @@ Create the board with the board wizard of the Building kit first.",
         // 0 means the certificate figure is not at hand.
         let figure = |k: &str| get(k).as_f64().filter(|v| *v > 0.0);
         let loop_ = BarrierLoop {
-            tag: match get("tag").as_str().map(str::trim) {
-                Some(t) if !t.is_empty() => t.to_owned(),
-                _ => "Loop".to_owned(),
-            },
+            tag: get("tag").as_str().map(str::trim).unwrap_or("").to_owned(),
             barrier: get("barrier")
                 .as_str()
                 .and_then(Barrier::from_word)
@@ -1556,7 +1555,10 @@ Create the board with the board wizard of the Building kit first.",
         };
         if self.backend.document().is_some() {
             let kept = report.clone();
-            let key = format!("plc.barrier.{}", loop_.tag);
+            let key = match loop_.tag.as_str() {
+                "" => "plc.barrier.loop".to_owned(),
+                t => format!("plc.barrier.{t}"),
+            };
             self.edit_project("Barrier loop check", |tx| {
                 novo_checks::standards::set_info_property(tx, &key, Some(kept.into()))
             });
@@ -1585,7 +1587,13 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         }
-        let alarm = |k: &str| get(k).as_str().and_then(|s| s.trim().parse().ok());
+        let alarm = |k: &str| typed_number(&get(k));
+        for (name, k) in [("Low alarm", "alarm_low"), ("High alarm", "alarm_high")] {
+            if let Err(why) = check_number(name, &get(k)) {
+                self.message(Level::Error, why);
+                return;
+            }
+        }
         let loop_ = InjectLoop {
             signal,
             card: get("card")
@@ -2917,8 +2925,9 @@ fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
     }
 }
 
-/// Writes a list onto the pages named in `pages`, titled `title` and marked with `key`. The texts
-/// of an earlier run are removed first; anything the user put on those pages stays.
+/// Writes a list onto pages of its own, marked with `key` and put after the project's last page.
+/// An earlier run's pages are used again and its texts removed; anything the user put on them
+/// stays. Pages left over and empty are removed.
 fn list_pages(
     tx: &mut novo_core::Tx,
     key: &str,
@@ -2934,20 +2943,37 @@ fn list_pages(
     for id in old {
         tx.remove(id)?;
     }
-    for sheet in pages {
-        let found = tx
-            .project()
-            .pages()
-            .find(|p| p.name == sheet.title)
-            .map(|p| p.id);
-        let page = match found {
-            Some(p) => p,
+    let mut mine: Vec<_> = tx
+        .project()
+        .pages_in_order()
+        .iter()
+        .filter(|p| p.properties.contains_key(key))
+        .map(|p| p.id)
+        .collect();
+    let spare = mine.split_off(pages.len().min(mine.len()));
+    for (i, sheet) in pages.iter().enumerate() {
+        let page = match mine.get(i) {
+            Some(p) => *p,
             None => {
-                let new = tx.add_page(sheet.title.clone())?;
-                tx.update::<novo_core::Page>(new, |p| p.title = title.to_owned())?;
+                let structure = tx
+                    .project()
+                    .pages_in_order()
+                    .last()
+                    .map(|p| p.structure.clone())
+                    .unwrap_or_default();
+                let name = tx.project().next_page_name(&structure);
+                let new = tx.add_page(name)?;
+                tx.update::<novo_core::Page>(new, |p| {
+                    p.structure = structure;
+                    // not a circuit diagram in the table of contents
+                    p.kind = novo_core::PageKind::Overview;
+                })?;
+                tx.set_property(new, key, Some("1".to_owned().into()))?;
                 new
             }
         };
+        let heading = format!("{title}: {}", sheet.title);
+        tx.update::<novo_core::Page>(page, |p| p.title = heading)?;
         for (x, y, text) in &sheet.texts {
             let id = tx.add_text(
                 page,
@@ -2961,16 +2987,54 @@ fn list_pages(
             tx.set_property(id, key, Some("1".to_owned().into()))?;
         }
     }
+    for page in spare {
+        let c = tx.project().page_contents(page);
+        if c.symbols.is_empty()
+            && c.junctions.is_empty()
+            && c.texts.is_empty()
+            && c.wires.is_empty()
+        {
+            tx.remove(page)?;
+        }
+    }
+    Ok(())
+}
+
+/// A number as typed, with a decimal point or comma.
+fn typed_number(v: &Value) -> Option<f64> {
+    v.as_f64().or_else(|| {
+        v.as_str()
+            .and_then(|s| s.trim().replace(',', ".").parse().ok())
+            .filter(|n: &f64| n.is_finite())
+    })
+}
+
+/// Refuses a cell that holds something but no number: dropping it would hide what was typed.
+fn check_number(what: &str, v: &Value) -> Result<(), String> {
+    match v.as_str().map(str::trim) {
+        Some(s) if !s.is_empty() && typed_number(v).is_none() => {
+            Err(format!("{what}: {s:?} is not a number"))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// [`check_number`] for the number columns of a table.
+fn check_cells(table: &str, rows: &Value, columns: &[&str]) -> Result<(), String> {
+    for (n, row) in rows.as_array().into_iter().flatten().enumerate() {
+        for column in columns {
+            if let Some(v) = row.get(column) {
+                check_number(&format!("{table}, row {}, {column}", n + 1), v)?;
+            }
+        }
+    }
     Ok(())
 }
 
 /// The setpoints typed in a wizard table.
 fn setpoints_of(rows: &Value) -> Result<Vec<novo_examples::analog::Setpoint>, String> {
     use novo_examples::analog::{Limit, Setpoint};
-    let number = |v: &Value| {
-        v.as_f64()
-            .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-    };
+    let number = typed_number;
     rows.as_array()
         .into_iter()
         .flatten()

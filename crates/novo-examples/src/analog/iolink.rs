@@ -10,7 +10,6 @@ use crate::lineup::LineupError;
 
 pub const IOLINK_SOURCE: &str = "https://io-link.com/fileadmin/user_upload/Downloads/About_IO-Link/IO-Link_System_Description_eng_2018.pdf";
 const MAX_M: f64 = 20.0;
-const MIN_MM2: f64 = 0.34;
 const CLASS_A_MA: f64 = 200.0;
 /// Planning figure for the lowest voltage a device works on.
 pub const IOLINK_MIN_V: f64 = 18.0;
@@ -89,12 +88,6 @@ pub fn check_ports(
                 },
                 format!("cable {} m of at most {MAX_M} m", p.cable_m),
             ));
-            if p.mm2 < MIN_MM2 {
-                checks.push((
-                    Level::Fail,
-                    format!("cross section below {MIN_MM2} mm2"),
-                ));
-            }
             if p.current_ma > CLASS_A_MA && !p.class_b {
                 checks.push((
                     Level::Warn,

@@ -90,3 +90,26 @@ fn bad_input_is_refused_and_report_and_pages_hold_every_valve() {
     assert_eq!(OnStop::from_word("150"), None);
     assert_eq!(Position::from_word("Close"), Some(Position::Closed));
 }
+
+/// 0 V is the command 0 %: a fail-open valve on a 0-10 V output is shut by a broken wire and by
+/// a stopped CPU that puts out zero.
+#[test]
+fn a_voltage_output_at_zero_is_a_closed_command() {
+    let mut v = valve();
+    v.signal = Signal::Voltage;
+    v.fail = Position::Open;
+    v.wanted = Position::Open;
+    let report = valves_report(&valve_rows(&[v.clone()], &OutputCard::default()).unwrap());
+    assert!(
+        report.contains("broken 0-10 V wire looks like 0 %"),
+        "{report}"
+    );
+    assert!(
+        report.contains("CPU stop the output goes to 0 %"),
+        "{report}"
+    );
+    v.range = (50.0, 100.0);
+    v.fail = Position::Closed;
+    v.wanted = Position::Closed;
+    assert_eq!(one(v).worst(), Level::Ok);
+}

@@ -209,14 +209,6 @@ impl SetpointList {
                 ));
             }
         }
-        // what a broken wire reads: far below the range on 4-20 mA, the bottom of it on 0-10 V
-        if !s.limit.is_low() {
-            checks.push((
-                Level::Warn,
-                "a broken wire does not raise this high setpoint: the program needs its own wire break check"
-                    .into(),
-            ));
-        }
         if checks.iter().all(|c: &(Level, String)| c.0 == Level::Ok) {
             checks.push((Level::Ok, "no findings".into()));
         }
@@ -230,13 +222,22 @@ impl SetpointList {
         }
     }
 
+    fn signal_of(&self, tag: &str) -> Option<Signal> {
+        self.ranges.iter().find(|r| r.tag == tag).map(|r| r.signal)
+    }
+
     pub fn report(&self) -> Result<String, LineupError> {
         let rows = self.rows()?;
         let fails = rows.iter().filter(|r| r.worst() == Level::Fail).count();
         let warns = rows.iter().filter(|r| r.worst() == Level::Warn).count();
         let mut out = format!(
-            "{} setpoints: {fails} wrong, {warns} to look at\n\n",
-            rows.len()
+            "{} {}: {fails} wrong, {warns} to look at\n\n",
+            rows.len(),
+            if rows.len() == 1 {
+                "setpoint"
+            } else {
+                "setpoints"
+            }
         );
         for row in &rows {
             let s = &row.setpoint;
@@ -263,6 +264,20 @@ impl SetpointList {
                     out.push_str(&format!("  {mark}: {text}\n"));
                 }
             }
+        }
+        let analog = |s: Signal| {
+            rows.iter()
+                .any(|r| self.signal_of(&r.setpoint.tag) == Some(s))
+        };
+        if analog(Signal::Current) {
+            out.push_str(
+                "\nBroken wire, 4-20 mA: with the card's wire break diagnostics on it reads 32767, so high limits act and low ones stay silent; off, it reads -32768 and the other way round. Check the card's setting and give the program its own wire break check.\n",
+            );
+        }
+        if analog(Signal::Voltage) {
+            out.push_str(
+                "\nBroken wire, 0-10 V: it reads as the bottom of the range, so low limits act and high ones stay silent.\n",
+            );
         }
         if rows.iter().any(|r| r.setpoint.trip) {
             out.push_str(

@@ -16,6 +16,9 @@ const PANEL: &str = "plc_loops";
 pub(in crate::app) struct Loops {
     pub(in crate::app) selected: Option<String>,
     pub(in crate::app) draft: Option<IndexEntry>,
+    /// The project's entry the draft was taken from. When the project's differs from it (undo,
+    /// redo, a wizard), the project is right.
+    base: Option<IndexEntry>,
     note: String,
 }
 
@@ -114,6 +117,20 @@ fn limits(ui: &mut egui::Ui, e: &mut IndexEntry) {
                 drop = Some(i);
             }
         });
+        ui.horizontal(|ui| {
+            ui.label("Hysteresis");
+            let mut field = novo_theme::kit::NumberField::new(&mut s.hysteresis).step(0.1);
+            if !unit.is_empty() {
+                field = field.unit(&unit);
+            }
+            ui.add(field);
+            ui.label("Delay");
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut s.delay_s)
+                    .step(1.0)
+                    .unit("s"),
+            );
+        });
     }
     if let Some(i) = drop {
         e.setpoints.remove(i);
@@ -148,6 +165,7 @@ fn body(ui: &mut egui::Ui, state: &mut Loops, index: &InstrumentIndex) -> Option
             if ui.selectable_label(chosen, &e.tag).clicked() {
                 state.selected = Some(e.tag.clone());
                 state.draft = Some(e.clone());
+                state.base = Some(e.clone());
             }
             ui.label(&e.service);
             ui.label(if e.signal == IndexSignal::Digital {
@@ -204,27 +222,42 @@ fn free_tag(index: &InstrumentIndex) -> String {
 }
 
 impl NovoApp {
-    /// The instrument index of the open project; empty when there is none or it cannot be read.
-    pub(in crate::app) fn instrument_index(&self) -> InstrumentIndex {
+    /// The instrument index of the open project, or why it cannot be read.
+    fn read_instrument_index(&self) -> Result<InstrumentIndex, String> {
         let Some(novo_core::Value::Text(t)) = self
             .backend
             .document()
             .and_then(|d| d.project().info().properties.get(INDEX_KEY))
         else {
-            return InstrumentIndex::default();
+            return Ok(InstrumentIndex::default());
         };
-        InstrumentIndex::from_json(t).unwrap_or_default()
+        InstrumentIndex::from_json(t).map_err(|e| e.to_string())
     }
 
-    /// Keeps the index in the open project, as one undo step.
+    /// The instrument index of the open project; empty when there is none or it cannot be read.
+    pub(in crate::app) fn instrument_index(&self) -> InstrumentIndex {
+        self.read_instrument_index().unwrap_or_default()
+    }
+
+    /// Keeps the index in the open project, as one undo step. A list that cannot be read is left
+    /// as it is.
     pub(in crate::app) fn keep_instrument_index(&mut self, label: &str, index: &InstrumentIndex) {
-        if self.backend.document().is_none() || *index == self.instrument_index() {
+        if self.backend.document().is_none() {
             return;
         }
-        let json = index.to_json();
-        self.edit_project(label, |tx| {
-            novo_checks::standards::set_info_property(tx, INDEX_KEY, Some(json.into()))
-        });
+        match self.read_instrument_index() {
+            Ok(kept) if *index == kept => {}
+            Ok(_) => {
+                let json = index.to_json();
+                self.edit_project(label, |tx| {
+                    novo_checks::standards::set_info_property(tx, INDEX_KEY, Some(json.into()))
+                });
+            }
+            Err(e) => self.message(
+                crate::app::Level::Error,
+                format!("The loop list was left as it is: {e}"),
+            ),
+        }
     }
 
     /// Writes the loop being edited into the index. A tag that is empty or taken is not kept.
@@ -239,6 +272,12 @@ impl NovoApp {
             state.draft = None;
             return;
         };
+        if state.base.as_ref() != Some(&index.entries[i]) {
+            // changed elsewhere since the draft was taken: do not write the old one over it
+            state.draft = Some(index.entries[i].clone());
+            state.base = state.draft.clone();
+            return;
+        }
         if index.entries[i] == draft {
             state.note.clear();
             return;
@@ -249,6 +288,7 @@ impl NovoApp {
         }
         state.note.clear();
         state.selected = Some(draft.tag.clone());
+        state.base = Some(draft.clone());
         index.entries[i] = draft;
         self.keep_instrument_index("Edit loop", &index);
     }
@@ -262,7 +302,8 @@ impl NovoApp {
             return;
         }
         let has_project = self.backend.document().is_some();
-        let index = self.instrument_index();
+        let readable = self.read_instrument_index();
+        let index = readable.clone().unwrap_or_default();
         // while nothing is being typed or dragged, the draft follows the project (undo, redo)
         let busy = ctx.egui_wants_keyboard_input() || ctx.input(|i| i.pointer.any_down());
         if !busy && let Some(tag) = &state.selected {
@@ -271,8 +312,12 @@ impl NovoApp {
                     state.selected = None;
                     state.draft = None;
                 }
-                (Some(kept), None) => state.draft = Some(kept.clone()),
-                _ => {}
+                (Some(kept), draft) => {
+                    if draft.is_none() || state.base.as_ref() != Some(kept) {
+                        state.draft = Some(kept.clone());
+                        state.base = Some(kept.clone());
+                    }
+                }
             }
         }
         let mut ask = None;
@@ -286,7 +331,9 @@ impl NovoApp {
         .closable()
         .scrolls()
         .show(ctx, |ui| {
-            if has_project {
+            if let Err(e) = &readable {
+                ui.colored_label(ui.visuals().error_fg_color, e);
+            } else if has_project {
                 ask = body(ui, &mut state, &index);
             } else {
                 ui.label("Open or start a project to keep a list of loops.");
@@ -308,6 +355,7 @@ impl NovoApp {
                 index.entries.push(new.clone());
                 self.keep_instrument_index("Add loop", &index);
                 state.selected = Some(tag);
+                state.base = Some(new.clone());
                 state.draft = Some(new);
             }
             Some(Ask::Remove) => {

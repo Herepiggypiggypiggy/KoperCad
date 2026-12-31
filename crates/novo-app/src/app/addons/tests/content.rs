@@ -1925,7 +1925,7 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
     assert!(
         doc.project()
             .pages()
-            .any(|p| p.name == "Setpoint list 1" && p.title == "Alarm and trip list")
+            .any(|p| p.title == "Alarm and trip list: Setpoint list 1")
     );
 }
 
@@ -2067,7 +2067,7 @@ fn empty_setpoint_and_junction_tables_take_the_loop_list() {
         .run_generator("generate.plc_setpoints", &none, "Setpoints");
     d.frame();
     let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
-    assert!(report.contains("1 setpoints"), "{report}");
+    assert!(report.contains("1 setpoint:"), "{report}");
     d.app
         .run_generator("generate.plc_junction_boxes", &none, "Junction");
     d.frame();
@@ -2197,4 +2197,74 @@ fn a_configured_crane_fills_the_crane_fields_of_the_project_information() {
         duty.starts_with('A') && duty.ends_with("(estimate)"),
         "{duty}"
     );
+}
+
+/// Undo and a wizard change the loop while it is selected: the window takes them over.
+#[test]
+fn the_selected_loop_follows_undo_and_the_wizard() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    d.app
+        .run_generator("generate.plc_loops", &Default::default(), "Loops");
+    d.app.wb.addons.loops.as_mut().unwrap().selected = Some("PT101".into());
+    d.frame();
+    let mut draft = d.app.instrument_index().entries[0].clone();
+    draft.service = "Changed here".into();
+    d.app.wb.addons.loops.as_mut().unwrap().draft = Some(draft);
+    d.frame();
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    d.frame();
+    d.frame();
+    let service = |d: &Drive| d.app.instrument_index().entries[0].service.clone();
+    assert_eq!(service(&d), "");
+    params.clear();
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT101", "limit": "h", "value": "8,5"}]),
+    );
+    d.app
+        .run_generator("generate.plc_setpoints", &params, "Setpoints");
+    d.frame();
+    d.frame();
+    assert_eq!(d.app.instrument_index().entries[0].setpoints[0].value, 8.5);
+}
+
+/// A figure with a comma is read, text that is no number is refused, and a refused list leaves
+/// the open project's loop list alone.
+#[test]
+fn typed_figures_are_read_or_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("instruments".to_owned(), json!([{"tag": "PT101"}]));
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT2"}, {"tag": "PT2"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    assert!(d.app.instrument_index().entry("PT2").is_none());
+    params.insert("instruments".to_owned(), json!([{"tag": "PT3"}]));
+    params.insert(
+        "scaling".to_owned(),
+        json!([{"tag": "PT3", "alarm_high": "seven"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    assert!(d.app.instrument_index().entry("PT3").is_none());
 }

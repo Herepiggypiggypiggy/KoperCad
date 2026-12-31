@@ -123,7 +123,7 @@ pub fn check_sheets(
             steps.push(CheckStep {
                 action: "disconnect one wire".into(),
                 expect: if seen.level == Level::Fail {
-                    "card reports underflow (raw -32768); note what the program does".into()
+                    "wire break diagnostics on: raw 32767, high limits act. Off: -32768, low limits act".into()
                 } else {
                     format!(
                         "reads raw {}: the card does not report this; note what the program does",

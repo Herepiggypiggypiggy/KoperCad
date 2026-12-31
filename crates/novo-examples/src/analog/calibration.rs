@@ -216,8 +216,13 @@ impl Calibration {
     pub fn report(&self, readings: &[Reading]) -> Result<String, LineupError> {
         let unit = self.output_unit().to_owned();
         let mut out = format!(
-            "Calibration {}: {} to {} {}, tolerance {} % of span\n\n",
-            self.tag, self.low, self.high, self.unit, self.tolerance_pct
+            "Calibration{}{}: {} to {} {}, tolerance {} % of span\n\n",
+            if self.tag.is_empty() { "" } else { " " },
+            self.tag,
+            self.low,
+            self.high,
+            self.unit,
+            self.tolerance_pct
         );
         for e in self.expected()? {
             out.push_str(&format!(

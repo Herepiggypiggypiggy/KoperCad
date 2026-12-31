@@ -64,3 +64,13 @@ fn a_supply_that_is_too_high_for_the_barrier_fails() {
     assert!(l.report().unwrap().contains("the barrier takes 26 V"));
     assert_eq!(l.evaluate().unwrap().worst(), Level::Fail);
 }
+
+#[test]
+fn large_ci_and_li_together_are_not_called_agreeing() {
+    let mut l = a_loop();
+    l.tx_min_v = 11.0;
+    l.tx.ci_nf = Some(40.0);
+    let r = l.evaluate().unwrap();
+    assert_eq!(r.worst(), Level::Warn, "{:?}", r.checks);
+    assert!(l.report().unwrap().contains("allows only half"));
+}

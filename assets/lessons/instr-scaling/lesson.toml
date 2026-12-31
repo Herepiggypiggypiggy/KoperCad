@@ -103,22 +103,22 @@ id = "broken"
 title = "A broken wire is not zero bar"
 title_nl = "Een draadbreuk is niet nul bar"
 text = """
-A wire breaks: 0 mA. The Siemens card reports underflow below its wire break limit of 1.185 mA. What raw value should the program expect?
+A wire breaks: 0 mA. The card has its wire break diagnostics switched on, with the limit at 1.185 mA. What raw value should the program expect?
 """
 text_nl = """
-Een draad breekt: 0 mA. De Siemens-kaart meldt onderschrijding onder de draadbreukgrens van 1,185 mA. Welke ruwe waarde kan het programma verwachten?
+Een draad breekt: 0 mA. De draadbreukdiagnose van de kaart staat aan, met de grens op 1,185 mA. Welke ruwe waarde kan het programma verwachten?
 """
 how = ["Pick the answer."]
 how_nl = ["Kies het antwoord."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = ["0", "-32768", "+32767", "-4864"]
 options_nl = ["0", "-32768", "32767", "-4864"]
-answer = 1
-why = "Underflow is -32768. A program that scales it without checking shows a large negative pressure, or clamps it to 0 bar and hides the fault."
-why_nl = "Onderschrijding is -32768. Een programma dat dit zonder controle schaalt toont een grote negatieve druk, of klemt op 0 bar en verbergt de fout."
+answer = 2
+why = "With wire break diagnostics on, the card reports 32767, the same as overflow: a high limit acts and a low one stays silent. Switched off, the same break reads -32768. Check in the card's manual and settings which yours does."
+why_nl = "Met de draadbreukdiagnose aan meldt de kaart 32767, hetzelfde als overschrijding: een hoog alarm gaat af en een laag alarm blijft stil. Met de diagnose uit leest dezelfde breuk -32768. Kijk in de handleiding en de instellingen van de kaart wat die van jou doet."
 
 [[step]]
 id = "done"

@@ -53,7 +53,7 @@ param = "devices"
 min_rows = 0
 max_rows = 256
 section = "Instruments"
-help = "Signal ma, rtd or di. Wires 2, 3 or 4. Drop is the cable from the instrument to its box. Leave empty to take the loops of the project that name a junction box."
+help = "Signal ma, rtd, tc or di. Wires 2, 3 or 4. Drop is the cable from the instrument to its box. Leave empty to take the loops of the project that name a junction box."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "box", label = "Box", kind = "text" },

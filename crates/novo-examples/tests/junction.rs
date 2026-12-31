@@ -86,3 +86,23 @@ fn report_csv_and_pages_hold_every_device() {
     assert_eq!(r.csv().lines().count(), 2);
     assert_eq!(r.pages().len(), 1);
 }
+
+#[test]
+fn thermocouples_get_their_own_cable_and_a_warning() {
+    let r = plan(vec![
+        device("TT1", FieldSignal::Rtd, 2),
+        device("TE2", FieldSignal::from_word("tc").unwrap(), 2),
+    ])
+    .allocate()
+    .unwrap();
+    assert_eq!(r.cables.len(), 2);
+    assert!(r.report().contains("extension or compensating cable"));
+    assert!(r.report().contains("thermocouple cable"));
+}
+
+#[test]
+fn a_box_named_twice_is_refused() {
+    let mut p = plan(vec![device("PT1", FieldSignal::Current, 2)]);
+    p.boxes.push(p.boxes[0].clone());
+    assert!(p.allocate().is_err());
+}

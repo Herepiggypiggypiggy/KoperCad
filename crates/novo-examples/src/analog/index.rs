@@ -208,7 +208,8 @@ impl InstrumentIndex {
                 tag: e.tag.clone(),
                 junction: e.junction.clone(),
                 signal: match e.signal {
-                    IndexSignal::Rtd | IndexSignal::Thermocouple => FieldSignal::Rtd,
+                    IndexSignal::Rtd => FieldSignal::Rtd,
+                    IndexSignal::Thermocouple => FieldSignal::Thermocouple,
                     IndexSignal::Digital => FieldSignal::Digital,
                     _ => FieldSignal::Current,
                 },

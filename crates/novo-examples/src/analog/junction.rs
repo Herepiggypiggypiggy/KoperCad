@@ -16,6 +16,7 @@ const ROWS: usize = 28;
 pub enum FieldSignal {
     Current,
     Rtd,
+    Thermocouple,
     Digital,
 }
 
@@ -24,6 +25,7 @@ impl FieldSignal {
         match word.trim().to_ascii_lowercase().as_str() {
             "" | "ma" => Some(FieldSignal::Current),
             "rtd" | "pt100" => Some(FieldSignal::Rtd),
+            "tc" | "thermocouple" => Some(FieldSignal::Thermocouple),
             "di" | "do" => Some(FieldSignal::Digital),
             _ => None,
         }
@@ -33,6 +35,7 @@ impl FieldSignal {
         match self {
             FieldSignal::Current => "4-20 mA",
             FieldSignal::Rtd => "RTD",
+            FieldSignal::Thermocouple => "thermocouple",
             FieldSignal::Digital => "digital",
         }
     }
@@ -79,8 +82,9 @@ pub struct Allocation {
     pub first_terminal: u32,
     pub last_terminal: u32,
     pub screen_terminal: u32,
-    /// Resistance of the loop there and back, in ohms.
+    /// Resistance of the loop there and back in copper, in ohms; not meant for a thermocouple.
     pub loop_ohm: f64,
+    pub thermocouple: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -117,7 +121,10 @@ impl JunctionPlan {
         if usable < 2 {
             return err("the spare share leaves no room in a cable".into());
         }
-        for b in &self.boxes {
+        for (i, b) in self.boxes.iter().enumerate() {
+            if self.boxes[..i].iter().any(|o| o.name == b.name) {
+                return err(format!("{}: the box name is used twice", b.name));
+            }
             if !(b.trunk_m >= 0.0 && b.mm2 > 0.0) {
                 return err(format!(
                     "{}: the cable needs a length and a cross section",
@@ -191,6 +198,7 @@ impl JunctionPlan {
                         last_terminal: terminal + d.wires - 1,
                         screen_terminal: terminal + d.wires,
                         loop_ohm: 2.0 * length * COPPER / b.mm2,
+                        thermocouple: d.signal == FieldSignal::Thermocouple,
                     });
                     used += pairs;
                     cable.used = used;
@@ -203,6 +211,16 @@ impl JunctionPlan {
                 Level::Warn,
                 "3-wire devices use two pairs, one conductor stays free: check that the card's compensation allows it"
                     .into(),
+            ));
+        }
+        if self
+            .devices
+            .iter()
+            .any(|d| d.signal == FieldSignal::Thermocouple)
+        {
+            checks.push((
+                Level::Warn,
+                "thermocouples: order extension or compensating cable of their type up to the cold junction, not copper multipair".into(),
             ));
         }
         Ok(JunctionResult {
@@ -228,14 +246,18 @@ impl JunctionResult {
             ));
             for a in self.allocations.iter().filter(|a| a.cable == c.name) {
                 out.push_str(&format!(
-                    "  {}: pair {}-{}, terminals {}-{} and screen {}, loop {:.1} Ω\n",
+                    "  {}: pair {}-{}, terminals {}-{} and screen {}, {}\n",
                     a.tag,
                     a.first_pair,
                     a.last_pair,
                     a.first_terminal,
                     a.last_terminal,
                     a.screen_terminal,
-                    a.loop_ohm
+                    if a.thermocouple {
+                        "thermocouple cable".to_owned()
+                    } else {
+                        format!("loop {:.1} Ω", a.loop_ohm)
+                    }
                 ));
             }
         }
@@ -245,7 +267,7 @@ impl JunctionResult {
             }
         }
         out.push_str(
-            "\nBox strip X1 and cabinet strip X-<box> use the same numbers. Screen bonding follows the site's earthing concept.\n",
+            "\nBox strip X1 and cabinet strip X-<box> use the same numbers. The loop resistance takes the drop cable with the multipair's cross section. Screen bonding follows the site's earthing concept.\n",
         );
         out
     }
@@ -265,7 +287,7 @@ impl JunctionResult {
         );
         for a in &self.allocations {
             out.push_str(&format!(
-                "{},{},{},{},{},{},{},{},{:.1}\n",
+                "{},{},{},{},{},{},{},{},{}\n",
                 cell(&a.tag),
                 cell(&a.junction),
                 cell(&a.cable),
@@ -274,7 +296,11 @@ impl JunctionResult {
                 a.first_terminal,
                 a.last_terminal,
                 a.screen_terminal,
-                a.loop_ohm
+                if a.thermocouple {
+                    String::new()
+                } else {
+                    format!("{:.1}", a.loop_ohm)
+                }
             ));
         }
         out
@@ -307,7 +333,11 @@ impl JunctionResult {
                             "{}-{}, screen {}",
                             a.first_terminal, a.last_terminal, a.screen_terminal
                         ),
-                        format!("{:.1} Ω", a.loop_ohm),
+                        if a.thermocouple {
+                            "TC cable".to_owned()
+                        } else {
+                            format!("{:.1} Ω", a.loop_ohm)
+                        },
                     ];
                     for ((x, _), cell) in COLUMNS.iter().zip(cells) {
                         texts.push((*x, y, cell));

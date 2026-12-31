@@ -45,10 +45,13 @@ fn raw_counts_and_reset_points_follow_the_range() {
 }
 
 #[test]
-fn a_high_setpoint_is_flagged_for_the_broken_wire() {
-    let rows = list(vec![point(Limit::High, 7.5)]).rows().unwrap();
-    assert_eq!(rows[0].worst(), Level::Warn);
-    assert!(rows[0].checks.iter().any(|c| c.1.contains("broken wire")));
+fn the_report_says_what_a_broken_wire_does_and_a_sound_list_is_clean() {
+    let l = list(vec![point(Limit::High, 7.5), point(Limit::Low, 2.5)]);
+    assert!(l.rows().unwrap().iter().all(|r| r.worst() == Level::Ok));
+    let report = l.report().unwrap();
+    assert!(report.contains("diagnostics on it reads 32767"), "{report}");
+    assert!(report.contains("-32768"), "{report}");
+    assert!(!report.contains("0-10 V:"), "{report}");
 }
 
 #[test]
@@ -89,7 +92,7 @@ fn report_csv_and_pages_hold_every_setpoint() {
     trip.trip = true;
     let l = list(vec![point(Limit::Low, 2.0), trip]);
     let report = l.report().unwrap();
-    assert!(report.contains("2 setpoints: 0 wrong, 1 to look at"));
+    assert!(report.contains("2 setpoints: 0 wrong, 0 to look at"));
     assert!(report.contains("not a safety function"));
     assert_eq!(l.csv().unwrap().lines().count(), 3);
     let pages = l.pages().unwrap();
