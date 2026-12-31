@@ -188,7 +188,7 @@ pub use wirecut::{
 };
 pub use wireit::{
     DONE_KEY as WIREIT_DONE_KEY, DuctStep, Progress as WireItProgress, WireClass, WireItPlan,
-    WireItStep, is_done as wire_it_done, orphaned as wire_it_orphaned,
+    WireItStep, is_done as wire_it_done, on_main_circuit, orphaned as wire_it_orphaned,
     progress as wire_it_progress, set_done as wire_it_set_done, wire_class, wire_it_plan,
 };
 pub use wires::WireList;
