@@ -631,6 +631,58 @@ fn undersized_wires_on_protective_devices() {
     assert!(of_kind(&check(&project), ProblemKind::UndersizedWire).is_empty());
 }
 
+/// The rows above 35 mm² are calculated by us (see AMPACITY_B2): 50 mm² 99 A, 70 mm² 125 A. A
+/// board someone drew with 50 mm² behind 125 A gets the warning when it is opened; a wire thicker
+/// than the table is not judged and the check says so.
+#[test]
+fn rows_above_35_mm2_judge_old_boards_and_beyond_the_table_is_said_not_judged() {
+    use novo_checks::ampacity;
+    assert_eq!(ampacity(50.0), Some(99.0));
+    assert_eq!(ampacity(70.0), Some(125.0));
+    assert_eq!(ampacity(95.0), None);
+    // 125 A on 50 mm²: flagged, with the note that the row is ours.
+    let (project, _) = breaker_with_wire("iec/protection/mcb_3p", 125.0, Some(50.0));
+    let thin = check(&project);
+    let thin = of_kind(&thin, ProblemKind::UndersizedWire);
+    assert_eq!(thin.len(), 1, "{thin:#?}");
+    assert_eq!(thin[0].severity, Severity::Warning);
+    assert!(
+        thin[0].message.contains("carries about 99 A"),
+        "{}",
+        thin[0].message
+    );
+    assert!(
+        thin[0].message.contains("calculated by us"),
+        "{}",
+        thin[0].message
+    );
+    // 125 A on 70 mm² and 80 A on 50 mm² are fine.
+    for (amps, mm2) in [(125.0, 70.0), (100.0, 70.0), (80.0, 50.0)] {
+        let (project, _) = breaker_with_wire("iec/protection/mcb_3p", amps, Some(mm2));
+        assert!(
+            of_kind(&check(&project), ProblemKind::UndersizedWire).is_empty(),
+            "{amps} A on {mm2} mm²"
+        );
+    }
+    // 100 A on 50 mm² (99 A) is flagged.
+    let (project, _) = breaker_with_wire("iec/protection/mcb_3p", 100.0, Some(50.0));
+    assert_eq!(
+        of_kind(&check(&project), ProblemKind::UndersizedWire).len(),
+        1
+    );
+    // 95 mm² is beyond the table: an information line that it is not judged, never "fine".
+    let (project, _) = breaker_with_wire("iec/protection/mcb_3p", 160.0, Some(95.0));
+    let found = check(&project);
+    let beyond = of_kind(&found, ProblemKind::UndersizedWire);
+    assert_eq!(beyond.len(), 1, "{found:#?}");
+    assert_eq!(beyond[0].severity, Severity::Info);
+    assert!(
+        beyond[0].message.contains("not judged"),
+        "{}",
+        beyond[0].message
+    );
+}
+
 #[test]
 fn undersized_wires_are_found_past_terminals_on_the_load_side() {
     // -F1 (16 A) -> 2.5 mm² -> -X1:1 -> 1.0 mm² -> -H1. The far wire is

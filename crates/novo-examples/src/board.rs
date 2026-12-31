@@ -374,6 +374,17 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         );
     }
     let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
+    match rules::internal_mm2(main_switch_a) {
+        None => {
+            return Err(BoardError(format!(
+                "no wire in the cabinet table carries the {main_switch_a:.0} A main switch (the table ends at 70 mm2); choose a smaller main fuse or split the board"
+            )));
+        }
+        Some(mm2) if mm2 > 35.0 => notes.push(format!(
+            "The wire from the main switch is {mm2:.0} mm2. Its rating comes from a row that we calculated (the table of IEC 60204-1 ends at 35 mm2), and the articles of the drawing carry no terminal capacity: check that the terminals of the main switch and of the devices behind it take {mm2:.0} mm2."
+        )),
+        Some(_) => {}
+    }
     if let Some(g) = groups.iter().find(|g| g.in_a + 1e-9 < main_switch_a) {
         notes.push(format!(
             "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). They may need overload and short-circuit protection ahead of them. That is not judged here: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.",
