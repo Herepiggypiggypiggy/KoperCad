@@ -308,3 +308,55 @@ fn no_link_behind_a_main_switch_is_thinner_than_what_it_feeds() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// The wire out of the main switch carries what the incoming wire carries: it is judged the same
+/// and drawn no thinner, not sized for the one feeder it happens to run to first.
+#[test]
+fn the_wire_out_of_the_main_switch_is_judged_like_the_wire_into_it() {
+    let mut failures = Vec::new();
+    let mut checked = 0;
+    for example in examples() {
+        let project = example.project();
+        let rows: Vec<Vec<String>> = WireList
+            .generate(project)
+            .sections
+            .iter()
+            .flat_map(|s| &s.rows)
+            .map(|r| r.cells.iter().map(ToString::to_string).collect())
+            .collect();
+        for device in project.devices() {
+            let is_switch = project
+                .symbols_of_device(device.id)
+                .iter()
+                .any(|s| s.symbol.0.contains("switch_disconnector"));
+            if !is_switch {
+                continue;
+            }
+            for (line, load) in [("1", "2"), ("3", "4"), ("5", "6")] {
+                let end = |pin: &str| format!("{}:{pin}", device.tag);
+                let (into_pin, out_pin) = (end(line), end(load));
+                let Some(into) = rows.iter().find(|r| r[2] == into_pin) else {
+                    continue;
+                };
+                for out in rows.iter().filter(|r| r[1] == out_pin) {
+                    checked += 1;
+                    let thinner = section(&out[5]) < section(&into[5]);
+                    let judged_apart = !into[10].is_empty() && out[10] != into[10];
+                    if thinner || judged_apart {
+                        failures.push(format!(
+                            "{} {}: in {} needs {:?}, out {} needs {:?}",
+                            example.id,
+                            end(load),
+                            into[5],
+                            into[10],
+                            out[5],
+                            out[10]
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no main switch was checked");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

@@ -222,7 +222,14 @@ impl WireList {
                 location.column = page.format.column_at(x);
                 Some(location_text(&location))
             });
-            let (needs, sizing) = sizing_cells(&sized, &sizes);
+            let (needs, sizing) = if connection.supply.is_empty() {
+                sizing_cells(&sized, &sizes)
+            } else {
+                match sizing_cells(&connection.supply, &sizes) {
+                    (Cell::Empty, Cell::Empty) => (Cell::Empty, Cell::text(NOT_JUDGED)),
+                    judged => judged,
+                }
+            };
             let designation = |pin| crate::wirecut::end_designation(project, pin);
             section.push(
                 vec![
@@ -291,6 +298,9 @@ impl WireList {
     }
 }
 
+/// The verdict of a shared link whose supply has no size figure.
+const NOT_JUDGED: &str = "not judged: carries the whole supply";
+
 /// The "Needs mm²" and "Sizing" cells of a connection: the largest section
 /// any of its wires needs for the load and protection behind it, and the
 /// worst verdict. Empty for a wire on no power run (control wiring).
@@ -340,7 +350,7 @@ fn sizing_cells(members: &[&Wire], sizes: &novo_checks::wire_size::WireSizes) ->
         _ => Cell::text(heaviest.needs_text().replace(" mm²", "")),
     };
     let mut text = worst.verdict_text();
-    if worst.verdict == Verdict::Adequate && worst.is_estimate() {
+    if worst.verdict == Verdict::Adequate && worst.required_mm2.is_some() && worst.is_estimate() {
         text.push_str(" (estimate)");
     }
     (needs, Cell::text(text))
@@ -367,10 +377,14 @@ pub(crate) struct Item<'a> {
     pub from: PinRef,
     pub to: PinRef,
     pub wires: Vec<&'a Wire>,
-    /// What a link behind a main switch carries besides its own wires: the
-    /// supply ahead of the switch and every feeder joined to it. The link is
-    /// never sized below any of these. Empty everywhere else.
+    /// What a shared link behind a main switch carries besides its own wires:
+    /// the supply ahead of the switch and every feeder joined to it. The link
+    /// is never sized below any of these. Empty everywhere else.
     pub carries: Vec<&'a Wire>,
+    /// The wires ahead of the switch, for a shared link. It carries what
+    /// they carry, so it is judged as they are, not as the one feeder it
+    /// happens to run to.
+    pub supply: Vec<&'a Wire>,
 }
 
 impl<'a> Item<'a> {
@@ -608,13 +622,22 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
             .filter(|&p| switch_load_pole(p).is_some())
             .collect();
         // The supply ahead of the switch, at the poles that feed this group.
+        // Its wires are not among this group's: look in all of them.
         let supply: Vec<usize> = load_pins
             .iter()
             .filter_map(|&p| switch_load_pole(p))
-            .flat_map(nets_of)
+            .flat_map(|pole| {
+                wires
+                    .iter()
+                    .enumerate()
+                    .filter(move |(_, w)| w.ends().iter().any(|e| e.as_pin() == Some(pole)))
+                    .map(|(i, _)| drawn[i])
+            })
             .collect();
         let behind_switch = !supply.is_empty() || !load_pins.is_empty();
         let mut pairs: Vec<(PinRef, PinRef)> = Vec::new();
+        // The links behind a switch that more than one feeder hangs on.
+        let mut shared: HashSet<(PinRef, PinRef)> = HashSet::new();
         if behind_switch {
             // The places drawn together, the switch's first. Each is wired
             // within itself, and only their first pins are chained: a drawn
@@ -638,6 +661,11 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
                 pairs.extend(place.windows(2).map(|p| (p[0], p[1])));
             }
             pairs.extend(places.windows(2).map(|p| (p[0][0], p[1][0])));
+            // The chain from the switch: its own place, then place to place.
+            if let Some(first) = places.first() {
+                shared.extend(first.windows(2).map(|p| (p[0], p[1])));
+            }
+            shared.extend(places.windows(2).map(|p| (p[0][0], p[1][0])));
         } else {
             pairs.extend(pins.windows(2).map(|p| (p[0], p[1])));
         }
@@ -648,6 +676,7 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
             // Drawn together: those wires. Joined by name only: the wires at
             // the far end from the switch, and the link carries the supply.
             let by_name = of_from.is_empty();
+            let shared = shared.contains(&(from, to));
             let nets = if !of_from.is_empty() {
                 of_from
             } else if is_switch(to) {
@@ -665,7 +694,17 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
                         .filter(|&&i| nets.contains(&drawn[i]))
                         .map(|&i| wires[i])
                         .collect(),
-                    carries: if by_name && behind_switch {
+                    supply: if shared {
+                        wires
+                            .iter()
+                            .enumerate()
+                            .filter(|&(i, _)| supply.contains(&drawn[i]))
+                            .map(|(_, w)| *w)
+                            .collect()
+                    } else {
+                        Vec::new()
+                    },
+                    carries: if shared || by_name && behind_switch {
                         wires
                             .iter()
                             .enumerate()

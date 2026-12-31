@@ -1,8 +1,8 @@
 Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length basis,Needs mm²,Sizing,Torque
 1,"=""=DOR+CAB-X0:L1""","=""=DOR+CAB-Q0:1""",L1.IN,,2.5,,"=""=DOR+CAB/1.1""",631,"routed, no depth",1.5 (estimate),ok (estimate),
-19,"=""=DOR+CAB-Q0:4""","=""=DOR+CAB-Q1:3""",L2,,2.5,,"=""=DOR+CAB/1.2""",481,routed,,,
+19,"=""=DOR+CAB-Q0:4""","=""=DOR+CAB-Q1:3""",L2,,2.5,,"=""=DOR+CAB/1.2""",481,routed,1.5 (estimate),ok (estimate),
 4,"=""=DOR+CAB-X0:L2""","=""=DOR+CAB-Q0:3""",L2.IN,,2.5,,"=""=DOR+CAB/1.2""",659,"routed, no depth",1.5 (estimate),ok (estimate),
-22,"=""=DOR+CAB-Q0:6""","=""=DOR+CAB-Q1:5""",L3,,2.5,,"=""=DOR+CAB/1.2""",505,routed,,,
+22,"=""=DOR+CAB-Q0:6""","=""=DOR+CAB-Q1:5""",L3,,2.5,,"=""=DOR+CAB/1.2""",505,routed,1.5 (estimate),ok (estimate),
 6,"=""=DOR+CAB-X0:L3""","=""=DOR+CAB-Q0:5""",L3.IN,,2.5,,"=""=DOR+CAB/1.2""",686,"routed, no depth",1.5 (estimate),ok (estimate),
 9,"=""=DOR+CAB-Q0:2""","=""=DOR+CAB-Q10:1""",L1,,2.5,,"=""=DOR+CAB/1.1""",486,routed,1.5 (estimate),ok (estimate),
 16,"=""=DOR+CAB-Q10:1""","=""=DOR+CAB-Q1:1""",L1,,2.5,,"=""=DOR+CAB/1.3""",240,routed,1.5 (estimate),ok (estimate),

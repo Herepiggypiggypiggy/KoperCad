@@ -1423,13 +1423,24 @@ pub fn switched_potentials(
     }
     load.difference(&line)
         .copied()
-        .filter(|p| {
-            netlist
-                .nets()
-                .iter()
-                .filter(|n| n.defined.contains(p))
-                .nth(1)
-                .is_some()
+        .filter(|&p| {
+            // Drawn at one place only, it is the switch's own output when the switch takes in
+            // its `.IN` side; anything else there is a second feed, which the checks must see.
+            let name = |id| project.potential(id).map(|p| p.name.as_str());
+            let takes_in = |l| {
+                name(l)
+                    .and_then(|n| n.strip_suffix(".IN"))
+                    .zip(name(p))
+                    // `C1.L1` comes out of the switch that takes in `L1.IN`.
+                    .is_some_and(|(sup, out)| out.rsplit_once('.').map_or(out, |o| o.1) == sup)
+            };
+            line.iter().any(|&l| takes_in(l))
+                || netlist
+                    .nets()
+                    .iter()
+                    .filter(|n| n.defined.contains(&p))
+                    .nth(1)
+                    .is_some()
         })
         .collect()
 }
