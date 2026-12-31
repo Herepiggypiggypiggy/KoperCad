@@ -551,7 +551,7 @@ impl NovoApp {
                         }
                     } else if p.kind == DemoKind::Custom && (!p.io_notes.is_empty() || !p.io_kept.is_empty()) {
                         if !p.io_kept.is_empty() {
-                            egui::CollapsingHeader::new(format!("{} line(s) of yours kept instead of generated ones", p.io_kept.len()))
+                            egui::CollapsingHeader::new(format!("{} of your lines kept instead of generated ones", p.io_kept.len()))
                                 .id_salt("plant-io-kept")
                                 .show(ui, |ui| {
                                     ui.weak("A generated line on the same address as a line you wrote or changed is not used: yours stays, so a rest state ticked for that input does not change anything.");

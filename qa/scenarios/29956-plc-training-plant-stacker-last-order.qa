@@ -1,0 +1,36 @@
+@title PLC program: the stacker's "Last order" row says why a second Retrieve is refused
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Store one pallet, press Retrieve twice: the first order is taken, the second is refused with its reason on screen.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Stacker lane"
+wait 10
+click_text "▶ Run plant"
+wait 10
+hold_text "Store"
+wait_s 0.5
+release
+wait_text "Stored: 1" 120
+shot stored
+hold_text "Retrieve"
+wait_s 0.5
+release
+wait_s 1.0
+hold_text "Retrieve"
+wait_s 0.5
+release
+wait_s 1.0
+shot last-order
+expect "every stored pallet is already ordered"
+check_layout

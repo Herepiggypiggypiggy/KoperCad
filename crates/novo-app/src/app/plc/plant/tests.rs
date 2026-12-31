@@ -139,7 +139,7 @@ fn every_contact_symbol_of_the_library_that_is_nc_or_no_gives_its_rest_state() {
         }
         assert_eq!(
             contact_rest(&sym.id),
-            expect.or(if last == "emergency_stop" {
+            expect.or(if last.starts_with("emergency_stop") {
                 Some(true)
             } else {
                 None
@@ -341,5 +341,9 @@ fn a_normally_closed_contact_of_a_safety_relay_reads_false_while_it_is_healthy_a
         "the relay's own output is TRUE while healthy"
     );
     assert!(stays_in("iec/contacts/emergency_stop"));
+    assert!(
+        stays_in("iec/safety/emergency_stop_2ch") && stays_in("nfpa/safety/emergency_stop_2ch")
+    );
+    assert_eq!(contact_rest("iec/safety/emergency_stop_2ch"), Some(true));
     assert!(!stays_in("iec/contacts/nc"));
 }

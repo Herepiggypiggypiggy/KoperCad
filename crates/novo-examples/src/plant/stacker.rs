@@ -1069,7 +1069,7 @@ mod tests {
         assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
     }
 
-    /// Store then Retrieve, or Retrieve then Store, with the second press at every half second of the first order's
+    /// Store then Retrieve, or Retrieve then Store, with the second press at fine steps around the first lift and coarse ones elsewhere of the first order's
     /// work, on an empty, a one-pallet and a partly filled rack. Whatever happens, no pallet is lost, the crane ends idle
     /// and a Store afterwards still goes through.
     #[test]
@@ -1111,7 +1111,14 @@ mod tests {
                     sim.advance(100.0);
                     let after: u32 = get(&sim, "Stored").parse().unwrap();
                     assert_eq!(after, stored + 1, "Store does nothing afterwards: {ctx}");
-                    moment += 0.5;
+                    // Fine steps where the program and the plant once disagreed (the fork holding the pallet before the program's step 4).
+                    let near = (5.0..=9.0).contains(&moment);
+                    moment += match (stock == 0, near) {
+                        (true, true) => 0.2,
+                        (true, false) => 1.0,
+                        (false, true) => 0.5,
+                        (false, false) => 3.0,
+                    };
                 }
             }
         }
