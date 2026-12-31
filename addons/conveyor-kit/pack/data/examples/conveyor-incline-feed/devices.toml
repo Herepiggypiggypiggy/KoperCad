@@ -138,6 +138,20 @@ rated_current_a = 1.0
 breaking_capacity_ka = 10.0
 
 [[article]]
+id = "MPCB-1-1.6A"
+description = "Motor protection circuit breaker, 1 to 1.6 A, with trip contact, 10 kA planning value"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.64
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 1.6
+breaking_capacity_ka = 10.0
+
+[[article]]
 id = "CONT-3P-9A-24VDC"
 description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC"
 size = [45.0, 85.0, 93.0]
@@ -211,7 +225,7 @@ power_kw = 0.37
 [[device]]
 tag = "=CNV+CAB-Q12"
 description = "Incline motor protection"
-article = "MPCB-0.63-1A"
+article = "MPCB-1-1.6A"
 
 [[device]]
 tag = "=CNV+CAB-K12"
