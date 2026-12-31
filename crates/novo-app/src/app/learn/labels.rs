@@ -341,7 +341,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("safety.test.trigger", "Trigger test"),
     ("safety.validation_plan", "Validation plan"),
     ("safety.wear", "Wear %"),
-    ("settings.standard.nfpa", "NFPA 79 / ANSI Y32.2"),
+    ("settings.standard.nfpa", "NFPA-style (not verified)"),
     ("settings.standard.switch", "Switch placed symbols"),
     ("sizing.ambient_max", "Ambient max input"),
     ("sizing.ducts", "Ducts input"),
