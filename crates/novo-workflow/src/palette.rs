@@ -959,7 +959,8 @@ const SETTINGS: &[Setting] = &[
 ];
 
 /// Preferences by the name of the setting (`autosave`, `dark`): Enter opens the window at its
-/// section. Every word of three letters or more must begin a word of the name or its other words.
+/// section. Once one typed word has three letters or more, every typed word must begin a word of
+/// the name or of its other words.
 fn setting_rows(query: &str, rows: &mut Vec<Row>) {
     let typed: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
     if typed.iter().all(|w| w.chars().count() < 3) {

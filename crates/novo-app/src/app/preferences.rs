@@ -74,7 +74,8 @@ impl NovoApp {
                         super::preferences_3d::page(ui, &mut prefs_3d, &mut trackpad, &on_now);
                         return;
                     }
-                    section_at(ui, "Connections", true, find.as_deref());
+                    scroll_here(ui, "Connections", find.as_deref());
+                    section(ui, "Connections", true);
                     ui.add_enabled_ui(!lesson_running, |ui| {
                         choice(
                             ui,
@@ -98,7 +99,8 @@ impl NovoApp {
                         &mut carries,
                         &[(false, "Leaves its wires"), (true, "Takes its wires along")],
                     );
-                    section_at(ui, "Appearance", false, find.as_deref());
+                    scroll_here(ui, "Appearance", find.as_deref());
+                    section(ui, "Appearance", false);
                     choice(
                         ui,
                         "Theme",
@@ -195,7 +197,8 @@ impl NovoApp {
                             (1.5_f32.to_bits(), "Slowly"),
                         ],
                     );
-                    section_at(ui, "Saving", false, find.as_deref());
+                    scroll_here(ui, "Saving", find.as_deref());
+                    section(ui, "Saving", false);
                     choice(
                         ui,
                         "Autosave every",
@@ -209,7 +212,8 @@ impl NovoApp {
                             (300, "5 min"),
                         ],
                     );
-                    section_at(ui, "Cross references", false, find.as_deref());
+                    scroll_here(ui, "Cross references", find.as_deref());
+                    section(ui, "Cross references", false);
                     choice(
                         ui,
                         "Contact table under a coil",
@@ -264,7 +268,8 @@ impl NovoApp {
                             (XrefFade::Strong, "Strong"),
                         ],
                     );
-                    section_at(ui, "Macros", false, find.as_deref());
+                    scroll_here(ui, "Macros", find.as_deref());
+                    section(ui, "Macros", false);
                     row_title(
                         ui,
                         "Company macro folder",
@@ -294,7 +299,8 @@ impl NovoApp {
                             .truncate(),
                         );
                     });
-                    section_at(ui, "Symbols", false, find.as_deref());
+                    scroll_here(ui, "Symbols", find.as_deref());
+                    section(ui, "Symbols", false);
                     row_title(
                         ui,
                         "My symbol folder",
@@ -362,7 +368,8 @@ impl NovoApp {
                     if problems.len() > MAX_PROBLEM_ROWS {
                         ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));
                     }
-                    section_at(ui, "Simulation", false, find.as_deref());
+                    scroll_here(ui, "Simulation", find.as_deref());
+                    section(ui, "Simulation", false);
                     ui.checkbox(&mut calm, "Reduce motion");
                     hint(
                         ui,
@@ -431,17 +438,14 @@ impl NovoApp {
 /// Problem rows listed under the symbol folder; the rest are counted.
 const MAX_PROBLEM_ROWS: usize = 40;
 
-/// A section: a caption-caps label, with extra space above (except the first).
-/// A section heading of the Preferences window, scrolled to the top when `find` names it.
-fn section_at(ui: &mut egui::Ui, title: &str, first: bool, find: Option<&str>) {
-    let top = ui.cursor().min;
-    section(ui, title, first);
+/// Scrolls the window to the section about to be drawn when `find` names it.
+fn scroll_here(ui: &mut egui::Ui, title: &str, find: Option<&str>) {
     if find == Some(title) {
-        let mark = egui::Rect::from_min_size(top, egui::vec2(1.0, 1.0));
-        ui.scroll_to_rect(mark, Some(egui::Align::TOP));
+        ui.scroll_to_cursor(Some(egui::Align::TOP));
     }
 }
 
+/// A section: a caption-caps label, with extra space above (except the first).
 pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {
     ui.add_space(if first { 4.0 } else { 14.0 });
     novo_theme::widgets::section_label(ui, title);
@@ -513,22 +517,22 @@ mod stack_tests {
 }
 
 #[cfg(test)]
-mod palette_settings_tests {
+mod tests {
     /// The palette keeps its own list of settings: a label renamed or moved here would
     /// otherwise leave Ctrl+K opening the wrong place without a word.
     #[test]
     fn every_setting_the_palette_lists_is_in_its_section_here() {
         let source = include_str!("preferences.rs");
-        let drawn = &source[..source.find("mod palette_settings_tests").unwrap()];
+        let drawn = &source[..source.find("mod tests {").unwrap()];
         for (name, section) in novo_workflow::palette::preference_settings() {
             let title = format!("\"{section}\"");
             let start = drawn
-                .match_indices("section_at(")
+                .match_indices("    scroll_here(ui,")
                 .find(|(i, _)| drawn[*i..].lines().take(4).any(|l| l.contains(&title)))
                 .unwrap_or_else(|| panic!("no section {section}"))
                 .0;
             let body = &drawn[start + 1..];
-            let body = &body[..body.find("section_at(").unwrap_or(body.len())];
+            let body = &body[..body.find("    scroll_here(ui,").unwrap_or(body.len())];
             assert!(
                 body.contains(&format!("\"{name}\"")),
                 "{name} is not under {section} in Preferences"

@@ -70,14 +70,6 @@ pub(in crate::app) fn on_page(project: &Project, problem: &Problem, page: Option
     })
 }
 
-fn rank(severity: Severity) -> usize {
-    match severity {
-        Severity::Error => 0,
-        Severity::Warning => 1,
-        Severity::Info => 2,
-    }
-}
-
 /// What a page is called in a heading.
 pub(in crate::app) fn page_heading(project: &Project, page: Option<PageId>) -> String {
     let Some(p) = page.and_then(|id| project.page(id)) else {
@@ -162,8 +154,8 @@ pub(in crate::app) fn arrange(
         GroupBy::Kind => {
             let mut worst = std::collections::HashMap::new();
             for (heading, _, p) in &rows {
-                let entry = worst.entry(heading.clone()).or_insert(rank(p.severity));
-                *entry = (*entry).min(rank(p.severity));
+                let entry = worst.entry(heading.clone()).or_insert(p.severity);
+                *entry = (*entry).min(p.severity);
             }
             rows.sort_by(|a, b| (worst[&a.0], &a.0).cmp(&(worst[&b.0], &b.0)));
         }
@@ -285,5 +277,15 @@ mod tests {
         assert_eq!(rest_height(&headings, 1, folded, |_| 10.0, 3.0), 26.0);
         let flat = vec![String::new(); 3];
         assert_eq!(rest_height(&flat, 1, folded, |_| 10.0, 3.0), 20.0);
+    }
+
+    #[test]
+    fn the_blank_block_counts_later_headings_and_no_folded_rows() {
+        let headings: Vec<String> = ["a", "a", "b", "b", "c"].map(str::to_owned).to_vec();
+        let all = |_: &str| false;
+        assert_eq!(rest_height(&headings, 2, all, |_| 10.0, 5.0), 35.0);
+        assert_eq!(rest_height(&headings, 1, all, |_| 10.0, 5.0), 50.0);
+        assert_eq!(rest_height(&headings, 0, all, |_| 10.0, 5.0), 60.0);
+        assert_eq!(rest_height(&headings, 1, |h| h == "b", |_| 10.0, 5.0), 30.0);
     }
 }

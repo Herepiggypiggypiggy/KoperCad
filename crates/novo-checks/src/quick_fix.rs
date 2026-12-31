@@ -67,7 +67,7 @@ fn retag(project: &Project, problem: &Problem) -> Option<PinFix> {
                 .iter()
                 .all(|s| matches!(s.role, SymbolRole::Device { main: false, .. }))
     };
-    if devices.len() > 1 && devices.iter().any(loose_contact) {
+    if devices.iter().any(loose_contact) {
         return None;
     }
     let mut commands = Vec::new();
@@ -87,4 +87,32 @@ fn retag(project: &Project, problem: &Problem) -> Option<PinFix> {
         commands,
         Some("The first device keeps its tag.".to_owned()),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_core::WireId;
+
+    fn removed(wires: &[u64]) -> Vec<AnyId> {
+        let at = wires.iter().map(|&n| AnyId::Wire(WireId(n))).collect();
+        let problem = Problem::new(ProblemKind::RedundantWire, at, "x".into());
+        let fix = quick_fix(&Project::default(), &problem).expect("a repair");
+        let Command::Batch { commands, .. } = fix.command else {
+            panic!("one undo step");
+        };
+        commands
+            .into_iter()
+            .map(|c| match c {
+                Command::Remove { id } => id,
+                other => panic!("{other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_redundant_wire_repair_keeps_the_first_of_two_and_removes_a_lone_one() {
+        assert_eq!(removed(&[1, 2]), [AnyId::Wire(WireId(2))]);
+        assert_eq!(removed(&[1]), [AnyId::Wire(WireId(1))]);
+    }
 }

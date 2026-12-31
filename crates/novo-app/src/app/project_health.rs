@@ -1,4 +1,4 @@
-//! The "Project health" summary under the Problems list: how complete the project is.
+//! The "Project health" summary above the Problems list: how complete the project is.
 
 use novo_checks::{Problem, ProblemKind, Severity};
 use novo_core::Project;
@@ -103,5 +103,56 @@ mod tests {
     fn cabinet_problems_count_in_the_state_line() {
         let lines = health(&Project::default(), &[], 0, (2, 1));
         assert_eq!(lines[0].text, "2 to fix first, 1 to look at");
+    }
+
+    #[test]
+    fn errors_warnings_pages_and_wires_are_counted() {
+        let problem = |severity| {
+            let mut p = Problem::new(ProblemKind::MissingPart, Vec::new(), "x".into());
+            p.severity = severity;
+            p
+        };
+        let problems = [
+            problem(Severity::Error),
+            problem(Severity::Warning),
+            problem(Severity::Warning),
+            problem(Severity::Info),
+        ];
+        let mut project = Project::default();
+        let texts = |project: &Project, waived| -> Vec<String> {
+            health(project, &problems, waived, (0, 0))
+                .into_iter()
+                .map(|l| l.text)
+                .collect()
+        };
+        project
+            .transact("page", |tx| tx.add_page("1").map(|_| ()))
+            .unwrap();
+        assert_eq!(
+            texts(&project, 0),
+            [
+                "1 to fix first, 2 to look at",
+                "0 of 0 devices have a part",
+                "1 page",
+            ]
+        );
+        let wired = |project: &mut Project, number: Option<&str>| {
+            project
+                .transact("wire", |tx| {
+                    let page = tx.add_page("9")?;
+                    let a = tx.add_junction(page, novo_core::Point::new(0.0, 0.0))?;
+                    let b = tx.add_junction(page, novo_core::Point::new(10.0, 0.0))?;
+                    let wire = tx.connect(a, b)?;
+                    tx.update::<novo_core::Wire>(wire, |w| w.number = number.map(str::to_owned))
+                })
+                .unwrap();
+        };
+        wired(&mut project, Some(""));
+        let lines = texts(&project, 1);
+        assert_eq!(lines[2], "0 of 1 wires have a number");
+        assert_eq!(lines[3], "2 pages");
+        assert_eq!(lines[4], "1 waived, with reasons below");
+        wired(&mut project, Some("7"));
+        assert_eq!(texts(&project, 0)[2], "1 of 2 wires have a number");
     }
 }

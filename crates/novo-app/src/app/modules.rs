@@ -226,6 +226,8 @@ mod panel_header_guard_tests;
 mod potential_audit_tests;
 #[cfg(test)]
 mod print_preview_tests;
+#[cfg(test)]
+mod problems_list_tests;
 mod queries;
 #[cfg(test)]
 mod read_only_tests;

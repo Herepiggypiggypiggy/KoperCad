@@ -1078,6 +1078,65 @@ fn a_part_number_finds_the_devices_that_carry_the_part() {
 }
 
 #[test]
+fn a_part_row_names_up_to_eight_devices_and_ranks_by_the_words_typed() {
+    let mut doc = Document::default();
+    doc.transact("parts", |tx| {
+        let one = tx.add_part("Acme", "ONE-1")?;
+        let eight = tx.add_part("Acme", "EIGHT-8")?;
+        let nine = tx.add_part("Acme", "NINE-9")?;
+        for (part, count, letter) in [(one, 1, "A"), (eight, 8, "B"), (nine, 9, "C")] {
+            for n in 1..=count {
+                let device = tx.add_device(DeviceTag::product(format!("{letter}{n}")), "")?;
+                tx.assign_part(device, part)?;
+            }
+        }
+        Ok(())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    let row = |query: &str, label: &str| {
+        palette
+            .search(query, &src)
+            .into_iter()
+            .find(|r| r.label == label)
+            .unwrap_or_else(|| panic!("`{query}` finds no `{label}`"))
+    };
+    assert!(!row("ONE-1", "Acme ONE-1").detail.contains("more"));
+    let eight = row("EIGHT-8", "Acme EIGHT-8").detail;
+    assert!(eight.contains("-B8") && !eight.contains("more"), "{eight}");
+    let nine = row("NINE-9", "Acme NINE-9").detail;
+    assert!(
+        nine.contains("-C8 and 1 more") && !nine.contains("-C9"),
+        "{nine}"
+    );
+    assert_eq!(row("NINE-9", "Acme NINE-9").score, 700);
+    assert_eq!(row("acme", "Acme NINE-9").score, 250);
+}
+
+#[test]
+fn a_three_letter_word_finds_a_setting_and_its_name_ranks_first() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let project = Project::new("empty");
+    let palette = Palette::default();
+    let src = sources(&project, &library, &keymap);
+    let score = |typed: &str, label: &str| {
+        palette
+            .search_in(Mode::All, typed, &src)
+            .into_iter()
+            .find(|r| r.label == label)
+            .map(|r| r.score)
+    };
+    let pins = "Preferences: Pin numbers on symbols";
+    assert_eq!(score("pin", pins), Some(450));
+    assert_eq!(score("pi", pins), None);
+    assert_eq!(score("terminal", pins), Some(300));
+}
+
+#[test]
 fn a_setting_is_found_by_its_name() {
     let library = Library::builtin().unwrap();
     let keymap = Keymap::workflow();

@@ -616,38 +616,28 @@ impl NovoApp {
                         .and_then(|d| novo_checks::quick_fix(d.project(), p));
                     let outer = ui.horizontal_top(|ui| {
                         if triangle {
-                            let (slot, _) = ui
-                                .allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
-                            novo_theme::widgets::flag_triangle(
-                                ui.painter(),
-                                slot.center(),
-                                15.0,
+                            row_triangle(
+                                ui,
                                 p.severity == Severity::Error,
                                 super::flags::is_unchecked(p.kind),
-                                novo_theme::Palette::of(ui),
                             );
                         }
                         // A horizontal layout never wraps: give the label a
                         // top-down cell of the width left after the triangle,
                         // so a long message wraps there as it did before.
-                        let width = ui.available_width();
-                        ui.allocate_ui_with_layout(
-                            egui::vec2(width, 0.0),
-                            egui::Layout::top_down(egui::Align::Min),
-                            |ui| {
-                                let row = ui.selectable_label(false, text);
-                                // One click, one undo step, for the problems with one answer.
-                                let fixed = fix.as_ref().is_some_and(|fix| {
-                                    let button = ui.small_button(fix.label.as_str());
-                                    match &fix.note {
-                                        Some(note) => button.on_hover_text(note.as_str()),
-                                        None => button,
-                                    }
-                                    .clicked()
-                                });
-                                (row, fixed)
-                            },
-                        )
+                        ui.vertical(|ui| {
+                            let row = ui.selectable_label(false, text);
+                            // One click, one undo step, for the problems with one answer.
+                            let fixed = fix.as_ref().is_some_and(|fix| {
+                                let button = ui.small_button(fix.label.as_str());
+                                match &fix.note {
+                                    Some(note) => button.on_hover_text(note.as_str()),
+                                    None => button,
+                                }
+                                .clicked()
+                            });
+                            (row, fixed)
+                        })
                         .inner
                     });
                     let (row, fixed) = outer.inner;
@@ -745,16 +735,7 @@ impl NovoApp {
                     let text = flag_text(f);
                     let row = ui
                         .horizontal_top(|ui| {
-                            let (slot, _) = ui
-                                .allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
-                            novo_theme::widgets::flag_triangle(
-                                ui.painter(),
-                                slot.center(),
-                                15.0,
-                                f.severity == novo_flags::Severity::Red,
-                                f.unchecked,
-                                novo_theme::Palette::of(ui),
-                            );
+                            row_triangle(ui, f.severity == novo_flags::Severity::Red, f.unchecked);
                             let width = ui.available_width();
                             ui.allocate_ui_with_layout(
                                 egui::vec2(width, 0.0),
@@ -900,7 +881,7 @@ impl NovoApp {
                 .wb
                 .issue_ui
                 .copied_at
-                .is_some_and(|at| at.elapsed() < shown_for);
+                .is_some_and(|at| shown_for.checked_sub(at.elapsed()).is_some());
             if just {
                 ui.ctx().request_repaint_after(shown_for);
             }
@@ -1535,7 +1516,7 @@ impl NovoApp {
 }
 
 /// `problem` as it stands on `page`: its first object drawn there comes first.
-fn stand_on(project: &Project, problem: &mut Problem, page: PageId) {
+pub(super) fn stand_on(project: &Project, problem: &mut Problem, page: PageId) {
     let here = problem.at.iter().find_map(|id| {
         let symbols = match *id {
             AnyId::Symbol(s) => project.symbol(s).into_iter().collect(),
@@ -1607,6 +1588,13 @@ fn by_severity(problems: &[Problem]) -> Vec<(usize, Problem)> {
     let mut rows: Vec<(usize, Problem)> = problems.iter().cloned().enumerate().collect();
     rows.sort_by_key(|(_, p)| severity_rank(p.severity));
     rows
+}
+
+/// The warning triangle in front of a row, in a square of its own.
+fn row_triangle(ui: &mut egui::Ui, red: bool, unchecked: bool) {
+    let (slot, _) = ui.allocate_exact_size(egui::Vec2::splat(20.0), egui::Sense::hover());
+    let palette = novo_theme::Palette::of(ui);
+    novo_theme::widgets::flag_triangle(ui.painter(), slot.center(), 15.0, red, unchecked, palette);
 }
 
 /// A Cabinet flag as its row says it.
