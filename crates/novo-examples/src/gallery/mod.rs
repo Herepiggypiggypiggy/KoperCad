@@ -453,7 +453,7 @@ fn size_cabinet(
             tx, cab, &catalog, request, &rules, &template, false, &mut pair,
         )?;
     }
-    novo_layout::model::clear_door_swing(tx, cab)?;
+    novo_layout::model::clear_door_swing(tx, cab, None)?;
     crate::build::add_door_passage(tx, cab, true)?;
     if let Some(openings) = pair {
         let mut setup = tx

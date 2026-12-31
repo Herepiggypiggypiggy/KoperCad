@@ -841,15 +841,24 @@ pub fn place_other_surfaces(tx: &mut Tx<'_>, id: StructureId) -> Result<()> {
             set_surface(tx, id, p.id, surface)?;
         }
     }
-    clear_door_swing(tx, id)?;
+    let placed: Vec<u64> = plans
+        .iter()
+        .flat_map(|(_, plan)| plan.placements.iter().map(|p| p.id))
+        .collect();
+    clear_door_swing(tx, id, Some(&placed))?;
     Ok(())
 }
 
 /// Moves every door device that touches something at any angle of the door's swing to the
 /// nearest free place of the door that is clear over the whole swing: Place all fills the door
-/// without looking at what stands behind it. Returns the devices for which no place is clear;
-/// they stay where they are.
-pub fn clear_door_swing(tx: &mut Tx<'_>, id: StructureId) -> Result<Vec<u64>> {
+/// without looking at what stands behind it. Only the devices in `may_move` are moved (all with
+/// `None`): a device someone placed by hand stays. Returns the devices that still touch
+/// something, those left alone and those for which no place is clear.
+pub fn clear_door_swing(
+    tx: &mut Tx<'_>,
+    id: StructureId,
+    may_move: Option<&[u64]>,
+) -> Result<Vec<u64>> {
     const STEP_MM: f64 = 10.0;
     const DOOR_GAP_MM: f64 = 10.0;
     let mut stuck = Vec::new();
@@ -859,7 +868,11 @@ pub fn clear_door_swing(tx: &mut Tx<'_>, id: StructureId) -> Result<Vec<u64>> {
     let (Some(enclosure), Some(report)) = (layout.enclosure, layout.swing_report()) else {
         return Ok(stuck);
     };
-    let (surfaces, _) = crate::surfaces::Surfaces::from_enclosure(&enclosure, &layout.plate, &[]);
+    let (surfaces, _) = crate::surfaces::Surfaces::from_enclosure(
+        &enclosure,
+        &layout.plate,
+        &extra_surfaces(tx.project(), id),
+    );
     let Some(door) = crate::swing::door_surface(&surfaces) else {
         return Ok(stuck);
     };
@@ -872,6 +885,10 @@ pub fn clear_door_swing(tx: &mut Tx<'_>, id: StructureId) -> Result<Vec<u64>> {
         let Some(i) = devices.iter().position(|d| d.id == n) else {
             continue;
         };
+        if may_move.is_some_and(|m| !m.contains(&n)) {
+            stuck.push(n);
+            continue;
+        }
         let from = devices[i].rect;
         let mut places = Vec::new();
         let mut y = usable.y;

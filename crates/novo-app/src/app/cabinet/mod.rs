@@ -4255,14 +4255,16 @@ impl NovoApp {
                             self::surface_move::set(tx, structure, p.id, surface)?;
                         }
                     }
-                    stuck = novo_layout::model::clear_door_swing(tx, structure)?.len();
+                    let placed: Vec<u64> = others
+                        .iter()
+                        .flat_map(|(_, plan)| plan.placements.iter().map(|p| p.id))
+                        .collect();
+                    stuck =
+                        novo_layout::model::clear_door_swing(tx, structure, Some(&placed))?.len();
                     Ok(())
                 }) {
                     if stuck > 0 {
-                        self.message(
-                            Level::Warning,
-                            format!("{stuck} devices on the door still touch something while it opens: no other place on the door is clear"),
-                        );
+                        self.message(Level::Warning, still_touching(stuck));
                     }
                     self.learn_signal("cabinet_plan_accepted");
                 }
@@ -4902,6 +4904,19 @@ impl NovoApp {
 /// location (a motor outside any cabinet) is not a second cabinet.
 fn offers_all_panels(project: &Project, needs_next_cabinet: bool) -> bool {
     needs_next_cabinet || project.structures().filter(|s| s.enclosure).count() > 1
+}
+
+/// What Accept says about door devices that still touch something over the door's swing.
+fn still_touching(n: usize) -> String {
+    let devices = if n == 1 {
+        "1 device on the door still touches".to_owned()
+    } else {
+        format!("{n} devices on the door still touch")
+    };
+    format!(
+        "{devices} something while it opens: devices placed by hand stay where they are, \
+         and for the others no other place on the door is clear"
+    )
 }
 
 #[cfg(test)]

@@ -639,12 +639,14 @@ fn door_devices(
     );
     use novo_layout::surface_rules::plan_surface;
     let mut placed = 0;
+    let mut on_surfaces = Vec::new();
     for (name, specs) in &out.others {
         let Some(plan) = plan_surface(&surfaces, name, specs) else {
             continue;
         };
         for p in &plan.placements {
             model::place_device(tx, id, p.id, p.x, p.y, false).map_err(|e| e.to_string())?;
+            on_surfaces.push(p.id);
             let placement = tx
                 .project()
                 .all::<novo_core::CabinetPlacement>()
@@ -667,10 +669,10 @@ fn door_devices(
             ));
         }
     }
-    let stuck = model::clear_door_swing(tx, id).map_err(|e| e.to_string())?;
+    let stuck = model::clear_door_swing(tx, id, Some(&on_surfaces)).map_err(|e| e.to_string())?;
     if !stuck.is_empty() {
         notes.push(format!(
-            "{} devices on the door still touch something while it opens: no other place on the door is clear",
+            "devices on the door that still touch something while it opens: {}",
             stuck.len()
         ));
     }

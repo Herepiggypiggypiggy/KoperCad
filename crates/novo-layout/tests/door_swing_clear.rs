@@ -62,7 +62,9 @@ fn project(deep_width: f64, deep_height: f64) -> (Project, StructureId, u64) {
 fn a_door_device_moves_clear_of_the_whole_swing() {
     let (mut p, cab, _) = project(150.0, 150.0);
     assert!(!load(&p, cab).unwrap().swing_report().unwrap().is_clean());
-    let (stuck, _) = p.transact("clear", |tx| clear_door_swing(tx, cab)).unwrap();
+    let (stuck, _) = p
+        .transact("clear", |tx| clear_door_swing(tx, cab, None))
+        .unwrap();
     assert!(stuck.is_empty());
     let after = load(&p, cab).unwrap().swing_report().unwrap();
     assert!(after.is_clean(), "{:?}", after.hits);
@@ -72,7 +74,35 @@ fn a_door_device_moves_clear_of_the_whole_swing() {
 fn a_door_device_with_no_clear_place_is_named_and_stays() {
     let (mut p, cab, lamp) = project(380.0, 380.0);
     let before = load(&p, cab).unwrap().door_devices[0].rect;
-    let (stuck, _) = p.transact("clear", |tx| clear_door_swing(tx, cab)).unwrap();
+    let (stuck, _) = p
+        .transact("clear", |tx| clear_door_swing(tx, cab, None))
+        .unwrap();
     assert_eq!(stuck, vec![lamp]);
     assert_eq!(load(&p, cab).unwrap().door_devices[0].rect, before);
+}
+
+#[test]
+fn a_door_device_placed_by_hand_stays_and_is_named() {
+    let (mut p, cab, lamp) = project(150.0, 150.0);
+    let before = load(&p, cab).unwrap().door_devices[0].rect;
+    let (stuck, _) = p
+        .transact("clear", |tx| clear_door_swing(tx, cab, Some(&[])))
+        .unwrap();
+    assert_eq!(stuck, vec![lamp]);
+    assert_eq!(load(&p, cab).unwrap().door_devices[0].rect, before);
+}
+
+#[test]
+fn a_moved_device_stays_on_a_smaller_door() {
+    let (mut p, cab, lamp) = project(150.0, 150.0);
+    let (stuck, _) = p
+        .transact("clear", |tx| {
+            let size = Value::Text("250 250 0".into());
+            tx.set_property(cab, "surface.door", Some(size))?;
+            clear_door_swing(tx, cab, Some(&[lamp]))
+        })
+        .unwrap();
+    assert!(stuck.is_empty(), "{stuck:?}");
+    let at = load(&p, cab).unwrap().door_devices[0].rect;
+    assert!(at.right() <= 250.0 && at.y + at.h <= 250.0, "{at:?}");
 }
