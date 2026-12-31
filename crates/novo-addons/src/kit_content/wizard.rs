@@ -1662,6 +1662,39 @@ columns = [
     }
 
     #[test]
+    fn a_header_line_is_told_from_a_row_column_by_column() {
+        // ids differ from labels here, so each way of spelling a column can be told apart
+        let w = FEEDER_WIZARD
+            .replace(
+                r#"{ id = "count", label = "Count", kind = "number","#,
+                r#"{ id = "count", label = "Amount", kind = "number", unit = "pcs","#,
+            )
+            .replace(
+                r#"{ id = "name", label = "Name""#,
+                r#"{ id = "name", label = "Feeder name""#,
+            );
+        let w = Wizard::parse(&w, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        let skipped = |first: &str| {
+            parse_rows(cols, &format!("{first}\nPump;2;dol;no"))
+                .map(|r| r.len() == 1)
+                .unwrap_or(false)
+        };
+        // by the column ids only
+        assert!(skipped("name;count;starter;heater"));
+        // by the labels with their units, only
+        assert!(skipped("Feeder name;Amount [pcs];Starter;Heater"));
+        // the bare labels
+        assert!(skipped("Feeder name;Amount;Starter;Heater"));
+        // the right unit but another label is not a header: it is read as a row and refused
+        assert!(parse_rows(cols, "Feeder name;Whatever [pcs];Starter;Heater").is_err());
+        // a unit that does not belong to the column is not a header either
+        assert!(parse_rows(cols, "Feeder name;Amount [m];Starter;Heater").is_err());
+        // a first line that is a real row is a row
+        assert_eq!(parse_rows(cols, "Pump;2;dol;no").unwrap().len(), 1);
+    }
+
+    #[test]
     fn a_number_outside_its_range_is_named_with_the_range() {
         let w = Wizard::parse(FEEDER_WIZARD, LINEUP).unwrap();
         let cols = &w.fields[0].columns;
