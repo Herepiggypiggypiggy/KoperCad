@@ -1,0 +1,21 @@
+@title Add fault on a project never saved says to save first and keeps the form
+@area Live
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+click_pin -M1:U1 right
+wait 10
+click_text More
+wait 8
+click_text "Add fault..."
+wait 20
+expect "Save the project first; faults are stored next to it."
+shot unsaved
+answer_dialog ~/Documents/KoperCAD/fault-unsaved.kopercad
+click_text "Save project…" Button
+wait 40
+expect_not "Save the project first; faults are stored next to it."
+click_text "Add fault" Button
+wait 40
+expect "Fault scenarios"
+shot added

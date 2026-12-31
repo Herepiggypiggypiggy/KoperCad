@@ -762,9 +762,17 @@ impl NovoApp {
         };
         let mut open = true;
         let mut add = false;
+        let mut save = false;
         let live = self
             .contact_defect(&win.targets[win.target], &win.choice.what())
             .is_some();
+        // A stored fault goes next to the project file, so there has to be one.
+        let unsaved = !live
+            && self
+                .backend
+                .file()
+                .filter(|_| !self.backend.is_untitled())
+                .is_none();
         super::panel::dialog(ctx, "Add fault", [380.0, 0.0])
             .id(super::panel::keep_id(ctx, egui::Id::new("add_fault")))
             .open(super::panel::esc(ctx, &mut open))
@@ -813,9 +821,13 @@ impl NovoApp {
                             .unit("s after the start"),
                     );
                 }
+                if unsaved {
+                    ui.label("Save the project first; faults are stored next to it.");
+                    save = ui.button("Save project…").clicked();
+                }
                 if ui
                     .add_enabled(
-                        !win.targets[win.target].trim().is_empty(),
+                        !unsaved && !win.targets[win.target].trim().is_empty(),
                         egui::Button::new("Add fault"),
                     )
                     .clicked()
@@ -823,6 +835,9 @@ impl NovoApp {
                     add = true;
                 }
             });
+        if save {
+            self.save_as();
+        }
         if add {
             let target = win.targets[win.target].clone();
             self.add_fault_stored(&target, win.choice.what(), win.fault_ohm, win.at_s);
