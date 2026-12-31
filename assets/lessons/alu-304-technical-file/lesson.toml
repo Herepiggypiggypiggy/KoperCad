@@ -2,7 +2,8 @@
 format = 1
 id = "alu-304-technical-file"
 version = 1
-status = "early"
+status = "ready"
+drawing = false
 title = "Put the validation in the technical file"
 title_nl = "Zet de validatie in het technisch dossier"
 summary = "Export the validation record, the documentation pack and the function sheets, know what each page holds, and know what KoperCAD leaves to the people who sign."
@@ -98,8 +99,8 @@ solve = [ { ui_click = "safety.doc_pack" } ]
 id = "sheets"
 title = "Export one sheet per function"
 title_nl = "Exporteer een blad per functie"
-text = "The sheet states one function on one page, with its parts, numbers and result. It has its own command, and the handover package includes it too."
-text_nl = "Het blad geeft een functie op een pagina, met haar onderdelen, getallen en resultaat. Het heeft een eigen opdracht en het overdrachtspakket neemt het ook mee."
+text = "The sheet states one function on one page, with its parts, numbers and result. It has its own command. The handover package makes a different safety report, so export these sheets yourself."
+text_nl = "Het blad geeft een functie op een pagina, met haar onderdelen, getallen en resultaat. Het heeft een eigen opdracht. Het overdrachtspakket maakt een ander veiligheidsrapport, dus exporteer deze bladen zelf."
 how = ["Press {key:view.command_palette}, type safety sheets and choose {ui:cmd.export.safety_sheets}."]
 how_nl = ["Druk op {key:view.command_palette}, typ safety sheets en kies {ui:cmd.export.safety_sheets}."]
 point = { ui = "cmd.export.safety_sheets" }

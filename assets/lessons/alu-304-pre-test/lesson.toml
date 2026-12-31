@@ -2,7 +2,8 @@
 format = 1
 id = "alu-304-pre-test"
 version = 1
-status = "early"
+status = "ready"
+drawing = false
 title = "Rehearse the tests on the drawing"
 title_nl = "Oefen de tests op de tekening"
 summary = "Run the pre-tests to play each test on the drawing with its fault injected, tell a fault the function survives from one that stops it, and know why a good rehearsal is still not a validation."
@@ -74,8 +75,8 @@ solve = [ { ui_click = "safety.run_pretests" } ]
 id = "weld"
 title = "Open the test of a welded contactor"
 title_nl = "Open de test van een gelaste contactor"
-text = "Open a fault test. Under its steps a coloured Pre-test line tells what the rehearsal did. Orange means the machine kept running although the test expected it to stop."
-text_nl = "Open een foutentest. Onder de stappen vertelt een gekleurde regel Pre-test wat de oefening deed. Oranje betekent dat de machine bleef draaien terwijl de test verwachtte dat ze stopte."
+text = "Open a fault test. A coloured Pre-test line under its steps tells what the rehearsal did. Orange means the machine kept running although the test expected a stop. The plan title says none would fail, because a loss this design allows is not counted as a failure."
+text_nl = "Open een foutentest. Een gekleurde regel Pre-test onder de stappen vertelt wat de oefening deed. Oranje betekent dat de machine bleef draaien terwijl de test een stop verwachtte. De plantitel zegt none would fail, omdat een verlies dat dit ontwerp toestaat niet als mislukking telt."
 how = ["Click {ui:safety.test.fault_weld}, the fault test whose row says the output contacts of a device are welded closed. If it is already open, that counts: leave it open."]
 how_nl = ["Klik op {ui:safety.test.fault_weld}, de foutentest waarvan de rij zegt dat de uitgangscontacten van een apparaat gelast zijn. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.fault_weld" }
@@ -106,10 +107,10 @@ id = "limits"
 title = "What a green rehearsal does not prove"
 title_nl = "Wat een groene oefening niet bewijst"
 text = """
-A green line means the drawing behaves for that fault. This example has one channel, so you will not see a green line here. The note beside Pre-test is a rehearsal says it plainly: real device times, wiring on site and failure rates are not in it. The response time test says so: Times of real devices are not in the drawing, measure on the machine.
+A green line means the drawing behaves for that fault: the open conductor test here is green, because a broken stop circuit stops the motor. The ? beside Pre-test is a rehearsal says what is left out: real device times, wiring on site and failure rates. The response time test says it too: Times of real devices are not in the drawing, measure on the machine.
 """
 text_nl = """
-Een groene regel betekent dat de tekening zich voor die fout goed gedraagt. Dit voorbeeld heeft een kanaal, dus hier zie je geen groene regel. De notitie naast Pre-test is a rehearsal zegt het duidelijk: echte apparaattijden, bedrading op locatie en uitvalkansen zitten er niet in. De responstijdtest zegt het zo: Times of real devices are not in the drawing, measure on the machine.
+Een groene regel betekent dat de tekening zich voor die fout goed gedraagt: de test met de open geleider is hier groen, omdat een onderbroken stopcircuit de motor stopt. Het ? naast Pre-test is a rehearsal zegt wat eruit blijft: echte apparaattijden, bedrading op locatie en uitvalkansen. De responstijdtest zegt het ook: Times of real devices are not in the drawing, measure on the machine.
 """
 
 [[step]]

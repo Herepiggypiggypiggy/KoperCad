@@ -2,7 +2,8 @@
 format = 1
 id = "alu-304-record"
 version = 1
-status = "early"
+status = "ready"
+drawing = false
 title = "Record what the machine did"
 title_nl = "Leg vast wat de machine deed"
 summary = "Record a test as passed or failed with the name of the tester, the measured value and a note, watch the count in the plan title follow, and see why a result goes outdated when the function changes."

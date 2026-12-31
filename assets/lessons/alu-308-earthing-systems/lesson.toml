@@ -22,6 +22,7 @@ topics = ["earthing", "power quality", "insulation monitoring", "calculations"]
 needs = ["alu-308-power-factor"]
 next = ["alu-308-rcd-and-drives"]
 project = "@example:pump-station"
+drawing = false
 page = "Incoming supply and 24 V"
 show_problems = true
 

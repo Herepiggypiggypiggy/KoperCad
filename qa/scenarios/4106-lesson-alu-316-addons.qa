@@ -40,7 +40,7 @@ wait 12
 note step 4 predict-unsigned
 expect "Predict: an add-on nobody you trust signed"
 shot 04-predict-unsigned-card
-click_text "It shows what the file asks to do and a warning that the signer is not known, and waits for the tick I trust this file" Button
+click_text "It shows what the add-on asks to do and waits for your tick I trust this file" Button
 wait 8
 wait 12
 shot 04-predict-unsigned-after
@@ -48,7 +48,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 5 inspect
-expect "Inspect a file without installing it"
+expect "Check a file from the command line"
 shot 05-inspect-card
 wait 12
 shot 05-inspect-after
@@ -56,7 +56,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 project-data
-expect "Find where add-ons keep data in a project"
+expect "Where add-ons keep data in a project"
 shot 06-project-data-card
 wait 12
 shot 06-project-data-after

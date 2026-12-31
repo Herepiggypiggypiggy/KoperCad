@@ -40,7 +40,7 @@ wait 12
 note step 4 predict-off
 expect "Predict: what leaves your computer while Claude is off"
 shot 04-predict-off-card
-click_text "Nothing: the window says Claude is off and offers no place to type" Button
+click_text "Nothing: there is not even a box to type in" Button
 wait 8
 wait 12
 shot 04-predict-off-after

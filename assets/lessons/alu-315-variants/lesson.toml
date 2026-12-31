@@ -171,12 +171,12 @@ Cooling fan begint uit, dus de huidige keuze is de machine zonder ventilator. Ee
 """
 how = [
   "Click an empty spot on the sheet so that nothing is selected. If the options window is not in view, press {key:view.command_palette}, type **options** and press Enter.",
-  "In the window, type **Without fan** in {ui:variants.name}.",
+  "Scroll the window down to **Variants** and type **Without fan** in {ui:variants.name}.",
   "Press {ui:variants.save}. **Without fan** appears under **Variants** marked current.",
 ]
 how_nl = [
   "Klik op een lege plek op het blad zodat niets geselecteerd is. Staat het opties-venster niet in beeld, druk dan op {key:view.command_palette}, typ **options** en druk op Enter.",
-  "Typ in het venster **Without fan** in {ui:variants.name}.",
+  "Scroll het venster omlaag naar **Variants** en typ **Without fan** in {ui:variants.name}.",
   "Druk op {ui:variants.save}. **Without fan** staat onder **Variants** als huidig.",
 ]
 expect = { variant = "without fan" }

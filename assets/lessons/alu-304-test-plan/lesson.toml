@@ -5,7 +5,8 @@
 format = 1
 id = "alu-304-test-plan"
 version = 1
-status = "early"
+status = "ready"
+drawing = false
 title = "Read the test plan of a safety function"
 title_nl = "Lees het testplan van een veiligheidsfunctie"
 summary = "Open the validation plan of a safety function, see which tests it holds and where they come from, and know what each one asks of you on the machine."

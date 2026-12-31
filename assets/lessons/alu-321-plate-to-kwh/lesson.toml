@@ -3,7 +3,7 @@
 format = 1
 id = "alu-321-plate-to-kwh"
 version = 1
-status = "early"
+status = "ready"
 title = "From the motor plate to kWh"
 title_nl = "Van motorplaatje naar kWh"
 summary = "Follow pump motor -M1 from its 2.2 kW plate to kWh per year: input power, hours, and the part that turns into heat."
@@ -54,11 +54,11 @@ title = "Find the box of -M1"
 title_nl = "Zoek het blok van -M1"
 text = """
 Scroll the diagram to the box -M1, Motor, Pump 1, 2.2 kW. Its current has a tilde: the program calculated it from the power, with typical values, because no plate current is stated.
-Read the current, then press Next.
+If the text is too small, zoom with + above the diagram. Read the current, then press Next.
 """
 text_nl = """
 Scroll in het schema naar het blok -M1, Motor, Pump 1, 2.2 kW. Zijn stroom heeft een tilde: het programma rekende hem uit het vermogen, met typische waarden, omdat er geen plaatstroom is opgegeven.
-Lees de stroom en druk dan op Volgende.
+Is de tekst te klein, zoom dan in met + boven het schema. Lees de stroom en druk dan op Volgende.
 """
 manual = "A looking step: the figure is read off the diagram, no state to check"
 

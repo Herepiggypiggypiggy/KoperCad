@@ -1,0 +1,133 @@
+@title Lesson walk by real input: Parts from a price list: the table import (alu-316-parts-table)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "price list: the table import"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A wholesaler's list is a parts catalog waiting to happen"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 write-table
+expect "Write a three-line price list"
+shot 02-write-table-card
+wait 12
+shot 02-write-table-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 3 predict-source
+expect "Predict: where does the loss figure come from?"
+shot 03-predict-source-card
+click_text "Source not stated: it never claims the maker on its own" Button
+wait 8
+wait 12
+shot 03-predict-source-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 open-import
+expect "Open the parts table import"
+shot 04-open-import-card
+answer_dialog assets/lessons/alu-316-parts-table/prices.csv
+key ctrl+k
+wait 4
+text "Import parts from a table (CSV or Excel)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-open-import-after
+click 1236 54
+wait 30
+drag 446 350 720 350
+wait 30
+shot 04b-docked-card
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 columns
+expect "Read how each column is understood"
+shot 05-columns-card
+wait 12
+shot 05-columns-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 6 this-file-is
+expect "Say what the file is"
+shot 06-this-file-is-card
+click 215 160
+wait 30
+wait 12
+shot 06-this-file-is-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 7 rows
+expect "Check every row on the Rows tab"
+shot 07-rows-card
+click 107 217
+wait 20
+wait 12
+shot 07-rows-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 8 add
+expect "Add the parts to the catalog"
+shot 08-add-card
+click 95 497
+wait 30
+wait 12
+shot 08-add-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 9 find-parts
+expect "Open them in the Parts window"
+shot 09-find-parts-card
+key ctrl+k
+wait 4
+text "Parts"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 09-find-parts-after
+text "DM-9"
+wait 20
+click 90 300
+wait 30
+shot 09b-part-card
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

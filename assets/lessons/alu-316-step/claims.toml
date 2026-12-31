@@ -1,0 +1,2 @@
+# Tests that back the app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = ["crates/novo-app/src/app/lesson/claims_alu316_tests.rs::the_import_and_export_messages_say_what_the_eplan_dxf_and_step_lessons_quote"]
