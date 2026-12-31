@@ -51,3 +51,7 @@ pub use store::{
 pub use trust::{Trust, TrustStore};
 pub use version::{Requirement, Version};
 pub use worker::{Done, EngineStats, EngineWorker};
+
+#[cfg(any())]
+#[test]
+fn planted_test_that_is_compiled_out() {}
