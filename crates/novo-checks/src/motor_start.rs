@@ -31,7 +31,6 @@ use crate::calc::short_circuit::{C_MAX, C_MIN, Impedance};
 use crate::calc::start::{self, Limits, Method, MotorData, Outcome, Supply};
 use crate::calc::start_heat::{self, Duty, Thermal, ThermalClass};
 use crate::calc::start_time::{self, Dynamics, LoadKind};
-use crate::calc::starter::{MotorSpec, motor_current};
 use crate::calc_checks::{
     device_number, device_text, number, supply_source, supply_voltage, wire_insulation,
     wire_length, wire_section,
@@ -185,9 +184,9 @@ pub(crate) fn motor_start(
     ];
 
     let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
-    let plate = crate::calc_checks::rating_a(project, device)
-        .or_else(|| device_number(project, device, "rated_current_a"))
-        .filter(|a| *a > 0.0);
+    let plate = crate::calc_checks::motor_current(project, device)
+        .filter(|(_, source)| source.is_current())
+        .map(|(a, _)| a);
     let (rated_a, power_kw) = match (plate, power) {
         (Some(i), Some(p)) => (i, p),
         (Some(i), None) => {
@@ -198,16 +197,10 @@ pub(crate) fn motor_start(
             (i, p)
         }
         (None, Some(p)) => {
-            let spec = MotorSpec {
-                power_kw: p,
-                voltage: un,
-                rated_current_a: None,
-                efficiency: None,
-                cos_phi: None,
-                start_time_s: None,
-            };
-            let (i, mut n) = motor_current(&spec)?;
-            notes.append(&mut n);
+            let (i, _) = crate::calc_checks::motor_current_on(project, device, un, true)?;
+            notes.push(format!(
+                "rated current not stated: about {i:.1} A worked out from the power"
+            ));
             (i, p)
         }
         (None, None) => return None,

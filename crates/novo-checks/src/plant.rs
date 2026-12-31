@@ -595,7 +595,27 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
         let current = wire
             .and_then(|w| number(&w.properties, LOAD_CURRENT_A))
             .map(|a| (a, "load_current_a on the wire"))
-            .or_else(|| crate::calc_checks::load_current(project, device.id))
+            .or_else(|| {
+                let motor = device.tag.letter_code().starts_with('M');
+                crate::calc_checks::motor_current_on(
+                    project,
+                    device.id,
+                    volts,
+                    supply == Supply::ThreePhase,
+                )
+                // Another load's power is turned into amperes below, without motor losses.
+                .filter(|(_, source)| motor || source.is_current())
+                .map(|(a, source)| {
+                    let what = match source {
+                        crate::CurrentSource::Typed if device.properties.contains_key("flc_a") => {
+                            "full-load current"
+                        }
+                        crate::CurrentSource::Part => "rated current",
+                        _ => "from the motor's power",
+                    };
+                    (a, what)
+                })
+            })
             .or_else(|| {
                 device_number(project, device.id, "power_kw").map(|kw| {
                     let w = kw * 1000.0;

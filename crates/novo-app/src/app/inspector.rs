@@ -731,8 +731,8 @@ pub(super) fn device_info(
         .map(|(key, ..)| match shown_input(&d.properties, key, motor) {
             Some(v) => (value_text(&v), false),
             None => part_props
-                .and_then(|p| p.properties.get(*key))
-                .map_or((String::new(), false), |v| (value_text(v), true)),
+                .and_then(|p| shown_input(&p.properties, key, motor))
+                .map_or((String::new(), false), |v| (value_text(&v), true)),
         })
         .collect();
     let timed = project

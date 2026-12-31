@@ -14,7 +14,6 @@ use crate::Context;
 use crate::calc::Insulation;
 use crate::calc::cable::Method;
 use crate::calc::drop::DEFAULT_LIMIT_PERCENT;
-use crate::calc::motor::full_load_current;
 use crate::calc_checks::{
     AMBIENT_C, GROUPED_CIRCUITS, LOAD_CURRENT_A, SETTING_MAX_A, VOLTAGE_DROP_PCT, device_number,
     installation_method_text, number, protected_wires, supply_voltage, wire_insulation,
@@ -237,18 +236,15 @@ fn device_current(
     supply: f64,
 ) -> Option<(f64, &'static str)> {
     if key.contains("/motors/") {
-        if let Some(a) = crate::calc_checks::rating_a(project, device)
-            .or_else(|| device_number(project, device, keys::FLC_A))
-            .filter(|a| *a > 0.0)
-        {
-            return Some((a, "motor nameplate"));
-        }
-        let kw = device_number(project, device, "power_kw")
-            .or_else(|| device_number(project, device, "rated_power_kw"))
-            .filter(|p| *p > 0.0)?;
-        // Efficiency and power factor of 0.8 are on the low side for a
-        // standard motor, so the current is on the high side.
-        return full_load_current(kw, supply, 0.8, 0.8).map(|a| (a, "motor, estimated from kW"));
+        return crate::calc_checks::motor_current_on(project, device, supply, true).map(
+            |(a, source)| {
+                if source.is_current() {
+                    (a, "motor nameplate")
+                } else {
+                    (a, "motor, estimated from kW")
+                }
+            },
+        );
     }
     if let Some(a) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) {
         return Some((a, "rated"));

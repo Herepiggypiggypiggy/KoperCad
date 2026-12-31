@@ -1610,12 +1610,7 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     let netlist = project.netlist();
     let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
     for feeder in upstream_of_motors(project, &netlist, false) {
-        let current = stated_current(project, feeder.motor).or_else(|| {
-            let kw = device_number(project, feeder.motor, "power_kw")
-                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
-                .filter(|kw| *kw > 0.0)?;
-            Some(novo_parts::rating::motor_current(kw, 400.0))
-        });
+        let current = motor_current(project, feeder.motor).map(|(a, _)| a);
         let Some(current) = current else {
             continue;
         };
@@ -1629,36 +1624,84 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
     loads
 }
 
+/// A current the motor states, typed on the device or given by its part; `None` where only its
+/// power says what it draws.
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
-    load_current(project, motor).map(|(a, _)| a)
+    motor_current(project, motor)
+        .filter(|(_, source)| source.is_current())
+        .map(|(a, _)| a)
 }
 
-/// The current a load states, and what it is. A value typed on the device (its
-/// Full-load current, else its Rated current) goes before what its part states.
-pub(crate) fn load_current(project: &Project, device: DeviceId) -> Option<(f64, &'static str)> {
-    let keys = [
-        ("flc_a", "full-load current"),
-        (RATED_CURRENT_A, "rated current"),
-    ];
-    let own = project.device(device).and_then(|d| {
-        keys.iter()
-            .filter(|(k, _)| !is_estimate(&d.properties, k))
-            .find_map(|(k, what)| {
-                number(&d.properties, k)
-                    .filter(|a| *a > 0.0)
-                    .map(|a| (a, *what))
-            })
-    });
-    own.or_else(|| {
-        rating_a(project, device)
-            .map(|a| (a, "rated current"))
-            .filter(|(a, _)| *a > 0.0)
-    })
-    .or_else(|| {
-        device_number(project, device, "flc_a")
-            .filter(|a| *a > 0.0)
-            .map(|a| (a, "full-load current"))
-    })
+/// Where the current of [`motor_current`] comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CurrentSource {
+    /// The Full-load current or Rated current typed on the device.
+    Typed,
+    /// Worked out from the power typed on the device.
+    TypedPower,
+    /// The current the part (or a planning estimate) states.
+    Part,
+    /// Worked out from the power the part states.
+    PartPower,
+}
+
+impl CurrentSource {
+    /// Whether it is a stated current rather than one worked out from a power.
+    pub fn is_current(self) -> bool {
+        matches!(self, CurrentSource::Typed | CurrentSource::Part)
+    }
+}
+
+/// The current a motor (or another load) draws, A: the one place that says it. A current typed on
+/// the device goes first, then the power typed on it, then what its part states.
+pub fn motor_current(project: &Project, device: DeviceId) -> Option<(f64, CurrentSource)> {
+    motor_current_on(project, device, supply_voltage(project), true)
+}
+
+/// [`motor_current`] for a motor on a network of its own: `volts` between lines (or the two
+/// wires of a one-phase supply) is what a power is turned into amperes with.
+pub(crate) fn motor_current_on(
+    project: &Project,
+    device: DeviceId,
+    volts: f64,
+    three_phase: bool,
+) -> Option<(f64, CurrentSource)> {
+    let data = project.device(device)?;
+    let positive = |a: &f64| a.is_finite() && *a > 0.0;
+    let typed = |k: &str| {
+        (!is_estimate(&data.properties, k))
+            .then(|| number(&data.properties, k))
+            .flatten()
+            .filter(positive)
+    };
+    if let Some(a) = typed("flc_a").or_else(|| typed(RATED_CURRENT_A)) {
+        return Some((a, CurrentSource::Typed));
+    }
+    let amps = |kw: f64| {
+        let three = novo_parts::rating::motor_current(kw, volts);
+        if three_phase {
+            three
+        } else {
+            three * 3.0_f64.sqrt()
+        }
+    };
+    let own_power = (!is_estimate(&data.properties, "power_kw"))
+        .then(|| novo_util::power::stated_kw(|k| number(&data.properties, k)))
+        .flatten()
+        .or_else(|| typed("rated_power_kw"));
+    if let Some(kw) = own_power {
+        return Some((amps(kw), CurrentSource::TypedPower));
+    }
+    if let Some(a) = rating_a(project, device)
+        .or_else(|| device_number(project, device, "flc_a"))
+        .filter(positive)
+    {
+        return Some((a, CurrentSource::Part));
+    }
+    device_number(project, device, "power_kw")
+        .or_else(|| device_number(project, device, "rated_power_kw"))
+        .filter(positive)
+        .map(|kw| (amps(kw), CurrentSource::PartPower))
 }
 
 /// Checks each motor with a rated current against the relay, contactor and
@@ -1682,11 +1725,18 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         // as a warning that says so.
         let stated = stated_current(project, device);
         let from_power = || {
-            device_number(project, device, "power_kw")
-                .or_else(|| device_number(project, device, "rated_power_kw"))
-                .filter(|p| *p > 0.0)
-                .and_then(|kw| {
-                    crate::calc::motor::full_load_current(kw, supply_voltage(project), 0.8, 0.8)
+            motor_current(project, device)
+                .filter(|(_, source)| !source.is_current())
+                .map(|(a, _)| a)
+                .or_else(|| {
+                    // A drive states its own current; its power stands for what it draws.
+                    let kw = device_number(project, device, "power_kw")
+                        .or_else(|| device_number(project, device, "rated_power_kw"))
+                        .filter(|p| *p > 0.0)?;
+                    Some(novo_parts::rating::motor_current(
+                        kw,
+                        supply_voltage(project),
+                    ))
                 })
         };
         let (current, estimate) = match stated {

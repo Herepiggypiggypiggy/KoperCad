@@ -61,9 +61,7 @@ use crate::calc::Insulation;
 use crate::calc::cable::{Circuit, Loaded, Method};
 use crate::calc::circuit::Status;
 use crate::calc::drop::{Run, Supply};
-use crate::calc::motor::full_load_current;
 use crate::calc::short_circuit::{Impedance, Source, cable_impedance, ik3_max};
-use crate::calc::starter::{typical_cos_phi, typical_efficiency};
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
     AMBIENT_C, GROUPED_CIRCUITS, LOAD_CURRENT_A, TRIP_CURVE, breaking_ka, device_number,
@@ -408,9 +406,25 @@ fn boxes(
         let item = &items[*item_index];
         let device = project.device(item.device);
         let id = nodes.len();
-        let rated = crate::calc_checks::rating_a(project, item.device)
+        // A motor's current has one reading; one worked out from its power is shown below.
+        let motor = (item.kind == Kind::Motor)
+            .then(|| crate::calc_checks::motor_current(project, item.device))
+            .flatten()
+            .filter(|(_, source)| source.is_current())
+            .map(|(a, _)| a);
+        let other = || crate::calc_checks::rating_a(project, item.device);
+        let rated = if item.kind == Kind::Motor {
+            motor
+        } else {
+            other()
+        };
+        let rated = rated
             .or_else(|| device_number(project, item.device, crate::calc_checks::SETTING_MAX_A))
-            .or_else(|| device_number(project, item.device, keys::FLC_A))
+            .or_else(|| {
+                (item.kind != Kind::Motor)
+                    .then(|| device_number(project, item.device, keys::FLC_A))
+                    .flatten()
+            })
             .or_else(|| {
                 (item.kind == Kind::Contactor)
                     .then(|| device_number(project, item.device, crate::calc_checks::AC3_CURRENT_A))
@@ -608,13 +622,14 @@ fn branch_currents(
         } else if item.kind.is_load()
             && let Some(p) = nodes[id].power_kw.value
         {
-            let current = if item.kind == Kind::Motor && three_phase {
-                full_load_current(p, facts_voltage, typical_efficiency(p), typical_cos_phi(p))
-            } else if item.kind == Kind::Motor {
-                // One phase: the same typical efficiency and power factor.
-                let (eta, cos) = (typical_efficiency(p), typical_cos_phi(p));
-                (facts_voltage > 0.0 && eta > 0.0 && cos > 0.0)
-                    .then_some(p * 1000.0 / (facts_voltage * eta * cos))
+            let current = if item.kind == Kind::Motor {
+                crate::calc_checks::motor_current_on(
+                    project,
+                    item.device,
+                    facts_voltage,
+                    three_phase,
+                )
+                .map(|(a, _)| a)
             } else if three_phase {
                 Some(p * 1000.0 / (3.0_f64.sqrt() * facts_voltage))
             } else {

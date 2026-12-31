@@ -302,3 +302,80 @@ fn a_typed_full_load_current_goes_before_the_parts_rating() {
         of_kind(&doc, ProblemKind::MotorStarter)
     );
 }
+
+/// One current typed on a motor, against a part that states another, must be the number every
+/// reader works with: starter, wires, voltage drop, single line and calculations.
+#[test]
+fn a_typed_motor_current_is_the_same_number_everywhere() {
+    let (mut doc, ms) = starter();
+    doc.transact("Current", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "power_kw", None)?;
+        tx.set_property(ms.m1, "flc_a", Some(28.0.into()))?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(6.0.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-4A5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 4.5.into());
+            p.properties.insert("power_kw".into(), 2.2.into());
+        })?;
+        tx.assign_part(ms.m1, part)?;
+        for wire in ms.motor_wires {
+            tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+    })
+    .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    assert_eq!(
+        novo_checks::motor_current(project, ms.m1),
+        Some((28.0, novo_checks::CurrentSource::Typed))
+    );
+    assert!(
+        novo_checks::motor_loads(project)
+            .values()
+            .any(|a| *a == 28.0)
+    );
+    let runs = plant::remote_runs(project);
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert_eq!(run.current_a, Some((28.0, "full-load current")), "{run:?}");
+
+    // The thin motor wires are judged against 28 A, not against the part's 4.5 A.
+    let problems = check(project);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.message.contains("wire(s) carry 28 A")),
+        "{problems:#?}"
+    );
+    assert!(
+        problems.iter().any(|p| {
+            p.at.contains(&AnyId::Wire(ms.motor_wires[0])) && p.message.contains("28")
+        }),
+        "{problems:#?}"
+    );
+
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    let diagram =
+        novo_checks::single_line::single_line(project, &netlist, &tables, &Default::default());
+    let node = diagram
+        .nodes
+        .iter()
+        .find(|n| n.device == Some(ms.m1))
+        .expect("the motor is on the single line");
+    assert_eq!(node.rated_a.value, Some(28.0), "{node:?}");
+    assert_eq!(node.current_a.value, Some(28.0), "{node:?}");
+
+    let sheet = novo_checks::calc_view::calc_sheet(project, &netlist, Default::default(), &tables);
+    let entry = sheet
+        .starters
+        .iter()
+        .find(|s| s.motor == ms.m1)
+        .expect("a starter entry for the motor");
+    assert!(
+        !entry.missing.iter().any(|m| m.contains("rated current")),
+        "{entry:?}"
+    );
+}
