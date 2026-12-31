@@ -143,10 +143,11 @@ fn property(kind: &str, place: &str) -> String {
     }
 }
 
-fn bind<P: Process>(project: &Project) -> Result<Vec<Plant<P>>, String> {
+/// The plants of the project, and why one of them was left out while the others run.
+fn bind<P: Process>(project: &Project) -> (Result<Vec<Plant<P>>, String>, Option<String>) {
     let found = plants_of(project, P::KEY);
     if found.is_empty() {
-        return Err(P::WORDS.missing.into());
+        return (Err(P::WORDS.missing.into()), None);
     }
     let (mut out, mut why) = (Vec::new(), None);
     for (_, scope, spec) in found {
@@ -160,8 +161,8 @@ fn bind<P: Process>(project: &Project) -> Result<Vec<Plant<P>>, String> {
         }
     }
     match why {
-        Some(why) if out.is_empty() => Err(why),
-        _ => Ok(out),
+        Some(why) if out.is_empty() => (Err(why), None),
+        left_out => (Ok(out), left_out),
     }
 }
 
@@ -173,6 +174,8 @@ pub(crate) struct ProcessWindow<P> {
     pub(super) bound: Option<Result<Vec<Plant<P>>, String>>,
     /// The plant in view, of several.
     pub(super) shown: usize,
+    /// Why a machine of the drawing is not in the window, while the others run.
+    left_out: Option<String>,
 }
 
 impl<P> Default for ProcessWindow<P> {
@@ -183,6 +186,7 @@ impl<P> Default for ProcessWindow<P> {
             revision: 0,
             bound: None,
             shown: 0,
+            left_out: None,
         }
     }
 }
@@ -197,7 +201,8 @@ impl<P: Process> ProcessWindow<P> {
         if matches!(self.bound, Some(Ok(_))) && self.revision == project.revision() {
             return;
         }
-        let mut new = bind::<P>(project);
+        let (mut new, left_out) = bind::<P>(project);
+        self.left_out = left_out;
         let old = match self.bound.take() {
             Some(Ok(old)) => old,
             _ => Vec::new(),
@@ -308,6 +313,9 @@ impl<P: Process> ProcessWindow<P> {
                 None => return,
             };
             self.shown = self.shown.min(plants.len() - 1);
+            if let Some(why) = &self.left_out {
+                ui.label(format!("One machine is left out: {why}"));
+            }
             if plants.len() > 1 {
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Machine");
