@@ -1138,10 +1138,7 @@ impl LearnState {
             .last
             .as_deref()
             .and_then(|id| self.catalog.get(id))
-            && matches!(
-                self.progress.standing(&e.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+            && self.progress.part_way(&e.lesson)
         {
             return Some(e.clone());
         }
@@ -1152,11 +1149,7 @@ impl LearnState {
 
     /// Whether the offered lesson was begun: on the card, or left part way.
     pub(in crate::app) fn offer_begun(&self, entry: &Entry) -> bool {
-        self.running() == Some(entry.lesson.id.as_str())
-            || matches!(
-                self.progress.standing(&entry.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+        self.running() == Some(entry.lesson.id.as_str()) || self.progress.part_way(&entry.lesson)
     }
 
     /// The word on a Continue button: it names the lesson it resumes, so that a press next to
@@ -2514,10 +2507,7 @@ impl NovoApp {
 
     /// The saved drawing of a lesson that is part way, to open in place of its sample.
     fn learn_saved_drawing(&self, lesson: &novo_learn::Lesson) -> Option<Project> {
-        if !matches!(
-            self.learn.progress.standing(lesson),
-            novo_learn::Standing::InProgress { .. }
-        ) {
+        if !self.learn.progress.part_way(lesson) {
             return None;
         }
         let text = std::fs::read_to_string(self.learn.drawing_path(&lesson.id)?).ok()?;

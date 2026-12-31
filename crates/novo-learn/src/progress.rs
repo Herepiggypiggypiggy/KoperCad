@@ -174,6 +174,22 @@ impl Progress {
         }
     }
 
+    /// Whether this version of the lesson was left part way, a new run of a finished one too.
+    pub fn part_way(&self, lesson: &Lesson) -> bool {
+        match self.standing(lesson) {
+            Standing::InProgress { .. } => true,
+            // Stepping Back from the last step leaves every step done: that is not part way.
+            Standing::Completed => self.of(&lesson.id).is_some_and(|p| {
+                p.current.is_some()
+                    && lesson
+                        .steps
+                        .iter()
+                        .any(|s| !p.done.contains(&s.id) && !p.skipped.contains(&s.id))
+            }),
+            _ => false,
+        }
+    }
+
     /// Stores a run's state. `today` is `YYYY-MM-DD`, used when the run has
     /// just finished.
     pub fn record(&mut self, run: &Run, today: &str) {
@@ -215,10 +231,11 @@ impl Progress {
     }
 
     /// A run for a lesson, picking up where the person left off. A lesson
-    /// that was completed (or updated) starts again from the first step.
+    /// that was completed (or updated) starts again from the first step, unless it was
+    /// left half way through a new run.
     pub fn run_for(&self, lesson: std::sync::Arc<Lesson>) -> Run {
         match self.lessons.get(&lesson.id) {
-            Some(p) if p.completed.is_none() => {
+            Some(p) if p.completed.is_none() || self.part_way(&lesson) => {
                 let mut run = Run::resume(lesson, &p.done, &p.skipped, p.current.as_deref());
                 if p.helped {
                     run.mark_helped();
@@ -374,6 +391,33 @@ text = "t"
 
     fn lesson() -> Arc<Lesson> {
         Arc::new(Lesson::parse(LESSON).unwrap())
+    }
+
+    #[test]
+    fn a_completed_lesson_left_half_way_through_a_new_run_resumes_there() {
+        let lesson = lesson();
+        let mut progress = Progress::default();
+        let mut run = progress.run_for(lesson.clone());
+        while run.advance() {}
+        progress.record(&run, "2026-10-15");
+        let mut again = progress.run_for(lesson.clone());
+        assert_eq!(again.step().unwrap().id, "a");
+        assert!(again.advance());
+        progress.record(&again, "2026-10-16");
+        assert_eq!(progress.run_for(lesson).step().unwrap().id, "b");
+    }
+
+    #[test]
+    fn a_finished_lesson_stepped_back_is_not_part_way() {
+        let lesson = lesson();
+        let mut progress = Progress::default();
+        let mut run = progress.run_for(lesson.clone());
+        while run.advance() {}
+        progress.record(&run, "2026-10-15");
+        assert!(run.back());
+        progress.record(&run, "2026-10-15");
+        assert!(!progress.part_way(&lesson));
+        assert_eq!(progress.run_for(lesson).step().unwrap().id, "a");
     }
 
     #[test]

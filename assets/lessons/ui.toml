@@ -85,8 +85,8 @@ text = "Restart lesson"
 text_nl = "Les opnieuw"
 
 [restart_confirm]
-text = "Open a fresh copy and clear this lesson's progress?"
-text_nl = "Een nieuwe kopie openen en de voortgang van deze les wissen?"
+text = "Open a fresh copy and start this lesson over? A finished lesson stays finished."
+text_nl = "Een nieuwe kopie openen en deze les opnieuw beginnen? Een voltooide les blijft voltooid."
 
 [yes_restart]
 text = "Restart"
@@ -737,6 +737,10 @@ text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan o
 [certificate_redo]
 text = "{course}: for its certificate, do these again yourself: {lessons}"
 text_nl = "{course}: doe voor het certificaat deze lessen zelf opnieuw: {lessons}"
+
+[certificate_redo_above]
+text = "{level}: for its certificate, do the lessons above again yourself."
+text_nl = "{level}: doe voor het certificaat de lessen hierboven zelf opnieuw."
 
 [certificate_name]
 text = "Name on certificate"

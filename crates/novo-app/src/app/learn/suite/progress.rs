@@ -129,22 +129,30 @@ impl NovoApp {
                 // Courses and levels whose lessons are all completed but not all on one's own:
                 // the page names what to do again.
                 let mut redo: Vec<(String, Vec<String>)> = Vec::new();
+                // Ids already named for a course, so a level need not list them again.
                 let mut named_redo: Vec<String> = Vec::new();
-                let mut note_redo = |title: &str, lessons: &[&Entry]| {
+                // Levels whose lessons to redo are all named above.
+                let mut redo_above: Vec<String> = Vec::new();
+                let mut note_redo = |title: &str, lessons: &[&Entry], level: bool| {
                     let done = !lessons.is_empty()
                         && lessons
                             .iter()
                             .all(|e| progress.standing(&e.lesson) == Standing::Completed);
-                    let dirty: Vec<String> = lessons
+                    let dirty: Vec<&Entry> = lessons
                         .iter()
+                        .copied()
                         .filter(|e| done && !progress.completed_unskipped(&e.lesson))
-                        .map(|e| e.lesson.title(lang).to_owned())
-                        .filter(|t| !named_redo.contains(t))
                         .collect();
-                    if !dirty.is_empty() {
-                        named_redo.extend(dirty.iter().cloned());
-                        redo.push((title.to_owned(), dirty));
+                    if dirty.is_empty() {
+                        return;
                     }
+                    if level && dirty.iter().all(|e| named_redo.contains(&e.lesson.id)) {
+                        redo_above.push(title.to_owned());
+                        return;
+                    }
+                    named_redo.extend(dirty.iter().map(|e| e.lesson.id.clone()));
+                    let titles = dirty.iter().map(|e| e.lesson.title(lang).to_owned());
+                    redo.push((title.to_owned(), titles.collect()));
                 };
                 // Courses and levels with every lesson completed.
                 let mut earned: Vec<Certificate> = Vec::new();
@@ -158,14 +166,14 @@ impl NovoApp {
                             .unwrap_or_default();
                         let title = format!("{} {}", course.code, course.title(lang));
                         if catalog.course_written(course) {
-                            note_redo(&title, &lessons);
+                            note_redo(&title, &lessons, false);
                             earned.extend(certificate(title, lessons));
                         }
                     }
                     let title = programme.title(lang).to_owned();
                     if catalog.level_written(programme) {
                         let lessons = catalog.level_lessons(programme);
-                        note_redo(&title, &lessons);
+                        note_redo(&title, &lessons, true);
                         earned.extend(certificate(title, lessons));
                     }
                 }
@@ -182,8 +190,17 @@ impl NovoApp {
                     ui.label(
                         egui::RichText::new(self.learn.say_with(
                             "certificate_redo",
-                            &[("course", course), ("lessons", &lessons.join(", "))],
+                            &[("course", course), ("lessons", &lessons.join("; "))],
                         ))
+                        .color(m.text),
+                    );
+                }
+                for level in &redo_above {
+                    ui.label(
+                        egui::RichText::new(
+                            self.learn
+                                .say_with("certificate_redo_above", &[("level", level)]),
+                        )
                         .color(m.text),
                     );
                 }
