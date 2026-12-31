@@ -744,28 +744,47 @@ fn solve_pass(
     for (i, names) in found.iter_mut().enumerate() {
         names.retain(|&p| !barred(i, p));
     }
+    // A net of a lost supply that only signal names stand on. A real supply goes on through
+    // it, to the lost wires behind it; the net itself keeps its name.
+    let named_only = |i: usize| {
+        orphaned[i]
+            && netlist.nets()[i]
+                .defined
+                .iter()
+                .all(|&p| signal(p) || defects.lost.contains(&p))
+    };
     for (potential, start) in sources {
         if barred(start, potential) {
             continue;
         }
+        let real = !signal(potential);
         let mut seen = vec![false; count];
         seen[start] = true;
-        let mut queue = VecDeque::from([start]);
-        while let Some(net) = queue.pop_front() {
-            for &next in outlets.joined(net, potential) {
-                if !seen[next] && !barred(next, potential) {
-                    seen[next] = true;
-                    found[next].push(potential);
-                    queue.push_back(next);
-                }
-            }
-            for &next in &edges[net] {
-                if seen[next] || defines[next] || barred(next, potential) {
+        // Whether the walk has gone through such a net: then it enters lost wires only.
+        let mut queue = VecDeque::from([(start, false)]);
+        while let Some((net, through)) = queue.pop_front() {
+            // On such a net the signal names carry the walk on to their other places.
+            let carried = netlist.nets()[net]
+                .defined
+                .iter()
+                .filter(|_| real && named_only(net))
+                .flat_map(|&p| outlets.joined(net, p));
+            let by_name = outlets.joined(net, potential).iter().chain(carried);
+            for (&next, by_name) in by_name
+                .map(|n| (n, true))
+                .chain(edges[net].iter().map(|n| (n, false)))
+            {
+                if seen[next] || barred(next, potential) {
                     continue;
                 }
-                seen[next] = true;
-                found[next].push(potential);
-                queue.push_back(next);
+                if real && defines[next] && named_only(next) {
+                    seen[next] = true;
+                    queue.push_back((next, true));
+                } else if (!through || orphaned[next]) && (by_name || !defines[next]) {
+                    seen[next] = true;
+                    found[next].push(potential);
+                    queue.push_back((next, through));
+                }
             }
         }
     }

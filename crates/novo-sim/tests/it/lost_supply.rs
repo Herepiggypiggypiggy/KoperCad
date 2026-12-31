@@ -614,3 +614,109 @@ fn only_a_real_supply_feeds_a_lost_conductor() {
         }
     }
 }
+
+/// Another supply, a contact, a signal name, a contact, a wire of the lost 24 V: the supply
+/// still feeds that wire through the name, and the wire carries the supply, not the name.
+#[test]
+fn a_supply_behind_a_signal_name_still_feeds_the_lost_wire() {
+    use PotentialKind::{DcNegative, DcPositive, Signal as Sig};
+    let cases = [
+        ("24V2", DcPositive, "test/block"),
+        ("24V2", DcPositive, "iec/plc/digital_output"),
+        ("0V2", DcNegative, "test/block"),
+    ];
+    for (name, kind, symbol) in cases {
+        // The lost 24 V's own name on the wire, or behind a contact; one signal name or two.
+        for (behind, two) in [(false, false), (true, false), (false, true)] {
+            let what = format!("{name} {symbol}, 24V behind a contact: {behind}, two: {two}");
+            let mut doc = Document::default();
+            let ((mid, wire, coil, p24, other, sig), _) = doc
+                .transact("d", |tx| {
+                    let p24 = tx.add_potential("24V", DcPositive)?;
+                    let other = tx.add_potential(name, kind)?;
+                    let zero = tx.add_potential("0V", DcNegative)?;
+                    let sig = tx.add_potential("U1:DI1", Sig)?;
+                    let next = tx.add_potential("U1:DI2", Sig)?;
+                    let page = tx.add_page("1")?;
+                    let y = std::cell::Cell::new(0.0);
+                    let block = |tx: &mut novo_core::Tx<'_>, symbol: &str, role| {
+                        y.set(y.get() + 20.0);
+                        let pins = vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)];
+                        let at = Placement::at(Point::new(0.0, y.get()));
+                        tx.place_symbol(page, symbol, at, pins, role)
+                    };
+                    let feed = |potential| SymbolRole::PotentialFeed { potential };
+                    let contact = |tx: &mut novo_core::Tx<'_>, a, b| {
+                        let main = "iec/switches/main_switch_1p";
+                        let id = block(tx, main, SymbolRole::Unassigned)?;
+                        tx.update::<novo_core::SymbolInstance>(id, |s| {
+                            s.pass_through = vec![vec![0, 1]]
+                        })?;
+                        tx.connect(a, Endpoint::pin(id, 0))?;
+                        tx.connect(Endpoint::pin(id, 1), b)?;
+                        Ok::<_, novo_core::ModelError>(())
+                    };
+                    let second = block(tx, "test/block", feed(other))?;
+                    let supply = block(tx, "test/block", feed(p24))?;
+                    let back = block(tx, "test/block", feed(zero))?;
+                    let mid = block(tx, "test/block", SymbolRole::Unassigned)?;
+                    let wire = block(tx, "test/block", SymbolRole::Unassigned)?;
+                    let named = block(tx, symbol, feed(sig))?;
+                    let (mid, wire) = (Endpoint::pin(mid, 0), Endpoint::pin(wire, 0));
+                    tx.connect(Endpoint::pin(named, 1), mid)?;
+                    let device = tx.add_device(DeviceTag::parse("=A1+C-K1")?, "")?;
+                    let main = SymbolRole::Device { device, main: true };
+                    let coil = block(tx, "iec/relays/coil", main)?;
+                    tx.connect(wire, Endpoint::pin(coil, 0))?;
+                    tx.connect(Endpoint::pin(coil, 1), Endpoint::pin(back, 1))?;
+                    contact(tx, Endpoint::pin(second, 1), mid)?;
+                    if two {
+                        let more = block(tx, "test/block", SymbolRole::Unassigned)?;
+                        let named = block(tx, symbol, feed(next))?;
+                        tx.connect(Endpoint::pin(named, 1), Endpoint::pin(more, 0))?;
+                        contact(tx, mid, Endpoint::pin(more, 0))?;
+                        contact(tx, Endpoint::pin(more, 0), wire)?;
+                    } else {
+                        contact(tx, mid, wire)?;
+                    }
+                    if behind {
+                        contact(tx, Endpoint::pin(supply, 1), wire)?;
+                    } else {
+                        tx.connect(Endpoint::pin(supply, 1), wire)?;
+                    }
+                    Ok((mid, wire, coil, p24, other, sig))
+                })
+                .unwrap();
+            let project = doc.project();
+            let netlist = project.netlist();
+            let mut manual = PoleState::all_open();
+            for s in project.symbols() {
+                for g in 0..s.pass_through.len() {
+                    manual.set(s.id, g, true);
+                }
+            }
+            let mut faults = novo_sim::Faults::default();
+            faults.defects.lost.insert(p24);
+            let settled = novo_sim::settle_faulted(
+                project,
+                &netlist,
+                &manual,
+                &Default::default(),
+                &Default::default(),
+                &mut Default::default(),
+                &faults,
+            );
+            assert_eq!(
+                settled.solution.of(&netlist, mid),
+                &Live::Carries(sig),
+                "{what}"
+            );
+            let carries = settled.solution.of(&netlist, wire);
+            assert_eq!(carries, &Live::Carries(other), "{what}");
+            // The coil returns to 0V, so only the positive supply is asked about it.
+            if kind == DcPositive {
+                assert!(settled.energized.contains(&coil), "{what}, coil");
+            }
+        }
+    }
+}
