@@ -375,3 +375,81 @@ fn shipped_scenarios_name_live_lessons() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+#[test]
+fn the_record_decides_over_the_times() {
+    let late = Some("the program is older than the HEAD commit by 5 s".to_owned());
+    assert_eq!(judge(Some(true), late.clone()), None);
+    assert_eq!(judge(None, late.clone()), late);
+    assert_eq!(judge(None, None), None);
+    // Other content is stale even when the times look fine, in the words the review gate looks for.
+    let other = judge(Some(false), None).unwrap();
+    assert!(other.contains("the program is older than"), "{other}");
+}
+
+/// scripts/build-inputs.sh in a scratch repository: the same content passes before and after a commit,
+/// one changed line is caught, and a program nobody recorded is not vouched for.
+#[cfg(unix)]
+#[test]
+fn a_build_record_follows_the_content_not_the_clock() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let sh = |cmd: &str| {
+        let out = std::process::Command::new("bash")
+            .args(["-ec", cmd])
+            .current_dir(root)
+            .env("GIT_AUTHOR_NAME", "t")
+            .env("GIT_AUTHOR_EMAIL", "t@example.invalid")
+            .env("GIT_COMMITTER_NAME", "t")
+            .env("GIT_COMMITTER_EMAIL", "t@example.invalid")
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{cmd}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    std::fs::create_dir_all(root.join("scripts")).unwrap();
+    std::fs::create_dir_all(root.join("qa/scenarios")).unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/build-inputs.sh"),
+        root.join("scripts/build-inputs.sh"),
+    )
+    .unwrap();
+    std::fs::write(root.join(".gitignore"), "program*\n").unwrap();
+    std::fs::write(root.join("src/a.rs"), "one\ntwo\n").unwrap();
+    std::fs::write(root.join("program"), "built").unwrap();
+    sh("git init -q && git add -A && git commit -qm base");
+    let program = root.join("program");
+    assert_eq!(recorded(root, &program), None, "nothing recorded yet");
+
+    // Built from an uncommitted change, committed afterwards.
+    std::fs::write(root.join("src/a.rs"), "one\ntwo changed\n").unwrap();
+    std::fs::write(root.join("src/new.rs"), "new file\n").unwrap();
+    sh(
+        "printf '%s\\n%s\\n' \"$(bash scripts/build-inputs.sh hash)\" \"$(sha256sum < program | cut -d' ' -f1)\" > program.inputs",
+    );
+    assert_eq!(recorded(root, &program), Some(true));
+    sh("git add -A && git commit -qm later");
+    assert_eq!(recorded(root, &program), Some(true));
+    assert_eq!(
+        sh("bash scripts/build-inputs.sh head"),
+        sh("bash scripts/build-inputs.sh hash")
+    );
+    // A scenario is not part of the program.
+    std::fs::write(root.join("qa/scenarios/x.qa"), "shot x\n").unwrap();
+    assert_eq!(recorded(root, &program), Some(true));
+
+    // One changed line, committed or not.
+    std::fs::write(root.join("src/a.rs"), "one\ntwo CHANGED\n").unwrap();
+    assert_eq!(recorded(root, &program), Some(false));
+    sh("git commit -qam other");
+    assert_eq!(recorded(root, &program), Some(false));
+
+    // A program rebuilt without recording: the old record says nothing about it.
+    std::fs::write(&program, "built again").unwrap();
+    assert_eq!(recorded(root, &program), None);
+}
