@@ -42,8 +42,9 @@ fn drawn(doc: &mut Document, page: PageId, art: &dyn SymbolArt, catalog: &Catalo
         .collect();
     ps.set_notes(doc.project(), notes.clone(), art);
     let mut out = places(&ps);
-    let first = doc.project().page_contents(page).symbols.first().copied();
-    if let Some(symbol) = first {
+    // A symbol in the middle of the page: it has neighbours on all sides.
+    let symbols = doc.project().page_contents(page).symbols;
+    if let Some(&symbol) = symbols.get(symbols.len() / 2) {
         let at = doc.project().symbol(symbol).unwrap().placement.origin;
         let (_, changes) = doc
             .transact("move", |tx| {
@@ -52,7 +53,8 @@ fn drawn(doc: &mut Document, page: PageId, art: &dyn SymbolArt, catalog: &Catalo
             .unwrap();
         ps.apply(doc.project(), &changes, art);
         out.extend(places(&ps));
-        doc.undo().unwrap();
+        let changes = doc.undo().unwrap().unwrap();
+        ps.apply(doc.project(), &changes, art);
     }
     // Other notes for some symbols only: the rest must be asked one by one.
     let some: Vec<_> = notes.into_iter().step_by(2).collect();
