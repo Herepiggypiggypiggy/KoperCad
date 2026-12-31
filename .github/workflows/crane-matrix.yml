@@ -9,7 +9,7 @@ name: Crane option matrix
 # green night. The report (one line per combination, worst combination per finding kind) is attached to the run.
 on:
   schedule:
-    - cron: "29 3 * * *"
+    - cron: "20 22 * * *"
   workflow_dispatch:
     inputs:
       seed:
@@ -27,8 +27,28 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The schedule is the fallback: it skips itself when tonight's run was already started by hand.
+  night:
+    name: night
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.night.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: night
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/nightly.sh tonight crane-matrix.yml >> "$GITHUB_OUTPUT"
+
   matrix:
     name: option matrix
+    needs: night
+    if: "!cancelled() && needs.night.outputs.run != 'false'"
     runs-on: ubuntu-latest
     # The matrix was cut off at 90 minutes every night from 2026-12-27 on.
     timeout-minutes: 330
