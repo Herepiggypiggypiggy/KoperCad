@@ -478,6 +478,24 @@ impl PlcIndex {
             .collect()
     }
 
+    /// Every channel symbol of a card, drawn twice or off its channels included.
+    pub fn symbols_of(&self, card: DeviceId) -> impl Iterator<Item = SymbolId> + '_ {
+        self.channels
+            .iter()
+            .filter(move |c| c.card == card)
+            .map(|c| c.symbol)
+    }
+
+    /// Whether a channel is drawn and at least one of its symbols has a wire on it.
+    pub fn wired(&self, card: DeviceId, kind: ChannelType, number: u16) -> bool {
+        self.drawn(card, kind, number).iter().any(|s| {
+            !self
+                .issues
+                .iter()
+                .any(|i| matches!(i, Issue::Unconnected { symbol, .. } if symbol == s))
+        })
+    }
+
     /// The card's channels of a type that no symbol draws, in order.
     pub fn free_channels(&self, card: DeviceId, kind: ChannelType) -> Vec<u16> {
         let Some(c) = self.card(card) else {

@@ -503,6 +503,7 @@ const BOXES: &[(&str, usize)] = &[
     ("app/macros/browser.rs", 1),          // by a button or Enter
     ("app/numbering/mod.rs", 2),
     ("app/outline/mod.rs", 2),
+    ("app/plc/rack.rs", 1),
     ("app/potentials.rs", 1),
     ("app/project_settings.rs", 1),
     ("app/protection/mod.rs", 1),
