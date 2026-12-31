@@ -143,7 +143,11 @@ pub(crate) struct Workbench {
     pub(super) floor_plan_circuit: Option<novo_core::DeviceId>,
     /// Two clicks on a plan's drawing, waiting for their real distance:
     /// the page and the clicks.
-    pub(super) floor_plan_measure: Option<(novo_core::PageId, [novo_core::Point; 2])>,
+    pub(super) floor_plan_measure: Option<(
+        novo_core::PageId,
+        [novo_core::Point; 2],
+        super::floor_plan::DrawingState,
+    )>,
     /// The background drawing last handed to the canvas: page, project
     /// revision and the key it has.
     /// The DXF background panel, while open; inside, the values being

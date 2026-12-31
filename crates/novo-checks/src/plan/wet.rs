@@ -5,8 +5,9 @@
 //! outlet of a shower without a tray. Zone 2 is the 0.6 m around a bath or
 //! tray. Both are judged up to 2.25 m high. With a shower head fixed higher
 //! they reach up to the head, which the plan does not know; the panel says so.
-//! Partitions are not taken into account, so a plan with screens can be marked
-//! stricter than it is.
+//! A fixed partition wall cuts off the zones (NEN 1010 figure 701.1). Only the
+//! outlines of drawn rooms count as such walls; screens and single wall lines
+//! do not, so a plan with those can be marked stricter than it is.
 
 use std::collections::BTreeSet;
 
@@ -84,6 +85,30 @@ pub fn set_wet(page: PageId, wet: &[Wet]) -> Command {
     }
 }
 
+/// Whether `at` is in another room than the bath or shower at `centre`. A
+/// point on the outline of the bath's own room is still on its side.
+fn walled_off(rooms: &[rooms::Room], centre: (f64, f64), at: (f64, f64)) -> bool {
+    let (home, other): (Vec<_>, Vec<_>) = rooms.iter().partition(|r| r.contains(centre));
+    !home.is_empty()
+        && !home.iter().any(|r| r.contains(at) || on_outline(r, at))
+        && other.iter().any(|r| r.contains(at))
+}
+
+/// Within half a millimetre of page of a side of the room.
+fn on_outline(room: &rooms::Room, p: (f64, f64)) -> bool {
+    room.points.iter().enumerate().any(|(i, &a)| {
+        let b = room.points[(i + 1) % room.points.len()];
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let length = dx * dx + dy * dy;
+        let t = if length > 0.0 {
+            (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / length).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy) <= 0.5
+    })
+}
+
 /// What the zones and the RCD rule say about the plan: text and the points it
 /// is about.
 pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
@@ -97,13 +122,18 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
         if wet.is_empty() {
             continue;
         }
-        let bathrooms: Vec<rooms::Room> = rooms::rooms(page)
-            .into_iter()
+        let drawn = rooms::rooms(page);
+        let bathrooms: Vec<&rooms::Room> = drawn
+            .iter()
             .filter(|r| wet.iter().any(|w| r.contains(w.centre())))
             .collect();
         for point in points(project, Some(page.id)) {
             let at = (point.placement.origin.x, point.placement.origin.y);
-            let zone = wet.iter().filter_map(|w| w.zone(at, scale)).min();
+            let zone = wet
+                .iter()
+                .filter(|w| !walled_off(&drawn, w.centre(), at))
+                .filter_map(|w| w.zone(at, scale))
+                .min();
             let in_bathroom = zone.is_some() || bathrooms.iter().any(|r| r.contains(at));
             if in_bathroom && let Some(circuit) = circuit_of(project, point) {
                 bathroom_circuits.insert(circuit);
@@ -131,7 +161,10 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                 (_, Some(switching::Kind::Light), _) => {
                     Some("in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)")
                 }
-                (_, Some(_), 1) => Some("no switch in zone 1 (NEN 1010 701.512.102)"),
+                (_, Some(_), 1) => Some(
+                    "no switch in zone 1, only SELV or PELV up to 25 V AC or 60 V DC with its \
+                     source outside the zone (NEN 1010 701.512.102)",
+                ),
                 (_, Some(_), _) => {
                     Some("in zone 2 the switch needs at least IPX4 (NEN 1010 701.512.2)")
                 }
@@ -145,7 +178,7 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                 .map_or_else(String::new, |d| {
                     d.tag.to_string().trim_start_matches('-').to_owned()
                 });
-                out.push((format!("{tag}: zone {zone}, {what}"), vec![point.id]));
+                out.push((format!("{tag}: {what}"), vec![point.id]));
             }
         }
     }

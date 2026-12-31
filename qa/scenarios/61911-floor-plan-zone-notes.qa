@@ -1,0 +1,54 @@
+@title Floor plan: two baths, the zone notes, a lettered light and the hints of two clicks
+@area Schematic
+@sizes 1366x768
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "Add example floor plan"
+wait 30
+click_text "Set scale"
+wait 6
+shot floor-plan-set-scale-first
+click_sheet 16 16
+wait 6
+shot floor-plan-set-scale-second
+key Escape
+wait 4
+key Escape
+wait 6
+scroll 1180 400 -1100
+wait 8
+click_text "Bath or tray"
+wait 6
+click_sheet 40 48
+wait 6
+shot floor-plan-bath-second
+click_sheet 52 64
+wait 10
+scroll 1180 400 -1100
+wait 8
+click_text "Bath or tray"
+wait 6
+click_sheet 72 40
+wait 4
+click_sheet 80 48
+wait 10
+key Escape
+wait 6
+click_sheet 48 56
+wait 10
+scroll 1180 400 -1100
+wait 8
+shot floor-plan-light-selected
+scroll 1180 200 190
+wait 8
+move 600 500
+wait 8
+shot floor-plan-zone-notes
+check_layout

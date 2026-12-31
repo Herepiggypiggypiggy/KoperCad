@@ -32,6 +32,22 @@ const QUICK: [(&str, &str); 8] = [
     ("Smoke detector", "iec/installation/smoke_detector"),
 ];
 
+/// What the two clicks of Set scale depend on: the page's scale and where its
+/// background drawing lies. A distance is only asked while these still hold.
+pub(super) type DrawingState = (
+    Option<f64>,
+    super::background_panel::Placement,
+    Option<String>,
+);
+
+fn drawing_state(page: &novo_core::Page) -> DrawingState {
+    (
+        plan::scale_of(page),
+        super::background_panel::Placement::of(&page.properties),
+        bg::stored_text(&page.properties).map(str::to_owned),
+    )
+}
+
 /// What a click in the panel asks for; run after the panel is drawn.
 enum Ask {
     NewPage,
@@ -114,7 +130,12 @@ impl NovoApp {
         let measured = self
             .wb
             .floor_plan_measure
-            .filter(|(page, _)| Some(*page) == self.current_page);
+            .as_ref()
+            .filter(|(page, _, then)| {
+                Some(*page) == self.current_page
+                    && project.page(*page).map(drawing_state).as_ref() == Some(then)
+            })
+            .is_some();
         let wet_count = self
             .current_page
             .and_then(|p| project.page(p))
@@ -199,7 +220,7 @@ impl NovoApp {
                         }
                     }
                 });
-                if measured.is_some() {
+                if measured {
                     ui.horizontal_wrapped(|ui| {
                         ui.label("Real distance between the two clicks, m");
                         let id = ui.make_persistent_id("plan_real_distance");
@@ -511,7 +532,8 @@ impl NovoApp {
                 if wet_count > 0 {
                     ui.weak(
                         "Zones are judged up to 2.25 m. Under a shower head fixed higher \
-                         they reach up to the head.",
+                         they reach up to the head. Walls cut a zone only between rooms you \
+                         have drawn.",
                     );
                 }
                 super::dialog_ui::section(ui, "Walls and corners", false);
@@ -634,7 +656,12 @@ impl NovoApp {
                 LineKind::Tray => self.add_tray(&corners),
                 LineKind::Calibrate => {
                     if let (Some(page), [a, b]) = (self.current_page, corners.as_slice()) {
-                        self.wb.floor_plan_measure = Some((page, [*a, *b]));
+                        let then = self
+                            .backend
+                            .document()
+                            .and_then(|d| d.project().page(page))
+                            .map(drawing_state);
+                        self.wb.floor_plan_measure = then.map(|then| (page, [*a, *b], then));
                         self.wb.floor_plan = true;
                     }
                 }
@@ -653,14 +680,19 @@ impl NovoApp {
     /// Scales the background drawing so that the two measured clicks are
     /// `metres` apart at the page's scale; the first click stays where it is.
     pub(super) fn set_drawing_distance(&mut self, metres: f64) {
-        let Some((page, [a, b])) = self.wb.floor_plan_measure.take() else {
+        let Some((page, [a, b], then)) = self.wb.floor_plan_measure.take() else {
             return;
         };
         let Some((current, scale, Some(_))) = self.current_plan() else {
             return;
         };
         let apart = (a.x - b.x).hypot(a.y - b.y);
-        if current != page || apart <= 0.0 || metres <= 0.0 {
+        let now = self
+            .backend
+            .document()
+            .and_then(|d| d.project().page(page))
+            .map(drawing_state);
+        if current != page || now != Some(then) || apart <= 0.0 || metres <= 0.0 {
             return;
         }
         let factor = metres * 1000.0 / scale / apart;

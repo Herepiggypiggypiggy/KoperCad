@@ -4,6 +4,7 @@ use novo_checks::plan;
 use novo_core::{Point, Value};
 use novo_interop::underlay as bg;
 
+use super::drawing_state;
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
 use eframe::egui;
@@ -461,7 +462,7 @@ fn a_bath_marks_what_may_not_stand_around_it() {
     assert!(
         notes
             .iter()
-            .any(|t| t.starts_with("XS1: zone 2, no socket outlet") && t.contains("PELV")),
+            .any(|t| t.starts_with("XS1: no socket outlet in zone 2") && t.contains("PELV")),
         "{notes:?}"
     );
     assert!(
@@ -477,7 +478,9 @@ fn a_bath_marks_what_may_not_stand_around_it() {
     assert!(
         notes
             .iter()
-            .any(|t| t.starts_with("XS1: zone 1") && t.contains("PELV") && t.contains("60 V DC")),
+            .any(|t| t.starts_with("XS1: no socket outlet in zone 1")
+                && t.contains("PELV")
+                && t.contains("60 V DC")),
         "{notes:?}"
     );
     // Mounted above the zones it is no longer marked.
@@ -521,7 +524,8 @@ fn a_measured_length_sets_the_drawing_scale() {
     let before = placement(&d);
     // The living room is 120 mm of paper, 6 m at 1:50; say it is 3 m.
     let clicks = [Point::new(14.0, 14.0), Point::new(134.0, 14.0)];
-    d.app.wb.floor_plan_measure = Some((page, clicks));
+    let then = drawing_state(d.doc().project().page(page).unwrap());
+    d.app.wb.floor_plan_measure = Some((page, clicks, then));
     d.app.set_drawing_distance(3.0);
     d.frame();
     let after = placement(&d);
@@ -796,7 +800,8 @@ fn distance_field(d: &mut Drive) -> (egui::Rect, f64) {
 fn measure(d: &mut Drive, a: (f64, f64), b: (f64, f64)) {
     let page = d.app.current_page.unwrap();
     let clicks = [Point::new(a.0, a.1), Point::new(b.0, b.1)];
-    d.app.wb.floor_plan_measure = Some((page, clicks));
+    let then = drawing_state(d.doc().project().page(page).unwrap());
+    d.app.wb.floor_plan_measure = Some((page, clicks, then));
     d.frame();
     d.frame();
 }
@@ -886,7 +891,9 @@ fn no_distance_or_no_length_leaves_the_drawing_as_it_is() {
     let other = d.app.current_page.unwrap();
     d.app.new_floor_plan_page();
     d.frame();
-    d.app.wb.floor_plan_measure = Some((other, [Point::new(0.0, 0.0), Point::new(10.0, 0.0)]));
+    let then = drawing_state(d.doc().project().page(other).unwrap());
+    let ends = [Point::new(0.0, 0.0), Point::new(10.0, 0.0)];
+    d.app.wb.floor_plan_measure = Some((other, ends, then));
     let here = d.app.current_page.unwrap();
     d.app.set_drawing_distance(3.0);
     let changed = &d.doc().project().page(here).unwrap().properties;
@@ -973,4 +980,32 @@ fn removing_a_switch_letter_waits_for_its_button() {
     d.frame();
     assert!(shows(&mut d, "Remove letter"));
     assert_eq!(letters(&d), had);
+}
+
+#[test]
+fn a_changed_drawing_drops_the_question_for_a_distance() {
+    let (_dir, mut d) = example_with_panel();
+    // Another page scale: the two clicks no longer mean the same length.
+    measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+    assert!(shows(&mut d, ASKS));
+    d.app.set_floor_plan_scale(100.0);
+    d.frame();
+    assert!(!shows(&mut d, ASKS));
+    let before = percent(&d);
+    d.app.set_drawing_distance(6.0);
+    assert_eq!(percent(&d), before);
+    // Undo after the clicks.
+    measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+    d.app.undo_redo(false);
+    d.frame();
+    assert!(!shows(&mut d, ASKS));
+    // Another page, and back: still asked, the drawing did not change.
+    let page = d.app.current_page;
+    measure(&mut d, (14.0, 14.0), (134.0, 14.0));
+    d.app.current_page = None;
+    d.frame();
+    assert!(!shows(&mut d, ASKS));
+    d.app.current_page = page;
+    d.frame();
+    assert!(shows(&mut d, ASKS));
 }

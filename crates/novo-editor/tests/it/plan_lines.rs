@@ -34,13 +34,13 @@ fn baths_showers_scale_and_corners_finish_on_their_own_count() {
         (
             LineKind::Calibrate,
             2,
-            "Set scale: click one end of a length you know",
+            "Set scale: click one end to measure",
             "Click the other end · Esc cancels",
         ),
         (
             LineKind::MoveCorner,
             2,
-            "Move a corner: click the corner of a route or wall",
+            "Move a corner: click a corner",
             "Click where the corner goes · Esc cancels",
         ),
     ] {

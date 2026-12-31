@@ -241,36 +241,37 @@ fn each_kind_of_point_hears_the_rule_of_its_zone() {
         one(
             socket,
             inside,
-            "P1: zone 1, no socket outlet in zone 1, only SELV or PELV up to 25 V AC or 60 V DC \
+            "P1: no socket outlet in zone 1, only SELV or PELV up to 25 V AC or 60 V DC \
              with its source outside the zone (NEN 1010 701.512.102)",
         );
         one(
             socket,
             beside,
-            "P1: zone 2, no socket outlet in zone 2, unless it is a shaver socket, SELV or PELV \
+            "P1: no socket outlet in zone 2, unless it is a shaver socket, SELV or PELV \
              (NEN 1010 701.512.102)",
         );
     }
     one(
         "light_ceiling",
         inside,
-        "P1: zone 1, in zone 1 only a fixed light made for it, IPX4 or better, SELV or PELV up \
+        "P1: in zone 1 only a fixed light made for it, IPX4 or better, SELV or PELV up \
          to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
     );
     one(
         "light_ceiling",
         beside,
-        "P1: zone 2, in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)",
+        "P1: in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)",
     );
     one(
         "switch_single",
         inside,
-        "P1: zone 1, no switch in zone 1 (NEN 1010 701.512.102)",
+        "P1: no switch in zone 1, only SELV or PELV up to 25 V AC or 60 V DC with its source \
+         outside the zone (NEN 1010 701.512.102)",
     );
     one(
         "switch_single",
         beside,
-        "P1: zone 2, in zone 2 the switch needs at least IPX4 (NEN 1010 701.512.2)",
+        "P1: in zone 2 the switch needs at least IPX4 (NEN 1010 701.512.2)",
     );
     assert!(note_about("junction_box", inside, None).is_empty());
     // Outside the zones, and above them: nothing.
@@ -524,4 +525,46 @@ fn an_nfpa_point_is_listed_by_its_own_name() {
         .collect();
     assert_eq!(items.len(), 1);
     assert!(!items[0].contains('/'), "{items:?}");
+}
+
+#[test]
+fn a_data_outlet_is_set_in_a_flush_box_too() {
+    let mut doc = Document::default();
+    page_with(&mut doc, "7", &[("data_outlet", "X", 20.0, 20.0)]);
+    let boxes: f64 = plan::materials::list(doc.project())
+        .into_iter()
+        .filter(|l| l.item.starts_with("Flush box"))
+        .map(|l| l.quantity)
+        .sum();
+    assert_eq!(boxes, 1.0);
+}
+
+#[test]
+fn a_wall_between_two_drawn_rooms_ends_the_zone() {
+    // The bath ends at x 44; the shared wall is at x 48; 1 mm is 50 mm.
+    let side = |name: &str, from: f64, to: f64| plan::rooms::Room {
+        name: name.into(),
+        points: vec![(from, 5.0), (to, 5.0), (to, 48.0), (from, 48.0)],
+    };
+    let rooms = [side("Bath", 5.0, 48.0), side("Bedroom", 48.0, 90.0)];
+    let notes = |x: f64, rooms: &[plan::rooms::Room]| {
+        let mut doc = Document::default();
+        let (page, _) = page_with(&mut doc, "1", &[("socket", "P1", x, 20.0)]);
+        let bath = wet::Wet::Tray {
+            a: (10.0, 10.0),
+            b: (44.0, 25.0),
+        };
+        doc.execute(wet::set_wet(page, &[bath])).expect("bath");
+        doc.execute(plan::rooms::set_rooms(page, rooms))
+            .expect("rooms");
+        wet::problems(doc.project()).len()
+    };
+    // 350 mm beside the bath: zone 2 unless a wall is between.
+    assert_eq!(notes(51.0, &[]), 1);
+    assert_eq!(notes(51.0, &rooms), 0);
+    // On the wall itself and on the bathroom's side of it, still zone 2.
+    assert_eq!(notes(48.0, &rooms), 1);
+    assert_eq!(notes(46.0, &rooms), 1);
+    // Outside the bathroom but in no other room: not known to be walled off.
+    assert_eq!(notes(51.0, &rooms[..1]), 1);
 }

@@ -35,15 +35,16 @@ fn item(point: &SymbolInstance) -> String {
         .map_or_else(|| Pack::path_of(id).to_owned(), |s| s.name.clone())
 }
 
-/// One flush box per socket or switch point; a planning estimate, as a double
+/// One flush box per socket, data outlet or switch point; a planning estimate, as a double
 /// socket is sometimes set in two.
 fn takes_a_box(point: &SymbolInstance) -> bool {
     Pack::path_of(&point.symbol.0).starts_with("installation/socket")
+        || Pack::path_of(&point.symbol.0) == "installation/data_outlet"
         || matches!(switching::kind(point), Some(k) if k != switching::Kind::Light)
 }
 
-/// The materials of every plan page, rooms in drawing order, then the points
-/// outside them, then the cable.
+/// The materials of every plan page, rooms in the order of their first point,
+/// then the points outside them, then the cable.
 pub fn list(project: &Project) -> Vec<Line> {
     let mut order: Vec<(PageId, String)> = Vec::new();
     let mut counts: BTreeMap<(usize, String), usize> = BTreeMap::new();

@@ -159,20 +159,20 @@ impl Editor {
             }
             Tool::Cable(c) if c.kind == LineKind::Calibrate => {
                 if c.points.is_empty() {
-                    "Set scale: click one end of a length you know".into()
+                    "Set scale: click one end to measure".into()
                 } else {
                     "Click the other end · Esc cancels".into()
                 }
             }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
-                    "Move a corner: click the corner of a route or wall".into()
+                    "Move a corner: click a corner".into()
                 } else {
                     "Click where the corner goes · Esc cancels".into()
                 }
             }
             Tool::Cable(c) if c.points.is_empty() && self.route_lines => {
-                "Cable route: click its corners from the board to the points, Enter".into()
+                "Cable route: click its corners, then Enter".into()
             }
             Tool::Cable(c) if c.points.is_empty() => {
                 "Cable: click over one wire of the feed, Enter".into()
