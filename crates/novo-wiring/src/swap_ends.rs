@@ -354,7 +354,15 @@ mod tests {
         let (one, other) = (columns(pair[0]), columns(pair[1]));
         assert_eq!(one.first(), other.last(), "{one:?} {other:?}");
         assert_eq!(one.last(), other.first());
-        assert_eq!(one.len() + other.len(), 5, "one of them steps halfway");
+        let lines = segments(doc.project(), &pair);
+        let slanted: Vec<_> = lines
+            .iter()
+            .filter(|l| (l.1.x - l.2.x).abs() > 0.1 && (l.1.y - l.2.y).abs() > 0.1)
+            .collect();
+        assert_eq!(slanted.len(), 2, "one diagonal cross: {lines:?}");
+        for l in slanted {
+            assert!(crosses_over(l.1, l.2, &lines), "{lines:?}");
+        }
     }
 
     #[test]
