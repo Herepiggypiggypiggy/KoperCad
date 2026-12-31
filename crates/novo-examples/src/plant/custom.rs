@@ -687,8 +687,8 @@ impl Demo for Custom {
         b.bx(
             ItemKind::Other,
             IDS,
-            (450.0 * (n - 1.0), 0.0, -40.0),
-            (900.0 * n + 200.0, 1_000.0, 40.0),
+            (450.0 * (n - 1.0) + 100.0, 0.0, -40.0),
+            (900.0 * n + 400.0, 1_000.0, 40.0),
             colour::BELT_STOP,
             None,
         );
@@ -844,12 +844,13 @@ impl Demo for Custom {
                     );
                 }
                 Block::Servo(v) => {
-                    let along = (v.pos / v.range_m) as f32 * 800.0;
+                    // The stroke is drawn as 500 mm so that the sled at full stroke stays inside its own 900 mm.
+                    let along = (v.pos / v.range_m) as f32 * 500.0;
                     b.bx(
                         ItemKind::Other,
                         id,
-                        (x + 400.0, -50.0, 100.0),
-                        (960.0, 100.0, 60.0),
+                        (x + 250.0, -50.0, 100.0),
+                        (660.0, 100.0, 60.0),
                         colour::STEEL_DARK,
                         None,
                     );
@@ -1094,6 +1095,48 @@ mod tests {
         let scene = p.scene(&IoImage::new(), &IoImage::new());
         let loose = crate::plant::scene::loose_items(&scene, 30.0);
         assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
+    }
+
+    #[test]
+    fn a_servo_at_full_stroke_stays_inside_its_own_900_mm_and_the_floor() {
+        let mut p = Custom::parse(
+            "servo arm setpoint=%QW66 position=%IW66 range_m=1.2\nlag oven drive=%QW64 value=%IW65 gain=100 tau_s=150\nservo last setpoint=%QW68 position=%IW68 range_m=1.0",
+        )
+        .unwrap();
+        for b in p.blocks.iter_mut() {
+            if let Block::Servo(v) = b {
+                v.pos = v.range_m;
+            }
+        }
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let span = |n: usize| {
+            let lo = IDS + 10 + 20 * n as u64;
+            let (mut a, mut z) = (f32::MAX, f32::MIN);
+            for i in scene
+                .items
+                .iter()
+                .filter(|i| (lo..lo + 20).contains(&i.id.raw))
+            {
+                let w = scene.world_bounds(i);
+                a = a.min(w.min.x);
+                z = z.max(w.max.x);
+            }
+            (a, z)
+        };
+        for n in 0..2 {
+            assert!(
+                span(n).1 <= span(n + 1).0 + 1e-3,
+                "block {n} reaches into the next one: {:?} {:?}",
+                span(n),
+                span(n + 1)
+            );
+        }
+        let floor = scene.world_bounds(scene.items.iter().find(|i| i.id.raw == IDS).unwrap());
+        assert!(
+            span(2).1 <= floor.max.x + 1e-3,
+            "the last servo hangs beside the floor: {:?} {floor:?}",
+            span(2)
+        );
     }
 
     #[test]
