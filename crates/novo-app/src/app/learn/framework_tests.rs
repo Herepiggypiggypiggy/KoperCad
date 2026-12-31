@@ -2542,3 +2542,32 @@ fn lessons_name_only_menus_that_hold_the_command() {
     wrong.dedup();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// A control a step points at is off screen while its window is closed; the ring then goes to
+/// what opens it.
+#[test]
+fn every_control_the_macro_products_lesson_points_at_is_ringed_on_a_closed_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("kop409-macros-as-products");
+    d.frame();
+    d.frame();
+    let entry = d.app.learn.catalog.get("kop409-macros-as-products");
+    let ids: Vec<String> = entry
+        .expect("shipped")
+        .lesson
+        .steps
+        .iter()
+        .filter_map(|s| s.point.as_ref()?.ui.as_ref())
+        .flat_map(|u| u.ids().into_iter().map(str::to_owned))
+        .collect();
+    assert!(ids.iter().any(|id| id == "macros.editor_list"));
+    for id in ids {
+        assert!(
+            d.app.learn_anchor(&id).is_some(),
+            "{id} has nothing to ring"
+        );
+    }
+}

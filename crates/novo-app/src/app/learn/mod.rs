@@ -338,6 +338,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "macro.place",
     "macro.place_button",
     "macro.save_confirm",
+    "macros.editor_list",
     "macros.export",
     "macros.place_search",
     "macros.window",
