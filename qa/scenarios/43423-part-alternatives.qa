@@ -38,3 +38,21 @@ wait 10
 click_text "Undo" Button
 wait 16
 shot 04-undone
+# A part nothing can stand in for says why. With nothing selected the search has the cursor.
+key Escape
+wait 6
+click_sheet 200 200
+wait 6
+key ctrl+k
+wait 4
+text "alternatives for a part"
+wait 6
+key Enter
+wait 12
+text "5SY6116-7"
+wait 12
+click_text "Choose Siemens 5SY6116" Button
+wait 12
+expect "Nothing in the catalog can be shown to stand in for it."
+shot 05-nothing
+check_layout
