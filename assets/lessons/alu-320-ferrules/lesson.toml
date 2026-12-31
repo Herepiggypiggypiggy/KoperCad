@@ -115,10 +115,10 @@ id = "save"
 title = "Keep it in the project"
 title_nl = "Bewaar het in het project"
 text = """
-Save to project keeps the standard in the project file as one undo step, so the next person prints the same sheet. Until then the tab says not saved yet. Spares and the twin size are saved with it.
+Save to project keeps the standard in the project file as one undo step, so the next person prints the same sheet. A changed value shows not saved yet until you save; this lesson changes none, so the button stays grey. Spares and the twin size are saved with it.
 """
 text_nl = """
-Save to project bewaart de standaard in het projectbestand als één ongedaan-maakstap, zodat de volgende persoon hetzelfde blad print. Tot dan zegt het tabblad not saved yet. Reserve en de maat voor dubbele zitten erbij.
+Save to project bewaart de standaard in het projectbestand als één ongedaan-maakstap, zodat de volgende persoon hetzelfde blad print. Een gewijzigde waarde toont not saved yet tot je bewaart; deze les wijzigt niets, dus de knop blijft grijs. Reserve en de maat voor dubbele zitten erbij.
 """
 point = { ui = "bench.tab.ferrules" }
 

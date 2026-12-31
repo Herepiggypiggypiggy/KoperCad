@@ -90,10 +90,10 @@ id = "door-seal"
 title = "The door seal leaks too"
 title_nl = "De deurafdichting lekt ook"
 text = """
-A door is never perfectly tight. Scroll down in the Heat panel to the Door seal row, where you give the IP class of the cabinet and the glands, and the model turns that into a few small openings. These are planning values by IP class: IEC 60529 does not state an air rate.
+A door is never perfectly tight. Scroll down in the Heat panel to the Door seal row, where, once Leaks is ticked, you give the IP class of the cabinet and the glands, and the model turns that into a few small openings. These are planning values by IP class: IEC 60529 does not state an air rate.
 """
 text_nl = """
-Een deur is nooit helemaal dicht. Scrol in het Heat-paneel omlaag naar de rij Door seal, waar je de IP-klasse van de kast en de wartels opgeeft, en het model maakt daar een paar kleine openingen van. Dit zijn planningswaarden per IP-klasse: IEC 60529 noemt geen luchtdebiet.
+Een deur is nooit helemaal dicht. Scrol in het Heat-paneel omlaag naar de rij Door seal, waar je, als Leaks aangevinkt is, de IP-klasse van de kast en de wartels opgeeft, en het model maakt daar een paar kleine openingen van. Dit zijn planningswaarden per IP-klasse: IEC 60529 noemt geen luchtdebiet.
 """
 point = { ui = "view3d.heat" }
 
@@ -114,9 +114,9 @@ id = "trust"
 title = "What to take from this"
 title_nl = "Wat je hieruit meeneemt"
 text = """
-The list sets where air may travel; a Simulate run then shows where it does. The badge on the result says the run is not validated against measurements, so use it to compare layouts and to find dead corners.
+The list sets where air may travel; a Simulate run then shows where it does. After the run, a badge on the result says it is not validated against measurements, so use it to compare layouts and to find dead corners.
 """
 text_nl = """
-De lijst bepaalt waar lucht mag gaan; een run met Simulate laat zien waar hij werkelijk gaat. De badge op het resultaat zegt dat de run niet met metingen is gevalideerd, gebruik hem dus om indelingen te vergelijken en dode hoeken te vinden.
+De lijst bepaalt waar lucht mag gaan; een run met Simulate laat zien waar hij werkelijk gaat. Na de run zegt een badge op het resultaat dat die niet met metingen is gevalideerd, gebruik hem dus om indelingen te vergelijken en dode hoeken te vinden.
 """
 point = { ui = "heat.simulate" }

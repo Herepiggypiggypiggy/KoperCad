@@ -157,10 +157,10 @@ id = "read-pl"
 title = "Read the answer as a performance level"
 title_nl = "Lees het antwoord als prestatieniveau"
 text = """
-The route is ISO 13849-1. Both blocks say PL d and the result line says met. Category 3 with medium diagnostics and a high MTTFd gives PL d in the norm's Table 6. The PFHd on screen, about 1.0e-7 per hour, lies in the band of PL d.
+The route is ISO 13849-1. Both blocks say PL d and the result line says met (“required” is the level your risk assessment asks for). Category 3 with medium diagnostics and a high MTTFd gives PL d in the norm's Table 6. The PFHd on screen, about 1.0e-7 per hour, lies in the band of PL d.
 """
 text_nl = """
-De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met. Categorie 3 met middelmatige diagnose en een hoge MTTFd geeft PL d in tabel 6 van de norm. De PFHd op het scherm, ongeveer 1,0e-7 per uur, ligt in de band van PL d.
+De route is ISO 13849-1. Beide blokken zeggen PL d en de resultaatregel zegt met (“required” is het niveau dat je risicobeoordeling vraagt). Categorie 3 met middelmatige diagnose en een hoge MTTFd geeft PL d in tabel 6 van de norm. De PFHd op het scherm, ongeveer 1,0e-7 per uur, ligt in de band van PL d.
 """
 how = [
   "Read the headers of the two blocks and the result line.",
@@ -192,9 +192,9 @@ id = "done"
 title = "Two answers, one function"
 title_nl = "Twee antwoorden, één functie"
 text = """
-Both blocks now say SIL 3 and the result line says met. PL d and SIL 3 are not a conversion of each other: the methods weigh diagnostics, architecture and common cause in their own way. Use the route your machine standard or customer asks for. The program gives an estimate, not a certificate.
+Both blocks now say SIL 3 and the result line says met (“required” is the level your risk assessment asks for). PL d and SIL 3 are not a conversion of each other: the methods weigh diagnostics, architecture and common cause in their own way. Use the route your machine standard or customer asks for. The program gives an estimate, not a certificate.
 """
 text_nl = """
-Beide blokken zeggen nu SIL 3 en de resultaatregel zegt met. PL d en SIL 3 zijn geen omrekening van elkaar: de methoden wegen diagnose, architectuur en common cause elk op hun eigen manier. Gebruik de route die je machinenorm of klant vraagt. Het programma geeft een schatting, geen certificaat.
+Beide blokken zeggen nu SIL 3 en de resultaatregel zegt met (“required” is het niveau dat je risicobeoordeling vraagt). PL d en SIL 3 zijn geen omrekening van elkaar: de methoden wegen diagnose, architectuur en common cause elk op hun eigen manier. Gebruik de route die je machinenorm of klant vraagt. Het programma geeft een schatting, geen certificaat.
 """
 pause = true

@@ -58,31 +58,29 @@ check_layout
 note step 5 unhook
 expect "Take the rail off -G1"
 shot 05-unhook-card
+click_wire -G1:L+ feed:+24V
+wait 8
+key delete
+wait 6
+click_wire -G1:L- feed:0V
+wait 8
+key delete
+wait 6
+wait 12
+shot 05-unhook-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 place-module
+expect "Place the decoupling module"
+shot 06-place-module-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
 expect_not "I can't do this step for you"
-shot 05-unhook-after
-check_layout
-note step 6 place-module
-expect "Place the decoupling module"
-shot 06-place-module-card
-key q
-wait 4
-text "red24"
-wait 6
-key Enter
-wait 6
-click_sheet 120 160
-wait 8
-key Escape
-wait 6
-wait 12
 shot 06-place-module-after
 check_layout
-try click_text "Next"
-wait 12
 note step 7 wire-in
 expect "The second supply on its own inputs"
 shot 07-wire-in-card
@@ -108,7 +106,7 @@ wait 12
 note step 9 output-fuse
 expect "Protect each supply output"
 shot 09-output-fuse-card
-click_text "24 A, about 120 percent" Button
+click_text "25 A, about 125 percent" Button
 wait 8
 wait 12
 shot 09-output-fuse-after

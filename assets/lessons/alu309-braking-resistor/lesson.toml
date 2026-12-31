@@ -98,10 +98,10 @@ id = "off"
 title = "Remove the resistor and run again"
 title_nl = "Haal de weerstand weg en start opnieuw"
 text = """
-Untick fitted next to Braking resistor and press Run again. Highest DC bus voltage reads 821 V (model), the chart shows the trip and the findings say: the bus trips on overvoltage. The trace carries the line Fault OBV: DC bus overvoltage (regenerating without enough braking).
+Untick fitted next to Braking resistor and press Run again. Highest DC bus voltage reads 821 V (model), the chart shows the trip and the findings say: the bus trips on overvoltage. Unfolded, What happened when carries the line Fault OBV: DC bus overvoltage (regenerating without enough braking).
 """
 text_nl = """
-Haal het vinkje bij fitted naast Braking resistor weg en druk op Run again. Highest DC bus voltage toont 821 V (model), de grafiek toont de uitval en de bevindingen zeggen: the bus trips on overvoltage. In het verloop staat de regel Fault OBV: DC bus overvoltage (regenerating without enough braking).
+Haal het vinkje bij fitted naast Braking resistor weg en druk op Run again. Highest DC bus voltage toont 821 V (model), de grafiek toont de uitval en de bevindingen zeggen: the bus trips on overvoltage. Uitgeklapt staat in What happened when de regel Fault OBV: DC bus overvoltage (regenerating without enough braking).
 """
 how = [
   "Untick fitted next to Braking resistor.",

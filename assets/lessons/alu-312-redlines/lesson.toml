@@ -128,10 +128,10 @@ id = "apply"
 title = "Apply it to the drawing"
 title_nl = "Pas het toe op de tekening"
 text = """
-At the desk, Apply to drawing makes every open change in one undo step. One that cannot be made, for example a tag that does not parse, is named in a message and stays Open. Apply and issue revision does the same and then opens the revision dialog with a line per change.
+At the desk, Apply to drawing makes every open change in one undo step (to undo it, go to Schematic first: Undo is grey here). One that cannot be made, for example a tag that does not parse, is named in a message and stays Open. Apply and issue revision does the same and then opens the revision dialog with a line per change.
 """
 text_nl = """
-Aan het bureau maakt Apply to drawing elke open wijziging in één ongedaan-maakstap. Een wijziging die niet kan, bijvoorbeeld een tag die niet te lezen is, wordt in een melding genoemd en blijft Open. Apply and issue revision doet hetzelfde en opent daarna het revisiedialoog met een regel per wijziging.
+Aan het bureau maakt Apply to drawing elke open wijziging in één ongedaan-maakstap (terugdraaien doe je in Schematic: Undo is hier grijs). Een wijziging die niet kan, bijvoorbeeld een tag die niet te lezen is, wordt in een melding genoemd en blijft Open. Apply and issue revision doet hetzelfde en opent daarna het revisiedialoog met een regel per wijziging.
 """
 how = ["Click {ui:commissioning.redline_apply}."]
 how_nl = ["Klik op {ui:commissioning.redline_apply}."]

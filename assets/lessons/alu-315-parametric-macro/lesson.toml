@@ -59,12 +59,12 @@ De woorden vinden de macro, 4kW gaat naar het vermogen en x3 is het aantal exemp
 """
 how = [
   "Press {key:view.command_palette} and type **dol 4kW x3**.",
-  "Click the row **Motor starter DOL ×3, 4kw**. It is not the first row: the Motor feeder above it is another macro.",
+  "Click the row **Motor starter DOL ×3, 4kw**. Pick that row, not a Motor feeder row: that is another macro.",
   "Click on the page where the first starter should land.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 4kW x3**.",
-  "Klik op de rij **Motor starter DOL ×3, 4kw**. Het is niet de eerste rij: de Motor feeder erboven is een andere macro.",
+  "Klik op de rij **Motor starter DOL ×3, 4kw**. Kies die rij, niet een rij Motor feeder: dat is een andere macro.",
   "Klik op de pagina waar de eerste starter moet komen.",
 ]
 point = { ui = "palette.button" }
@@ -122,11 +122,11 @@ Een getypte waarde gaat naar de parameter met die eenheid: kW naar het vermogen,
 """
 how = [
   "Press {key:view.command_palette} and type **dol 15kW 480V**.",
-  "Click the row **Motor starter DOL, 15kw, 480v** (not the Motor feeder above it), then click on the page.",
+  "Click the row **Motor starter DOL, 15kw, 480v** (not a Motor feeder row), then click on the page.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 15kW 480V**.",
-  "Klik op de rij **Motor starter DOL, 15kw, 480v** (niet de Motor feeder erboven) en klik dan op de pagina.",
+  "Klik op de rij **Motor starter DOL, 15kw, 480v** (niet een rij Motor feeder) en klik dan op de pagina.",
 ]
 point = { ui = "palette.button" }
 expect = { field = { device = "-M1", name = "description", equals = "Motor 15 kW, 22.6 A" } }
@@ -137,32 +137,59 @@ id = "open-editor"
 title = "Open the macro editor"
 title_nl = "Open de macro-editor"
 text = """
-The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power. This shipped starter stores only power in its file: the app adds the voltage list and the calculated current when it places it.
+The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro use a parameter by writing its name inside curly brackets, as in `{power}`.
 """
 text_nl = """
-De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power. Deze meegeleverde starter bewaart alleen power in zijn bestand: de app voegt bij het plaatsen de spanningslijst en de berekende stroom toe.
+De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro gebruiken een parameter door zijn naam tussen accolades te zetten, zoals `{power}`.
 """
 how = [
   "Press {key:view.command_palette} and type **edit macro**.",
   "Pick {ui:cmd.macro.edit} and press Enter. The window **Edit macro parameters** opens.",
-  "Open the list **Macro** and pick **Motor starter DOL**.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **edit macro**.",
   "Kies {ui:cmd.macro.edit} en druk op Enter. Het venster **Edit macro parameters** opent.",
-  "Open de lijst **Macro** en kies **Motor starter DOL**.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "macro.edit" }
 solve = [ { command = "macro.edit" } ]
 
 [[step]]
+id = "starter-parameter"
+title = "What the starter stores"
+title_nl = "Wat de starter bewaart"
+text = """
+The editor opens on the first macro of your library. Which parameter does the motor starter store in its own file?
+"""
+text_nl = """
+De editor opent op de eerste macro van je bibliotheek. Welke parameter bewaart de motorstarter in zijn eigen bestand?
+"""
+how = [
+  "Open the {ui:macros.editor_list} and pick Motor starter DOL.",
+  "Pick the answer that names the parameter you see there.",
+]
+how_nl = [
+  "Open de {ui:macros.editor_list} en kies Motor starter DOL.",
+  "Kies het antwoord met de parameter die je daar ziet.",
+]
+point = { ui = "macros.editor_list" }
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The motor power", "The supply voltage", "The rated current"]
+options_nl = ["Het motorvermogen", "De voedingsspanning", "De nominale stroom"]
+answer = 0
+why = "The file stores only the parameter power. The app adds the voltage list and the calculated current when it places the starter."
+why_nl = "Het bestand bewaart alleen de parameter power. De app voegt bij het plaatsen de spanningslijst en de berekende stroom toe."
+
+[[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can place several parametric starters by typing values and a count, trust one undo to remove them all, and find the parameters in the macro editor. The Excel route does the same for sixty rows: that was the last lesson.
+You can place several parametric starters by typing values and a count, trust one undo to remove them all, and find the parameters in the macro editor. The lesson on the Excel route does the same for sixty rows.
 """
 text_nl = """
-Je kunt meerdere parametrische starters plaatsen door waarden en een aantal te typen, op één stap terugdraaien vertrouwen om ze allemaal weg te halen en de parameters in de macro-editor vinden. De Excel-route doet hetzelfde voor zestig rijen: dat was de vorige les.
+Je kunt meerdere parametrische starters plaatsen door waarden en een aantal te typen, op één stap terugdraaien vertrouwen om ze allemaal weg te halen en de parameters in de macro-editor vinden. De les over de Excel-route doet hetzelfde voor zestig rijen.
 """

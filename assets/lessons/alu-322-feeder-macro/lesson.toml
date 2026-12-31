@@ -64,15 +64,15 @@ text_nl = """
 Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro. De voedingssymbolen blijven achter: die horen bij het project.
 """
 how = [
-  "Right-click one of the selected devices open More and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
-  "The box suggests the name of the clicked device. Select it with Ctrl+A, type **feeder-dol** and press Enter.",
+  "Right-click one of the selected devices, open More and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
+  "The box already holds a suggested name. Select it with Ctrl+A, type **feeder-dol** and press Enter.",
 ]
 how_nl = [
-  "Klik met de rechtermuisknop op een van de gekozen apparaten open More en kies de rij die ze als macro bewaart (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
-  "Het vak stelt de naam van het aangeklikte apparaat voor. Selecteer die met Ctrl+A, typ **feeder-dol** en druk op Enter.",
+  "Klik met de rechtermuisknop op een van de gekozen apparaten, open More en kies de rij die ze als macro bewaart (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
+  "In het vak staat al een voorgestelde naam. Selecteer die met Ctrl+A, typ **feeder-dol** en druk op Enter.",
 ]
 point = { ui = "palette.button" }
-expect = { command = "macro.save" }
+expect = { signal = "macro_saved" }
 solve = [ { command = "macro.save", arg = "feeder-dol" }, { ui_click = "macro.save_confirm" } ]
 
 [[step]]
@@ -86,7 +86,7 @@ text_nl = """
 Sectie +F4 krijgt een tweede starter. Zijn pagina is het doel, geen nieuw project.
 """
 how = [
-  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open and click Feeder 4.",
+  "Open the Navigator with the {ui:outline.toggle}, or use it if it is already open and click Feeder 4.",
 ]
 how_nl = [
   "Open de Navigator met {ui:outline.toggle}, of gebruik hem als hij al open staat en klik op Feeder 4.",
@@ -107,11 +107,9 @@ Het venster Place toont je macro's en laat zien wat er gaat gebeuren voordat iet
 """
 how = [
   "Press {key:view.command_palette}, type {ui:macro.place} and press Enter. The Place window opens.",
-  "Click feeder-dol in the list and read the line under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ {ui:macro.place} en druk op Enter. Het venster Place opent.",
-  "Klik op feeder-dol in de lijst en lees de regel eronder.",
 ]
 point = { ui = "cmd.macro.place" }
 expect = { opened = "macro.place" }
@@ -128,11 +126,11 @@ text_nl = """
 Place pakt het schema op aan de aanwijzer. Een klik op het blad zet hem neer, als een stap ongedaan maken.
 """
 how = [
-  "Click **feeder-dol** in the list, then press Place. The window steps aside.",
+  "Click **feeder-dol** in the list, read the line under it, then press Place. The window steps aside.",
   "Click on an empty spot of the sheet.",
 ]
 how_nl = [
-  "Klik op **feeder-dol** in de lijst en druk dan op Place. Het venster gaat opzij.",
+  "Klik op **feeder-dol** in de lijst, lees de regel eronder en druk dan op Place. Het venster gaat opzij.",
   "Klik op een lege plek van het blad.",
 ]
 hints = ["Place picks the circuit up; nothing lands until you click the sheet."]

@@ -125,11 +125,11 @@ text_nl = """
 Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its pane closed. If Tie the selection is not in sight, press Float this window in its title bar. There press the button Screw compressor, {ui:options.tie_first}.",
+  "Open {ui:cmd.project.options} again if its pane closed. If Tie the selection is not in sight, press Float this window in its title bar. There press the button Screw compressor.",
   "The message at the bottom says that page 3 now appears only with the option.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op de knop Screw compressor, {ui:options.tie_first}.",
+  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op de knop Screw compressor.",
   "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
 ]
 point = { ui = "options.tie_first" }
@@ -189,11 +189,11 @@ De opdrachtregel schakelt een optie op naam. De melding vertelt wat de wijziging
 """
 how = [
   "Press {key:view.command_palette}, type **option screw compressor on** and press Enter.",
-  "The message at the bottom names the pages and devices that come back.",
+  "The message at the bottom says how many pages and devices come back.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **option screw compressor on** en druk op Enter.",
-  "De melding onderaan noemt de pagina's en apparaten die terugkomen.",
+  "De melding onderaan zegt hoeveel pagina's en apparaten terugkomen.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "project.option" }

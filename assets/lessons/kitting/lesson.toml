@@ -137,7 +137,7 @@ id = "export"
 title = "Print the kitting list"
 title_nl = "Print de kittinglijst"
 text = """
-Press {ui:kitting.export}. It writes a kitting list PDF in your KoperCAD folder in Documents, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
+Press the {ui:kitting.export}. It writes a kitting list PDF in your KoperCAD folder in Documents, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
 Lines marked estimate (or "some estimated" for wire reels) depend on wire lengths that are only estimates until the cabinet is laid out and the wires routed.
 """
 text_nl = """

@@ -69,7 +69,7 @@ id = "press"
 title = "Ask for advice"
 title_nl = "Vraag om advies"
 text = """
-Click {ui:heat.cooling_advice}. There is nothing to fill in: the window opens and the sweep starts, with a count of runs so far. It takes about a minute.
+Click the {ui:heat.cooling_advice}. There is nothing to fill in: the window opens and the sweep starts, with a count of runs so far. It takes about a minute.
 **Stop and keep the best so far** ends it early with what is ready. Wait for the list.
 """
 text_nl = """

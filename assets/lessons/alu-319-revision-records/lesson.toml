@@ -144,10 +144,10 @@ id = "compare"
 title = "Compare with revision A"
 title_nl = "Vergelijk met revisie A"
 text = """
-The comparison opens with the issue on the left and the project as it is now on the right, and lists what differs.
+The comparison opens with a From and a To list, the issue and the project as it is now, and lists what differs.
 """
 text_nl = """
-De vergelijking opent met de uitgave links en het project zoals het nu is rechts, en toont wat verschilt.
+De vergelijking opent met een lijst From en een lijst To, de uitgave en het project zoals het nu is, en toont wat verschilt.
 """
 how = [
   "Press {key:view.command_palette}, type **compare revisions** and press Enter.",

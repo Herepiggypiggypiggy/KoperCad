@@ -187,8 +187,8 @@ solve = [ { ui_click = "calc.tab.energy" } ]
 id = "read-kvar"
 title = "Read the reactive power"
 title_nl = "Lees het blindvermogen"
-text = "Scroll to Reactive power at the plate loads. The two pumps together take about 5.07 kW real and 3.81 kvar reactive, 6.34 kVA apparent: a power factor of 0.80. The tab also says what capacitor bank lifts it to the target 0.95: about 2.1 kvar. The 0.80 has a tilde, so it is a typical value, not a measurement. Press Next."
-text_nl = "Scroll naar Reactive power at the plate loads. De twee pompen samen nemen ongeveer 5,07 kW werkzaam en 3,81 kvar blind, 6,34 kVA schijnbaar: een arbeidsfactor van 0,80. Het tabblad zegt ook welke condensatorbank hem naar het doel 0,95 tilt: ongeveer 2,1 kvar. De 0,80 heeft een tilde, dus het is een typische waarde, geen meting. Druk op Volgende."
+text = "Scroll to Reactive power at the plate loads. The two pumps together take about 5.07 kW real and 3.81 kvar reactive, 6.34 kVA apparent: a power factor of 0.80. The tab also says what capacitor bank lifts it to the target 0.95: about 2.1 kvar. The 0.80 is a typical value, not a measurement. Press Next."
+text_nl = "Scroll naar Reactive power at the plate loads. De twee pompen samen nemen ongeveer 5,07 kW werkzaam en 3,81 kvar blind, 6,34 kVA schijnbaar: een arbeidsfactor van 0,80. Het tabblad zegt ook welke condensatorbank hem naar het doel 0,95 tilt: ongeveer 2,1 kvar. De 0,80 is een typische waarde, geen meting. Druk op Volgende."
 manual = "A looking step: the sentence is read off the Energy tab"
 
 [[step]]

@@ -94,7 +94,7 @@ id = "go"
 title = "Try the fixes"
 title_nl = "Probeer de oplossingen"
 text = """
-Leave the conditions at 35 C and 100 % duty, and click {ui:heat.whatif.go}. The window says it takes about a minute and shows the stage. Wait for the list.
+Leave the conditions at 35 C and 100 % duty, and click the {ui:heat.whatif.go}. The window says it takes about a minute and shows the stage. Wait for the list.
 """
 text_nl = """
 Laat de omstandigheden op 35 C en 100 % bedrijf staan en klik op {ui:heat.whatif.go}. Het venster zegt dat het ongeveer een minuut duurt en toont de fase. Wacht op de lijst.

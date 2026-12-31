@@ -50,8 +50,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "open-size"
 title = "Open Size enclosure"
 title_nl = "Open Size enclosure"
-text = "Run {ui:cmd.cabinet.size-enclosure} from the command field ({key:view.command_palette}). The right panel opens on the {ui:cabinet.sizing} tab."
-text_nl = "Voer {ui:cmd.cabinet.size-enclosure} uit in het opdrachtveld ({key:view.command_palette}). Het rechterpaneel opent op het tabblad {ui:cabinet.sizing}."
+text = "Run {ui:cmd.cabinet.size-enclosure} from the command field ({key:view.command_palette}). The right panel opens on the Size tab."
+text_nl = "Voer {ui:cmd.cabinet.size-enclosure} uit in het opdrachtveld ({key:view.command_palette}). Het rechterpaneel opent op het tabblad Size."
 how = [
   "Press {key:view.command_palette}.",
   "Choose {ui:cmd.cabinet.size-enclosure} in the list.",
