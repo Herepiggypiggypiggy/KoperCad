@@ -12,7 +12,11 @@
 //! - growth: the same work on a page a quarter of the size. Linear work takes
 //!   4 times as long on the big page, work that goes with the square 16 times.
 //!
-//! Each is the fastest of several runs, which is the one least disturbed.
+//! The first hand-over of notes is the fastest of three runs, the one least
+//! disturbed. The cost of an edit is the 6th slowest of 60, against the 6th
+//! slowest reference run between them, so a program that is slow on one edit
+//! in ten is over the limit too. Its growth compares the fastest runs, which
+//! a busy moment on one of the two pages does not tilt.
 
 use novo_canvas::model::{NoteAnchor, SymbolNote};
 use novo_canvas::model::{PageScene, PlaceholderArt};
@@ -112,29 +116,41 @@ fn notes_for(doc: &Document, page: PageId) -> Vec<SymbolNote> {
         .collect()
 }
 
-/// The fastest apply of 20 moves of one symbol, and the fastest reference run
-/// between them.
+const EDITS: usize = 60;
+
+/// The time that a tenth of the runs reach or pass (the 6th slowest of 60).
+/// One or two runs that a busy machine stretched do not count.
+fn tenth_slowest(runs: &mut [Duration]) -> Duration {
+    runs.sort_unstable_by(|a, b| b.cmp(a));
+    runs[runs.len() / 10 - 1]
+}
+
+/// Moves one symbol 60 times: the 6th slowest apply, the 6th slowest
+/// reference run between them and the fastest apply.
 fn applies(
     doc: &mut Document,
     ps: &mut PageScene,
     first: SymbolId,
     k: &mut f64,
-) -> (Duration, Duration) {
-    let (mut best, mut unit, mut worst) = (Duration::MAX, Duration::MAX, Duration::ZERO);
-    for _ in 0..20 {
+) -> (Duration, Duration, Duration) {
+    let (mut edits, mut units) = (Vec::new(), Vec::new());
+    for _ in 0..EDITS {
         *k += 1.0;
         let (_, changes) = doc
             .transact("move", |tx| {
                 tx.move_symbol(first, Placement::at(Point::new(*k, 0.0)))
             })
             .unwrap();
-        let took = once(|| ps.apply(doc.project(), &changes, &PlaceholderArt));
-        best = best.min(took);
-        worst = worst.max(took);
-        unit = unit.min(once(reference));
+        edits.push(once(|| ps.apply(doc.project(), &changes, &PlaceholderArt)));
+        units.push(once(reference));
     }
-    eprintln!("  fastest {best:?}, slowest {worst:?}, reference {unit:?}");
-    (best, unit)
+    let (edit, unit) = (tenth_slowest(&mut edits), tenth_slowest(&mut units));
+    eprintln!(
+        "  best {:?}, 6th slowest {edit:?}, worst {:?}, reference {unit:?}",
+        edits[EDITS - 1],
+        edits[0]
+    );
+    (edit, unit, edits[EDITS - 1])
 }
 
 /// The fastest of three first hand-overs of a note for every symbol, and the
@@ -185,8 +201,8 @@ fn big_page_cpu_budget() {
     let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
     let (mut k, mut small_k) = (0.0, 0.0);
     eprintln!("apply one moved symbol, 2.5k then 10k:");
-    let (small_edit, _) = applies(&mut small_doc, &mut small, small_first, &mut small_k);
-    let (edit, edit_unit) = applies(&mut doc, &mut ps, first, &mut k);
+    let (_, _, small_edit) = applies(&mut small_doc, &mut small, small_first, &mut small_k);
+    let (edit, edit_unit, edit_best) = applies(&mut doc, &mut ps, first, &mut k);
     // Cross-reference notes are handed over every frame; unchanged notes
     // must cost a comparison.
     eprintln!("set notes (first), 2.5k then 10k:");
@@ -198,8 +214,8 @@ fn big_page_cpu_budget() {
     });
     // An edit with 10k notes on the page only places the notes near it.
     eprintln!("apply one moved symbol with notes, 2.5k then 10k:");
-    let (small_noted, _) = applies(&mut small_doc, &mut small, small_first, &mut small_k);
-    let (noted, noted_unit) = applies(&mut doc, &mut ps, first, &mut k);
+    let (_, _, small_noted) = applies(&mut small_doc, &mut small, small_first, &mut small_k);
+    let (noted, noted_unit, noted_best) = applies(&mut doc, &mut ps, first, &mut k);
     let zoom = 1.0;
     let mut j = 0usize;
     let pick = time("pick under the pointer", 200, || {
@@ -214,9 +230,9 @@ fn big_page_cpu_budget() {
     let debug = cfg!(debug_assertions);
     if debug {
         at_most("apply, in units", edit, edit_unit, EDIT_UNITS);
-        at_most("apply, growth", edit, small_edit, GROWTH);
+        at_most("apply, growth", edit_best, small_edit, GROWTH);
         at_most("apply with notes, in units", noted, noted_unit, NOTED_UNITS);
-        at_most("apply with notes, growth", noted, small_noted, GROWTH);
+        at_most("apply with notes, growth", noted_best, small_noted, GROWTH);
         at_most("first notes, in units", first_set, first_unit, FIRST_UNITS);
         at_most("first notes, growth", first_set, small_first_notes, GROWTH);
     } else {
