@@ -584,6 +584,19 @@ fn a_finished_course_gives_a_certificate_pdf() {
     }
     lv.frames(2);
     assert_eq!(count(&names(&mut lv), "certificate (pdf)"), 0);
+    // All but the first done alone: the page keeps the rule and names what to do again.
+    for id in &ids[1..] {
+        lv.d.app.learn.complete_for_test(id);
+    }
+    lv.frames(2);
+    let first = lv.d.app.learn.catalog.get(&ids[0]).expect("lesson");
+    let first = first.lesson.title(lv.d.app.learn.lang).to_owned();
+    let shown = painted(&mut lv);
+    assert!(shown.contains("without skipping a step"), "{shown}");
+    assert!(
+        shown.contains("do these again yourself") && shown.contains(&first),
+        "{first}: {shown}"
+    );
     for id in &ids {
         lv.d.app.learn.complete_for_test(id);
     }

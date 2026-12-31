@@ -734,6 +734,10 @@ text_nl = "Aan sommige cursussen ontbreken nog lessen. Die, en hun niveau, geven
 text = "Complete every lesson of a course yourself, without skipping a step or using Do it for me, to get its certificate."
 text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan of Doe het voor mij te gebruiken, om het certificaat te krijgen."
 
+[certificate_redo]
+text = "{course}: for its certificate, do these again yourself: {lessons}"
+text_nl = "{course}: doe voor het certificaat deze lessen zelf opnieuw: {lessons}"
+
 [certificate_name]
 text = "Name on certificate"
 text_nl = "Naam op certificaat"

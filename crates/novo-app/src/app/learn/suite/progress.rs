@@ -2,7 +2,7 @@
 //! skills of the completed lessons. Read from the progress file only.
 
 use eframe::egui;
-use novo_learn::Entry;
+use novo_learn::{Entry, Standing};
 use novo_theme::metals::Metal;
 
 use super::Section;
@@ -126,11 +126,31 @@ impl NovoApp {
                             .collect(),
                     })
                 };
+                // Courses and levels whose lessons are all completed but not all on one's own:
+                // the page names what to do again.
+                let mut redo: Vec<(String, Vec<String>)> = Vec::new();
+                let mut named_redo: Vec<String> = Vec::new();
+                let mut note_redo = |title: &str, lessons: &[&Entry]| {
+                    let done = !lessons.is_empty()
+                        && lessons
+                            .iter()
+                            .all(|e| progress.standing(&e.lesson) == Standing::Completed);
+                    let dirty: Vec<String> = lessons
+                        .iter()
+                        .filter(|e| done && !progress.completed_unskipped(&e.lesson))
+                        .map(|e| e.lesson.title(lang).to_owned())
+                        .filter(|t| !named_redo.contains(t))
+                        .collect();
+                    if !dirty.is_empty() {
+                        named_redo.extend(dirty.iter().cloned());
+                        redo.push((title.to_owned(), dirty));
+                    }
+                };
                 // Courses and levels with every lesson completed.
                 let mut earned: Vec<Certificate> = Vec::new();
                 for programme in &catalog.programmes {
                     for course in &programme.courses {
-                        let lessons = course
+                        let lessons: Vec<&Entry> = course
                             .path
                             .as_deref()
                             .and_then(|id| catalog.paths.iter().find(|p| p.id == id))
@@ -138,12 +158,15 @@ impl NovoApp {
                             .unwrap_or_default();
                         let title = format!("{} {}", course.code, course.title(lang));
                         if catalog.course_written(course) {
+                            note_redo(&title, &lessons);
                             earned.extend(certificate(title, lessons));
                         }
                     }
                     let title = programme.title(lang).to_owned();
                     if catalog.level_written(programme) {
-                        earned.extend(certificate(title, catalog.level_lessons(programme)));
+                        let lessons = catalog.level_lessons(programme);
+                        note_redo(&title, &lessons);
+                        earned.extend(certificate(title, lessons));
                     }
                 }
                 // Said also beside certificates: someone who did every lesson there is would
@@ -152,9 +175,19 @@ impl NovoApp {
                 if unwritten {
                     ui.weak(self.learn.say("certificate_unwritten"));
                 }
-                if earned.is_empty() {
-                    ui.weak(self.learn.say("certificate_none"));
-                } else {
+                // The rule, always: without it a course done with one skip is missing
+                // without a reason.
+                ui.weak(self.learn.say("certificate_none"));
+                for (course, lessons) in &redo {
+                    ui.label(
+                        egui::RichText::new(self.learn.say_with(
+                            "certificate_redo",
+                            &[("course", course), ("lessons", &lessons.join(", "))],
+                        ))
+                        .color(m.text),
+                    );
+                }
+                if !earned.is_empty() {
                     ui.horizontal(|ui| {
                         ui.label(self.learn.say("certificate_name"));
                         ui.add(

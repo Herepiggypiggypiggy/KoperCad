@@ -262,9 +262,22 @@ impl Progress {
         self.grades.insert(lesson_id.to_owned(), record);
     }
 
+    /// Starts one lesson over. A lesson that was completed stays completed, with what a
+    /// certificate counts, and its grade: the steps and the place in it go.
     pub fn reset(&mut self, lesson_id: &str) {
-        self.lessons.remove(lesson_id);
-        self.grades.remove(lesson_id);
+        match self.lessons.get_mut(lesson_id) {
+            Some(p) if p.completed.is_some() => {
+                p.unskipped = Some(p.unskipped.unwrap_or(p.skipped.is_empty() && !p.helped));
+                p.done.clear();
+                p.skipped.clear();
+                p.current = None;
+                p.helped = false;
+            }
+            _ => {
+                self.lessons.remove(lesson_id);
+                self.grades.remove(lesson_id);
+            }
+        }
     }
 
     pub fn reset_all(&mut self) {
@@ -446,6 +459,18 @@ text = "t"
         assert!(clean.completed_unskipped(&lesson));
         // A later run with a skip does not take it away.
         assert!(finished(&clean, true, false).completed_unskipped(&lesson));
+        // Nor does "Restart lesson"; "Reset progress" clears it.
+        let mut restarted = clean.clone();
+        restarted.reset(&lesson.id);
+        assert!(restarted.completed_unskipped(&lesson));
+        assert!(restarted.of(&lesson.id).expect("kept").done.is_empty());
+        restarted.reset_all();
+        assert!(!restarted.completed_unskipped(&lesson));
+        // A record from before the field keeps what it showed: a skip stays a skip.
+        let mut old = skipped.clone();
+        old.lessons.get_mut(&lesson.id).expect("record").unskipped = None;
+        old.reset(&lesson.id);
+        assert!(!old.completed_unskipped(&lesson));
     }
 
     #[test]
