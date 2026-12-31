@@ -1,0 +1,60 @@
+@title Factory builder: the belt control page and the pump alternation page with the PLC run command
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-114: the PLC cabinet drew relays for the transfer pumps and conveyors, but their own
+# circuits had no contact for them.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Pumping and filling line"
+wait 30
+click_text "Use this"
+wait 30
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait 60
+expect "Generated:"
+key Escape
+wait 10
+click_text Pages
+wait 10
+click 112 138
+wait 5
+text stop, start
+wait 10
+click 115 292
+wait 20
+expect "Control: stop, start and line run"
+shot belt-control
+click_text Pages
+wait 10
+click 112 138
+wait 5
+text Pump alternation
+wait 10
+click 115 292
+wait 20
+expect "Pump alternation controller"
+shot pump-alternation
+click_text Pages
+wait 10
+click 112 138
+wait 5
+text Controller signals
+wait 10
+click 115 292
+wait 20
+expect "Controller signals"
+shot signals-first
+check_layout
