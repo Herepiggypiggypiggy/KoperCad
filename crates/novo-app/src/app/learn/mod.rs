@@ -920,6 +920,15 @@ impl LearnState {
         self.progress.miss(lesson, step, due);
     }
 
+    /// Ends the running lesson as its last step does, with its panel.
+    #[cfg(test)]
+    pub(in crate::app) fn finish_run_for_test(&mut self) {
+        let mut run = self.run.take().expect("a lesson runs");
+        while run.skip() {}
+        self.run = Some(run);
+        self.record();
+    }
+
     /// Marks a lesson completed, as the last step's Next does.
     #[cfg(test)]
     pub(in crate::app) fn complete_for_test(&mut self, lesson: &str) {
@@ -3766,6 +3775,8 @@ pub(super) mod focus;
 
 #[cfg(test)]
 mod button_report_tests;
+#[cfg(test)]
+mod cheer_tests;
 #[cfg(test)]
 mod clean_start_tests;
 #[cfg(any(debug_assertions, test))]

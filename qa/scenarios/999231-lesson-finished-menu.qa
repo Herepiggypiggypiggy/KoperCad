@@ -1,0 +1,31 @@
+@title Finishing a lesson: the panel is a menu, and its next lesson starts from it
+@area Learn
+@sizes 1366x768 1920x1080
+@auto_next
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Next"
+wait 30
+expect "Lesson complete"
+shot 01-menu
+check_layout
+wait_s 10
+expect "Lesson complete"
+click_text "Start: "
+wait 60
+expect_not "Lesson complete"
+shot 02-next-lesson-started
+check_layout

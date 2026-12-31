@@ -1,0 +1,37 @@
+{
+ "format": 1,
+ "lessons": {
+  "first-supply": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-breaker",
+    "place-contactor",
+    "place-motor",
+    "feed-by-name",
+    "row",
+    "earth",
+    "where-it-goes",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-wires": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-breaker",
+    "place-button",
+    "place-second-button",
+    "place-coil",
+    "pin-drag",
+    "corners-tool",
+    "corners-wire",
+    "switch-mode",
+    "lines-wire",
+    "compare"
+   ],
+   "completed": "2026-12-20"
+  }
+ }
+}
