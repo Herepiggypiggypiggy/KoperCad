@@ -525,7 +525,7 @@ impl NovoApp {
                     {
                         ask = Some(Ask::DrawWet(LineKind::OpenShower));
                     }
-                    if wet_count > 0 && ui.button("Remove last bath").clicked() {
+                    if wet_count > 0 && ui.button("Remove last bath or shower").clicked() {
                         ask = Some(Ask::RemoveWet);
                     }
                 });
@@ -533,7 +533,8 @@ impl NovoApp {
                     ui.weak(
                         "Zones are judged up to 2.25 m. Under a shower head fixed higher \
                          they reach up to the head. Walls cut a zone only between rooms you \
-                         have drawn.",
+                         have drawn. Only sockets, lights and switches get a zone \
+                         note.",
                     );
                 }
                 super::dialog_ui::section(ui, "Walls and corners", false);
@@ -725,6 +726,10 @@ impl NovoApp {
         let [a, b] = corners else {
             return;
         };
+        if a.x == b.x || a.y == b.y {
+            self.message(Level::Info, "A bath needs two opposite corners");
+            return;
+        }
         let tray = wet::Wet::Tray {
             a: (a.x, a.y),
             b: (b.x, b.y),

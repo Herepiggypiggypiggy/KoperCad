@@ -568,3 +568,23 @@ fn a_wall_between_two_drawn_rooms_ends_the_zone() {
     // Outside the bathroom but in no other room: not known to be walled off.
     assert_eq!(notes(51.0, &rooms[..1]), 1);
 }
+
+#[test]
+fn two_rooms_of_one_name_on_one_page_stay_apart_in_the_materials_list() {
+    let mut doc = Document::default();
+    let (page, _) = page_with(
+        &mut doc,
+        "7",
+        &[("socket", "A", 20.0, 20.0), ("socket", "B", 120.0, 120.0)],
+    );
+    doc.execute(plan::rooms::set_rooms(
+        page,
+        &[room("Hall", 0.0, 40.0), room("Hall", 100.0, 140.0)],
+    ))
+    .expect("rooms");
+    let rooms: std::collections::BTreeSet<String> = plan::materials::list(doc.project())
+        .into_iter()
+        .map(|l| l.room)
+        .collect();
+    assert_eq!(rooms.into_iter().collect::<Vec<_>>(), ["Hall 1", "Hall 2"]);
+}
