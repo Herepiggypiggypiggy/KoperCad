@@ -253,7 +253,7 @@ fn contactor_findings(doc: &Document) -> Vec<String> {
 }
 
 /// The Devices drawer proposes from the suggestion list: for an 11 kW motor no
-/// contactor or overload relay there is smaller than what the check then wants.
+/// contactor there is smaller than what the check then wants.
 #[test]
 fn the_suggestions_for_a_loaded_contactor_carry_its_current() {
     let (mut doc, [motor, _, k1, k2, k3]) = starter();
@@ -309,4 +309,61 @@ fn nothing_of_another_kind_stands_in_for_a_part_that_does_not_fit() {
     let transformer =
         novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), t1, "", 8, &loads);
     assert!(transformer.is_empty(), "{}", transformer.len());
+}
+
+/// Searching shows every part again, and one too small for the motor says so.
+#[test]
+fn a_search_still_marks_a_relay_too_small_for_the_motor() {
+    let (mut doc, [motor, ..]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    let f2 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-F2"))
+        .unwrap()
+        .id;
+    let hits = novo_parts::suggestions_for_device_loaded(
+        &catalog,
+        doc.project(),
+        f2,
+        "overload",
+        50,
+        &loads,
+    );
+    let small = hits
+        .iter()
+        .find(|h| h.part.order_number == "3RU2116-1JB0")
+        .expect("the search finds the 7 to 10 A relay");
+    assert!(
+        small
+            .fit
+            .reasons
+            .iter()
+            .any(|r| r == "rating: does not match the device"),
+        "{:?}",
+        small.fit
+    );
+}
+
+/// The motor's current follows the supply voltage of the project: the same motor draws less at
+/// 690 V, and the contactors are judged against that.
+#[test]
+fn the_contactors_are_judged_against_the_current_at_690_v() {
+    let (mut doc, [motor, _, k1, ..]) = starter();
+    doc.transact("690 V", |tx| {
+        novo_checks::standards::set_info_property(
+            tx,
+            "supply.voltage_v",
+            Some(690.0.into()),
+        )?;
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let amps = novo_parts::rating::motor_current(11.0, 690.0);
+    assert_eq!(novo_checks::motor_loads(doc.project())[&k1], amps);
 }
