@@ -160,7 +160,8 @@ impl NovoApp {
                         novo_theme::kit::NumberField::new(&mut value)
                             .range(1.0..=1000.0)
                             .decimals(0)
-                            .width(64.0),
+                            .width(64.0)
+                            .saved_on_leaving(("floor_scale", self.current_page)),
                     );
                     if novo_theme::kit::number_committed(ui, &r) && value != scale {
                         ask = Some(Ask::Scale(value));
@@ -340,7 +341,8 @@ impl NovoApp {
                             novo_theme::kit::NumberField::new(&mut value)
                                 .range(0.0..=20.0)
                                 .decimals(1)
-                                .width(56.0),
+                                .width(56.0)
+                                .saved_on_leaving(("floor_extra", self.current_page)),
                         );
                         if novo_theme::kit::number_committed(ui, &r) && value != drop {
                             ask = Some(Ask::Drop(value));
@@ -1038,7 +1040,8 @@ fn selected_points(
             novo_theme::kit::NumberField::new(&mut value)
                 .range(0.0..=5000.0)
                 .decimals(0)
-                .width(64.0),
+                .width(64.0)
+                .saved_on_leaving(("floor_height", selected)),
         );
         if novo_theme::kit::number_committed(ui, &r) && value != shown {
             let mm = (value > 0.0).then_some(value);

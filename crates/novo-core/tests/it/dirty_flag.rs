@@ -90,3 +90,34 @@ fn undoing_back_to_the_saved_step_is_clean_and_beyond_it_is_dirty() {
     doc.transact("C", |tx| tx.add_page("C")).unwrap();
     assert!(doc.is_dirty());
 }
+
+#[test]
+fn forget_redo_drops_the_undone_step_and_keeps_the_earlier_one() {
+    let mut doc = Document::default();
+    doc.transact("A", |tx| tx.add_page("A")).unwrap();
+    let after_a = content(&doc);
+    doc.transact("B", |tx| tx.add_page("B")).unwrap();
+    doc.undo().unwrap();
+    assert!(doc.can_redo());
+    doc.forget_redo();
+    assert!(!doc.can_redo());
+    assert!(doc.redo().unwrap().is_none());
+    assert_eq!(content(&doc), after_a);
+    assert!(doc.can_undo());
+    assert!(doc.undo().unwrap().is_some());
+}
+
+/// Saved with B, then B taken back and forgotten: the file still has B.
+#[test]
+fn forgetting_the_saved_step_leaves_the_document_modified() {
+    let mut doc = Document::default();
+    doc.transact("A", |tx| tx.add_page("A")).unwrap();
+    doc.transact("B", |tx| tx.add_page("B")).unwrap();
+    doc.mark_saved();
+    doc.undo().unwrap();
+    doc.forget_redo();
+    assert!(doc.is_dirty());
+    // Another edit lands on the same depth as the saved one and is not clean.
+    doc.transact("C", |tx| tx.add_page("C")).unwrap();
+    assert!(doc.is_dirty());
+}

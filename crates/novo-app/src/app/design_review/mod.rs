@@ -35,6 +35,8 @@ pub(in crate::app) struct ReviewWindow {
     text: String,
     grade: Option<Grade>,
     reveal: bool,
+    /// Open flawed project was pressed with findings filed: asked before they are dropped.
+    drop_asked: bool,
 }
 
 impl ReviewWindow {
@@ -174,10 +176,32 @@ fn draw(
             });
         let open = ui.button("Open flawed project");
         if open.clicked() {
-            todo.push(Do::Open);
+            if w.rows.is_empty() {
+                todo.push(Do::Open);
+            } else {
+                w.drop_asked = true;
+            }
         }
         anchors.push(("review.open", open));
     });
+    // With no finding left there is nothing to ask about, then or later.
+    w.drop_asked &= !w.rows.is_empty();
+    if w.drop_asked {
+        ui.label(format!(
+            "Opening a flawed project drops your {} filed finding{}.",
+            w.rows.len(),
+            if w.rows.len() == 1 { "" } else { "s" }
+        ));
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Drop them and open").clicked() {
+                w.drop_asked = false;
+                todo.push(Do::Open);
+            }
+            if ui.button("Keep them").clicked() {
+                w.drop_asked = false;
+            }
+        });
+    }
     if let Some(id) = w.reviewing.as_deref()
         && let Some(list) = lookup(id)
     {

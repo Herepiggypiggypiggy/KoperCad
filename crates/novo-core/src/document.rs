@@ -133,6 +133,15 @@ impl Document {
         Ok(Some(inverse.changes()))
     }
 
+    /// Drops the steps that were undone, so Redo cannot bring them back: for an edit that was
+    /// refused and taken back.
+    pub fn forget_redo(&mut self) {
+        if self.saved_at.is_some_and(|s| s > self.undo.len()) {
+            self.saved_at = None;
+        }
+        self.redo.clear();
+    }
+
     /// Redoes the last undone step.
     pub fn redo(&mut self) -> Result<Option<ChangeSet>> {
         let Some(transaction) = self.redo.pop() else {

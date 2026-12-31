@@ -112,6 +112,14 @@ impl NovoApp {
         }
     }
 
+    /// Undoes an edit that is not allowed, and leaves nothing for Redo to make it with.
+    pub(super) fn take_back_the_edit(&mut self) {
+        self.undo_redo(false);
+        if let Some(doc) = self.backend.document_mut() {
+            doc.forget_redo();
+        }
+    }
+
     pub(super) fn undo_redo(&mut self, redo: bool) {
         // A turn of a maker model is a step of its own, in order with the
         // project's steps.

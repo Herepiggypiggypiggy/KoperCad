@@ -1,0 +1,27 @@
+@title The floor plan scale and extra cable per point keep what is typed (PW-C-151)
+@area Cabinet
+@sizes 1920x1080
+open_starter_example
+wait 30
+key ctrl+k
+text Floor plan
+wait 8
+key Enter
+wait 30
+click_text "Add example floor plan"
+wait 30
+click 1701 104
+wait 6
+key ctrl+a
+text 75
+key Enter
+wait 20
+click 1759 653
+wait 6
+key ctrl+a
+text 3.5
+key Enter
+wait 20
+# The lengths are computed from the saved scale and extra: a lost number changes them.
+expect "28.1"
+shot typed

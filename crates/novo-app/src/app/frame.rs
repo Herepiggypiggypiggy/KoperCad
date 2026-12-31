@@ -635,7 +635,7 @@ impl NovoApp {
         } else if !changes.is_empty() && self.commissioning_locks_edits() {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
-            self.undo_redo(false);
+            self.take_back_the_edit();
             let asked = std::time::Instant::now();
             self.message(
                 Level::Info,

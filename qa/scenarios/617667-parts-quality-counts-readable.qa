@@ -1,0 +1,28 @@
+@title The counts on the Quality tab of Parts are not drawn behind the buttons (CHW-98)
+@area Parts
+@sizes 1366x768
+open_starter_example
+wait 30
+key ctrl+k
+text Parts
+wait 5
+key Enter
+wait 30
+click_text "Quality"
+wait 30
+shot 01-quality
+check_layout
+click_text "Dock at the right edge" Button
+wait 30
+shot 02-docked
+check_layout
+# A picked part's detail scrolls in the docked pane, so its button stays reachable.
+click_text "1119304"
+wait 20
+shot 03-picked
+check_layout
+scroll 1200 640 -3000
+wait 20
+expect "Show in Parts"
+shot 04-scrolled
+check_layout

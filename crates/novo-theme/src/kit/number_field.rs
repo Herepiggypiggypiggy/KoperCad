@@ -36,6 +36,7 @@ pub struct NumberField<'a> {
     decimals: usize,
     width: f32,
     error: Option<String>,
+    saved_on_leaving: Option<egui::Id>,
 }
 
 impl<'a> NumberField<'a> {
@@ -48,6 +49,7 @@ impl<'a> NumberField<'a> {
             decimals: 2,
             width: 96.0,
             error: None,
+            saved_on_leaving: None,
         }
     }
 
@@ -80,6 +82,15 @@ impl<'a> NumberField<'a> {
         self
     }
 
+    /// For a box that builds its number from the model every frame and saves it only once it is
+    /// done with ([`number_committed`]): what was typed or dragged is kept until then, or the
+    /// model's old number would overwrite it (PW-C-151). `owner` names the object the number
+    /// belongs to, so that a number typed for one object never lands on another.
+    pub fn saved_on_leaving(mut self, owner: impl egui::AsId) -> Self {
+        self.saved_on_leaving = Some(egui::Id::new(owner));
+        self
+    }
+
     /// A reason from the model that the value is not acceptable; it outlines
     /// the field and becomes its tooltip.
     pub fn error(mut self, error: Option<String>) -> Self {
@@ -106,6 +117,7 @@ impl Widget for NumberField<'_> {
             .stroke(Stroke::new(1.0, outline))
             .corner_radius(radius::CONTROL)
             .inner_margin(Margin::symmetric(space::M as i8, 0));
+        let given = *self.value;
         let inner = frame.show(ui, |ui| {
             ui.set_width(self.width);
             ui.set_min_height(height - 2.0);
@@ -124,13 +136,34 @@ impl Widget for NumberField<'_> {
                     w.bg_stroke = Stroke::NONE;
                 }
                 ui.style_mut().override_text_style = Some(egui::TextStyle::Monospace);
+                let held = self
+                    .saved_on_leaving
+                    .map(|owner| ui.next_auto_id().with(("held", owner)));
+                let waiting = held.and_then(|h| ui.data(|d| d.get_temp::<(f64, f64)>(h)));
+                // Escape gives the edit up: the caller's own number stays.
+                let given_up = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                if let Some((was, typed)) = waiting
+                    && was == given
+                    && !given_up
+                {
+                    *self.value = typed;
+                }
                 let drag = ui.add(
-                    DragValue::new(self.value)
+                    DragValue::new(&mut *self.value)
                         .range(self.range.clone())
                         .clamp_existing_to_range(false)
                         .speed(self.step)
                         .max_decimals(self.decimals),
                 );
+                if let Some(held) = held {
+                    if (drag.has_focus() || drag.dragged()) && !given_up {
+                        // The first number stays what the caller handed in when the edit began.
+                        let was = waiting.map_or(given, |(was, _)| was);
+                        ui.data_mut(|d| d.insert_temp(held, (was, *self.value)));
+                    } else {
+                        ui.data_mut(|d| d.remove::<(f64, f64)>(held));
+                    }
+                }
                 if !self.unit.is_empty() {
                     ui.label(RichText::new(self.unit).color(p.text_secondary));
                 }
@@ -145,12 +178,11 @@ impl Widget for NumberField<'_> {
         // not only a click on the digits (the scenarios 614391 and 614392 click the unit side).
         // Also while it is being typed in: a second or third click beside the digits left the
         // caret at the end, and typing appended (ledger row B7-47, "20.05").
-        let on_frame_only = ui.input(|i| {
-            i.pointer.primary_released()
-                && i.pointer
-                    .interact_pos()
-                    .is_some_and(|pos| response.rect.contains(pos))
-        }) && !drag.contains_pointer()
+        // `rect_contains_pointer` and not the bare position: a list lying over the field takes
+        // its own clicks, and picking an entry put the cursor in the field behind (B7-1107).
+        let on_frame_only = ui.input(|i| i.pointer.primary_released())
+            && ui.rect_contains_pointer(response.rect)
+            && !drag.contains_pointer()
             && !drag.dragged()
             && !drag.drag_stopped();
         if on_frame_only && ui.is_enabled() {
@@ -312,6 +344,137 @@ mod tests {
             assert!(!integer_field(ui, &mut margin, "mm", 0..=40).changed());
         });
         assert_eq!((percent, margin), (100, 10));
+    }
+
+    /// Types 75 into a box that saves on leaving, over 50, ending with `key`. With `switch`, the
+    /// box shows another object, also at 50, from the frame that key is pressed. Returns both.
+    fn type_and_leave(key: egui::Key, switch: bool) -> [f64; 2] {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut models = [50.0, 50.0];
+        let mut field = egui::Rect::NOTHING;
+        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect, shown: usize| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                let mut value = models[shown];
+                let r = ui.add(
+                    NumberField::new(&mut value)
+                        .decimals(0)
+                        .saved_on_leaving(shown),
+                );
+                *field = r.rect;
+                if number_committed(ui, &r) && value != models[shown] {
+                    models[shown] = value;
+                }
+            });
+            out.textures_delta.clear();
+        };
+        frame(vec![], &mut field, 0);
+        frame(vec![], &mut field, 0);
+        let pos = field.center();
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(vec![egui::Event::PointerMoved(pos)], &mut field, 0);
+        frame(vec![button(true)], &mut field, 0);
+        frame(vec![button(false)], &mut field, 0);
+        frame(vec![], &mut field, 0);
+        for typed in ["7", "5"] {
+            frame(vec![egui::Event::Text(typed.to_owned())], &mut field, 0);
+            frame(vec![], &mut field, 0);
+        }
+        let shown = usize::from(switch);
+        if !switch {
+            frame(
+                vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                &mut field,
+                shown,
+            );
+        }
+        if switch {
+            // Leaving by a click on a list that shows the other object.
+            let away = field.center() + egui::vec2(0.0, 200.0);
+            let click = |pressed| egui::Event::PointerButton {
+                pos: away,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(vec![egui::Event::PointerMoved(away)], &mut field, 0);
+            frame(vec![click(true)], &mut field, shown);
+            frame(vec![click(false)], &mut field, shown);
+        }
+        frame(vec![], &mut field, shown);
+        frame(vec![], &mut field, shown);
+        models
+    }
+
+    /// The floor plan and frame boxes build their number from the model every frame and save it
+    /// only when the field is done with. What was typed has to survive until then (PW-C-151).
+    #[test]
+    fn a_number_saved_on_leaving_keeps_what_was_typed() {
+        assert_eq!(type_and_leave(egui::Key::Enter, false), [75.0, 50.0]);
+    }
+
+    #[test]
+    fn escape_leaves_the_number_as_it_was() {
+        assert_eq!(type_and_leave(egui::Key::Escape, false), [50.0, 50.0]);
+    }
+
+    #[test]
+    fn a_number_typed_for_one_object_never_lands_on_another() {
+        assert_eq!(type_and_leave(egui::Key::Enter, true)[1], 50.0);
+    }
+
+    /// Picking from a list that lies over a field must not start typing in the field.
+    #[test]
+    fn a_click_on_something_lying_over_the_field_leaves_the_field_alone() {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut v = 6.0;
+        let mut field = egui::Rect::NOTHING;
+        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                *field = ui.add(NumberField::new(&mut v).unit("kW")).rect;
+                egui::Area::new(egui::Id::new("list"))
+                    .order(egui::Order::Foreground)
+                    .fixed_pos(field.min)
+                    .show(ui.ctx(), |ui| {
+                        let _ = ui.add_sized(field.size(), egui::Button::new("Star-delta"));
+                    });
+            });
+            out.textures_delta.clear();
+        };
+        frame(vec![], &mut field);
+        frame(vec![], &mut field);
+        let pos = egui::pos2(field.right() - 6.0, field.center().y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(vec![egui::Event::PointerMoved(pos)], &mut field);
+        frame(vec![button(true)], &mut field);
+        frame(vec![button(false)], &mut field);
+        frame(vec![], &mut field);
+        assert_eq!(ctx.memory(|m| m.focused()), None);
     }
 
     #[test]

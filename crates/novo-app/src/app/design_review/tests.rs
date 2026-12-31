@@ -28,6 +28,73 @@ fn a_finding_with_no_subject_is_not_added() {
 
 use crate::app::gate1_tests::Drive;
 
+/// One press on a button that had moved under the pointer threw the filed findings away.
+#[test]
+fn open_flawed_project_asks_before_it_drops_findings() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "help.design_review", None);
+    d.ctx.enable_accesskit();
+    for _ in 0..20 {
+        d.frame();
+    }
+    let press = |d: &mut Drive, label: &str| {
+        let app = &mut d.app;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1600.0, 900.0),
+            )),
+            ..Default::default()
+        };
+        let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
+        let update = out.platform_output.accesskit_update.expect("accesskit");
+        let r = update
+            .nodes
+            .iter()
+            .find(|(_, n)| n.label() == Some(label))
+            .and_then(|(_, n)| n.bounds())
+            .unwrap_or_else(|| panic!("no {label}"));
+        let pos = egui::pos2((r.x0 + r.x1) as f32 / 2.0, (r.y0 + r.y1) as f32 / 2.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+        d.frame_with(vec![button(true)]);
+        d.frame_with(vec![button(false)]);
+        for _ in 0..30 {
+            d.frame();
+        }
+    };
+    press(&mut d, "Open flawed project");
+    let win = d.app.wb.engineering.design_review.as_mut().expect("window");
+    win.subject = "-X1".into();
+    win.add();
+    d.frame();
+    let rows = |d: &Drive| {
+        d.app
+            .wb
+            .engineering
+            .design_review
+            .as_ref()
+            .unwrap()
+            .rows
+            .len()
+    };
+    press(&mut d, "Open flawed project");
+    assert_eq!(rows(&d), 1, "asked first");
+    press(&mut d, "Keep them");
+    assert_eq!(rows(&d), 1);
+    press(&mut d, "Open flawed project");
+    press(&mut d, "Drop them and open");
+    assert_eq!(rows(&d), 0);
+}
+
 #[test]
 fn grading_files_the_score_for_lessons_and_a_change_clears_it() {
     let dir = tempfile::tempdir().unwrap();
