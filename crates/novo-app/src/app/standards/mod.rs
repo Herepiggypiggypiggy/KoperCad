@@ -167,7 +167,7 @@ read the clauses in your own licensed copy.",
                 // never wrapped and ran off the pane's edge: they get the width
                 // the pane has (less the scroll bar).
                 let wrap_at = (ui.available_width() - 14.0).max(120.0);
-                egui::ScrollArea::vertical().show(ui, |ui| {
+                let mut report_body = |ui: &mut egui::Ui| {
                     ui.set_max_width(wrap_at);
                     let (edits, limit_marks) = limits::section(ui, project, &selected);
                     limit_edits = edits;
@@ -187,7 +187,14 @@ read the clauses in your own licensed copy.",
                             ui.add(egui::Label::new(text.as_str()).wrap());
                         }
                     }
-                });
+                };
+                // Docked, the pane already scrolls as a whole: a scroll area of its own
+                // here was a strip of two or three lines under the settings above.
+                if super::panel::is_docked(ctx, "Standards check") {
+                    report_body(ui);
+                } else {
+                    egui::ScrollArea::vertical().show(ui, report_body);
+                }
             });
         for (id, rect, label, clicked) in marks {
             self.anchor_clicked(id, rect, label, clicked);

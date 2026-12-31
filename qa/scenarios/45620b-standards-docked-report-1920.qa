@@ -1,0 +1,24 @@
+@title Standards check docked at 1920: the report scrolls with the pane
+@area Check
+@env KOPERCAD_MENU_NAMES=1
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Standards check"
+wait 6
+key Enter
+wait 20
+shot floating
+click 1261 96
+wait 10
+click_text "IEC 60204-1"
+wait 12
+shot docked
+scroll 1690 500 -300
+wait 6
+shot docked-scrolled
+# The report moved with the scroll: the two pictures differ.
+expect_shots_differ docked docked-scrolled 1
+check_layout
