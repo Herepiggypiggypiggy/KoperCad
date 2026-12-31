@@ -1,0 +1,11 @@
+@title Parts centre: the compare, alternatives and where-used rows
+@area Parts
+open_starter_example
+wait 30
+key ctrl+k
+wait 6
+text part tools
+wait 8
+key Enter
+wait 30
+shot 01-centre

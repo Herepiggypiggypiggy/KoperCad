@@ -13,6 +13,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("export.bom", &["exporteer stuklijst"], &["onderdelenlijst"]),
     nl(
+        "export.cost",
+        &["materiaalkosten exporteren", "kostenraming"],
+        &["prijs", "begroting", "wat kost het", "offerte"],
+    ),
+    nl(
+        "export.spares",
+        &["reserveonderdelenlijst exporteren"],
+        &["reserveonderdelen", "onderhoud", "voorraad"],
+    ),
+    nl(
         "import.spreadsheet",
         &["importeer spreadsheet", "importeer excel"],
         &["spreadsheet", "excel", "csv"],

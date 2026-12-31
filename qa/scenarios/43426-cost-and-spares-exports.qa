@@ -1,0 +1,43 @@
+@title Cost estimate and spare parts list: exported from the project's parts
+@area Reports
+open_starter_example
+wait 30
+key ctrl+k
+wait 6
+text cost estimate
+wait 8
+key Enter
+wait 30
+expect "cost estimate"
+shot 01-cost
+key ctrl+k
+wait 6
+text spare parts list
+wait 8
+key Enter
+wait 30
+expect "spare parts"
+shot 02-spares
+key ctrl+k
+wait 6
+text export centre
+wait 8
+key Enter
+wait 30
+text cost
+wait 10
+shot 03-export-centre
+key ctrl+a
+wait 4
+text spare
+wait 10
+shot 03b-export-spares
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text where parts are used
+wait 8
+key Enter
+wait 30
+shot 04-used

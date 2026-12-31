@@ -1,0 +1,63 @@
+@title Purchase lists: the kitting tab writes one CSV per supplier
+@area Reports
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+key ctrl+k
+wait 6
+text kitting
+wait 8
+key Enter
+wait 20
+key ctrl+k
+wait 6
+text "bench output"
+wait 8
+key Enter
+wait 20
+try click_text "Kitting"
+wait 16
+shot 01-tab
+click_text "Export purchase lists (CSV)" Button
+wait 30
+shot 02-exported
+expect "purchase list"
+check_layout
+click_text "Stock the shop buys and holds"
+wait 10
+scroll_text "Saw plan" -900
+wait 10
+# From the first planning value, Tab to the supplier box (the hints cannot be clicked by text).
+click_text "2000"
+wait 6
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+wait 6
+text "DIN rail 2000 mm bar = Rexel"
+wait 10
+shot 03-supplier-box
+wait 10
+scroll_text "Planning values" 900
+wait 10
+click_text "Export purchase lists (CSV)" Button
+wait 30
+shot 04-with-supplier
+expect "purchase list for Rexel"
+check_layout

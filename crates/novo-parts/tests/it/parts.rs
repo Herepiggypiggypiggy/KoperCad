@@ -1612,3 +1612,96 @@ fn the_cross_reference_screen_choice_is_not_a_typed_property() {
     assert!(novo_parts::is_internal_key("feed.provisional"));
     assert!(!novo_parts::is_internal_key("contacts.no"));
 }
+
+/// Terminal blocks are parts too: where-used lists them and a swap moves every terminal,
+/// whether its part comes from the strip style or is its own.
+#[test]
+fn where_used_and_swap_cover_terminals_and_strip_styles() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let catalog = Catalog::starter();
+    let block = suggest_for_device(&catalog, doc.project(), gate.x1, "", 1)[0].clone();
+    let old = block.key();
+    let id = novo_parts::find_project_part(doc.project(), &old).unwrap();
+    let own = doc.project().terminals_of_strip(gate.x1)[3].id;
+    clear_strip_style(&mut doc, gate.x1);
+    doc.transact("Style and own part", |tx| {
+        let kind = novo_core::TerminalKind::Feedthrough;
+        let style = novo_terminals::Style {
+            symbol: novo_core::SymbolKey(novo_terminals::default_symbol(kind).into()),
+            part: Some(id),
+        };
+        novo_terminals::set_strip_style(tx, gate.x1, kind, &style)
+    })
+    .unwrap();
+    let mut terminal = doc.project().terminal(own).unwrap().clone();
+    terminal.part = Some(id);
+    doc.execute(novo_core::Command::Replace {
+        record: novo_core::Record::Terminal(terminal),
+    })
+    .unwrap();
+
+    let with_block: Vec<_> = doc
+        .project()
+        .terminals()
+        .filter(|t| novo_parts::terminal_part(doc.project(), t.id) == Some(id))
+        .map(|t| t.id)
+        .collect();
+    assert!(with_block.len() > 1 && with_block.contains(&own));
+    let used = novo_parts::where_used(doc.project());
+    let entry = used.iter().find(|u| u.id == id).expect("listed");
+    assert_eq!(entry.terminals.len(), with_block.len());
+    assert!(entry.count() >= with_block.len());
+    let users = novo_parts::users_of(doc.project(), &old);
+    assert_eq!(users.terminals, with_block.len());
+    assert!(users.any() && users.styles == 1);
+
+    let mut other = block.clone();
+    other.order_number = "SWAPPED-1".to_owned();
+    let command = novo_parts::swap_part(doc.project(), &old, &other).expect("a change");
+    doc.execute(command).unwrap();
+    let new = novo_parts::find_project_part(doc.project(), &other.key()).unwrap();
+    for t in &with_block {
+        assert_eq!(novo_parts::terminal_part(doc.project(), *t), Some(new));
+    }
+    assert!(!novo_parts::users_of(doc.project(), &old).any());
+    doc.undo().unwrap();
+    assert_eq!(novo_parts::users_of(doc.project(), &old), users);
+}
+
+#[test]
+fn a_swap_does_not_leave_the_new_part_on_a_device_twice() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let catalog = Catalog::starter();
+    let block = suggest_for_device(&catalog, doc.project(), gate.x1, "", 1)[0].clone();
+    let mut second = block.clone();
+    second.order_number = "SECOND".to_owned();
+    let (old, new) = (
+        novo_core::PartId::from(8001_u64),
+        novo_core::PartId::from(8002_u64),
+    );
+    for (id, part) in [(old, &block), (new, &second)] {
+        let mut record = part.to_model(id);
+        record.order_number = if id == old {
+            "OLD".to_owned()
+        } else {
+            "SECOND".to_owned()
+        };
+        doc.execute(novo_core::Command::Insert {
+            record: novo_core::Record::Part(record),
+        })
+        .unwrap();
+    }
+    let mut device = doc.project().device(gate.x1).unwrap().clone();
+    device.parts = vec![new, old];
+    doc.execute(novo_core::Command::Replace {
+        record: novo_core::Record::Device(device),
+    })
+    .unwrap();
+    let mut key = block.clone();
+    key.order_number = "OLD".to_owned();
+    let command = novo_parts::swap_part(doc.project(), &key.key(), &second).expect("a change");
+    doc.execute(command).unwrap();
+    assert_eq!(doc.project().device(gate.x1).unwrap().parts, vec![new]);
+}

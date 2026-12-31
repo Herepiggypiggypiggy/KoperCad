@@ -82,6 +82,7 @@ pub mod board_docs;
 mod bom;
 mod checklist;
 pub mod commissioning;
+mod cost;
 mod counts;
 mod cutlist;
 mod defaults;
@@ -102,8 +103,11 @@ mod labels;
 mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
+mod purchase;
 pub mod snapshot;
+mod spares;
 pub use lengths::RunPath;
+pub use spares::{SpareLine, spare_parts, spare_parts_csv};
 pub mod assembly_doc;
 mod order;
 pub mod packet;
@@ -137,6 +141,7 @@ pub use bench::{
 };
 pub use bom::BillOfMaterials;
 pub use checklist::{Checklist, PROPERTY as CHECKLIST_PROPERTY};
+pub use cost::{CostEstimate, CostLine, UnitPrice};
 pub use counts::{WireSet, count_text, headline_count, wire_set_mismatch};
 pub use cutlist::CutList;
 pub use defaults::{
@@ -163,6 +168,7 @@ pub use page::{
 };
 pub use plc_hardware::PlcHardware;
 pub use plugs::PlugList;
+pub use purchase::{NO_SUPPLIER, PurchaseLine, PurchaseList, purchase_lists};
 pub use report::{Dependencies, LiveReports, Report, Reports, set_output_hook};
 pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};

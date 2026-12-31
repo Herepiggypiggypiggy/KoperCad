@@ -430,6 +430,7 @@ const UNIT_SUFFIXES: &[(&str, &str)] = &[
     ("_ma", "mA"),
     ("_va", "VA"),
     ("_kg", "kg"),
+    ("_c", "°C"),
     ("_a", "A"),
     ("_v", "V"),
     ("_w", "W"),
