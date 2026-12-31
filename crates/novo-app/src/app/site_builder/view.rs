@@ -1437,3 +1437,56 @@ mod touch_tests {
         assert!(matches!(win.sel, Sel::Instance(picked) if picked == id));
     }
 }
+
+#[cfg(test)]
+mod supply_field_tests {
+    use super::*;
+    use egui::Event;
+
+    /// One frame of the panel. The centre of the field's number, when it is on screen.
+    fn frame(ctx: &egui::Context, win: &mut SiteBuilder, events: Vec<Event>) -> Option<Pos2> {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| supply_panel(ui, win));
+        });
+        out.textures_delta.clear();
+        out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text().ends_with(" kA") => {
+                Some(t.pos + t.galley.size() / 2.0)
+            }
+            _ => None,
+        })
+    }
+
+    #[test]
+    fn dragging_the_supply_field_moves_it_a_tenth_of_a_ka_per_point() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        frame(&ctx, &mut win, Vec::new());
+        let at = frame(&ctx, &mut win, Vec::new()).expect("the field is drawn");
+        let to = |x: f32| Event::PointerMoved(at + Vec2::new(x, 0.0));
+        let press = Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&ctx, &mut win, vec![to(0.0), press]);
+        frame(&ctx, &mut win, vec![to(20.0)]);
+        let first = win.site.supply.short_circuit_ka;
+        frame(&ctx, &mut win, vec![to(120.0)]);
+        let second = win.site.supply.short_circuit_ka;
+        assert!(!second.basis.is_assumed(), "a dragged value is the user's");
+        let moved = second.value - first.value;
+        assert!(
+            (moved - 10.0).abs() < 0.5,
+            "{} to {}",
+            first.value,
+            second.value
+        );
+    }
+}
