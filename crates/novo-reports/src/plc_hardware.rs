@@ -55,6 +55,8 @@ impl Report for PlcHardware {
         all.sort_by(|a, b| {
             natural(&a.station)
                 .cmp(&natural(&b.station))
+                // ET01 and ET1 are two stations although their numbers are equal
+                .then_with(|| a.station.cmp(&b.station))
                 .then_with(|| a.slot.unwrap_or(u16::MAX).cmp(&b.slot.unwrap_or(u16::MAX)))
                 .then_with(|| by_tag(project, a.device, b.device))
         });
@@ -63,6 +65,10 @@ impl Report for PlcHardware {
             .filter_map(|c| Some((c.station.clone(), c.slot?)))
             .collect();
         let safety = all.iter().any(|c| c.safe);
+        let doubled = shared
+            .iter()
+            .enumerate()
+            .any(|(i, s)| shared[i + 1..].contains(s));
         let columns = || {
             let mut list = vec![
                 Column::new("slot", "Slot", 6.0).right(),
@@ -77,11 +83,16 @@ impl Report for PlcHardware {
             if safety {
                 list.insert(5, Column::new("safety", "Safety", 8.0));
             }
+            // only a list with a doubled slot carries the column, and the slot stays a number
+            if doubled {
+                list.push(Column::new("note", "Note", 12.0));
+            }
             list
         };
         let mut sections: Vec<Section> = Vec::new();
         if !heads.is_empty() {
-            let mut section = Section::new("heads", "CPU and interface modules", columns());
+            let mut section = // "~" keeps the key apart from a station that is really named heads
+            Section::new("~heads", "CPU and interface modules", columns());
             for device in heads {
                 let part = project
                     .device(device)
@@ -173,20 +184,8 @@ impl Report for PlcHardware {
                 .collect::<Vec<_>>()
                 .join(" ");
             let mut cells = vec![
-                card.slot.map_or_else(
-                    || Cell::text(""),
-                    |s| {
-                        let same = shared
-                            .iter()
-                            .filter(|(station, n)| *station == card.station && *n == s)
-                            .count();
-                        if same > 1 {
-                            Cell::text(format!("{s} ({same}x)"))
-                        } else {
-                            Cell::Int(i64::from(s))
-                        }
-                    },
-                ),
+                card.slot
+                    .map_or_else(|| Cell::text(""), |s| Cell::Int(i64::from(s))),
                 Cell::text(tag(project, card.device)),
                 Cell::text(part.map(|p| p.manufacturer.clone()).unwrap_or_default()),
                 Cell::text(part.map(|p| p.order_number.clone()).unwrap_or_default()),
@@ -206,6 +205,13 @@ impl Report for PlcHardware {
             if safety {
                 cells.insert(5, Cell::text(if card.safe { "safety" } else { "" }));
             }
+            if doubled {
+                let same = card.slot.is_some_and(|n| {
+                    let at = (card.station.clone(), n);
+                    shared.iter().filter(|s| **s == at).count() > 1
+                });
+                cells.push(Cell::text(if same { "slot shared" } else { "" }));
+            }
             section.push(cells, vec![AnyId::from(card.device)]);
         }
         ReportOutput {
@@ -222,6 +228,11 @@ fn tag(project: &Project, device: DeviceId) -> String {
         .device(device)
         .map(|d| d.tag.to_string())
         .unwrap_or_default()
+}
+
+/// Whether the list has anything to say: a card, a CPU or an interface module.
+pub(crate) fn has_hardware(project: &Project) -> bool {
+    !cards(project).is_empty() || !heads(project).is_empty()
 }
 
 /// The devices drawn as a CPU or as the interface module of a remote node.

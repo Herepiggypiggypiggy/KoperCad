@@ -228,7 +228,7 @@ pub fn generate_all(project: &Project) -> Vec<ReportOutput> {
                 && (report.id() != Checklist::ID || Checklist::present(project))
         })
         // Likewise the PLC hardware list in a project without PLC cards.
-        .filter(|report| report.id() != PlcHardware::ID || !novo_plc::cards(project).is_empty())
+        .filter(|report| report.id() != PlcHardware::ID || plc_hardware::has_hardware(project))
         .map(|report| report.generate(project))
         .collect()
 }

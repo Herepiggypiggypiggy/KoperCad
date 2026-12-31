@@ -105,6 +105,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Major",
     "Blocking",
     "safety",
+    "slot shared",
     "Open",
     "Fixed",
     "Verified",

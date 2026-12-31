@@ -54,7 +54,8 @@ fn stations_and_tags_sort_by_their_numbers_and_a_shared_slot_is_marked() {
     let rows = section.text_rows();
     assert_eq!(rows[0][col("card")], "-K2");
     assert_eq!(rows[1][col("card")], "-K10");
-    assert_eq!(rows[0][col("slot")], "1 (2x)");
+    assert_eq!(rows[0][col("slot")], "1");
+    assert_eq!(rows[0][col("note")], "slot shared");
 }
 
 /// A compact CPU's card: its analog channels start at their own address.

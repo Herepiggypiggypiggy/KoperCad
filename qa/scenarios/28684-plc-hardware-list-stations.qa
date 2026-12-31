@@ -54,5 +54,8 @@ wait 20
 expect "Infeed"
 expect "Outfeed"
 expect "safety"
+expect "PLC-AI4-420MA"
+expect "%IW4 - %IW10"
+expect "12 / 16"
 shot report
 check_layout
