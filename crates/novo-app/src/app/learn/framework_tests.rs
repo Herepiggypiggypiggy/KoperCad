@@ -2527,3 +2527,29 @@ fn lessons_name_only_menus_that_hold_the_command() {
     wrong.dedup();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// What Enter starts (the first hit) is also the first lesson drawn: the track of the best hit
+/// comes first when searching.
+#[test]
+fn the_best_hit_of_the_lesson_search_is_drawn_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.frame();
+    let home = crate::app::learn::suite::Section::Home;
+    let mut checked = 0;
+    for title in ["a start you can watch", "the live view", "a motor starter"] {
+        let words: Vec<String> = title.split(' ').map(str::to_owned).collect();
+        let rows = d.app.suite_matches(&home, &words);
+        let Some(first) = rows.first() else { continue };
+        let mut tracks = d.app.learn.catalog.tracks.clone();
+        crate::app::learn::suite::space_pages::order_tracks_by_best_hit(&mut tracks, &rows);
+        let drawn = tracks
+            .iter()
+            .find(|t| rows.iter().any(|e| e.lesson.track == t.id))
+            .unwrap();
+        assert_eq!(drawn.id, first.lesson.track, "{title}");
+        checked += 1;
+    }
+    assert!(checked > 0, "no title found a lesson");
+}

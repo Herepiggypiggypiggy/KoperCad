@@ -1209,7 +1209,12 @@ impl NovoApp {
                     }));
                     return;
                 }
-                let tracks = self.learn.catalog.tracks.clone();
+                let mut tracks = self.learn.catalog.tracks.clone();
+                // Searching: the track of the best hit comes first, so the lesson Enter starts
+                // (the first of `rows`) is also the first one drawn.
+                if !words.is_empty() {
+                    order_tracks_by_best_hit(&mut tracks, &rows);
+                }
                 for track in &tracks {
                     let of_track: Vec<&Entry> =
                         rows.iter().filter(|e| e.lesson.track == track.id).collect();
@@ -1466,4 +1471,14 @@ mod lane_tag_tests {
             assert!(!forked.contains(&trunk), "course {trunk} is on the trunk");
         }
     }
+}
+
+/// Searching the lesson list: the track that holds the first (best) hit comes first, so the
+/// lesson Enter starts is the first one drawn.
+pub(in crate::app) fn order_tracks_by_best_hit(tracks: &mut [novo_learn::catalog::Track], rows: &[Entry]) {
+    tracks.sort_by_key(|tr| {
+        rows.iter()
+            .position(|e| e.lesson.track == tr.id)
+            .unwrap_or(usize::MAX)
+    });
 }
