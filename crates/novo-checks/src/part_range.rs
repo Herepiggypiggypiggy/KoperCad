@@ -62,35 +62,40 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
     let adjustable = project.symbols().any(|s| {
         matches!(s.role, SymbolRole::Device { device: of, .. } if of == device) && is_adjustable(s)
     });
-    // A holder is rated above the link in it, so the lowest rating is the link's.
-    let rating = parts
-        .iter()
-        .filter_map(|p| {
-            Some((
-                crate::calc_checks::number(&p.properties, RATED_CURRENT_A)?,
-                *p,
-            ))
-        })
-        .min_by(|a, b| a.0.total_cmp(&b.0));
+    // The fuse's figure is the one checked; a holder's is only the largest it takes.
+    let rated_parts = |holder: bool| {
+        parts
+            .iter()
+            .filter(|p| is_holder(p) == holder)
+            .filter_map(|p| {
+                Some((
+                    crate::calc_checks::number(&p.properties, RATED_CURRENT_A)?,
+                    *p,
+                ))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+    };
+    let holder = rated_parts(true);
+    let rating = rated_parts(false).or(holder);
+    // A current above the holder is wrong whatever sits in it.
+    if let Some((most, part)) = holder.filter(|_| !adjustable)
+        && let Some((_, a)) = stated.iter().find(|(_, a)| *a > most + 1e-9)
+    {
+        return Some(PartFit::Outside(format!(
+            "{tag}: {} A is stated, but its part {} is a fuse holder rated {} A: choose a holder that takes it",
+            num(*a),
+            name(part),
+            num(most)
+        )));
+    }
     if let Some((rated, part)) = rating.filter(|_| !adjustable) {
-        // The figure of a holder or base is the largest link it takes, not the fuse's.
         if is_holder(part) {
-            let (_, a) = stated[0];
-            let over = stated.iter().find(|(_, a)| *a > rated + 1e-9);
-            return Some(match over {
-                Some((_, a)) => PartFit::Outside(format!(
-                    "{tag}: {} A is stated, but its part {} holds at most {} A: choose a holder that takes it",
-                    num(*a),
-                    name(part),
-                    num(rated)
-                )),
-                None => PartFit::Unknown(format!(
-                    "{tag}: its part {} is a holder for links up to {} A, so the {} A stated cannot be checked against it",
-                    name(part),
-                    num(rated),
-                    num(a)
-                )),
-            });
+            return Some(PartFit::Unknown(format!(
+                "{tag}: its part {} is a fuse holder rated {} A, so the {} A stated cannot be checked against it",
+                name(part),
+                num(rated),
+                num(stated[0].1)
+            )));
         }
         // The dial of an electronic trip unit sets Ir anywhere up to the rating.
         let electronic = crate::protection::model::electronic_unit(project, device);
@@ -135,6 +140,8 @@ fn is_holder(part: &novo_core::Part) -> bool {
         "fuse switch",
         "fuse-switch",
         "fuse disconnector",
+        "with fuses",
+        "disconnector with fuse",
     ]
     .iter()
     .any(|w| text.contains(w))

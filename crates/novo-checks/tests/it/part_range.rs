@@ -225,6 +225,7 @@ fn a_holder_on_its_own_is_unchecked_below_its_rating_and_wrong_above_it() {
         "Fuse switch disconnector 3-pole",
         "Fuse base NH00",
         "Cylindrical fuse carrier 10x38",
+        "Switch-disconnector with fuses, 3-pole",
     ] {
         for (stated, severity) in [(10.0, Severity::Info), (125.0, Severity::Error)] {
             let (mut doc, ms) = case(&[("rated_current_a", 100.0)], stated);
@@ -239,6 +240,38 @@ fn a_holder_on_its_own_is_unchecked_below_its_rating_and_wrong_above_it() {
                 found[0].severity, severity,
                 "{holder}: {}",
                 found[0].message
+            );
+        }
+    }
+}
+
+/// A holder and its fuse may share a rating: the fuse's figure is the one checked, in either
+/// order, and the holder's only caps it.
+#[test]
+fn a_fuse_and_its_holder_of_the_same_rating_are_checked_against_the_fuse() {
+    for holder_first in [true, false] {
+        for (stated, severities) in [
+            (16.0, vec![Severity::Error]),
+            (32.0, vec![]),
+            (63.0, vec![Severity::Error]),
+        ] {
+            let (mut doc, ms) = case(&[("rated_current_a", 32.0)], stated);
+            doc.transact("Holder", |tx| {
+                let first = tx.project().device(ms.f1).unwrap().parts[0];
+                let second = tx.add_part("Maker", "P-2")?;
+                tx.update::<Part>(second, |p| {
+                    p.properties.insert("rated_current_a".into(), 32.0.into());
+                })?;
+                let holder = if holder_first { first } else { second };
+                tx.update::<Part>(holder, |p| p.description = "Fuse holder".into())?;
+                tx.assign_part(ms.f1, second)
+            })
+            .unwrap();
+            let found = findings(&doc);
+            assert_eq!(
+                found.iter().map(|p| p.severity).collect::<Vec<_>>(),
+                severities,
+                "holder first {holder_first}, {stated}: {found:?}"
             );
         }
     }

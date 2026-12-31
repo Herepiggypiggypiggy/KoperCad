@@ -34,7 +34,7 @@ text problems list
 wait 8
 key Enter
 wait 60
-expect "is a holder for links up to 100 A"
+expect "is a fuse holder rated 100 A, so"
 shot holder-unchecked
 key Escape
 wait 6
@@ -51,7 +51,7 @@ text problems list
 wait 8
 key Enter
 wait 60
-expect "holds at most 100 A"
+expect "a fuse holder rated 100 A: choose a holder"
 shot holder-over
 key Escape
 wait 6
