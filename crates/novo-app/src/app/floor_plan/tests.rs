@@ -1009,3 +1009,12 @@ fn a_changed_drawing_drops_the_question_for_a_distance() {
     d.frame();
     assert!(shows(&mut d, ASKS));
 }
+
+#[test]
+fn a_bath_without_width_is_not_placed() {
+    let (_dir, mut d) = example_with_panel();
+    d.app
+        .add_tray(&[Point::new(48.0, 40.0), Point::new(48.0, 80.0)]);
+    d.frame();
+    assert!(!shows(&mut d, "Remove last bath"));
+}

@@ -46,7 +46,8 @@ fn takes_a_box(point: &SymbolInstance) -> bool {
 /// The materials of every plan page, rooms in the order of their first point,
 /// then the points outside them, then the cable.
 pub fn list(project: &Project) -> Vec<Line> {
-    let mut order: Vec<(PageId, String)> = Vec::new();
+    // One entry per room, so that two rooms of one name stay two.
+    let mut order: Vec<RoomKey> = Vec::new();
     let mut counts: BTreeMap<(usize, String), usize> = BTreeMap::new();
     for page in project.pages() {
         if scale_of(page).is_none() {
@@ -55,17 +56,15 @@ pub fn list(project: &Project) -> Vec<Line> {
         let outlines = rooms::rooms(page);
         for point in points(project, Some(page.id)) {
             let at = (point.placement.origin.x, point.placement.origin.y);
-            let room = outlines
-                .iter()
-                .find(|r| r.contains(at))
-                .map_or(NO_ROOM, |r| r.name.as_str());
-            let key = (page.id, room.to_owned());
+            let found = outlines.iter().position(|r| r.contains(at));
+            let name = found.map_or(NO_ROOM, |i| outlines[i].name.as_str());
+            let key = (page.id, found, name.to_owned());
             let index = order.iter().position(|r| *r == key).unwrap_or_else(|| {
                 order.push(key);
                 order.len() - 1
             });
             // Rows of points outside every room go last.
-            let index = if room == NO_ROOM { usize::MAX } else { index };
+            let index = if found.is_none() { usize::MAX } else { index };
             *counts.entry((index, item(point))).or_default() += 1;
             if takes_a_box(point) {
                 *counts
@@ -106,15 +105,28 @@ pub fn list(project: &Project) -> Vec<Line> {
     out
 }
 
+/// The page, the room's place among the page's rooms and its name.
+type RoomKey = (PageId, Option<usize>, String);
+
 /// The room's name, with its page number when another page has a room of the
-/// same name.
-fn room_label(project: &Project, order: &[(PageId, String)], index: usize) -> String {
-    let Some((page, name)) = order.get(index) else {
+/// same name, and a count when its own page has more than one.
+fn room_label(project: &Project, order: &[RoomKey], index: usize) -> String {
+    let Some((page, room, name)) = order.get(index) else {
         return NO_ROOM.to_owned();
     };
-    let shared = order.iter().any(|(p, n)| p != page && n == name);
+    let shared = order.iter().any(|(p, _, n)| p != page && n == name);
+    let namesakes = |r: &&RoomKey| r.0 == *page && r.1.is_some() && r.2 == *name;
+    let mut label = name.clone();
+    if order.iter().filter(namesakes).count() > 1 {
+        let nth = order
+            .iter()
+            .filter(namesakes)
+            .filter(|r| r.1 <= *room)
+            .count();
+        label = format!("{label} {nth}");
+    }
     match project.page(*page) {
-        Some(p) if shared => format!("{name} (page {})", p.name),
-        _ => name.clone(),
+        Some(p) if shared => format!("{label} (page {})", p.name),
+        _ => label,
     }
 }
