@@ -378,6 +378,22 @@ mod tests {
     }
 
     #[test]
+    fn an_entered_supply_that_is_still_too_high_is_not_asked_for_again() {
+        let (mut site, id) = board_site("3");
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+        set(&mut site, id, LENGTH, "10");
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        let message = &found[0].message;
+        assert!(!message.contains(SUPPLY_FIELD), "{message}");
+        assert!(
+            message.contains("too weak for the supply you entered"),
+            "{message}"
+        );
+        assert!(message.contains("longer or thinner feeder"), "{message}");
+    }
+
+    #[test]
     fn a_connection_on_the_plan_gives_the_length() {
         let (mut site, id) = board_site("3");
         let supply = palette(None)
