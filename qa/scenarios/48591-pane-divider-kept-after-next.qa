@@ -29,7 +29,7 @@ shot 04-tripped
 click 1062 688
 wait 12
 shot 20-live-open
-# Live potentials' lower edge, 117 up: smaller than its content, it scrolls, and the column leaves
+# Live potentials' lower edge, 120 up: smaller than its content, it scrolls, and the column leaves
 # empty space below it.
 drag 1200 700 1200 580 12
 wait 12

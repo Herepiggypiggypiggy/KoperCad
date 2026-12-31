@@ -462,6 +462,12 @@ fn lesson_focus(ctx: &egui::Context) -> Option<String> {
     ctx.data(|d| d.get_temp::<String>(focus_id()))
 }
 
+/// Set when a pane is opened, cleared when the person drags an edge: until then the hand sizes of
+/// the panes above the pane just opened give way, so it keeps the room the rules gave it.
+fn hands_yield_id() -> egui::Id {
+    egui::Id::new("dock_hands_yield")
+}
+
 fn last_opened_id() -> egui::Id {
     egui::Id::new("dock_last_opened")
 }
@@ -476,7 +482,10 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     // The Inspector docks itself whenever something is selected: that is not the person opening a
     // pane they want room for, so it never counts as the newest pane (it folds first instead).
     if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
-        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+        ctx.data_mut(|d| {
+            d.insert_temp(last_opened_id(), name.to_owned());
+            d.insert_temp(hands_yield_id(), true);
+        });
         make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
@@ -921,6 +930,7 @@ fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
         .unwrap_or_default();
     all.retain(|(n, _)| n != name);
     if let Some(h) = height {
+        ctx.data_mut(|d| d.insert_temp(hands_yield_id(), false));
         all.push((name.to_owned(), h.clamp(PANE_MIN_HEIGHT, PANE_MAX_HEIGHT)));
         if all.len() > MAX_ENTRIES {
             all.remove(0);
@@ -1635,6 +1645,7 @@ fn resize_handle(
     let start = egui::Id::new(("dock_hand_start", name));
     if response.double_clicked() {
         set_by_hand(ctx, name, None);
+        set_pane_height(ctx, name, None);
     } else if response.drag_started()
         && let Some(pos) = ui.input(|i| i.pointer.press_origin())
     {
@@ -1959,8 +1970,22 @@ pub(super) fn show_docked<R>(
         // with it folded (the Learn card keeps its room); its height comes after them.
         let mut auto = auto;
         let mut by_hand_open = vec![false; items.len()];
+        // The pane opened last keeps the room the rules gave it: hand sizes above it give way
+        // until the person drags an edge again.
+        let yield_to = if ctx.data(|d| d.get_temp(hands_yield_id())).unwrap_or(false) {
+            last_opened(ctx)
+                .and_then(|l| order.iter().position(|n| *n == l))
+                .filter(|i| {
+                    !folded.get(*i).copied().unwrap_or(true)
+                        && hand_height(ctx, &order[*i]).is_none()
+                })
+        } else {
+            None
+        };
+        let hand_of =
+            |i: usize, n: &str| hand_height(ctx, n).filter(|_| yield_to.is_none_or(|l| i > l));
         for (i, n) in order.iter().enumerate() {
-            if hand_height(ctx, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
+            if hand_of(i, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
                 by_hand_open[i] = true;
                 if let Some(a) = auto.get_mut(i) {
                     *a = false;
@@ -1975,7 +2000,11 @@ pub(super) fn show_docked<R>(
         let hand: Vec<Option<f32>> = if order.is_empty() {
             vec![None]
         } else {
-            order.iter().map(|n| hand_height(ctx, n)).collect()
+            order
+                .iter()
+                .enumerate()
+                .map(|(i, n)| hand_of(i, n))
+                .collect()
         };
         if hand.iter().any(Option::is_some) {
             let shut: Vec<bool> = items
@@ -2991,6 +3020,34 @@ mod tests {
     }
 
     #[test]
+    fn a_pane_opened_after_a_hand_drag_above_it_keeps_the_room_the_rules_gave_it() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 1250.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        let three: &[&'static str] = &["lesson_card", "dock_test_a", "dock_test_b"];
+        h.settle(three);
+        for n in three {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let o = h.settle(three);
+        let at = edge_of(&o, 1);
+        h.drag(three, at, at + egui::vec2(0.0, 250.0));
+        h.settle(three);
+        assert!(hand_height(&h.ctx, "dock_test_a").is_some(), "drag took");
+        set(&h.ctx, "dock_test_c", Some(Slot::Right));
+        let o = h.settle(CARD3);
+        let (c, bottom) = (o.panels[3].unwrap(), o.canvas.bottom());
+        assert!(
+            c.height() > 150.0 && c.top() < bottom - 100.0,
+            "the new pane is in view: {c:?}, slot bottom {bottom}"
+        );
+        // The person drags an edge again: their sizes count again.
+        let at = edge_of(&o, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 30.0));
+        assert!(hand_height(&h.ctx, "dock_test_a").is_some());
+    }
+
+    #[test]
     fn a_size_given_by_hand_stays_when_a_pane_body_changes() {
         let mut h = Harness::new();
         let before = card_and_three(&mut h);
@@ -3009,7 +3066,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pane_made_longer_than_its_content_leaves_empty_space_below_it() {
+    fn a_last_pane_dragged_shorter_leaves_empty_space_below_it() {
         let mut h = Harness::new();
         h.screen = egui::vec2(1920.0, 1800.0);
         h.body = Some(egui::vec2(200.0, 60.0));

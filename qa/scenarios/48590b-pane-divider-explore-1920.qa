@@ -61,7 +61,7 @@ wait 20
 
 shot 10-repaired
 shot 20-start
-# The Learn card's lower edge, 150 down: Live potentials under it gives way, down to a strip.
+# The Learn card's lower edge, 150 down: Live potentials under it gives way (it keeps about 125 px).
 drag 1700 680 1700 830 12
 wait 12
 shot 30-card-down

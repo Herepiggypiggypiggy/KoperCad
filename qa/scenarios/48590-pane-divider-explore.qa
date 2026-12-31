@@ -80,7 +80,7 @@ drag 1200 521 1200 673 12
 wait 12
 shot 32-inspector-down
 expect_shots_differ 31-inspector-scrolled-to-last-line 32-inspector-down 1
-# The Learn card's lower edge: 100 down, the Inspector under it gives way.
+# The Learn card's lower edge: 100 down, the Inspector under it (sized by hand) moves down whole.
 drag 1200 374 1200 474 12
 wait 12
 shot 33-card-down
