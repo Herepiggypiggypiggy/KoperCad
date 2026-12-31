@@ -114,8 +114,8 @@ solve = [ { choose = 2 } ]
 options = ["The contactor -K21", "The terminal strip -X2", "The digital output card -A3", "The PLC CPU -A1 and its program"]
 options_nl = ["De contactor -K21", "De klemmenstrook -X2", "De digitale uitgangskaart -A3", "De PLC-CPU -A1 met zijn programma"]
 answer = 2
-why = "The card puts voltage on its pins without a command. Isolate the machine first: an output that stays on can move things."
-why_nl = "De kaart zet zonder commando spanning op zijn pennen. Schakel eerst de machine veilig uit: een uitgang die aan blijft kan dingen laten bewegen."
+why = "The card puts voltage on its pins without a command. On a real machine, isolate it first: an output that stays on can move things."
+why_nl = "De kaart zet zonder commando spanning op zijn pennen. Schakel op een echte machine eerst veilig uit: een uitgang die aan blijft kan dingen laten bewegen."
 
 [[step]]
 id = "repair"

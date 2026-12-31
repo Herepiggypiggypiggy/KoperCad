@@ -116,10 +116,10 @@ id = "torque"
 title = "Torque is a check at the cabinet"
 title_nl = "Aanhaalmoment is een controle bij de kast"
 text = """
-The strip tells you the range; you still have to apply it. In Commissioning, each terminal has a Torque check: tighten with a torque screwdriver, type the value you set in the Value box and press Pass. Untick Wires only to reach terminals.
+The strip tells you the range; you still have to apply it. In Commissioning, each terminal has a Torque check: tighten with a torque screwdriver, type the value you set in the Value box and press Pass. Untick Wires only if the walk should step through the terminals too.
 """
 text_nl = """
-De rij vertelt je het bereik; je moet het nog toepassen. In Commissioning heeft elke klem een controle Torque: draai aan met een momentschroevendraaier, typ de ingestelde waarde in het veld Value en druk op Pass. Haal Wires only weg om bij klemmen te komen.
+De rij vertelt je het bereik; je moet het nog toepassen. In Commissioning heeft elke klem een controle Torque: draai aan met een momentschroevendraaier, typ de ingestelde waarde in het veld Value en druk op Pass. Haal Wires only weg als de ronde ook langs de klemmen moet.
 """
 how = ["Pick what you would type in the Value box."]
 how_nl = ["Kies wat je in het veld Value zou typen."]

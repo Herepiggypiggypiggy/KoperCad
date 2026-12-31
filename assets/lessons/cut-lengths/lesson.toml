@@ -127,10 +127,10 @@ how_nl = ["Druk op {key:view.cabinet}."]
 title = "Back to the cabinet"
 title_nl = "Terug naar de kast"
 text = """
-Press {key:view.cabinet}. You will move one device and read the list again.
+Press {key:view.cabinet}. You will move one device and read the list again. First note the length of one wire that ends at **-K1**.
 """
 text_nl = """
-Druk op {key:view.cabinet}. Je verplaatst één component en leest de lijst opnieuw.
+Druk op {key:view.cabinet}. Je verplaatst één component en leest de lijst opnieuw. Noteer eerst de lengte van één draad die bij **-K1** eindigt.
 """
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

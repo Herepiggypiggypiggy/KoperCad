@@ -5,8 +5,8 @@ version = 1
 status = "early"
 title = "Record what the machine did"
 title_nl = "Leg vast wat de machine deed"
-summary = "Record a test as passed or failed with the name of the tester, the measured value and a note, watch the count in the plan title follow, and see why a result goes outdated when the function changes."
-summary_nl = "Leg een test vast als gehaald of mislukt met de naam van de tester, de gemeten waarde en een notitie, zie de telling in de plantitel meelopen, en zie waarom een resultaat verouderd raakt als de functie wijzigt."
+summary = "Record a test as passed or failed with the name of the tester and the measured value, watch the count in the plan title follow, and see why a result goes outdated when the function changes."
+summary_nl = "Leg een test vast als gehaald of mislukt met de naam van de tester en de gemeten waarde, zie de telling in de plantitel meelopen, en zie waarom een resultaat verouderd raakt als de functie wijzigt."
 track = "outputs"
 order = 342
 paths = [{ id = "alu-304", order = 30 }]
@@ -167,8 +167,8 @@ id = "done"
 title = "A record that says what was tested"
 title_nl = "Een record dat zegt wat getest is"
 text = """
-You can record a test as passed or failed with a name, a date, a measured value and a note, read the count in the plan title, and explain why a changed function makes old results outdated. Next come the faults that cannot be made safely. Press {key:edit.undo} to put the function back.
+You can record a test as passed or failed with a name, a date and a measured value (and a note when there is something to say), read the count in the plan title, and explain why a changed function makes old results outdated. Next come the faults that cannot be made safely. Press {key:edit.undo} to put the function back.
 """
 text_nl = """
-Je kunt een test vastleggen als gehaald of mislukt met naam, datum, gemeten waarde en notitie, de telling in de plantitel lezen en uitleggen waarom een gewijzigde functie oude resultaten verouderd maakt. Hierna komen de fouten die je niet veilig kunt maken. Druk op {key:edit.undo} om de functie terug te zetten.
+Je kunt een test vastleggen als gehaald of mislukt met naam, datum en gemeten waarde (en een notitie als er iets te melden is), de telling in de plantitel lezen en uitleggen waarom een gewijzigde functie oude resultaten verouderd maakt. Hierna komen de fouten die je niet veilig kunt maken. Druk op {key:edit.undo} om de functie terug te zetten.
 """

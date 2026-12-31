@@ -67,11 +67,11 @@ id = "input-power"
 title = "Predict the energy at full load"
 title_nl = "Voorspel de energie op vollast"
 text = """
-For a motor of this size the program assumes an efficiency of 86.5 %. Input power is shaft power divided by efficiency.
+For this motor size, take an efficiency of 86.5 %. Input power is shaft power divided by efficiency.
 The pump runs 4000 hours a year at full load. How much energy does the supply deliver?
 """
 text_nl = """
-Voor een motor van deze maat neemt het programma een rendement van 86,5 % aan. Opgenomen vermogen is asvermogen gedeeld door rendement.
+Neem voor een motor van deze maat een rendement van 86,5 %. Opgenomen vermogen is asvermogen gedeeld door rendement.
 De pomp draait 4000 uur per jaar op vollast. Hoeveel energie levert de voeding?
 """
 how = [

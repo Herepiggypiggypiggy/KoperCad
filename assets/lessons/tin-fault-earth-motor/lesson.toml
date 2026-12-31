@@ -63,10 +63,10 @@ id = "kind"
 title = "What kind of fault is it?"
 title_nl = "Wat voor soort fout is het?"
 text = """
-The overload relay tripped at hundreds of amperes, within seconds. Which fault draws such a current?
+The overload relay tripped within seconds, which takes a current of hundreds of amperes here. Which fault draws such a current?
 """
 text_nl = """
-Het thermisch relais schakelde uit bij honderden ampères, binnen enkele seconden. Welke fout trekt zo'n stroom?
+Het thermisch relais schakelde binnen enkele seconden uit; daar is hier een stroom van honderden ampères voor nodig. Welke fout trekt zo'n stroom?
 """
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]

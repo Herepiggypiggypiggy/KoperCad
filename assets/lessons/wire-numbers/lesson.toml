@@ -242,10 +242,10 @@ id = "wire-list-again"
 title = "Open the wire list again"
 title_nl = "Open de draadlijst opnieuw"
 text = """
-Open the wire list again. Every row has a number now, 100 on the level loop and no number twice on different nets.
+Open the wire list again. Every row has a number now, 100 on the wire you typed and no number twice on different nets.
 """
 text_nl = """
-Open de draadlijst opnieuw. Elke rij heeft nu een nummer, 100 op de niveaulus en geen nummer dubbel op verschillende netten.
+Open de draadlijst opnieuw. Elke rij heeft nu een nummer, 100 op de draad die je typte en geen nummer dubbel op verschillende netten.
 """
 pause = true
 how = [
@@ -276,7 +276,7 @@ Het kabeldiagram toont elke ader van -W2 met haar draadnummer en potentiaal, zod
 """
 how = [
   "Press {key:view.command_palette}, type **cable diagram** and press Enter",
-  "Scroll to the section for -W2 (it is not the first section); its Wire no. column holds the numbers",
+  "The section for -W2 is not the first one; its Wire no. column holds the numbers",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **cable diagram** en druk op Enter",
@@ -298,9 +298,9 @@ id = "done"
 title = "Names and numbers"
 title_nl = "Namen en nummers"
 text = """
-The potential follows the net; the number is yours to fill, fix or type. Use **Open finished version** to compare: it has the same drawing with every wire numbered and 100 on the level loop.
+The potential follows the net; the number is yours to fill, fix or type. Use **Open finished version** to compare: it has the same drawing with every wire numbered and 100 on the wire you typed.
 """
 text_nl = """
-De potentiaal volgt het net; het nummer vul, herstel of typ je zelf. Gebruik **Open finished version** om te vergelijken: dezelfde tekening met elke draad genummerd en 100 op de niveaulus.
+De potentiaal volgt het net; het nummer vul, herstel of typ je zelf. Gebruik **Open finished version** om te vergelijken: dezelfde tekening met elke draad genummerd en 100 op de draad die je typte.
 """
 pause = true

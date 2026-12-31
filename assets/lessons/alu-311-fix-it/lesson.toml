@@ -121,8 +121,8 @@ EMC-14 zegt dat een kabel met analoge of veldbussignalen de kast zonder scherm v
 """
 how = ["Click {ui:emc.check.preview}, then {ui:emc.check.apply} on its card."]
 how_nl = ["Klik op {ui:emc.check.preview} en dan op {ui:emc.check.apply} op de kaart."]
-hints = ["The analog cable is the one with a Preview under its EMC-14 finding; the fieldbus ones say By hand."]
-hints_nl = ["De analoge kabel is die met een Preview onder zijn EMC-14-bevinding; bij de veldbuskabels staat By hand."]
+hints = ["The analog cable is the one with a Preview under its EMC-14 finding."]
+hints_nl = ["De analoge kabel is die met een Preview onder zijn EMC-14-bevinding."]
 point = { ui = "emc.check.preview" }
 expect = { emc = { rule = "EMC-14", at_most = 3 } }
 solve = [ { ui_click = "emc.check.preview" }, { ui_click = "emc.check.apply" } ]
