@@ -1,0 +1,21 @@
+@title MCC kit: a Fault check that is refused keeps its window and says why
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit bundle (PR 3844): the starter project is no lineup, so the Fault check refuses. The window
+# stays open with the reason in the form.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC Fault check
+wait 8
+key Enter
+wait 10
+shot form
+click_text "Check the faults"
+wait 8
+expect "Check the faults"
+shot refused
+check_layout
