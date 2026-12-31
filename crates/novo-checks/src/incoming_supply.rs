@@ -27,7 +27,7 @@ pub const INCOMING_RATING_BASIS: &str = "incoming.rating_basis";
 pub const INCOMING_DEVICE: &str = "incoming.device";
 
 /// A number kept as a number or as text.
-fn figure(props: &Properties, key: &str) -> Option<f64> {
+pub(crate) fn figure(props: &Properties, key: &str) -> Option<f64> {
     match props.get(key)? {
         Value::Int(i) => Some(*i as f64),
         Value::Float(f) => Some(*f),
@@ -39,6 +39,25 @@ fn figure(props: &Properties, key: &str) -> Option<f64> {
 
 fn num(a: f64) -> String {
     crate::calc::num(a)
+}
+
+/// The main fuse of a board that keeps one: the figure the incoming check reads
+/// (`incoming.rated_a`, else `board.main_a`), and for the oldest boards the text of its wizard
+/// answer `board.config.main_a`.
+pub(crate) fn main_fuse_a(props: &Properties) -> Option<f64> {
+    figure(props, INCOMING_RATED_A)
+        .or_else(|| figure(props, "board.main_a"))
+        .or_else(|| figure(props, "board.config.main_a"))
+}
+
+/// Whether a device is where the main fuse's current enters the board: the one `incoming.device`
+/// names (the main switch-disconnector), the one described as the main switch, or the selective
+/// main residual current device behind it (TT).
+pub(crate) fn is_main_device(props: &Properties, d: &novo_core::Device) -> bool {
+    crate::calc_checks::text(props, INCOMING_DEVICE)
+        .is_some_and(|code| d.tag.product.last().is_some_and(|p| p == code))
+        || d.description == "Main switch"
+        || d.description.starts_with("Main residual current device")
 }
 
 pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {

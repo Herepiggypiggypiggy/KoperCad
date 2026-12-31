@@ -700,12 +700,17 @@ fn the_internal_wire_carries_the_main_fuse_and_stops_at_the_table() {
 }
 
 /// A board drawn before the wire table grew (50 mm2 behind a 100 or 125 A main fuse) is flagged
-/// when it is opened: the wires hang on the main switch-disconnector, and the check compares them
-/// with the main fuse the board keeps.
+/// when it is opened: the wires hang on the main switch-disconnector (and, on a TT board, the
+/// selective main residual current device), and the check compares them with the main fuse the
+/// board keeps and names that fuse.
 #[test]
 fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
-    for main_a in [100.0, 125.0] {
-        let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::TnS);
+    for (main_a, earthing) in [
+        (100.0, Earthing::TnS),
+        (125.0, Earthing::TnS),
+        (110.0, Earthing::Tt),
+    ] {
+        let mut inp = input(Phases::Three, RcdPolicy::Rcbo, earthing);
         inp.main_a = main_a;
         let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
         let spec = spec_texts(&p).unwrap().parse().unwrap();
@@ -716,9 +721,9 @@ fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
                 .into_iter()
                 .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
                 .filter(|p| p.severity != novo_checks::Severity::Info)
-                .count()
+                .collect::<Vec<_>>()
         };
-        assert_eq!(undersized(&doc), 0, "{main_a} A as drawn now");
+        assert!(undersized(&doc).is_empty(), "{main_a} A as drawn now");
         let ids: Vec<_> = doc
             .project()
             .wires()
@@ -733,6 +738,20 @@ fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
             Ok(())
         })
         .unwrap();
-        assert_eq!(undersized(&doc), 1, "{main_a} A with 50 mm2");
+        let found = undersized(&doc);
+        // One problem on the main switch, and on a TT board one on the main residual current device.
+        assert_eq!(
+            found.len(),
+            if earthing == Earthing::Tt { 2 } else { 1 },
+            "{main_a} A: {found:#?}"
+        );
+        for p in &found {
+            assert!(
+                p.message
+                    .contains(&format!("behind the main fuse of {main_a:.0} A")),
+                "{}",
+                p.message
+            );
+        }
     }
 }

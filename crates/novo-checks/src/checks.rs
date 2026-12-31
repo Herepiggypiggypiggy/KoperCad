@@ -666,7 +666,8 @@ fn is_adjustable(symbol: &SymbolInstance) -> bool {
     name.starts_with("overload_relay") || name.starts_with("motor_protection_breaker")
 }
 
-/// Wires an overcurrent protective device protects that are thinner than
+/// Wires an overcurrent protective device protects (and, on a building kit board, the wires on its
+/// main switch and main residual current device, which hang on the main fuse the board keeps) that are thinner than
 /// its rated current needs ([`Project::rated_current_a`]: the device's own
 /// `rated_current_a`, else its part's): the wires ending on it, and on its
 /// load side (even-numbered connection points, IEC 60445: `2`, `4`, `6`)
@@ -693,23 +694,27 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
     // Devices with a wire thicker than the table goes: (symbols, wires, thickest mm²).
     let mut beyond: BTreeMap<DeviceId, (BTreeSet<SymbolId>, BTreeSet<novo_core::WireId>, f64)> =
         BTreeMap::new();
-    // A board from the building kit keeps its main fuse in `board.main_a`: the wires on its main
-    // switch-disconnector hang on that fuse, which is not drawn.
-    let main_fuse_a = match project.info().properties.get("board.main_a") {
-        Some(novo_core::Value::Float(a)) if *a > 0.0 => Some(*a),
-        _ => None,
-    };
+    // A board from the building kit keeps its main fuse (the figure the incoming check reads):
+    // the wires on its main switch-disconnector, and on the selective main residual current
+    // device of a TT board, hang on that fuse, which is not drawn. The message names it.
+    let main_fuse_a = crate::incoming_supply::main_fuse_a(&project.info().properties);
+    let props = &project.info().properties;
+    let mut main_fuse_of: BTreeMap<DeviceId, f64> = BTreeMap::new();
     for symbol in project.symbols() {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
         };
         let rated = if protects_against_overload(symbol) {
             crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0)
-        } else if symbol.symbol.0.contains("/switch_disconnector")
+        } else if (symbol.symbol.0.contains("/switch_disconnector")
+            || symbol.symbol.0.contains("/protection/rcd"))
             && project
                 .device(device)
-                .is_some_and(|d| d.description == "Main switch")
+                .is_some_and(|d| crate::incoming_supply::is_main_device(props, d))
         {
+            if let Some(fuse) = main_fuse_a {
+                main_fuse_of.insert(device, fuse);
+            }
             main_fuse_a
         } else {
             None
@@ -762,14 +767,23 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let Some(d) = project.device(device) else {
             continue;
         };
-        let rated = crate::calc_checks::rating_a(project, device).unwrap_or_default();
+        let rated = main_fuse_of
+            .get(&device)
+            .copied()
+            .or_else(|| crate::calc_checks::rating_a(project, device))
+            .unwrap_or_default();
+        let how = if main_fuse_of.contains_key(&device) {
+            "is behind the main fuse of"
+        } else {
+            "is rated"
+        };
         let mut at: Vec<AnyId> = symbols.into_iter().map(AnyId::from).collect();
         at.extend(wires.into_iter().map(AnyId::from));
         let mut problem = Problem::new(
             ProblemKind::UndersizedWire,
             at,
             format!(
-                "{} is rated {} A, and a wire of {} mm² on it is thicker than the basic table goes ({} mm²): the wire is not judged against the rating",
+                "{} {how} {} A, and a wire of {} mm² on it is thicker than the basic table goes ({} mm²): the wire is not judged against the rating",
                 d.tag,
                 number(rated),
                 number(thickest),
@@ -783,7 +797,10 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let Some(d) = project.device(device) else {
             continue;
         };
-        let rated = crate::calc_checks::rating_a(project, device).unwrap_or_default();
+        let main_fuse = main_fuse_of.get(&device).copied();
+        let rated = main_fuse
+            .or_else(|| crate::calc_checks::rating_a(project, device))
+            .unwrap_or_default();
         let thinnest = thinnest.unwrap_or_default();
         let carries = ampacity(thinnest).unwrap_or_default();
         let count = wires.len();
@@ -793,7 +810,13 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         // range: its rating is the top of it.
         let rated = format!(
             "{} {} A",
-            if adjustable { "rated up to" } else { "rated" },
+            if main_fuse.is_some() {
+                "behind the main fuse of"
+            } else if adjustable {
+                "rated up to"
+            } else {
+                "rated"
+            },
             number(rated)
         );
         // A supply net (L+, L1) can hold many wires: count them rather
