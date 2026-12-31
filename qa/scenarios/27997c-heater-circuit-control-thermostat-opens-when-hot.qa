@@ -1,0 +1,18 @@
+@title Heater with thermostat: the control thermostat is drawn as one that opens when hot
+@area Macros
+@sizes 1366x768 1920x1080
+# The starter circuit placed from the command field; both thermostats are break contacts.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Heater with thermostat"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 20
+shot heater-circuit
+check_layout
