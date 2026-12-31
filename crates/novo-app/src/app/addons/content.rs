@@ -502,7 +502,7 @@ Create the board with the board wizard of the Building kit first.",
         raise_main_a: Option<f64>,
     ) {
         use novo_examples::board::addition::{
-            DrawnGroup, plan_addition_drawn, used_circuit_number,
+            DrawnGroup, plan_addition_phased, used_circuit_number,
         };
         use novo_examples::board::kept;
         let Some(doc) = self.backend.document() else {
@@ -594,8 +594,40 @@ Create the board with the board wizard of the Building kit first.",
             found.sort_by_key(|g| g.n);
             found
         };
-        let first = match plan_addition_drawn(&rows, &input, &added, &[], used, Some(&drawn_groups))
-        {
+        let mut drawn_phases: Vec<(usize, String, usize)> = doc
+            .project()
+            .devices()
+            .filter_map(|d| {
+                let n = d
+                    .tag
+                    .product
+                    .first()?
+                    .strip_prefix('F')?
+                    .parse::<usize>()
+                    .ok()?;
+                match d.properties.get("circuit_phase")? {
+                    novo_core::Value::Float(p) if (1.0..=3.0).contains(p) => {
+                        (n < 100).then(|| (n, d.description.clone(), *p as usize))
+                    }
+                    _ => None,
+                }
+            })
+            .collect();
+        // In breaker order, so a name used twice keeps the order the circuits were added in.
+        drawn_phases.sort_by_key(|(n, _, _)| *n);
+        let drawn_phases: Vec<(String, usize)> = drawn_phases
+            .into_iter()
+            .map(|(_, name, p)| (name, p))
+            .collect();
+        let first = match plan_addition_phased(
+            &rows,
+            &input,
+            &added,
+            &[],
+            used,
+            Some(&drawn_groups),
+            &drawn_phases,
+        ) {
             Ok(add) => add,
             Err(e) => {
                 self.message(Level::Error, format!("The circuit could not be added: {e}"));
@@ -614,9 +646,15 @@ Create the board with the board wizard of the Building kit first.",
                     join[offer.circuit] = Some(offer.group);
                 }
             }
-            if let Ok(joined) =
-                plan_addition_drawn(&rows, &input, &added, &join, used, Some(&drawn_groups))
-            {
+            if let Ok(joined) = plan_addition_phased(
+                &rows,
+                &input,
+                &added,
+                &join,
+                used,
+                Some(&drawn_groups),
+                &drawn_phases,
+            ) {
                 add = joined;
             }
         }

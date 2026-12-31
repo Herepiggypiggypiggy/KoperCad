@@ -35,6 +35,9 @@ struct Sheet {
     n: usize,
     /// Pages already in the project: the first page of this sheet is numbered after them.
     page_base: usize,
+    /// Write each single-phase circuit's phase on its breaker (`circuit_phase`): done for added
+    /// circuits, whose phase a fresh plan of all rows cannot reproduce.
+    record_phase: bool,
 }
 
 fn q(v: f64) -> f64 {
@@ -249,6 +252,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
         devices: Vec::new(),
         n: 0,
         page_base: 0,
+        record_phase: false,
     };
     let strip = format!("{}{}-X1", inp.plant, s.cab);
     let strip3 = format!("{}{}-X2", inp.plant, s.cab);
@@ -858,6 +862,9 @@ fn draw_circuit(
     );
     let mut props: Vec<(&str, f64)> = Vec::new();
     let group_key = c.group.map(|g| format!("F{}", 100 + plan.groups[g].n));
+    if s.record_phase && plan.input.phases == Phases::Three && !c.three_phase {
+        props.push(("circuit_phase", c.phase as f64));
+    }
     if c.length_m > 0.0 {
         // The one-way cable length the earth-fault study reads (docs/design/earth-fault.md).
         props.push(("circuit_length_m", c.length_m));
@@ -985,6 +992,7 @@ pub fn spec_addition(
         devices: Vec::new(),
         n: 0,
         page_base: page_number.saturating_sub(1),
+        record_phase: true,
     };
     let strip = format!("{}{}-X1", inp.plant, s.cab);
     let strip3 = format!("{}{}-X2", inp.plant, s.cab);

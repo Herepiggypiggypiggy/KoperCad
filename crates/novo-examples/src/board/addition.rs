@@ -145,7 +145,71 @@ pub fn plan_addition_drawn(
     used_max: usize,
     drawn: Option<&[DrawnGroup]>,
 ) -> Result<Addition, BoardError> {
+    plan_addition_phased(old_rows, input, added, join, used_max, drawn, &[])
+}
+
+/// [`plan_addition_drawn`] where `phases` gives, per circuit number, the phase its breaker is
+/// drawn on, by circuit name (`circuit_phase` on the breaker, written for added circuits). On a
+/// three-phase board the circuits take that phase, and the others the phases the first drawing
+/// gave them, instead of what a fresh plan of all rows gives, so the group sizing and the phase
+/// a new circuit takes follow the drawing.
+pub fn plan_addition_phased(
+    old_rows: &[CircuitRow],
+    input: &BoardInput,
+    added: &[CircuitRow],
+    join: &[Option<usize>],
+    used_max: usize,
+    drawn: Option<&[DrawnGroup]>,
+    phases: &[(String, usize)],
+) -> Result<Addition, BoardError> {
     let mut plan = super::plan(old_rows, input)?;
+    if input.phases == Phases::Three && !phases.is_empty() {
+        // The first drawing gave the phases to the rows it had, heaviest first; the circuits
+        // without a recorded phase are those rows, so spreading just them reproduces it. The
+        // added ones take the phase recorded on their breaker. Added rows sit at the end of the
+        // kept rows, so the entries of a name (in breaker order) go to the last circuits of that
+        // name: a second circuit under a name the board already has leaves the original alone.
+        // Matched by name, as a gap in the numbers can make the drawn breaker number differ from
+        // the plan's.
+        let mut recorded: Vec<Option<usize>> = vec![None; plan.circuits.len()];
+        let mut names: Vec<&str> = phases.iter().map(|(n, _)| n.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        for name in names {
+            let entries: Vec<usize> = phases
+                .iter()
+                .filter(|(n, p)| n == name && (1..=3).contains(p))
+                .map(|(_, p)| *p)
+                .collect();
+            let slots: Vec<usize> = (0..plan.circuits.len())
+                .filter(|&i| plan.circuits[i].name == name && !plan.circuits[i].three_phase)
+                .collect();
+            let from = slots.len().saturating_sub(entries.len());
+            let skip = entries.len().saturating_sub(slots.len());
+            for (slot, p) in slots[from..].iter().zip(&entries[skip..]) {
+                recorded[*slot] = Some(*p);
+            }
+        }
+        let originals_at: Vec<usize> = (0..plan.circuits.len())
+            .filter(|&i| recorded[i].is_none())
+            .collect();
+        let mut originals: Vec<Circuit> = originals_at
+            .iter()
+            .map(|&i| plan.circuits[i].clone())
+            .collect();
+        rules::assign_phases(&mut originals, input.phases);
+        for (o, &i) in originals.iter().zip(&originals_at) {
+            if !plan.circuits[i].three_phase {
+                plan.circuits[i].phase = o.phase;
+            }
+        }
+        for (i, r) in recorded.iter().enumerate() {
+            if let Some(p) = r {
+                plan.circuits[i].phase = *p;
+            }
+        }
+        plan.phase_a = rules::phase_currents(&plan.circuits, input.phases);
+    }
     let first_new = plan.circuits.len();
     let mut notes = Vec::new();
     let mut fresh = circuits_of(added, input, &mut notes)?;

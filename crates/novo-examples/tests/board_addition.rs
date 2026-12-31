@@ -448,3 +448,171 @@ fn the_warning_names_the_group_device_whose_own_circuits_need_more() {
         plan_addition_drawn(&kept, &input, &added, &[], 0, Some(&drawn_groups(&doc))).unwrap();
     assert_eq!(add.undersized_groups, vec![(2, 25.0, 40.0)]);
 }
+
+/// On a three-phase board the group sizing follows the phases the breakers are drawn on
+/// (`circuit_phase`, written for added circuits), not those a fresh plan of all rows would give
+/// (strict review of PR 4830).
+#[test]
+fn group_sizing_on_a_three_phase_board_follows_the_drawn_phases() {
+    use novo_examples::board::addition::plan_addition_phased;
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 100.0;
+    input.rcd_policy = novo_examples::board::RcdPolicy::Group;
+    let base = plan(&rows, &input).unwrap();
+    let Some(g) = base.groups.iter().find(|g| {
+        g.circuits
+            .iter()
+            .filter(|&&i| !base.circuits[i].three_phase)
+            .count()
+            >= 2
+    }) else {
+        panic!("the preset needs a group of two single-phase circuits");
+    };
+    let members: Vec<usize> = g.circuits.clone();
+    let on_l1: Vec<(String, usize)> = members
+        .iter()
+        .filter(|&&i| !base.circuits[i].three_phase)
+        .map(|&i| (base.circuits[i].name.clone(), 1))
+        .collect();
+    let sum: f64 = members
+        .iter()
+        .filter(|&&i| !base.circuits[i].three_phase)
+        .map(|&i| base.circuits[i].ib_a)
+        .sum();
+    let names: Vec<String> = members
+        .iter()
+        .map(|&i| base.circuits[i].name.clone())
+        .collect();
+    let small = DrawnGroup {
+        n: g.n,
+        in_a: 25.0,
+        description: format!("Group {} RCD: {}", g.n, names.join(", ")),
+    };
+    let added = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
+    let fresh = plan_addition_phased(
+        &rows,
+        &input,
+        &added,
+        &[],
+        0,
+        Some(std::slice::from_ref(&small)),
+        &[],
+    )
+    .unwrap();
+    let forced =
+        plan_addition_phased(&rows, &input, &added, &[], 0, Some(&[small]), &on_l1).unwrap();
+    let wanted = |a: &novo_examples::board::addition::Addition| {
+        a.undersized_groups
+            .iter()
+            .find(|u| u.0 == g.n)
+            .map_or(25.0, |u| u.2)
+    };
+    // All of them on L1 carry their whole sum on that phase: never less than a fresh plan says,
+    // and a 25 A device is too small once that sum is above 25 A.
+    assert!(wanted(&forced) >= wanted(&fresh));
+    assert_eq!(
+        wanted(&forced) > 25.0,
+        sum.min(input.main_a) > 25.0,
+        "sum {sum}"
+    );
+}
+
+/// An added single-phase circuit on a three-phase board has its phase written on its breaker.
+#[test]
+fn an_added_circuit_on_a_three_phase_board_keeps_its_phase_on_the_breaker() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    assert!(
+        doc.project()
+            .devices()
+            .all(|d| !d.properties.contains_key("circuit_phase")),
+        "the first drawing is reproduced by a fresh plan: nothing is written"
+    );
+    let added = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    let phase = add.plan.circuits[add.first_new].phase;
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    let n = add.plan.circuits[add.first_new].n;
+    let found: Vec<f64> = doc
+        .project()
+        .devices()
+        .filter(|d| d.tag.product.first().map(String::as_str) == Some(&format!("F{n}")))
+        .filter_map(|d| match d.properties.get("circuit_phase") {
+            Some(novo_core::Value::Float(p)) => Some(*p),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(found, vec![phase as f64]);
+}
+
+/// A second addition leaves every original circuit on the phase it was drawn on, though a fresh
+/// plan of all rows (the first addition included) would spread them differently (strict review
+/// of PR 4830).
+#[test]
+fn a_second_addition_keeps_the_original_circuits_on_their_drawn_phases() {
+    use novo_examples::board::addition::plan_addition_phased;
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 125.0;
+    input.rcd_policy = novo_examples::board::RcdPolicy::Group;
+    let base = plan(&rows, &input).unwrap();
+    let first = [row("Kitchen", "kitchen", 3500.0, 1, 12.0)];
+    let add1 = plan_addition_phased(&rows, &input, &first, &[], 0, None, &[]).unwrap();
+    let c1 = &add1.plan.circuits[add1.first_new];
+    let recorded = vec![(c1.name.clone(), c1.phase)];
+    let mut kept = rows.clone();
+    kept.extend(first.iter().cloned());
+    let second = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
+    let add2 = plan_addition_phased(&kept, &input, &second, &[], 0, None, &recorded).unwrap();
+    for (a, b) in base.circuits.iter().zip(&add2.plan.circuits) {
+        assert_eq!(a.name, b.name);
+        if !a.three_phase {
+            assert_eq!(a.phase, b.phase, "{} moved", a.name);
+        }
+    }
+    let kitchen = add2
+        .plan
+        .circuits
+        .iter()
+        .find(|c| c.name == "Kitchen")
+        .unwrap();
+    assert_eq!(kitchen.phase, c1.phase);
+}
+
+/// A circuit added under a name the board already has leaves the originals alone (strict review
+/// of PR 4830).
+#[test]
+fn a_second_circuit_of_the_same_name_does_not_move_the_originals() {
+    use novo_examples::board::addition::plan_addition_phased;
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 125.0;
+    let base = plan(&rows, &input).unwrap();
+    let mut moved = Vec::new();
+    for old in base.circuits.iter().filter(|c| !c.three_phase) {
+        let Some(row) = rows
+            .iter()
+            .find(|r| r.count == 1 && r.name == old.name && !r.spare)
+        else {
+            continue;
+        };
+        let first = [row.clone()];
+        let add1 = plan_addition_phased(&rows, &input, &first, &[], 0, None, &[]).unwrap();
+        let c1 = &add1.plan.circuits[add1.first_new];
+        let recorded = vec![(c1.name.clone(), c1.phase)];
+        let mut kept = rows.clone();
+        kept.extend(first.iter().cloned());
+        let mut other = row.clone();
+        other.name = "Another".into();
+        let add2 = plan_addition_phased(&kept, &input, &[other], &[], 0, None, &recorded).unwrap();
+        for (a, b) in base.circuits.iter().zip(&add2.plan.circuits) {
+            if !a.three_phase && a.phase != b.phase {
+                moved.push(format!(
+                    "second {}: {} L{} -> L{}",
+                    row.name, a.name, a.phase, b.phase
+                ));
+            }
+        }
+    }
+    assert!(moved.is_empty(), "{moved:#?}");
+}
