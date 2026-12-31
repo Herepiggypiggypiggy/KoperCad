@@ -1,0 +1,11 @@
+@title Ctrl+K "plc": the command named by the word leads, a page with the word in its title follows right after
+@area Workflow
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 25
+key ctrl+k
+wait 4
+text plc
+wait 8
+shot plc
+check_layout
