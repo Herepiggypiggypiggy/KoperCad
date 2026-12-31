@@ -40,6 +40,7 @@ mod motor_start;
 mod motor_starter;
 mod net_shorts;
 mod nfpa_keys;
+mod own_supply;
 mod pair_data;
 mod pair_voltage;
 mod part_rating;

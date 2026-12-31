@@ -8,8 +8,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    AnyId, Cable, Command, Device, DeviceTag, Page, PageId, Potential, Project, Result, SymbolId,
-    SymbolRole, TextContent, TextId, Tx, Value, WireId,
+    AnyId, Cable, Command, Device, DeviceTag, Page, PageId, Project, Result, SymbolId, SymbolRole,
+    TextContent, TextId, Tx, Value, WireId,
 };
 
 /// Where a text was found.
@@ -444,7 +444,7 @@ pub fn apply(tx: &mut Tx<'_>, hits: &[Hit]) -> Result<usize> {
                 }
             }
             (Spot::Object(AnyId::Potential(p)), _) => {
-                tx.update::<Potential>(*p, |p| h.new.trim().clone_into(&mut p.name))?;
+                novo_wiring::edit::rename_potential(tx, *p, h.new.trim())?;
             }
             (Spot::Property(AnyId::Device(d), key), _) => {
                 tx.update::<Device>(*d, |d| {
@@ -511,6 +511,33 @@ mod tests {
             replace: replace.into(),
             ..Query::default()
         }
+    }
+
+    #[test]
+    fn a_renamed_potential_takes_the_drive_supply_statement_along() {
+        const KEY: &str = novo_wiring::edit::SUPPLY_STATEMENT_KEY;
+        let mut doc = Document::new(Project::new("P"));
+        let (device, _) = doc
+            .transact("draw", |tx| {
+                let device = tx.add_device(DeviceTag::parse("-U21").unwrap(), "")?;
+                tx.update::<Device>(device, |d| {
+                    let list = Value::Text("24V.U21, DRIVE_24V".into());
+                    d.properties.insert(KEY.to_owned(), list);
+                })?;
+                tx.add_potential("24V.U21", novo_core::PotentialKind::Signal)?;
+                Ok(device)
+            })
+            .unwrap();
+        let hits: Vec<Hit> = plan(doc.project(), &query("24V.U21", "24V.T1"))
+            .into_iter()
+            .filter(|h| h.kind == Kind::Potential)
+            .collect();
+        assert_eq!(hits.len(), 1);
+        doc.transact("replace", |tx| apply(tx, &hits)).unwrap();
+        assert_eq!(
+            doc.project().device(device).unwrap().properties.get(KEY),
+            Some(&Value::Text("24V.T1, DRIVE_24V".into()))
+        );
     }
 
     #[test]

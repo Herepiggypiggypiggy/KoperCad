@@ -216,6 +216,7 @@ fn every_drives_own_24v_is_stated_on_the_drive() {
             .collect();
         assert!(!drawn.is_empty(), "{id}");
         assert_eq!(stated, drawn, "{id}");
+        assert_eq!(novo_sim::own_supply_problems(&project), [], "{id}");
     }
 }
 

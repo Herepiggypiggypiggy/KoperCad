@@ -388,3 +388,26 @@ fn the_control_supplies_of_configured_cranes_follow_the_main_switch() {
         }
     }
 }
+
+#[test]
+fn a_generated_crane_states_the_24v_its_drives_make() {
+    let mut with_drives = answers(vec![]);
+    with_drives["values"]["drive.bridge.kind"] = json!("vfd");
+    with_drives["values"]["drive.hoist.kind"] = json!("vfd");
+    let p = generate(with_drives).unwrap();
+    assert!(
+        p.texts.wiring.contains("DRIVE_24V"),
+        "the drives feed their own inputs"
+    );
+    let stating: Vec<&str> = p
+        .texts
+        .devices
+        .split("[[device]]")
+        .filter(|d| d.contains("\"own_supply\" = \"DRIVE_24V\""))
+        .collect();
+    assert!(!stating.is_empty(), "{}", p.texts.devices);
+    for d in stating {
+        assert!(d.contains("drive.vfd"), "only drives state it: {d}");
+    }
+    p.texts.parse().unwrap();
+}

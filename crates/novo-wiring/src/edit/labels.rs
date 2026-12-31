@@ -1,5 +1,7 @@
 //! Renaming, potentials by name, and finding what is under a point.
 
+use novo_core::Value;
+
 use super::*;
 use crate::potential_menu::{chips, new_spec};
 
@@ -119,6 +121,44 @@ pub fn find_or_add_potential(
         tx.update::<novo_core::Potential>(id, |p| p.voltage = voltage)?;
     }
     Ok(id)
+}
+
+/// Device property in which a frequency drive lists the supplies it makes itself, by potential
+/// name (`novo_sim::OWN_SUPPLY_KEY`).
+pub const SUPPLY_STATEMENT_KEY: &str = "own_supply";
+
+/// Renames a potential. A device statement that names it follows, unless another potential
+/// still has the old name.
+pub fn rename_potential(tx: &mut Tx<'_>, id: PotentialId, name: &str) -> Result<()> {
+    let Some(old) = tx.project().potential(id).map(|p| p.name.clone()) else {
+        return Ok(());
+    };
+    tx.update::<novo_core::Potential>(id, |p| name.clone_into(&mut p.name))?;
+    if old == name || tx.project().potentials().any(|p| p.name == old) {
+        return Ok(());
+    }
+    let follow: Vec<(DeviceId, String)> = tx
+        .project()
+        .devices()
+        .filter_map(|d| match d.properties.get(SUPPLY_STATEMENT_KEY) {
+            Some(Value::Text(list)) if list.split(',').any(|n| n.trim() == old) => {
+                let renamed: Vec<&str> = list
+                    .split(',')
+                    .map(str::trim)
+                    .map(|n| if n == old { name } else { n })
+                    .collect();
+                Some((d.id, renamed.join(", ")))
+            }
+            _ => None,
+        })
+        .collect();
+    for (device, list) in follow {
+        tx.update::<novo_core::Device>(device, |d| {
+            d.properties
+                .insert(SUPPLY_STATEMENT_KEY.to_owned(), Value::Text(list));
+        })?;
+    }
+    Ok(())
 }
 
 /// Renames a device after checking the new tag, so a refused rename never

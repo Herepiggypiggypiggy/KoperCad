@@ -64,7 +64,7 @@ pub use loads::{is_load, loads_on};
 
 use std::collections::{HashSet, VecDeque};
 
-use novo_core::{Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
+use novo_core::{DeviceId, Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
 
 /// Which switched poles are closed: `(symbol, group index into
 /// `SymbolInstance::pass_through`)`. Everything not listed is open, so the
@@ -199,7 +199,8 @@ pub(crate) struct Wiring {
 #[derive(Debug)]
 struct DriveSupply {
     potential: PotentialId,
-    drives: Vec<novo_core::SymbolId>,
+    /// The mains input nets of each drive that states the supply as its own.
+    mains: Vec<Vec<usize>>,
 }
 
 /// Device property of a frequency drive: the supplies it makes itself (its own 24 V), as
@@ -211,7 +212,7 @@ impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
-        let drive_supplies = drive_supplies(project, &gates);
+        let drive_supplies = drive_supplies(project, netlist, &gates);
         Self {
             gates,
             outlets,
@@ -252,16 +253,12 @@ fn settle_supplies(
     } = wiring;
     // The drives' own supplies that are missing, judged by the last solution (`None`: none yet).
     let gone = |last: Option<&Solution>| -> std::collections::BTreeSet<PotentialId> {
-        let powered = |drive: &novo_core::SymbolId| {
-            last.is_some_and(|s| {
-                gates.iter().any(|g| {
-                    g.symbol == *drive && g.inputs.iter().all(|&n| !matches!(s.nets[n], Live::Dead))
-                })
-            })
+        let powered = |inputs: &Vec<usize>| {
+            last.is_some_and(|s| inputs.iter().all(|&n| !matches!(s.nets[n], Live::Dead)))
         };
         drive_supplies
             .iter()
-            .filter(|d| !d.drives.iter().any(powered))
+            .filter(|d| !d.mains.iter().any(powered))
             .map(|d| d.potential)
             .collect()
     };
@@ -397,35 +394,120 @@ fn run_command_nets(
         .collect()
 }
 
-/// The DC supplies that the project states a frequency drive makes itself. A drive with no
-/// wired input is not in `gates` and takes nothing away.
-fn drive_supplies(project: &Project, gates: &[Gate]) -> Vec<DriveSupply> {
-    let owners: Vec<(novo_core::SymbolId, &str)> = gates
-        .iter()
-        .filter(|g| g.drive)
-        .filter_map(|g| {
-            let device = project.symbol(g.symbol)?.device()?;
-            match project.device(device)?.properties.get(OWN_SUPPLY_KEY) {
-                Some(novo_core::Value::Text(names)) => Some((g.symbol, names.as_str())),
-                _ => None,
-            }
+/// The supplies that the project states a frequency drive makes itself. A drive with no wired
+/// mains takes nothing away. The potential is taken by its name whatever kind it has (only a
+/// neutral or protective conductor is never a supply a drive makes).
+fn drive_supplies(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Vec<DriveSupply> {
+    let owners: Vec<(Vec<usize>, &str)> = project
+        .symbols()
+        .filter_map(|s| {
+            let names = stated_supplies(project, s.device()?)?;
+            let mains = drive_mains(project, netlist, gates, s.id)?;
+            Some((mains, names))
         })
         .collect();
     project
         .potentials()
-        .filter(|p| p.kind == novo_core::PotentialKind::DcPositive)
+        .filter(|p| can_be_own_supply(p.kind))
         .filter_map(|p| {
-            let drives: Vec<novo_core::SymbolId> = owners
+            let mains: Vec<Vec<usize>> = owners
                 .iter()
                 .filter(|(_, names)| names.split(',').any(|n| n.trim() == p.name))
-                .map(|(s, _)| *s)
+                .map(|(m, _)| m.clone())
                 .collect();
-            (!drives.is_empty()).then_some(DriveSupply {
+            (!mains.is_empty()).then_some(DriveSupply {
                 potential: p.id,
-                drives,
+                mains,
             })
         })
         .collect()
+}
+
+/// The text of a device's [`OWN_SUPPLY_KEY`] statement.
+fn stated_supplies(project: &Project, device: DeviceId) -> Option<&str> {
+    match project.device(device)?.properties.get(OWN_SUPPLY_KEY) {
+        Some(novo_core::Value::Text(names)) => Some(names.as_str()),
+        _ => None,
+    }
+}
+
+fn can_be_own_supply(kind: novo_core::PotentialKind) -> bool {
+    use novo_core::PotentialKind::{Neutral, Pen, ProtectiveEarth};
+    !matches!(kind, Neutral | ProtectiveEarth | Pen)
+}
+
+/// The wired mains nets of a symbol that is a frequency drive: a drive symbol, or the module box
+/// with mains pins that the crane configurator draws for one. `None` for anything else.
+fn drive_mains(
+    project: &Project,
+    netlist: &Netlist,
+    gates: &[Gate],
+    symbol: novo_core::SymbolId,
+) -> Option<Vec<usize>> {
+    if let Some(gate) = gates.iter().find(|g| g.drive && g.symbol == symbol) {
+        return Some(gate.inputs.clone());
+    }
+    let instance = project.symbol(symbol)?;
+    if !instance.symbol.0.contains("/modules/drive_vfd_brake") {
+        return None;
+    }
+    let mains: Vec<usize> = ["L1", "L2", "L3"]
+        .iter()
+        .filter_map(|id| instance.pins.iter().position(|p| p.name == *id))
+        .filter_map(|i| u16::try_from(i).ok())
+        .filter_map(|i| netlist.net_of(Endpoint::pin(symbol, i)))
+        .map(|n| n.0 as usize)
+        .filter(|&n| {
+            netlist.nets()[n].endpoints.iter().any(|e| match e {
+                Endpoint::Pin { symbol: s, .. } => *s != symbol,
+                _ => true,
+            })
+        })
+        .collect();
+    (!mains.is_empty()).then_some(mains)
+}
+
+/// Why an [`OWN_SUPPLY_KEY`] statement, or a part of it, takes nothing away.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OwnSupplyProblem {
+    /// A listed name is no supply of this project.
+    UnknownName(String),
+    /// The device is not a frequency drive with its mains wired.
+    NotADrive,
+}
+
+/// The [`OWN_SUPPLY_KEY`] statements that the simulation cannot follow, per device.
+#[must_use]
+pub fn own_supply_problems(project: &Project) -> Vec<(DeviceId, OwnSupplyProblem)> {
+    let stated: Vec<(DeviceId, &str)> = project
+        .devices()
+        .filter_map(|d| Some((d.id, stated_supplies(project, d.id)?)))
+        .collect();
+    if stated.is_empty() {
+        return Vec::new();
+    }
+    let netlist = project.netlist();
+    let gates = converter_gates(project, &netlist);
+    let mut out = Vec::new();
+    for (device, names) in stated {
+        let drive = project
+            .symbols_of_device(device)
+            .iter()
+            .any(|s| drive_mains(project, &netlist, &gates, s.id).is_some());
+        if !drive {
+            out.push((device, OwnSupplyProblem::NotADrive));
+            continue;
+        }
+        for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+            if !project
+                .potentials()
+                .any(|p| p.name == name && can_be_own_supply(p.kind))
+            {
+                out.push((device, OwnSupplyProblem::UnknownName(name.to_owned())));
+            }
+        }
+    }
+    out
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired

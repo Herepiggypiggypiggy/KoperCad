@@ -327,6 +327,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::SourceInterlock,
         // Needs a safety relay; see tests/safety_dead_output.
         ProblemKind::DeadSafetyOutput,
+        // Needs a drive's own-supply statement; see tests/own_supply.
+        ProblemKind::OwnSupplyIgnored,
         // Needs an incoming rating stated in the project; see tests/incoming_supply.
         ProblemKind::IncomingSupply,
         ProblemKind::SafetyLevelNotMet,

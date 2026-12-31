@@ -83,6 +83,7 @@
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`DeadSafetyOutput`](ProblemKind::DeadSafetyOutput) | warning | A contactor or relay driven by a safety relay with no contact connected in any circuit: the stop switches nothing through it (`safety_dead_output`) |
+//! | [`OwnSupplyIgnored`](ProblemKind::OwnSupplyIgnored) | warning | A drive's own-supply statement names no supply of the project, or sits on a device that is not a drive with wired mains: the simulation ignores it (`own_supply`) |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
@@ -157,6 +158,7 @@ mod incoming_supply;
 mod more_rules;
 pub mod motor_start;
 mod net_shorts;
+mod own_supply;
 mod physical;
 mod pin_names;
 pub mod plan;
@@ -440,6 +442,9 @@ pub enum ProblemKind {
     /// A contactor or relay that a safety relay drives but none of whose contacts is connected
     /// in any circuit: the stop switches nothing through it (`safety_dead_output`).
     DeadSafetyOutput,
+    /// A device states supplies it makes itself, but a name is no supply of the project or the
+    /// device is not a drive with wired mains, so the simulation ignores it (`own_supply`).
+    OwnSupplyIgnored,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -527,7 +532,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 99] = [
+    pub const ALL: [ProblemKind; 100] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -626,6 +631,7 @@ impl ProblemKind {
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
         ProblemKind::DeadSafetyOutput,
+        ProblemKind::OwnSupplyIgnored,
         ProblemKind::IncomingSupply,
     ];
 
@@ -717,6 +723,7 @@ impl ProblemKind {
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
             | ProblemKind::DeadSafetyOutput
+            | ProblemKind::OwnSupplyIgnored
             | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
@@ -768,6 +775,7 @@ impl ProblemKind {
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
             ProblemKind::DeadSafetyOutput => "Safety output does nothing",
+            ProblemKind::OwnSupplyIgnored => "Own supply not followed",
             ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
@@ -873,6 +881,7 @@ impl ProblemKind {
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
             ProblemKind::DeadSafetyOutput => "check.dead_safety_output",
+            ProblemKind::OwnSupplyIgnored => "check.own_supply",
             ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
@@ -1093,6 +1102,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     net_shorts::run(&cx, netlist, &mut problems);
     source_interlock::run(&cx, netlist, &mut problems);
     safety_dead_output::run(&cx, netlist, &mut problems);
+    own_supply::run(&cx, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
