@@ -298,9 +298,6 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         if gen_btn.clicked() {
             acts.generate_preview = true;
         }
-        if let Some(n) = &win.notice {
-            ui.colored_label(p.text_secondary, n);
-        }
     });
     preview_banner(ui, win, acts);
     let h = (ui.available_height() - 4.0).max(280.0);

@@ -102,7 +102,8 @@ wait 5
 key Ctrl+A
 text Incoming supply
 wait 10
-click 110 263
+# The fourth row is the filler's own panel; the first three are the site's other sets.
+click 110 350
 wait 20
 shot panel-incoming
 click_text Pages
