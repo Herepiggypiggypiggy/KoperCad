@@ -985,7 +985,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
     row("sim.training_plant", d(&drawn::PLC), "Training plants"),
-    row("sim.factory", p(icons::FACTORY), "Factory builder"),
+    row("sim.factory", d(&drawn::SUITE_FACTORY), "Factory builder"),
     row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row(
         "sim.filter_plant",
@@ -1491,7 +1491,7 @@ mod tests {
     fn the_drawn_icons_are_used_for_the_electrical_commands() {
         let drawn_rows = TABLE.iter().filter(|r| r.glyph.is_drawn()).count();
         assert!(drawn_rows >= 60, "{drawn_rows} rows use a drawn icon");
-        // 29 of the 40 icons are the picture of at least one command.
+        // 30 of the 44 icons are the picture of at least one command.
         let used: HashSet<_> = TABLE
             .iter()
             .filter_map(|r| match r.glyph {
@@ -1504,7 +1504,8 @@ mod tests {
             .map(|i| i.name)
             .filter(|n| !used.contains(n))
             .collect();
-        // The rest are parts, not commands: the place palette's categories (V5).
+        // The rest are parts and suite marks, not commands: the place palette's categories
+        // (V5) and the marks the suite windows paint themselves.
         assert_eq!(
             unused,
             [
@@ -1518,7 +1519,10 @@ mod tests {
                 "lamp",
                 "transformer",
                 "sensor",
-                "potential"
+                "potential",
+                "suite-plc",
+                "suite-conveyor",
+                "suite-crane"
             ]
         );
     }

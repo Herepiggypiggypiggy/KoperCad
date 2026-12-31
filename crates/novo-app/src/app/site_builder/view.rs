@@ -192,12 +192,26 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         .iter()
         .filter(|f| f.severity != Severity::Info)
         .count();
-    kit::step_bar(
-        ui,
-        &kit::SUITE_STEPS,
-        &mut win.step,
-        &[None, None, Some(todo)],
-    );
+    ui.horizontal(|ui| {
+        kit::step_bar(
+            ui,
+            &kit::SUITE_STEPS,
+            &mut win.step,
+            &[None, None, Some(todo)],
+        );
+        // On every step: the window that opens full from the Start screen can be made small.
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let fill = if win.full {
+                "Small window"
+            } else {
+                "Fill window"
+            };
+            if ui.button(fill).clicked() {
+                win.full = !win.full;
+                win.fitted = false;
+            }
+        });
+    });
     ui.separator();
     match win.step {
         0 => start::show(ui, win, acts),
@@ -246,7 +260,15 @@ fn deliver(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
 }
 
 fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
+        let (mark, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
+        novo_theme::drawn::paint(
+            ui.painter(),
+            mark,
+            &novo_theme::drawn::SUITE_FACTORY,
+            p.accent,
+        );
         ui.label(egui::RichText::new(&win.site.name).strong());
         ui.label(format!(
             "{}, {}, {}",

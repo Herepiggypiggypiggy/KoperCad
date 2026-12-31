@@ -537,6 +537,7 @@ mod tests {
             "outputs_12",
             "outputs_16",
             "ats_3p",
+            "light_curtain_rx",
         ];
         let mut wrong = Vec::new();
         for def in library.iter() {

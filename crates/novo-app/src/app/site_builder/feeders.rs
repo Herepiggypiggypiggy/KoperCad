@@ -78,7 +78,7 @@ fn board_of<'a>(site: &'a Site, ratings: &Ratings, inst: &Instance) -> Option<&'
         .or_else(|| site.instances.values().find(|i| feeds_others(i)))
 }
 
-fn run_length(from: Option<&Instance>, to: &Instance) -> f64 {
+pub(super) fn run_length(from: Option<&Instance>, to: &Instance) -> f64 {
     let Some(from) = from else {
         return 20.0;
     };

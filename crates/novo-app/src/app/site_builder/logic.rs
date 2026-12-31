@@ -9,6 +9,7 @@ use novo_core::{
     AnyId, DeviceTag, Document, Page, PageId, Point, Result as CoreResult, TextContent,
     TextPlacement, Tx, Value,
 };
+use novo_examples::lineup::MachinePanel;
 use novo_site::interface::{CurrentKind, Direction, ModuleDescriptor, Port, PortSpec};
 use novo_site::matcher::{Code, Verdict, connect};
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
@@ -22,6 +23,7 @@ use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
 use super::machine;
+use super::panels;
 use super::replace;
 
 /// One machine type the palette offers.
@@ -322,7 +324,7 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
 /// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
-    if machine::draws(inst) {
+    if machine::draws(inst) || panels::draws_panel(g) {
         return None;
     }
     if machine::runnable(g) {
@@ -386,6 +388,16 @@ pub(in crate::app) fn all_findings(
     let mut out = findings(site, plan);
     out.extend(link_findings(site, ratings));
     out.extend(open_signal_findings(site, plan, ratings));
+    out.extend(
+        super::panels::left_out(site, ratings)
+            .into_iter()
+            .map(|message| Finding {
+                code: "SB-10",
+                severity: novo_site::model::Severity::Warning,
+                message,
+                basis: "What the machine's descriptor asks for, against what the interface panel draws",
+            }),
+    );
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     out
 }
@@ -768,6 +780,8 @@ pub(in crate::app) struct MachineWork {
     pub(super) generator: String,
     wizard: BTreeMap<String, String>,
     structure: DeviceTag,
+    /// Set for a bought-in machine, which is drawn as its interface panel.
+    panel: Option<MachinePanel>,
 }
 
 /// Each drawn machine's project and the structure it goes under.
@@ -779,6 +793,7 @@ pub(in crate::app) fn machine_work(
     site: &Site,
     plan: &Plan,
     redrawn: &[(Owner, String)],
+    panels: &BTreeMap<InstanceId, MachinePanel>,
 ) -> Vec<MachineWork> {
     plan.entries
         .iter()
@@ -796,6 +811,7 @@ pub(in crate::app) fn machine_work(
                 generator: inst.wizard.get("generator")?.clone(),
                 wizard: machine::wizard(site, inst),
                 structure: machine::structure(site, inst),
+                panel: panels.get(&id).cloned(),
             })
         })
         .collect()
@@ -812,8 +828,11 @@ pub(in crate::app) fn draw(
         if !go_on(done, &w.name) {
             return Err("Cancelled".into());
         }
-        let doc =
-            machine::build(&w.generator, &w.wizard).map_err(|why| format!("{}: {why}", w.name))?;
+        let built = match &w.panel {
+            Some(p) => panels::build(p),
+            None => machine::build(&w.generator, &w.wizard),
+        };
+        let doc = built.map_err(|why| format!("{}: {why}", w.name))?;
         out.insert(w.id, (doc, w.structure.clone()));
     }
     Ok(out)
@@ -823,7 +842,8 @@ pub(in crate::app) fn draw(
 /// that fails leaves the project untouched.
 #[cfg(test)]
 pub(in crate::app) fn build_projects(site: &Site, plan: &Plan) -> Result<Built, String> {
-    draw(&machine_work(site, plan, &[]), |_, _| true)
+    let panels = panels::plan(site, &ratings(None));
+    draw(&machine_work(site, plan, &[], &panels), |_, _| true)
 }
 
 impl PageGen {

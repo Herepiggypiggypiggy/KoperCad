@@ -228,6 +228,8 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
         || name.starts_with("emergency_stop_")
         // The crane's limit switch module: its two drawn break contacts.
         || name == "limit_switch_2c"
+        // A light curtain's receiver drives its outputs while the field is clear.
+        || name == "light_curtain_rx"
     {
         Rest::Closed
     } else {

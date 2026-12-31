@@ -157,7 +157,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "place machines",
             "plant layout",
         ],
-        Needs::Project,
+        Needs::Nothing,
     ),
     cmd(
         "sim.cogs",

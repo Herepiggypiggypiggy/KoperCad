@@ -36,7 +36,10 @@ graphics = [
   { kind = "polyline", points = [[-6, 14.8], [-4, 16], [-6, 17.2]] },
 ]
 
+# In Live the two outputs carry the supply while the field is clear; operating it interrupts the field.
+# Live does not sense the receiver's own supply: the outputs stay on with M left unconnected.
 [behavior]
-kind = "load"
-type = "light_curtain"
-poles = [["L+", "M"]]
+kind = "contact"
+normally = "closed"
+common = "L+"
+poles = [["L+", "OSSD1"], ["L+", "OSSD2"]]

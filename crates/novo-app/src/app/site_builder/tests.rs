@@ -1125,6 +1125,102 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
     }
 }
 
+#[test]
+fn a_packaging_machine_gets_an_interface_panel_drawn() {
+    let mut site = Site::new("Plant");
+    let kit = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+        "../../../../../addons/conveyor-kit/pack/data/modules/packaging.palletiser.module.toml"
+    ))
+    .unwrap();
+    let id = place(&mut site, &entry_of(&kit), 2000.0, 2000.0, 500.0).unwrap();
+    site.instances
+        .get_mut(&id)
+        .unwrap()
+        .wizard
+        .insert("generator".to_owned(), "generate.packaging_cell".to_owned());
+    let ratings = novo_site::report::ratings_of([kit.clone()]);
+    let panels = super::panels::plan(&site, &ratings);
+    let p = &panels[&id];
+    assert!(p.emergency_stop && p.light_curtain);
+    assert!(
+        p.signals
+            .iter()
+            .any(|s| s.name == "Run command" && !s.from_machine)
+    );
+    super::panels::build(p).unwrap();
+    assert!(generator_note(&site.instances[&id]).is_none());
+}
+
+#[test]
+fn every_packaging_module_of_the_conveyor_kit_has_a_panel_that_builds() {
+    for text in [
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-water.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-oil.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-drum.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-ibc.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.labeller.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.case-packer.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.palletiser.module.toml"
+        ),
+    ] {
+        let kit = novo_site::interface::ModuleDescriptor::from_toml(text).unwrap();
+        let name = kit.module.name.clone();
+        let mut site = Site::new("Plant");
+        let id = place(&mut site, &entry_of(&kit), 2000.0, 2000.0, 500.0).unwrap();
+        site.instances
+            .get_mut(&id)
+            .unwrap()
+            .wizard
+            .insert("generator".to_owned(), "generate.packaging_cell".to_owned());
+        let ratings = novo_site::report::ratings_of([kit.clone()]);
+        let panels = super::panels::plan(&site, &ratings);
+        let p = panels
+            .get(&id)
+            .unwrap_or_else(|| panic!("{name}: no panel"));
+        // Every signal and safety port is on a page, or named as not drawn.
+        for port in &kit.ports {
+            use novo_site::interface::{PortSpec, SafetyFunction, SignalForm};
+            let on_a_page = match &port.spec {
+                PortSpec::Signal(spec) => p
+                    .signals
+                    .iter()
+                    .any(|s| s.name == port.name && s.analog == (spec.form == SignalForm::Analog)),
+                PortSpec::Interlock(_) => p.signals.iter().any(|s| s.name == port.name),
+                PortSpec::Safety(spec) => match spec.function {
+                    SafetyFunction::EStop => p.emergency_stop,
+                    SafetyFunction::LightCurtain => p.light_curtain,
+                    SafetyFunction::GuardDoor => p.guard_door,
+                    _ => false,
+                },
+                _ => continue,
+            };
+            let named = p.left_out.iter().any(|l| l.starts_with(&port.name));
+            assert!(on_a_page || named, "{name}: {} is dropped", port.name);
+        }
+        let doc = super::panels::build(p).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let warnings: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.severity != novo_checks::Severity::Info)
+            .map(|p| p.message)
+            .filter(|m| !m.ends_with("K5: S11, S21 not connected"))
+            .collect();
+        assert_eq!(warnings, Vec::<String>::new(), "{name}");
+    }
+}
+
 /// PW-B-154: the board's 24 V control supply into a pump's mains supply was taken without a word.
 #[test]
 fn a_supply_link_that_cannot_work_is_an_error() {
@@ -1318,7 +1414,7 @@ fn a_machine_that_cannot_be_drawn_stops_generate_with_its_name() {
         .unwrap();
     let (want, _) = desired(&site);
     let plan = novo_site::model::store::plan(doc.project(), &want, &scope(&site)).unwrap();
-    let mut work = machine_work(&site, &plan, &[]);
+    let mut work = machine_work(&site, &plan, &[], &Default::default());
     assert_eq!(work.len(), 1);
     work[0].generator = "generate.nothing_here".into();
     let why = draw(&work, |_, _| true).err().unwrap();
