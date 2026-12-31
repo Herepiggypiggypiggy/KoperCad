@@ -138,3 +138,66 @@ fn a_part_without_the_figures_is_said_to_be_unchecked() {
         "{notes:?}"
     );
 }
+
+/// An overload relay or motor protection breaker is set, not fixed: a part that carries only a
+/// rated current does not say what its dial can reach.
+#[test]
+fn an_adjustable_device_without_a_setting_range_is_unchecked_not_wrong() {
+    let (mut doc, ms) = case(&[("rated_current_a", 10.0)], 8.5);
+    let relay = doc
+        .project()
+        .symbols()
+        .find(|s| s.symbol.0.contains("overload_relay"))
+        .expect("the starter's relay")
+        .clone();
+    let SymbolRole::Device { device, .. } = relay.role else {
+        panic!("a device");
+    };
+    let part = doc.project().device(ms.f1).unwrap().parts[0];
+    doc.transact("Relay", |tx| {
+        tx.update::<Device>(device, |d| d.parts.clear())?;
+        tx.assign_part(device, part)?;
+        tx.set_property(device, "setting_a", Some(8.5.into()))
+    })
+    .unwrap();
+    let found: Vec<Problem> = findings(&doc)
+        .into_iter()
+        .filter(|p| {
+            p.message
+                .contains(&doc.project().device(device).unwrap().tag.to_string())
+        })
+        .collect();
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].severity, Severity::Info);
+    assert!(
+        found[0].message.contains("cannot be checked"),
+        "{}",
+        found[0].message
+    );
+}
+
+/// A holder is rated above the link in it, whichever of the two is listed first: the link's
+/// rating is the fuse's.
+#[test]
+fn a_fuse_takes_the_rating_of_its_link_not_of_its_holder() {
+    for (stated, problems) in [(16.0, 0), (32.0, 1)] {
+        let (mut doc, ms) = case(&[("rated_current_a", 32.0)], stated);
+        doc.transact("Link", |tx| {
+            let link = tx.add_part("Maker", "Link-16")?;
+            tx.update::<Part>(link, |p| {
+                p.properties.insert("rated_current_a".into(), 16.0.into());
+            })?;
+            tx.assign_part(ms.f1, link)
+        })
+        .unwrap();
+        let found = findings(&doc);
+        assert_eq!(found.len(), problems, "{stated}: {found:?}");
+        if let Some(problem) = found.first() {
+            assert!(
+                problem.message.contains("Maker Link-16"),
+                "{}",
+                problem.message
+            );
+        }
+    }
+}

@@ -637,7 +637,7 @@ pub(crate) fn protects_against_overload(symbol: &SymbolInstance) -> bool {
 
 /// A protective device set within a range (overload relay, motor
 /// protection breaker), whose rated current is the top of that range.
-fn is_adjustable(symbol: &SymbolInstance) -> bool {
+pub(crate) fn is_adjustable(symbol: &SymbolInstance) -> bool {
     let key = symbol.symbol.0.as_str();
     let name = key.rsplit('/').next().unwrap_or_default();
     name.starts_with("overload_relay") || name.starts_with("motor_protection_breaker")

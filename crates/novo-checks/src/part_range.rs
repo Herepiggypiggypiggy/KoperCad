@@ -5,7 +5,7 @@
 use novo_core::{DeviceId, Project, SymbolRole, Value};
 
 use crate::calc_checks::{SETTING_MAX_A, SETTING_MIN_A, is_estimate};
-use crate::checks::protects_against_overload;
+use crate::checks::{is_adjustable, protects_against_overload};
 use crate::{Context, Problem, ProblemKind, Severity};
 
 const RATED_CURRENT_A: &str = "rated_current_a";
@@ -56,7 +56,21 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
             num(*bad)
         )));
     }
-    if let Some((rated, part)) = figure(RATED_CURRENT_A) {
+    // A relay or breaker with a dial is not fixed at the one current its part states.
+    let adjustable = project.symbols().any(|s| {
+        matches!(s.role, SymbolRole::Device { device: of, .. } if of == device) && is_adjustable(s)
+    });
+    // A holder is rated above the link in it, so the lowest rating is the link's.
+    let rating = parts
+        .iter()
+        .filter_map(|p| {
+            Some((
+                crate::calc_checks::number(&p.properties, RATED_CURRENT_A)?,
+                *p,
+            ))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    if let Some((rated, part)) = rating.filter(|_| !adjustable) {
         let bad = stated.iter().find(|a| (**a - rated).abs() > 1e-9)?;
         return Some(PartFit::Outside(format!(
             "{tag}: {} A is stated, but its part {} is rated {} A: choose the part with the rating you need",
@@ -65,8 +79,13 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
             num(rated)
         )));
     }
+    let missing = if adjustable {
+        "no setting range"
+    } else {
+        "no rated current or setting range"
+    };
     Some(PartFit::Unknown(format!(
-        "{tag}: its part {} carries no rated current or setting range, so the {} A stated cannot be checked against it",
+        "{tag}: its part {} carries {missing}, so the {} A stated cannot be checked against it",
         name(first),
         num(stated[0])
     )))
