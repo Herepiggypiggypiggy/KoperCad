@@ -1257,6 +1257,11 @@ fn entry_keeps_the_pick(split: bool) {
     );
     assert_eq!(entries(&d), had + 1);
     assert_eq!(plate_pick(&d.app), before, "on a ring");
+    // A ring reaches no further than its hole and a few pixels.
+    d.app.cabinet.entries.selected = None;
+    frames(&mut d);
+    click(&mut d, ring.0 + 40.0, ring.1);
+    assert!(d.app.cabinet.entries.selected.is_none(), "beside the ring");
     // Away from the rings and the edge the click is the plate's, tab or no tab.
     let project = project_of(&d);
     let stored = novo_layout::model::load(project, enclosure).unwrap();
