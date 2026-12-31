@@ -2172,8 +2172,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                         .sum();
                     if unknown_kw > 0.0 {
                         text.push_str(&format!(
-                            "The motors of these feeders are not in the bus current above; {} kW of them is known (drives excluded).\n",
-                            format!("{unknown_kw:.1}")
+                            "The motors of these feeders are not in the bus current above; {unknown_kw:.1} kW of them is known (drives excluded).\n"
                         ));
                     } else {
                         text.push_str(
