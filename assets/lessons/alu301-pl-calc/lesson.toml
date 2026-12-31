@@ -71,10 +71,10 @@ id = "gap"
 title = "Read the gap"
 title_nl = "Lees het verschil"
 text = """
-The result line now says the achieved level against the required PL d, and NOT met. S2 serious injury, F1 rare exposure and P2 give required d. Look at the two block headers: the one that is lowest limits the function.
+The result line now says the achieved level against the required PL d, and NOT met. S2 serious injury, F1 rare exposure and P2 give required d. Look at the two block headers: the lowest one limits the function, and here both read PL c, so both would need work. This lesson raises the Sensor.
 """
 text_nl = """
-De resultaatregel zegt nu het bereikte niveau tegen het vereiste PL d, en NOT met. S2 ernstig letsel, F1 zeldzame blootstelling en P2 geven vereist d. Kijk naar de twee blokkoppen: de laagste beperkt de functie.
+De resultaatregel zegt nu het bereikte niveau tegen het vereiste PL d, en NOT met. S2 ernstig letsel, F1 zeldzame blootstelling en P2 geven vereist d. Kijk naar de twee blokkoppen: de laagste beperkt de functie, en hier staan beide op PL c, dus beide vragen werk. Deze les verbetert de Sensor.
 """
 how = [
   "Read the result line, then the headers of the Sensor and the Actuator block.",
@@ -123,8 +123,8 @@ pause = true
 id = "category-3"
 title = "Raise the Sensor to category 3"
 title_nl = "Verhoog de Sensor naar categorie 3"
-text = "Category 3 means a single fault does not lose the function: two channels that each can stop the machine. Set the Sensor category to 3."
-text_nl = "Categorie 3 betekent dat één fout de functie niet laat vervallen: twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3."
+text = "Category 3 means a single fault does not lose the function: two channels that each can stop the machine. Set the Sensor category to 3. Setting it here adds no channel: claim it only if the drawing has two channels that can each stop the machine."
+text_nl = "Categorie 3 betekent dat één fout de functie niet laat vervallen: twee kanalen die elk de machine kunnen stoppen. Zet de categorie van Sensor op 3. Dit hier instellen maakt geen tweede kanaal: claim het alleen als de tekening twee kanalen heeft die elk de machine kunnen stoppen."
 how = [
   "In the Sensor block, choose {ui:safety.sensor.category.3}.",
 ]
