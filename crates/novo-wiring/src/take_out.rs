@@ -7,7 +7,9 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{Endpoint, ModelError, Project, Result, SymbolId, Tx, Wire, WireId};
+use novo_core::{
+    Endpoint, ModelError, Project, Result, SymbolId, SymbolInstance, SymbolRole, Tx, Wire, WireId,
+};
 
 use crate::edit::{delete, tidy_junctions};
 
@@ -62,6 +64,11 @@ fn joined_around(project: &Project, symbol: SymbolId, a: u16, b: u16) -> bool {
                 }
             }
         }
+        if let Endpoint::Pin { symbol: at, .. } = end
+            && let Some(s) = project.symbol(at)
+        {
+            on.extend(same_name(project, s, symbol));
+        }
         for e in on {
             if e == goal {
                 return true;
@@ -72,6 +79,24 @@ fn joined_around(project: &Project, symbol: SymbolId, a: u16, b: u16) -> bool {
         }
     }
     false
+}
+
+/// The points that are one with those of `s` without a wire: the other symbols of the same supply,
+/// and the other interruption points of the same name.
+fn same_name(project: &Project, s: &SymbolInstance, but: SymbolId) -> Vec<Endpoint> {
+    project
+        .symbols()
+        .filter(|o| o.id != s.id && o.id != but)
+        .filter(|o| match (&s.role, &o.role) {
+            (
+                SymbolRole::PotentialFeed { potential: a },
+                SymbolRole::PotentialFeed { potential: b },
+            ) => a == b,
+            (SymbolRole::Interruption { name: a }, SymbolRole::Interruption { name: b }) => a == b,
+            _ => false,
+        })
+        .flat_map(|o| (0..o.pins.len()).map(|p| Endpoint::pin(o.id, p as u16)))
+        .collect()
 }
 
 /// Takes `symbols` out and joins the wires on both sides of each; how many wires were joined.
@@ -244,6 +269,48 @@ mod tests {
             .unwrap()
             .0;
         let e = doc.transact("out", |tx| take_out(tx, &[seal])).unwrap_err();
+        assert!(e.to_string().contains("parallel"), "{e}");
+    }
+
+    #[test]
+    fn a_seal_in_from_its_own_supply_symbol_is_not_replaced_by_a_wire() {
+        use crate::text_circuit::{draw_all, parse};
+        let c = Catalog::builtin();
+        let mut doc = Document::new(Project::new("P"));
+        let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let lines: Vec<Vec<_>> = [
+            "+24V, S1 pushbutton_no, K1 contactor coil, 0V",
+            "+24V, K1 no, 0V",
+        ]
+        .iter()
+        .map(|l| parse(doc.project(), &c, l))
+        .map(|l| l.into_iter().map(|p| p.1.unwrap()).collect())
+        .collect();
+        let drawn = doc
+            .transact("text", |tx| draw_all(tx, &c, page, &lines))
+            .unwrap()
+            .0;
+        let p = doc.project();
+        let find = |key: &str| {
+            *drawn
+                .iter()
+                .find(|&&s| p.symbol(s).is_some_and(|s| s.symbol.0.contains(key)))
+                .unwrap()
+        };
+        let [contact, coil] = [find("contacts/no"), find("coils/")];
+        // Its second point goes to A1 instead of the 0 V under it.
+        let below: Vec<WireId> = p.wires_at(Endpoint::pin(contact, 1)).collect();
+        let a1 = Endpoint::pin(coil, 0);
+        doc.transact("seal", |tx| {
+            for w in below {
+                tx.remove(w)?;
+            }
+            tx.connect(Endpoint::pin(contact, 1), a1)
+        })
+        .unwrap();
+        let e = doc
+            .transact("out", |tx| take_out(tx, &[contact]))
+            .unwrap_err();
         assert!(e.to_string().contains("parallel"), "{e}");
     }
 }

@@ -69,6 +69,14 @@ pub fn interlock(tx: &mut Tx<'_>, catalog: &Catalog, coils: [SymbolId; 2]) -> Re
             continue;
         }
         let wire = feeding(tx.project(), coil)?;
+        // Without both supplies drawn a contact in series cannot be told, and every press would
+        // draw one more.
+        let supplied =
+            |pin| !supplies(tx.project(), Endpoint::pin(coil, pin), &|_| false).is_empty();
+        if !(supplied(0) && supplied(1)) {
+            let tag = tag_of(tx.project(), coil)?;
+            return Err(refused(format!("draw the supplies of {tag} first")));
+        }
         let tag = tag_of(tx.project(), other)?;
         series::add(tx, catalog, wire, BREAK, &tag)?;
         drawn += 1;
@@ -165,6 +173,30 @@ mod tests {
             .unwrap()
             .0;
         assert_eq!(drawn, 2);
+    }
+
+    #[test]
+    fn coils_without_supplies_are_refused() {
+        let c = Catalog::builtin();
+        let mut doc = Document::new(Project::new("P"));
+        let page: PageId = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let circuits: Vec<Vec<Piece>> = [
+            "S1 pushbutton_no, K1 contactor coil",
+            "S2 pushbutton_no, K2 contactor coil",
+        ]
+        .iter()
+        .map(|l| parse(doc.project(), &c, l))
+        .map(|line| line.into_iter().map(|p| p.1.unwrap()).collect())
+        .collect();
+        let new = doc
+            .transact("text", |tx| draw_all(tx, &c, page, &circuits))
+            .unwrap()
+            .0;
+        let coils = pair(doc.project(), &c, &new).unwrap();
+        let e = doc
+            .transact("lock", |tx| interlock(tx, &c, coils))
+            .unwrap_err();
+        assert!(e.to_string().contains("draw the supplies"), "{e}");
     }
 
     #[test]
