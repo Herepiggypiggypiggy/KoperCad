@@ -13,7 +13,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=WTP+CAB-Q10"""
 12,1,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=WTP+CAB-Q16"""
 13,1,Generic,SD-3P-63A,SD-3P-63A,"Switch-disconnector 3 pole, 63 A, lockable handle",,"=""=WTP+CAB-Q0"""
-14,3,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",80,"=""=WTP-W11, =WTP-W12, =WTP-W13"""
+14,3,Lapp,00100654,"ÖLFLEX CLASSIC 100 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",80,"=""=WTP-W11, =WTP-W12, =WTP-W13"""
 15,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=WTP+CAB-G1"""
 16,15,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=WTP+CAB-X1:11U, =WTP+CAB-X1:11V, =WTP+CAB-X1:11W, =WTP+CAB-X1:12U, =WTP+CAB-X1:12V, =WTP+CAB-X1:12W, =WTP+CAB-X1:13U, =WTP+CAB-X1:13V, =WTP+CAB-X1:13W, =WTP+CAB-X1:14U, =WTP+CAB-X1:14V, =WTP+CAB-X1:14W, =WTP+CAB-X1:15U, =WTP+CAB-X1:15V, =WTP+CAB-X1:15W"
 17,7,Phoenix Contact,3044092,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=WTP+CAB-X1:11PE, =WTP+CAB-X1:12PE, =WTP+CAB-X1:13PE, =WTP+CAB-X1:14PE, =WTP+CAB-X1:14SH, =WTP+CAB-X1:15PE, =WTP+CAB-X1:15SH"""

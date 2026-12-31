@@ -65,7 +65,7 @@ const PART_TEXT: &[(&str, &str, &str)] = &[
         "UT 2,5-PE",
         "Protective earth terminal block 2.5 mm2",
     ),
-    ("1119304", "ÖLFLEX CLASSIC 110 4G1,5", "Motor cable 4G1.5"),
+    ("00100654", "ÖLFLEX CLASSIC 100 4G1,5", "Motor cable 4G1.5"),
 ];
 
 /// The polished pump starter, without generated pages.

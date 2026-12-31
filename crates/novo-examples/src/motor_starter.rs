@@ -518,7 +518,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
             })?;
         }
     }
-    let cable_part = tx.add_part("Lapp", "1119304")?;
+    let cable_part = tx.add_part("Lapp", "00100654")?;
     tx.update::<novo_core::Cable>(w1, |c| {
         c.part = Some(cable_part);
         c.length_m = Some(12.0);

@@ -40,7 +40,7 @@ fn bill_of_materials_groups_parts() {
     assert_eq!(
         rows(&bom, "parts"),
         strings(&[
-            &["1", "1", "Lapp", "1119304", "", "", "12", "=A1-W1"],
+            &["1", "1", "Lapp", "00100654", "", "", "12", "=A1-W1"],
             &[
                 "2",
                 "3",

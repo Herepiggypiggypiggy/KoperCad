@@ -9,7 +9,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 7,1,Generic,PLC-RIO-24VDC,PLC-RIO-24VDC,"PLC remote I/O station, 24 V DC, PROFINET ring",,"=""=A1+CAB-A3"""
 8,1,Generic,VFD-2K2-400V,VFD-2K2-400V,"Frequency converter 2.2 kW, 400 V, built-in EMC filter class C3",,"=""=A1+CAB-U1"""
 9,1,Generic,XMTR-4-20MA,XMTR-4-20MA,"Pressure transmitter, 2-wire 4 to 20 mA, 24 V DC loop",,"=""=A1+FLD-B1"""
-10,1,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",12,"=""=A1-W1"""
+10,1,Lapp,00100654,"ÖLFLEX CLASSIC 100 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",12,"=""=A1-W1"""
 11,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=A1+CAB-G1"""
 12,12,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=A1+CAB-X0:L, =A1+CAB-X0:L1, =A1+CAB-X0:L2, =A1+CAB-X0:L3, =A1+CAB-X1:1, =A1+CAB-X1:2, =A1+CAB-X1:3, =A1+CAB-X2:1, =A1+CAB-X2:2, =A1+CAB-X2:3, =A1+CAB-X3:1, =A1+CAB-X3:2"""
 13,1,Phoenix Contact,3044089,"UT 2,5 BU","Feed-through terminal block 2.5 mm², blue, for neutral conductors, screw connection",,"=""=A1+CAB-X0:N"""

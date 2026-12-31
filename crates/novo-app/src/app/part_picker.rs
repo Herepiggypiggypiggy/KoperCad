@@ -890,7 +890,12 @@ mod tests {
             rows.iter()
                 .all(|c| !catalog.get(&c.key).unwrap().cores().is_empty())
         );
-        assert_eq!(cable_candidates(&catalog, "olflex 4g1.5").len(), 1);
+        let mut found: Vec<String> = cable_candidates(&catalog, "olflex 4g1.5")
+            .into_iter()
+            .map(|c| c.title)
+            .collect();
+        found.sort();
+        assert_eq!(found, ["Lapp 00100654", "Lapp 1119304"]);
         let narrowed = cable_candidates(&catalog, "zzz-no-such-cable");
         assert!(narrowed.is_empty());
     }

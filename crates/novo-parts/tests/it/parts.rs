@@ -137,7 +137,7 @@ fn cable_part_names_cores_and_keeps_the_protective_conductor() {
         })
         .unwrap();
     let catalog = Catalog::starter();
-    let five = catalog.find("Lapp", "1119305").unwrap();
+    let five = catalog.find("Lapp", "00100664").unwrap();
     let command = assign_cable_part(doc.project(), cable, five);
     run(&mut doc, command);
     let names: Vec<String> = doc

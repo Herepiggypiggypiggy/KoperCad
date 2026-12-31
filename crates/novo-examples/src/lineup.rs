@@ -291,7 +291,7 @@ pub fn parts(key: &str) -> Option<Catalog> {
         "stop" => ("Siemens", "3SU1100-0AB20-1CA0"),
         "start" => ("Siemens", "3SU1100-0AB40-1BA0"),
         "lamp" => ("Generic", "GEN-LAMP-22-G"),
-        "cable_4g15" => ("Lapp", "1119304"),
+        "cable_4g15" => ("Lapp", "00100654"),
         "vfd_22" => ("Generic", "GEN-VFD-2K2"),
         "vfd_75" => ("Generic", "GEN-VFD-7K5"),
         _ => return None,

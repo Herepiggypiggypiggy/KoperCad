@@ -170,7 +170,7 @@ start_i = 0
 
 [[cable_part]]
 tag = "=A1-W1"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=A1-W0"
@@ -178,7 +178,7 @@ article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=A1-W1"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=A1+CAB-W2"

@@ -404,17 +404,31 @@
     },
     {
       "manufacturer": "Lapp", "order_number": "1119304", "type_number": "ÖLFLEX CLASSIC 110 4G1,5",
-      "description": "Control and power cable 4G1.5 mm², grey PVC jacket",
+      "description": "Control and power cable 4G1.5 mm², black numbered cores, grey PVC jacket",
       "letter_codes": ["W"], "keywords": ["cable", "4g1.5", "olflex", "motor cable"],
-      "data": { "cores": "BN,BK,GY,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 8.0 },
-      "sources": { "cores": "estimated", "core_cross_section_mm2": "estimated", "outer_diameter_mm": "estimated" }
+      "data": { "cores": "1,2,3,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 7.2 },
+      "sources": { "cores": "maker_datasheet", "core_cross_section_mm2": "maker_datasheet", "outer_diameter_mm": "maker_datasheet" }
     },
     {
       "manufacturer": "Lapp", "order_number": "1119305", "type_number": "ÖLFLEX CLASSIC 110 5G1,5",
+      "description": "Control and power cable 5G1.5 mm², black numbered cores, grey PVC jacket",
+      "letter_codes": ["W"], "keywords": ["cable", "5g1.5", "olflex", "motor cable"],
+      "data": { "cores": "1,2,3,4,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 8.1 },
+      "sources": { "cores": "maker_datasheet", "core_cross_section_mm2": "maker_datasheet", "outer_diameter_mm": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Lapp", "order_number": "00100654", "type_number": "ÖLFLEX CLASSIC 100 4G1,5",
+      "description": "Control and power cable 4G1.5 mm², grey PVC jacket",
+      "letter_codes": ["W"], "keywords": ["cable", "4g1.5", "olflex", "motor cable"],
+      "data": { "cores": "BN,BK,GY,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 7.2 },
+      "sources": { "cores": "maker_datasheet", "core_cross_section_mm2": "maker_datasheet", "outer_diameter_mm": "maker_datasheet" }
+    },
+    {
+      "manufacturer": "Lapp", "order_number": "00100664", "type_number": "ÖLFLEX CLASSIC 100 5G1,5",
       "description": "Control and power cable 5G1.5 mm², grey PVC jacket",
       "letter_codes": ["W"], "keywords": ["cable", "5g1.5", "olflex", "motor cable"],
-      "data": { "cores": "BU,BN,BK,GY,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 9.0 },
-      "sources": { "cores": "estimated", "core_cross_section_mm2": "estimated", "outer_diameter_mm": "estimated" }
+      "data": { "cores": "BU,BN,BK,GY,GNYE", "core_cross_section_mm2": 1.5, "outer_diameter_mm": 8.1 },
+      "sources": { "cores": "maker_datasheet", "core_cross_section_mm2": "maker_datasheet", "outer_diameter_mm": "maker_datasheet" }
     },
     {
       "manufacturer": "Phoenix Contact", "order_number": "3010013", "type_number": "UKH 95",
