@@ -1055,8 +1055,11 @@ pub(in crate::app) struct ThreeD {
     pub over: usize,
     /// Temperature outside it was made for. It always takes the full loss.
     pub ambient_c: f64,
-    /// False for a run that was stopped or has not converged.
+    /// False for a run that ended without converging.
     pub finished: bool,
+    /// The person pressed Cancel, so running it again can finish it. A run
+    /// that used up its own time or steps would only do the same again.
+    pub stopped: bool,
 }
 
 /// Why the 3D run counts differently from this list (B7-1102). Not for a list
@@ -1071,8 +1074,12 @@ pub(in crate::app) fn run_note(
     let same_day = (list.ambient_c - run.ambient_c).abs() < 0.05 && (list.duty - 1.0).abs() < 1e-6;
     // A stopped run's count says nothing about the estimate: it can still change.
     let why = if !run.finished {
-        "It was stopped before it settled, so its count can still change. Press Simulate to finish it."
-            .to_owned()
+        let next = if run.stopped {
+            "Press Simulate to finish it."
+        } else {
+            "See Notes on this run in the Heat panel."
+        };
+        format!("It ended before it settled, so its count can still change. {next}")
     } else if same_day {
         "This list is ranked by the simpler 2D estimate, so check a fix with Simulate.".to_owned()
     } else {

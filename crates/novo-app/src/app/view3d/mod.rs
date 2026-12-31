@@ -1722,6 +1722,10 @@ impl NovoApp {
                 // Not while a run is going on or its result is out of date: the
                 // same guard as the cooling advice comparison.
                 let current = crate::app::heat::sweep::three_d_rows(heat).is_some();
+                let stopped = heat
+                    .notice
+                    .as_deref()
+                    .is_some_and(|n| n.starts_with("Stopped"));
                 heat.whatif.run_over = heat.solution().filter(|_| current).map(|sol| {
                     let devices = sol.snapshot.devices.iter();
                     // By the margin, as the labels word it: an unfinished run
@@ -1733,6 +1737,7 @@ impl NovoApp {
                         over,
                         ambient_c: ambient,
                         finished: sol.snapshot.progress.converged,
+                        stopped,
                     }
                 });
                 heat.whatif.show(ui.ctx(), 2, now_key, ambient, at, room);

@@ -51,6 +51,6 @@ wait 25
 note step 8 ranked
 wait_s 90
 expect "3D run has 5 devices over"
-expect "stopped before it settled"
+expect "ended before it settled"
 shot ranked
 check_layout

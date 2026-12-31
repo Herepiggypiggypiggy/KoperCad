@@ -840,6 +840,7 @@ fn a_3d_run_that_counts_differently_is_said() {
             over,
             ambient_c: 35.0,
             finished,
+            stopped: true,
         })
     };
     assert_eq!(run_note(None, 1, day, false), None);
@@ -851,8 +852,18 @@ fn a_3d_run_that_counts_differently_is_said() {
         "The 3D run has 5 devices over. This list is ranked by the simpler 2D estimate, so check a fix with Simulate."
     );
     let note = run_note(run(5, false), 1, day, false).unwrap();
-    assert!(note.contains("stopped before it settled"), "{note}");
+    assert!(note.ends_with("Press Simulate to finish it."), "{note}");
     assert!(!note.contains("2D estimate"), "{note}");
+    let ran_out = Some(ThreeD {
+        over: 5,
+        ambient_c: 35.0,
+        finished: false,
+        stopped: false,
+    });
+    let note = run_note(ran_out, 1, day, false).unwrap();
+    assert!(note.contains("ended before it settled"), "{note}");
+    assert!(note.contains("Notes on this run"), "{note}");
+    assert!(!note.contains("Simulate"), "{note}");
     // Another duty or another day is the reason then, not the model.
     let note = run_note(run(5, true), 0, list(35.0, 0.5), false).unwrap();
     assert!(
