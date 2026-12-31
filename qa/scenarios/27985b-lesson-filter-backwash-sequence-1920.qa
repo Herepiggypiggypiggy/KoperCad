@@ -121,7 +121,9 @@ note step 10 service
 expect "Wait for the lamp"
 shot 10-service-card
 click_text "10×" Button
-wait 200
+# the step is ticked once the lamp is ready and the valve has opened
+wait_text "✓ Wait for the lamp" 90
+wait 20
 shot 10-service-after
 check_layout
 try click_text "Next"
@@ -131,7 +133,8 @@ expect "The filter gets dirty"
 shot 11-wash-card
 click_text "Nearly dirty filter" Button
 # the wash takes a while; Next stays grey until the step has ticked
-wait_s 45
+wait_text "✓ The filter gets dirty" 200
+wait 20
 shot 11-wash-after
 check_layout
 try click_text "Next"
@@ -140,7 +143,8 @@ note step 12 back
 expect "Rinse and go on"
 shot 12-back-card
 # the rinse takes longer than the wash
-wait_s 100
+wait_text "✓ Rinse and go on" 300
+wait 20
 shot 12-back-after
 check_layout
 try click_text "Next"
