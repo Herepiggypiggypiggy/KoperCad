@@ -17,6 +17,7 @@ use std::fmt::Write;
 use novo_core::{Netlist, Project, SymbolId, SymbolInstance};
 
 use crate::explain::{HandKind, hand_kind};
+use crate::recorder_trigger::Watch;
 use crate::timing::{DigitalChannel, Level, TimingDiagram};
 use crate::trace::Trace;
 use crate::{MotorRun, Settled, device_states, is_coil, is_load};
@@ -93,24 +94,10 @@ pub enum Edge {
     Either,
 }
 
-impl Edge {
-    fn matches(self, to: Level) -> bool {
-        match self {
-            Edge::Rise => to != Level::Low,
-            Edge::Fall => to == Level::Low,
-            Edge::Either => true,
-        }
-    }
-}
+pub use crate::recorder_trigger::{Condition, Trigger};
 
-/// Stop the recording `after` seconds past a change of one signal, the way a
-/// single shot on an oscilloscope keeps what happened around an event.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Trigger {
-    pub signal: SignalKey,
-    pub edge: Edge,
-    pub after: f64,
-}
+/// The most trigger marks kept.
+const MAX_MARKS: usize = 1000;
 
 #[derive(Debug, Clone, Default)]
 pub struct Recorder {
@@ -123,7 +110,10 @@ pub struct Recorder {
     /// Times where the recording was paused and taken up again.
     breaks: Vec<f64>,
     trigger: Option<Trigger>,
+    watch: Watch,
     fired: Option<f64>,
+    /// Where a trigger fired: the stop, or every mark.
+    marks: Vec<f64>,
 }
 
 impl Recorder {
@@ -155,6 +145,7 @@ impl Recorder {
                 self.breaks.push(self.now);
             }
             self.fired = None;
+            self.watch.reset();
         }
         self.paused = paused;
     }
@@ -176,14 +167,27 @@ impl Recorder {
         self.currents.get(&motor)
     }
 
-    pub fn trigger(&self) -> Option<Trigger> {
-        self.trigger
+    pub fn trigger(&self) -> Option<&Trigger> {
+        self.trigger.as_ref()
     }
 
-    /// Arms (or with `None` removes) the trigger.
+    /// Arms (or with `None` removes) the trigger. The marks of the trigger
+    /// before it go, so the chart and the count are about this one only.
     pub fn set_trigger(&mut self, trigger: Option<Trigger>) {
         self.trigger = trigger;
+        self.marks.clear();
+        self.watch.reset();
         self.fired = None;
+    }
+
+    /// What the armed trigger waits for was already true when it began watching.
+    pub fn already_true(&self) -> bool {
+        self.watch.held()
+    }
+
+    /// Where the trigger fired, oldest first.
+    pub fn marks(&self) -> &[f64] {
+        &self.marks
     }
 
     /// When the armed trigger last saw its change.
@@ -193,7 +197,7 @@ impl Recorder {
 
     /// Forgets the recording. The trigger stays armed.
     pub fn clear(&mut self) {
-        let trigger = self.trigger;
+        let trigger = self.trigger.take();
         *self = Self::default();
         self.trigger = trigger;
     }
@@ -273,18 +277,8 @@ impl Recorder {
             if let Some(symbol) = project.symbol(key.symbol) {
                 channel.name = signal_name(project, symbol, key.kind);
             }
-            let before = channel.edges.last().map(|e| e.1);
-            if before == Some(level) {
-                continue;
-            }
-            channel.set(t, level);
-            if before.is_some()
-                && self.fired.is_none()
-                && let Some(trigger) = self.trigger
-                && trigger.signal == key
-                && trigger.edge.matches(level)
-            {
-                self.fired = Some(t);
+            if channel.edges.last().map(|e| e.1) != Some(level) {
+                channel.set(t, level);
             }
         }
 
@@ -307,12 +301,47 @@ impl Recorder {
             }
         }
 
+        self.judge(t);
         self.trim();
-        if let (Some(at), Some(trigger)) = (self.fired, self.trigger)
+        if let (Some(at), Some(trigger)) = (self.fired, &self.trigger)
             && t >= at + trigger.after
         {
             // Single shot: the recording stands still until it is resumed.
             self.paused = true;
+        }
+    }
+
+    /// Lets the armed trigger see the sample at `t`.
+    fn judge(&mut self, t: f64) {
+        let Some(trigger) = &self.trigger else {
+            return;
+        };
+        // A stop that is running out its time is not fired again.
+        if self.fired.is_some() {
+            return;
+        }
+        let (signals, index, currents) = (&self.signals, &self.index, &self.currents);
+        let fires = self.watch.step(
+            trigger,
+            t,
+            |key| {
+                let &i = index.get(&key)?;
+                signals[i].channel.edges.last().map(|e| e.1)
+            },
+            // A trace no longer fed (its motor's power was cleared) has no current now.
+            |motor| {
+                let trace = currents.get(&motor).filter(|c| c.t.last() == Some(&t))?;
+                trace.v.last().copied()
+            },
+        );
+        if fires {
+            if trigger.stop {
+                self.fired = Some(t);
+            }
+            self.marks.push(t);
+            if self.marks.len() > MAX_MARKS {
+                self.marks.remove(0);
+            }
         }
     }
 
@@ -338,6 +367,7 @@ impl Recorder {
             }
         }
         self.breaks.retain(|&b| b >= start);
+        self.marks.retain(|&b| b >= start);
     }
 
     /// The recording as a timing diagram: the rows `keep` accepts, grouped and
@@ -405,8 +435,10 @@ pub fn to_csv(diagram: &TimingDiagram) -> String {
         }
         for a in &diagram.analog {
             // Sample and hold: the value of the last sample at or before `t`.
+            // A blank cell once the trace is no longer fed.
             let at = a.t.partition_point(|&x| x <= t + 1e-7);
-            match at.checked_sub(1) {
+            let fed = a.t.last().is_some_and(|&last| t <= last + 1e-6);
+            match at.checked_sub(1).filter(|_| fed) {
                 Some(i) => {
                     let _ = write!(out, ",{:.3}", a.v[i]);
                 }
@@ -487,4 +519,41 @@ fn natural(name: &str) -> Vec<(String, u64)> {
     }
     out.push((text, number.unwrap_or(0)));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_current_that_is_no_longer_fed_is_not_judged() {
+        let motor = SymbolId(9);
+        let mut rec = Recorder::default();
+        let mut trace = Trace::new("M1", "A");
+        trace.push(0.0, 10.0);
+        rec.currents.insert(motor, trace);
+        rec.set_trigger(Some(Trigger {
+            condition: Condition::Current {
+                motor,
+                above: true,
+                amps: 5.0,
+            },
+            count: 1,
+            after: 0.0,
+            stop: true,
+        }));
+        rec.judge(1.0);
+        assert!(!rec.watch.held());
+    }
+
+    #[test]
+    fn the_csv_leaves_a_current_blank_after_its_last_sample() {
+        let mut diagram = TimingDiagram::new(2.0);
+        let mut trace = Trace::new("M1", "A");
+        trace.push(0.0, 4.0);
+        trace.push(1.0, 4.0);
+        diagram.analog.push(trace);
+        let csv = to_csv(&diagram);
+        assert!(csv.ends_with("1.000000,4.000\n2.000000,\n"), "{csv}");
+    }
 }

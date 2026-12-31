@@ -24,6 +24,8 @@ enum CardAction {
     ConfirmRestart,
     CancelRestart,
     Close,
+    /// The level page with the lesson's course selected, from the finished card.
+    Overview,
     /// The Learn window, at this lesson's topic.
     Contents,
     Open(String),
@@ -35,6 +37,8 @@ enum CardAction {
     BackToMine,
     /// Back to a skipped step, from the Done card (B5-42).
     GoToStep(usize),
+    /// The learner's own note on the open step, as typed.
+    Note(String),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -43,6 +47,9 @@ pub(in crate::app) struct Card {
     /// "2 of 14": kept whole when a long title is cut.
     counter: String,
     step_title: String,
+    step_key: String,
+    /// The learner's own note on this step.
+    note: String,
     text: String,
     /// The author's numbered instructions (`how`), with markup.
     steps: Vec<String>,
@@ -59,6 +66,8 @@ pub(in crate::app) struct Card {
     /// ask for it click Next for it ([`crate::control::CardTick`]).
     tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
+    /// The lesson is in a course, or is a level's capstone: the finished card leads there.
+    has_overview: bool,
     can_next: bool,
     first: bool,
     show_me: bool,
@@ -157,12 +166,15 @@ struct Words {
     next_lessons: String,
     skipped_steps: String,
     hint: String,
+    note: String,
+    note_hint: String,
     solved: String,
     predict_right: String,
     predict_wrong: String,
     predict_again: String,
     shown: String,
     open_finished: String,
+    course_overview: String,
     back_to_mine: String,
 }
 
@@ -204,6 +216,57 @@ impl NovoApp {
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
         self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
+    }
+
+    /// Shift+Enter presses the lesson card's main button: Next, or on a finished card the way
+    /// on. Read before any widget, so nothing else takes the press. A field being typed in, an
+    /// open menu or a dialog keeps the key.
+    pub(in crate::app) fn learn_shortcut(&mut self, ctx: &egui::Context) {
+        if !self.learn.card_on()
+            || self.learn.window
+            || self.learn.confirm_restart
+            || ctx.text_edit_focused()
+            || egui::Popup::is_any_open(ctx)
+            || ctx.memory(|m| m.top_modal_layer()).is_some()
+        {
+            return;
+        }
+        // One step per press: a held key repeats, and the repeats are dropped.
+        let mut pressed = false;
+        ctx.input_mut(|i| {
+            i.events.retain(|e| match e {
+                egui::Event::Key {
+                    key: egui::Key::Enter,
+                    pressed: true,
+                    repeat,
+                    modifiers,
+                    ..
+                } if modifiers.shift_only() => {
+                    pressed |= !repeat;
+                    false
+                }
+                _ => true,
+            });
+        });
+        if !pressed {
+            return;
+        }
+        let Some(run) = self.learn.run.as_ref() else {
+            return;
+        };
+        if run.phase() == Phase::Finished {
+            match self.learn_course_of(&run.lesson().id) {
+                Some(_) => self.learn_overview(),
+                None => self.learn_contents(),
+            }
+        } else if run.can_advance()
+            && self
+                .learn
+                .auto_advanced_at
+                .is_none_or(|at| at.elapsed().as_secs_f64() >= NEXT_GRACE_S)
+        {
+            self.learn_move(Move::Next);
+        }
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -384,7 +447,9 @@ impl NovoApp {
             Some(CardAction::CancelRestart) => self.learn.confirm_restart = false,
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
+            Some(CardAction::Overview) => self.learn_overview(),
             Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
+            Some(CardAction::Note(text)) => self.learn_set_note(&text),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -446,12 +511,15 @@ impl NovoApp {
             next_lessons: say("next_lessons"),
             skipped_steps: say("skipped_steps"),
             hint: say("hint"),
+            note: say("card_note"),
+            note_hint: say("card_note_hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
             predict_wrong: say("predict_wrong"),
             predict_again: say("predict_again"),
             shown: say("challenge_shown"),
             open_finished: say("open_finished"),
+            course_overview: say("course_overview"),
             back_to_mine: say("back_to_mine"),
         };
         let n = (run.index() + 1).min(total).to_string();
@@ -515,6 +583,13 @@ impl NovoApp {
             counter,
             step_title: step.map(|s| s.title(lang).to_owned()).unwrap_or_default(),
             text: step.map(|s| s.text(lang).to_owned()).unwrap_or_default(),
+            step_key: step
+                .map(|s| format!("{}/{}", lesson.id, s.id))
+                .unwrap_or_default(),
+            note: step
+                .and_then(|s| self.learn.progress().note(&lesson.id, &s.id))
+                .unwrap_or_default()
+                .to_owned(),
             steps: step
                 .map(|s| {
                     s.how(lang)
@@ -534,6 +609,7 @@ impl NovoApp {
             held_on_open: run.held_on_open(),
             tick_since: self.learn.tick_since(),
             finished,
+            has_overview: finished && self.learn_course_of(&lesson.id).is_some(),
             can_next: run.can_advance(),
             first: run.index() == 0,
             show_me: step.is_some_and(|s| {
@@ -603,8 +679,8 @@ impl NovoApp {
                 if named_icon(ui, icons::X, &card.words.close, &card.words.close_tip).clicked() {
                     action = Some(CardAction::Close);
                 }
-                // A finished card has its own "All lessons" button below.
-                if !card.finished
+                // A finished card without a course has its own "All lessons" button below.
+                if (!card.finished || card.has_overview)
                     && named_icon(
                         ui,
                         icons::LIST_BULLETS,
@@ -687,9 +763,14 @@ impl NovoApp {
             // One row of buttons, so the card keeps its buttons in the same
             // places whether the finished drawing is open or not.
             ui.horizontal_wrapped(|ui| {
-                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
-                if novo_theme::widgets::primary_button(ui, &all).clicked() {
-                    action = Some(CardAction::Contents);
+                let (word, press) = if card.has_overview {
+                    (&card.words.course_overview, CardAction::Overview)
+                } else {
+                    (&card.words.contents, CardAction::Contents)
+                };
+                let label = format!("{} {word}", icons::LIST_BULLETS);
+                if key_button(ui, &label).clicked() {
+                    action = Some(press);
                 }
                 let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
                 if ui.button(again).clicked() {
@@ -872,6 +953,10 @@ impl NovoApp {
                 section_label(ui, &format!("{} {}", card.words.hint, i + 1));
                 self.markup(ui, hint);
             }
+            let note_id = egui::Id::new(("lesson_note", &card.step_key));
+            let mut note_open = ui
+                .data(|d| d.get_temp::<bool>(note_id))
+                .unwrap_or(!card.note.is_empty());
             if card.greyed {
                 crate::app::window_help::mark(ui, &card.words.greyed_note);
             }
@@ -898,7 +983,31 @@ impl NovoApp {
                     {
                         action = Some(CardAction::Restart);
                     }
+                    // Beside Restart, so a closed note takes no height from the panes below.
+                    if !card.step_key.is_empty()
+                        && ui
+                            .add(
+                                egui::Button::new(&card.words.note)
+                                    .small()
+                                    .selected(note_open),
+                            )
+                            .clicked()
+                    {
+                        note_open = !note_open;
+                        ui.data_mut(|d| d.insert_temp(note_id, note_open));
+                    }
                 });
+            }
+            if note_open && !card.step_key.is_empty() {
+                let mut text = card.note.clone();
+                let edit = egui::TextEdit::multiline(&mut text)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .char_limit(2000)
+                    .hint_text(card.words.note_hint.as_str());
+                if ui.add(edit).changed() {
+                    action = Some(CardAction::Note(text));
+                }
             }
         }
         if card.finished {
@@ -931,7 +1040,7 @@ impl NovoApp {
     }
 
     /// Step text with its keys, control names and glossary words.
-    fn markup(&self, ui: &mut egui::Ui, text: &str) {
+    pub(in crate::app) fn markup(&self, ui: &mut egui::Ui, text: &str) {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {
@@ -946,7 +1055,10 @@ impl NovoApp {
             }
         };
         ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+            // A row that holds a name or a key is as high as a line of text, so the lines of a
+            // paragraph stand evenly (a row is otherwise as high as a button, with a gap above).
+            ui.spacing_mut().interact_size.y = 0.0;
             ui.horizontal_wrapped(|ui| {
                 for (span, tail) in &glue(spans) {
                     match span {
@@ -988,9 +1100,11 @@ impl NovoApp {
                                 response.on_hover_text(tip);
                             }
                         }
+                        // The gap between paragraphs is a low row of its own: in a wrapped
+                        // row added space goes sideways.
                         Span::Break => {
                             ui.end_row();
-                            ui.add_space(4.0);
+                            ui.set_row_height(6.0);
                             ui.end_row();
                         }
                     }
@@ -1454,7 +1568,7 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
             ui.add_enabled_ui(card.can_next, |ui| {
-                let button = novo_theme::widgets::primary_button(ui, &next);
+                let button = key_button(ui, &next);
                 if button.clicked() {
                     *action = Some(CardAction::Move(Move::Next));
                 }
@@ -2222,5 +2336,85 @@ mod predict_view_tests {
         view.must_be_right = false;
         view.chosen = Some(0);
         assert!(view.shows_why());
+    }
+}
+
+/// The shortcut that presses the card's main button while a lesson runs.
+pub(in crate::app) const NEXT_KEY: &str = "Shift+Enter";
+
+/// The card's main button, with its shortcut written under its word: beside it, the row would
+/// not fit the card.
+fn key_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    let p = novo_theme::Palette::of(ui);
+    let mut job = egui::text::LayoutJob::default();
+    let word = egui::TextFormat {
+        font_id: egui::FontId::new(13.0, novo_theme::fonts::strong_family()),
+        color: p.on_accent,
+        ..Default::default()
+    };
+    job.append(text, 0.0, word);
+    let keys = egui::TextFormat {
+        font_id: egui::FontId::proportional(9.5),
+        color: p.on_accent,
+        ..Default::default()
+    };
+    job.append(&format!("\n{NEXT_KEY}"), 0.0, keys);
+    let response = ui.add(
+        egui::Button::new(job)
+            .fill(p.accent)
+            .stroke(egui::Stroke::NONE),
+    );
+    // The control's name stays the button's word: the shortcut is a note under it.
+    let enabled = ui.is_enabled();
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
+    response
+}
+
+#[cfg(test)]
+mod line_tests {
+    use eframe::egui;
+
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn lines_with_names_and_keys_stand_evenly() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = Drive::new(&dir.path().join("untitled"));
+        let text = "Press `Shift+L` to switch it on. The card **Live potentials** docks at the \
+                    bottom of the window, and the emergency stop **-S0** is a latching switch \
+                    that stays pressed in until you release it.\n\n\
+                    A second paragraph stands a little further off, and its own lines, with \
+                    **-K14** in them, stand as evenly as those of the first one.";
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(600.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(input, |ui| {
+            ui.set_max_width(260.0);
+            d.app.markup(ui, text);
+        });
+        out.textures_delta.clear();
+        let mut tops: Vec<f32> = Vec::new();
+        for clipped in &out.shapes {
+            if let egui::Shape::Text(t) = &clipped.shape {
+                for row in &t.galley.rows {
+                    tops.push(t.pos.y + row.pos.y);
+                }
+            }
+        }
+        tops.sort_by(f32::total_cmp);
+        // Pieces of one line differ by a point or so: a key is set in another face.
+        tops.dedup_by(|a, b| *a - *b < 6.0);
+        let gaps: Vec<f32> = tops.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(gaps.len() >= 4, "{tops:?}");
+        let low = gaps.iter().copied().fold(f32::MAX, f32::min);
+        // One gap, between the paragraphs, is larger; every other is one line.
+        let apart: Vec<f32> = gaps.iter().copied().filter(|g| g - low > 2.0).collect();
+        assert_eq!(apart.len(), 1, "uneven lines or no paragraph gap: {gaps:?}");
+        assert!(apart[0] - low >= 4.0, "{gaps:?}");
     }
 }

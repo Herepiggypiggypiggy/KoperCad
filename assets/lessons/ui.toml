@@ -85,8 +85,8 @@ text = "Restart lesson"
 text_nl = "Les opnieuw"
 
 [restart_confirm]
-text = "Open a fresh copy and clear this lesson's progress?"
-text_nl = "Een nieuwe kopie openen en de voortgang van deze les wissen?"
+text = "Open a fresh copy and start this lesson over? A finished lesson stays finished."
+text_nl = "Een nieuwe kopie openen en deze les opnieuw beginnen? Een voltooide les blijft voltooid."
 
 [yes_restart]
 text = "Restart"
@@ -115,6 +115,10 @@ text_nl = "Sleep de kaart om haar te verplaatsen"
 [contents]
 text = "All lessons"
 text_nl = "Alle lessen"
+
+[course_overview]
+text = "Course overview"
+text_nl = "Cursusoverzicht"
 
 [done]
 text = "Done"
@@ -641,3 +645,223 @@ text_nl = "Klik op een regel om hem te markeren."
 [log_close]
 text = "Close"
 text_nl = "Sluiten"
+
+[review_due]
+text = "Review {n} questions you got wrong"
+text_nl = "Herhaal {n} vragen die je fout had"
+
+[review_due_one]
+text = "Review {n} question you got wrong"
+text_nl = "Herhaal {n} vraag die je fout had"
+
+[review_left]
+text = "{n} left"
+text_nl = "nog {n}"
+
+[review_open_lesson]
+text = "Open this lesson to see its drawing"
+text_nl = "Open deze les om de tekening te zien"
+
+[review_title]
+text = "Review"
+text_nl = "Herhalen"
+
+[review_done]
+text = "Nothing to review. A question you get wrong comes back after a few days."
+text_nl = "Niets te herhalen. Een vraag die je fout hebt, komt na een paar dagen terug."
+
+[review_next]
+text = "Next question"
+text_nl = "Volgende vraag"
+
+[space_progress]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_title]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_totals]
+text = "{done} of {total} lessons completed"
+text_nl = "{done} van {total} lessen afgerond"
+
+[progress_levels]
+text = "Levels"
+text_nl = "Niveaus"
+
+[progress_level_done]
+text = "completed on {date}"
+text_nl = "afgerond op {date}"
+
+[progress_outside_levels]
+text = "Not part of a level"
+text_nl = "Niet bij een niveau"
+
+[progress_topics]
+text = "Topics"
+text_nl = "Onderwerpen"
+
+[progress_skills]
+text = "Skills you practised"
+text_nl = "Vaardigheden die je oefende"
+
+[progress_no_skills]
+text = "Complete a lesson and its skills show up here."
+text_nl = "Rond een les af en de vaardigheden verschijnen hier."
+
+[progress_waiting]
+text = "Questions waiting to come back: {n}, the next on {date}"
+text_nl = "Vragen die nog terugkomen: {n}, de volgende op {date}"
+
+[card_note]
+text = "My note"
+text_nl = "Mijn notitie"
+
+[card_note_hint]
+text = "What you want to remember about this step"
+text_nl = "Wat je over deze stap wilt onthouden"
+
+[progress_notes]
+text = "Your notes"
+text_nl = "Je notities"
+
+[progress_certificates]
+text = "Certificates"
+text_nl = "Certificaten"
+
+[certificate_unwritten]
+text = "Some courses still have lessons to be written. They, and their level, give no certificate yet."
+text_nl = "Aan sommige cursussen ontbreken nog lessen. Die, en hun niveau, geven nog geen certificaat."
+
+[certificate_none]
+text = "Complete every lesson of a course yourself, without skipping a step or using Do it for me, to get its certificate."
+text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan of Doe het voor mij te gebruiken, om het certificaat te krijgen."
+
+[certificate_redo]
+text = "{course}: for its certificate, do these again yourself: {lessons}"
+text_nl = "{course}: doe voor het certificaat deze lessen zelf opnieuw: {lessons}"
+
+[certificate_redo_above]
+text = "{level}: for its certificate, do the lessons above again yourself."
+text_nl = "{level}: doe voor het certificaat de lessen hierboven zelf opnieuw."
+
+[certificate_name]
+text = "Name on certificate"
+text_nl = "Naam op certificaat"
+
+[certificate_button]
+text = "Certificate (PDF)"
+text_nl = "Certificaat (PDF)"
+
+[certificate_saved]
+text = "Saved: {path}"
+text_nl = "Opgeslagen: {path}"
+
+[certificate_failed]
+text = "Certificate not written: {why}"
+text_nl = "Certificaat niet opgeslagen: {why}"
+
+[certificate_heading]
+text = "Certificate of completion"
+text_nl = "Certificaat van afronding"
+
+[certificate_certifies]
+text = "This certifies that"
+text_nl = "Hierbij wordt verklaard dat"
+
+[certificate_completed]
+text = "completed all {n} lessons of"
+text_nl = "alle {n} lessen heeft afgerond van"
+
+[certificate_completed_one]
+text = "completed the lesson of"
+text_nl = "de les heeft afgerond van"
+
+[certificate_more]
+text = "and {n} more"
+text_nl = "en nog {n}"
+
+[certificate_issued]
+text = "Issued {date}"
+text_nl = "Uitgegeven op {date}"
+
+[certificate_note]
+text = "A record of completed lessons in KoperCAD. It is not an accredited qualification."
+text_nl = "Een verslag van afgeronde lessen in KoperCAD. Het is geen erkend diploma of certificaat."
+
+[found_in_steps]
+text = "No lesson is named that. These teach it in their steps."
+text_nl = "Geen les heet zo. Deze behandelen het in hun stappen."
+
+[addon_row]
+text = "Add-on courses"
+text_nl = "Cursussen van add-ons"
+
+[addon_not_installed]
+text = "Not installed yet"
+text_nl = "Nog niet geïnstalleerd"
+
+[addon_off]
+text = "Turned off"
+text_nl = "Uitgezet"
+
+[addon_broken]
+text = "Needs attention"
+text_nl = "Vraagt aandacht"
+
+[addon_preparing]
+text = "Course in preparation"
+text_nl = "Cursus in voorbereiding"
+
+[addon_lessons_done]
+text = "{done} of {total} lessons"
+text_nl = "{done} van {total} lessen"
+
+[addon_open_manager]
+text = "Add-ons"
+text_nl = "Add-ons"
+
+[addon_see_lessons]
+text = "See lessons"
+text_nl = "Bekijk lessen"
+
+["addon_name_crane-kit"]
+text = "Cranes"
+text_nl = "Kranen"
+
+["addon_name_mcc-kit"]
+text = "MCC and switchgear"
+text_nl = "MCC en schakelmateriaal"
+
+["addon_name_plc-kit"]
+text = "PLC"
+text_nl = "PLC"
+
+["addon_name_conveyor-kit"]
+text = "Conveyor and packaging"
+text_nl = "Transportbanden en verpakking"
+
+["addon_name_process-pumping"]
+text = "Process and pumping"
+text_nl = "Proces en pompen"
+
+["addon_name_building-kit"]
+text = "Building and installation"
+text_nl = "Gebouw en installatie"
+
+[addon_name_controllers]
+text = "Controllers"
+text_nl = "Bedieningen"
+
+[addon_course]
+text = "Add-on course"
+text_nl = "Cursus van een add-on"
+
+[addon_more]
+text = "More add-ons"
+text_nl = "Meer add-ons"
+
+[addon_back_up]
+text = "Back to the first"
+text_nl = "Terug naar de eerste"

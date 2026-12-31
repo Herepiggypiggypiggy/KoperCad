@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# What a pull request needs from CI (docs/testing/ci-tiers.md). Writes outputs for GitHub Actions:
+# Which crates a change reaches (docs/testing/ci-tiers.md). The lint job uses it to decide what clippy checks;
+# the nightly run takes everything. Writes outputs for GitHub Actions:
 #   lesson_only  every changed file is a lesson, lesson claims test, QA scenario/fixture, handoff or doc
-#   full         run the whole workspace: main, manual and nightly runs, the `full-ci` label, or a change that
-#                no crate owns (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets outside the lessons, ...)
-#   pkgs         "-p a -p b ...": the changed crates plus every crate that depends on them (novo-cfd left out;
-#                its physics runs have their own job)
-#   app          the packages include novo-app (the big one: eight test shards instead of one)
-#   cfd          novo-cfd itself changed, or full: the slow physics shards run on this pull request
-#   addon        add-on parts changed, or full: the add-on jobs run on this pull request
-#   single       one test shard is enough (lesson-only, or the packages leave out novo-app)
+#   full         the whole workspace: nightly and manual runs, the `full-ci` label, or a change that no crate owns
+#                (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets outside the lessons, ...)
+#   pkgs         "-p a -p b ...": the changed crates plus every crate that depends on them (novo-cfd left out)
+#   cfd          novo-cfd itself changed, or full: clippy includes novo-cfd
+#   app, addon, single   no workflow reads them any more
+# Which tests a pull request runs is not decided here: scripts/ci/own-tests.py.
 # Pull requests are scoped, everything else is full. Environment: EVENT (github.event_name), PR (number),
 # REPO (owner/name), GH_TOKEN, FULL_LABEL (true when the pull request carries the label full-ci).
 # Local use: scripts/ci/scope.sh --files FILE [--full]   (FILE lists changed paths, one per line; prints to stdout).

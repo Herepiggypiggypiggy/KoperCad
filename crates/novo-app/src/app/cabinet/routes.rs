@@ -9,7 +9,9 @@ use novo_theme::kit::DragUi as _;
 use crate::app::cabinet::Ask;
 use crate::app::live::cabinet::{LiveParts, WireState};
 use novo_canvas::Viewport;
-use novo_core::{Project, Rail, RailKind, StructureId};
+use std::collections::BTreeSet;
+
+use novo_core::{Endpoint, Project, Rail, RailKind, StructureId, SymbolRole};
 use novo_routing::model::route_project;
 use novo_routing::{Kind, WireRules, project_rules};
 use novo_theme::tokens;
@@ -97,6 +99,62 @@ pub(in crate::app) struct RouteRow {
     /// `to entry, outside not included`, `to entry + stated outside` or `across sections`.
     pub(in crate::app) basis: &'static str,
     pub(in crate::app) ducts: usize,
+}
+
+/// What a wire end is called in the route list. An end at a junction, an interruption point or
+/// a potential symbol is named by the first device or terminal pin its wires lead to
+/// (PW-A-048: such routes read with no end names).
+fn end_name(project: &Project, wire: &novo_core::Wire, end: novo_core::Endpoint) -> String {
+    use novo_core::{Endpoint, SymbolRole};
+    // The pin's own name, when it is a pin of a device or a terminal.
+    let named = |e: Endpoint| {
+        let pin = e.as_pin()?;
+        match project.symbol(pin.symbol)?.role {
+            SymbolRole::Device { .. } | SymbolRole::Terminal { .. } => project.pin_designation(pin),
+            _ => None,
+        }
+    };
+    let interruption = |e: Endpoint| match &project.symbol(e.as_pin()?.symbol)?.role {
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        _ => None,
+    };
+    if let Some(n) = named(end) {
+        return n;
+    }
+    let mut seen = vec![end];
+    let mut wires = vec![wire.id];
+    let mut at = 0;
+    while at < seen.len() {
+        let here = seen[at];
+        at += 1;
+        // A loose end is only a point, with no page: the same point elsewhere is not joined.
+        if matches!(here, Endpoint::Free { .. }) {
+            continue;
+        }
+        let jump = interruption(here);
+        for other in project.wires() {
+            let ends = other.ends();
+            let touches = |e: Endpoint| e == here || (jump.is_some() && interruption(e) == jump);
+            if wires.contains(&other.id) || !ends.iter().any(|e| touches(*e)) {
+                continue;
+            }
+            wires.push(other.id);
+            for e in ends {
+                if let Some(n) = named(e) {
+                    return n;
+                }
+                if !seen.contains(&e) {
+                    seen.push(e);
+                }
+            }
+        }
+    }
+    project
+        .netlist()
+        .net_of(end)
+        .and_then(|n| project.netlist().net(n).potential())
+        .and_then(|p| project.potential(p))
+        .map_or_else(|| "open end".to_owned(), |p| p.name.clone())
 }
 
 /// A section's place in its row and what passes its side walls.
@@ -457,6 +515,11 @@ fn rows(
         }
         novo_routing::entry::outside_mm(project, *plate)
     };
+    // The pins each routed link joins: at a junction not those of the wire it is numbered by.
+    let links: std::collections::HashMap<u64, _> = novo_routing::model::wire_connections(project)
+        .into_iter()
+        .map(|c| (c.id, (c.from, c.to)))
+        .collect();
     let mut rows: Vec<RouteRow> = plan
         .routes
         .iter()
@@ -467,14 +530,14 @@ fn rows(
                 .unwrap_or_else(|| format!("#{}", r.job));
             let ends = wire
                 .map(|w| {
-                    let end = |e: novo_core::Endpoint| match e.as_pin() {
-                        Some(pin) => project.pin_designation(pin).unwrap_or_default(),
-                        // A branch point is an end too: a row with no names at all read as
-                        // a broken one (PC2-266).
-                        None if e.is_free() => "open end".to_owned(),
-                        None => "junction".to_owned(),
-                    };
-                    format!("{} > {}", end(w.from), end(w.to))
+                    let (from, to) = links
+                        .get(&r.job)
+                        .map_or((w.from, w.to), |&(a, b)| (a.into(), b.into()));
+                    format!(
+                        "{} > {}",
+                        end_name(project, w, from),
+                        end_name(project, w, to)
+                    )
                 })
                 .unwrap_or_default();
             let door_leg = routed
@@ -1299,6 +1362,124 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
     ask
 }
 
+/// The wires of `picked`'s connection: joined to it at a junction, or on the
+/// same potential feed.
+fn connection(project: &Project, picked: u64) -> BTreeSet<u64> {
+    let ends = |w: &novo_core::Wire| {
+        [w.from, w.to].into_iter().filter_map(|end| match end {
+            Endpoint::Junction { junction } => Some((Some(junction), None)),
+            _ => match &project.symbol(end.as_pin()?.symbol)?.role {
+                SymbolRole::PotentialFeed { potential } => Some((None, Some(*potential))),
+                _ => None,
+            },
+        })
+    };
+    let mut wires = BTreeSet::from([picked]);
+    let mut joints: BTreeSet<_> = project
+        .wires()
+        .filter(|w| w.id.raw() == picked)
+        .flat_map(ends)
+        .collect();
+    loop {
+        let before = wires.len();
+        for wire in project.wires() {
+            if !wires.contains(&wire.id.raw()) && ends(wire).any(|e| joints.contains(&e)) {
+                wires.insert(wire.id.raw());
+                joints.extend(ends(wire));
+            }
+        }
+        if wires.len() == before {
+            return wires;
+        }
+    }
+}
+
+/// What to light for a followed wire: the wires whose runs stand for it, and
+/// what to say when that is not simply its own run.
+pub(in crate::app) fn lit(
+    project: &Project,
+    overlay: &Overlay,
+    picked: Option<u64>,
+) -> (Vec<u64>, Option<String>) {
+    let Some(id) = picked else {
+        return (Vec::new(), None);
+    };
+    if let Some(r) = overlay.routes.iter().find(|r| r.wire == id) {
+        let note = r.free_air.then(|| {
+            format!(
+                "No duct reaches both ends of the picked wire: {:.0} mm through free air",
+                r.length_mm
+            )
+        });
+        return (vec![id], note);
+    }
+    let joined = connection(project, id);
+    let runs: Vec<u64> = overlay
+        .routes
+        .iter()
+        .map(|r| r.wire)
+        .filter(|w| joined.contains(w))
+        .collect();
+    let note = if runs.is_empty() {
+        "The picked wire has no run on this plate"
+    } else {
+        "The picked wire has no run of its own on this plate: the runs of its connection here are lit"
+    };
+    (runs, Some(note.to_owned()))
+}
+
+/// A line over the top of the plate, wrapped inside it: with three views side
+/// by side the plate is narrower than a sentence.
+fn say(ui: &mut egui::Ui, rect: egui::Rect, note: String) {
+    let at = rect.shrink2(egui::vec2(8.0, 6.0));
+    let layout = egui::Layout::top_down(egui::Align::Center);
+    let mut top = ui.new_child(egui::UiBuilder::new().max_rect(at).layout(layout));
+    top.set_clip_rect(rect.intersect(ui.clip_rect()));
+    let text = egui::RichText::new(note)
+        .size(tokens::FONT_SMALL)
+        .color(crate::theme::ui_palette().accent);
+    top.add(egui::Label::new(text).wrap().selectable(false));
+}
+
+/// The wire followed from another view of a split, lit in the accent colour over everything
+/// else. A run with no duct path is marked at its two ends only.
+pub(in crate::app) fn light(
+    ui: &mut egui::Ui,
+    rect: egui::Rect,
+    view: &Viewport,
+    project: &Project,
+    overlay: &Overlay,
+    picked: Option<u64>,
+) {
+    let accent = crate::theme::ui_palette().accent;
+    let (wires, note) = lit(project, overlay, picked);
+    if let Some(note) = note {
+        say(ui, rect, note);
+    }
+    let painter = ui.painter_at(rect);
+    for r in overlay.routes.iter().filter(|r| wires.contains(&r.wire)) {
+        let points: Vec<egui::Pos2> = r
+            .lane_points
+            .iter()
+            .map(|&(x, y)| {
+                let s = view.world_to_screen(novo_canvas::vec2(x, y));
+                egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+            })
+            .collect();
+        for end in [points.first(), points.last()].into_iter().flatten() {
+            painter.circle_filled(*end, 5.0, accent);
+        }
+        if r.free_air {
+            continue;
+        }
+        painter.add(egui::Shape::line(
+            points.clone(),
+            egui::Stroke::new(11.0, accent.gamma_multiply(0.45)),
+        ));
+        painter.add(egui::Shape::line(points, egui::Stroke::new(4.0, accent)));
+    }
+}
+
 /// Paints the overlay. `rect` is the canvas widget's screen rectangle.
 ///
 /// `picked` is the wire the user clicked: its whole run is drawn full strength and wide, the
@@ -1435,7 +1616,7 @@ pub(in crate::app) fn draw(
 }
 
 /// The id of the wire under the pointer, nearest line within a few pixels.
-fn hit(
+pub(in crate::app) fn hit(
     pointer: Option<egui::Pos2>,
     rect: egui::Rect,
     view: &Viewport,
@@ -1564,6 +1745,264 @@ mod tests {
             })
             .unwrap();
         (p, cab)
+    }
+
+    /// PW-A-048: an end at an interruption point is named by the pin past it.
+    #[test]
+    fn a_route_end_at_an_interruption_point_names_the_pin_past_it() {
+        let (mut p, _) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        let (stub, _) = p
+            .transact("break the wire", |tx| {
+                tx.remove(first.id)?;
+                let page = first.page;
+                let mut points = Vec::new();
+                for _ in 0..2 {
+                    let symbol = tx.place_symbol(
+                        page,
+                        "iec/connectors/interruption",
+                        Placement::at(Point::new(0.0, 0.0)),
+                        vec![Pin::new("1", 0.0, 0.0)],
+                        SymbolRole::Interruption { name: "X".into() },
+                    )?;
+                    points.push(PinRef::new(symbol, 0));
+                }
+                let stub = tx.connect(a.as_pin().unwrap(), points[0])?;
+                tx.connect(points[1], b.as_pin().unwrap())?;
+                Ok(stub)
+            })
+            .unwrap();
+        let w = p.wires().find(|w| w.id == stub).unwrap().clone();
+        let names = |e| end_name(&p, &w, e);
+        assert_eq!(
+            names(w.from),
+            p.pin_designation(a.as_pin().unwrap()).unwrap()
+        );
+        assert_eq!(names(w.to), p.pin_designation(b.as_pin().unwrap()).unwrap());
+    }
+
+    /// Three pins at one junction are joined pin to pin: a row names the two pins its link
+    /// runs between, not the first pin the drawn wires lead to.
+    #[test]
+    fn a_row_at_a_junction_names_the_pins_of_its_link() {
+        let (mut p, cab) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        p.transact("junction", |tx| {
+            tx.remove(first.id)?;
+            let d = tx.add_device(DeviceTag::parse("=A1+CAB1-K3")?, "")?;
+            let part = tx.add_part("ACME", "C3")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Float(90.0)))?;
+            tx.assign_part(d, part)?;
+            tx.place_device(d, cab, Point::new(50.0, 370.0), false, None)?;
+            let symbol = tx.place_symbol(
+                first.page,
+                "iec/contacts/no",
+                Placement::at(Point::new(60.0, 0.0)),
+                vec![Pin::new("1", 0.0, 0.0).with_direction(Direction::Up)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            let junction = tx.add_junction(first.page, Point::new(30.0, 20.0))?;
+            for pin in [a, b, PinRef::new(symbol, 0).into()] {
+                tx.connect(pin, junction)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let name = |pin| p.pin_designation(pin).unwrap();
+        let links = novo_routing::model::wire_connections(&p);
+        assert_eq!(links.len(), 2);
+        let rows = overlay(&p, cab).rows;
+        assert_eq!(rows.len(), 2);
+        for row in rows {
+            let link = links.iter().find(|c| c.id == row.wire).expect("its link");
+            assert_eq!(row.ends, format!("{} > {}", name(link.from), name(link.to)));
+        }
+    }
+
+    /// Loose ends hold a point and no page: the walk must not step from one to another.
+    #[test]
+    fn a_route_end_is_not_named_through_a_loose_end() {
+        let (mut p, _) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        let loose = novo_core::Endpoint::Free {
+            at: Point::new(5.0, 5.0),
+        };
+        let (stub, _) = p
+            .transact("two loose ends", |tx| {
+                tx.remove(first.id)?;
+                let mut points = Vec::new();
+                for _ in 0..2 {
+                    let symbol = tx.place_symbol(
+                        first.page,
+                        "iec/connectors/interruption",
+                        Placement::at(Point::new(0.0, 0.0)),
+                        vec![Pin::new("1", 0.0, 0.0)],
+                        SymbolRole::Interruption { name: "X".into() },
+                    )?;
+                    points.push(PinRef::new(symbol, 0));
+                }
+                let stub = tx.connect(a.as_pin().unwrap(), points[0])?;
+                tx.connect(points[1], loose)?;
+                tx.connect(loose, b)?;
+                Ok(stub)
+            })
+            .unwrap();
+        let w = p.wires().find(|w| w.id == stub).unwrap().clone();
+        assert_eq!(end_name(&p, &w, w.to), "open end");
+    }
+
+    /// Draws `light` for one picked wire in a narrow plate, with the pointer at `at`.
+    fn lit_frame(
+        p: &Project,
+        o: &Overlay,
+        wire: u64,
+        rect: egui::Rect,
+        at: egui::Pos2,
+    ) -> (Vec<egui::Shape>, egui::CursorIcon) {
+        fn walk(shape: egui::Shape, out: &mut Vec<egui::Shape>) {
+            match shape {
+                egui::Shape::Vec(all) => all.into_iter().for_each(|s| walk(s, out)),
+                one => out.push(one),
+            }
+        }
+        let ctx = egui::Context::default();
+        let view = Viewport::default();
+        let frame = |events| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(800.0, 800.0),
+                )),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| light(ui, rect, &view, p, o, Some(wire)));
+            out.textures_delta.clear();
+            out
+        };
+        frame(vec![egui::Event::PointerMoved(at)]);
+        frame(Vec::new());
+        let out = frame(Vec::new());
+        let mut shapes = Vec::new();
+        out.shapes
+            .into_iter()
+            .for_each(|s| walk(s.shape, &mut shapes));
+        (shapes, out.platform_output.cursor_icon)
+    }
+
+    /// The lit run is drawn wide in the accent colour with round ends; a run with no
+    /// duct path has its ends only, and the note stands at the top of the plate, inside it.
+    #[test]
+    fn the_lit_run_and_its_note_are_drawn_as_they_should() {
+        let (p, cab) = cabinet(Some((40.0, 60.0)));
+        let mut o = overlay(&p, cab);
+        let own = o.routes[0].wire;
+        o.routes[0].free_air = false;
+        let accent = crate::theme::ui_palette().accent;
+        let rect = egui::Rect::from_min_size(egui::pos2(100.0, 50.0), egui::vec2(220.0, 500.0));
+        let radii = |shapes: &[egui::Shape]| -> Vec<f32> {
+            shapes
+                .iter()
+                .filter_map(|s| match s {
+                    egui::Shape::Circle(c) if c.fill == accent => Some(c.radius),
+                    _ => None,
+                })
+                .collect()
+        };
+        let lines = |shapes: &[egui::Shape]| -> Vec<(f32, egui::epaint::ColorMode)> {
+            shapes
+                .iter()
+                .filter_map(|s| match s {
+                    egui::Shape::Path(path) => Some((path.stroke.width, path.stroke.color.clone())),
+                    _ => None,
+                })
+                .collect()
+        };
+        let (shapes, _) = lit_frame(&p, &o, own, rect, egui::Pos2::ZERO);
+        assert_eq!(radii(&shapes), [5.0, 5.0]);
+        assert_eq!(
+            lines(&shapes),
+            [
+                (
+                    11.0,
+                    egui::epaint::ColorMode::Solid(accent.gamma_multiply(0.45))
+                ),
+                (4.0, egui::epaint::ColorMode::Solid(accent)),
+            ]
+        );
+
+        o.routes[0].free_air = true;
+        let (shapes, _) = lit_frame(&p, &o, own, rect, egui::Pos2::ZERO);
+        assert_eq!(radii(&shapes), [5.0, 5.0]);
+        assert!(lines(&shapes).is_empty());
+        let note = shapes
+            .iter()
+            .find_map(|s| match s {
+                egui::Shape::Text(t) if t.galley.text().contains("free air") => {
+                    Some(t.galley.rect.translate(t.pos.to_vec2()))
+                }
+                _ => None,
+            })
+            .expect("the note");
+        assert!((note.top() - (rect.top() + 6.0)).abs() < 1.0, "{note:?}");
+        assert!(note.left() >= rect.left() + 8.0 - 1.0, "{note:?}");
+        assert!(note.right() <= rect.right() - 8.0 + 1.0, "{note:?}");
+        assert!(note.width() > 140.0, "it wraps over the plate: {note:?}");
+        // It is a note, not text to select.
+        let (_, cursor) = lit_frame(&p, &o, own, rect, note.center());
+        assert_eq!(cursor, egui::CursorIcon::Default);
+    }
+
+    /// What a followed wire lights: its own run, else the runs of the wires joined to it
+    /// at a junction, else nothing; with a true word for each.
+    #[test]
+    fn a_followed_wire_lights_its_own_run_or_its_connections() {
+        let (mut p, cab) = cabinet(Some((40.0, 60.0)));
+        let mut o = overlay(&p, cab);
+        let own = o.routes[0].wire;
+        assert_eq!(lit(&p, &o, None), (vec![], None));
+        assert_eq!(lit(&p, &o, Some(own)), (vec![own], None));
+
+        let page = p.wires().next().unwrap().page;
+        let pin = p.wires().next().unwrap().from.as_pin().unwrap();
+        let ((first, middle, far, apart), _) = p
+            .transact("junctions", |tx| {
+                let a = tx.add_junction(page, Point::new(10.0, 10.0))?;
+                let b = tx.add_junction(page, Point::new(20.0, 10.0))?;
+                let c = tx.add_junction(page, Point::new(30.0, 10.0))?;
+                let d = tx.add_junction(page, Point::new(40.0, 10.0))?;
+                let e = tx.add_junction(page, Point::new(50.0, 10.0))?;
+                let first = tx.connect_on(page, pin, Endpoint::junction(a))?;
+                let middle = tx.connect_on(page, Endpoint::junction(a), Endpoint::junction(b))?;
+                let far = tx.connect_on(page, Endpoint::junction(b), Endpoint::junction(c))?;
+                let apart = tx.connect_on(page, Endpoint::junction(d), Endpoint::junction(e))?;
+                Ok((first.raw(), middle.raw(), far.raw(), apart.raw()))
+            })
+            .unwrap();
+        assert_eq!(connection(&p, middle), BTreeSet::from([first, middle, far]));
+        assert_eq!(connection(&p, apart), BTreeSet::from([apart]));
+        let (runs, note) = lit(&p, &o, Some(middle));
+        assert_eq!(runs, Vec::<u64>::new());
+        assert_eq!(note.unwrap(), "The picked wire has no run on this plate");
+
+        // The run is that of a wire two junctions away.
+        o.routes[0].wire = far;
+        let (runs, note) = lit(&p, &o, Some(first));
+        assert_eq!(runs, [far]);
+        assert!(note.unwrap().contains("no run of its own on this plate"));
+
+        o.routes[0].free_air = true;
+        o.routes[0].length_mm = 170.0;
+        let (runs, note) = lit(&p, &o, Some(far));
+        assert_eq!(runs, [far]);
+        assert!(note.unwrap().contains("170 mm through free air"));
     }
 
     #[test]

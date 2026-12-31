@@ -106,6 +106,31 @@ impl Trace {
         Some(self.v[hi - 1] + f * (self.v[hi] - self.v[hi - 1]))
     }
 
+    /// The part between `t0` and `t1` that was sampled: there is no value before the first
+    /// sample or after the last one, so what is drawn or exported stops there.
+    pub fn window(&self, t0: f64, t1: f64) -> Trace {
+        let mut w = Trace::new(self.name.clone(), self.unit.clone());
+        let (Some(&first), Some(&last)) = (self.t.first(), self.t.last()) else {
+            return w;
+        };
+        let (t0, t1) = (t0.max(first), t1.min(last));
+        if t1 < t0 {
+            return w;
+        }
+        if let Some(v) = self.value_at(t0) {
+            w.push(t0, v);
+        }
+        for (&t, &v) in self.t.iter().zip(&self.v) {
+            if t > t0 && t < t1 {
+                w.push(t, v);
+            }
+        }
+        if let Some(v) = self.value_at(t1) {
+            w.push(t1, v);
+        }
+        w
+    }
+
     pub fn max(&self) -> Option<f64> {
         self.v.iter().copied().reduce(f64::max)
     }
@@ -253,5 +278,19 @@ impl TraceSet {
             out.push('\n');
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_stops_where_the_samples_stop() {
+        let mut tr = Trace::new("M1", "A");
+        tr.push(2.0, 5.0);
+        tr.push(6.0, 5.0);
+        assert_eq!(tr.window(0.0, 20.0).t, [2.0, 6.0]);
+        assert!(tr.window(8.0, 20.0).t.is_empty());
     }
 }

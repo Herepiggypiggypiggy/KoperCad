@@ -11,9 +11,13 @@ key Enter
 wait 60
 click_text "Next"
 wait 20
-click_text "Cables"
+click_text "Cable list"
 wait 60
 click_text "Next"
+wait 20
+click_text "=A1-W1"
+wait 10
+click_text "Green and yellow"
 wait 20
 click_text "Next"
 wait 30

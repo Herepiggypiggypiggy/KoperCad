@@ -5,7 +5,7 @@
 # output change merged afterwards, labelled `golden-outputs-change` or not, kept the gate red (it was red every
 # night from 2026-12-11, base b98024db of 12-10, although the changes were announced on their pull requests).
 #
-# Rule now: the base is the head of the previous scheduled run, whatever its result, so a night only judges the
+# Rule now: the base is the head of the previous nightly run, whatever its result, so a night only judges the
 # commits merged since the night before. An output file may change in that window only when a pull request merged
 # in it carries the label `golden-outputs-change` AND names that file in its description line
 # `Golden outputs changed: <file>, reason: <why>`. Any other changed output still fails, so an unrelated change
@@ -22,8 +22,7 @@ announced_files() { # PR descriptions on stdin -> one announced output file per 
 if [ "${1:-}" = --files-from-body ]; then announced_files; exit 0; fi
 repo=${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}
 run=${GITHUB_RUN_ID:-0}
-prev=$(gh api "repos/$repo/actions/workflows/restructure-gate.yml/runs?event=schedule&status=completed&per_page=10" \
-  --jq "[.workflow_runs[] | select(.id != $run and .conclusion != \"cancelled\")][0].head_sha // empty" || true)
+prev=$(GITHUB_RUN_ID=$run "$(dirname "$0")/../ci/nightly.sh" previous restructure-gate.yml completed || true)
 if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then prev=$(git rev-parse HEAD~1); fi
 files=""; labelled=""
 for n in $(git log --format=%s "$prev..HEAD" | sed -n 's/.*(#\([0-9][0-9]*\))$/\1/p'); do

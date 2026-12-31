@@ -9,6 +9,14 @@
 //! `crate::theme::ui_palette()`. The window selects what it shows through
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
+#[cfg(test)]
+mod addon_tests;
+mod addons;
+mod certificate;
+#[cfg(test)]
+mod golden_tests;
+mod progress;
+mod review;
 mod space;
 pub(in crate::app) mod space_pages;
 
@@ -57,8 +65,16 @@ impl NovoApp {
         self.learn.window = true;
     }
 
+    /// Help > Learning paths: the topic itself, whatever page was open.
+    pub(in crate::app) fn learn_open_topic(&mut self, id: String) {
+        self.go(Section::Topic(id));
+        self.learn.window = true;
+    }
+
     fn go(&mut self, section: Section) {
         self.learn.all_lessons = false;
+        self.learn.review_open = false;
+        self.learn.progress_open = false;
         self.learn.only_path = None;
         self.learn.only_track = None;
         self.learn.programme = None;
@@ -139,21 +155,106 @@ impl NovoApp {
                 })
                 .unwrap_or_default(),
         };
-        pool.into_iter()
+        let words = goal_words(words);
+        let pool: Vec<Entry> = pool
+            .into_iter()
             .filter(|e| self.learn.level.is_none_or(|lv| e.lesson.level == lv))
+            .collect();
+        let has_all = |hay: &str| words.iter().all(|w| hay.contains(w));
+        let named: Vec<Entry> = pool
+            .iter()
+            .filter(|e| has_all(&header_of(&e.lesson, lang)))
+            .cloned()
+            .collect();
+        if !named.is_empty() || words.is_empty() {
+            return named;
+        }
+        // Nothing is called that: look for a lesson whose steps teach it.
+        pool.into_iter()
             .filter(|e| {
                 let l = &e.lesson;
-                let hay = format!(
-                    "{} {} {}",
-                    l.title(lang),
-                    l.summary(lang),
-                    l.topics.join(" ")
-                )
-                .to_lowercase();
-                words.iter().all(|w| hay.contains(w.as_str()))
+                let mut hay = header_of(l, lang);
+                for step in &l.steps {
+                    hay.push(' ');
+                    hay.push_str(&step.title(lang).to_lowercase());
+                    hay.push(' ');
+                    hay.push_str(&without_markers(step.text(lang)).to_lowercase());
+                }
+                has_all(&hay)
             })
             .collect()
     }
+
+    /// Whether the rows for `words` were found in the lessons' steps only, so the list can say so.
+    pub(in crate::app) fn found_in_steps(&self, rows: &[Entry], words: &[String]) -> bool {
+        let lang = self.learn.lang;
+        let words = goal_words(words);
+        !words.is_empty()
+            && rows.first().is_some_and(|e| {
+                let header = header_of(&e.lesson, lang);
+                !words.iter().all(|w| header.contains(w))
+            })
+    }
+}
+
+/// What a lesson calls itself: title, summary and topics, in lower case.
+fn header_of(l: &novo_learn::Lesson, lang: novo_learn::lesson::Lang) -> String {
+    format!(
+        "{} {} {}",
+        l.title(lang),
+        l.summary(lang),
+        l.topics.join(" ")
+    )
+    .to_lowercase()
+}
+
+/// What was typed, as lower case words without the punctuation around them, so "how do i
+/// wire?" asks the same as without the question mark.
+pub(in crate::app) fn search_words(query: &str) -> Vec<String> {
+    query
+        .to_lowercase()
+        .split_whitespace()
+        .map(|w| w.trim_matches(|c: char| "?!.,;:\"'()".contains(c)))
+        .filter(|w| !w.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The words that say what the person is after: "how do I size a cable" is "size cable". A search
+/// of filler words alone keeps them, so it is not taken for an empty one.
+fn goal_words(words: &[String]) -> Vec<&str> {
+    const FILLER: [&str; 20] = [
+        "a", "an", "and", "can", "do", "for", "how", "i", "my", "of", "the", "to", "want", "de",
+        "een", "het", "hoe", "ik", "van", "wil",
+    ];
+    let kept: Vec<&str> = words
+        .iter()
+        .map(String::as_str)
+        .filter(|w| !FILLER.contains(w))
+        .collect();
+    if kept.is_empty() {
+        words.iter().map(String::as_str).collect()
+    } else {
+        kept
+    }
+}
+
+/// A step's text without its `{ui:..}` and `{key:..}` markers, which hold ids, not words.
+fn without_markers(text: &str) -> String {
+    let mut inside = false;
+    text.chars()
+        .filter(|c| {
+            match c {
+                '{' => inside = true,
+                '}' => {
+                    inside = false;
+                    return false;
+                }
+                _ => {}
+            }
+            !inside
+        })
+        .collect()
 }
 
 /// A thin bar, `fraction` of it filled.

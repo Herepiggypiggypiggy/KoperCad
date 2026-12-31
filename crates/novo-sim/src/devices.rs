@@ -46,9 +46,12 @@ pub struct DeviceStates {
     /// Motors on a powered frequency drive without a shut brake and without a drawn run input:
     /// they run because the drive is taken to have its run command.
     pub assumed: BTreeSet<SymbolId>,
-    /// Motors on a powered frequency drive that stand because its drawn run input (`U1:DI1`)
+    /// Motors on a powered frequency drive that stand because its drawn run input (`U1:DI1`, `FWD` or `REV`)
     /// is not fed.
     pub idle: BTreeSet<SymbolId>,
+    /// Those of `idle` whose drive shares its tag with another one, so the plain name of the drawn
+    /// command does not say which drive is meant.
+    pub unclear: BTreeSet<SymbolId>,
 }
 
 /// Whether a symbol is an indicator lamp.
@@ -100,7 +103,8 @@ pub fn device_states(project: &Project, netlist: &Netlist, settled: &Settled) ->
             out.motors.insert(symbol.id, run);
         }
     }
-    [out.waiting, out.assumed, out.idle] = crate::motors_waiting(project, netlist, settled);
+    [out.waiting, out.assumed, out.idle, out.unclear] =
+        crate::motors_waiting(project, netlist, settled);
     for motor in out.waiting.iter().chain(&out.idle) {
         out.motors.insert(*motor, MotorRun::Stopped);
     }

@@ -40,6 +40,7 @@ pub mod protection;
 mod pull_in;
 pub mod recorder;
 pub mod recorder_measure;
+pub mod recorder_trigger;
 pub mod scenario;
 pub mod study;
 pub mod timing;
@@ -266,9 +267,13 @@ struct Gate {
     outputs: Vec<usize>,
     /// A frequency drive (see [`motors_waiting`]).
     drive: bool,
-    /// The nets of a drawn run command: the drive's `U1:DI1`, fed through contacts. Empty
+    /// The nets of a drawn run command: the drive's `U1:DI1`, `U1:FWD` or `U1:REV`, fed through contacts. Empty
     /// when the drawing draws none; the drive then runs on its supply alone.
     command: Vec<usize>,
+    /// The drawing does not say which of two drives a drawn command is for: neither runs.
+    unclear: bool,
+    /// The drive's short tag (`U21`), to know its own 24 V.
+    tag: String,
 }
 
 impl Gate {
@@ -282,15 +287,25 @@ impl Gate {
         drives: &[(Endpoint, PotentialId)],
         solution: &Solution,
     ) -> bool {
+        if self.unclear {
+            return false;
+        }
         if self.command.is_empty() {
             return true;
         }
         let mut reached: std::collections::BTreeSet<usize> = self.command.iter().copied().collect();
         through_closed_poles(project, netlist, state, &mut reached);
+        // A drive's own 24 V named `24V.U21` is a signal potential to the model.
         let dc = |p: PotentialId| {
-            project
-                .potential(p)
-                .is_some_and(|p| p.kind == novo_core::PotentialKind::DcPositive)
+            project.potential(p).is_some_and(|p| {
+                p.kind == novo_core::PotentialKind::DcPositive
+                    || (p.kind == novo_core::PotentialKind::Signal && {
+                        // `24V` or `24V.U21`: a status such as `24V_OK` is no supply.
+                        let name = p.name.replace(' ', "");
+                        let (head, rest) = name.split_once(['.', '_']).unwrap_or((&name, ""));
+                        (head == "24V" || head == "+24V") && (rest.is_empty() || rest == self.tag)
+                    })
+            })
         };
         reached
             .iter()
@@ -332,29 +347,151 @@ fn through_closed_poles(
     }
 }
 
-/// The nets on which a drawing names the run input of the drive `symbol` (`U1:DI1` for a drive
-/// tagged `-U1`).
+/// The designation of `symbol` without its pin, when it is a frequency drive (`=CRN+CAB1-U21`).
+fn drive_designation(project: &Project, symbol: &novo_core::SymbolInstance) -> Option<String> {
+    use novo_symbols::{Library, Pack};
+    let pack = Pack::of(&symbol.symbol.0)?;
+    let def = Library::shared(pack).get(&symbol.symbol.0)?;
+    if def.function.as_str() != "converter.vfd" {
+        return None;
+    }
+    let designation = project.pin_designation(novo_core::PinRef::new(symbol.id, 0))?;
+    Some(designation.rsplit_once(':')?.0.to_owned())
+}
+
+/// The drives of a drawing by short tag, and the terminals that could name a run input: found
+/// once, so each drive does not search the whole project again.
+struct DriveNames {
+    /// Each drive's designation.
+    drives: std::collections::BTreeMap<novo_core::SymbolId, String>,
+    /// The designations carried by one short tag (`U21`).
+    tags: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Each terminal's symbol and designation.
+    terminals: std::collections::BTreeMap<novo_core::SymbolId, String>,
+}
+
+impl DriveNames {
+    fn new(project: &Project) -> Self {
+        let mut names = Self {
+            drives: Default::default(),
+            tags: Default::default(),
+            terminals: Default::default(),
+        };
+        for s in project.symbols() {
+            let Some(full) = drive_designation(project, s) else {
+                continue;
+            };
+            if let Some((_, tag)) = full.rsplit_once('-') {
+                names
+                    .tags
+                    .entry(tag.to_owned())
+                    .or_default()
+                    .insert(full.clone());
+            }
+            names.drives.insert(s.id, full);
+        }
+        if !names.drives.is_empty() {
+            for s in project.symbols() {
+                if matches!(s.role, novo_core::SymbolRole::Terminal { .. })
+                    && let Some(d) = project.pin_designation(novo_core::PinRef::new(s.id, 0))
+                {
+                    names.terminals.insert(s.id, d);
+                }
+            }
+        }
+        names
+    }
+}
+
+/// The nets on which a drawing names the run inputs of the drive `symbol` (`U1:DI1`, `U1:FWD`
+/// or `U1:REV` for a drive tagged `-U1`), and whether the drawing leaves open which drive is
+/// meant: two drives share the short tag, and only the plain name is drawn.
 fn run_command_nets(
     project: &Project,
     netlist: &Netlist,
+    names: &DriveNames,
     symbol: novo_core::SymbolId,
-) -> Vec<usize> {
-    let Some(tag) = project
-        .pin_designation(novo_core::PinRef::new(symbol, 0))
-        .and_then(|d| Some(d.rsplit_once(':')?.0.rsplit_once('-')?.1.to_owned()))
-    else {
-        return Vec::new();
+) -> (Vec<usize>, bool) {
+    let Some(full) = names.drives.get(&symbol) else {
+        return (Vec::new(), false);
     };
-    let name = format!("{tag}:DI1");
-    project
+    let Some((_, tag)) = full.rsplit_once('-') else {
+        return (Vec::new(), false);
+    };
+    // Two drives can share a short tag (`U21` in each crane's cabinet). Then the plain name
+    // says neither, and a terminal counts in the drive's own function and location, or in its
+    // location when no other drive of that tag is there.
+    let none = Default::default();
+    let tagged = names.tags.get(tag).unwrap_or(&none);
+    let shared_tag = tagged.len() > 1;
+    let structure_of = |d: &str| d.rsplit_once('-').map_or("", |(at, _)| at).to_owned();
+    let location = |at: &str| at.split_once('+').map(|(_, l)| l.to_owned());
+    // The drive a labelled terminal at `at` belongs to, if the drawing says.
+    let owner = |at: &str| {
+        let mut here = tagged.iter().filter(|d| structure_of(d) == at);
+        if let Some(d) = here.next() {
+            return Some(d);
+        }
+        let place = location(at)?;
+        let mut near = tagged
+            .iter()
+            .filter(|d| location(&structure_of(d)).as_ref() == Some(&place));
+        near.next().filter(|_| near.next().is_none())
+    };
+    // The run input, or either direction input on a drive drawn with two.
+    const INPUTS: [&str; 3] = ["DI1", "FWD", "REV"];
+    let plain = INPUTS.map(|input| format!("{tag}:{input}"));
+    let whole = INPUTS.map(|input| format!("{full}:{input}"));
+    // A terminal labelled for the input (`U2.FWD`) names it too: two drives on one command share
+    // the potential's name, so only the terminal says the second drive has it.
+    let labels = INPUTS.map(|input| format!(":{tag}.{input}"));
+    let net = |s: &novo_core::SymbolInstance| {
+        netlist.net_of(Endpoint::pin(s.id, 0)).map(|n| n.0 as usize)
+    };
+    // The signal a feed carries, by name.
+    let signal = |s: &novo_core::SymbolInstance| match &s.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => {
+            project.potential(*potential).map(|p| (p.kind, &p.name))
+        }
+        _ => None,
+    };
+    let mut nets: std::collections::BTreeSet<usize> = project
         .symbols()
         .filter(|s| {
-            matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
-                if project.potential(*potential).is_some_and(|p| p.name == name))
+            signal(s).is_some_and(|(_, name)| {
+                whole.contains(name) || !shared_tag && plain.contains(name)
+            }) || names.terminals.get(&s.id).is_some_and(|d| {
+                labels.iter().any(|l| d.ends_with(l))
+                    && (!shared_tag || owner(&structure_of(d)) == Some(full))
+            })
         })
-        .filter_map(|s| netlist.net_of(Endpoint::pin(s.id, 0)))
-        .map(|n| n.0 as usize)
-        .collect()
+        .filter_map(net)
+        .collect();
+    // A label no drive can be told to own is as open as the plain name.
+    let unclear = nets.is_empty()
+        && shared_tag
+        && (project
+            .symbols()
+            .any(|s| signal(s).is_some_and(|(_, name)| plain.contains(name)))
+            || names.terminals.values().any(|d| {
+                labels.iter().any(|l| d.ends_with(l)) && owner(&structure_of(d)).is_none()
+            }));
+    // A second drive on the same command shows the signal of the first at its terminal: the
+    // contacts that feed it are wherever that signal is drawn.
+    let shared: std::collections::BTreeSet<&String> = project
+        .symbols()
+        .filter(|s| net(s).is_some_and(|n| nets.contains(&n)))
+        .filter_map(signal)
+        .filter(|(kind, _)| *kind == novo_core::PotentialKind::Signal)
+        .map(|(_, name)| name)
+        .collect();
+    nets.extend(
+        project
+            .symbols()
+            .filter(|s| signal(s).is_some_and(|(_, name)| shared.contains(name)))
+            .filter_map(net),
+    );
+    (nets.into_iter().collect(), unclear)
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired
@@ -362,6 +499,7 @@ fn run_command_nets(
 fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
     use novo_symbols::{Library, Pack};
     let mut out = Vec::new();
+    let names = DriveNames::new(project);
     for symbol in project.symbols() {
         let Some(pack) = Pack::of(&symbol.symbol.0) else {
             continue;
@@ -407,12 +545,19 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             .collect();
         if !inputs.is_empty() {
             let drive = def.function.as_str() == "converter.vfd";
+            let (command, unclear) = if drive {
+                run_command_nets(project, netlist, &names, symbol.id)
+            } else {
+                Default::default()
+            };
             out.push(Gate {
-                command: if drive {
-                    run_command_nets(project, netlist, symbol.id)
-                } else {
-                    Vec::new()
-                },
+                tag: names
+                    .drives
+                    .get(&symbol.id)
+                    .and_then(|d| d.rsplit_once('-'))
+                    .map_or_else(String::new, |(_, tag)| tag.to_owned()),
+                command,
+                unclear,
                 drive,
                 symbol: symbol.id,
                 inputs,
@@ -427,12 +572,12 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
 /// its brake when it has its enable and run command, so until then the motor stands. A brake
 /// belongs to the motors drawn on its page. A drive without a brake runs on its supply, which
 /// the pump and fan drawings switch with a contactor as the run command. A drive whose run input
-/// is drawn (`U1:DI1`) and not fed gives no output: its motors are the third set.
+/// is drawn (`U1:DI1`, `FWD` or `REV`) and not fed gives no output: its motors are the third set.
 pub(crate) fn motors_waiting(
     project: &Project,
     netlist: &Netlist,
     settled: &Settled,
-) -> [std::collections::BTreeSet<novo_core::SymbolId>; 3] {
+) -> [std::collections::BTreeSet<novo_core::SymbolId>; 4] {
     let powered: Vec<Gate> = converter_gates(project, netlist)
         .into_iter()
         .filter(|g| {
@@ -445,9 +590,16 @@ pub(crate) fn motors_waiting(
     if powered.is_empty() {
         return Default::default();
     }
-    let (on, off): (Vec<Gate>, Vec<Gate>) = powered
-        .into_iter()
-        .partition(|g| g.commanded(project, netlist, &settled.poles, &[], &settled.solution));
+    let (on, off): (Vec<Gate>, Vec<Gate>) = powered.into_iter().partition(|g| {
+        // A PLC output that is on commands the drive it is wired to.
+        g.commanded(
+            project,
+            netlist,
+            &settled.poles,
+            &settled.drives,
+            &settled.solution,
+        )
+    });
     let net = |symbol, pin| {
         netlist
             .net_of(Endpoint::pin(symbol, pin))
@@ -472,6 +624,8 @@ pub(crate) fn motors_waiting(
             })
             .collect::<Vec<_>>()
     };
+    let unclear_gates = off.iter().filter(|g| g.unclear).cloned().collect();
+    let unclear = motors(unclear_gates).into_iter().map(|s| s.id).collect();
     let idle = motors(off).into_iter().map(|s| s.id).collect();
     let shut: std::collections::BTreeSet<novo_core::PageId> = project
         .symbols()
@@ -493,7 +647,7 @@ pub(crate) fn motors_waiting(
         .partition(|s| shut.contains(&s.page));
     waiting.extend(motors(drawn).into_iter().filter(|s| shut.contains(&s.page)));
     let ids = |list: Vec<&novo_core::SymbolInstance>| list.into_iter().map(|s| s.id).collect();
-    [ids(waiting), ids(assumed), idle]
+    [ids(waiting), ids(assumed), idle, unclear]
 }
 
 #[allow(clippy::too_many_arguments)]
