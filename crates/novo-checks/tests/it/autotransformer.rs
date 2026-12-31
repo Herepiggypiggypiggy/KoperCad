@@ -459,6 +459,11 @@ fn a_power_only_figure_is_named_as_an_estimate() {
         assert_eq!(p.severity, novo_checks::Severity::Warning, "{p:#?}");
         assert!(p.message.contains("(estimated from its power)"), "{p:#?}");
     }
+    // The contactors are sized for that motor as well.
+    let loads = novo_checks::motor_loads(doc.project());
+    for k in [k1, k2, k3] {
+        assert!(loads.contains_key(&k), "{loads:?}");
+    }
     rate(&mut doc, [motor, k1, k2, k3], "power_kw", 0.0, 0.5);
     let loads = novo_checks::motor_loads(doc.project());
     assert!(loads.is_empty(), "{loads:?}");
