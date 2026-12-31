@@ -1640,8 +1640,21 @@ impl CanvasView {
         let font = egui::FontId::proportional(11.0);
         for p in &placed {
             match p {
-                Placed::Outline { kind, rect: r, .. } => {
+                Placed::Outline {
+                    kind,
+                    rect: r,
+                    mark,
+                } => {
+                    // The proposal that carries the note is the one Enter takes: it is
+                    // drawn solid and thicker, so Tab is seen to move it (CHW-55).
+                    let picked = *kind == MarkKind::Proposal
+                        && self
+                            .marks
+                            .list
+                            .get(*mark)
+                            .is_some_and(|m| !m.text.is_empty());
                     let color = c32(match kind {
+                        MarkKind::Proposal if picked => st.proposal.with_alpha(255),
                         MarkKind::Proposal => st.proposal,
                         MarkKind::Added => st.added,
                         MarkKind::Modified => st.modified,
@@ -1654,7 +1667,7 @@ impl CanvasView {
                         at(Vec2::new(r.min.x, r.max.y)),
                         at(r.min),
                     ];
-                    let stroke = egui::Stroke::new(1.5, color);
+                    let stroke = egui::Stroke::new(if picked { 3.0 } else { 1.5 }, color);
                     if *kind == MarkKind::LeftOut {
                         // A veil in the sheet's own colour: the object reads
                         // as present but not part of this machine.
@@ -1765,9 +1778,8 @@ impl CanvasView {
         };
         // The hint goes on the nearest proposal only.
         if let Some(Placed::Outline { rect: r, mark, .. }) =
-            marks::nearest_proposal(&placed, cursor)
+            marks::nearest_proposal(&placed, cursor, &self.marks)
             && let Some(m) = self.marks.list.get(*mark)
-            && !m.text.is_empty()
         {
             note(at(Vec2::new(r.min.x, r.max.y + 4.0)), &m.text);
         }

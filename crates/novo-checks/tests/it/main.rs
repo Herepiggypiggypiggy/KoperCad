@@ -2,6 +2,7 @@
 //! than linking one per file). Add a new test file here as a module.
 
 mod assembly;
+mod autotransformer;
 mod blue_pe;
 mod breaking_capacity;
 mod cable_entries;
