@@ -551,6 +551,8 @@ fn machining(
             .into_iter()
             .collect();
         let message = match list.as_slice() {
+            // Two entries too close are both in the drilling plan; the sentence says so itself.
+            [one] if one.ends_with("so they touch.") => (*one).clone(),
             [one] => format!("{one}; it is left out of the drilling plan"),
             many => format!(
                 "{} holes or cut-outs of {label} are left out of the drilling plan, for example: {}",
