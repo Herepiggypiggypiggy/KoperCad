@@ -436,6 +436,13 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
             .collect::<Vec<_>>(),
     );
     s.article(
+        "PHOTO-RET-24VDC",
+        "Photoelectric sensor, retro-reflective, 24 V DC, normally open output (planning article)",
+        (20.0, 32.0, 12.0),
+        0.1,
+        &[ambient],
+    );
+    s.article(
         "ESTOP-22MM-2NC",
         "Emergency stop mushroom 22 mm, twist release, 2 NC",
         (40.0, 60.0, 60.0),
@@ -822,7 +829,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
                 s.device(
                     format!("{}+FLD-B{n}", s.plant),
                     format!("{} full", self.belts[i].name),
-                    Part::Catalog(("Generic", "GEN-PHOTO-RET-NO")),
+                    Part::Article("PHOTO-RET-24VDC".into()),
                 );
                 s.device(
                     s.tag(&format!("K{}", 50 + n)),
