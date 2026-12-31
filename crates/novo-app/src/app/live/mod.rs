@@ -3066,7 +3066,8 @@ impl NovoApp {
                         }
                     }
                 }
-                ui.horizontal(|ui| {
+                // Wrapped: a docked pane is narrower than the row with a timer counting (PW-B-211).
+                ui.horizontal_wrapped(|ui| {
                     if !badges.is_empty() {
                         let reset = ui
                             .small_button("Reset")
@@ -3433,7 +3434,11 @@ impl NovoApp {
         }
         if toggle_measure {
             self.wb.live.measure.on ^= true;
-            self.wb.live.measure.open_pending = self.wb.live.measure.on;
+            self.wb.live.measure.open_pending = if self.wb.live.measure.on {
+                crate::app::measure::OPEN_FRAMES
+            } else {
+                0
+            };
             if self.wb.live.measure.on {
                 self.put_tool_away();
             }

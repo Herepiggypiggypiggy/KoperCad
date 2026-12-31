@@ -1,0 +1,29 @@
+@title Cabinet Routes (1366): a route that ends at a junction is named by the pin past it
+@area Cabinet
+@sizes 1366x768
+# PW-A-048: rows of the route list read with no end names when an end was a junction.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+expect "20 wires routed"
+shot routes-named
+check_layout
+scroll 1200 600 -600
+wait 10
+shot routes-further
+scroll 1200 600 -600
+wait 10
+shot routes-end

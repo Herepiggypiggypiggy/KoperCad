@@ -1,0 +1,43 @@
+@title Learn home: a card per add-on, grayed and "Not installed yet" until it is there, then its course
+@area Learn
+# Guard: on a build without the add-on cards there is no "Cranes: Not installed yet" to click.
+open_starter_example
+wait 20
+click_text Learn
+wait 20
+expect "Cranes: Not installed yet"
+shot home-nothing-installed
+check_layout
+click_text "More add-ons"
+wait 10
+expect "Building and installation: Not installed yet"
+shot home-second-row
+check_layout
+click_text "Back to the first"
+wait 10
+click_text "Cranes: Not installed yet"
+wait 10
+expect "is not installed"
+shot cranes-not-installed
+check_layout
+answer_dialog qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text "Install from file..."
+wait 10
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+key Escape
+wait 10
+expect "Process and pumping: 0 of 3 lessons"
+expect "Cranes: Not installed yet"
+shot home-pumping-installed
+check_layout
+click_text "Process and pumping: 0 of 3 lessons"
+wait 20
+shot pumping-course
+check_layout
+key Escape
+wait 10
+expect "Cranes: Not installed yet"
+shot home-again

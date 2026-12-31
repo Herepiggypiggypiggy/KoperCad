@@ -11,6 +11,7 @@
 //! whole space (`window_help`). Lanes are only a way of drawing: nothing
 //! locks.
 
+use super::addons;
 use eframe::egui;
 use novo_learn::programme::Course;
 use novo_theme::icons;
@@ -26,6 +27,10 @@ pub(in crate::app) enum Page {
     Level(String),
     Course(String),
     All,
+    /// The missed questions that are due.
+    Review,
+    /// What the person has done: levels, topics and the skills practised.
+    Progress,
 }
 
 /// Distance between nodes on the path.
@@ -218,7 +223,11 @@ fn header_probe(ui: &egui::Ui, name: &str, r: &egui::Response, m: &Metal) {
 impl NovoApp {
     /// The page the Learn fields say is open.
     pub(in crate::app) fn space_page(&self) -> Page {
-        if let Some(p) = &self.learn.only_path {
+        if self.learn.progress_open {
+            Page::Progress
+        } else if self.learn.review_open {
+            Page::Review
+        } else if let Some(p) = &self.learn.only_path {
             Page::Course(p.clone())
         } else if self.learn.all_lessons || self.learn.only_track.is_some() {
             Page::All
@@ -239,13 +248,16 @@ impl NovoApp {
             .map(|p| p.id.clone())
     }
 
-    fn space_metal(&self, page: &Page) -> Metal {
+    pub(super) fn space_metal(&self, page: &Page) -> Metal {
         match page {
             Page::Level(id) => metals::metal(id),
             Page::Course(path) => self
                 .programme_of_path(path)
                 .map(|id| metals::metal(&id))
-                .unwrap_or_else(|| metals::metal("tin")),
+                .unwrap_or_else(|| {
+                    self.addon_id_of_course(path)
+                        .map_or_else(|| metals::metal("tin"), |id| metals::addon(&id))
+                }),
             _ => metals::metal("koper"),
         }
     }
@@ -258,6 +270,8 @@ impl NovoApp {
         self.learn.only_path = None;
         self.learn.programme = None;
         self.learn.all_lessons = false;
+        self.learn.review_open = false;
+        self.learn.progress_open = false;
         self.learn.level = None;
         self.learn.filter.clear();
     }
@@ -270,7 +284,7 @@ impl NovoApp {
                 Some(id) => self.go(Section::Programme(id)),
                 None => self.go(Section::Home),
             },
-            Page::Level(_) | Page::All => self.go(Section::Home),
+            Page::Level(_) | Page::All | Page::Review | Page::Progress => self.go(Section::Home),
             Page::Home => self.close_learn_space(),
         }
     }
@@ -300,6 +314,8 @@ impl NovoApp {
                     ui.add_space(8.0);
                     match &page {
                         Page::Home => self.space_home(ui, &mut start),
+                        Page::Review => self.space_review(ui, &metal),
+                        Page::Progress => self.space_progress(ui, &metal),
                         Page::Level(id) => self.space_level(ui, id, &metal, &mut start),
                         Page::Course(id) => self.space_course(ui, id, &metal, &mut start),
                         Page::All => {
@@ -315,7 +331,10 @@ impl NovoApp {
                     }
                 });
             });
-        let free = !egui::Popup::is_any_open(&ctx) && !ctx.egui_wants_keyboard_input();
+        // The Add-ons window opened from a card takes Escape first.
+        let free = !egui::Popup::is_any_open(&ctx)
+            && !ctx.egui_wants_keyboard_input()
+            && self.wb.addons.manager.is_none();
         let esc =
             free && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         if up || esc {
@@ -369,7 +388,9 @@ impl NovoApp {
         ui.horizontal(|ui| {
             let back = match page {
                 Page::Home => None,
-                Page::Level(_) | Page::All => Some(self.learn.say("space_back_home")),
+                Page::Level(_) | Page::All | Page::Review | Page::Progress => {
+                    Some(self.learn.say("space_back_home"))
+                }
                 Page::Course(path) => Some(match self.programme_of_path(path) {
                     Some(id) => self.programme_title(&id),
                     None => self.learn.say("space_back_home"),
@@ -439,6 +460,21 @@ impl NovoApp {
                 if r.clicked() && !on {
                     *to_all = true;
                 }
+                if matches!(page, Page::Home)
+                    && ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new(self.learn.say("space_progress"))
+                                    .color(metal.accent_light),
+                            )
+                            .stroke(egui::Stroke::new(1.0, metal.edge))
+                            .fill(egui::Color32::TRANSPARENT)
+                            .min_size(egui::vec2(100.0, 30.0)),
+                        )
+                        .clicked()
+                {
+                    self.learn.progress_open = true;
+                }
             });
         });
         if matches!(page, Page::Home) {
@@ -458,86 +494,141 @@ impl NovoApp {
 
     fn space_home(&mut self, ui: &mut egui::Ui, start: &mut Start) {
         let lang = self.learn.lang;
+        self.review_offer(ui);
         if let Some(entry) = self.learn.level_offer() {
             ui.label(
                 egui::RichText::new(self.learn.offer_line(&entry))
                     .color(metals::metal("lead").text),
             );
         }
-        let area = ui.available_rect_before_wrap();
-        let gap = (area.width() * 0.032).clamp(18.0, 44.0);
-        let tile_w = ((area.width() - 3.0 * gap) / 4.0).clamp(150.0, 330.0);
-        let total = 4.0 * tile_w + 3.0 * gap;
-        let left = area.left() + (area.width() - total) / 2.0;
-        let tall = (area.height() - 36.0).clamp(300.0, 560.0);
-        let heights = [0.72, 0.80, 0.90, 1.0].map(|f| tall * f);
-        let mut open: Option<String> = None;
-        for (n, m) in metals::METALS.iter().enumerate() {
-            let rect = egui::Rect::from_min_size(
-                egui::pos2(
-                    left + n as f32 * (tile_w + gap),
-                    area.bottom() - 24.0 - heights[n],
-                ),
-                egui::vec2(tile_w, heights[n]),
-            );
-            let Some(programme) = self.learn.catalog.programme(m.id).cloned() else {
-                continue;
-            };
-            let standing = self.learn.catalog.programme_standing(
-                self.learn.progress(),
-                &programme,
-                self.learn.show_drafts,
-            );
-            // Courses, the same count as the list on the Programmes page.
-            let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
-            let done: usize = standing.courses.iter().map(|c| c.done).sum();
-            let counts = self.learn.say_with(
-                "space_courses_done",
-                &[
-                    ("done", &courses_done.to_string()),
-                    ("total", &programme.courses.len().to_string()),
-                ],
-            );
-            let action = if done > 0 {
-                self.learn.say("continue")
-            } else {
-                self.learn.say("space_open")
-            };
-            let sub = self.learn.say(&format!("space_sub_{}", m.id));
-            let resp = ui.interact(
-                rect,
-                egui::Id::new(("learn_tile", m.id)),
-                egui::Sense::click(),
-            );
-            resp.widget_info(|| {
-                egui::WidgetInfo::labeled(
-                    egui::WidgetType::Button,
-                    true,
-                    programme.title(lang).to_owned(),
-                )
+        let view = ui.available_rect_before_wrap();
+        let cards = self.addon_cards();
+        let usual = addons::card_height(view.height());
+        let jump_top = self.learn.addon_jump == Some(0);
+        // The arrow's strip is left free under the scrolled page.
+        let strip = if cards.is_empty() {
+            0.0
+        } else {
+            addons::ARROW_H
+        };
+        let out = egui::ScrollArea::vertical()
+            .id_salt("learn_home")
+            .auto_shrink([false, false])
+            .max_height(view.height() - strip)
+            .show(ui, |ui| {
+                // The glow of the polished tile reaches above the page's first line.
+                if ui.clip_rect().top() >= view.top() - 1.0 && ui.cursor().top() >= view.top() - 1.0
+                {
+                    let mut clip = ui.clip_rect();
+                    clip.min.y -= 40.0;
+                    ui.set_clip_rect(clip);
+                }
+                if jump_top {
+                    self.learn.addon_jump = None;
+                    ui.scroll_to_rect(
+                        egui::Rect::from_min_size(ui.cursor().min, egui::vec2(1.0, 1.0)),
+                        Some(egui::Align::TOP),
+                    );
+                }
+                // The first screen: the level tiles and the first row of add-on courses.
+                // Room at the right for the scroll bar, beside the last card.
+                let width = ui.available_width() - 16.0;
+                let gap = (width * 0.032).clamp(18.0, 44.0);
+                let tile_w = ((width - 3.0 * gap) / 4.0).clamp(150.0, 330.0);
+                let card_h = self.addon_card_height(ui, &cards, tile_w, usual);
+                let row = addons::band_height(card_h);
+                let (page, tall) = addons::first_screen(view.height() - strip, card_h);
+                let area = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(width, page));
+                let total = 4.0 * tile_w + 3.0 * gap;
+                let left = area.left() + (area.width() - total) / 2.0;
+                let heights = [0.72, 0.80, 0.90, 1.0].map(|f| tall * f);
+                let mut open: Option<String> = None;
+                for (n, m) in metals::METALS.iter().enumerate() {
+                    let rect = egui::Rect::from_min_size(
+                        egui::pos2(
+                            left + n as f32 * (tile_w + gap),
+                            area.bottom() - 24.0 - row - heights[n],
+                        ),
+                        egui::vec2(tile_w, heights[n]),
+                    );
+                    let Some(programme) = self.learn.catalog.programme(m.id).cloned() else {
+                        continue;
+                    };
+                    let standing = self.learn.catalog.programme_standing(
+                        self.learn.progress(),
+                        &programme,
+                        self.learn.show_drafts,
+                    );
+                    // Courses, the same count as the list on the Programmes page.
+                    let courses_done = standing.courses.iter().filter(|c| c.complete()).count();
+                    let done: usize = standing.courses.iter().map(|c| c.done).sum();
+                    let counts = self.learn.say_with(
+                        "space_courses_done",
+                        &[
+                            ("done", &courses_done.to_string()),
+                            ("total", &programme.courses.len().to_string()),
+                        ],
+                    );
+                    let action = if done > 0 {
+                        self.learn.say("continue")
+                    } else {
+                        self.learn.say("space_open")
+                    };
+                    let sub = self.learn.say(&format!("space_sub_{}", m.id));
+                    let resp = ui.interact(
+                        rect,
+                        egui::Id::new(("learn_tile", m.id)),
+                        egui::Sense::click(),
+                    );
+                    resp.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::WidgetType::Button,
+                            true,
+                            programme.title(lang).to_owned(),
+                        )
+                    });
+                    paint_tile(
+                        ui,
+                        rect,
+                        m,
+                        programme.title(lang),
+                        &sub,
+                        &counts,
+                        &action,
+                        resp.hovered(),
+                    );
+                    if resp.hovered() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    }
+                    if resp.clicked() {
+                        open = Some(m.id.to_owned());
+                    }
+                }
+                let grid = egui::pos2(left, area.bottom() - row);
+                self.addon_grid(ui, grid, total, (tile_w, gap, card_h, usual), &cards);
+                ui.allocate_rect(
+                    egui::Rect::from_min_size(
+                        area.min,
+                        area.size() + egui::vec2(0.0, addons::extra_height(cards.len(), card_h)),
+                    ),
+                    egui::Sense::hover(),
+                );
+                (open, page - row, card_h)
             });
-            paint_tile(
-                ui,
-                rect,
-                m,
-                programme.title(lang),
-                &sub,
-                &counts,
-                &action,
-                resp.hovered(),
-            );
-            if resp.hovered() {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-            }
-            if resp.clicked() {
-                open = Some(m.id.to_owned());
-            }
-        }
-        let _ = start;
+        let shown = out.state.offset.y + out.inner_rect.height();
+        let (open, first_row_top, card_h) = out.inner;
+        self.addon_arrow(
+            ui,
+            out.inner_rect.with_max_y(out.inner_rect.bottom() + strip),
+            shown,
+            first_row_top,
+            card_h,
+            cards.len(),
+        );
         if let Some(id) = open {
             self.go(Section::Programme(id));
         }
-        ui.allocate_rect(area, egui::Sense::hover());
+        let _ = start;
     }
 }
 
@@ -623,8 +714,24 @@ fn paint_tile(
             if on { c } else { c.gamma_multiply(0.22) },
         );
     }
+    // The foot: what is done, and the action. On a narrow tile (a panel docked
+    // beside the page) the count moves above the action instead of running into it.
+    let action_w = painter
+        .layout_no_wrap(action.to_owned(), egui::FontId::proportional(12.5), ink)
+        .size()
+        .x;
+    let count_font = egui::FontId::proportional(12.0);
+    let count_w = painter
+        .layout_no_wrap(counts.to_owned(), count_font.clone(), quiet)
+        .size()
+        .x;
+    let beside = 22.0 + count_w + 8.0 + action_w + 28.0 + 22.0 <= rect.width();
     // The symbol, large.
-    let size = (rect.width() * 0.46).clamp(60.0, 132.0);
+    // A short tile takes a smaller symbol, so the name stays clear of the foot.
+    let foot_h = if beside { 44.0 } else { 68.0 };
+    let size = (rect.width() * 0.46)
+        .min((rect.height() - 102.0 - foot_h) / 1.12)
+        .clamp(40.0, 132.0);
     let at = rect.left_top() + egui::vec2(20.0, 50.0);
     let font = egui::FontId::proportional(size);
     if m.glows {
@@ -693,16 +800,7 @@ fn paint_tile(
         egui::FontId::proportional(13.0),
         quiet,
     );
-    // The foot: what is done, and the action. On a narrow tile (a panel docked
-    // beside the page) the count moves above the action instead of running into it.
-    let font = egui::FontId::proportional(12.5);
-    let galley = painter.layout_no_wrap(action.to_owned(), font, ink);
-    let count_font = egui::FontId::proportional(12.0);
-    let count_w = painter
-        .layout_no_wrap(counts.to_owned(), count_font.clone(), quiet)
-        .size()
-        .x;
-    let beside = 22.0 + count_w + 8.0 + galley.size().x + 28.0 + 22.0 <= rect.width();
+    let galley = painter.layout_no_wrap(action.to_owned(), egui::FontId::proportional(12.5), ink);
     painter.text(
         egui::pos2(
             rect.left() + 22.0,
@@ -773,7 +871,7 @@ fn paint_tile(
 
 /// A strip in the metal: plain, or for the polished level a gradient from
 /// dark copper through bright to dark.
-fn gradient_strip(painter: &egui::Painter, rect: egui::Rect, m: &Metal) {
+pub(super) fn gradient_strip(painter: &egui::Painter, rect: egui::Rect, m: &Metal) {
     let stops: [egui::Color32; 5] = if m.glows {
         [m.dim, m.accent_light, m.accent, m.accent_light, m.dim]
     } else {
@@ -795,6 +893,13 @@ fn gradient_strip(painter: &egui::Painter, rect: egui::Rect, m: &Metal) {
 }
 
 impl NovoApp {
+    /// Opens the Learn space on the page of one course.
+    pub(in crate::app) fn open_learn_path(&mut self, id: &str) {
+        self.open_learn_level("");
+        self.learn.programme = None;
+        self.learn.only_path = Some(id.to_owned());
+    }
+
     /// Opens the Learn space on a level.
     pub(in crate::app) fn open_learn_level(&mut self, id: &str) {
         self.go(Section::Programme(id.to_owned()));
@@ -1030,3 +1135,6 @@ fn painter_text_next(ui: &egui::Ui, rect: egui::Rect, next: Option<&str>, top: &
         top.text,
     );
 }
+
+#[cfg(test)]
+mod golden_tests;

@@ -1,0 +1,52 @@
+@title Learn: Shift+Enter is Next, and a finished lesson leads to its course, 1920x1080
+@sizes 1920x1080
+@area Learn
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text First supply
+wait 8
+key Enter
+wait 40
+expect "Next"
+shot 01-next-with-its-shortcut
+check_layout
+key shift+Enter
+wait 30
+expect "Place the breaker"
+key ctrl+k
+wait 4
+text Hand the project over
+wait 8
+key Enter
+wait 40
+wait_s 2
+key shift+Enter
+wait 60
+wait_s 2
+click_text "Do it for me"
+wait 240
+wait_s 3
+key Escape
+wait 20
+click_text "Skip step"
+wait 60
+wait_s 2
+key shift+Enter
+wait 60
+wait_s 2
+key shift+Enter
+wait 60
+wait_s 2
+key shift+Enter
+wait 240
+expect "Course overview"
+shot 02-finished-card
+check_layout
+key shift+Enter
+wait 40
+expect "Checks and issue"
+expect "Open course"
+shot 03-course-overview
+check_layout

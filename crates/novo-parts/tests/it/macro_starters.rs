@@ -376,6 +376,35 @@ fn an_untouched_autotransformer_starter_without_a_star_point_is_brought_up_to_da
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }
 
+/// The control thermostat of the heater circuit opens when it is hot. Earlier builds drew one that
+/// closed when hot, which switches a heater on when it is warm. An untouched old copy is renewed
+/// and a copy the user changed stays.
+#[test]
+fn the_heater_control_thermostat_opens_when_hot_and_an_untouched_old_copy_is_renewed() {
+    let path = "Starter/Heater with thermostat.kcmacro";
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    let now = lib.load(path).unwrap();
+    assert_eq!(count(&now, "iec/sensors/temperature_nc"), 2);
+    assert_eq!(count(&now, "iec/sensors/temperature_no"), 0);
+
+    let old = novo_parts::heater_thermostat_closing_when_hot().unwrap();
+    assert_eq!(count(&old, "iec/sensors/temperature_no"), 1);
+    lib.replace(path, &old).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(
+        count(&lib.load(path).unwrap(), "iec/sensors/temperature_no"),
+        0
+    );
+
+    let mut edited = old.clone();
+    edited.definition.members.pop();
+    lib.replace(path, &edited).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+}
+
 /// No wire of the autotransformer starter runs through a symbol it does not connect to: through
 /// an interlock contact it reads as feeding the coil behind it past the interlock.
 #[test]

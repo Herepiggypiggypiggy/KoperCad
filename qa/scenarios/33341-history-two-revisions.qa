@@ -1,0 +1,87 @@
+@title Revision history with two revisions whose names hold spaces and quotes: every button finds its revision
+@area Project
+fresh
+key ctrl+n
+wait 10
+key ctrl+k
+wait 4
+text "Issue revision"
+wait 6
+key Enter
+wait 10
+text "Order placed"
+key Tab
+key Tab
+text "The supplier needs it now"
+key Tab
+key Tab
+key ctrl+a
+text "Rev 1"
+key Tab
+key Tab
+key ctrl+a
+text "KV"
+wait 4
+click_text "Issue Rev 1"
+wait 30
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 10
+key q
+wait 4
+text "lg"
+wait 6
+key Enter
+wait 6
+click_sheet 148 100
+wait 8
+key Escape
+wait 10
+key ctrl+k
+wait 4
+text "Issue revision"
+wait 6
+key Enter
+wait 10
+text "Lamp added"
+key Tab
+key Tab
+key Tab
+key Tab
+key ctrl+a
+text "Révision d'été for the pump supplier"
+wait 4
+click_text "Issue Révision d'été for the pump supplier"
+wait 30
+key ctrl+k
+wait 4
+text "Revision history"
+wait 6
+key Enter
+wait 10
+expect "by KV"
+expect "Why: The supplier needs it now"
+shot 01-history
+check_layout
+click_text "What changed in Révision d'été for the pump supplier"
+wait 10
+expect "From Rev 1"
+shot 02-what-changed
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "Revision history"
+wait 6
+key Enter
+wait 10
+# At 1366 the older entry is below the fold of the pane.
+scroll_text "Lamp added" -600
+wait 10
+click_text "Compare Rev 1 with now"
+wait 10
+expect "From Rev 1"
+shot 03-compare-rev-1
