@@ -233,20 +233,13 @@ fn settle_supplies(
     let mut solution = solve_pass(
         project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
-    // An output fed from a lost potential gives a drive a run command only while something
-    // else feeds the output.
-    let fed_drives = |solution: &Solution| -> Vec<(Endpoint, PotentialId)> {
-        drives
-            .iter()
-            .copied()
-            .filter(|(pin, p)| {
-                !defects.lost.contains(p)
-                    || netlist
-                        .net_of(*pin)
-                        .is_some_and(|n| !matches!(solution.net(n), Live::Dead))
-            })
-            .collect()
-    };
+    // A lost supply gives a drive no run command. Another supply that reaches the input
+    // arrives in what its net carries.
+    let fed_drives: Vec<(Endpoint, PotentialId)> = drives
+        .iter()
+        .copied()
+        .filter(|(_, p)| !defects.lost.contains(p))
+        .collect();
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
@@ -254,7 +247,7 @@ fn settle_supplies(
                 g.inputs
                     .iter()
                     .all(|&n| !matches!(solution.nets[n], Live::Dead))
-                    && g.commanded(project, netlist, state, &fed_drives(&solution), &solution)
+                    && g.commanded(project, netlist, state, &fed_drives, &solution)
             })
             .map(|g| g.symbol)
             .collect();
@@ -301,20 +294,22 @@ impl Gate {
         }
         let mut reached: std::collections::BTreeSet<usize> = self.command.iter().copied().collect();
         through_closed_poles(project, netlist, state, &mut reached);
-        let dc = |p: PotentialId| {
-            project
-                .potential(p)
-                .is_some_and(|p| p.kind == novo_core::PotentialKind::DcPositive)
-        };
-        reached
-            .iter()
-            .any(|&n| solution.nets[n].potential().is_some_and(dc))
-            || drives.iter().any(|&(pin, p)| {
-                dc(p)
-                    && netlist
-                        .net_of(pin)
-                        .is_some_and(|n| reached.contains(&(n.0 as usize)))
-            })
+        let kind = |p: PotentialId| project.potential(p).map(|p| p.kind);
+        let dc = |p: PotentialId| kind(p) == Some(novo_core::PotentialKind::DcPositive);
+        let signal = |p: PotentialId| kind(p) == Some(novo_core::PotentialKind::Signal);
+        reached.iter().any(|&n| match &solution.nets[n] {
+            Live::Carries(p) => dc(*p),
+            // The input's own signal name beside the supply that reaches it is no short.
+            Live::Shorted(all) => {
+                all.iter().any(|&p| dc(p)) && all.iter().all(|&p| dc(p) || signal(p))
+            }
+            Live::Dead => false,
+        }) || drives.iter().any(|&(pin, p)| {
+            dc(p)
+                && netlist
+                    .net_of(pin)
+                    .is_some_and(|n| reached.contains(&(n.0 as usize)))
+        })
     }
 }
 

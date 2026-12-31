@@ -4,7 +4,8 @@
 //! its own: a lost supply is no source, the wiring stays.
 
 use novo_core::{
-    Document, Endpoint, Pin, Placement, Point, PotentialId, PotentialKind, SymbolRole,
+    DeviceTag, Document, Endpoint, Pin, PinFeed, Placement, Point, PotentialId, PotentialKind,
+    SymbolInstance, SymbolRole,
 };
 use novo_sim::{Defects, Live, PoleState, network, solve_with};
 use std::collections::BTreeSet;
@@ -339,4 +340,99 @@ fn a_lost_supply_is_no_source_and_the_wiring_stays_in_every_drawing() {
         }
     }
     assert!(cases > 800, "only {cases} cases");
+}
+
+/// A frequency drive whose run input is drawn under its own signal name: the name is no
+/// supply, so with the 24 V lost the drive stands, whatever else is shorted to the input.
+#[test]
+fn a_drive_takes_no_run_command_from_a_lost_supply() {
+    let mut doc = Document::default();
+    let ((input, output, p24, others), _) = doc
+        .transact("d", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let p24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
+            let second = tx.add_potential("24V2", PotentialKind::DcPositive)?;
+            let zero = tx.add_potential("0V", PotentialKind::DcNegative)?;
+            let di = tx.add_potential("U1:DI1", PotentialKind::Signal)?;
+            let out = tx.add_potential("OUT", PotentialKind::Line)?;
+            let mut x = 0.0;
+            let mut feeds = Vec::new();
+            for potential in [l1, l2, p24, second, zero, di] {
+                x += 20.0;
+                feeds.push(tx.place_symbol(
+                    page,
+                    "potential",
+                    Placement::at(Point::new(x, 0.0)),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::PotentialFeed { potential },
+                )?);
+            }
+            let load = tx.place_symbol(
+                page,
+                "test/block",
+                Placement::at(Point::new(160.0, 0.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Unassigned,
+            )?;
+            let device = tx.add_device(DeviceTag::parse("=A1+C-U1")?, "")?;
+            let pins = ["L1", "L2", "L3", "PE", "U", "V", "W"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, 8.0 * i as f64, if i < 4 { 0.0 } else { 24.0 }))
+                .collect();
+            let drive = tx.place_symbol(
+                page,
+                "iec/drives/frequency_converter",
+                Placement::at(Point::new(0.0, 60.0)),
+                pins,
+                SymbolRole::Unassigned,
+            )?;
+            tx.update::<SymbolInstance>(drive, |s| {
+                s.role = SymbolRole::Device { device, main: true };
+                s.feeds.push(PinFeed {
+                    pin: 4,
+                    potential: out,
+                });
+            })?;
+            tx.connect(Endpoint::pin(feeds[0], 0), Endpoint::pin(drive, 0))?;
+            tx.connect(Endpoint::pin(drive, 4), Endpoint::pin(load, 0))?;
+            Ok((
+                Endpoint::pin(feeds[5], 0),
+                Endpoint::pin(load, 0),
+                p24,
+                [zero, l2, second],
+            ))
+        })
+        .unwrap();
+    let netlist = doc.project().netlist();
+    let [zero, l2, second] = others;
+    let runs = |lost: bool, short: Option<PotentialId>, on: bool| {
+        let mut defects = Defects::default();
+        if lost {
+            defects.lost.insert(p24);
+        }
+        if let Some(p) = short {
+            defects.leaks.push((input, p));
+        }
+        let drives = if on { vec![(input, p24)] } else { vec![] };
+        let solution = solve_with(
+            doc.project(),
+            &netlist,
+            &PoleState::all_open(),
+            &drives,
+            &defects,
+        );
+        *solution.net(netlist.net_of(output).unwrap()) != Live::Dead
+    };
+    assert!(runs(false, None, true));
+    assert!(!runs(false, None, false));
+    for on in [false, true] {
+        assert!(!runs(true, None, on));
+        assert!(!runs(true, Some(zero), on));
+        assert!(!runs(true, Some(l2), on));
+        // A second, healthy 24 V brought to the input does start it.
+        assert!(runs(true, Some(second), on));
+    }
 }
