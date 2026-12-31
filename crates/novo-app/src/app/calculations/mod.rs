@@ -885,7 +885,8 @@ fn starting(
                     }
                 }
                 if o.ok() {
-                    let best = start.recommended.is_some_and(|m| m.key() == o.method.key());
+                    let best = !start.drive_fed
+                        && start.recommended.is_some_and(|m| m.key() == o.method.key());
                     ui.colored_label(
                         palette.success,
                         if best {

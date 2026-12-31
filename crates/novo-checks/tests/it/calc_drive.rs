@@ -117,3 +117,87 @@ fn a_drive_that_can_give_more_than_the_cable_carries_is_not_passed() {
     let c = s.circuits.iter().find(|c| c.device == drive).unwrap();
     assert_eq!(c.report.as_ref().unwrap().rows[0].status, Status::Fail);
 }
+
+/// A stated star-delta on a motor the drive starts is warned about, and Drive
+/// is the method judged.
+#[test]
+fn a_drive_fed_motor_starts_by_the_drive() {
+    let (mut doc, _, motor) = drive_and_motor(5.8, 20.0);
+    let s = sheet(&doc);
+    let start = s.starters.iter().find(|s| s.motor == motor).unwrap();
+    let start = start.starting.as_ref().unwrap();
+    assert_eq!(start.chosen.method.key(), "drive");
+    assert!(warnings(&doc).is_empty(), "{:?}", warnings(&doc));
+
+    doc.transact("Star-delta", |tx| {
+        tx.set_property(motor, "start_method", Some("star-delta".into()))
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let start = s.starters.iter().find(|s| s.motor == motor).unwrap();
+    assert_eq!(
+        start.starting.as_ref().unwrap().chosen.method.key(),
+        "drive"
+    );
+    let found = warnings(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("-U1") && found[0].contains("star-delta"),
+        "{found:?}"
+    );
+}
+
+/// A breaker feeding the motor beside the drive (a bypass) leaves the stated
+/// method standing. One between the drive and the motor, or wired to nothing,
+/// does not.
+#[test]
+fn only_a_bypass_beside_the_drive_keeps_the_stated_method() {
+    for wiring in ["bypass", "on the output", "unwired"] {
+        let (mut doc, drive, motor) = drive_and_motor(5.8, 20.0);
+        let us = doc.project().symbols_of_device(drive)[0].id;
+        let ms = doc.project().symbols_of_device(motor)[0].id;
+        let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
+        let page = doc.project().pages().next().unwrap().id;
+        doc.transact("Breaker", |tx| {
+            let device = tx.add_device(DeviceTag::parse("-Q1").unwrap(), "Breaker")?;
+            let pins = ["1", "2", "3", "4", "5", "6"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, i as f64 * 5.0, 0.0))
+                .collect();
+            let q = tx.place_symbol(
+                page,
+                "iec/protection/mcb_3p",
+                Placement::at(Point::new(120.0, 40.0)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )?;
+            tx.set_property(motor, "start_method", Some("star-delta".into()))?;
+            if wiring == "on the output" {
+                for wire in &wires {
+                    tx.remove(*wire)?;
+                }
+            }
+            for i in 0..3u16 {
+                if wiring == "on the output" {
+                    tx.connect(Endpoint::pin(us, 3 + i), Endpoint::pin(q, 2 * i))?;
+                }
+                if wiring != "unwired" {
+                    tx.connect(Endpoint::pin(q, 2 * i + 1), Endpoint::pin(ms, i))?;
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+        let found = warnings(&doc);
+        assert_eq!(found.is_empty(), wiring == "bypass", "{wiring}: {found:?}");
+    }
+}
+
+fn warnings(doc: &Document) -> Vec<String> {
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.message.contains("fed by the drive"))
+        .map(|p| p.message)
+        .collect()
+}

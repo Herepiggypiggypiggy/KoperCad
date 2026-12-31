@@ -33,7 +33,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use novo_core::{PotentialKind, Project, Value, WireId, natural_cmp};
+use novo_core::{Endpoint, PotentialKind, Project, Value, WireId, natural_cmp};
 
 use crate::lengths::RunPath;
 use crate::wirecut::{WireCutJob, duct_capacities_mm2, duct_names, wire_cut_jobs};
@@ -395,6 +395,25 @@ pub fn wire_class(project: &Project, job: &WireCutJob) -> WireClass {
         Colour::parse(&job.colour) == Some(Colour::GreenYellow),
         job.cross_section_mm2,
     )
+}
+
+/// Whether a conductor ends on a motor or on a device's three main poles.
+pub fn on_main_circuit(project: &Project, job: &WireCutJob) -> bool {
+    job.wires
+        .iter()
+        .filter_map(|id| project.wire(*id))
+        .flat_map(|w| [w.from, w.to])
+        .filter_map(|end| match end {
+            Endpoint::Pin { symbol, .. } => project.symbol(symbol),
+            _ => None,
+        })
+        .any(|s| {
+            s.pass_through.len() >= 3 || s.symbol.0.rsplit('/').next().is_some_and(is_motor_symbol)
+        })
+}
+
+fn is_motor_symbol(name: &str) -> bool {
+    name.starts_with("motor") && !name.starts_with("motor_protect")
 }
 
 /// Whether a designation such as `-X0:PE` or `-G1:PE2` ends on an earth pin.

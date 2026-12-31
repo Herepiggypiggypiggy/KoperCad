@@ -92,7 +92,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::GuessedWire,
             ProblemKind::CableText,
         ],
-        source: "Wire and cable properties (cross-section, installation method, insulation, grouping, ambient), device ratings, and the ampacity tables built into KoperCAD (IEC 60364-5-52 layout, and a separate IEC 60204-1 Table 6 style table for the thinner-than-device check).",
+        source: "Wire and cable properties (cross-section, installation method, insulation, grouping, ambient), device ratings, and the ampacity tables built into KoperCAD (IEC 60364-5-52 layout, and a separate IEC 60204-1 Table 6 style table for the thinner-than-device check; its rows for 50 and 70 mm2 are our own calculation).",
         assumptions: "The ampacity tables are planning values entered without the licensed text. A wire with no stated cross-section is routed with a default size and flagged, never judged. Installation method defaults to the project setting; where none is stated the table check says not checkable. Voltage drop uses the project limit (default 5 %), the nominal voltage of the device's network and the distance a device states; plant data (networks, frequency, zones, IP class) is checked against the parts.",
         reliance: Reliance::Planning,
         fix: "Open the Calculations window or select the wire: set the cross-section and installation method in the Inspector, or change the protective device rating.",

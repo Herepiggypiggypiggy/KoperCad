@@ -206,7 +206,7 @@ fn power_wires_come_before_control_and_earth_last() {
         .map(|s| {
             ["power", "control", "earth"]
                 .into_iter()
-                .find(|w| s.title.contains(&format!("the {w} wire")))
+                .find(|w| s.title.contains(&format!("{w} wire")))
                 .expect("a circuit in the title")
         })
         .collect();
@@ -820,10 +820,7 @@ fn an_uncoloured_wire_on_a_pe_pin_is_earth_and_comes_last() {
             .filter(|s| s.phase == BuildPhase::Wires && s.title.contains(kind))
             .count()
     };
-    let before = (
-        count(&doc, "the earth wire"),
-        count(&doc, "the control wire"),
-    );
+    let before = (count(&doc, "earth wire"), count(&doc, "the control wire"));
     doc.transact("Two supplies and their earth", |tx| {
         let page = tx.add_page("9")?;
         let mut ends = Vec::new();
@@ -854,13 +851,27 @@ fn an_uncoloured_wire_on_a_pe_pin_is_earth_and_comes_last() {
         .filter(|s| s.phase == BuildPhase::Wires)
         .map(|s| s.title.as_str())
         .collect();
-    let after = (
-        count(&doc, "the earth wire"),
-        count(&doc, "the control wire"),
-    );
+    let after = (count(&doc, "earth wire"), count(&doc, "the control wire"));
     assert_eq!(after, (before.0 + 1, before.1), "{titles:?}");
     assert!(
-        titles.last().is_some_and(|t| t.contains("the earth wire")),
+        titles.last().is_some_and(|t| t.contains("earth wire")),
         "earth is last: {titles:?}"
     );
+}
+
+/// CHW-191: the motor's phase cores were called control wires, and the earth wire had no colour.
+#[test]
+fn motor_phase_cores_are_power_and_earth_is_named_green_yellow() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    let plan = plan_of(&doc);
+    let cores: Vec<&str> = plan.cabinets[0]
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires && s.title.contains("from cable"))
+        .map(|s| s.title.as_str())
+        .collect();
+    let with = |w: &str| cores.iter().filter(|t| t.contains(w)).count();
+    assert_eq!(with("the power wire"), 3, "{cores:?}");
+    assert_eq!(with("the green-yellow earth wire"), 1, "{cores:?}");
 }

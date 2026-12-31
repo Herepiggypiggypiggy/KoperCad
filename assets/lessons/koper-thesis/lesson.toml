@@ -60,6 +60,14 @@ text_nl = """
 De poort is gehaald als elke functie haar vereiste niveau bereikt. Leg beide niveaus vast in je verantwoording, met de architectuur die het bereikte niveau verdient.
 Een poort leest getallen. Een reviewer leest redenen: zeg waarom de ernst, blootstelling en vermijding die je koos deze installatie beschrijven.
 """
+how = [
+  "Bind every motor contactor the stop drops. Remove a filled-in logic block if the cabinet has no safety relay, and state the feedback and contact inputs rather than leaving them Not stated.",
+  "No part here carries a B10d: take it from the maker's data sheet, or assume one and say so in your rationale.",
+]
+how_nl = [
+  "Koppel elke motorcontactor die de stop laat afvallen. Verwijder een ingevuld logicablok als de kast geen veiligheidsrelais heeft, en vul de terugmeld- en contactinvoer in in plaats van Not stated.",
+  "Geen onderdeel hier heeft een B10d: neem die uit het gegevensblad van de fabrikant, of neem er een aan en zeg dat in je verantwoording.",
+]
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
 
@@ -81,8 +89,8 @@ title = "Every circuit judged"
 title_nl = "Elke groep beoordeeld"
 text = "The gate is met when no circuit lacks an input and none fails. Where a circuit fails, change the design, not the number, and note in your rationale what you changed and what it cost. Every wire of every circuit needs its length, not only the first: the Calculations window counts those still missing as wires not checked."
 text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Faalt een groep, verander dan het ontwerp, niet het getal, en noteer in je verantwoording wat je veranderde en wat het kostte. Elke draad van elke groep heeft zijn lengte nodig, niet alleen de eerste: het venster Calculations telt wat nog ontbreekt als wires not checked."
-how = ["To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires."]
-how_nl = ["Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden."]
+how = ["To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires.", "Where a circuit asks for the rated current of a device, such as Q1 to Q3, select the device and type it from its data sheet in the Inspector under Calculation inputs."]
+how_nl = ["Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden.", "Vraagt een groep de nominale stroom van een apparaat, zoals Q1 tot Q3, selecteer het apparaat en typ die uit het gegevensblad in de Inspector onder Calculation inputs."]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 

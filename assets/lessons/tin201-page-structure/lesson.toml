@@ -104,10 +104,10 @@ title_nl = "Zet hem terug achteraan"
 text = "The list now reads Main circuit, Signal lamps, Control circuit: the extras sit between power and control, which is the wrong order. Move the page down one place and the list reads the way a reader needs it: power, control, extras."
 text_nl = "De lijst leest nu Main circuit, Signal lamps, Control circuit: de extra's staan tussen vermogen en sturing, en dat is de verkeerde volgorde. Zet de pagina een plek omlaag en de lijst leest zoals een lezer het nodig heeft: vermogen, sturing, extra's."
 how = [
-  "Open the command field, type **move page** and choose {ui:cmd.page.move_down}.",
+  "Open the command field, type **move page down** and choose {ui:cmd.page.move_down}.",
 ]
 how_nl = [
-  "Open het opdrachtveld, typ **move page** en kies {ui:cmd.page.move_down}.",
+  "Open het opdrachtveld, typ **move page down** en kies {ui:cmd.page.move_down}.",
 ]
 point = { ui = "cmd.page.move_down" }
 expect = { command = "page.move_down" }
