@@ -2,7 +2,9 @@ name: Full QA
 
 # Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split into sixteen
 # parts with `scripts/qa.sh --shard N/16`, at most four at a time, so that pull request jobs keep their runners.
-# Eight parts no longer fit: on several nights they were cancelled at the 330 minute limit, so there was no result.
+# Eight parts no longer fit: the list grew from about 2,100 scenarios (21 December, the last complete run) to 2,900,
+# parts were cancelled at the 330 minute limit and left no result. A part that does not reach its end now writes
+# the failures it had seen into its summary.
 # A red part names the scenarios that fail on main: the selective gate (docs/testing/selective-gate.md) only runs
 # the areas a change touches, this is the net behind it, including the red-on-main scenarios nobody's change touched.
 #
@@ -53,13 +55,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
       # The list divided by sixteen is far from empty; an empty shard would exit with code 2.
+      # Stops before the job limit, so that the steps below still run and say what was done.
       - name: Run the shard
-        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/16 --out "$RUNNER_TEMP/qa-shard"
+        timeout-minutes: 285
+        shell: bash
+        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/16 --out "$RUNNER_TEMP/qa-shard" 2>&1 | tee "$RUNNER_TEMP/qa-run.log"
       - name: Result in the job summary
         if: always()
         run: |
           d="$RUNNER_TEMP/qa-shard"
-          [ -d "$d" ] || exit 0
+          log="$RUNNER_TEMP/qa-run.log"
+          mkdir -p "$d"
+          if [ ! -f "$d/summary.md" ] && [ -f "$log" ]; then
+            {
+              echo "**This part did not reach its end: no full result.**"
+              echo
+              echo "Scenario runs started: $(grep -c '^== ' "$log" || true). Steps that had failed by then:"
+              echo
+              awk '/^== /{s=$0} /^  failed /{print "- " s; print "      " $0}' "$log"
+            } > "$d/summary.md"
+          fi
           {
             echo "### Full QA, shard ${{ matrix.shard }} of 16, commit $GITHUB_SHA"
             [ -f "$d/summary.md" ] && cat "$d/summary.md"
