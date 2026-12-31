@@ -19,6 +19,9 @@ pub const SLOT: &str = "plc.slot";
 pub const START_INPUT: &str = "plc.start.i";
 /// The card's first byte in the output space (integer).
 pub const START_OUTPUT: &str = "plc.start.q";
+/// Project property saying that every station of the project is I/O of one CPU: the CPU's own
+/// rack (the unnamed station) and its remote nodes. Their addresses share one range.
+pub const ONE_CPU: &str = "plc.one_cpu";
 /// Project property holding the address style (`iec`, `siemens`,
 /// `rockwell`, `plain`).
 pub const ADDRESS_STYLE: &str = "plc.address_style";
@@ -47,6 +50,11 @@ pub fn start_key(space: Space) -> &'static str {
         Space::Input => START_INPUT,
         Space::Output => START_OUTPUT,
     }
+}
+
+/// Whether the stations share one address range ([`ONE_CPU`]).
+pub fn one_cpu(project: &Project) -> bool {
+    matches!(project.info().properties.get(ONE_CPU), Some(Value::Text(t)) if t == "yes")
 }
 
 /// The project's address style; an absent or unknown value reads as the
@@ -237,9 +245,10 @@ pub fn next_start(
     if layout.bytes(space) == 0 {
         return None;
     }
+    let shared = one_cpu(project);
     let end = cards(project)
         .iter()
-        .filter(|c| c.station == station && Some(c.device) != except)
+        .filter(|c| (shared || c.station == station) && Some(c.device) != except)
         .filter_map(|c| c.range(space))
         .map(|r| r.end)
         .max()

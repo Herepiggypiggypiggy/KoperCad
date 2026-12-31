@@ -1126,8 +1126,12 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         }
-        let stations: std::collections::BTreeSet<&str> =
-            cards.iter().map(|c| c.station.as_str()).collect();
+        // Stations of one CPU are planned in one run, so it is asked for once.
+        let shared = novo_plc::card::one_cpu(project);
+        let stations: std::collections::BTreeSet<&str> = cards
+            .iter()
+            .map(|c| if shared { "" } else { c.station.as_str() })
+            .collect();
         let plans: Vec<novo_plc::RenumberPlan> = stations
             .iter()
             .map(|s| novo_plc::commands::renumber_plan_with(project, s, &rules))
@@ -1250,7 +1254,23 @@ Create the board with the board wizard of the Building kit first.",
                 .map_or_else(String::new, |l| format!("Line {l}: "));
             self.message(Level::Info, format!("{at}{}", note.text));
         }
+        let mut report = novo_examples::lineup::import_notes(&list);
+        if station
+            .family
+            .as_ref()
+            .is_some_and(|f| f.name.contains("WAGO"))
+        {
+            report.push(
+                "Not in the parts list: one end module 750-600 at the end of the rack and of \
+                 each node."
+                    .into(),
+            );
+        }
         self.new_plc_station(&station);
+        if !report.is_empty() {
+            self.wb.addons.sizing_title = Some("I/O list: what to check");
+            self.wb.addons.sizing_report = Some(report.join("\n"));
+        }
     }
 
     /// The PLC kit's fieldbus topology: the rows are kept in the open project and drawn. It

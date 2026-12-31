@@ -885,7 +885,7 @@ impl PlcStation {
 
         branches_page(&mut s, &plan.branches, 0);
         let card_tags = add_cards(&mut s, &plan.cards, "");
-        cpu_page(&mut s, &plan);
+        cpu_page(&mut s, &plan, self.family.is_some());
         card_supplies(&mut s, &plan.cards, &card_tags, &plan.branches, 0);
         let cpu = match &self.family {
             Some(f) => Part::Named(f.cpu.maker.clone(), f.cpu.order.clone()),
@@ -940,6 +940,9 @@ impl PlcStation {
         s.cur = main_location;
         address_remotes(&mut s.cards);
         if !plan.remotes.is_empty() {
+            // The nodes are I/O of the CPU: renumbering and the checks must know it.
+            s.properties
+                .push((novo_plc::card::ONE_CPU.into(), "yes".into()));
             topology_page(&mut s, &plan);
         }
 
@@ -1411,7 +1414,7 @@ fn address_remotes(cards: &mut [Card]) {
 }
 
 /// The CPU with its bus terminals, and the fieldbus line through the remote nodes.
-fn cpu_page(s: &mut Draft, plan: &StationPlan) {
+fn cpu_page(s: &mut Draft, plan: &StationPlan, maker: bool) {
     let page = s.page("PLC CPU and bus");
     let x2 = s.strip(2);
     let f1 = s.feed(&page, "+24V.PLC", (40.0, 24.0), false);
@@ -1428,26 +1431,30 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
             None,
         );
     }
-    for (i, (pin, name, pot)) in [
-        ("A", "A", "BUS.A"),
-        ("B", "B", "BUS.B"),
-        ("SH", "SH", "BUS.SH"),
-    ]
-    .iter()
-    .enumerate()
-    {
-        let x = 40.0 + 8.0 * i as f64;
-        let t = s.term(&page, &x2, name, (x, 112.0), false);
-        let d = s.feed_dir(&page, pot, (x, 140.0), false, true);
-        s.wire(
-            &page,
-            &format!("{cpu}:{pin}"),
-            &format!("{t}:1"),
-            0.75,
-            &[],
-            None,
-        );
-        s.wire(&page, &format!("{t}:2"), &format!("{d}:1"), 0.75, &[], None);
+    // The planning CPU has an RS-485 port. A maker's CPU is not drawn with one: its ports are
+    // on its data sheet, not in the family.
+    if !maker {
+        for (i, (pin, name, pot)) in [
+            ("A", "A", "BUS.A"),
+            ("B", "B", "BUS.B"),
+            ("SH", "SH", "BUS.SH"),
+        ]
+        .iter()
+        .enumerate()
+        {
+            let x = 40.0 + 8.0 * i as f64;
+            let t = s.term(&page, &x2, name, (x, 112.0), false);
+            let d = s.feed_dir(&page, pot, (x, 140.0), false, true);
+            s.wire(
+                &page,
+                &format!("{cpu}:{pin}"),
+                &format!("{t}:1"),
+                0.75,
+                &[],
+                None,
+            );
+            s.wire(&page, &format!("{t}:2"), &format!("{d}:1"), 0.75, &[], None);
+        }
     }
     let e1 = s.feed(&page, "ETH1", (96.0, 64.0), false);
     s.wire(
@@ -1661,6 +1668,15 @@ fn card_supplies(
                 None,
             );
             s.wire(&page, &format!("{b}:1"), &format!("{ps}:M"), 1.0, &[], None);
+        }
+        if chunk.iter().any(|c| c.module.is_some()) {
+            s.plain_text(
+                &page,
+                (24.0, 96.0),
+                "Card supplies are planning connections: check the data sheet for how each \
+                 module is fed."
+                    .into(),
+            );
         }
     }
 }

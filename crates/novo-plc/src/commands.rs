@@ -12,7 +12,7 @@ use novo_wiring::edit::draw_wire;
 use novo_wiring::geometry::Target;
 
 use crate::card::{
-    CHANNEL, CHANNELS, Card, SLOT, STATION, allocate, cards, name_terminals, start_key,
+    CHANNEL, CHANNELS, Card, SLOT, STATION, allocate, cards, name_terminals, one_cpu, start_key,
 };
 use crate::index::{Functions, PlcIndex, channel_key};
 use crate::layout::{CardLayout, ChannelType, Space};
@@ -221,14 +221,26 @@ pub fn renumber_plan(project: &Project, station: &str) -> RenumberPlan {
     renumber_plan_with(project, station, &AddressRules::default())
 }
 
-/// [`renumber_plan`] with the user's own rules. A card with analog channels in a space counts as
+/// [`renumber_plan`] with the user's own rules. Where the stations are I/O of one CPU
+/// ([`ONE_CPU`](crate::card::ONE_CPU)), every station's cards are planned in one run, the CPU's
+/// rack first and then the nodes in the order their addresses have now. A card with analog channels in a space counts as
 /// analog there. With a separate analog start, digital cards that would run into it are followed
 /// by the analog block instead, so no two cards ever share an address.
 pub fn renumber_plan_with(project: &Project, station: &str, rules: &AddressRules) -> RenumberPlan {
     let mut plan = RenumberPlan::default();
     let align = rules.align.max(1);
     let mut laid = Vec::new();
-    for card in cards(project).iter().filter(|c| c.station == station) {
+    let shared = one_cpu(project);
+    let mut all = cards(project);
+    if shared {
+        let mut first: std::collections::BTreeMap<String, u32> = Default::default();
+        for c in &all {
+            let at = first.entry(c.station.clone()).or_insert(u32::MAX);
+            *at = c.start.iter().flatten().fold(*at, |a, &b| a.min(b));
+        }
+        all.sort_by_key(|c| (!c.station.is_empty(), first[&c.station], c.station.clone()));
+    }
+    for card in all.iter().filter(|c| shared || c.station == station) {
         match &card.layout {
             Ok(layout) => laid.push((card.device, card.start, layout.clone())),
             Err(_) => plan.skipped.push(card.device),

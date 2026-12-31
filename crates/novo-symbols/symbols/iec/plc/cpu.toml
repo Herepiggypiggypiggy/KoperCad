@@ -14,9 +14,9 @@ connections = [
   { id = "PE", at = [16, 0], dir = "up", role = "pe" },
   { id = "P1", at = [32, 12], dir = "right" },
   { id = "P2", at = [32, 20], dir = "right" },
-  { id = "A", at = [0, 32], dir = "down" },
-  { id = "B", at = [8, 32], dir = "down" },
-  { id = "SH", at = [16, 32], dir = "down" },
+  { id = "A", at = [0, 32], dir = "down", optional = true },
+  { id = "B", at = [8, 32], dir = "down", optional = true },
+  { id = "SH", at = [16, 32], dir = "down", optional = true },
 ]
 
 anchors = [

@@ -278,6 +278,8 @@ impl Issue {
 #[derive(Debug, Clone)]
 pub struct PlcIndex {
     pub style: AddressStyle,
+    /// Every station is I/O of one CPU: their addresses must not meet.
+    one_cpu: bool,
     cards: Vec<Card>,
     channels: Vec<DrawnChannel>,
     by_symbol: BTreeMap<SymbolId, usize>,
@@ -371,13 +373,19 @@ impl PlcIndex {
     pub fn build(project: &Project, functions: &dyn Functions) -> PlcIndex {
         let cards = cards(project);
         let style = address_style(project);
+        // A channel marked spare stays one only while nothing is wired to it.
+        let wired: std::collections::BTreeSet<SymbolId> = project
+            .wires()
+            .flat_map(|w| w.ends())
+            .filter_map(|end| end.as_pin().map(|p| p.symbol))
+            .collect();
         let mut channels = Vec::new();
         for card in &cards {
             for symbol in project.symbols_of_device(card.device) {
                 if let SymbolRole::Device { main: true, .. } = symbol.role {
                     continue;
                 }
-                if symbol.properties.contains_key(SPARE) {
+                if symbol.properties.contains_key(SPARE) && !wired.contains(&symbol.id) {
                     continue;
                 }
                 let Some(kind) = functions
@@ -428,6 +436,7 @@ impl PlcIndex {
             .map(|(i, c)| (c.symbol, i))
             .collect();
         let mut index = PlcIndex {
+            one_cpu: crate::card::one_cpu(project),
             style,
             cards,
             channels,
@@ -534,7 +543,8 @@ impl PlcIndex {
         }
         for (i, a) in self.cards.iter().enumerate() {
             for b in &self.cards[i + 1..] {
-                if a.station != b.station {
+                let same = a.station == b.station;
+                if !same && !self.one_cpu {
                     continue;
                 }
                 // Rockwell addresses are slot and channel: bytes never clash.
@@ -553,6 +563,7 @@ impl PlcIndex {
                     }
                 }
                 if let (Some(sa), Some(sb)) = (a.slot, b.slot)
+                    && same
                     && sa == sb
                 {
                     issues.push(Issue::SharedSlot {

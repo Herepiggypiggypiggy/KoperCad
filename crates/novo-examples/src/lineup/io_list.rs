@@ -16,10 +16,20 @@ fn says(item: &IoItem, words: &[&str]) -> bool {
         .any(|w| words.contains(&w))
 }
 
+/// Words that mark a contact which has to be noticed when its wire breaks.
+fn safety_word(item: &IoItem) -> bool {
+    !says(item, &["no", "makes"])
+        && says(
+            item,
+            &["stop", "emergency", "estop", "guard", "noodstop", "nood"],
+        )
+}
+
 fn kind(item: &IoItem) -> SignalKind {
     match item.kind {
         ChannelType::DigitalInput => {
-            if says(item, &["nc", "opens", "break"]) {
+            // A stop or guard contact is drawn opening, so that a broken wire is noticed.
+            if says(item, &["nc", "opens", "break"]) || safety_word(item) {
                 SignalKind::DiNc
             } else {
                 SignalKind::DiNo
@@ -39,9 +49,50 @@ fn kind(item: &IoItem) -> SignalKind {
     }
 }
 
+/// What of the list the drawing does not keep as written, one line each, for the person to
+/// check.
+pub fn import_notes(list: &IoList) -> Vec<String> {
+    let mut out = Vec::new();
+    for item in &list.items {
+        let name = if item.tag.is_empty() {
+            &item.description
+        } else {
+            &item.tag
+        };
+        let mut kept_not = Vec::new();
+        if !item.address_text.is_empty() {
+            kept_not.push(format!("address {}", item.address_text));
+        }
+        if !item.plc_tag.is_empty() {
+            kept_not.push(format!("program name {}", item.plc_tag));
+        }
+        if !kept_not.is_empty() {
+            out.push(format!(
+                "Line {}, {name}: {} not carried over; the cabinet numbers its own.",
+                item.line,
+                kept_not.join(" and ")
+            ));
+        }
+        if item.kind == ChannelType::DigitalInput
+            && !says(item, &["nc", "opens", "break"])
+            && safety_word(item)
+        {
+            out.push(format!(
+                "Line {}, {name}: drawn as a normally closed contact; write NO in its text if \
+                 it makes.",
+                item.line
+            ));
+        }
+    }
+    out
+}
+
 /// One group of one signal per row, names made unique by the tag and then a number.
 pub fn signal_groups(list: &IoList) -> Vec<SignalGroup> {
     let mut used = BTreeSet::new();
+    // A list that names one station on every row means the PLC itself, not a remote node.
+    let stations: BTreeSet<&str> = list.items.iter().map(|i| i.station.as_str()).collect();
+    let one = stations.len() == 1;
     list.items
         .iter()
         .map(|item| {
@@ -65,7 +116,11 @@ pub fn signal_groups(list: &IoList) -> Vec<SignalGroup> {
                 name,
                 kind: kind(item),
                 count: 1,
-                node: item.station.clone(),
+                node: if one {
+                    String::new()
+                } else {
+                    item.station.clone()
+                },
                 link: None,
             }
         })
