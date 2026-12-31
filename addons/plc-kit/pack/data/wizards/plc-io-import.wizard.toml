@@ -5,7 +5,7 @@ id = "plc-io-import"
 title = "PLC cabinet from an I/O list"
 generator = "generate.plc_io_import"
 submit = "Draw the cabinet"
-help = "Draws a new PLC cabinet from a machine's I/O list in Excel or CSV. Headings like Tag, Description, Type (DI, DQ, AI, AQ) or Address, and Station for remote nodes. Output text with lamp or valve picks that load."
+help = "Draws a new PLC cabinet from a machine's I/O list in Excel or CSV. Headings like Tag, Description, Type (DI, DQ, AI, AQ) or Address, and Station for remote nodes. Output text with lamp or valve picks that load. Contact words (NO, NC, stop, guard) are read in English and Dutch only."
 
 [[field]]
 id = "file"

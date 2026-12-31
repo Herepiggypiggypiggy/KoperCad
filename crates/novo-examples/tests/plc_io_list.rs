@@ -122,3 +122,29 @@ fn a_remote_nodes_feeder_is_rated_above_its_branches() {
     let largest = node.branches.iter().map(|b| b.2).max().unwrap();
     assert!(node.breaker_a > largest, "{} {largest}", node.breaker_a);
 }
+
+#[test]
+fn a_stop_is_never_drawn_open_without_a_word() {
+    let list = read_list(
+        "Tag;Description;Type\n\
+         S1;Emergency stop no. 1;DI\n\
+         S2;Emergency stop No 2;DI\n\
+         S3;Guard door no. 4;DI\n\
+         S4;Stop button NO;DI\n\
+         S5;Stop, normally open;DI\n"
+            .as_bytes(),
+    )
+    .unwrap();
+    let kinds: Vec<SignalKind> = signal_groups(&list).iter().map(|g| g.kind).collect();
+    let (nc, no) = (SignalKind::DiNc, SignalKind::DiNo);
+    assert_eq!(kinds, [nc, nc, nc, no, no]);
+    let notes = import_notes(&list);
+    for line in ["Line 5, S4:", "Line 6, S5:"] {
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with(line) && n.contains("normally open")),
+            "{notes:?}"
+        );
+    }
+}

@@ -180,7 +180,7 @@ article = "MCB-1P-C2-DC"
 
 [[device]]
 tag = "=PLC+CAB-A5"
-description = "Field supply of =PLC+CAB-A2, =PLC+CAB-A4"
+description = "Field supply of =PLC+CAB-A2"
 catalog = ["WAGO", "750-602"]
 [device.text_props]
 "rail.keep_order" = "yes"
@@ -196,6 +196,14 @@ catalog = ["WAGO", "750-602"]
 
 [[device]]
 tag = "=PLC+CAB-A7"
+description = "Field supply of =PLC+CAB-A4"
+catalog = ["WAGO", "750-602"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
+tag = "=PLC+CAB-A8"
 description = "End module"
 catalog = ["WAGO", "750-600"]
 [device.text_props]

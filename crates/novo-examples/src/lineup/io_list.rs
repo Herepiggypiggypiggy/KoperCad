@@ -29,27 +29,48 @@ fn says_opens(item: &IoItem) -> bool {
 
 /// Words that mark a contact which has to be noticed when its wire breaks.
 fn safety_word(item: &IoItem) -> bool {
-    !says(item, &["no", "makes"])
-        && says(
-            item,
-            &[
-                "stop",
-                "emergency",
-                "estop",
-                "guard",
-                "noodstop",
-                "nood",
-                "stopknop",
-                "noodstopknop",
-            ],
-        )
+    says(
+        item,
+        &[
+            "stop",
+            "emergency",
+            "estop",
+            "guard",
+            "noodstop",
+            "nood",
+            "stopknop",
+            "noodstopknop",
+        ],
+    )
+}
+
+/// Whether the row says its contact makes: "normally open", or NO in capitals.
+/// "no. 2" and "No 2" are numbers.
+fn says_makes(item: &IoItem) -> bool {
+    let text = format!("{} {}", item.description, item.plc_tag);
+    let lower = text.to_lowercase();
+    let mut words = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .peekable();
+    let mut capital_no = false;
+    while let Some(word) = words.next() {
+        let numbered = words
+            .peek()
+            .is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()));
+        capital_no |= word == "NO" && !numbered;
+    }
+    capital_no
+        || lower.contains("normally open")
+        || lower.contains("normaal open")
+        || says(item, &["maakcontact"])
 }
 
 fn kind(item: &IoItem) -> SignalKind {
     match item.kind {
         ChannelType::DigitalInput => {
             // A stop or guard contact is drawn opening, so that a broken wire is noticed.
-            if says_opens(item) || safety_word(item) {
+            if says_opens(item) || (safety_word(item) && !says_makes(item)) {
                 SignalKind::DiNc
             } else {
                 SignalKind::DiNo
@@ -101,12 +122,14 @@ pub fn import_notes(list: &IoList) -> Vec<String> {
                 kept_not.join(" and ")
             ));
         }
-        if item.kind == ChannelType::DigitalInput && !says_opens(item) && safety_word(item) {
-            out.push(format!(
-                "Line {}, {name}: drawn as a normally closed contact; write NO in its text if \
-                 it makes.",
-                item.line
-            ));
+        if item.kind == ChannelType::DigitalInput && safety_word(item) && !says_opens(item) {
+            let drawn = if kind(item) == SignalKind::DiNo {
+                "drawn as a normally open contact although it reads as a stop or guard; a \
+                 broken wire is then not noticed."
+            } else {
+                "drawn as a normally closed contact; write NO in its text if it makes."
+            };
+            out.push(format!("Line {}, {name}: {drawn}", item.line));
         }
     }
     out

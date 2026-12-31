@@ -1698,7 +1698,8 @@ fn card_supplies(
         let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
         for (c, tag) in cards.iter().zip(card_tags) {
             let branch = branch_of(c);
-            match groups.iter_mut().find(|g| g.0 == branch) {
+            // a new module at every change of branch along the rack
+            match groups.last_mut().filter(|g| g.0 == branch) {
                 Some(g) => g.1.push(tag),
                 None => groups.push((branch, vec![tag])),
             }
@@ -1772,7 +1773,7 @@ fn wago_supplies(s: &mut Draft, groups: &[(String, Vec<&str>)], cards: usize) {
                     None,
                 );
             }
-            let text = format!("{tag} feeds {}: place it before them.", fed.join(", "));
+            let text = format!("{tag} supplies {}; mount it in front.", fed.join(", "));
             s.plain_text(&page, (24.0, 96.0 + 8.0 * i as f64), text);
         }
     }

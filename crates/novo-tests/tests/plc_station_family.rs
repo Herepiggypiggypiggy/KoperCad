@@ -372,9 +372,16 @@ fn a_wago_rack_has_its_end_and_supply_modules() {
             .filter(|d| d.parts.contains(&part.id))
             .count()
     };
-    // the CPU rack and one node; inputs and outputs of each
+    // the CPU rack and one node
     assert_eq!(devices("750-600"), 2);
-    assert_eq!(devices("750-602"), 4);
+    // rack order is inputs, outputs, analog: the branch changes twice, so
+    // the analog card gets its own supply module and not the outputs' 24 V
+    assert_eq!(devices("750-602"), 5);
+    let texts = format!("{spec:?}");
+    assert!(
+        texts.contains("supplies =PLC+CAB-A5; mount it in front"),
+        "{texts}"
+    );
     set_addon_parts(Vec::new());
 }
 
