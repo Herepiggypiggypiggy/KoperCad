@@ -37,6 +37,13 @@ fn kind(functions: &dyn Functions, symbol: &SymbolInstance) -> ContactKind {
     ContactKind::classify(functions.function(&symbol.symbol), &symbol.symbol)
 }
 
+/// The full function (`contact.no.delay_on`), or the symbol's key without a library. A delayed
+/// contact and a plain one never exchange numbers.
+fn function_of(functions: &dyn Functions, symbol: &SymbolInstance) -> String {
+    let function = functions.function(&symbol.symbol);
+    function.unwrap_or(&symbol.symbol.0).to_owned()
+}
+
 /// The device `symbol` is a contact of, with the kind of contact.
 fn contact_of(
     project: &Project,
@@ -73,7 +80,8 @@ pub fn contact_choices(
         .iter()
         .filter_map(|s| index.label(s.id))
         .flat_map(|l| l.spare)
-        .filter(|row| row.kind == kind)
+        // The part's spare contacts are plain ones: none for a delayed contact.
+        .filter(|row| row.kind == kind && !function_of(functions, me).contains("delay"))
         .map(|row| {
             row.pins
                 .split([' ', '-'])
@@ -85,7 +93,7 @@ pub fn contact_choices(
     free.retain(|pins: &Vec<String>| pins.len() == mine.len());
     let mut drawn: Vec<(Vec<String>, SymbolId)> = others
         .iter()
-        .filter(|s| s.id != symbol && self::kind(functions, s) == kind)
+        .filter(|s| s.id != symbol && function_of(functions, s) == function_of(functions, me))
         .map(|s| (sorted(s), s.id))
         .filter(|(pins, _)| pins.len() == mine.len() && *pins != mine)
         .collect();
@@ -130,13 +138,14 @@ pub fn order_contacts(
 ) -> Result<usize> {
     let project = tx.project();
     let pages: Vec<_> = project.pages_in_order().iter().map(|p| p.id).collect();
-    let mut kinds: Vec<(ContactKind, usize, Vec<SymbolId>)> = Vec::new();
+    let mut kinds: Vec<(String, usize, Vec<SymbolId>)> = Vec::new();
     for s in project.symbols_of_device(device) {
-        let Some((_, kind)) = contact_of(project, functions, s.id) else {
+        if contact_of(project, functions, s.id).is_none() {
             continue;
-        };
+        }
+        let kind = function_of(functions, s);
         let poles = s.pins.len();
-        match kinds.iter_mut().find(|k| (k.0, k.1) == (kind, poles)) {
+        match kinds.iter_mut().find(|k| (&k.0, k.1) == (&kind, poles)) {
             Some(k) => k.2.push(s.id),
             None => kinds.push((kind, poles, vec![s.id])),
         }
@@ -288,5 +297,23 @@ mod tests {
             .transact("Order", |tx| order_contacts(tx, &FromKey, device))
             .unwrap();
         assert_eq!(again, 0);
+    }
+
+    #[test]
+    fn a_timed_contact_never_takes_the_numbers_of_a_plain_one() {
+        let (mut doc, ids) = relay(&[["17", "18"], ["13", "14"]], None);
+        doc.transact("timed", |tx| {
+            tx.update(ids[0], |s: &mut SymbolInstance| {
+                s.symbol.0 = "iec/contacts/no_delay_on".into();
+            })
+        })
+        .unwrap();
+        assert_eq!(choices(&doc, ids[0]), []);
+        assert_eq!(choices(&doc, ids[1]), []);
+        let device = doc.project().symbol(ids[0]).unwrap().device().unwrap();
+        let (changed, _) = doc
+            .transact("Order", |tx| order_contacts(tx, &FromKey, device))
+            .unwrap();
+        assert_eq!(changed, 0);
     }
 }

@@ -2,7 +2,9 @@
 //! selected coil, one of its own for every coil. The parts across the coils keep the switching
 //! surges off the contacts and the electronics in the same cabinet.
 
-use novo_core::{Endpoint, Potential, PotentialKind, Project, Result, SymbolId, SymbolRole, Tx};
+use novo_core::{
+    Endpoint, PotentialKind, Project, Result, SymbolId, SymbolInstance, SymbolRole, Tx,
+};
 
 use crate::catalog::Catalog;
 use crate::parallel::{self, Part, refused};
@@ -41,16 +43,52 @@ pub fn coils(project: &Project, catalog: &Catalog, symbols: &[SymbolId]) -> Vec<
     symbols.iter().copied().filter(coil).collect()
 }
 
-/// The potentials of the net at a pin.
-fn at_pin(project: &Project, end: Endpoint) -> Vec<Potential> {
+/// The kinds of potential that the net at `start` leads to, through contacts, fuses, terminals and
+/// whatever else passes current on, but not through a coil or a lamp. `skip` leaves symbols out.
+pub(crate) fn supplies(
+    project: &Project,
+    start: Endpoint,
+    skip: &dyn Fn(&SymbolInstance) -> bool,
+) -> Vec<PotentialKind> {
     let nets = project.netlist();
-    let Some(net) = nets.net_of(end) else {
-        return Vec::new();
+    // Coils, lamps and what stands across them pass nothing on.
+    let load = |s: &SymbolInstance| {
+        s.symbol.0.contains("/coils/")
+            || s.symbol.0.contains("/signalling/")
+            || PARTS.iter().any(|p| p.1 == s.symbol.0)
     };
-    let defined = nets.net(net).defined.iter();
-    defined
-        .filter_map(|id| project.potential(*id).cloned())
-        .collect()
+    let mut seen: Vec<_> = nets.net_of(start).into_iter().collect();
+    let mut kinds = Vec::new();
+    let mut next = 0;
+    while let Some(&net) = seen.get(next) {
+        next += 1;
+        let defined = nets.net(net).defined.iter();
+        kinds.extend(defined.filter_map(|id| Some(project.potential(*id)?.kind)));
+        for s in project.symbols() {
+            if load(s) || skip(s) {
+                continue;
+            }
+            // The points of a symbol pass current in pairs: 1-2, 3-4.
+            for pair in 0..s.pins.len() / 2 {
+                let [Some(a), Some(b)] =
+                    [0, 1].map(|i| nets.net_of(Endpoint::pin(s.id, (2 * pair + i) as u16)))
+                else {
+                    continue;
+                };
+                let other = if a == net {
+                    b
+                } else if b == net {
+                    a
+                } else {
+                    continue;
+                };
+                if !seen.contains(&other) {
+                    seen.push(other);
+                }
+            }
+        }
+    }
+    kinds
 }
 
 /// Whether another device with this symbol is across the coil already.
@@ -68,17 +106,25 @@ fn has(project: &Project, coil: SymbolId, key: &str) -> bool {
     })
 }
 
-/// Which pin of the coil the cathode of a diode goes to: the one on the plus side. Refused when the
-/// drawing says that the coil is on AC, where the diode would be a short circuit.
+/// Which pin of the coil the cathode of a diode goes to: the one on the plus side. Refused when
+/// either side leads to a line or a neutral, where the diode would be a short circuit, and when the
+/// drawing does not say which side is plus.
 fn plus_pin(project: &Project, coil: SymbolId) -> Result<u16> {
-    let sides = [0, 1].map(|i| at_pin(project, Endpoint::pin(coil, i)));
-    let any = |i: usize, kind: PotentialKind| sides[i].iter().any(|p| p.kind == kind);
+    let sides = [0, 1].map(|i| supplies(project, Endpoint::pin(coil, i), &|_| false));
+    let any = |i: usize, kind: PotentialKind| sides[i].contains(&kind);
     if (0..2).any(|i| any(i, PotentialKind::Line) || any(i, PotentialKind::Neutral)) {
         return Err(refused(
             "a diode across a coil on AC is a short circuit; take a varistor",
         ));
     }
-    let second = any(1, PotentialKind::DcPositive) || any(0, PotentialKind::DcNegative);
+    let [plus, minus] = [PotentialKind::DcPositive, PotentialKind::DcNegative];
+    let first = (any(0, plus) || any(1, minus)) && !(any(0, minus) || any(1, plus));
+    let second = (any(1, plus) || any(0, minus)) && !(any(1, minus) || any(0, plus));
+    if first == second {
+        return Err(refused(
+            "the drawing does not say which side of the coil is plus: draw its supplies first",
+        ));
+    }
     Ok(u16::from(second))
 }
 
@@ -112,7 +158,7 @@ pub fn across_each(
 
 #[cfg(test)]
 mod tests {
-    use novo_core::{Document, Placement, Point};
+    use novo_core::{Document, Placement, Point, Potential};
 
     use super::*;
     use crate::edit::{PlaceOptions, place};
@@ -120,6 +166,18 @@ mod tests {
     use crate::supply::feed_each;
 
     const VARISTOR: &str = "iec/passive/varistor";
+
+    /// The potentials of the net at a pin.
+    fn at_pin(project: &Project, end: Endpoint) -> Vec<Potential> {
+        let nets = project.netlist();
+        let Some(net) = nets.net_of(end) else {
+            return Vec::new();
+        };
+        let defined = nets.net(net).defined.iter();
+        defined
+            .filter_map(|id| project.potential(*id).cloned())
+            .collect()
+    }
 
     /// Two relay coils with `plus` at A1 and `minus` at A2.
     fn drawn(plus: PotentialSpec, minus: PotentialSpec) -> (Document, Vec<SymbolId>) {
@@ -220,5 +278,35 @@ mod tests {
         assert_eq!(doc.project().symbols().count(), before);
         doc.transact("across", |tx| across_each(tx, c, &ids, VARISTOR))
             .unwrap();
+    }
+
+    /// The overload contact between A2 and the supply: the supplies are still found.
+    #[test]
+    fn a_contact_between_the_coil_and_its_supply_changes_nothing() {
+        use crate::text_circuit::{draw_all, parse};
+        let c = &Catalog::builtin();
+        let coil_of = |line: &str| {
+            let mut doc = Document::new(Project::new("P"));
+            let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+            let pieces = parse(doc.project(), c, line);
+            let circuit = vec![pieces.into_iter().map(|p| p.1.unwrap()).collect()];
+            let new = doc
+                .transact("text", |tx| draw_all(tx, c, page, &circuit))
+                .unwrap()
+                .0;
+            let coil = coils(doc.project(), c, &new)[0];
+            doc.transact("diode", |tx| across_each(tx, c, &[coil], DIODE))
+                .map(|_| plus_pin(doc.project(), coil).unwrap())
+        };
+        let ac = coil_of("L1, S1 pushbutton_no, K1 contactor coil, F1 nc, N");
+        assert!(ac.unwrap_err().to_string().contains("AC"));
+        assert_eq!(
+            coil_of("0V, S1 pushbutton_no, K1 contactor coil, F1 nc, +24V").unwrap(),
+            1
+        );
+        assert_eq!(
+            coil_of("+24V, S1 pushbutton_no, K1 contactor coil, F1 nc, 0V").unwrap(),
+            0
+        );
     }
 }

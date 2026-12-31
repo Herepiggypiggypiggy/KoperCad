@@ -1,12 +1,13 @@
 //! Two coils that lock each other out: in the line of each comes a break contact of the other, the
 //! way a reversing starter keeps its two directions apart.
 
-use novo_core::{AnyId, DeviceTag, Endpoint, ModelError, Project, Result, SymbolId, Tx, WireId};
+use novo_core::{
+    DeviceTag, Endpoint, ModelError, Project, Result, SymbolId, SymbolInstance, Tx, WireId,
+};
 
 use crate::catalog::Catalog;
-use crate::relocate::gather;
 use crate::series;
-use crate::suppress;
+use crate::suppress::{self, supplies};
 
 /// The break contact that is drawn.
 const BREAK: &str = "iec/contacts/nc";
@@ -34,14 +35,16 @@ fn tag_of(project: &Project, symbol: SymbolId) -> Result<DeviceTag> {
         .ok_or_else(|| refused("a coil is gone"))
 }
 
-/// Whether a break contact of the device of `other` stands in the circuit of `coil` already.
+/// Whether a break contact of the device of `other` is in series with `coil`: without it one side
+/// of the coil no longer leads to any supply. One in another line, such as a lamp's, does not count.
 fn locked(project: &Project, coil: SymbolId, other: SymbolId) -> bool {
     let device = project.symbol(other).and_then(|s| s.device());
-    let circuit = gather(project, &[AnyId::from(coil)], true);
-    circuit
-        .symbols()
-        .filter_map(|s| project.symbol(s))
-        .any(|s| s.symbol.0 == BREAK && s.device() == device)
+    let contact = |s: &SymbolInstance| s.symbol.0 == BREAK && s.device() == device;
+    (0..2).any(|pin| {
+        let end = Endpoint::pin(coil, pin);
+        !supplies(project, end, &|_| false).is_empty()
+            && supplies(project, end, &contact).is_empty()
+    })
 }
 
 /// The wire that ends on the first point of a coil (A1): the only one there.
@@ -135,6 +138,33 @@ mod tests {
     #[test]
     fn a_contact_that_is_there_already_is_not_drawn_again() {
         check(true, 1);
+    }
+
+    #[test]
+    fn a_contact_in_a_lamp_line_does_not_lock_a_coil() {
+        let c = Catalog::builtin();
+        let mut doc = Document::new(Project::new("P"));
+        let page: PageId = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let circuits: Vec<Vec<Piece>> = [
+            "L1, S1 pushbutton_no, K1 contactor coil, N",
+            "L1, S2 pushbutton_no, K2 contactor coil, N",
+            "L1, K2 nc, P1 lamp, N",
+        ]
+        .iter()
+        .map(|l| parse(doc.project(), &c, l))
+        .map(|line| line.into_iter().map(|p| p.1.unwrap()).collect())
+        .collect();
+        let new = doc
+            .transact("text", |tx| draw_all(tx, &c, page, &circuits))
+            .unwrap()
+            .0;
+        let coils: Vec<SymbolId> = suppress::coils(doc.project(), &c, &new);
+        let coils = [coils[0], coils[1]];
+        let drawn = doc
+            .transact("lock", |tx| interlock(tx, &c, coils))
+            .unwrap()
+            .0;
+        assert_eq!(drawn, 2);
     }
 
     #[test]
