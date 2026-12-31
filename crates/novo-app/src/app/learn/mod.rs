@@ -1120,7 +1120,12 @@ impl LearnState {
     /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
     /// the level being worked on, else [`Self::offered`].
     pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
-        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+        // A finished card is still the running lesson, and there is nothing of it to continue.
+        let under_way = self
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() != novo_learn::Phase::Finished);
+        if under_way && let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
             return Some(e.clone());
         }
         // The lesson left part way, before the next one of any level (walk batch 51).
@@ -3229,6 +3234,58 @@ impl NovoApp {
             .skip(1)
             .find(|e| learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed)
             .map(|e| e.lesson.id.clone())
+    }
+
+    /// The level and the course a lesson belongs to: the course the learner last had selected,
+    /// else the first holding it. A capstone or self-check of a level has no course.
+    pub(in crate::app) fn learn_course_of(&self, id: &str) -> Option<(String, Option<usize>)> {
+        let learn = &self.learn;
+        let holds = |course: &novo_learn::Course| {
+            course
+                .path
+                .as_deref()
+                .and_then(|wanted| learn.catalog.paths.iter().find(|p| p.id == wanted))
+                .is_some_and(|path| {
+                    learn
+                        .catalog
+                        .path_lessons(path, learn.show_drafts)
+                        .any(|e| e.lesson.id == id)
+                })
+        };
+        let mut first = None;
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                if !holds(course) {
+                    continue;
+                }
+                let found = (programme.id.clone(), Some(i));
+                if learn.programme.as_deref() == Some(programme.id.as_str())
+                    && learn.space_sel == Some(i)
+                {
+                    return Some(found);
+                }
+                first.get_or_insert(found);
+            }
+        }
+        first.or_else(|| {
+            learn
+                .catalog
+                .programmes
+                .iter()
+                .find(|p| p.capstone.iter().chain(&p.selfcheck).any(|l| l == id))
+                .map(|p| (p.id.clone(), None))
+        })
+    }
+
+    /// The finished card's "Course overview": the level page with that course selected.
+    pub(in crate::app) fn learn_overview(&mut self) {
+        let Some(id) = self.learn.running().map(str::to_owned) else {
+            return;
+        };
+        if let Some((programme, course)) = self.learn_course_of(&id) {
+            self.open_learn_level(&programme);
+            self.learn.space_sel = course;
+        }
     }
 
     /// Back, Skip and Next, from the card or the commands.

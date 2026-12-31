@@ -24,6 +24,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         self.keep_typed_values(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
+        self.learn_shortcut(&ctx);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
         self.fix_current_page();
