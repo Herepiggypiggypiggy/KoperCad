@@ -2287,6 +2287,41 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     assert_eq!(d.doc().project().symbols().count(), 0);
 }
 
+/// A finished lesson restarted and left part way comes back at its step with the drawing.
+#[test]
+fn a_finished_lesson_left_after_restart_resumes_with_the_drawing() {
+    let (dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_restart_pressed();
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    let drawn = d.doc().project().symbols().count();
+    assert!(drawn > 0);
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(entry.lesson.id, "tiny");
+    assert_eq!(d.app.learn.offer_word(&entry), "Continue");
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert_eq!(d.doc().project().symbols().count(), drawn, "the drawing");
+}
+
 /// The lists stay sorted, so that two pull requests adding entries touch different lines.
 #[test]
 fn anchor_signal_and_label_lists_are_sorted() {

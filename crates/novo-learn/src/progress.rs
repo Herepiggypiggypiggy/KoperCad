@@ -174,6 +174,15 @@ impl Progress {
         }
     }
 
+    /// Whether this version of the lesson was left part way, a new run of a finished one too.
+    pub fn part_way(&self, lesson: &Lesson) -> bool {
+        match self.standing(lesson) {
+            Standing::InProgress { .. } => true,
+            Standing::Completed => self.of(&lesson.id).is_some_and(|p| p.current.is_some()),
+            _ => false,
+        }
+    }
+
     /// Stores a run's state. `today` is `YYYY-MM-DD`, used when the run has
     /// just finished.
     pub fn record(&mut self, run: &Run, today: &str) {
