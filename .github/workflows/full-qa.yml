@@ -1,16 +1,16 @@
 name: Full QA
 
 # Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split into sixteen
-# parts with `scripts/qa.sh --shard N/16`, at most four at a time, so that pull request jobs keep their runners.
+# parts with `scripts/qa.sh --shard N/16`, at most eight at a time, so that the review gate and pull request jobs keep runners.
 # Eight parts no longer fit: the list grew from about 2,100 scenarios (21 December, the last complete run) to 2,900,
 # parts were cancelled at the 330 minute limit and left no result. A part that does not reach its end now writes
 # the failed steps and the findings it had printed into its summary.
 # A red part names the scenarios that fail on main: the selective gate (docs/testing/selective-gate.md) only runs
 # the areas a change touches, this is the net behind it, including the red-on-main scenarios nobody's change touched.
 #
-#   - every day on main, scheduled 04:00 UTC. GitHub has started this schedule 3 to 9 hours late, and the four waves
-#     take about 13 hours (estimate), so it runs through the day and can reach into the night. A run is never
-#     cancelled for a newer one: the newer one waits
+#   - every day on main, started by hand at 21:05 UTC (scripts/ci/nightly.sh); two waves, about 7 hours by estimate.
+#     The schedule at 22:00 UTC is the fallback (GitHub starts it hours late). A run is never cancelled for a newer
+#     one: the newer one waits
 #   - by hand: Actions > Full QA > Run workflow, on any branch
 #
 # Results: the job summary of each shard and the artifact `full-qa-shard-N` (summary.md, report.md,
@@ -18,7 +18,7 @@ name: Full QA
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 4 * * *'
+    - cron: '0 22 * * *'
 
 concurrency:
   group: full-qa-${{ github.ref }}
@@ -32,13 +32,33 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
+  # The schedule is the fallback: it skips itself when tonight's run was already started by hand.
+  night:
+    name: night
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.night.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: night
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/nightly.sh tonight full-qa.yml >> "$GITHUB_OUTPUT"
+
   shard:
+    needs: night
+    if: "!cancelled() && (needs.night.result == 'skipped' || needs.night.outputs.run == 'true')"
     name: QA shard ${{ matrix.shard }} of 16
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
