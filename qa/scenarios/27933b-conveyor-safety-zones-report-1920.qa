@@ -24,5 +24,6 @@ expect "Accessible"
 click_text "Write the zone plan"
 wait 15
 expect "Run-on after a stop"
+expect "a stop here stops: Belt 1"
 shot report
 check_layout
