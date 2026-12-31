@@ -255,3 +255,65 @@ fn the_shipped_catalog_has_no_notes() {
     let (catalog, _) = catalog();
     assert!(catalog.notes.is_empty(), "{:#?}", catalog.notes);
 }
+
+#[test]
+fn the_level_rows_of_the_progress_page_add_up_to_the_lessons() {
+    let (catalog, _) = catalog();
+    let progress = novo_learn::Progress::default();
+    for drafts in [false, true] {
+        let rows = catalog.level_rows(&progress, drafts);
+        let in_rows: usize = rows.iter().map(|(_, lessons)| lessons.len()).sum();
+        // The total above the rows is the sum over the topics.
+        let in_topics: usize = catalog
+            .tracks
+            .iter()
+            .map(|t| catalog.track_summary(&progress, &t.id, drafts).total)
+            .sum();
+        assert_eq!(in_rows, in_topics, "drafts: {drafts}");
+        assert_eq!(in_rows, catalog.visible(drafts).count(), "drafts: {drafts}");
+        // A capstone and a self-check count in their level, not outside it.
+        for (programme, lessons) in &rows {
+            if let Some(p) = programme {
+                let own = p.capstone.iter().chain(&p.selfcheck).count();
+                assert!(lessons.len() >= own, "{}", p.id);
+            }
+        }
+        let placed: std::collections::BTreeSet<&str> = catalog
+            .programmes
+            .iter()
+            .flat_map(|p| {
+                let courses = p
+                    .courses
+                    .iter()
+                    .filter_map(|c| c.path.as_deref())
+                    .filter_map(|id| catalog.paths.iter().find(|path| path.id == id))
+                    .flat_map(|path| &path.lessons);
+                courses.chain(&p.capstone).chain(&p.selfcheck)
+            })
+            .map(String::as_str)
+            .collect();
+        let outside = catalog
+            .visible(drafts)
+            .filter(|e| !placed.contains(e.lesson.id.as_str()))
+            .count();
+        let shown = rows
+            .iter()
+            .find(|(p, _)| p.is_none())
+            .map_or(0, |(_, lessons)| lessons.len());
+        assert_eq!(shown, outside, "drafts: {drafts}");
+    }
+}
+
+#[test]
+fn a_level_certificate_asks_for_the_capstone_and_self_checks_and_no_drafts() {
+    let (catalog, _) = catalog();
+    for p in &catalog.programmes {
+        let lessons = catalog.level_lessons(p);
+        for id in p.capstone.iter().chain(&p.selfcheck) {
+            let draft = catalog.visible(false).all(|e| &e.lesson.id != id);
+            assert!(draft || lessons.iter().any(|e| &e.lesson.id == id), "{id}");
+        }
+        let ids: std::collections::BTreeSet<_> = lessons.iter().map(|e| &e.lesson.id).collect();
+        assert_eq!(ids.len(), lessons.len(), "{}: a lesson twice", p.id);
+    }
+}

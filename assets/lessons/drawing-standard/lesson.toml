@@ -82,7 +82,7 @@ solve = [ { command = "project.standard" } ]
 id = "pick-nfpa"
 title = "Choose the NFPA-style symbols"
 title_nl = "Kies de symbolen in NFPA-stijl"
-# verified: radio buttons "IEC 60617 (default)" and "NFPA 79 / ANSI Y32.2"
+# verified: radio buttons "IEC 60617" and "NFPA-style (not verified)"
 # under the bold label "Drawing standard" (project_settings.rs:57, 63-66).
 # Choosing one runs set_standard (project_settings.rs:28-43): one undo step
 # named "Drawing standard", rule stored as "nfpa" (an IEC project stores "").

@@ -13,7 +13,7 @@ click_text "Drawing standard"
 wait 10
 click_text "Open"
 wait 15
-click_text "NFPA 79 / ANSI Y32.2"
+click_text "NFPA-style (not verified)"
 wait 10
 shot standard
 click_text "Done"
@@ -25,7 +25,7 @@ wait 10
 shot palette-cpu
 key Enter
 wait 8
-click 400 200
+click_sheet 70 60
 wait 10
 key Escape
 wait 6
@@ -36,7 +36,7 @@ wait 10
 shot palette-relay
 key Enter
 wait 8
-click 700 200
+click_sheet 220 60
 wait 10
 key Escape
 wait 6
@@ -47,7 +47,7 @@ wait 10
 shot palette-curtain
 key Enter
 wait 8
-click 400 450
+click_sheet 70 180
 wait 10
 key Escape
 wait 6
@@ -58,7 +58,7 @@ wait 10
 shot palette-switch
 key Enter
 wait 8
-click 750 450
+click_sheet 244 180
 wait 10
 key Escape
 wait 6
@@ -69,9 +69,15 @@ wait 10
 shot palette-breaker
 key Enter
 wait 8
-click 1000 300
+click_sheet 300 108
 wait 10
 key Escape
 wait 6
+# All five stand on the sheet, at both sizes.
+expect_scene "-K1"
+expect_scene "-K2"
+expect_scene "-B1"
+expect_scene "-A1"
+expect_scene "-Q1"
 shot all-placed
 check_layout
