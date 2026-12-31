@@ -2114,4 +2114,10 @@ fn a_wire_drag_between_wired_pins_is_refused_with_the_reason() {
         "{}",
         refusal.reason
     );
+    // A refused drag leaves nothing started: a drag from another pin connects.
+    assert!(!h.view.editor.line_in_progress());
+    let c = pin_at(&h.doc, Point::new(60.0, 60.0), "A1");
+    let d = pin_at(&h.doc, Point::new(140.0, 120.0), "A2");
+    h.drag((c.x, c.y), (d.x, d.y));
+    assert_eq!(h.doc.project().wires().count(), 2);
 }

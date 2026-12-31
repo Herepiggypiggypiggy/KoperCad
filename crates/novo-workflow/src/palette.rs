@@ -574,6 +574,7 @@ impl Palette {
                 .filter(|r| {
                     let title = r.detail.trim().to_lowercase();
                     title != word
+                        && r.label.trim().to_lowercase() != word
                         && (title.contains(&word) || r.label.to_lowercase().contains(&word))
                 })
                 .map(|r| r.score)
