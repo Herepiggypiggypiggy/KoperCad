@@ -50,6 +50,9 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Safety requirements",
     "Safety requirements, levels and times",
     "Validation plan and records",
+    "Glands and holes in all cabinets",
+    "Build progress",
+    "Recommended spare parts",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as
@@ -62,6 +65,10 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)",
     "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
+    "{tag}  Weight and lifting",
+    "{tag}  Cable entry schedule",
+    "{tag}  Spare capacity",
+    "{tag}  Enclosure order sheet",
     "PLC station {station}",
 ];
 
@@ -83,6 +90,40 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
+    "size: see maker's drawing",
+    "positions not given, see the maker's drawing",
+    "Gland plate not readable",
+    "Opening with a problem",
+    "see the Cabinet",
+    "reaches past the cut-out",
+    "Outside size, width x height x depth",
+    "Inside size, width x height x depth",
+    "Hole positions",
+    "Devices on the door",
+    "Cut-out in the door",
+    "Door devices, hole not stated",
+    "see the cable entry schedule",
+    "Use a lifting device; weigh it first.",
+    "estimate, can be more",
+    "of what is listed",
+    "Not weighed",
+    "enclosure shell and door: no enclosure size",
+    "mounting plate: none set",
+    "busbars",
+    "rails and ducts fitted at the factory",
+    "frame, side panels, plinth, outside cables",
+    "PLC module",
+    "not wired yet",
+    "cable diameter estimated",
+    "Bench output > Kitting",
+    "Rails fitted at delivery",
+    "Ducts fitted at delivery",
+    "Holes, bottom",
+    "Holes, top",
+    "Holes, left",
+    "Holes, right",
+    "Holes, roof",
+    "Holes, floor",
     "NFPA-style (not verified)",
     "PL below a",
     "below SIL 1",
@@ -343,11 +384,99 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "automatic, manual, maintenance",
     "setup, manual, maintenance",
     "automatic, setup, manual, maintenance",
+    "Enclosure shell and door (steel sheet)",
+    "Mounting plate (steel sheet)",
+    "DIN rails",
+    "Wiring ducts with covers",
+    "Wires routed on the plate",
+    "Lifting",
+    "Devices' centre of weight",
+    "Estimated part",
+    "Before lifting",
+    "keep people out from under the load",
+    "on the door",
+    "on the left wall",
+    "on the right wall",
+    "on the roof",
+    "on the floor",
+    "on the mounting plate",
+    "Wiring: Protective earth",
+    "Wiring: Power",
+    "Wiring: 24 V supply",
+    "Wiring: Signals",
+    "a check failed",
+    "Cabinet > Size enclosure",
+    "Weigh it first, then decide how to carry it.",
+    "own rule",
+    "stated",
+    "spare",
+    "shielded",
+    "shielded, EMC gland",
+    "proposed",
+    "no entry",
+    "from back: middle of the cabinet, depth not stated",
+    "does not fit",
+    "All rails",
+    "free = spare terminals",
+    "free = not drawn",
+    "Fuse link",
+    "Protective device",
+    "Contactor or relay",
+    "Lamp",
+    "Switch or button",
+    "Power supply",
+    "Kitting: pick list",
+    "Series",
+    "Article",
+    "with door",
+    "none",
+    "Enclosure size",
+    "not set",
+    "measured on the mounting plate",
+    "Entry not readable",
+    "Plate setback from the back",
 ];
 
 /// Fixed cell texts with project numbers or names filled in, as `{name}`
 /// patterns.
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
+    "{n} wires, {m} m",
+    "1 wire, {m} m",
+    "{d} (middle)",
+    "{tag} has no outside diameter, so {name} cannot be checked",
+    "{tag} (outside diameter {od} mm) does not fit {name} ({size})",
+    "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})",
+    "{tag} is shielded but {name} is not an EMC gland",
+    "Terminal strip {tag}",
+    "{x} mm from left, {y} mm from top",
+    "{x} mm from left, {y} mm from top to the centre",
+    "{x} mm from left, {y} mm from back to the centre",
+    "{x} mm from back, {y} mm from top to the centre",
+    "{x} mm from left, {y} mm from back (middle, not stated) to the centre",
+    "{x} mm from back (middle, not stated), {y} mm from top to the centre",
+    "on gland plate {name}",
+    "Routine verification: unit {unit}",
+    "Opening {name}",
+    "hole {d} mm",
+    "{n} x hole {d} mm",
+    "gland {name} (hole {d} mm)",
+    "{n} x gland {name} (hole {d} mm)",
+    "round {d} mm",
+    "gland plate {name} is not defined",
+    "Gland plate {name}",
+    "Cut-out, gland plate {name}",
+    "holes and cut-outs: {n}, see the drilling plan",
+    "{n} x round {d} mm",
+    "{n} x {d} mm, shape not stated",
+    "Holes, gland plate {name}",
+    "Fixing holes, gland plate {name}",
+    "outside gland plate {name}",
+    "same place as entry {name}",
+    "{tag} is listed in more than one entry",
+    "{tag} has no outside diameter (no part and no cores): no entry can be proposed",
+    "{tag} (outside diameter {od} mm) fits no free entry",
+    "{tag} (outside diameter {od} mm, estimated) fits no free entry",
+    "{e} of {t} kg is estimated",
     "{name}: not rated yet",
     "{id}: An answer is off its scale",
     "{id}: No measure listed",
@@ -457,6 +586,8 @@ pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{name}: the spec says auto reset, the function is set to manual",
     "{name}: the spec says auto reset, the function is set to auto",
     "{name}: the spec says auto reset, the function is set to ",
+    "{n} channels",
+    "{n} terminals",
 ];
 
 /// Whether a cell text is fixed program text: one of [`FIXED_CELL_TEXTS`]
@@ -482,6 +613,50 @@ pub fn is_translatable(text: &str) -> bool {
     false
 }
 
+/// The walls a `wall` column names. Only that column is translated: "left" elsewhere is project
+/// data.
+const WALL_WORDS: &[&str] = &["bottom", "top", "left", "right", "roof", "floor"];
+
+fn is_wall_word(column: Option<&String>, text: &str) -> bool {
+    column.is_some_and(|c| c == "wall") && WALL_WORDS.contains(&text)
+}
+
+/// A note or value made of several phrases joined by "; ".
+fn is_joined(column: Option<&String>, text: &str) -> bool {
+    column.is_some_and(|c| c == "note" || c == "value")
+        && text.contains("; ")
+        && !FIXED_CELL_TEXTS.contains(&text)
+}
+
+/// The phrases of a joined cell. Some fixed phrases have "; " inside them: the run of pieces
+/// that makes one of those stays together, with no "; " swallowed by a placeholder.
+fn joined_parts(text: &str) -> Vec<&str> {
+    let joins = |s: &str| s.matches("; ").count();
+    let one_phrase = |run: &str| {
+        FIXED_CELL_TEXTS.contains(&run)
+            || FIXED_CELL_PATTERNS
+                .iter()
+                .any(|p| joins(p) == joins(run) && matches_pattern(p, run))
+    };
+    let ends: Vec<usize> = text
+        .match_indices("; ")
+        .map(|(at, _)| at)
+        .chain([text.len()])
+        .collect();
+    let mut parts = Vec::new();
+    let (mut start, mut first) = (0, 0);
+    while first < ends.len() {
+        let last = (first + 1..ends.len())
+            .rev()
+            .find(|&i| one_phrase(&text[start..ends[i]]))
+            .unwrap_or(first);
+        parts.push(&text[start..ends[last]]);
+        start = ends[last] + 2;
+        first = last + 1;
+    }
+    parts
+}
+
 fn section(tr: &Translator, s: &Section) -> Section {
     let mut out = s.clone();
     if is_fixed_title(&s.title) {
@@ -490,13 +665,28 @@ fn section(tr: &Translator, s: &Section) -> Section {
     for c in &mut out.columns {
         c.header = tr.tr(&c.header).into_owned();
     }
+    // Notes and values can put several fixed phrases in one cell, joined by "; ".
+    let keys: Vec<String> = out.columns.iter().map(|c| c.key.clone()).collect();
     for row in &mut out.rows {
-        for cell in &mut row.cells {
+        for (i, cell) in row.cells.iter_mut().enumerate() {
             if let Cell::Text(text) = cell {
                 if text == "No" {
                     // The answer, not the column header `No` (a number).
                     *text = tr.translate("No (answer)").unwrap_or_else(|| text.clone());
-                } else if is_fixed_cell(text) {
+                } else if is_joined(keys.get(i), text) {
+                    // Each part on its own: a pattern must not swallow the part before it.
+                    let parts: Vec<String> = joined_parts(text)
+                        .into_iter()
+                        .map(|p| {
+                            if is_fixed_cell(p) {
+                                tr.tr(p).into_owned()
+                            } else {
+                                p.to_owned()
+                            }
+                        })
+                        .collect();
+                    *text = parts.join("; ");
+                } else if is_fixed_cell(text) || is_wall_word(keys.get(i), text) {
                     *text = tr.tr(text).into_owned();
                 }
             }
@@ -622,11 +812,19 @@ pub fn strings_of_output(output: &ReportOutput) -> Vec<String> {
         for c in &s.columns {
             push(&mut out, &c.header);
         }
-        for cell in s.rows.iter().flat_map(|r| &r.cells) {
-            if let Cell::Text(text) = cell {
+        for row in &s.rows {
+            for (i, cell) in row.cells.iter().enumerate() {
+                let Cell::Text(text) = cell else {
+                    continue;
+                };
+                let column = s.columns.get(i).map(|c| &c.key);
                 if text == "No" {
                     push(&mut out, "No (answer)");
-                } else if is_fixed_cell(text) {
+                } else if is_joined(column, text) {
+                    for part in joined_parts(text).into_iter().filter(|p| is_fixed_cell(p)) {
+                        push(&mut out, part);
+                    }
+                } else if is_fixed_cell(text) || is_wall_word(column, text) {
                     push(&mut out, text);
                 }
             }

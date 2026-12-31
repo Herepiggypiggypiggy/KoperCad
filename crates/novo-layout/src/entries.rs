@@ -421,7 +421,10 @@ pub fn assign(entries: &[Entry], cables: &[CableNeed]) -> Assignment {
         };
         let mut candidates: Vec<&Entry> = entries
             .iter()
-            .filter(|e| e.size.takes(od) && !load.contains_key(e.name.as_str()))
+            // An entry the designer wrote a cable in is taken, also while that cable is not wired.
+            .filter(|e| {
+                e.size.takes(od) && e.cables.is_empty() && !load.contains_key(e.name.as_str())
+            })
             .collect();
         // The wall the cable goes toward, when any entry is on it.
         if let Some(wall) = cable.toward
@@ -664,5 +667,22 @@ mod tests {
         let r = assign(&entries, &[power, signal]);
         assert_eq!(r.entry_of("-W1").unwrap().entry, "p1");
         assert_eq!(r.entry_of("-W2").unwrap().entry, "s1");
+    }
+
+    #[test]
+    fn an_entry_with_a_written_cable_takes_no_proposal() {
+        let written = Entry::parse("B1", "bottom 0 0 M20 cables W9").expect("parses");
+        let free = Entry::parse("B2", "bottom 500 0 M20").expect("parses");
+        let need = CableNeed {
+            tag: "W1".into(),
+            od_mm: Some(8.0),
+            od_estimated: false,
+            shielded: false,
+            class: Class::Other,
+            toward: None,
+            near: (0.0, 0.0),
+        };
+        let out = assign(&[written, free], &[need]);
+        assert_eq!(out.entry_of("W1").map(|a| a.entry.as_str()), Some("b2"));
     }
 }

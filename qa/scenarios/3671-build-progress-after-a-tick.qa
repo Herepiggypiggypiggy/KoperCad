@@ -1,0 +1,26 @@
+@title Build progress counts a ticked pick line
+@area Reports
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Kitting
+wait 30
+click 912 464
+wait 10
+expect "Picked 1 of"
+key Escape
+wait 20
+click_text Reports #2
+wait 40
+click_text "Build progress"
+wait 40
+shot build-progress-ticked
+expect "Kitting: pick list"
+# 33 is the percentage: one ticked line of three. With no tick the row reads 0 of 3, 0 %.
+expect "33"
+check_layout

@@ -26,7 +26,20 @@ The printed list says which numbers come from the drawing (counts of rails, devi
 
 Lengths marked **~** are estimates until the cabinet is laid out and the wires routed. Wires to the door are marked **~ door**: the distance between plate and door and the hinge loop are not included, so add them when you cut the wire.
 
+Ticking a line in the Kitting tab keeps it in the project, and the tab counts the picked lines per phase. A line whose quantity changes has to be picked again.
+
 Reports export to PDF and Excel. Report text can be switched to Dutch.
+
+## Lists for the workshop, the supplier and the maintainer
+
+These are in the Reports workspace. They are not pages of the drawing set unless you add one.
+
+- **Weight and lifting**: what each built cabinet weighs, how to move it and where the weight sits. A weight the project states is used as it is; the rest is an estimate and says so. Weigh a cabinet before it is lifted, and keep people out from under the load.
+- **Cable entry schedule**: which cable goes through which gland or hole, for whoever pulls the cables in. Proposed entries and estimated cable diameters are marked, and an unused entry is listed as spare. An entry you wrote a cable in is kept for it, also while that cable is not wired yet. Hole places are those of the drilling plan, to a tenth of a millimetre. On the bottom, top, floor and roof: from the left wall and from the back wall. On the left and right wall: from the top and from the back wall. A hole in a gland plate is the plate's place plus the hole's place on the plate, and the wall column names the plate's wall. Openings on the enclosure order sheet are measured to their centre, from the edges the sheet names (the door seen from the front). Without an enclosure size they are measured on the mounting plate, and the note says so. Give a hole or gland plate a `depth` for its distance from the back wall: without one the sheets take the middle of the cabinet depth and say that it is not stated. Places on a wall take the mounting plate as centred in the cabinet.
+- **Spare capacity**: what is still free on each DIN rail, in each duct, on each terminal strip and on each PLC card in the cabinet.
+- **Build progress**: how much of the kitting, the wiring and the routine verification is ticked off.
+- **Recommended spare parts**: what to keep on the shelf for the parts that wear or trip. The amounts follow this program's own rule, not a maker's or a standard's.
+- **Enclosure order sheet**: sizes, fitted rails and ducts, holes by wall and size, and openings, to send to the enclosure supplier. Holes in a gland plate are listed under the plate, and the wall under it gets the cut-out. The size of the cut-out is printed only when the gland plate states the maker's figure (`cut 110x56`); otherwise the sheet says to see the maker's drawing, as it does for the places of the fixing holes. Devices that sit in the door are counted with their holes and cut-outs; their positions are on the drilling plan. A catalogue part that states only the size of its hole is listed by that size, and a door device that states no hole at all is named. Only what the project states is listed.
 
 ## Build mode
 

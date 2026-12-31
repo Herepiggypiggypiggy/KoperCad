@@ -1,0 +1,13 @@
+@title Recommended spare parts report suggests stock for the parts that wear
+@area Reports
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 40
+click_text Reports #2
+wait 40
+click_text "Recommended spare parts"
+wait 40
+shot spare-parts
+expect "Contactor or relay"
+check_layout

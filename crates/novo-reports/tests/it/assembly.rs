@@ -480,3 +480,51 @@ fn the_checklist_reads_in_dutch_with_a_decimal_comma() {
     assert!(all.iter().any(|c| c == ASSEMBLY_BOX));
     assert!(all.iter().any(|c| c == "=A1+CAB-F1"));
 }
+
+/// The enclosure supplier takes the order sheet as the complete hole list.
+#[test]
+fn the_order_sheet_counts_what_door_devices_need() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    machined(&mut doc, &h);
+    let sheet = novo_reports::enclosure_sheet::EnclosureSheet
+        .generate(doc.project())
+        .sections[0]
+        .text_rows();
+    let door = sheet.iter().find(|r| r[0] == "Devices on the door");
+    assert_eq!(
+        door.expect("a door row")[1],
+        "holes and cut-outs: 1, see the drilling plan"
+    );
+}
+
+/// A door part from our own catalogue states its hole as a diameter, not as a cut-out text;
+/// one that states nothing is named.
+#[test]
+fn the_order_sheet_lists_catalogue_door_parts() {
+    let (mut doc, h) = starter();
+    cabinet(&mut doc, &h);
+    let catalog = novo_parts::Catalog::starter();
+    let lamp = catalog
+        .find("Generic", "GEN-LAMP-22-R")
+        .expect("in the catalogue");
+    let command = novo_parts::assign_choices(doc.project(), &[(h.f2, lamp)]).expect("assigns");
+    doc.transact("lamp", |tx| {
+        tx.execute(command)?;
+        let bare = tx.add_part("ACME", "bare")?;
+        tx.set_property(bare, "mounting", Some(Value::Text("door_cutout".into())))?;
+        tx.assign_part(h.f1, bare)?;
+        Ok(())
+    })
+    .expect("door parts");
+    let sheet = novo_reports::enclosure_sheet::EnclosureSheet
+        .generate(doc.project())
+        .sections[0]
+        .text_rows();
+    let value = |item: &str| {
+        let row = sheet.iter().find(|r| r[0] == item);
+        row.unwrap_or_else(|| panic!("{item}: {sheet:?}"))[1].clone()
+    };
+    assert_eq!(value("Cut-out in the door"), "1 x round 22.5 mm");
+    assert!(value("Door devices, hole not stated").ends_with("-F1"));
+}

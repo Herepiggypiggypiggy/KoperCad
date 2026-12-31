@@ -1226,12 +1226,13 @@ impl NovoApp {
             return self.single_line_pdf(output);
         }
         let Some(chosen) = self.reports_view.template.clone() else {
+            let language = self.report_translator();
             let options = novo_pdf::ReportPdfOptions {
                 title: match outputs {
-                    [one] => one.title.clone(),
+                    [one] => language.tr(&one.title).into_owned(),
                     _ => "Reports".to_owned(),
                 },
-                language: self.report_translator(),
+                language,
                 ..novo_pdf::ReportPdfOptions::default()
             };
             return Some(novo_pdf::export_report_pdf(outputs, &options));

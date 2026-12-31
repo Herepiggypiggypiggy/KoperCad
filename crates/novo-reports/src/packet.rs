@@ -67,6 +67,20 @@ fn ferrule_text(job: &WireCutJob) -> String {
     }
 }
 
+/// The tightening torque of both ends as the parts state it, `a / b` when
+/// they differ and empty when neither part says. Never estimated.
+fn torque_of_ends(project: &Project, job: &WireCutJob) -> String {
+    let a = crate::wirecut::torque_text(project, job.end_a.pin);
+    let b = crate::wirecut::torque_text(project, job.end_b.pin);
+    match (a.is_empty(), b.is_empty()) {
+        (true, true) => String::new(),
+        _ if a == b => a,
+        (false, false) => format!("{a} / {b}"),
+        (false, true) => format!("{a} / -"),
+        (true, false) => format!("- / {b}"),
+    }
+}
+
 /// The part of a device as one line.
 fn part_text(project: &Project, device: &Device) -> String {
     let parts: Vec<String> = device
@@ -122,6 +136,8 @@ pub fn circuit_sheets(project: &Project, jobs: &[WireCutJob]) -> ReportOutput {
             fit.entry(page).or_default().push(device);
         }
     }
+    // A column that stays blank on every sheet only costs room.
+    let torque = jobs.iter().any(|j| !torque_of_ends(project, j).is_empty());
     let mut sections = Vec::new();
     for page in &pages {
         let list = wires.get(&page.id).map(Vec::as_slice).unwrap_or_default();
@@ -165,6 +181,16 @@ pub fn circuit_sheets(project: &Project, jobs: &[WireCutJob]) -> ReportOutput {
                 Column::new("track", "Track", 12.0),
             ],
         );
+        if torque {
+            let at = section
+                .columns
+                .iter()
+                .position(|c| c.key == "sleeve")
+                .unwrap_or(section.columns.len());
+            section
+                .columns
+                .insert(at, Column::new("torque", "Torque", 14.0));
+        }
         let mut devices: Vec<&&Device> = devices.iter().collect();
         devices.sort_by(|a, b| natural_cmp(&a.tag.to_string(), &b.tag.to_string()));
         for d in devices {
@@ -182,33 +208,35 @@ pub fn circuit_sheets(project: &Project, jobs: &[WireCutJob]) -> ReportOutput {
         let mut list: Vec<&&WireCutJob> = list.iter().collect();
         list.sort_by(|a, b| natural_cmp(&a.number, &b.number));
         for j in list {
-            section.push(
-                vec![
-                    Cell::text(TICK_BOX),
-                    Cell::text("Wire"),
-                    Cell::text(if j.number.is_empty() { "-" } else { &j.number }),
-                    Cell::text(j.end_a.designation.clone()),
-                    Cell::text(j.end_b.designation.clone()),
-                    j.cross_section_mm2
-                        .map_or_else(|| Cell::text("not set"), Cell::from),
-                    Cell::text(if j.colour.is_empty() {
-                        "not set"
-                    } else {
-                        &j.colour
-                    }),
-                    Cell::text(length_text(j)),
-                    Cell::text(ferrule_text(j)),
-                    // Only when the sleeve says something other than the number.
-                    Cell::text(if j.sleeve == j.number {
-                        String::new()
-                    } else {
-                        j.sleeve.clone()
-                    }),
-                    j.bundle_text().into(),
-                    Cell::text(j.track.clone()),
-                ],
-                j.wires.iter().map(|w| AnyId::from(*w)).collect(),
-            );
+            let mut row = vec![
+                Cell::text(TICK_BOX),
+                Cell::text("Wire"),
+                Cell::text(if j.number.is_empty() { "-" } else { &j.number }),
+                Cell::text(j.end_a.designation.clone()),
+                Cell::text(j.end_b.designation.clone()),
+                j.cross_section_mm2
+                    .map_or_else(|| Cell::text("not set"), Cell::from),
+                Cell::text(if j.colour.is_empty() {
+                    "not set"
+                } else {
+                    &j.colour
+                }),
+                Cell::text(length_text(j)),
+                Cell::text(ferrule_text(j)),
+                // Only when the sleeve says something other than the number.
+                Cell::text(if j.sleeve == j.number {
+                    String::new()
+                } else {
+                    j.sleeve.clone()
+                }),
+                j.bundle_text().into(),
+                Cell::text(j.track.clone()),
+            ];
+            if torque {
+                // Before the sleeve text, as the column is.
+                row.insert(9, Cell::text(torque_of_ends(project, j)));
+            }
+            section.push(row, j.wires.iter().map(|w| AnyId::from(*w)).collect());
         }
         for test in TESTS {
             section.push(

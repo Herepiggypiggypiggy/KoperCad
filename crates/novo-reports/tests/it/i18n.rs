@@ -1,14 +1,14 @@
 //! Report and PDF languages (DOC-2): switching changes every report string,
 //! missing keys are listed, the project keeps the table.
 
-use novo_core::{Document, Value};
+use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, Value};
 use novo_reports::designer::{Fields, builtin, preview_data, render};
 use novo_reports::i18n::{
-    self, Catalog, FIXED_SECTION_TITLES, LANGUAGE_KEY, ProjectTable, TABLE_KEY, Translator,
-    missing, render_in, strings_of_output, strings_of_template, translate_layout, translate_output,
-    translate_template,
+    self, Catalog, FIXED_CELL_PATTERNS, FIXED_CELL_TEXTS, FIXED_SECTION_TITLES, LANGUAGE_KEY,
+    ProjectTable, TABLE_KEY, Translator, missing, render_in, strings_of_output,
+    strings_of_template, translate_layout, translate_output, translate_template,
 };
-use novo_reports::{Cell, Column, ReportOutput, Section, generate_all, standard_reports};
+use novo_reports::{Cell, Column, Report, ReportOutput, Section, generate_all, standard_reports};
 use novo_tests::motor_starter;
 
 fn nl() -> Translator {
@@ -790,6 +790,219 @@ fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
         ),
         "{sc:?}"
     );
+}
+
+/// The workshop lists need a cabinet, so the motor starter alone never exercises them.
+#[test]
+fn nothing_is_missing_for_the_workshop_lists_of_a_cabinet() {
+    let mut doc = Document::default();
+    let h = novo_tests::motor_starter(&mut doc).expect("fixture builds");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 800.0,
+                height: 600.0,
+                margin: 10.0,
+            }),
+        )?;
+        tx.place_device(h.f1, cab, Point::new(100.0, 100.0), false, None)?;
+        tx.place_device(h.k1, cab, Point::new(400.0, 100.0), false, None)?;
+        tx.add_rail(cab, 50.0, 100.0, 700.0, RailKind::DinRail)?;
+        Ok(())
+    })
+    .expect("layout");
+    let tr = nl();
+    let project = doc.project();
+    let reports: [&dyn Report; 6] = [
+        &novo_reports::weight::WeightSheet,
+        &novo_reports::entry_schedule::EntrySchedule,
+        &novo_reports::spare::SpareCapacity,
+        &novo_reports::build_progress::BuildProgress,
+        &novo_reports::spare_parts::SpareParts,
+        &novo_reports::enclosure_sheet::EnclosureSheet,
+    ];
+    for report in reports {
+        let output = report.generate(project);
+        assert_eq!(
+            missing(&tr, &strings_of_output(&output)),
+            Vec::<String>::new(),
+            "{}",
+            output.report
+        );
+    }
+    let dutch = translate_output(&reports[0].generate(project), &tr);
+    assert!(
+        dutch.sections.iter().any(|s| s
+            .rows
+            .iter()
+            .any(|r| r.cells.first().is_some_and(|c| c.to_string() == "Totaal"))),
+        "the weight sheet's own words are translated"
+    );
+}
+
+#[test]
+fn workshop_sheet_headings_are_translated() {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        let plate = MountingPlate {
+            width: 800.0,
+            height: 600.0,
+            margin: 10.0,
+        };
+        tx.set_plate(cab, Some(plate))?;
+        tx.place_device(h.k1, cab, Point::new(100.0, 100.0), false, None)?;
+        Ok(())
+    })
+    .expect("layout");
+    let ours = [
+        novo_reports::weight::WeightSheet.generate(doc.project()),
+        novo_reports::entry_schedule::EntrySchedule.generate(doc.project()),
+        novo_reports::spare::SpareCapacity.generate(doc.project()),
+        novo_reports::build_progress::BuildProgress.generate(doc.project()),
+        novo_reports::spare_parts::SpareParts.generate(doc.project()),
+        novo_reports::enclosure_sheet::EnclosureSheet.generate(doc.project()),
+    ];
+    let tr = nl();
+    let mut headings = 0;
+    for output in &ours {
+        for (en, nl) in output
+            .sections
+            .iter()
+            .zip(&translate_output(output, &tr).sections)
+        {
+            assert_ne!(
+                en.title, nl.title,
+                "{}: heading stays English",
+                output.report
+            );
+            headings += 1;
+        }
+    }
+    assert!(headings >= 5, "only {headings} headings were checked");
+}
+
+/// The workshop sheets of a cabinet with entries, two notes in one cell and an opening: no English
+/// word of the program is left in the Dutch output.
+#[test]
+fn the_dutch_workshop_sheets_have_no_english_words() {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        let plate = MountingPlate {
+            width: 800.0,
+            height: 600.0,
+            margin: 10.0,
+        };
+        tx.set_plate(cab, Some(plate))?;
+        tx.place_device(h.k1, cab, Point::new(100.0, 100.0), false, None)?;
+        for (key, text) in [
+            ("entry.a", "bottom 100 600 M20"),
+            ("entry.b", "bottom 100 600 M20"),
+            ("entry.c", "left 0 200 hole 22.5"),
+            ("entry.d", "roof 300 0 M25 plate gone"),
+            ("opening.o", "door round 22 100 200"),
+        ] {
+            tx.set_property(cab, key, Some(Value::Text(text.into())))?;
+        }
+        Ok(())
+    })
+    .expect("layout");
+    let ours = [
+        novo_reports::weight::WeightSheet.generate(doc.project()),
+        novo_reports::entry_schedule::EntrySchedule.generate(doc.project()),
+        novo_reports::spare::SpareCapacity.generate(doc.project()),
+        novo_reports::build_progress::BuildProgress.generate(doc.project()),
+        novo_reports::spare_parts::SpareParts.generate(doc.project()),
+        novo_reports::enclosure_sheet::EnclosureSheet.generate(doc.project()),
+    ];
+    let english = [
+        "the", "from", "hole", "holes", "spare", "left", "bottom", "roof", "not", "with", "wiring",
+        "opening", "size", "free", "entry", "measured", "weigh", "lifting", "round", "door",
+        "cabinet", "gland", "supply", "power", "earth", "signals", "people", "under", "load",
+    ];
+    let tr = nl();
+    for output in &ours {
+        let dutch = translate_output(output, &tr);
+        let mut texts = vec![dutch.title.clone()];
+        for section in &dutch.sections {
+            texts.push(section.title.clone());
+            texts.extend(section.columns.iter().map(|c| c.header.clone()));
+            for row in section.text_rows() {
+                texts.extend(row);
+            }
+        }
+        for text in &texts {
+            // The program's screens are English, so a Dutch sheet names a menu as the screen does.
+            let prose = text
+                .replace("Cabinet > Size enclosure", "")
+                .replace("Bench output > Kitting", "");
+            let found = prose
+                .split(|c: char| !c.is_alphabetic())
+                .find(|w| english.contains(&w.to_lowercase().as_str()));
+            assert!(found.is_none(), "{}: {text:?}", output.report);
+        }
+        let gone = missing(&tr, &strings_of_output(output));
+        assert!(gone.is_empty(), "{}: {gone:?}", output.report);
+    }
+}
+
+/// Some fixed phrases have "; " inside them; a note that joins phrases must not cut them in two.
+#[test]
+fn a_fixed_phrase_reads_the_same_in_a_note_column_as_elsewhere() {
+    let tr = nl();
+    let fill = |pattern: &str| {
+        let mut out = String::new();
+        let mut inside = false;
+        for c in pattern.chars() {
+            match c {
+                '{' => {
+                    inside = true;
+                    out.push('7');
+                }
+                '}' => inside = false,
+                c if !inside => out.push(c),
+                _ => {}
+            }
+        }
+        out
+    };
+    let say = |key: &str, text: &str| {
+        let mut section = Section::new("s", "S", vec![Column::new(key, "H", 1.0)]);
+        section.push(vec![Cell::Text(text.into())], vec![]);
+        let output = ReportOutput {
+            report: "r".into(),
+            title: "T".into(),
+            revision: 0,
+            sections: vec![section],
+        };
+        translate_output(&output, &tr).sections[0].text_rows()[0][0].clone()
+    };
+    let phrases = FIXED_CELL_TEXTS
+        .iter()
+        .map(|t| (*t).to_owned())
+        .chain(FIXED_CELL_PATTERNS.iter().map(|p| fill(p)))
+        .filter(|t| t.contains("; "));
+    let mut seen = 0;
+    for phrase in phrases {
+        let alone = say("item", &phrase);
+        assert_eq!(say("note", &phrase), alone, "{phrase}");
+        assert_eq!(
+            say("note", &format!("spare; {phrase}; spare")),
+            format!(
+                "{}; {alone}; {}",
+                say("note", "spare"),
+                say("note", "spare")
+            ),
+            "{phrase}"
+        );
+        seen += 1;
+    }
+    assert!(seen >= 3, "{seen}");
 }
 
 /// The I/O list and the PLC hardware list of a project with every kind of section.

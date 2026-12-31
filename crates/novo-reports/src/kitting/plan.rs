@@ -104,6 +104,24 @@ pub struct PickLine {
     pub basis: Basis,
 }
 
+impl PickLine {
+    /// What names this line in the project's picked list. The quantity is part of it, so a line
+    /// whose quantity changes has to be picked again.
+    pub fn key(&self) -> String {
+        // Ticks are stored one to a line, so a line end in a name would break its key.
+        let key = format!(
+            "{}|{}|{} {}|{}|{}",
+            self.phase.key(),
+            self.item,
+            num(self.qty),
+            self.unit,
+            self.from,
+            self.for_
+        );
+        key.replace(['\r', '\n'], " ")
+    }
+}
+
 /// One cut of a bar, with the name of the piece.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SawCut {
@@ -253,7 +271,8 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
     let names = novo_layout::marks::structure_names(project, enclosure.id);
     let mut out = Vec::new();
     for rail in rails {
-        if !(rail.length.is_finite() && rail.length > 0.0) {
+        // A stored length that is no rail's must never size the list of bars.
+        if !novo_layout::drill::rail_length_is_sane(rail.length) {
             continue;
         }
         let mark = &names[&rail.id.raw()];

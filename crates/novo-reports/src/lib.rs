@@ -80,6 +80,7 @@ pub mod autopilot;
 pub(crate) mod bench;
 pub mod board_docs;
 mod bom;
+pub mod build_progress;
 mod checklist;
 pub mod commissioning;
 mod counts;
@@ -90,6 +91,8 @@ pub mod designer;
 mod devices;
 mod diagrams;
 mod distribution;
+pub mod enclosure_sheet;
+pub mod entry_schedule;
 mod export;
 mod front;
 pub mod handover;
@@ -103,6 +106,9 @@ mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
 pub mod snapshot;
+pub mod spare;
+pub mod spare_parts;
+pub mod weight;
 pub use lengths::RunPath;
 pub mod assembly_doc;
 mod order;
@@ -213,6 +219,12 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(DesignReport),
         Box::new(Checklist),
         Box::new(query::SavedQueries),
+        Box::new(weight::WeightSheet),
+        Box::new(entry_schedule::EntrySchedule),
+        Box::new(spare::SpareCapacity),
+        Box::new(build_progress::BuildProgress),
+        Box::new(spare_parts::SpareParts),
+        Box::new(enclosure_sheet::EnclosureSheet),
     ]
 }
 

@@ -82,21 +82,21 @@ fn a_stated_depth_and_the_side_walls_are_used() {
 fn a_gland_plate_is_a_rect_cutout_and_its_entries_are_holes_on_its_own_sheet() {
     let l = layout(
         &[
-            ("g1", "bottom 200 790 M20 plate gp"),
-            ("g2", "bottom 260 790 M20 plate gp"),
+            ("g1", "bottom 210 800 M20 plate gp"),
+            ("g2", "bottom 270 800 M20 plate gp"),
         ],
-        &[("gp", "bottom 180 770 120 60")],
+        &[("gp", "bottom 180 770 120 60 cut 90x30")],
     );
     let t = drill_table(&l, &[]);
     assert!(t.problems.is_empty(), "{:?}", t.problems);
     let (_, floor) = t.on(&Surface::Named("floor".into()));
     assert_eq!(floor.len(), 1);
-    assert_eq!(floor[0].shape, CutoutShape::Rect { w: 120.0, h: 60.0 });
+    assert_eq!(floor[0].shape, CutoutShape::Rect { w: 90.0, h: 30.0 });
     assert_eq!(floor[0].source, "Gland plate gp");
     let (_, sheet) = t.on(&Surface::Named("gland plate gp".into()));
     assert_eq!(sheet.len(), 2);
-    assert_eq!((sheet[0].x, sheet[0].y), (20.0, 20.0));
-    assert_eq!((sheet[1].x, sheet[1].y), (80.0, 20.0));
+    assert_eq!((sheet[0].x, sheet[0].y), (30.0, 30.0));
+    assert_eq!((sheet[1].x, sheet[1].y), (90.0, 30.0));
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn what_cannot_be_drilled_is_a_sentence_never_a_row() {
             ("lost", "bottom 10 10 M20 plate nope"),
             ("out", "bottom 50 10 M20 plate gp"),
         ],
-        &[("gp", "bottom 180 770 120 60")],
+        &[("gp", "bottom 180 770 120 60 cut 90x30")],
     );
     let t = drill_table(&l, &[]);
     assert!(t.cutouts.iter().all(|c| c.source != "Entry lost"));
@@ -235,7 +235,7 @@ fn parts_lines_count_a_gland_and_a_nut_per_entry_and_merge_equal_rows() {
 
 #[test]
 fn a_gland_plate_is_fixed_with_corner_holes_in_its_wall_by_a_rule() {
-    let l = layout(&[], &[("gp", "bottom 180 770 120 60")]);
+    let l = layout(&[], &[("gp", "bottom 180 770 120 60 cut 90x30")]);
     let t = drill_table(&l, &[]);
     let (holes, _) = t.on(&Surface::Named("floor".into()));
     // 120 x 60: only the four corners (spans 100 and 40 are under the pitch of 150 mm).
@@ -259,7 +259,7 @@ fn a_gland_plate_is_fixed_with_corner_holes_in_its_wall_by_a_rule() {
         .any(|b| b == Basis::Rule);
     assert!(rule, "fixing holes are a planning rule");
 
-    let none = layout(&[], &[("gp", "bottom 180 770 120 60 fix none")]);
+    let none = layout(&[], &[("gp", "bottom 180 770 120 60 cut 90x30 fix none")]);
     assert!(drill_table(&none, &[]).holes.is_empty());
     let long = EntryPlate::parse("w", "bottom 0 0 400 60").unwrap();
     assert_eq!(long.fixing_holes().len(), 8, "{:?}", long.fixing_holes());
@@ -274,7 +274,8 @@ fn unused_punched_holes_need_blanking_plugs_and_too_many_entries_are_reported() 
     .iter()
     .map(|(n, t)| Entry::parse(n, t).unwrap())
     .collect();
-    let plate = EntryPlate::parse("gp", "bottom 180 770 120 60 punched M25:4,M20:2").unwrap();
+    let plate =
+        EntryPlate::parse("gp", "bottom 180 770 120 60 cut 90x30 punched M25:4,M20:2").unwrap();
     let lines = part_lines(&entries, std::slice::from_ref(&plate));
     let plug = |s: &str| {
         lines
@@ -288,7 +289,8 @@ fn unused_punched_holes_need_blanking_plugs_and_too_many_entries_are_reported() 
 
     let mut l = layout(&[], &[]);
     l.entries = entries;
-    l.entry_plates = vec![EntryPlate::parse("gp", "bottom 180 770 120 60 punched M25:1").unwrap()];
+    l.entry_plates =
+        vec![EntryPlate::parse("gp", "bottom 180 770 120 60 cut 90x30 punched M25:1").unwrap()];
     let t = drill_table(&l, &[]);
     assert!(
         t.problems
@@ -298,4 +300,47 @@ fn unused_punched_holes_need_blanking_plugs_and_too_many_entries_are_reported() 
         t.problems
     );
     assert!(EntryPlate::parse("gp", "bottom 0 0 1 1 punched M99:2").is_err());
+}
+
+/// Nothing about the opening follows from the plate's size: without the maker's figure the wall
+/// gets no cut-out and no fixing holes, and the plan says why. A cut-out the planned holes would
+/// reach into keeps its opening and loses the holes.
+#[test]
+fn only_a_stated_cut_out_is_drilled() {
+    let l = layout(&[], &[("gp", "bottom 180 770 142 88")]);
+    let t = drill_table(&l, &[]);
+    assert!(t.cutouts.is_empty());
+    assert!(t.holes.iter().all(|h| !h.source.ends_with("fixing")));
+    assert!(
+        t.problems
+            .iter()
+            .any(|p| p.contains("cut-out is not known"))
+    );
+    let l = layout(&[], &[("gp", "bottom 180 770 142 88 cut 130x80")]);
+    let t = drill_table(&l, &[]);
+    assert_eq!(t.cutouts.len(), 1);
+    assert!(t.holes.iter().all(|h| !h.source.ends_with("fixing")));
+    assert!(
+        t.problems
+            .iter()
+            .any(|p| p.contains("reach into the cut-out"))
+    );
+    for bad in ["cut 142x56", "cut 110x88", "cut 110", "cut 0x56"] {
+        let text = format!("bottom 180 770 142 88 {bad}");
+        assert!(EntryPlate::parse("gp", &text).is_err(), "{bad}");
+    }
+}
+
+/// On a side wall the plate's `W` runs toward the door, on the floor its `H` does.
+#[test]
+fn a_stated_depth_is_to_the_plates_near_edge_on_every_wall() {
+    for (wall, centre) in [
+        ("bottom", 84.0),
+        ("roof", 84.0),
+        ("left", 111.0),
+        ("right", 111.0),
+    ] {
+        let plate = EntryPlate::parse("gp", &format!("{wall} 200 300 142 88 depth 40")).unwrap();
+        assert_eq!(plate.centre_depth(), Some(centre), "{wall}");
+    }
 }

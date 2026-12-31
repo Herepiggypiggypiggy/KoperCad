@@ -19,6 +19,10 @@
 
 /// The search gives up after this many nodes and keeps its best plan.
 pub const SEARCH_LIMIT: u64 = 300_000;
+/// With more pieces than this the exact search is not run: it recurses once per piece, and a
+/// large project would run out of stack. The best-fit start is the plan then, and
+/// [`Plan::budget_hit`] says it may not be the cheapest.
+pub const SEARCH_PIECES: usize = 200;
 const EPS: f64 = 1e-6;
 
 /// One material: the bar lengths on sale and how the saw behaves.
@@ -428,7 +432,11 @@ pub fn plan(material: &Material, demands: &[Demand], held: &[f64]) -> Plan {
     };
     if !order.is_empty() && longest > 0.0 {
         seed(&mut search, start_bins);
-        search.go(0);
+        if order.len() <= SEARCH_PIECES {
+            search.go(0);
+        } else {
+            search.hit = !search.done;
+        }
     } else {
         search.best_cost = 0.0;
         search.best_bars = 0;

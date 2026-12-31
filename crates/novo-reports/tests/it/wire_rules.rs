@@ -219,3 +219,35 @@ fn a_wire_takes_its_duct_diameter_from_its_cable_core_too() {
             .all(|c| c.diameter_mm == Some(d))
     );
 }
+
+/// A sheet that reads the wire rules is out of date when one changes, so it is never shown with
+/// the figures of the old rule.
+#[test]
+fn a_live_sheet_after_a_rule_change_is_the_same_as_a_fresh_one() {
+    let (mut doc, _) = cabinet();
+    let mut live = novo_reports::LiveReports::standard();
+    live.all(doc.project());
+    for (key, value) in [(FILL_LIMIT, 0.1), (SLACK_MM, 500.0)] {
+        let changes = {
+            let (_, changes) = doc
+                .transact("Wire rule", |tx| set_rule(tx, key, Some(value)))
+                .expect("rule");
+            changes
+        };
+        live.notify(doc.project(), &changes);
+        let mut fresh = novo_reports::LiveReports::standard();
+        for id in [
+            "spare",
+            "weight",
+            "entries",
+            "progress",
+            "enclosure",
+            "wirecut",
+        ] {
+            if let Some(expected) = fresh.get(doc.project(), id) {
+                let shown = live.get(doc.project(), id).expect(id);
+                assert_eq!(shown.sections, expected.sections, "{id} after {key}");
+            }
+        }
+    }
+}

@@ -74,10 +74,12 @@ pub fn dims(name: &str) -> Option<GlandDims> {
 }
 
 /// A gland plate: a rectangle on a wall that carries entries.
-/// `entryplate.<name>` = `"<wall> X Y W H [part ORDER] [depth D]"`, the position given like an
-/// entry's (the rectangle's top left, plate millimetres); `W` runs along the wall's first
+/// `entryplate.<name>` = `"<wall> X Y W H [cut WxH] [part ORDER] [depth D]"`, the position given
+/// like an entry's (the rectangle's top left, plate millimetres); `W` runs along the wall's first
 /// direction (across for floor and roof, toward the door for the side walls) and `H` along its
-/// second.
+/// second. `cut` is the opening in the wall from the maker's drawing, centred under the plate; it
+/// is never worked out from the plate's size. `depth` is from the back wall to the plate's near
+/// edge.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EntryPlate {
     pub name: String,
@@ -86,6 +88,8 @@ pub struct EntryPlate {
     pub y: f64,
     pub w: f64,
     pub h: f64,
+    /// The maker's opening in the wall, `(W, H)`; `None` while it is not known.
+    pub cut: Option<(f64, f64)>,
     pub part: Option<String>,
     pub depth_mm: Option<f64>,
     /// Holes the plate is delivered with, `(gland size, count)`; the unused ones need blanking
@@ -133,6 +137,35 @@ impl EntryPlate {
         out
     }
 
+    /// The distance of the plate's centre from the back wall, when `depth` is stated: on a side
+    /// wall `W` runs toward the door, on the floor and roof `H` does.
+    pub fn centre_depth(&self) -> Option<f64> {
+        let toward_door = match self.side {
+            Side::Left | Side::Right => self.w,
+            _ => self.h,
+        };
+        self.depth_mm.map(|d| d + toward_door / 2.0)
+    }
+
+    /// Whether a planned fixing hole would reach into the opening.
+    fn fixing_in_cut(&self, dia: f64) -> bool {
+        self.cut.is_some_and(|(cw, ch)| {
+            self.fixing_holes().iter().any(|(x, y)| {
+                (x - self.w / 2.0).abs() < (cw + dia) / 2.0
+                    && (y - self.h / 2.0).abs() < (ch + dia) / 2.0
+            })
+        })
+    }
+
+    /// Whether the entry's hole lies partly over the wall outside the known opening.
+    pub fn hole_past_cut(&self, e: &Entry) -> bool {
+        self.cut.is_some_and(|(cw, ch)| {
+            let r = e.size.hole_mm() / 2.0;
+            let (x, y) = (e.x - self.x - self.w / 2.0, e.y - self.y - self.h / 2.0);
+            x.abs() + r > cw / 2.0 || y.abs() + r > ch / 2.0
+        })
+    }
+
     pub fn parse(name: &str, text: &str) -> Result<EntryPlate, String> {
         let bad = |why: &str| format!("{PLATE_PREFIX}{name}: {why}");
         let words: Vec<&str> = text.split_whitespace().collect();
@@ -161,6 +194,7 @@ impl EntryPlate {
             y,
             w,
             h,
+            cut: None,
             part: None,
             depth_mm: None,
             punched: Vec::new(),
@@ -174,6 +208,17 @@ impl EntryPlate {
             };
             match word.as_str() {
                 "part" => plate.part = Some((*value).to_owned()),
+                "cut" => {
+                    let lower = value.to_ascii_lowercase();
+                    let size = lower
+                        .split_once('x')
+                        .and_then(|(a, b)| Some((num(a)?, num(b)?)))
+                        .filter(|&(a, b)| a > 0.0 && b > 0.0 && a < w && b < h)
+                        .ok_or_else(|| {
+                            bad("\"cut\" is the opening WxH in mm, smaller than the plate")
+                        })?;
+                    plate.cut = Some(size);
+                }
                 "depth" => {
                     plate.depth_mm = Some(
                         num(value)
@@ -269,6 +314,45 @@ fn surface_of(layout: &CabinetLayout, name: &str) -> Option<Surface> {
         .then(|| Surface::Named(name.to_owned()))
 }
 
+/// Why the place of a hole on its wall cannot be given.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NoPlace {
+    /// No enclosure size is set: there is no wall to measure on.
+    NoEnclosure,
+    /// The entry names a gland plate nobody defined.
+    NoSuchPlate(String),
+    /// The entry lies outside the gland plate it names.
+    OutsidePlate(String),
+}
+
+/// Where the hole of an entry is on its wall, `(wall, u, v)` in that surface's frame (floor and
+/// roof `u` from the left, `v` from the back wall; side walls `u` from the back wall, `v` from the
+/// top). A hole in a gland plate is the plate's place plus the hole's place on the plate, the
+/// same sum [`drill_rows`] drills: the plate's sheet measures from the plate's top left.
+pub fn hole_place(layout: &CabinetLayout, e: &Entry) -> Result<(&'static str, f64, f64), NoPlace> {
+    let Some(name) = &e.plate else {
+        return on_wall(layout, e.side, e.x, e.y, e.depth_mm).ok_or(NoPlace::NoEnclosure);
+    };
+    let p = layout
+        .entry_plates
+        .iter()
+        .find(|p| &p.name == name)
+        .ok_or_else(|| NoPlace::NoSuchPlate(name.clone()))?;
+    let (lx, ly) = (e.x - p.x, e.y - p.y);
+    if lx < 0.0 || ly < 0.0 || lx > p.w || ly > p.h {
+        return Err(NoPlace::OutsidePlate(name.clone()));
+    }
+    let (wall, u, v) = on_wall(
+        layout,
+        p.side,
+        p.x + p.w / 2.0,
+        p.y + p.h / 2.0,
+        p.centre_depth(),
+    )
+    .ok_or(NoPlace::NoEnclosure)?;
+    Ok((wall, u - p.w / 2.0 + lx, v - p.h / 2.0 + ly))
+}
+
 /// What the entries add to the drill table: the entry holes as round cut-outs on their wall (on
 /// the gland plate's own sheet when the entry names one), the gland plates as rectangular
 /// cut-outs of their wall, and a sentence for everything that cannot be drilled. The source of
@@ -285,7 +369,7 @@ pub fn drill_rows(
             p.side,
             p.x + p.w / 2.0,
             p.y + p.h / 2.0,
-            p.depth_mm.map(|d| d + p.h / 2.0),
+            p.centre_depth(),
         ) else {
             problems.push(format!(
                 "Gland plate {}: no enclosure is set, so its cut-out cannot be placed.",
@@ -300,22 +384,36 @@ pub fn drill_rows(
             ));
             continue;
         };
+        let Some((cw, ch)) = p.cut else {
+            problems.push(format!(
+                "Gland plate {}: the maker's cut-out is not known (add \"cut WxH\"), so neither it nor the fixing holes are drilled.",
+                p.name
+            ));
+            continue;
+        };
         if let Some(dia) = p.fix_dia_mm {
-            for (fx, fy) in p.fixing_holes() {
-                holes.push(HoleRow {
-                    no: 0,
-                    surface: surface.clone(),
-                    dia,
-                    x: round2(u - p.w / 2.0 + fx),
-                    y: round2(v - p.h / 2.0 + fy),
-                    source: format!("Gland plate {} fixing", p.name),
-                });
+            if p.fixing_in_cut(dia) {
+                problems.push(format!(
+                    "Gland plate {}: the planned fixing holes would reach into the cut-out; take them from the maker's drawing.",
+                    p.name
+                ));
+            } else {
+                for (fx, fy) in p.fixing_holes() {
+                    holes.push(HoleRow {
+                        no: 0,
+                        surface: surface.clone(),
+                        dia,
+                        x: round2(u - p.w / 2.0 + fx),
+                        y: round2(v - p.h / 2.0 + fy),
+                        source: format!("Gland plate {} fixing", p.name),
+                    });
+                }
             }
         }
         cutouts.push(CutoutRow {
             no: 0,
             surface,
-            shape: CutoutShape::Rect { w: p.w, h: p.h },
+            shape: CutoutShape::Rect { w: cw, h: ch },
             x: round2(u),
             y: round2(v),
             source: format!("Gland plate {}", p.name),
@@ -347,6 +445,12 @@ pub fn drill_rows(
             .plate
             .as_ref()
             .and_then(|n| layout.entry_plates.iter().find(|p| &p.name == n));
+        if let Some(p) = plate.filter(|p| p.hole_past_cut(e)) {
+            problems.push(format!(
+                "Entry {}: its hole reaches past the cut-out of gland plate {}.",
+                e.name, p.name
+            ));
+        }
         let (surface, x, y) = match (&e.plate, plate) {
             (Some(name), None) => {
                 problems.push(format!(
@@ -550,4 +654,72 @@ pub fn part_lines(entries: &[Entry], plates: &[EntryPlate]) -> Vec<PartLine> {
 
 fn natural(a: &str, b: &str) -> std::cmp::Ordering {
     novo_core::natural_cmp(a, b)
+}
+
+#[cfg(test)]
+mod tests {
+    use novo_core::{MountingPlate, Project, Structure, Value};
+
+    use super::*;
+    use crate::enclosure::Enclosure;
+    use crate::model::{load, set_enclosure};
+
+    /// A hole past one edge of its gland plate is off the plate, whatever the other figure says.
+    #[test]
+    fn a_hole_past_any_one_edge_of_its_gland_plate_has_no_place() {
+        let mut project = Project::new("t");
+        let cab = project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 900.0,
+                        height: 1300.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    cab,
+                    &Enclosure {
+                        width: 1000.0,
+                        height: 1400.0,
+                        depth: 300.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                // Covers x 180..300 and y 770..830.
+                tx.set_property(
+                    cab,
+                    "entryplate.gp",
+                    Some(Value::Text("bottom 180 770 120 60".into())),
+                )?;
+                Ok(cab)
+            })
+            .unwrap()
+            .0;
+        let layout = load(&project, cab).unwrap();
+        let place = |x: f64, y: f64| {
+            let e = Entry::parse("e", &format!("bottom {x} {y} M20 plate gp")).unwrap();
+            hole_place(&layout, &e)
+        };
+        for (x, y) in [(200.0, 780.0), (180.0, 770.0), (300.0, 830.0)] {
+            assert!(place(x, y).is_ok(), "{x} {y}");
+        }
+        for (x, y) in [
+            (170.0, 780.0),
+            (310.0, 780.0),
+            (200.0, 760.0),
+            (200.0, 840.0),
+        ] {
+            assert_eq!(
+                place(x, y),
+                Err(NoPlace::OutsidePlate("gp".into())),
+                "{x} {y}"
+            );
+        }
+    }
 }
