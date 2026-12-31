@@ -1,0 +1,49 @@
+@title Signal recorder (short window): the PLC program's variables are drawn next to the coils and contacts
+@area Simulation
+# With the CPU running, the program's I/O variables are rows under "PLC program" in the recorder.
+@sizes 1366x768
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Example"
+wait 10
+click_anchor plc.run
+wait 40
+wait 30
+click 1321 395
+click 1875 101
+wait 30
+scroll 300 580 -300
+wait 10
+click_text "Record with the signals"
+wait 20
+scroll 300 580 -300
+wait 10
+expect "Addressed only"
+expect "(I/O)"
+shot 01-choose
+check_layout
+click_text "Recorder"
+wait 60
+expect_scene "recorder row run"
+expect_scene "recorder row start"
+wait 20
+click 606 80
+wait 20
+click 650 442
+text start
+wait 30
+shot 02a-filtered
+shot 02-recorder
+check_layout

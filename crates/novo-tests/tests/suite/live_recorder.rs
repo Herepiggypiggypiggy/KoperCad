@@ -317,3 +317,128 @@ fn the_conveyor_line_mixer_changes_over_after_its_eight_seconds_too() {
         delta - line
     );
 }
+
+#[test]
+fn program_variables_are_recorded_on_the_circuit_clock_and_shown_with_it() {
+    use novo_sim::recorder::{PROGRAM_GROUP, ProgramValue};
+    let mut b = Bench::new(star_delta());
+    for i in 0..40 {
+        b.frame();
+        let on = i >= 10;
+        b.recorder.sample_program(&[
+            ("run_cmd".to_owned(), ProgramValue::Bool(on)),
+            ("speed".to_owned(), ProgramValue::Number(f64::from(i) * 2.0)),
+        ]);
+    }
+    let (diagram, keys) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    assert!(
+        diagram.channels.len() > keys.len(),
+        "program rows follow the circuit rows"
+    );
+    let row = diagram.channel("run_cmd").expect("the switch row");
+    assert_eq!(row.group, PROGRAM_GROUP);
+    // Off at the start, on from frame 10: 10 frames of 0.05 s after the first sample.
+    assert_eq!(row.edges.first().map(|e| e.1), Some(Level::Low));
+    let rise = row.edges.iter().find(|e| e.1 == Level::High).unwrap().0;
+    assert!((rise - 0.5).abs() < 1e-9, "{rise}");
+    let speed = diagram.analog.iter().find(|t| t.name == "speed").unwrap();
+    assert_eq!(speed.v.last().copied(), Some(78.0));
+    // The filter leaves the program rows out, and the names list switches first.
+    let (plain, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| false);
+    assert!(plain.channel("run_cmd").is_none() && plain.analog.iter().all(|t| t.name != "speed"));
+    assert_eq!(
+        b.recorder.program_names(),
+        vec![("run_cmd".to_owned(), true), ("speed".to_owned(), false)]
+    );
+    // A paused recorder takes nothing.
+    b.recorder.set_paused(true);
+    b.recorder
+        .sample_program(&[("late".to_owned(), ProgramValue::Bool(true))]);
+    assert_eq!(b.recorder.program_names().len(), 2);
+    // The CSV export carries the program rows.
+    let csv = to_csv(&diagram);
+    assert!(csv.contains("run_cmd") && csv.contains("speed"), "{csv}");
+}
+
+#[test]
+fn a_program_switch_row_goes_low_when_the_program_stops_sampling_it() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..10 {
+        b.frame();
+        b.recorder
+            .sample_program(&[("run_cmd".to_owned(), ProgramValue::Bool(true))]);
+    }
+    // The CPU stops: nothing is sampled any more, the row must not stay drawn on.
+    for _ in 0..10 {
+        b.frame();
+        b.recorder.sample_program(&[]);
+    }
+    let (diagram, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    let row = diagram.channel("run_cmd").expect("the switch row");
+    assert_eq!(
+        row.edges.last().map(|e| e.1),
+        Some(Level::Low),
+        "after Stop the row ends low: {:?}",
+        row.edges
+    );
+}
+
+#[test]
+fn only_rows_that_changed_also_filters_the_program_rows() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for i in 0..20 {
+        b.frame();
+        b.recorder.sample_program(&[
+            ("flips".to_owned(), ProgramValue::Bool(i >= 10)),
+            ("still".to_owned(), ProgramValue::Bool(true)),
+            ("ramp".to_owned(), ProgramValue::Number(f64::from(i))),
+            ("flat".to_owned(), ProgramValue::Number(5.0)),
+        ]);
+    }
+    let (d, _) = b
+        .recorder
+        .diagram_with(|_| true, |_| true, |_, changed| changed);
+    assert!(d.channel("flips").is_some() && d.analog.iter().any(|t| t.name == "ramp"));
+    assert!(d.channel("still").is_none(), "a switch that never moved");
+    assert!(d.analog.iter().all(|t| t.name != "flat"), "a flat number");
+}
+
+#[test]
+fn a_row_that_is_unticked_while_the_program_runs_is_taken_away_not_dropped_low() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..5 {
+        b.frame();
+        b.recorder.sample_program(&[
+            ("keep".to_owned(), ProgramValue::Bool(true)),
+            ("gone".to_owned(), ProgramValue::Bool(true)),
+        ]);
+    }
+    let still = [("keep".to_owned(), ProgramValue::Bool(true))];
+    b.frame();
+    b.recorder.forget_unticked_program_rows(&still);
+    b.recorder.sample_program(&still);
+    let (d, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    assert!(d.channel("gone").is_none());
+    assert!(d.channel("keep").is_some());
+}
+
+#[test]
+fn rows_captured_by_a_stopped_recording_stay_when_the_program_changes() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..5 {
+        b.frame();
+        b.recorder
+            .sample_program(&[("old".to_owned(), ProgramValue::Bool(true))]);
+    }
+    b.recorder.set_paused(true);
+    // Another program is started while the recording stands still: its rows do not wipe the
+    // captured ones.
+    b.recorder
+        .forget_unticked_program_rows(&[("new".to_owned(), ProgramValue::Bool(true))]);
+    let (d, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    assert!(d.channel("old").is_some());
+}

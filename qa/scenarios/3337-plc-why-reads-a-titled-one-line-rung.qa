@@ -1,0 +1,41 @@
+@title PLC program window: Why? reads a one-line titled rung
+@area Simulation
+# A program file with RUNG "Fün" [a] -- (k); is opened and run; Why? of k lists the rung's contact.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+answer_dialog qa/fixtures/plc/titled-rung.st
+wait 5
+click_text "Open…"
+wait 20
+click_anchor plc.run
+wait 40
+scroll 1100 600 -900
+scroll 1700 600 -900
+wait 10
+scroll 1100 600 -900
+scroll 1700 600 -900
+wait 10
+shot 00-before-why
+click_text "Why?" #3
+wait 20
+scroll 1100 600 -900
+scroll 1700 600 -900
+wait 10
+expect "reads a"
+expect "Fün"
+shot 01-why
+check_layout

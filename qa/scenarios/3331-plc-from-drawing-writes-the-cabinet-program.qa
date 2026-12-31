@@ -1,0 +1,27 @@
+@title PLC program window: From drawing writes a program for the open cabinet
+@area Simulation
+# The PLC cabinet example has drawn channels; From drawing declares them at their addresses.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "From drawing"
+wait 20
+expect "PROGRAM Cabinet"
+expect "Written from the drawing"
+shot 01-skeleton
+check_layout
+click_anchor plc.run
+wait 40
+expect "scans"
+expect_not "Program not read"

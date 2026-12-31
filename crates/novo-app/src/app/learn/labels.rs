@@ -256,6 +256,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("plc.mixing", "Mixing line"),
     ("plc.run", "▶ Run"),
     ("plc.sequence", "Sequence"),
+    ("plc.setpoint", "Setpoint field"),
     ("plc.text", "Program text box"),
     ("protection.supply", "Fault current box"),
     ("protection.tab.curves", "Curves tab"),

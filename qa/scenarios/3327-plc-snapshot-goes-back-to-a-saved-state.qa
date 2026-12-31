@@ -1,0 +1,42 @@
+@title PLC program window: a snapshot is taken and restored
+@area Simulation
+@sizes 1920x1080
+# Record and replay holds Take snapshot; going back reports the snapshot it returned to.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+wait 30
+scroll 1100 540 400
+scroll 1700 700 400
+wait 10
+click_text "Record and replay"
+wait 20
+scroll 1100 650 -150
+scroll 1700 760 -300
+wait 10
+click_text "Take snapshot"
+wait 10
+shot 00-taken
+wait 120
+shot 00b-ran-on
+wait 20
+click_text "Go back to it"
+wait 20
+expect "Back at snapshot 1"
+shot 01-snapshot
+check_layout

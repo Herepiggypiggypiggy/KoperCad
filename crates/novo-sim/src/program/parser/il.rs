@@ -295,7 +295,7 @@ impl Parser<'_> {
             .entry(t.name())
             .or_insert_with(|| self.hidden(VarType::Elem(t)));
         if cur != Expr::Var(slot) {
-            out.push(self.stmt(line, StmtKind::Assign(Target::Var(slot), cur)));
+            out.push(self.synth(line, StmtKind::Assign(Target::Var(slot), cur)));
         }
         acc.cur = Some(Expr::Var(slot));
         Ok(())
@@ -355,7 +355,7 @@ impl Parser<'_> {
                 // round again while the jump is taken. The scan watchdog still ends it.
                 self.il_commit(acc, ins.line, &mut out)?;
                 let again = self.hidden(VarType::Elem(DataType::Bool));
-                out.push(self.stmt(
+                out.push(self.synth(
                     ins.line,
                     StmtKind::Assign(Target::Var(again), Expr::Lit(Value::Bool(true))),
                 ));
@@ -373,13 +373,13 @@ impl Parser<'_> {
                 };
                 body.insert(
                     0,
-                    self.stmt(
+                    self.synth(
                         jump.line,
                         StmtKind::Assign(Target::Var(again), Expr::Lit(Value::Bool(false))),
                     ),
                 );
                 body.push(self.stmt(jump.line, StmtKind::Assign(Target::Var(again), cond)));
-                out.push(self.stmt(jump.line, StmtKind::While(Expr::Var(again), body)));
+                out.push(self.synth(jump.line, StmtKind::While(Expr::Var(again), body)));
                 // After the loop the accumulator holds what it held when the jump fell through.
                 i = j + 1;
                 continue;
@@ -423,7 +423,7 @@ impl Parser<'_> {
                     }
                 };
                 let skip = self.hidden(VarType::Elem(DataType::Bool));
-                out.push(self.stmt(ins.line, StmtKind::Assign(Target::Var(skip), cond)));
+                out.push(self.synth(ins.line, StmtKind::Assign(Target::Var(skip), cond)));
                 let before = acc.cur.clone();
                 let mut inner = self.il_range(instrs, i + 1, k, acc, None)?;
                 // Whichever way the program went, a later instruction reads the same hidden
@@ -439,7 +439,7 @@ impl Parser<'_> {
                 } else {
                     acc.cur = None;
                 }
-                out.push(self.stmt(
+                out.push(self.synth(
                     ins.line,
                     StmtKind::If(
                         vec![(Expr::Unary(UnOp::Not, Box::new(Expr::Var(skip))), inner)],

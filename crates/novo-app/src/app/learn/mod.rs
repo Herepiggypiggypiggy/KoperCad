@@ -367,6 +367,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "plc.mixing",
     "plc.run",
     "plc.sequence",
+    "plc.setpoint",
     "plc.text",
     "protection.supply",
     "protection.tab.curves",

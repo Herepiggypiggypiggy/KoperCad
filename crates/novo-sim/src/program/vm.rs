@@ -54,6 +54,84 @@ pub struct Watch {
     pub address: Option<Address>,
 }
 
+/// One variable's value for a recorder, see [`Runtime::readings`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reading {
+    pub name: String,
+    pub value: Value,
+    pub addressed: bool,
+}
+
+/// What an online change did to the state, see [`Runtime::adopt`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Adopted {
+    /// Variables and block instances whose value or state carried over.
+    pub kept: usize,
+    /// In the new program only: they start from their initial value.
+    pub added: Vec<String>,
+    /// In the old program only: their value is gone.
+    pub removed: Vec<String>,
+    /// Same name, different type: not carried over.
+    pub retyped: Vec<String>,
+    /// Constants whose declared value changed: the new value is used.
+    pub constants: Vec<String>,
+    /// Outputs of the old program that the new text no longer has: they are off now.
+    pub outputs_off: Vec<String>,
+    /// The contacts that detect an edge (`R_TRIG`-like ladder contacts) cannot be matched to the old
+    /// ones, because their number or order changed: they start with no memory, so an input that is
+    /// already on can give one edge.
+    pub edge_memory_reset: bool,
+    /// Sequence charts whose steps changed: they start again at the initial step.
+    pub charts_restarted: Vec<String>,
+}
+
+impl Adopted {
+    /// One line for the window.
+    pub fn summary(&self) -> String {
+        let list = |v: &[String]| {
+            let shown: Vec<&str> = v.iter().take(4).map(String::as_str).collect();
+            let more = v.len().saturating_sub(4);
+            if more > 0 {
+                format!("{} and {more} more", shown.join(", "))
+            } else {
+                shown.join(", ")
+            }
+        };
+        let mut s = format!("{} variable(s) kept", self.kept);
+        if !self.added.is_empty() {
+            s.push_str(&format!("; new: {}", list(&self.added)));
+        }
+        if !self.removed.is_empty() {
+            s.push_str(&format!("; removed: {}", list(&self.removed)));
+        }
+        if !self.retyped.is_empty() {
+            s.push_str(&format!(
+                "; type changed, restarted: {}",
+                list(&self.retyped)
+            ));
+        }
+        if !self.constants.is_empty() {
+            s.push_str(&format!("; constant changed: {}", list(&self.constants)));
+        }
+        if !self.outputs_off.is_empty() {
+            s.push_str(&format!(
+                "; output gone, now off: {}",
+                list(&self.outputs_off)
+            ));
+        }
+        if !self.charts_restarted.is_empty() {
+            s.push_str(&format!(
+                "; chart restarted at its initial step, its outputs off (its steps changed): {}",
+                list(&self.charts_restarted)
+            ));
+        }
+        if self.edge_memory_reset {
+            s.push_str("; edge contacts restarted, one held input can give one edge");
+        }
+        s
+    }
+}
+
 /// A program with its state: variables, block instances, the I/O image and
 /// the clock.
 #[derive(Debug, Clone)]
@@ -71,6 +149,8 @@ pub struct Runtime {
     scan_budget: u64,
     /// What the runs executed, when a test bench asked for it.
     cover: Option<Box<Coverage>>,
+    /// How often each source line ran, when a profile was asked for.
+    profile: Option<BTreeMap<u32, u64>>,
 }
 
 fn fresh_cells(program: &Program) -> Vec<Cell> {
@@ -127,12 +207,191 @@ impl Runtime {
             loop_limit: LOOP_LIMIT,
             scan_budget: SCAN_BUDGET,
             cover: None,
+            profile: None,
         }
+    }
+
+    /// Both run the same loaded program (not merely the same text).
+    pub fn same_program(&self, other: &Runtime) -> bool {
+        Arc::ptr_eq(&self.program, &other.program)
+    }
+
+    /// Takes over the state of `old`, the runtime of the program this one replaces (an online
+    /// change): every variable and block instance of the same name and type keeps its value, the
+    /// I/O image, the clock, the scan count and the watchdog limits carry over. Ladder power-flow
+    /// probes start clear. What could not be carried is listed in the answer.
+    pub fn adopt(&mut self, old: &Runtime) -> Adopted {
+        let mut report = Adopted::default();
+        let by_name: BTreeMap<&str, usize> = old
+            .program
+            .vars
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.name.as_str(), i))
+            .collect();
+        let mut used = vec![false; old.cells.len()];
+        // Compiler-made variables (edge memory) are numbered `__1`, `__2`, ...: the number says
+        // nothing, so each belongs to the contact that reads the same thing (its type and the
+        // variables it reads), not to the one with the same number. A contact that has no match
+        // starts without memory.
+        let hidden_key = |r: &Runtime, slot: usize| {
+            (r.program.vars[slot].ty.clone(), r.program.edge_input(slot))
+        };
+        let mut old_hidden: Vec<(usize, (VarType, String))> = old
+            .program
+            .vars
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| d.hidden)
+            .map(|(slot, _)| (slot, hidden_key(old, slot)))
+            .collect();
+        // A sequence chart whose steps changed starts again at its initial step: carrying the old
+        // flags over left no step active, or two (a renamed step is a new flag).
+        let mut chart_slots = std::collections::BTreeSet::new();
+        let mut chart_outputs = std::collections::BTreeSet::new();
+        for chart in &self.program.charts {
+            let names = |c: &super::model::SfcChart| -> Vec<String> {
+                c.steps.iter().map(|s| s.name.clone()).collect()
+            };
+            let unchanged = old
+                .program
+                .charts
+                .iter()
+                .any(|o| o.title == chart.title && names(o) == names(chart));
+            if !unchanged {
+                report.charts_restarted.push(chart.title.clone());
+                // What the old chart's steps drove has no step to switch it off any more.
+                for o in old.program.charts.iter().filter(|o| o.title == chart.title) {
+                    chart_outputs.extend(o.driven.iter().copied());
+                }
+                for st in &chart.steps {
+                    chart_slots.insert(st.flag);
+                    chart_slots.insert(st.timer);
+                }
+            }
+        }
+        for (i, decl) in self.program.vars.iter().enumerate() {
+            if decl.hidden {
+                let key = hidden_key(self, i);
+                let matched = old_hidden.iter().position(|(_, k)| *k == key);
+                let Some(at) = matched else {
+                    if !key.1.is_empty() {
+                        report.edge_memory_reset = true;
+                    }
+                    continue;
+                };
+                let (j, _) = old_hidden.remove(at);
+                used[j] = true;
+                match (self.cells.get(i), old.cells.get(j)) {
+                    (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) if t1 == t2 => {
+                        self.cells[i] = Cell::Val(*t2, *v);
+                    }
+                    // An edge contact is a hidden block (R_TRIG, F_TRIG): its last input.
+                    (Some(Cell::Block(b1)), Some(Cell::Block(b2))) if b1.kind == b2.kind => {
+                        self.cells[i] = Cell::Block(b2.clone());
+                    }
+                    _ => {}
+                }
+                continue;
+            }
+            let driven_by_restarted_chart =
+                decl.address.is_some_and(|a| chart_outputs.contains(&a));
+            if chart_slots.contains(&i) || driven_by_restarted_chart {
+                // Fresh: the initial step is active, the others are not (the old flags are dropped
+                // without being listed as removed).
+                if let Some(&j) = by_name.get(decl.name.as_str()) {
+                    used[j] = true;
+                }
+                continue;
+            }
+            let Some(&j) = by_name.get(decl.name.as_str()) else {
+                report.added.push(decl.name.clone());
+                continue;
+            };
+            used[j] = true;
+            if decl.constant {
+                // A constant is part of the text: the new value counts.
+                if let (Cell::Val(_, new), Cell::Val(_, was)) = (&self.cells[i], &old.cells[j])
+                    && new != was
+                {
+                    report.constants.push(decl.name.clone());
+                }
+                continue;
+            }
+            match (&self.cells[i], &old.cells[j]) {
+                (Cell::Val(t1, _), Cell::Val(t2, v)) if t1 == t2 => {
+                    self.cells[i] = Cell::Val(*t2, *v);
+                    report.kept += 1;
+                }
+                (Cell::Block(b1), Cell::Block(b2)) if b1.kind == b2.kind => {
+                    self.cells[i] = Cell::Block(b2.clone());
+                    report.kept += 1;
+                }
+                _ => report.retyped.push(decl.name.clone()),
+            }
+        }
+        for (j, decl) in old.program.vars.iter().enumerate() {
+            if !used[j] && !decl.hidden {
+                report.removed.push(decl.name.clone());
+            }
+        }
+        self.inputs = old.inputs.clone();
+        // An output or marker the new text no longer has is off: nothing writes it any more, so
+        // keeping its image could leave a contactor on until the next restart.
+        for a in old.outputs.keys() {
+            if self.program.addresses.contains(a) {
+                if chart_outputs.contains(a) {
+                    // Driven by a chart that starts again: off until its steps drive it.
+                    continue;
+                }
+                if let Some(v) = old.outputs.get(a) {
+                    self.outputs.insert(*a, *v);
+                }
+            } else {
+                report.outputs_off.push(a.to_string());
+            }
+        }
+        for (a, v) in old.memory.iter() {
+            if self.program.addresses.contains(a) {
+                self.memory.insert(*a, *v);
+            }
+        }
+        self.now_us = old.now_us;
+        self.scans = old.scans;
+        self.loop_limit = old.loop_limit;
+        self.scan_budget = old.scan_budget;
+        report
     }
 
     /// Starts recording [`Coverage`] (from nothing); [`Runtime::coverage`] reads it.
     pub fn record_coverage(&mut self) {
         self.cover = Some(Box::default());
+    }
+
+    /// Starts counting how often each source line runs (from nothing).
+    pub fn record_profile(&mut self) {
+        self.profile = Some(BTreeMap::new());
+    }
+
+    /// Stops counting and forgets the counts.
+    pub fn stop_profile(&mut self) {
+        self.profile = None;
+    }
+
+    pub fn profiling(&self) -> bool {
+        self.profile.is_some()
+    }
+
+    /// The lines that ran most since [`Runtime::record_profile`], as `(line, times)`, most first;
+    /// equal counts in line order.
+    pub fn profile_top(&self, n: usize) -> Vec<(u32, u64)> {
+        let Some(p) = &self.profile else {
+            return Vec::new();
+        };
+        let mut v: Vec<(u32, u64)> = p.iter().map(|(l, c)| (*l, *c)).collect();
+        v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        v.truncate(n);
+        v
     }
 
     /// What has run since [`Runtime::record_coverage`].
@@ -330,6 +589,87 @@ impl Runtime {
         }
     }
 
+    /// Writes a variable from text typed in a watch table: TRUE, FALSE, a number, a time such as
+    /// `T#1m30s` or, for a STRING, the text itself. The reason comes back when it does not fit.
+    pub fn write_text(&mut self, name: &str, text: &str) -> Result<(), String> {
+        let slot = self
+            .program
+            .slot(name)
+            .ok_or_else(|| format!("no variable `{name}`"))?;
+        let ty = match self.cells.get(slot) {
+            Some(Cell::Val(t, _)) => *t,
+            _ => return Err(format!("`{name}` is a block instance, not a value")),
+        };
+        if self
+            .program
+            .vars
+            .iter()
+            .any(|d| d.name.eq_ignore_ascii_case(name) && d.constant)
+        {
+            return Err(format!(
+                "`{name}` is a constant; change it in the program text"
+            ));
+        }
+        let t = text.trim();
+        let value = match ty {
+            DataType::Str => Value::Str(super::value::Str::new(text)),
+            DataType::Bool => match t.to_ascii_uppercase().as_str() {
+                "TRUE" | "1" | "ON" => Value::Bool(true),
+                "FALSE" | "0" | "OFF" => Value::Bool(false),
+                _ => return Err(format!("`{t}` is not TRUE or FALSE")),
+            },
+            DataType::Time => Value::Time(
+                parse_time(t).ok_or_else(|| format!("`{t}` is not a time such as T#2s"))?,
+            ),
+            t2 if t2.is_real() => {
+                let r = t
+                    .parse::<f64>()
+                    .map_err(|_| format!("`{t}` is not a number"))?;
+                if !r.is_finite() {
+                    return Err(format!("`{t}` is not a number"));
+                }
+                Value::Real(r)
+            }
+            int => {
+                let i = parse_int(t).ok_or_else(|| format!("`{t}` is not a whole number"))?;
+                if int.wrap(i) != i {
+                    return Err(format!(
+                        "{i} does not fit {} (it would be stored as {})",
+                        int.name(),
+                        int.wrap(i)
+                    ));
+                }
+                Value::Int(i)
+            }
+        };
+        if self.set(name, value) {
+            Ok(())
+        } else {
+            Err(format!("`{t}` does not fit {}", ty.name()))
+        }
+    }
+
+    /// Every number or switch variable the author declared, for a recorder: elementary values
+    /// only (no text, time or block instance), each with whether it sits at a direct address.
+    pub fn readings(&self) -> Vec<Reading> {
+        self.program
+            .vars
+            .iter()
+            .zip(&self.cells)
+            .filter(|(d, _)| !d.hidden)
+            .filter_map(|(d, cell)| match cell {
+                Cell::Val(_, v @ (Value::Bool(_) | Value::Int(_) | Value::Real(_))) => {
+                    Some(Reading {
+                        name: d.name.clone(),
+                        value: *v,
+                        addressed: d.address.is_some(),
+                    })
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     /// Every variable the author declared, for a watch table: its name, its
     /// type and its value as text (a block shows all its parameters).
     pub fn watch(&self) -> Vec<Watch> {
@@ -461,8 +801,13 @@ impl Runtime {
             return self.fault(s.line, "the scan took too long (watchdog)");
         }
         let line = s.line;
-        if let Some(c) = &mut self.cover {
-            c.lines.insert(line);
+        if !s.synthetic {
+            if let Some(c) = &mut self.cover {
+                c.lines.insert(line);
+            }
+            if let Some(p) = &mut self.profile {
+                *p.entry(line).or_insert(0) += 1;
+            }
         }
         match &s.kind {
             StmtKind::Assign(target, e) => {
@@ -745,4 +1090,70 @@ impl Runtime {
             }
         })
     }
+}
+
+/// `T#1m30s`, `T#250ms`, `TIME#2h`, `-T#5s`: microseconds.
+fn parse_time(text: &str) -> Option<i64> {
+    let upper = text.trim().to_ascii_lowercase();
+    let (negative, rest) = match upper.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, upper.as_str()),
+    };
+    let rest = rest
+        .strip_prefix("time#")
+        .or_else(|| rest.strip_prefix("t#"))?;
+    let mut total = 0f64;
+    let mut any = false;
+    let mut chars = rest.chars().peekable();
+    while chars.peek().is_some() {
+        let mut num = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_digit() || c == '.' {
+                num.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        let mut unit = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_alphabetic() {
+                unit.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        if chars.peek() == Some(&'_') {
+            chars.next();
+        }
+        let scale = match unit.as_str() {
+            "d" => 86_400_000_000.0,
+            "h" => 3_600_000_000.0,
+            "m" => 60_000_000.0,
+            "s" => 1_000_000.0,
+            "ms" => 1_000.0,
+            "us" => 1.0,
+            _ => return None,
+        };
+        total += num.parse::<f64>().ok()? * scale;
+        any = true;
+    }
+    any.then(|| {
+        let us = total.round() as i64;
+        if negative { -us } else { us }
+    })
+}
+
+/// A whole number as typed: decimal, or with an IEC base such as `16#FF`, `2#1010` or `8#17`.
+fn parse_int(t: &str) -> Option<i64> {
+    let t = t.trim().replace('_', "");
+    if let Some((base, digits)) = t.split_once('#') {
+        let base: u32 = base.parse().ok()?;
+        if !matches!(base, 2 | 8 | 16) {
+            return None;
+        }
+        return i64::from_str_radix(digits, base).ok();
+    }
+    t.parse::<i64>().ok()
 }

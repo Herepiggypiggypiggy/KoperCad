@@ -1,6 +1,6 @@
 //! A compiled program, and the ladder rungs kept for display.
 
-use super::ast::{Stmt, VarDecl};
+use super::ast::{Expr, Stmt, StmtKind, VarDecl};
 
 /// One piece of a rung, as the ladder monitor draws it.
 #[derive(Debug, Clone, PartialEq)]
@@ -56,6 +56,9 @@ pub struct SfcChart {
     pub line: u32,
     pub steps: Vec<SfcStep>,
     pub transitions: Vec<SfcTransition>,
+    /// The outputs that the actions of the chart write: when an online change restarts the chart
+    /// they go off, as nothing is left to write them.
+    pub driven: Vec<super::address::Address>,
 }
 
 /// A parsed program: declarations, statements in source order (ladder rungs
@@ -73,9 +76,70 @@ pub struct Program {
     pub probes: usize,
     /// Every direct address the program names, declared or used inline.
     pub addresses: std::collections::BTreeSet<super::address::Address>,
+    /// The user function block instances, each with the body it runs.
+    pub instances: Vec<Instance>,
+}
+
+/// A declared instance of a user function block.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Instance {
+    /// Its name, with the outer instance's path in front when it sits inside another block.
+    pub name: String,
+    /// The index into [`Program::bodies`] that `inst(...)` runs.
+    pub body: usize,
+    pub line: u32,
 }
 
 impl Program {
+    /// What the compiler-made block in `slot` reads, as text with variable names instead of slot
+    /// numbers: the contact it belongs to. Empty for a slot that no call uses. An online change
+    /// carries an edge contact's memory only to the contact that reads the same thing.
+    pub fn edge_input(&self, slot: usize) -> String {
+        fn find(body: &[Stmt], slot: usize) -> Option<&[(usize, Expr)]> {
+            for st in body {
+                match &st.kind {
+                    StmtKind::CallFb { slot: s, args, .. } if *s == slot => return Some(args),
+                    StmtKind::If(arms, other) => {
+                        for (_, b) in arms {
+                            if let Some(a) = find(b, slot) {
+                                return Some(a);
+                            }
+                        }
+                        if let Some(a) = find(other, slot) {
+                            return Some(a);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            None
+        }
+        let Some(args) = find(&self.body, slot) else {
+            return String::new();
+        };
+        let mut text = format!("{args:?}");
+        // `Var(3)` becomes the name of variable 3.
+        let mut out = String::new();
+        while let Some(at) = text.find("Var(") {
+            out.push_str(&text[..at]);
+            let rest = &text[at + 4..];
+            let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+            let after = &rest[digits.len()..];
+            match (digits.parse::<usize>(), after.strip_prefix(')')) {
+                (Ok(n), Some(tail)) => {
+                    out.push_str(self.vars.get(n).map_or("?", |d| d.name.as_str()));
+                    text = tail.to_owned();
+                }
+                _ => {
+                    out.push_str("Var(");
+                    text = rest.to_owned();
+                }
+            }
+        }
+        out.push_str(&text);
+        out
+    }
+
     /// Reads a program written in Structured Text and/or the ladder notation.
     pub fn parse(source: &str) -> Result<Program, super::ParseError> {
         super::parser::parse(source)

@@ -9,15 +9,12 @@
 //! [`Imported::skipped`] with the reason, never silently dropped. No vendor tool runs and nothing
 //! is executed from the file: it is data, read with bounds on size and depth.
 //!
-//! Write: a program in the interpreter's ST (variables and one body) as one `<pou>`.
+//! Write: see [`write`] (data types, blocks, functions and the program, in ST).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use super::ast::{VarClass, VarType};
 use super::lexer::ParseError;
-use super::model::Program;
-use super::value::Value;
 
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPTH: usize = 64;
@@ -59,7 +56,7 @@ struct Xml<'a> {
     line: u32,
 }
 
-fn xml_err(line: u32, message: impl Into<String>) -> ParseError {
+pub(super) fn xml_err(line: u32, message: impl Into<String>) -> ParseError {
     ParseError::new(line, 1, message)
 }
 
@@ -306,6 +303,8 @@ pub struct ImportedPou {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Imported {
+    /// Structure and enumeration definitions (`TYPE ... END_TYPE`), in file order.
+    pub types: Vec<String>,
     pub pous: Vec<ImportedPou>,
     /// What could not be read, one line each: the unit and the reason.
     pub skipped: Vec<String>,
@@ -319,6 +318,10 @@ impl Imported {
             p.kind == PouKind::Program && name.is_none_or(|n| p.name.eq_ignore_ascii_case(n))
         })?;
         let mut out = String::new();
+        for t in &self.types {
+            out.push_str(t);
+            out.push('\n');
+        }
         for p in self.pous.iter().filter(|p| p.kind != PouKind::Program) {
             out.push_str(&p.source);
             out.push('\n');
@@ -344,7 +347,8 @@ fn type_text(ty: &Node) -> Result<String, String> {
             let base = t.child("baseType").ok_or("an array has no base type")?;
             format!("ARRAY [{lo}..{hi}] OF {}", type_text(base)?)
         }
-        "string" | "wstring" => return Err("STRING variables are not supported".into()),
+        "string" => "STRING".into(),
+        "wstring" => return Err("WSTRING variables are not supported".into()),
         "struct" | "enum" | "subrangeSigned" | "subrangeUnsigned" => {
             return Err(format!("`{}` types are not supported", t.name));
         }
@@ -368,7 +372,7 @@ fn interface(pou: &Node, program: bool) -> Result<String, String> {
             "inputVars" => "VAR_INPUT",
             "outputVars" => "VAR_OUTPUT",
             "localVars" | "tempVars" => "VAR",
-            "inOutVars" => return Err("VAR_IN_OUT is not supported".into()),
+            "inOutVars" => "VAR_IN_OUT",
             "externalVars" | "globalVars" => {
                 return Err("external and global variables are not supported".into());
             }
@@ -506,6 +510,40 @@ fn ladder_body(ld: &Node) -> Result<String, String> {
     Ok(out)
 }
 
+/// `TYPE name : STRUCT ... END_STRUCT END_TYPE` or an enumeration, from a `<dataType>`.
+fn data_type_text(dt: &Node) -> Result<String, String> {
+    let name = dt.attr("name").ok_or("a data type has no name")?;
+    let base = dt
+        .child("baseType")
+        .and_then(|b| b.children.first())
+        .ok_or("a data type has no base type")?;
+    match base.name.as_str() {
+        "struct" => {
+            let mut out = format!("TYPE {name} : STRUCT\n");
+            for v in base.all("variable") {
+                let n = v.attr("name").ok_or("a field has no name")?;
+                let ty = type_text(v.child("type").ok_or("a field has no type")?)?;
+                let init = initial(v).map(|i| format!(" := {i}")).unwrap_or_default();
+                let _ = writeln!(out, "    {n} : {ty}{init};");
+            }
+            out.push_str("END_STRUCT END_TYPE\n");
+            Ok(out)
+        }
+        "enum" => {
+            let values = base.child("values").ok_or("an enumeration has no values")?;
+            let items: Vec<String> = values
+                .all("value")
+                .map(|v| match v.attr("value") {
+                    Some(n) => format!("{} := {n}", v.attr("name").unwrap_or("?")),
+                    None => v.attr("name").unwrap_or("?").to_string(),
+                })
+                .collect();
+            Ok(format!("TYPE {name} : ({});\nEND_TYPE\n", items.join(", ")))
+        }
+        other => Err(format!("a `{other}` data type is not supported")),
+    }
+}
+
 fn body_text(pou: &Node) -> Result<String, String> {
     let body = pou.child("body").ok_or("the unit has no body")?;
     if let Some(st) = body.child("ST") {
@@ -533,6 +571,16 @@ pub fn read(text: &str) -> Result<Imported, ParseError> {
         .and_then(|t| t.child("pous"))
         .ok_or_else(|| xml_err(root.line, "the project has no `<pous>`"))?;
     let mut out = Imported::default();
+    if let Some(dts) = root.child("types").and_then(|t| t.child("dataTypes")) {
+        for dt in dts.all("dataType") {
+            let name = dt.attr("name").unwrap_or("").to_string();
+            match data_type_text(dt) {
+                Ok(t) if !name.is_empty() => out.types.push(t),
+                Ok(_) => out.skipped.push("a data type without a name".into()),
+                Err(why) => out.skipped.push(format!("type {name}: {why}")),
+            }
+        }
+    }
     for pou in pous.all("pou") {
         let name = pou.attr("name").unwrap_or("").to_string();
         if name.is_empty() {
@@ -589,97 +637,16 @@ pub fn read(text: &str) -> Result<Imported, ParseError> {
 
 // ---- writing PLCopen --------------------------------------------------------
 
-fn escape(s: &str) -> String {
+pub(super) fn escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
 }
 
-fn type_xml(ty: &VarType) -> String {
-    match ty {
-        VarType::Elem(t) => format!("<{}/>", t.to_string().to_ascii_uppercase()),
-        VarType::Block(k) => format!("<derived name=\"{}\"/>", k.name()),
-    }
-}
-
-/// Writes `source` (a program in the interpreter's ST, one `PROGRAM` unit, no user blocks) as
-/// PLCopen XML.
+/// Writes `source` as PLCopen XML: the data types (structures, enumerations), every function
+/// block and function, and the program, each with its interface and Structured Text body. Ladder,
+/// IL, FBD and SFC bodies are refused with the reason.
 pub fn write(source: &str) -> Result<String, ParseError> {
-    let program = Program::parse(source)?;
-    let upper = source.to_ascii_uppercase();
-    if upper.contains("FUNCTION_BLOCK") || upper.contains("\nFUNCTION ") {
-        return Err(xml_err(
-            1,
-            "writing user function blocks and functions is not supported yet",
-        ));
-    }
-    if upper.contains("\nSFC")
-        || upper.contains("\nFBD")
-        || upper.contains("\nIL\n")
-        || upper.contains("\nRUNG")
-    {
-        return Err(xml_err(
-            1,
-            "only Structured Text bodies are written (ladder, FBD, IL and SFC text are not)",
-        ));
-    }
-    // The body is what follows the last END_VAR.
-    let end_var = upper.rfind("END_VAR").map_or(0, |p| p + "END_VAR".len());
-    let end_prog = upper.rfind("END_PROGRAM").unwrap_or(source.len());
-    let body = source[end_var..end_prog.max(end_var)].trim_matches('\n');
-    let mut x = String::from(
-        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<project xmlns=\"http://www.plcopen.org/xml/tc6_0201\">\n  <fileHeader companyName=\"\" productName=\"KoperCAD\" productVersion=\"1\" creationDateTime=\"2000-01-01T00:00:00\"/>\n  <contentHeader name=\"",
-    );
-    x.push_str(&escape(&program.name));
-    x.push_str("\">\n    <coordinateInfo><fbd><scaling x=\"1\" y=\"1\"/></fbd><ld><scaling x=\"1\" y=\"1\"/></ld><sfc><scaling x=\"1\" y=\"1\"/></sfc></coordinateInfo>\n  </contentHeader>\n  <types>\n    <dataTypes/>\n    <pous>\n");
-    let _ = writeln!(
-        x,
-        "      <pou name=\"{}\" pouType=\"program\">\n        <interface>",
-        escape(&program.name)
-    );
-    for (section, class) in [
-        ("inputVars", VarClass::Input),
-        ("outputVars", VarClass::Output),
-        ("localVars", VarClass::Local),
-    ] {
-        let vars: Vec<_> = program
-            .vars
-            .iter()
-            .filter(|v| !v.hidden && v.class == class)
-            .collect();
-        if vars.is_empty() {
-            continue;
-        }
-        let _ = writeln!(x, "          <{section}>");
-        for v in vars {
-            let at = v
-                .address
-                .map(|a| format!(" address=\"{a}\""))
-                .unwrap_or_default();
-            let _ = write!(
-                x,
-                "            <variable name=\"{}\"{at}><type>{}</type>",
-                escape(&v.name),
-                type_xml(&v.ty)
-            );
-            if let (VarType::Elem(_), false) =
-                (&v.ty, matches!(v.init, Value::Bool(false) | Value::Int(0)))
-            {
-                let _ = write!(
-                    x,
-                    "<initialValue><simpleValue value=\"{}\"/></initialValue>",
-                    escape(&v.init.to_string())
-                );
-            }
-            x.push_str("</variable>\n");
-        }
-        let _ = writeln!(x, "          </{section}>");
-    }
-    let _ = write!(
-        x,
-        "        </interface>\n        <body>\n          <ST><xhtml xmlns=\"http://www.w3.org/1999/xhtml\">{}</xhtml></ST>\n        </body>\n      </pou>\n    </pous>\n  </types>\n  <instances><configurations/></instances>\n</project>\n",
-        escape(body)
-    );
-    Ok(x)
+    super::plcopen_write::write(source)
 }

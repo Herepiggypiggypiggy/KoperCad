@@ -99,8 +99,38 @@ pub use crate::recorder_trigger::{Condition, Trigger};
 /// The most trigger marks kept.
 const MAX_MARKS: usize = 1000;
 
+/// The heading of the rows a PLC program adds to the chart.
+pub const PROGRAM_GROUP: &str = "PLC program";
+
+/// One program variable at one instant, to record next to the electrical signals.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ProgramValue {
+    /// A switch: a row of the digital chart under [`PROGRAM_GROUP`].
+    Bool(bool),
+    /// A number: an analog trace.
+    Number(f64),
+}
+
+#[derive(Debug, Clone)]
+enum ProgramRow {
+    Digital(DigitalChannel),
+    Analog(Trace),
+}
+
+impl ProgramRow {
+    /// The row took more than one value since it was first seen.
+    fn changed(&self) -> bool {
+        match self {
+            ProgramRow::Digital(c) => c.edges.len() > 1,
+            ProgramRow::Analog(t) => t.v.windows(2).any(|w| w[0] != w[1]),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Recorder {
+    /// The program variables recorded with the circuit, by name; same clock as the circuit.
+    program: BTreeMap<String, ProgramRow>,
     now: f64,
     started: bool,
     paused: bool,
@@ -311,6 +341,111 @@ impl Recorder {
         }
     }
 
+    /// While the program runs: a row whose variable is no longer ticked is taken away (its picture
+    /// so far goes with it) instead of being drawn as a fall that never took place. Does nothing
+    /// while paused or before the first sample, like [`Recorder::sample_program`]: a stopped
+    /// recording keeps the rows it captured.
+    pub fn forget_unticked_program_rows(&mut self, values: &[(String, ProgramValue)]) {
+        if self.paused || !self.started {
+            return;
+        }
+        self.program
+            .retain(|name, _| values.iter().any(|(n, _)| n == name));
+    }
+
+    /// Records the program variables at the time of the last circuit sample, so a coil and the
+    /// program variable that drives it line up on one time axis. Call it right after
+    /// [`Recorder::sample`]; it does nothing while paused or before the first sample. A name that
+    /// changes between a switch and a number starts a new row.
+    pub fn sample_program(&mut self, values: &[(String, ProgramValue)]) {
+        if self.paused || !self.started {
+            return;
+        }
+        let t = self.now;
+        // A switch row whose variable is not sampled any more (the CPU stopped, or the variable
+        // was unticked) goes low instead of staying drawn on for as long as the recorder runs.
+        for (name, row) in &mut self.program {
+            if let ProgramRow::Digital(c) = row
+                && !values.iter().any(|(n, _)| n == name)
+            {
+                c.set(t, Level::Low);
+            }
+        }
+        for (name, v) in values {
+            match v {
+                ProgramValue::Bool(on) => {
+                    let row = self.program.entry(name.clone()).or_insert_with(|| {
+                        ProgramRow::Digital(DigitalChannel::new(name.clone(), PROGRAM_GROUP))
+                    });
+                    match row {
+                        ProgramRow::Digital(c) => c.set(t, level(*on)),
+                        ProgramRow::Analog(_) => {
+                            let mut c = DigitalChannel::new(name.clone(), PROGRAM_GROUP);
+                            c.set(t, level(*on));
+                            *row = ProgramRow::Digital(c);
+                        }
+                    }
+                }
+                ProgramValue::Number(x) => {
+                    let row = self
+                        .program
+                        .entry(name.clone())
+                        .or_insert_with(|| ProgramRow::Analog(Trace::new(name.clone(), "")));
+                    if let ProgramRow::Digital(_) = row {
+                        *row = ProgramRow::Analog(Trace::new(name.clone(), ""));
+                    }
+                    if let ProgramRow::Analog(trace) = row {
+                        let n = trace.v.len();
+                        if n >= 2 && trace.v[n - 1] == *x && trace.v[n - 2] == *x {
+                            trace.t[n - 1] = t;
+                        } else {
+                            trace.push_step(t, *x);
+                        }
+                    }
+                }
+            }
+        }
+        self.trim_program();
+    }
+
+    /// The names of the program variables recorded so far, switches first.
+    pub fn program_names(&self) -> Vec<(String, bool)> {
+        let mut v: Vec<(String, bool)> = self
+            .program
+            .iter()
+            .map(|(n, r)| (n.clone(), matches!(r, ProgramRow::Digital(_))))
+            .collect();
+        v.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| natural(&a.0).cmp(&natural(&b.0)))
+        });
+        v
+    }
+
+    fn trim_program(&mut self) {
+        let start = self.start();
+        if start <= 0.0 {
+            return;
+        }
+        for row in self.program.values_mut() {
+            match row {
+                ProgramRow::Digital(c) => {
+                    let older = c.edges.partition_point(|e| e.0 <= start);
+                    if older > 1 {
+                        c.edges.drain(..older - 1);
+                    }
+                }
+                ProgramRow::Analog(t) => {
+                    let older = t.t.partition_point(|&x| x <= start);
+                    if older > 1 {
+                        t.t.drain(..older - 1);
+                        t.v.drain(..older - 1);
+                    }
+                }
+            }
+        }
+    }
+
     /// Lets the armed trigger see the sample at `t`.
     fn judge(&mut self, t: f64) {
         let Some(trigger) = &self.trigger else {
@@ -374,6 +509,20 @@ impl Recorder {
         keep: impl Fn(&Signal) -> bool,
         current: impl Fn(SymbolId) -> bool,
     ) -> (TimingDiagram, Vec<SignalKey>) {
+        self.diagram_with(keep, current, |_, _| true)
+    }
+
+    /// [`Recorder::diagram`] with a say over the program variables: the rows `program` accepts
+    /// (by name) follow the circuit's rows, switches as digital rows under [`PROGRAM_GROUP`] and
+    /// numbers as analog traces. The returned keys cover the circuit's rows only, so they are
+    /// shorter than the channels when program rows are shown.
+    pub fn diagram_with(
+        &self,
+        keep: impl Fn(&Signal) -> bool,
+        current: impl Fn(SymbolId) -> bool,
+        // The row's name and whether it changed since it was first seen.
+        program: impl Fn(&str, bool) -> bool,
+    ) -> (TimingDiagram, Vec<SignalKey>) {
         let mut rows: Vec<&Signal> = self.signals.iter().filter(|s| keep(s)).collect();
         rows.sort_by(|a, b| {
             (a.key.kind, natural(&a.channel.name), a.key.symbol).cmp(&(
@@ -390,7 +539,21 @@ impl Recorder {
             .filter(|(id, _)| current(**id))
             .map(|(_, t)| t.clone())
             .collect();
-        (diagram, rows.iter().map(|s| s.key).collect())
+        let keys: Vec<SignalKey> = rows.iter().map(|s| s.key).collect();
+        let mut names: Vec<&String> = self
+            .program
+            .iter()
+            .filter(|(n, row)| program(n, row.changed()))
+            .map(|(n, _)| n)
+            .collect();
+        names.sort_by_key(|n| natural(n));
+        for n in names {
+            match &self.program[n] {
+                ProgramRow::Digital(c) => diagram.channels.push(c.clone()),
+                ProgramRow::Analog(t) => diagram.analog.push(t.clone()),
+            }
+        }
+        (diagram, keys)
     }
 }
 

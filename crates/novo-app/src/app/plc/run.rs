@@ -135,6 +135,18 @@ END_SFC;
 /// window's Mixing line button; the same file the example gate runs against the drawing.
 const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/program.st");
 
+impl PlcRun {
+    /// Puts `new` in the editor and keeps what was there, so it can be brought back.
+    fn replace_text(&mut self, new: String) {
+        if self.text != new && !self.text.trim().is_empty() {
+            let old = std::mem::replace(&mut self.text, new);
+            self.previous = Some((old, self.path.clone()));
+        } else {
+            self.text = new;
+        }
+    }
+}
+
 /// What the program window remembers.
 #[derive(Default)]
 pub(crate) struct PlcRun {
@@ -142,6 +154,9 @@ pub(crate) struct PlcRun {
     /// The control a lesson step that just opened points at: scrolled into view once.
     pub(in crate::app) reveal: Option<String>,
     text: String,
+    /// The text before the last replacement (an example, From drawing, Open, a block): Undo
+    /// replace brings it back.
+    previous: Option<(String, Option<PathBuf>)>,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
     error: Option<String>,
@@ -161,6 +176,16 @@ pub(crate) struct PlcRun {
     hmi: super::hmi_ui::HmiUi,
     /// The bus timing script.
     bus: super::bus_ui::BusUi,
+    /// The program check of the text in the editor.
+    check: super::check_ui::CheckUi,
+    record: super::record_ui::RecordSel,
+    /// What the last online change carried over, for the line under the Run buttons.
+    change_note: Option<String>,
+    /// A line the user asked to see (from a check finding or a Why? answer): the editor scrolls
+    /// to it and puts the cursor there on the next frame.
+    goto_line: Option<u32>,
+    /// The cross-reference of program and drawing.
+    xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
     pub(in crate::app) plant: super::plant::PlantRun,
 }
@@ -204,15 +229,25 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 /// The height of the program box in a window that shows `visible` points: a share of it, and
 /// never less than the usual size. A running program leaves more room for what it does.
 fn program_height(visible: f32, running: bool) -> f32 {
-    let (least, share) = if running {
-        (120.0, 0.25)
-    } else {
-        (260.0, 0.45)
-    };
+    let (least, share) = if running { (76.0, 0.25) } else { (260.0, 0.45) };
     (visible * share).max(least)
 }
 
+/// Said on hover over the scan counter: the window is short at 1366, so it is not a paragraph.
+const LIVE_NOTE: &str = "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.";
+
 impl PlcRun {
+    /// The program variables the signal recorder draws with the circuit this frame: none unless the
+    /// CPU is running.
+    pub(in crate::app) fn recorded_values(
+        &self,
+    ) -> Vec<(String, novo_sim::recorder::ProgramValue)> {
+        match self.looped.as_ref().filter(|_| self.running) {
+            Some(l) => self.record.values(l.bench.runtime()),
+            None => Vec::new(),
+        }
+    }
+
     pub(in crate::app) fn is_running(&self) -> bool {
         self.running && self.looped.is_some()
     }
@@ -255,6 +290,7 @@ impl PlcRun {
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
         self.hmi.hold_buttons(&mut self.held);
+        self.hmi.apply_setpoints(looped.bench.controller_mut());
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
@@ -299,6 +335,35 @@ impl PlcRun {
         self.map_revision = Some(project.revision());
     }
 
+    /// Online change: the edited text replaces the running program and the state carries over
+    /// (variables and blocks of the same name and type keep their values). Text that does not read
+    /// leaves the running program as it is and says why.
+    fn apply_change(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
+        if !self.running {
+            return;
+        }
+        let Some(looped) = self.looped.as_mut() else {
+            return;
+        };
+        let program = match Program::parse(&self.text) {
+            Ok(p) => p,
+            Err(e) => {
+                self.error = Some(format!("{e} (the running program is unchanged)"));
+                // An earlier "Changes applied" no longer describes what the text says.
+                self.change_note = None;
+                return;
+            }
+        };
+        self.error = None;
+        let report = looped.bench.controller_mut().online_change(program);
+        let index = PlcIndex::build(project, functions);
+        let (map, notes) = io_map(project, &index);
+        looped.bench.set_map(map);
+        self.notes = notes;
+        self.map_revision = Some(project.revision());
+        self.change_note = Some(format!("Changes applied: {}", report.summary()));
+    }
+
     /// Reads the text and starts it; `Err` is the message to show.
     fn run(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
         let program = match Program::parse(&self.text) {
@@ -313,6 +378,7 @@ impl PlcRun {
             }
         };
         self.error = None;
+        self.change_note = None;
         let index = PlcIndex::build(project, functions);
         let (map, notes) = io_map(project, &index);
         let bench = Bench::new(program, map);
@@ -356,7 +422,7 @@ impl NovoApp {
         match std::fs::read_to_string(&path) {
             Ok(text) => {
                 let plc = &mut self.wb.live.plc;
-                plc.text = text;
+                plc.replace_text(text);
                 plc.path = Some(path);
                 plc.error = None;
             }
@@ -389,7 +455,7 @@ impl NovoApp {
                     return;
                 };
                 let plc = &mut self.wb.live.plc;
-                plc.text = source;
+                plc.replace_text(source);
                 plc.path = None;
                 plc.error = None;
                 plc.bench.clear_results();
@@ -459,11 +525,21 @@ impl NovoApp {
         if !self.wb.live.plc.window {
             return;
         }
+        if let (Some(doc), Some(view)) = (self.backend.document(), self.canvas.schematic_ref()) {
+            let text = self.wb.live.plc.text.clone();
+            self.wb
+                .live
+                .plc
+                .xref
+                .refresh(doc.project(), view.editor.catalog.library(), &text);
+        }
         let mut open = true;
+        let mut jump = None::<novo_core::SymbolId>;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
         let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
+        let live_on = self.wb.live.on;
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -498,28 +574,51 @@ impl NovoApp {
                         .on_hover_text("A motor with a seal-in and a timer");
                     spots.push(("plc.example", example.rect, "Example", example.clicked()));
                     if example.clicked() {
-                        plc.text = EXAMPLE.to_owned();
+                        plc.replace_text(EXAMPLE.to_owned());
                     }
                     let sequence = ui
                         .button("Sequence")
                         .on_hover_text("A sequence written as a chart: steps, transitions, actions");
                     spots.push(("plc.sequence", sequence.rect, "Sequence", sequence.clicked()));
                     if sequence.clicked() {
-                        plc.text = EXAMPLE_SEQUENCE.to_owned();
+                        plc.replace_text(EXAMPLE_SEQUENCE.to_owned());
                     }
                     if ui
                         .button("Language")
                         .on_hover_text("A tank filler using enumerations, structures, VAR_IN_OUT, STRING and an IL loop")
                         .clicked()
                     {
-                        plc.text = EXAMPLE_LANGUAGE.to_owned();
+                        plc.replace_text(EXAMPLE_LANGUAGE.to_owned());
+                    }
+                    if ui
+                        .button("From drawing")
+                        .on_hover_text("Writes a program for the open cabinet: every drawn PLC channel as a variable at its address, named after its signal")
+                        .clicked()
+                    {
+                        action = Some(PlcAction::FromDrawing);
+                    }
+                    if plc.previous.is_some()
+                        && ui
+                            .button("Undo replace")
+                            .on_hover_text("Brings back the text that was in the box before the last example, From drawing, Open or block")
+                            .clicked()
+                        && let Some((old, old_path)) = plc.previous.take()
+                    {
+                        // The two texts change places, each with its own file name, so the
+                        // button brings back the other one again.
+                        let now = (
+                            std::mem::replace(&mut plc.text, old),
+                            std::mem::replace(&mut plc.path, old_path),
+                        );
+                        plc.previous = Some(now);
+                        plc.error = None;
                     }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
                     spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
                     if mixing.clicked() {
-                        plc.text = MIXING_LINE.to_owned();
+                        plc.replace_text(MIXING_LINE.to_owned());
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(
@@ -541,6 +640,12 @@ impl NovoApp {
                         spots.push(("plc.run", again.rect, "Run", again.clicked()));
                         if again.clicked() {
                             action = Some(PlcAction::Run);
+                        }
+                        let apply = ui
+                            .button("Apply changes")
+                            .on_hover_text("Replaces the running program with the edited text and keeps the values of the variables and blocks that are still there, like an online change on a CPU");
+                        if apply.clicked() {
+                            action = Some(PlcAction::Apply);
                         }
                     } else {
                         let run = widgets::primary_button(ui, "▶ Run");
@@ -567,9 +672,13 @@ impl NovoApp {
                         ui.add(
                             egui::Label::new(egui::RichText::new(count).weak())
                                 .wrap_mode(egui::TextWrapMode::Extend),
-                        );
+                        )
+                        .on_hover_text(LIVE_NOTE);
                     }
                 });
+                if let Some(n) = &plc.change_note {
+                    ui.weak(n);
+                }
                 if let Some(e) = &plc.error {
                     note_row(
                         ui,
@@ -578,6 +687,9 @@ impl NovoApp {
                         "Program not read",
                         std::slice::from_ref(e),
                     );
+                }
+                if let Some(why) = standing_still_note(plc.running, live_on) {
+                    note_row(ui, Severity::Yellow, false, "The scans stand still", &[why.to_owned()]);
                 }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     cpu::strip(ui, &mut looped.bench, &mut plc.cpu);
@@ -596,37 +708,86 @@ impl NovoApp {
                 // The program box grows with the window: an enlarged window is for reading
                 // the program.
                 let text_height = program_height(ui.clip_rect().height(), plc.running);
-                let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
-                egui::ScrollArea::vertical()
+                let goto = plc.goto_line.take();
+                let mut area = egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(text_height)
-                    .show(ui, |ui| {
+                    .max_height(text_height);
+                if let Some(line) = goto {
+                    let row = ui.text_style_height(&egui::TextStyle::Monospace);
+                    area = area.vertical_scroll_offset((line.saturating_sub(3)) as f32 * row);
+                }
+                let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
+                area.show(ui, |ui| {
+                        let edit_id = ui.make_persistent_id("plc_text_edit");
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
+                                .id(edit_id)
                                 .code_editor()
                                 .desired_rows(((text_height / row_height) as usize).max(12))
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
-                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                        if let Some(line) = goto {
+                            let at = line_start_char(&plc.text, line);
+                            let mut state = egui::TextEdit::load_state(ui.ctx(), edit_id)
+                                .unwrap_or_default();
+                            state.cursor.set_char_range(Some(egui::text::CCursorRange::one(
+                                egui::text::CCursor::new(at),
+                            )));
+                            state.store(ui.ctx(), edit_id);
+                            editor.request_focus();
+                        }
+                        // The visible part of the box: the middle of a tall box can lie under the
+                        // panel below, where a click on it never reaches the text.
+                        let seen = editor.rect.intersect(ui.clip_rect());
+                        spots.push(("plc.text", seen, "Program text", editor.clicked()));
                         // A lesson's "write the program" step is done when what was
                         // typed reads as a program, not when the box was clicked.
                         typed = editor.changed() && Program::parse(&plc.text).is_ok();
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     super::bench_ui::sequence(ui, looped.bench.runtime());
-                    cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
+                    cpu::sections(ui, &mut looped.bench, &mut plc.cpu, &plc.text);
                 }
                 super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
+                if plc.bench.take_from_io() {
+                    action = Some(PlcAction::BenchFromIo);
+                }
                 let ctrl = plc
                     .looped
                     .as_ref()
                     .filter(|_| plc.running)
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
+                if let Some(at) = plc.hmi.setpoint_at {
+                    spots.push(("plc.setpoint", at, "Setpoint field", false));
+                }
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
-                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
-                    monitor(ui, looped);
+                let panel_writes = plc.hmi.written_variables();
+                if let Some(l) =
+                    super::check_ui::section(ui, &plc.text, &panel_writes, &mut plc.check)
+                {
+                    plc.goto_line = Some(l);
+                }
+                super::record_ui::section(
+                    ui,
+                    &mut plc.record,
+                    plc.looped
+                        .as_ref()
+                        .filter(|_| plc.running)
+                        .map(|l| l.bench.runtime()),
+                );
+                if let Some(t) = super::blocklib_ui::section(ui, &plc.text) {
+                    plc.replace_text(t);
+                    plc.error = None;
+                }
+                if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
+                    jump = Some(s);
+                }
+                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running)
+                    && let Some(l) = monitor(ui, looped, &mut plc.cpu, &plc.text)
+                {
+                    plc.goto_line = Some(l);
                 }
                 if let Some(spot) = plc
                     .reveal
@@ -648,6 +809,21 @@ impl NovoApp {
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
+        }
+        if let Some(symbol) = jump
+            && let Some(page) = self
+                .backend
+                .document()
+                .and_then(|d| d.project().symbol(symbol))
+                .map(|s| s.page)
+        {
+            self.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
         }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
@@ -671,12 +847,62 @@ impl NovoApp {
                     self.learn_signal("plc_program_run");
                 }
             }
+            Some(PlcAction::FromDrawing) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                let index = PlcIndex::build(project, view.editor.catalog.library());
+                let result = super::skeleton::skeleton(&index.io_rows(project));
+                let plc = &mut self.wb.live.plc;
+                match result {
+                    Ok(text) => {
+                        plc.replace_text(text);
+                        plc.path = None;
+                        plc.error = None;
+                    }
+                    Err(e) => plc.error = Some(e),
+                }
+            }
+            Some(PlcAction::BenchFromIo) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                let index = PlcIndex::build(project, view.editor.catalog.library());
+                let result = super::bench_from_io::script(&index.io_rows(project));
+                let bench = &mut self.wb.live.plc.bench;
+                match result {
+                    Ok(text) => bench.set_script(text),
+                    Err(e) => bench.set_note(e),
+                }
+            }
+            Some(PlcAction::Apply) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                self.wb
+                    .live
+                    .plc
+                    .apply_change(project, view.editor.catalog.library());
+                self.wb.live.invalidate();
+            }
             None => {}
         }
     }
 }
 
 enum PlcAction {
+    FromDrawing,
+    BenchFromIo,
+    Apply,
     Open,
     Save,
     ImportXml,
@@ -685,8 +911,64 @@ enum PlcAction {
     Run,
 }
 
+/// The character index where 1-based `line` of `text` starts (the end of the text past the last).
+fn line_start_char(text: &str, line: u32) -> usize {
+    let mut chars = 0;
+    for (i, l) in text.split_inclusive('\n').enumerate() {
+        if i + 1 == line as usize {
+            return chars;
+        }
+        chars += l.chars().count();
+    }
+    chars
+}
+
+/// The answer of a "Why?" click: the statements that write the variable, with what they read.
+fn why_block(
+    ui: &mut egui::Ui,
+    rt: &novo_sim::program::Runtime,
+    cpu: &mut CpuUi,
+    text: &str,
+) -> Option<u32> {
+    let mut goto = None;
+    let name = cpu.why_name.clone()?;
+    let now = rt.value_of(&name).map_or(String::new(), |v| v.to_string());
+    ui.horizontal(|ui| {
+        ui.strong(format!("Why is {name} {now}?"));
+        if ui.small_button("Close").clicked() {
+            cpu.why_name = None;
+        }
+    });
+    let found = novo_sim::program::why::why(text, rt, &name);
+    if found.is_empty() {
+        ui.weak("No statement of the program writes it: it is an input, a block output or only set from outside.");
+        return None;
+    }
+    for w in &found {
+        ui.horizontal(|ui| {
+            ui.weak(format!("line {}", w.line));
+            if ui.small_button("Go to line").clicked() {
+                goto = Some(w.line);
+            }
+        });
+        ui.monospace(&w.text);
+        if w.operands.is_empty() {
+            ui.weak("reads nothing");
+        } else {
+            let list: Vec<String> = w
+                .operands
+                .iter()
+                .map(|(n, v)| format!("{n} = {v}"))
+                .collect();
+            ui.label(format!("reads {}", list.join(", ")));
+        }
+    }
+    ui.weak("A statement inside IF or CASE only runs when its condition holds; the conditions are further up in the text.");
+    goto
+}
+
 /// The ladder with power flow, and the variables.
-fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
+fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &str) -> Option<u32> {
     let runtime = looped.bench.runtime();
     let rungs = runtime.program().rungs.clone();
     if !rungs.is_empty() {
@@ -711,15 +993,84 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
         .filter(|a| a.space == Space::Input && a.size != Size::Bit)
         .collect();
     let mut trend = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut cpu.watch_filter)
+                .hint_text("Filter variables")
+                .desired_width(110.0),
+        );
+        ui.weak("Click a name to write it:");
+        ui.label(if cpu.watch_pick.is_empty() {
+            "none picked".to_owned()
+        } else {
+            cpu.watch_pick.clone()
+        });
+        let field = ui.add(
+            egui::TextEdit::singleline(&mut cpu.watch_value)
+                .hint_text("New value")
+                .desired_width(90.0),
+        );
+        if std::mem::take(&mut cpu.watch_focus) {
+            field.request_focus();
+        }
+        let can = !cpu.watch_pick.is_empty() && !cpu.watch_value.trim().is_empty();
+        if ui.add_enabled(can, egui::Button::new("Write")).clicked() {
+            let ctrl = looped.bench.controller_mut();
+            cpu.watch_note = ctrl
+                .runtime_mut()
+                .write_text(&cpu.watch_pick, &cpu.watch_value)
+                .err();
+            if cpu.watch_note.is_none() {
+                // Written: the table now shows the value, the field is free for the next one.
+                cpu.watch_value.clear();
+            }
+        }
+    });
+    if let Some(note) = &cpu.watch_note {
+        note_row(
+            ui,
+            Severity::Red,
+            false,
+            "Could not write the value",
+            std::slice::from_ref(note),
+        );
+    } else {
+        ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again; an input at a drawn address is read from the field again on the next scan. It is not part of a recording, so a replay of this run can differ.");
+    }
+    let goto = why_block(ui, looped.bench.runtime(), cpu, text);
+    let needle = cpu.watch_filter.trim().to_lowercase();
     egui::Grid::new("plc_watch").striped(true).show(ui, |ui| {
-        for w in &watch {
-            ui.label(&w.name);
+        for w in watch
+            .iter()
+            .filter(|w| needle.is_empty() || w.name.to_lowercase().contains(&needle))
+        {
+            if ui
+                .selectable_label(cpu.watch_pick == w.name, &w.name)
+                .clicked()
+            {
+                cpu.watch_pick = w.name.clone();
+                cpu.watch_note = None;
+                cpu.watch_focus = true;
+            }
             ui.weak(&w.ty);
             ui.monospace(&w.value);
             ui.weak(w.address.map(|a| a.to_string()).unwrap_or_default());
             // A block shows all its parameters in one cell; only a plain variable has a trace.
-            if !w.value.contains('=') && ui.small_button("Trend").clicked() {
-                trend = Some(w.name.clone());
+            if !w.value.contains('=') {
+                ui.horizontal(|ui| {
+                    if ui.small_button("Trend").clicked() {
+                        trend = Some(w.name.clone());
+                    }
+                    if ui
+                        .small_button("Why?")
+                        .on_hover_text(
+                            "The statements that write this variable and what they read now",
+                        )
+                        .clicked()
+                    {
+                        cpu.why_name = Some(w.name.clone());
+                    }
+                });
             }
             ui.end_row();
         }
@@ -740,6 +1091,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
             });
         }
     }
+    goto
 }
 
 fn elements(ui: &mut egui::Ui, runtime: &novo_sim::program::Runtime, list: &[Element]) {
@@ -780,8 +1132,23 @@ fn elements(ui: &mut egui::Ui, runtime: &novo_sim::program::Runtime, list: &[Ele
     }
 }
 
+/// The scans run with the live view: with it off the circuit is not solved, so the CPU waits.
+/// The window says so instead of showing a counter that no longer moves.
+fn standing_still_note(running: bool, live_on: bool) -> Option<&'static str> {
+    (running && !live_on).then_some("The live view is off, so the program is not scanned. Press Shift+L to switch it on and the CPU carries on where it stopped.")
+}
+
 #[cfg(test)]
 mod tests {
+    use super::standing_still_note;
+
+    #[test]
+    fn a_running_program_with_the_live_view_off_says_why_it_stands_still() {
+        assert!(standing_still_note(true, false).is_some());
+        assert!(standing_still_note(true, true).is_none());
+        assert!(standing_still_note(false, false).is_none());
+    }
+
     use super::*;
     use novo_core::{DeviceKind, DeviceTag, Document, Endpoint, Pin, Placement, Point};
     use novo_core::{PotentialKind, SymbolRole};
@@ -973,6 +1340,23 @@ mod tests {
     }
 
     #[test]
+    fn the_cross_reference_joins_program_lines_to_the_drawn_channels() {
+        let p = plant();
+        let mut x = super::super::xref_ui::XrefUi::default();
+        x.refresh(p.doc.project(), &FromKey, EXAMPLE);
+        let row = |n: &str| x.rows().iter().find(|r| r.0 == n).cloned().unwrap();
+        let start = row("start");
+        assert_eq!(start.1.as_deref(), Some("%IX0.0"));
+        assert!(start.3, "start is wired to a channel of -A1");
+        assert!(row("run").3);
+        assert!(!row("delay").3, "a program-only variable has no channel");
+        assert!(
+            x.free_count() <= 1,
+            "DI 1 is named by stop_ok, nothing else is free"
+        );
+    }
+
+    #[test]
     fn a_dead_input_channel_hides_the_button_from_the_running_program() {
         use novo_sim::inject::{Defect, DefectSet};
         let p = plant();
@@ -1026,6 +1410,16 @@ mod tests {
             e.contains("line 2") && e.contains("`b` is not declared"),
             "{e}"
         );
+    }
+
+    #[test]
+    fn replacing_the_text_keeps_the_old_text_to_bring_back() {
+        let mut plc = PlcRun::default();
+        plc.replace_text("first".into());
+        assert!(plc.previous.is_none(), "an empty box has nothing to keep");
+        plc.replace_text("second".into());
+        assert_eq!(plc.previous.as_ref().map(|p| p.0.as_str()), Some("first"));
+        assert_eq!(plc.text, "second");
     }
 
     #[test]
@@ -1130,8 +1524,29 @@ mod height_tests {
     #[test]
     fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
         assert_eq!(program_height(400.0, false), 260.0);
-        assert_eq!(program_height(400.0, true), 120.0);
+        assert_eq!(program_height(400.0, true), 100.0);
+        assert_eq!(
+            program_height(200.0, true),
+            76.0,
+            "a short window keeps the least"
+        );
         assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
         assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
+    }
+}
+
+#[cfg(test)]
+mod goto_tests {
+    use super::line_start_char;
+
+    #[test]
+    fn a_line_starts_after_the_characters_before_it() {
+        let t = "ab\ncde\n\nf";
+        assert_eq!(line_start_char(t, 1), 0);
+        assert_eq!(line_start_char(t, 2), 3);
+        assert_eq!(line_start_char(t, 3), 7);
+        assert_eq!(line_start_char(t, 4), 8);
+        assert_eq!(line_start_char(t, 99), t.chars().count(), "past the end");
+        assert_eq!(line_start_char("äö\nx", 2), 3, "characters, not bytes");
     }
 }

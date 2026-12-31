@@ -161,6 +161,9 @@ pub enum CaseLabel {
 pub struct Stmt {
     pub line: u32,
     pub kind: StmtKind,
+    /// Made by the compiler (an IL accumulator copy, a loop's bookkeeping): it runs but is not a
+    /// line of the author's that ran, so the profile and the coverage leave it out.
+    pub synthetic: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

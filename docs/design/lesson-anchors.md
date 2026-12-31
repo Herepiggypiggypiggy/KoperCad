@@ -249,6 +249,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.sequence`: {ui:plc.sequence} shows **Sequence**
+- `plc.setpoint`: {ui:plc.setpoint} shows **Setpoint field**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `protection.supply`: {ui:protection.supply} shows **Fault current box**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**

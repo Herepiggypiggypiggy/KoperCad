@@ -126,21 +126,38 @@ pub fn collapsing_section<R>(
         FontId::proportional(small + 1.0),
         color,
     );
-    painter.text(
-        egui::pos2(rect.left() + 18.0, rect.center().y),
-        Align2::LEFT_CENTER,
-        title.to_uppercase(),
-        FontId::new(small, fonts::strong_family()),
+    let title_font = FontId::new(small, fonts::strong_family());
+    let title_galley = painter.layout_no_wrap(title.to_uppercase(), title_font, color);
+    let title_right = rect.left() + 18.0 + title_galley.size().x;
+    painter.galley(
+        egui::pos2(
+            rect.left() + 18.0,
+            rect.center().y - title_galley.size().y / 2.0,
+        ),
+        title_galley,
         color,
     );
     if !summary.is_empty() {
-        painter.text(
-            egui::pos2(rect.right() - 2.0, rect.center().y),
-            Align2::RIGHT_CENTER,
-            summary,
-            FontId::proportional(small),
-            p.text_secondary,
-        );
+        // The summary sits on the right and gives way to the title: when the dock is narrow it is
+        // cut with an ellipsis, and left out when not even a few letters fit.
+        let room = rect.right() - 2.0 - title_right - 12.0;
+        let font = FontId::proportional(small);
+        let mut text = summary.to_owned();
+        let mut galley = painter.layout_no_wrap(text.clone(), font.clone(), p.text_secondary);
+        while galley.size().x > room && text.chars().count() > 1 {
+            text.pop();
+            galley = painter.layout_no_wrap(format!("{text}…"), font.clone(), p.text_secondary);
+        }
+        if galley.size().x <= room && room > 24.0 {
+            painter.galley(
+                egui::pos2(
+                    rect.right() - 2.0 - galley.size().x,
+                    rect.center().y - galley.size().y / 2.0,
+                ),
+                galley,
+                p.text_secondary,
+            );
+        }
     }
     let out = state.show_body_unindented(ui, |ui| {
         ui.add_space(space::XS);

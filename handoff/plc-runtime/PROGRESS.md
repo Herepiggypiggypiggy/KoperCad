@@ -18,6 +18,11 @@
 
 ## 2026-12-24 bundle 4: language gaps (branch claude/plc-lang-gaps, stacked on 3544)
 - STRUCT types: `TYPE n : STRUCT f : INT := 1; END_STRUCT END_TYPE`, elementary fields, variables `p.x` also inside user blocks (per instance). `Runtime::value_of/number("p.x")` now find them. Tests program_struct.rs.
-- Still missing: enumerations, nested structs, STRING, VAR_IN_OUT, backward IL jumps.
 - 12-24 later, same branch (PR 3550, "the rest of the PLC language"): enumerations (`TYPE m : (a, b := 5)` as DINT constants, also CASE labels), `VAR_IN_OUT` for function blocks (copy in before the body, copy out after; must be given in the call), IL jump back = loop (`WHILE` with the scan watchdog; one jump back per label), STRING (inline, 32 bytes, `Value` stays Copy; 80 bytes made `Value` big enough to overflow the 1 MiB-stack nesting test), test bench `EXPECT msg = 'text'`. Window: Language example button, scenario 3319.
-- Still missing: nested structures, arrays of blocks and structures, numbers to text (INT_TO_STRING), pointers.
+
+## 2026-12-24 night stack (merge order; all stacked, drafts above 3550)
+
+## State (12-30)
+All PLC work is in ONE bundle: PR 4769 (branch `claude/plc-bundle-all`, on main 7bc523d2), which replaces 4057, 4060 and 4073. It holds: 3550 language gaps, program check, cross-reference, standard blocks, nested structures and arrays of structures, PLCopen export, From drawing, recorder rows, operator panel, watch writes, online change, snapshots, line profile, Why?, Go to line, bench from the I/O list. Scenarios 3320-3335.
+Strict review (A and B) of d142451e: NOT READY, findings fixed in the next head (PLCopen comments, online change outputs/constants/edge memory, profile counts, check misses, write ranges, PID, Ramp, MotorStarter, panel switch, recorder filter, section heads). Still not covered: a typed set point in 3324 (the QA driver cannot type into the number field), 3321 and 3328 run at 1366 only.
+Still missing in the language: arrays of blocks, numbers to text (INT_TO_STRING), pointers.
