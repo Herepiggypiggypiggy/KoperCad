@@ -16,7 +16,8 @@ wait 10
 click_text "x600"
 wait 5
 shot running
-wait_s 15
+wait_text "Tripped: overload" 120
+wait 8
 expect "Tripped: overload"
 shot relay-tripped
 check_layout

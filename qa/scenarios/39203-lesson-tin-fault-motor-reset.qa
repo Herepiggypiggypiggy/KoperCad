@@ -48,13 +48,16 @@ wait 12
 shot card-open
 wait 8
 click_text "x60" Button
-wait_s 18
+# The relay trips on the simulation clock: wait for the card to say so, then for the lesson card to move on.
+wait_text "Tripped: overload" 120
+wait_s 3
 shot 04-trip-after
 check_layout
 note step 5 reset
 expect "Reset it, as the colleague did"
 shot 05-reset-card
-wait_s 24
+# Reset is taken below 75 % heat: wait until the element reads in the sixties.
+wait_text "heat 6" 200
 click_text "Float this panel" #2
 wait 10
 click_anchor live.protection.reset
