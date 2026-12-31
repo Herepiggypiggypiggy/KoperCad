@@ -44,7 +44,7 @@ wait 15
 shot 03-issues
 expect_not "AC-3"
 # The accepted contactors are on -K1.
-click 625 262
+click 943 608
 wait 30
 expect "3RT2026"
 shot 03b-contactor

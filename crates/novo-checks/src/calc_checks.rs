@@ -1504,6 +1504,8 @@ struct Upstream<'a> {
     /// Behind an autotransformer every contactor carries the motor's current (line, transformer
     /// and run contactor), not only the first one met. Empty for every other starter.
     contactors: Vec<DeviceId>,
+    /// Those of `contactors` that only join the winding ends into a star for the start.
+    star: BTreeSet<DeviceId>,
     /// Those of them that switch the autotransformer and are open while the motor runs.
     on_transformer: BTreeSet<DeviceId>,
 }
@@ -1560,6 +1562,8 @@ fn upstream_of_motors<'a>(
             .filter(|s| role_of(s) == Some(Role::Contactor))
     };
     let mut through: HashMap<NetId, Vec<NetId>> = HashMap::new();
+    // Line-side net -> nets of the winding ends, where a star-point contactor sits.
+    let mut star_ends: HashMap<NetId, Vec<NetId>> = HashMap::new();
     // Nets on the line side of a starter's transformer: a contactor onto one of them switches
     // the transformer and is open while the motor runs.
     let mut transformer_inputs: BTreeSet<NetId> = BTreeSet::new();
@@ -1599,6 +1603,9 @@ fn upstream_of_motors<'a>(
         for tap in taps {
             through.entry(tap).or_default().extend(line.iter().copied());
         }
+        for line in side('1') {
+            star_ends.entry(line).or_default().extend(side('3'));
+        }
     }
 
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
@@ -1619,6 +1626,7 @@ fn upstream_of_motors<'a>(
         let mut frontier = nets_of(motor, None);
         let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
         let mut contactors: Vec<DeviceId> = Vec::new();
+        let mut star: BTreeSet<DeviceId> = BTreeSet::new();
         let mut transformed = false;
         for _ in 0..4 {
             let mut next = Vec::new();
@@ -1629,6 +1637,27 @@ fn upstream_of_motors<'a>(
                 .copied()
                 .collect();
             transformed |= !line_side.is_empty();
+            // The star-point contactor is outside the motor's path but switches the same
+            // start: it is judged on the motor's current like the others. While starting it
+            // carries more than that for a few seconds, and no figure for this is worked out.
+            let ends: BTreeSet<NetId> = line_side
+                .iter()
+                .filter_map(|n| star_ends.get(n))
+                .flatten()
+                .copied()
+                .collect();
+            if !ends.is_empty() {
+                for symbol in project.symbols() {
+                    if let (Some(Role::Contactor), &SymbolRole::Device { device, .. }) =
+                        (role_of(symbol), &symbol.role)
+                        && !contactors.contains(&device)
+                        && nets_of(symbol, None).iter().any(|n| ends.contains(n))
+                    {
+                        contactors.push(device);
+                        star.insert(device);
+                    }
+                }
+            }
             frontier.extend(line_side);
             for net in &frontier {
                 for symbol in feeders.get(net).into_iter().flatten() {
@@ -1671,6 +1700,7 @@ fn upstream_of_motors<'a>(
             motor: device,
             found,
             contactors,
+            star,
             on_transformer,
         });
     }
@@ -1730,6 +1760,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         motor: device,
         found,
         contactors,
+        star,
         on_transformer,
     } in upstream_of_motors(project, netlist, true)
     {
@@ -1897,9 +1928,15 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .device(*d)
                     .map(|x| x.tag.to_string())
                     .unwrap_or_default();
-                let starting_only = on_transformer.contains(d);
+                let star_point = star.contains(d);
+                let starting_only = star_point || on_transformer.contains(d);
+                let what = if star_point {
+                    "star-point contactor"
+                } else {
+                    "contactor"
+                };
                 let message = format!(
-                    "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}{}",
+                    "{what} {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}{}",
                     crate::calc::num(ac3),
                     crate::calc::num(held_to),
                     if from_power_only {
@@ -1907,7 +1944,9 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     } else {
                         ""
                     },
-                    if starting_only {
+                    if star_point {
+                        "; it joins the winding ends only while starting, no figure for that duty is worked out, so it is chosen at the motor's current like the others"
+                    } else if starting_only {
                         "; it switches the transformer only while starting, no figure for that duty is worked out, so it is held to the motor's current to be on the safe side"
                     } else {
                         ""

@@ -372,7 +372,7 @@ fn build() -> Vec<PinTemplate> {
             vec![PinSet::new(
                 "primary 1, secondary 2",
                 &["1U", "1V", "1W", "2U", "2V", "2W"],
-                &["1N", "2N", "PE"],
+                &["1N", "2N", "3U", "3V", "3W", "PE"],
             )],
         ),
         t(

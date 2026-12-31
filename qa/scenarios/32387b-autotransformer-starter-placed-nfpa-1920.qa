@@ -1,0 +1,46 @@
+@title Library: the autotransformer starter switched to the NFPA symbol set draws the NFPA symbols
+@area Schematic
+@sizes 1920x1080
+# PW-A-111: the NFPA autotransformer symbol keeps its taps and star ends apart.
+click_text "New project"
+try key ctrl+k
+wait 3
+text place macro
+wait 5
+key Enter
+wait 10
+click 1778 103
+key ctrl+a
+text autotransformer
+wait 5
+click_text "Autotransformer starter" Label
+wait 10
+click_text Place Button
+wait 20
+click 800 420
+wait 20
+key Escape
+wait 10
+key ctrl+0
+wait 15
+key ctrl+k
+wait 6
+text project settings
+wait 8
+key Enter
+wait 20
+click_text "Drawing standard"
+wait 10
+click_text "Open"
+wait 15
+click_text "NFPA-style (not verified)"
+wait 10
+click_text "placed symbols to NFPA-style"
+wait 15
+click_text "Done"
+wait 20
+key ctrl+0
+wait 15
+shot placed-nfpa
+expect_scene "nfpa/transformers/autotransformer_3ph_star"
+check_layout

@@ -350,6 +350,32 @@ fn an_untouched_coils_only_emergency_stop_macro_is_brought_up_to_date() {
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }
 
+/// The same for the autotransformer starter that was drawn without its star-point contactor.
+#[test]
+fn an_untouched_autotransformer_starter_without_a_star_point_is_brought_up_to_date() {
+    let path = "Starter/Autotransformer starter.kcmacro";
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    let old = novo_parts::autotransformer_two_winding_drawing().unwrap();
+    assert_eq!(count(&old, "iec/contactors/main_3p"), 3);
+    lib.replace(path, &old).unwrap();
+    lib.install_starters().unwrap();
+    let now = lib.load(path).unwrap();
+    assert_eq!(
+        count(&now, "iec/contactors/main_3p"),
+        4,
+        "{}",
+        now.description
+    );
+
+    let mut edited = old.clone();
+    edited.definition.members.pop();
+    lib.replace(path, &edited).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+}
+
 /// The control thermostat of the heater circuit opens when it is hot. Earlier builds drew one that
 /// closed when hot, which switches a heater on when it is warm. An untouched old copy is renewed
 /// and a copy the user changed stays.
@@ -377,4 +403,67 @@ fn the_heater_control_thermostat_opens_when_hot_and_an_untouched_old_copy_is_ren
     lib.replace(path, &edited).unwrap();
     lib.install_starters().unwrap();
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+}
+
+/// No wire of the autotransformer starter runs through a symbol it does not connect to: through
+/// an interlock contact it reads as feeding the coil behind it past the interlock.
+#[test]
+fn no_wire_of_the_autotransformer_starter_crosses_a_symbol() {
+    let (_, file) = starter_macros()
+        .into_iter()
+        .find(|(_, f)| f.name.starts_with("Autotransformer"))
+        .expect("the autotransformer starter");
+    let mut doc = Document::new(Project::new(""));
+    doc.transact("place", |tx| {
+        let page = tx.add_page("1")?;
+        let mut definition = file.definition.clone();
+        definition.id = BlockDefinitionId(9_000_000);
+        let def = definition.id;
+        tx.insert_record(Record::BlockDefinition(definition))?;
+        tx.place_block(def, page, Point::new(0.0, 0.0), vec![])?;
+        Ok(())
+    })
+    .unwrap();
+    let project = doc.project();
+    let mut crossings = Vec::new();
+    for wire in project.wires() {
+        let mut points = vec![project.endpoint_position(wire.from).unwrap()];
+        points.extend(wire.route.iter().copied());
+        points.push(project.endpoint_position(wire.to).unwrap());
+        for symbol in project.symbols() {
+            let connected = [wire.from, wire.to].into_iter().any(
+                |end| matches!(end, novo_core::Endpoint::Pin { symbol: s, .. } if s == symbol.id),
+            );
+            if connected {
+                continue;
+            }
+            let pins: Vec<Point> = (0..symbol.pins.len())
+                .filter_map(|i| symbol.pin_position(u16::try_from(i).ok()?))
+                .collect();
+            if pins.len() < 2 {
+                continue;
+            }
+            let low = |v: fn(&Point) -> f64| pins.iter().map(v).fold(f64::MAX, f64::min);
+            let high = |v: fn(&Point) -> f64| pins.iter().map(v).fold(f64::MIN, f64::max);
+            let (x0, x1) = (low(|p| p.x), high(|p| p.x));
+            let (y0, y1) = (low(|p| p.y), high(|p| p.y));
+            for leg in points.windows(2) {
+                let (a, b) = (leg[0], leg[1]);
+                let across = a.y == b.y
+                    && a.y > y0
+                    && a.y < y1
+                    && a.x.min(b.x) < x1 + 1e-6
+                    && a.x.max(b.x) > x0 - 1e-6;
+                if across {
+                    crossings.push(format!(
+                        "{} at y {} through {}",
+                        wire.id.raw(),
+                        a.y,
+                        symbol.symbol.0
+                    ));
+                }
+            }
+        }
+    }
+    assert!(crossings.is_empty(), "{crossings:#?}");
 }

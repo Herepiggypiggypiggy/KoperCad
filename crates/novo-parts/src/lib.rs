@@ -137,9 +137,10 @@ pub use macros::{
     MACRO_FORMAT_VERSION, MACRO_PACK_EXTENSION, MACRO_PACK_FORMAT, MacroEntry, MacroError,
     MacroFile, MacroLibrary, MacroPack, MacroPart, MacroUpdate, MountItem, MountKind, MountPlate,
     MountRail, MountingView, OnConflict, PackEntry, ParamDraft, ParamKind, STARTER_FOLDER,
-    SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit, circuit_library, circuit_sources,
-    connect_note, estop_relay_lesson_drawing, heater_thermostat_closing_when_hot, macro_missing,
-    macro_updates, param_drafts, starter_macros, thumbnail, user_macros_dir, validate_parameters,
+    SYMBOL_PAD, ThumbSymbol, Thumbnail, autotransformer_two_winding_drawing, build_circuit,
+    circuit_library, circuit_sources, connect_note, estop_relay_lesson_drawing,
+    heater_thermostat_closing_when_hot, macro_missing, macro_updates, param_drafts, starter_macros,
+    thumbnail, user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
