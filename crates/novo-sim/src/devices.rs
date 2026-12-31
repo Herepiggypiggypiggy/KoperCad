@@ -46,7 +46,7 @@ pub struct DeviceStates {
     /// Motors on a powered frequency drive without a shut brake and without a drawn run input:
     /// they run because the drive is taken to have its run command.
     pub assumed: BTreeSet<SymbolId>,
-    /// Motors on a powered frequency drive that stand because its drawn run input (`U1:DI1`)
+    /// Motors on a powered frequency drive that stand because its drawn run input (`U1:DI1`, `FWD` or `REV`)
     /// is not fed.
     pub idle: BTreeSet<SymbolId>,
 }

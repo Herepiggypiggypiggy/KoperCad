@@ -347,3 +347,81 @@ fn a_drive_with_direction_inputs_waits_for_one_of_them() {
         assert!(commanded(input, true), "{input} closed");
     }
 }
+
+/// Two drives on one command: the contact feeds `U1:FWD`, and the second drive shows that signal
+/// at its own terminal labelled `U2.FWD`. Do the motors of the first and the second have the command?
+fn commanded_together(closed: bool) -> [bool; 2] {
+    let mut doc = Document::default();
+    let ((motors, contact), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut phases = Vec::new();
+            for name in ["L1", "L2", "L3"] {
+                phases.push(tx.add_potential(name, Line)?);
+            }
+            let mut motors = Vec::new();
+            for (n, tag) in ["U1", "U2"].iter().enumerate() {
+                let x = n as f64 * 200.0;
+                let device = tx.add_device(novo_core::DeviceTag::product(*tag), "")?;
+                let pins = ["L1", "L2", "L3", "U", "V", "W"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect();
+                let drive = tx.place_symbol(
+                    page,
+                    "iec/drives/frequency_converter",
+                    Placement::at(Point::new(x, 0.0)),
+                    pins,
+                    SymbolRole::Device { device, main: true },
+                )?;
+                let motor = put(tx, page, "iec/motors/motor_3ph", x + 100.0, U);
+                for (i, &p) in phases.iter().enumerate() {
+                    let f = feed(tx, page, x + i as f64 * 8.0, p);
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, i as u16))?;
+                    tx.connect(
+                        Endpoint::pin(drive, 3 + i as u16),
+                        Endpoint::pin(motor, i as u16),
+                    )?;
+                }
+                motors.push(motor);
+            }
+            let signal = tx.add_potential("U1:FWD", PotentialKind::Signal)?;
+            let p = tx.add_potential("+24V", DcPositive)?;
+            let supply = feed(tx, page, 48.0, p);
+            let contact = put(tx, page, "iec/contacts/no", 60.0, &["13", "14"]);
+            tx.update::<novo_core::SymbolInstance>(contact, |s| s.pass_through = vec![vec![0, 1]])?;
+            let run = feed(tx, page, 40.0, signal);
+            tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(contact, 0))?;
+            tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(run, 0))?;
+            let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+            let terminal = tx.add_terminal(strip, "U2.FWD")?;
+            let block = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(260.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?;
+            let shown = feed(tx, page, 260.0, signal);
+            tx.connect(Endpoint::pin(shown, 0), Endpoint::pin(block, 0))?;
+            Ok(([motors[0], motors[1]], contact))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let mut poles = PoleState::all_open();
+    poles.set(contact, 0, closed);
+    let settled = settle(project, &netlist, &poles, &none, &none);
+    let idle = device_states(project, &netlist, &settled).idle;
+    motors.map(|m| !idle.contains(&m))
+}
+
+#[test]
+fn a_second_drive_on_the_same_command_waits_and_runs_with_the_first() {
+    assert_eq!(commanded_together(false), [false, false], "contact open");
+    assert_eq!(commanded_together(true), [true, true], "contact closed");
+}

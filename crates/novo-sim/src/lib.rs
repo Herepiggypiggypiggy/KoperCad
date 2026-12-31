@@ -266,7 +266,7 @@ struct Gate {
     outputs: Vec<usize>,
     /// A frequency drive (see [`motors_waiting`]).
     drive: bool,
-    /// The nets of a drawn run command: the drive's `U1:DI1`, fed through contacts. Empty
+    /// The nets of a drawn run command: the drive's `U1:DI1`, `U1:FWD` or `U1:REV`, fed through contacts. Empty
     /// when the drawing draws none; the drive then runs on its supply alone.
     command: Vec<usize>,
 }
@@ -458,7 +458,7 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
 /// its brake when it has its enable and run command, so until then the motor stands. A brake
 /// belongs to the motors drawn on its page. A drive without a brake runs on its supply, which
 /// the pump and fan drawings switch with a contactor as the run command. A drive whose run input
-/// is drawn (`U1:DI1`) and not fed gives no output: its motors are the third set.
+/// is drawn (`U1:DI1`, `FWD` or `REV`) and not fed gives no output: its motors are the third set.
 pub(crate) fn motors_waiting(
     project: &Project,
     netlist: &Netlist,
