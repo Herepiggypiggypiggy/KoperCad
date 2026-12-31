@@ -701,7 +701,12 @@ impl NovoApp {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
         }
-        let dt = f64::from(ctx.input(|i| i.stable_dt).clamp(0.0, 0.1));
+        // The bench clock: nothing moves while Live is paused.
+        let dt = if self.wb.live.on {
+            self.wb.live.pace.frame_dt().min(0.1)
+        } else {
+            f64::from(ctx.input(|i| i.stable_dt).clamp(0.0, 0.1))
+        };
         let hook_m = match follow.checked_sub(hoist_count) {
             None => self
                 .wb

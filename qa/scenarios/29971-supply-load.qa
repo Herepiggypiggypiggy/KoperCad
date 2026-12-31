@@ -1,0 +1,15 @@
+@title Live view: the DC power supply in the card
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open conveyor line example"
+wait 10
+try click_text "Open"
+wait 90
+key shift+l
+wait 30
+expect "is powered"
+shot 01-supply

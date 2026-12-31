@@ -37,11 +37,13 @@ pub mod pins;
 mod plc;
 pub mod program;
 pub mod protection;
+pub mod psu;
 mod pull_in;
 pub mod recorder;
 pub mod recorder_measure;
 pub mod recorder_trigger;
 pub mod scenario;
+pub mod softstart;
 pub mod study;
 pub mod timing;
 pub mod trace;
@@ -422,6 +424,45 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
         }
     }
     out
+}
+
+/// The powered frequency drives that give no output: the drawn run input is not fed, or every
+/// motor behind them stands on a shut brake.
+pub(crate) fn drives_standing(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+) -> std::collections::BTreeSet<novo_core::SymbolId> {
+    let [braked, _, _] = motors_waiting(project, netlist, settled);
+    converter_gates(project, netlist)
+        .into_iter()
+        .filter(|g| g.drive)
+        .filter(|g| {
+            if !g.commanded(project, netlist, &settled.poles, &[], &settled.solution) {
+                return true;
+            }
+            let mut reached: std::collections::BTreeSet<usize> =
+                g.outputs.iter().copied().collect();
+            through_closed_poles(project, netlist, &settled.poles, &mut reached);
+            let motors: Vec<_> = project
+                .symbols()
+                .filter(|s| is_motor(s))
+                .filter(|s| {
+                    (0..s.pins.len() as u16).any(|i| {
+                        !s.pins[usize::from(i)]
+                            .name
+                            .to_ascii_uppercase()
+                            .starts_with("PE")
+                            && netlist
+                                .net_of(Endpoint::pin(s.id, i))
+                                .is_some_and(|n| reached.contains(&(n.0 as usize)))
+                    })
+                })
+                .collect();
+            !motors.is_empty() && motors.iter().all(|m| braked.contains(&m.id))
+        })
+        .map(|g| g.symbol)
+        .collect()
 }
 
 /// The motors on a powered frequency drive whose holding brake is shut: a braked drive releases

@@ -348,6 +348,8 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        live.pace.tick(ctx.input(|i| i.time));
+        let dt = live.pace.apply(dt);
         let running = crate::app::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
             &mut self.wb.live,
@@ -409,7 +411,12 @@ impl NovoApp {
         }
         let timing = solved.settled.timing;
         live.cabinet.parts = parts;
-        if timing || running || live.plc.is_running() || live.cogs.running() {
+        if timing
+            || running
+            || live.plc.is_running()
+            || live.cogs.running()
+            || live.defects.flickering()
+        {
             ctx.request_repaint_after(crate::app::motion::frame_spacing(ctx));
         }
     }

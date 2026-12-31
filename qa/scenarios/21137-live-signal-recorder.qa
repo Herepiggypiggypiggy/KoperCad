@@ -21,7 +21,8 @@ shot recorder-delta
 check_layout
 expect_scene "recorder row -K4"
 expect_scene "recorder row -M1"
-click_text "Pause"
+# The Live card has its own "Pause" (bench time); the recorder's is the second one.
+click_text "Pause" "Button" "#2"
 wait 10
 expect "Paused at"
 click_text "10 s"

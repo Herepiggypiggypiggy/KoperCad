@@ -221,7 +221,7 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let dt = f64::from(ctx.input(|i| i.stable_dt));
+        let dt = self.wb.live.pace.frame_dt();
         let notices = match self.wb.live.solved_parts() {
             Some((netlist, poles)) => {
                 let analysis = self.wb.sim.analysis(project, &netlist, &poles).clone();

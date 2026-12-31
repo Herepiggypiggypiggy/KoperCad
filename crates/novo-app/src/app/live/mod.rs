@@ -32,7 +32,10 @@ pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 mod order_card;
+pub(in crate::app) mod pace;
 mod plate;
+mod soft_card;
+mod supply_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -79,6 +82,8 @@ pub(crate) struct LiveView {
     pushing: Option<(SymbolId, f64, bool)>,
     /// Seconds the bench has run, for timer contacts.
     clock: Clock,
+    /// Paused, slow motion or real time.
+    pub(super) pace: pace::Pace,
     /// Easing state of the device animation (lamps, motors, coils).
     anim: Anim,
     solved: Option<Solved>,
@@ -90,6 +95,8 @@ pub(crate) struct LiveView {
     pub(super) why_mode: bool,
     /// The current-path dashes are switched off (they are on by default).
     hide_flow: bool,
+    /// Soft starter ramps under way.
+    ramps: soft_card::Ramps,
     /// The frame whose Escape was handled, so a repeated pass of one frame
     /// does not step back twice.
     escaped_in: Option<u64>,
@@ -425,6 +432,8 @@ impl LiveView {
         // circuit is solved: left out, their contacts would read open for one solve, and every
         // contactor behind them would drop out and lose its seal-in.
         let models = self.cogs.sync(project);
+        // Before the scan: with a program running it returns early.
+        self.defects.tick_loose(dt);
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
@@ -647,6 +656,8 @@ impl LiveView {
                     &faults,
                 )
             };
+        // A planted fault is for the learner to find: no causes are named while one is in.
+        let tell_why = !self.defects.any_masked();
         let steps = match self.defects.prepare(project) {
             Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
             None => replay(
@@ -656,7 +667,12 @@ impl LiveView {
                 &mut clock,
             ),
         };
-        self.order.push(project, &steps);
+        self.order
+            .push(project, self.pace.stamp(), &steps, &|step| {
+                tell_why
+                    .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
+                    .flatten()
+            });
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -817,6 +833,7 @@ impl LiveView {
         self.why = None;
         self.held = None;
         self.head_height = 0.0;
+        self.ramps.clear();
     }
 
     /// Escape steps back one level: the Why? click mode, then its answer,
@@ -910,6 +927,7 @@ impl LiveView {
         self.pushing = None;
         self.solved = None;
         self.order.clear();
+        self.ramps.clear();
     }
 
     /// What the card says about the last switch that would not come on.
@@ -999,6 +1017,8 @@ pub(super) fn break_points(project: &Project, page: PageId, breaks: &[&str]) -> 
         .map(|p| egui::vec2(p.x as f32, p.y as f32))
         .collect()
 }
+/// Extra room between two rows of operating buttons.
+const HOLD_ROW_GAP: f32 = 6.0;
 
 /// One row per device to work by hand: a button to hold, or one to click.
 fn operate_rows(
@@ -1009,7 +1029,12 @@ fn operate_rows(
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
-    for op in operators {
+    for (row, op) in operators.iter().enumerate() {
+        // Two hold buttons right under each other are easy to mix up: a wrong one pressed
+        // in a fault lesson reads as the fault.
+        if row > 0 {
+            ui.add_space(HOLD_ROW_GAP);
+        }
         let response = ui
             .horizontal(|ui| {
                 // The device name alone (-S1); the full tag is in the hover.
@@ -1051,6 +1076,8 @@ fn operate_rows(
                             op.state
                         }
                     });
+                } else if !op.purpose.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&op.purpose).weak()).truncate());
                 }
                 button
             })
@@ -1252,6 +1279,9 @@ pub(super) struct Operator {
     pub momentary: bool,
     /// Away from its rest position.
     pub active: bool,
+    /// The device's description ("Start"), shown beside the button so two buttons in a
+    /// narrow card are told apart. Empty when it has none.
+    pub purpose: String,
 }
 
 /// The push buttons, selectors, emergency stops and breakers of the page that
@@ -1423,6 +1453,11 @@ fn operators_against(
             action,
             momentary: kind == HandKind::Pushbutton,
             active,
+            purpose: s
+                .device()
+                .and_then(|d| project.device(d))
+                .map(|d| d.description.trim().to_owned())
+                .unwrap_or_default(),
         });
     }
     out.sort_by(|a, b| a.label.cmp(&b.label));
@@ -1696,6 +1731,10 @@ struct Snap {
     flow: BTreeSet<NetId>,
     timers: BTreeMap<SymbolId, novo_sim::TimerProgress>,
     names: BTreeMap<SymbolId, String>,
+    soft: Vec<SymbolId>,
+    drives: Vec<SymbolId>,
+    standing: Vec<SymbolId>,
+    psu: Vec<novo_sim::psu::SupplyLoad>,
 }
 
 /// What the badges and the card found under the pointer this frame.
@@ -1766,6 +1805,7 @@ impl NovoApp {
             }
             self.wb.live.cogs.reset();
             self.wb.live.recorder.restart();
+            self.wb.live.pace = Default::default();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -2039,6 +2079,8 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        live.pace.tick(ctx.input(|i| i.time));
+        let dt = live.pace.apply(dt);
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
@@ -2292,6 +2334,14 @@ impl NovoApp {
             viewport,
             dt,
             timing,
+            psu: novo_sim::psu::loading(project, &solved.netlist, &solved.settled, &analysis),
+            soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
+            drives: novo_sim::softstart::drives_powered(project, &solved.netlist, &solved.settled),
+            standing: novo_sim::softstart::drives_standing(
+                project,
+                &solved.netlist,
+                &solved.settled,
+            ),
             wires,
             legend,
             badges,
@@ -2846,6 +2896,30 @@ impl NovoApp {
         }
     }
 
+    /// Writes the order of switching to a text file the user picks.
+    fn save_timeline(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Text", &["txt"])
+            .set_file_name("switching timeline.txt")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, self.wb.live.order.timeline()) {
+            Ok(()) => {
+                self.job_ok("live.timeline");
+                self.message(Level::Info, "Saved the switching timeline".to_owned());
+            }
+            Err(e) => self.job_flag(
+                "live.timeline",
+                true,
+                "Could not save the timeline",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
     /// The "Live potentials" card: story, operate buttons, legend, Why? and the values block.
     fn live_card(
         &mut self,
@@ -2899,6 +2973,7 @@ impl NovoApp {
             || !super::controller::live::receivers(project).is_empty();
         let mut open_motor: Option<SymbolId> = None;
         let mut order = std::mem::take(&mut self.wb.live.order);
+        let mut save_order = false;
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2909,6 +2984,12 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        let mut ramps = std::mem::take(&mut self.wb.live.ramps);
+        let mut pace = self.wb.live.pace;
+        let counts_seconds = self.wb.live.defects.flickering()
+            || project.symbols().any(novo_sim::is_timer_contact)
+            || !snap.soft.is_empty()
+            || !snap.drives.is_empty();
         // A lesson step that points at "Current paths" (inside Details) opens Details, so the
         // learner can reach the box.
         let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
@@ -2992,6 +3073,9 @@ impl NovoApp {
                     .clicked()
             {
                 leave = true;
+            }
+            if pace.wanted(counts_seconds) {
+                pace.row(ui);
             }
             // Everything above the Operate buttons sits in one block that never gets shorter
             // while Live runs: the story line and the hint change length as contacts close.
@@ -3173,6 +3257,15 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
+            ramps.ui(
+                    ui,
+                    project,
+                    &snap.soft,
+                    &snap.drives,
+                    &snap.standing,
+                    pace.now(),
+                );
+            supply_card::ui(ui, project, &snap.psu);
             if has_plc && !plc_running {
                 // PW-B-166: a drawn PLC (a safety PLC on a crane too) has no model until a program
                 // runs on it, so the relays its outputs drive stay open. Say so instead of leaving
@@ -3249,7 +3342,7 @@ impl NovoApp {
                 // button above jumps when the circuit switches on (CHW-39).
                 ui.allocate_space(egui::vec2(1.0, ui.spacing().interact_size.y));
             }
-            order.ui(ui);
+            save_order |= order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -3277,6 +3370,11 @@ impl NovoApp {
                 });
         });
         self.wb.live.order = order;
+        if save_order {
+            self.save_timeline();
+        }
+        self.wb.live.ramps = ramps;
+        self.wb.live.pace = pace;
         CardOut {
             leave,
             open_all,
@@ -3411,6 +3509,7 @@ impl NovoApp {
             || animating
             || plc_running
             || cogs_running
+            || self.wb.live.defects.flickering()
         {
             ctx.request_repaint();
         }

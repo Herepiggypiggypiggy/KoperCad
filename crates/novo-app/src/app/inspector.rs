@@ -44,6 +44,9 @@ pub(super) struct DeviceInfo {
     pub part_values: Vec<(String, String)>,
     /// The set time in seconds, for a device with a timer contact.
     pub delay: Option<f64>,
+    /// For a soft starter or drive: ramp time in seconds and, for a soft starter, the start
+    /// voltage in percent.
+    pub soft: Option<(f64, Option<f64>)>,
     /// For a plug or socket: the tag of its other half (`plug.mate`),
     /// empty when none is named. `None` for any other device.
     pub mate: Option<String>,
@@ -523,6 +526,8 @@ pub(super) struct InspectorState {
     /// typed in, whatever changed the project in the meantime.
     filled: (String, String),
     delay: String,
+    ramp: String,
+    start: String,
     mate: String,
     /// Why the tag just typed was not taken, under the field until the next edit.
     tag_error: Option<String>,
@@ -560,6 +565,8 @@ enum InspectorAction {
     Describe(String),
     SetDelay(f64),
     SetTimerMode(novo_sim::TimerMode),
+    /// A soft starter's property (`ramp_s` or `start_percent`).
+    SetSoft(&'static str, f64),
     /// The tag of a plug's other half; empty clears it.
     SetMate(String),
     /// A PLC card marked, or unmarked, as a safety card.
@@ -707,6 +714,22 @@ pub(super) fn device_info(
         .filter(|s| s.device() == Some(device))
         .any(novo_sim::is_timer_contact);
     let delay = timed.then(|| novo_sim::delay_seconds(project, device));
+    let soft = project
+        .symbols()
+        .find(|s| {
+            s.device() == Some(device)
+                && (s.symbol.0.ends_with("/drives/soft_starter")
+                    || s.symbol.0.ends_with("/drives/frequency_converter"))
+        })
+        .map(|s| {
+            let set = novo_sim::softstart::SoftStart::of(project, s.id);
+            let start = s
+                .symbol
+                .0
+                .ends_with("/drives/soft_starter")
+                .then_some((set.start * 1000.0).round() / 10.0);
+            (set.ramp_s, start)
+        });
     Some(DeviceInfo {
         device,
         tag: d.tag.to_string(),
@@ -723,6 +746,7 @@ pub(super) fn device_info(
                 .symbols()
                 .any(|s| s.device() == Some(device) && s.symbol.0.ends_with("_delay_on")))
         .then(|| novo_sim::timer_mode(project, device)),
+        soft,
         mate: (d.kind == DeviceKind::Connector).then(|| match d.properties.get("plug.mate") {
             Some(Value::Text(t)) => t.clone(),
             _ => String::new(),
@@ -1032,6 +1056,13 @@ impl NovoApp {
             state.description.clone_from(&info.description);
             state.filled.1.clone_from(&info.description);
         }
+        let soft = info.soft.unwrap_or_default();
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_ramp")) {
+            state.ramp = soft.0.to_string();
+        }
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_start")) {
+            state.start = soft.1.unwrap_or_default().to_string();
+        }
         if fresh || !still_typing(ctx, egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
         }
@@ -1065,6 +1096,7 @@ impl NovoApp {
                 InspectorAction::Describe(text) => self.describe(device, text),
                 InspectorAction::SetDelay(seconds) => self.set_delay(device, seconds),
                 InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
+                InspectorAction::SetSoft(key, v) => self.set_soft(device, key, v),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::SetSafe(on) => self.set_safety_card(device, on),
                 InspectorAction::SetInterlock(on) => self.set_interlock(device, on),
@@ -1401,6 +1433,28 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// Sets a soft starter's ramp time or start voltage, as one undo step.
+    pub(super) fn set_soft(&mut self, device: DeviceId, key: &str, value: f64) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let what = if key == "start_percent" {
+            "start voltage"
+        } else {
+            "ramp time"
+        };
+        let label = format!("Set the {what} of {}", old.tag);
+        match doc.transact(label, |tx| {
+            tx.set_property(device, key, Some(Value::Float(value)))
+        }) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Names the other half of a plug or socket (`plug.mate`), as one undo
     /// step; empty clears it. Design checks compare the wiring of the two
     /// halves.
@@ -1677,6 +1731,42 @@ fn behaviour_fields(
         });
         if chosen != mode {
             actions.push(InspectorAction::SetTimerMode(chosen));
+        }
+    }
+    if let Some((ramp, start)) = info.soft {
+        ui.add_space(6.0);
+        let mut fields = vec![("Ramp time", "s", "ramp_s", "inspector_ramp", ramp)];
+        if let Some(start) = start {
+            fields.push((
+                "Start voltage",
+                "%",
+                "start_percent",
+                "inspector_start",
+                start,
+            ));
+        }
+        for (label, unit, key, id, now) in fields {
+            let text = if key == "ramp_s" {
+                &mut state.ramp
+            } else {
+                &mut state.start
+            };
+            let edit = labelled_edit(ui, label, unit, |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(text)
+                        .id(egui::Id::new(id))
+                        .desired_width(f32::INFINITY),
+                )
+            });
+            if committed(ui, &edit)
+                && let Ok(v) = text.trim().replace(',', ".").parse::<f64>()
+                && v.is_finite()
+                && v >= 0.0
+                && (key != "start_percent" || v <= 100.0)
+                && v != now
+            {
+                actions.push(InspectorAction::SetSoft(key, v));
+            }
         }
     }
     if info.mate.is_some() {
@@ -2668,6 +2758,7 @@ mod tests {
             part_values: Vec::new(),
             delay: None,
             timer_mode: None,
+            soft: None,
             mate: None,
             safe: None,
             interlock: None,
@@ -2754,6 +2845,7 @@ mod tests {
             part_values: Vec::new(),
             delay: None,
             timer_mode: None,
+            soft: None,
             mate: None,
             safe: None,
             interlock: None,

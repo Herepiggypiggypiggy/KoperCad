@@ -1,0 +1,11 @@
+@title Live view: a soft starter's ramp and an overloaded 24 V supply are said on the card
+@sizes 1366x768 1920x1080
+@area Simulate
+open qa/fixtures/live-supplies.novo
+wait 30
+key shift+l
+wait 30
+expect "overloaded"
+expect "T1"
+shot 01-ramp-and-overload
+check_layout

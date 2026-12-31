@@ -1074,6 +1074,42 @@ mod tests {
     }
 
     #[test]
+    fn a_fault_that_comes_and_goes_does_so_while_a_program_runs() {
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        let mut live = crate::app::live::LiveView::default();
+        live.plc = plc;
+        live.poles = PoleState::all_open();
+        live.poles.set_all(project, p.stop, true);
+        live.poles.set_all(project, p.start, true);
+        live.defects
+            .inject_loose(novo_sim::inject::Defect::CoilOpen {
+                device: "-K1".to_owned(),
+            });
+        // In, gone and back again, over one round of the fault's rhythm.
+        let mut seen = Vec::new();
+        for _ in 0..300 {
+            let on = live
+                .solved(project, 0.02)
+                .settled
+                .energized
+                .contains(&p.coil);
+            if seen.last() != Some(&on) {
+                seen.push(on);
+            }
+        }
+        assert!(
+            seen.windows(3).any(|w| w == [true, false, true]),
+            "{seen:?}"
+        );
+    }
+
+    #[test]
     fn a_forced_output_closes_the_coil_with_no_start_and_is_a_handover_finding() {
         let p = plant();
         let project = p.doc.project();

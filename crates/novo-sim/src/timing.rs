@@ -41,6 +41,15 @@ pub struct DigitalChannel {
 }
 
 impl DigitalChannel {
+    /// How often the signal came on: every change from low to another level. The level it had
+    /// when first seen does not count.
+    pub fn operations(&self) -> usize {
+        self.edges
+            .windows(2)
+            .filter(|w| w[0].1 == Level::Low && w[1].1 != Level::Low)
+            .count()
+    }
+
     pub fn new(name: impl Into<String>, group: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -484,4 +493,20 @@ pub fn record_logic(
         ));
     }
     diagram
+}
+
+#[cfg(test)]
+mod operation_tests {
+    use super::*;
+
+    #[test]
+    fn an_operation_is_coming_on_from_off_and_the_first_level_is_not_one() {
+        let mut c = DigitalChannel::new("-K1", "Coils");
+        assert_eq!(c.operations(), 0);
+        c.edges = vec![(0.0, Level::High), (1.0, Level::Low), (2.0, Level::High)];
+        assert_eq!(c.operations(), 1);
+        c.edges
+            .extend([(3.0, Level::Alarm), (4.0, Level::Low), (5.0, Level::Alarm)]);
+        assert_eq!(c.operations(), 2);
+    }
 }

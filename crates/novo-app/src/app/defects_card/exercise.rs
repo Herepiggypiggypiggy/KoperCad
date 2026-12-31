@@ -24,6 +24,9 @@ pub(in crate::app) struct Exercise {
     #[serde(default)]
     pub brief: String,
     pub defects: Vec<Defect>,
+    /// Those of `defects` that come and go.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub loose: Vec<Defect>,
 }
 
 /// The exercise being solved.
@@ -33,10 +36,106 @@ pub(super) struct Running {
     pub brief: String,
     /// Names typed that were not faulty.
     pub wrong: u32,
+    /// Hints asked for in the whole exercise: the solve says how many.
+    pub hints: u8,
+    /// Hints shown for the fault being looked for, up to two.
+    pub shown: u8,
+    started: Option<std::time::Instant>,
+    /// Seconds it took, set once the fault is gone.
+    took: Option<u64>,
     /// A practice fault, which is scored on how it was searched: how many faults it planted.
     pub practice: Option<usize>,
     /// Meter readings taken while it was unsolved.
     pub readings: usize,
+}
+
+impl Running {
+    /// The seconds from opening to the first frame that found the plant repaired.
+    pub(super) fn solved_after(&mut self) -> u64 {
+        *self
+            .took
+            .get_or_insert_with(|| self.started.map_or(0, |t| t.elapsed().as_secs()))
+    }
+
+    /// "Solved in 42 s, with no wrong guess and 1 hint."
+    pub(super) fn solved_line(&mut self) -> String {
+        let took = self.solved_after();
+        let time = if took < 60 {
+            format!("{took} s")
+        } else {
+            format!("{} min {:02} s", took / 60, took % 60)
+        };
+        let wrong = match self.wrong {
+            0 => "no wrong guess".to_owned(),
+            1 => "1 wrong guess".to_owned(),
+            n => format!("{n} wrong guesses"),
+        };
+        let hints = match self.hints {
+            0 => String::new(),
+            1 => " and 1 hint".to_owned(),
+            n => format!(" and {n} hints"),
+        };
+        format!("Solved in {time}, with {wrong}{hints}.")
+    }
+}
+
+/// What the first hint (`which` 1) or the second (2) says about a hidden defect: what kind of
+/// thing is broken, then the page it is drawn on.
+pub(super) fn hint(project: &Project, defect: &Defect, which: u8) -> String {
+    if which < 2 {
+        let what = match defect {
+            Defect::CoilOpen { .. } | Defect::CoilStuckOn { .. } => "a coil",
+            Defect::ContactWelded { .. } => "a contact that will not open",
+            Defect::ContactStuckOpen { .. } => "a contact that will not close",
+            Defect::WireBroken { .. } => "a broken wire",
+            Defect::ConductorOpen { .. } => "a broken connection at a pin",
+            Defect::PhaseLost { .. } => "a supply",
+            Defect::Tripped { .. } => "a protective device",
+            Defect::PhasesSwapped { .. } => "two swapped phases",
+            Defect::Overload { .. } => "a load that draws too much",
+            Defect::PlcOutputDead { .. }
+            | Defect::PlcOutputStuckOn { .. }
+            | Defect::PlcInputDead { .. }
+            | Defect::PlcInputStuckOn { .. } => "a PLC channel",
+            Defect::EarthFault { .. } | Defect::EarthLeak { .. } => "a leak to earth",
+            Defect::ShortTo { .. } => "a short circuit",
+        };
+        return format!("Hint: it is {what}.");
+    }
+    let page = match defect {
+        Defect::WireBroken { number } => project
+            .wires()
+            .find(|w| w.number.as_deref().map(str::trim) == Some(number.trim()))
+            .map(|w| w.page),
+        _ => defect
+            .sits_on_device()
+            .and_then(|text| novo_sim::inject::device_by_text(project, text).ok())
+            .and_then(|id| {
+                let of_device = || project.symbols().filter(move |s| s.device() == Some(id));
+                // A coil fault is looked for at the coil and a contact fault at the contact,
+                // which are often on other pages than the device's first symbol.
+                of_device()
+                    .find(|s| match defect {
+                        Defect::CoilOpen { .. } | Defect::CoilStuckOn { .. } => {
+                            novo_sim::is_coil(s)
+                        }
+                        Defect::ContactWelded { pin, .. }
+                        | Defect::ContactStuckOpen { pin, .. } => {
+                            !novo_sim::is_coil(s)
+                                && pin
+                                    .as_ref()
+                                    .is_none_or(|pin| s.pins.iter().any(|p| &p.name == pin))
+                        }
+                        _ => true,
+                    })
+                    .or_else(|| of_device().next())
+            })
+            .map(|s| s.page),
+    };
+    match page.and_then(|p| project.page(p)) {
+        Some(p) => format!("Hint: look on page {} {}.", p.name, p.title),
+        None => "Hint: it is not on one page of the drawing.".to_owned(),
+    }
 }
 
 impl DefectsLive {
@@ -48,6 +147,13 @@ impl DefectsLive {
             name: name.to_owned(),
             brief: brief.to_owned(),
             defects: self.set.defects().to_vec(),
+            loose: self
+                .set
+                .defects()
+                .iter()
+                .filter(|d| self.loose.has(d))
+                .cloned()
+                .collect(),
         })
     }
 
@@ -75,6 +181,9 @@ impl DefectsLive {
         self.revealed.clear();
         self.missed = None;
         self.guess.clear();
+        for defect in exercise.loose {
+            self.loose.add(defect);
+        }
         for defect in exercise.defects {
             if !self.masked.contains(&defect) {
                 self.masked.push(defect.clone());
@@ -85,6 +194,10 @@ impl DefectsLive {
             name: exercise.name,
             brief: exercise.brief,
             wrong: 0,
+            hints: 0,
+            shown: 0,
+            started: Some(std::time::Instant::now()),
+            took: None,
             practice: None,
             readings: 0,
         });
@@ -115,6 +228,7 @@ mod tests {
             defects: vec![Defect::CoilOpen {
                 device: at.to_owned(),
             }],
+            loose: Vec::new(),
         }
     }
 
@@ -150,5 +264,46 @@ mod tests {
             defects.as_exercise("copy", "").is_none(),
             "no reading the answer by saving"
         );
+    }
+
+    #[test]
+    fn the_hints_say_the_kind_then_the_page() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson("fault-start-dead");
+        for _ in 0..3 {
+            d.frame();
+        }
+        let project = d.app.document().expect("open").project().clone();
+        let coil = Defect::CoilOpen {
+            device: "-K1".to_owned(),
+        };
+        assert_eq!(hint(&project, &coil, 1), "Hint: it is a coil.");
+        // The coil's page, not that of the contactor's first symbol.
+        assert!(
+            hint(&project, &coil, 2).starts_with("Hint: look on page 2 "),
+            "{}",
+            hint(&project, &coil, 2)
+        );
+        let overload = Defect::Overload {
+            device: "-M1".to_owned(),
+            percent: 200,
+        };
+        assert_eq!(
+            hint(&project, &overload, 1),
+            "Hint: it is a load that draws too much."
+        );
+
+        // What comes and goes still does so after being saved and opened.
+        let defects = &mut d.app.wb.live.defects;
+        defects.repair_all();
+        defects.set.inject(coil.clone());
+        defects.loose.add(coil.clone());
+        let saved = defects.as_exercise("loose", "").unwrap();
+        assert_eq!(saved.loose, std::slice::from_ref(&coil));
+        defects.open_exercise(&project, saved).unwrap();
+        assert!(defects.loose.has(&coil));
     }
 }

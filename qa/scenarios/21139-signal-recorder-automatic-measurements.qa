@@ -12,7 +12,7 @@ wait 60
 click_text "Hold to press" "Button" "#2"
 # The star time is 8 s of real time; a counted wait is shorter on a fast machine.
 wait_s 12
-click_text "Pause"
+click_text "Pause" #2
 wait 10
 click_text "Measure" "Button" "#2"
 wait 10
