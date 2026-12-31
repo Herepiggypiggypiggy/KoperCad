@@ -685,6 +685,11 @@ impl NovoApp {
     /// Returns true when the project ended up saved.
     pub(super) fn save(&mut self) -> bool {
         if self.backend.is_read_only() {
+            // "Save changes?" about notes or ticks made while looking: a
+            // new file is the only place for them.
+            if self.is_dirty() {
+                return self.save_as();
+            }
             self.message(
                 Level::Info,
                 "This project is open read-only, so it is not saved. Use File > Save as to keep an editable copy.",

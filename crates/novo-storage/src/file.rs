@@ -68,6 +68,20 @@ pub struct ProjectFile {
     path: PathBuf,
 }
 
+/// A copy of `source` in memory. One step, not `run_to_completion`: that one
+/// retries for as long as another program holds the file, and the window would
+/// hang with it.
+fn copy_to_memory(source: &Connection, path: &Path) -> Result<Connection> {
+    let mut memory = Connection::open_in_memory()?;
+    // rusqlite refuses -1 ("all pages") here; one step of any realistic file
+    // size copies everything.
+    let step = rusqlite::backup::Backup::new(source, &mut memory)?.step(i32::MAX)?;
+    if step != rusqlite::backup::StepResult::Done {
+        return Err(StorageError::Locked(path.to_owned()));
+    }
+    Ok(memory)
+}
+
 impl ProjectFile {
     /// Writes `project` to a new file at `path`, replacing any file there.
     ///
@@ -81,6 +95,17 @@ impl ProjectFile {
     /// written but this returns `Locked`.
     pub fn create(path: impl AsRef<Path>, project: &Project) -> Result<ProjectFile> {
         Self::create_as(path.as_ref(), project, Role::Project, |_| Ok(()))
+    }
+
+    /// Like [`ProjectFile::create`], with the snapshots and sidecar documents
+    /// of `source` (save as). The file at `path` is replaced only once all of
+    /// them are written.
+    pub(crate) fn create_keeping(
+        path: &Path,
+        project: &Project,
+        source: &ProjectFile,
+    ) -> Result<ProjectFile> {
+        Self::create_as(path, project, Role::Project, |tx| source.copy_kept_to(tx))
     }
 
     /// Opens an existing project file, upgrading its schema if it was written
@@ -119,13 +144,7 @@ impl ProjectFile {
     /// stays open on the file. Changes to it are never written there.
     pub fn read_to_memory(path: impl AsRef<Path>) -> Result<ProjectFile> {
         let mut file = Self::read_only(path)?;
-        let mut memory = Connection::open_in_memory()?;
-        rusqlite::backup::Backup::new(&file.conn, &mut memory)?.run_to_completion(
-            i32::MAX,
-            Duration::ZERO,
-            None,
-        )?;
-        file.conn = memory;
+        file.conn = copy_to_memory(&file.conn, &file.path)?;
         Ok(file)
     }
 
@@ -172,14 +191,7 @@ impl ProjectFile {
             .map_err(|e| blocked_by_other(&e, path).unwrap_or(e.into()))?;
         let version = check_existing(&conn, path, schema::SCHEMA_VERSION)?;
         let conn = if version < schema::SCHEMA_VERSION || !schema::has_side_tables(&conn)? {
-            let mut memory = Connection::open_in_memory()?;
-            // rusqlite refuses -1 ("all pages") here; one step of any
-            // realistic file size copies everything.
-            rusqlite::backup::Backup::new(&conn, &mut memory)?.run_to_completion(
-                i32::MAX,
-                Duration::ZERO,
-                None,
-            )?;
+            let mut memory = copy_to_memory(&conn, path)?;
             schema::migrate(&mut memory, path, MIGRATIONS, false)?;
             schema::restore_side_tables(&memory)?;
             memory
@@ -567,24 +579,8 @@ impl ProjectFile {
         Ok(())
     }
 
-    /// Copies every sidecar document into `other` (save as).
-    pub(crate) fn copy_sidecars_to(&self, other: &mut ProjectFile) -> Result<()> {
-        let mut stmt = self.conn.prepare("SELECT key, data FROM sidecar")?;
-        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
-        let tx = other.conn.transaction()?;
-        for row in rows {
-            let (key, data) = row?;
-            tx.execute(
-                "INSERT OR REPLACE INTO sidecar (key, data) VALUES (?1, ?2)",
-                params![key, data],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
-    }
-
-    /// Copies every kept snapshot into `other` as stored (save as).
-    pub(crate) fn copy_snapshots_to(&self, other: &mut ProjectFile) -> Result<()> {
+    /// Writes every snapshot and sidecar document, as stored, into `to`.
+    fn copy_kept_to(&self, to: &Connection) -> Result<()> {
         let mut stmt = self
             .conn
             .prepare("SELECT revision, format, data FROM snapshots")?;
@@ -595,15 +591,22 @@ impl ProjectFile {
                 r.get::<_, Vec<u8>>(2)?,
             ))
         })?;
-        let tx = other.conn.transaction()?;
         for row in rows {
             let (revision, format, data) = row?;
-            tx.execute(
+            to.execute(
                 "INSERT OR REPLACE INTO snapshots (revision, format, data) VALUES (?1, ?2, ?3)",
                 params![revision, format, data],
             )?;
         }
-        tx.commit()?;
+        let mut stmt = self.conn.prepare("SELECT key, data FROM sidecar")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        for row in rows {
+            let (key, data) = row?;
+            to.execute(
+                "INSERT OR REPLACE INTO sidecar (key, data) VALUES (?1, ?2)",
+                params![key, data],
+            )?;
+        }
         Ok(())
     }
 
@@ -1058,6 +1061,25 @@ mod tests {
             "ALTER TABLE records ADD COLUMN name TEXT;
              UPDATE records SET name = json_extract(data, '$.name');",
         )
+    }
+
+    #[test]
+    fn save_as_that_cannot_copy_everything_leaves_the_target_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let (source, target) = (dir.path().join("a.novo"), dir.path().join("b.novo"));
+        let project = Project::new("Old");
+        for path in [&source, &target] {
+            ProjectFile::create(path, &project)
+                .unwrap()
+                .close()
+                .unwrap();
+        }
+        let broken = ProjectFile::read_to_memory(&source).unwrap();
+        broken.conn.execute_batch("DROP TABLE sidecar").unwrap();
+
+        let new = Project::new("New");
+        assert!(ProjectFile::create_keeping(&target, &new, &broken).is_err());
+        assert_eq!(ProjectFile::read(&target).unwrap().info().name, "Old");
     }
 
     #[test]
