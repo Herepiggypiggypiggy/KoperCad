@@ -273,7 +273,7 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
     if pit.is_up(Float::Start) && !b.pumps.iter().any(|p| p.is_fed()) {
         ui.label(
             "The water is above the start float and no pump runs: switch the pumps to automatic in \
-the drawing.",
+the drawing, and press Reset and Start.",
         );
     }
     ui.weak("Estimate: planning pump curve and pit shape");

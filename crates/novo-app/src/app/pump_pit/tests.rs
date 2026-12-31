@@ -322,6 +322,43 @@ fn a_jammed_pump_trips_its_breaker_and_the_other_one_takes_over() {
 }
 
 #[test]
+fn a_jammed_pump_leaves_no_overload_behind_when_the_plant_is_not_carried_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled.novo"));
+    station(&mut d, &PumpStationInput::default());
+    automatic(&mut d, 2);
+    d.app.wb.sim_windows.pump_pit.shown_for_test().pit.pumps[0].trouble = Trouble::Jammed;
+    minutes(&mut d, 8.0);
+    frames(&mut d, 1500);
+    let jammed = d.app.wb.live.defects.count();
+    assert!(jammed >= 1, "the jam is on the motor");
+    // The pit's sizes change (a new curve, a new pump count, or the plant is no longer readable): the old plant is
+    // not carried on, and what it put on the motor goes with it.
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Pit sizes", |tx| {
+            tx.set_info(|i| {
+                i.properties.insert(
+                    super::PIT_KEY.to_owned(),
+                    novo_core::Value::Text("unreadable".into()),
+                );
+            })
+        })
+        .unwrap();
+    let app = &mut d.app;
+    let project = app.backend.document().unwrap().project();
+    let window = &mut app.wb.sim_windows.pump_pit;
+    window.advance(&mut app.wb.live, project, 1.0);
+    assert_eq!(
+        app.wb.live.defects.count(),
+        jammed - 1,
+        "the overload stays on the motor"
+    );
+}
+
+#[test]
 fn a_hanging_stop_float_is_caught_by_the_dry_run_float() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled.novo"));

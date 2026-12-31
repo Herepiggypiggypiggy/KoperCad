@@ -379,7 +379,7 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
         let why = if !set.inlet_water {
             "no water at the inlet"
         } else if !runs {
-            "no pump runs: switch the pumps to automatic in the drawing"
+            "no pump runs: switch the pumps to automatic in the drawing, and press Reset and Start"
         } else {
             "more water is used than the running pumps give, or the net still fills"
         };

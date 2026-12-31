@@ -65,10 +65,10 @@ id = "open"
 title = "Let the water run"
 title_nl = "Laat het water lopen"
 text = """
-The **Dosing** window holds the pipe, the tank with the chemical and the contact tank. The flow switch **-B1** sees the water, so the relay **-K93** wants dosing and pump 1 starts.
+The **Dosing** window holds the pipe, the tank with the chemical and the contact tank. The flow switch **-B1** sees the water, so the relay **-K93** wants dosing and, once Reset and Start have been pressed, pump 1 starts.
 """
 text_nl = """
-Het venster **Dosing** bevat de leiding, de tank met het middel en de contacttank. De stromingsschakelaar **-B1** ziet het water, dus relais **-K93** vraagt om doseren en pomp 1 start.
+Het venster **Dosing** bevat de leiding, de tank met het middel en de contacttank. De stromingsschakelaar **-B1** ziet het water, dus relais **-K93** vraagt om doseren en, zodra Reset en Start zijn ingedrukt, start pomp 1.
 """
 how = [
   "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.dosing}. The window opens with the water running. The relay **-K94** pulls in. No pump runs yet.",

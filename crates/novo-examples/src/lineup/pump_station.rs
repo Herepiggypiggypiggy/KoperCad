@@ -67,6 +67,13 @@ const PRECHARGE_BELOW_CUT_IN_BAR: f64 = 0.2;
 const ATMOSPHERE_BAR: f64 = 1.013;
 const G: f64 = 9.80665;
 
+/// Input resistance of the analog current input of one drive, ohm (an estimate: the drive's data sheet decides).
+const DRIVE_INPUT_OHM: f64 = 100.0;
+/// The loop of the pressure transmitter: supply V, the least the transmitter needs V, the largest current mA.
+const LOOP_SUPPLY_V: f64 = 24.0;
+const TRANSMITTER_MIN_V: f64 = 12.0;
+const LOOP_MAX_MA: f64 = 22.0;
+
 /// Share of a membrane vessel's total volume that leaves it between cut-out and cut-in pressure
 /// (Boyle's law at constant temperature, gauge pressures turned absolute).
 fn drawdown_share(cut_in_bar: f64, cut_out_bar: f64) -> f64 {
@@ -655,6 +662,29 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
             basis,
         ));
     }
+    if i.vfd && matches!(i.control, Control::Pressure { .. }) {
+        // Every drive reads the pressure from its own analog input, all in series in one 2-wire 4-20 mA loop.
+        let inputs = i.scheme.duty + i.scheme.standby;
+        let used = inputs as f64 * DRIVE_INPUT_OHM;
+        let allowed = (LOOP_SUPPLY_V - TRANSMITTER_MIN_V) / (LOOP_MAX_MA / 1000.0);
+        notes.push((
+            if used <= allowed {
+                format!(
+                    "Pressure loop: {inputs} drive inputs of {DRIVE_INPUT_OHM:.0} ohm in series use {used:.0} of the \
+                     {allowed:.0} ohm the loop allows ({LOOP_SUPPLY_V:.0} V, transmitter minimum {TRANSMITTER_MIN_V:.0} V, \
+                     {LOOP_MAX_MA:.0} mA); the wires come on top. Take the input resistance from the drive's data sheet"
+                )
+            } else {
+                format!(
+                    "Pressure loop: {inputs} drive inputs of {DRIVE_INPUT_OHM:.0} ohm in series need {used:.0} ohm, but the \
+                     loop allows {allowed:.0} ohm ({LOOP_SUPPLY_V:.0} V, transmitter minimum {TRANSMITTER_MIN_V:.0} V, \
+                     {LOOP_MAX_MA:.0} mA): the transmitter would not get its voltage. Use a signal splitter or fewer drives \
+                     on one transmitter"
+                )
+            },
+            Basis::Estimate,
+        ));
+    }
     Ok(PumpStationReport {
         flow_per_pump_m3h: q_pump,
         head_m: head,
@@ -786,13 +816,20 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     if input.vfd && matches!(control, Control::Pressure { .. }) {
         // Each drive reads the pressure itself, so the set goes on when one of them is off.
+        // The transmitter's range covers the cut-out pressure with room to spare.
+        let range_bar = match control {
+            Control::Pressure { cut_out_bar, .. } if cut_out_bar > 10.0 => 16,
+            _ => 10,
+        };
         field::loop_page(
             s,
             total,
             &field::Loop {
                 page: "Speed control: pressure transmitter",
                 article: "PRESSURE-TX-2WIRE",
-                article_text: "Pressure transmitter, 2-wire, 4-20 mA, 0 to 10 bar",
+                article_text: format!(
+                    "Pressure transmitter, 2-wire, 4-20 mA, 0 to {range_bar} bar"
+                ),
                 device: "Pressure transmitter: the pressure the drives hold",
                 cable: "Pressure transmitter cable",
                 cable_m: lineup.groups[0].cable_length_m,

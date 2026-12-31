@@ -85,10 +85,10 @@ id = "water"
 title = "Let the water in"
 title_nl = "Laat het water binnen"
 text = """
-The **Pump pit** window holds the water of this drawing. It rises, works the floats and calls the first pump. The contactor of pump 1 is **-K11**.
+The **Pump pit** window holds the water of this drawing. It rises and works the floats; once Reset and Start have been pressed it calls the first pump. The contactor of pump 1 is **-K11**.
 """
 text_nl = """
-Het venster **Pump pit** bevat het water van deze tekening. Het stijgt, bedient de vlotters en roept de eerste pomp. De contactor van pomp 1 is **-K11**.
+Het venster **Pump pit** bevat het water van deze tekening. Het stijgt en bedient de vlotters; zodra Reset en Start zijn ingedrukt roept het de eerste pomp. De contactor van pomp 1 is **-K11**.
 """
 how = [
   "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pit}. The window opens with the water running. Press {ui:pump_pit.time}, so time runs ten times faster. The relay **-K90** pulls in. No pump runs yet.",
@@ -211,12 +211,12 @@ Blokkeer hem nu. De motorbeveiliging **-Q11** telt de tijd bij de hoge stroom en
 how = [
   "Open the fold **Faults** at the bottom of the **Pump pit** window.",
   "Open the list beside **-M11** and choose **Jammed impeller**.",
-  "Wait until **-Q11** trips. At ten times the speed that takes a few seconds.",
+  "Wait until **-Q11** trips. It trips when pump 1 is called; if pump 2 has the next turn, that can take a whole cycle, a minute or two at ten times the speed.",
 ]
 how_nl = [
   "Open het deel **Faults** onderaan het venster **Pump pit**.",
   "Open de lijst naast **-M11** en kies **Jammed impeller**.",
-  "Wacht tot **-Q11** uitschakelt. Met tien keer de snelheid duurt dat een paar seconden.",
+  "Wacht tot **-Q11** uitschakelt. Dat gebeurt als pomp 1 wordt opgeroepen; heeft pomp 2 de volgende beurt, dan kan dat een hele cyclus duren, met tien keer de snelheid een minuut of twee.",
 ]
 expect = { tripped = "-Q11" }
 solve = [ { fault = { defect = "overload", device = "-M11", percent = 600 } }, { live_process = 60 } ]

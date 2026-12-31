@@ -1016,7 +1016,7 @@ pub(super) fn load_feeder(
 pub(super) struct Loop<'a> {
     pub page: &'a str,
     pub article: &'static str,
-    pub article_text: &'static str,
+    pub article_text: String,
     pub device: &'a str,
     pub cable: &'a str,
     pub cable_m: f64,
@@ -1024,7 +1024,7 @@ pub(super) struct Loop<'a> {
 
 /// The page of a transmitter `-B20` and its 4-20 mA loop through the analog input of every drive.
 pub(super) fn loop_page(s: &mut Draft, total: usize, l: &Loop<'_>) {
-    s.article(l.article, l.article_text, (40.0, 100.0, 40.0), 0.0, &[]);
+    s.article(l.article, &l.article_text, (40.0, 100.0, 40.0), 0.0, &[]);
     let page = s.page(l.page);
     let page = page.as_str();
     let strip = s.strip(2);

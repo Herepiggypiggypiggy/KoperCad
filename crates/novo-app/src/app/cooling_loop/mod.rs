@@ -371,7 +371,7 @@ fn too_warm(b: &Bound) -> Option<&'static str> {
     Some(if !s.holds(Watch::Basin) {
         "the basin is too low, so the dry-run float stops the pumps"
     } else if !fed {
-        "no pump runs: switch the pumps to automatic in the drawing"
+        "no pump runs: switch the pumps to automatic in the drawing, and press Reset and Start"
     } else if !s.fan {
         "the tower fan stands still"
     } else if s.wet_bulb_c > spec.wet_bulb_c + 0.5 {

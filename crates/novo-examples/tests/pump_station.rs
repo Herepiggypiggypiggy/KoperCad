@@ -668,3 +668,33 @@ fn a_running_pump_draws_the_current_of_its_motor() {
         "{motors:?}"
     );
 }
+
+#[test]
+fn the_pressure_transmitter_of_a_drive_booster_covers_the_cut_out_and_its_loop_budget_is_said() {
+    let build = |cut_out_bar: f64, standby: usize| {
+        let input = PumpStationInput {
+            control: Control::Pressure {
+                cut_in_bar: 3.0,
+                cut_out_bar,
+            },
+            vfd: true,
+            scheme: Scheme { duty: 2, standby },
+            ..PumpStationInput::default()
+        };
+        let got = pump_station(&input).unwrap_or_else(|e| panic!("booster: {e}"));
+        let notes: Vec<String> = got.report.notes.iter().map(|n| n.0.clone()).collect();
+        (format!("{:?}", got.texts), notes.join("\n"))
+    };
+    let (low, notes) = build(4.5, 1);
+    assert!(low.contains("0 to 10 bar"), "{low}");
+    // Three drives: 300 of 545 ohm.
+    assert!(notes.contains("use 300 of the 545 ohm"), "{notes}");
+    let (high, _) = build(12.0, 1);
+    assert!(
+        high.contains("0 to 16 bar") && !high.contains("0 to 10 bar"),
+        "{high}"
+    );
+    // Four drives (2+2) use 400 of the 545 ohm.
+    let (_, four) = build(4.5, 2);
+    assert!(four.contains("use 400 of the 545 ohm"), "{four}");
+}

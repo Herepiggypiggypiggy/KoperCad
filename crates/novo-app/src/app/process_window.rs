@@ -193,16 +193,25 @@ impl<P: Process> ProcessWindow<P> {
     }
 
     /// Binds to the project when it changed. A plant that is still the same goes on where it was.
-    fn sync(&mut self, project: &Project) {
+    fn sync(&mut self, project: &Project, mut live: Option<&mut LiveView>) {
         if matches!(self.bound, Some(Ok(_))) && self.revision == project.revision() {
             return;
         }
         let mut new = bind::<P>(project);
-        if let (Ok(new), Some(Ok(old))) = (&mut new, self.bound.take()) {
-            for was in old {
-                if let Some(now) = new.iter_mut().find(|p| p.place == was.place) {
-                    now.process.carry_on(was.process);
-                }
+        let old = match self.bound.take() {
+            Some(Ok(old)) => old,
+            _ => Vec::new(),
+        };
+        for mut was in old {
+            // What the old plant changed in the live view is taken back: a plant that is carried on puts its
+            // overloads back at its next step, one that is not carried on (or not bound any more) must not leave them.
+            if let Some(live) = live.as_deref_mut() {
+                was.process.stopped(live);
+            }
+            if let Ok(new) = &mut new
+                && let Some(now) = new.iter_mut().find(|p| p.place == was.place)
+            {
+                now.process.carry_on(was.process);
             }
         }
         self.revision = project.revision();
@@ -222,7 +231,7 @@ impl<P: Process> ProcessWindow<P> {
         if !(self.runs() && live.on) {
             return false;
         }
-        self.sync(project);
+        self.sync(project, Some(live));
         for plant in self.plants() {
             plant.process.advance(live, project, dt);
         }
@@ -281,7 +290,7 @@ impl<P: Process> ProcessWindow<P> {
         clock: &mut ProcessClock,
         marks: &mut Marks,
     ) -> bool {
-        self.sync(project);
+        self.sync(project, None);
         let words = P::WORDS;
         let running = self.running && live_on;
         let (mut open, mut toggle) = (true, false);
@@ -368,7 +377,7 @@ impl NovoApp {
             return;
         }
         if let Some(doc) = self.backend.document() {
-            state.sync(doc.project());
+            state.sync(doc.project(), None);
         }
         state.running = matches!(state.bound, Some(Ok(_)));
         if state.running && !self.wb.live.on {

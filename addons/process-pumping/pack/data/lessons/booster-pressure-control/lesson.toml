@@ -85,10 +85,10 @@ id = "fill"
 title = "Fill the pipes"
 title_nl = "Vul de leidingen"
 text = """
-The **Booster set** window holds the water of this drawing. The pipes are empty, so the pressure is far below the start pressure and two pumps run at once.
+The **Booster set** window holds the water of this drawing. The pipes are empty, so the pressure is far below the start pressure and, once Reset and Start have been pressed, two pumps run at once.
 """
 text_nl = """
-Het venster **Booster set** bevat het water van deze tekening. De leidingen zijn leeg, dus de druk ligt ver onder de startdruk en er draaien meteen twee pompen.
+Het venster **Booster set** bevat het water van deze tekening. De leidingen zijn leeg, dus de druk ligt ver onder de startdruk en, zodra Reset en Start zijn ingedrukt, draaien er meteen twee pompen.
 """
 how = [
   "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The relay **-K90** pulls in. No pump runs yet.",

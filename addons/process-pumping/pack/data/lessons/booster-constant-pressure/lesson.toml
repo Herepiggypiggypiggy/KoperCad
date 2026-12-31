@@ -85,10 +85,10 @@ id = "open"
 title = "Let people use water"
 title_nl = "Laat mensen water gebruiken"
 text = """
-The **Booster set** window shows the pressure as a line, and the pressure the drives aim for as a second, flat line. The pipes are empty, so the pumps start at full speed.
+The **Booster set** window shows the pressure as a line, and the pressure the drives aim for as a second, flat line. The pipes are empty, so once Reset and Start have been pressed the pumps start at full speed.
 """
 text_nl = """
-Het venster **Booster set** toont de druk als een lijn, en de druk waar de regelaars op mikken als een tweede, vlakke lijn. De leidingen zijn leeg, dus de pompen beginnen op volle snelheid.
+Het venster **Booster set** toont de druk als een lijn, en de druk waar de regelaars op mikken als een tweede, vlakke lijn. De leidingen zijn leeg, dus zodra Reset en Start zijn ingedrukt beginnen de pompen op volle snelheid.
 """
 how = [
   "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The relay **-K90** pulls in. No pump runs yet.",

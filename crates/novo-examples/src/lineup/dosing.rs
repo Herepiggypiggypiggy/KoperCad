@@ -334,7 +334,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &DosingStationInput) -> Result<()
             &field::Loop {
                 page: "Speed control: flow meter",
                 article: "FLOW-TX-2WIRE",
-                article_text: "Flow meter, 2-wire, 4-20 mA",
+                article_text: "Flow meter, 2-wire, 4-20 mA".into(),
                 device: "Flow meter: the flow the dosing pumps follow",
                 cable: "Flow meter cable",
                 cable_m: input.cable_m,

@@ -365,7 +365,8 @@ impl Cooling {
             let end = self.wet_bulb_c + self.load_kw / stream;
             self.temp_c = end + (was - end) * (-stream * dt_s / basin).exp();
         } else {
-            self.temp_c += self.load_kw * dt_s / basin;
+            // The basin warms up with no pump running, but the water boils at 100 C.
+            self.temp_c = (self.temp_c + self.load_kw * dt_s / basin).min(100.0);
         }
         // What the tower took follows from the balance, so no heat is lost.
         self.cooled_kw = if dt_s > 0.0 {

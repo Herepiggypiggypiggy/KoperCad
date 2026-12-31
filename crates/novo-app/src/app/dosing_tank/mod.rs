@@ -162,7 +162,7 @@ its tanks along.",
                         &mut run.gas,
                         format!("Gas in the pump head of {}", short(&pump.tag)),
                     )
-                    .on_hover_text("The motor turns and no solution comes. No contact sees that");
+                    .on_hover_text("The motor turns and no solution comes. Only the residual contact sees that, and later");
                 }
                 for (watch, sensor) in &self.contacts {
                     let stuck = &mut self.station.stuck[*watch as usize];
@@ -383,7 +383,7 @@ fn too_low(b: &Bound) -> Option<&'static str> {
     } else if !fed && !s.holds(Watch::Flow) {
         "the flow switch sees no flow, so the pumps stand still"
     } else if !fed {
-        "no pump runs: switch the pumps to automatic in the drawing"
+        "no pump runs: switch the pumps to automatic in the drawing, and press Reset and Start"
     } else if !gives {
         "a pump runs and gives nothing: gas in its head, or an empty tank"
     } else if spec.settled_mg_l(s.flow_m3h, s.dose_mg_l) >= spec.min_residual_mg_l {
@@ -452,7 +452,7 @@ needs depends on the chemical, the germ, temperature and pH: take it from your o
     if s.dose_mg_l > 1.5 * spec.dose_mg_l {
         ui.colored_label(
             pal.warning,
-            "More than one and a half times the wanted dose: these pumps do not follow the flow",
+            "More than one and a half times the wanted dose: the pumps do not follow the flow, or several flow-following pumps run together",
         );
     }
     if s.flow_m3h <= 0.0 && s.pumps.iter().any(|p| p.lph > 0.0) {
