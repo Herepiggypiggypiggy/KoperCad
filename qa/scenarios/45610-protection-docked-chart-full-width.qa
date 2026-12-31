@@ -1,4 +1,4 @@
-@title Protection window docked: the device list sits above the chart, the chart gets the pane's width (B7-792, B7-820)
+@title Protection window docked: the device list sits under the chart, the chart gets the pane's width (B7-792, B7-820)
 @area Check
 @env KOPERCAD_MENU_NAMES=1
 @sizes 1366x768
@@ -14,6 +14,6 @@ wait 20
 click 903 96
 wait 10
 shot docked
-# Only the narrow layout (list above the chart) labels the chart this way: with the list beside the chart the step fails.
-expect "Trip curve chart, below the device list"
+# Only the narrow layout (list under the chart) labels the chart this way: with the list beside the chart the step fails.
+expect "Trip curve chart, above the device list"
 check_layout

@@ -474,11 +474,11 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
     let results = state.results.take();
     let data = results.as_ref().map(|r| &r.plot);
     // Beside the chart the list takes 230 px. In a docked pane that leaves the
-    // chart a strip about 100 px wide, so there the list goes above it.
+    // chart a strip about 100 px wide, so there the list goes under it.
     let narrow = ui.available_width() < 560.0;
     let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: f32| {
         novo_theme::widgets::section_label(ui, "DEVICES");
-        egui::ScrollArea::vertical()
+        let shown_list = egui::ScrollArea::vertical()
                 .id_salt("protection_devices")
                 .max_height(list_height)
                 .show(ui, |ui| {
@@ -540,6 +540,11 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                     ui.add_space(6.0);
                     ui.weak("* assumed, hover");
                 });
+        #[cfg(test)]
+        ui.data_mut(|d| {
+            d.insert_temp(egui::Id::new("protection_list_rect"), shown_list.inner_rect)
+        });
+        let _ = shown_list;
     };
     let chart = |ui: &mut egui::Ui, state: &mut ProtectionState, label: &'static str| {
         let ik_a = study.supply_ka.map(|k| k * 1000.0);
@@ -587,9 +592,15 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
         plot(ui, &series, &overlay, ik_a, label);
     };
     if narrow {
-        list(ui, state, 150.0);
+        // The chart first and its full height: in a short pane (under a lesson card) the list
+        // below it is what scrolls out of view, not the curves.
+        let chart_height = (ui.available_height() - 190.0).max(190.0);
+        let width = ui.available_width();
+        ui.allocate_ui(egui::vec2(width, chart_height), |ui| {
+            chart(ui, state, "Trip curve chart, above the device list");
+        });
         ui.separator();
-        chart(ui, state, "Trip curve chart, below the device list");
+        list(ui, state, 150.0);
     } else {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
@@ -668,8 +679,13 @@ fn plot(
         ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
-    #[cfg(test)]
-    ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_chart_rect"), outer));
+    // For the QA scene dump: is the whole chart inside the part of the pane that is in view?
+    let place = if ui.clip_rect().contains_rect(outer) {
+        "protection chart inside pane"
+    } else {
+        "protection chart cut by pane"
+    };
+    ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_chart_place"), place.to_owned()));
     // Says which layout drew the chart: a screen reader hears it, and the scenarios tell the
     // narrow layout from the wide one by it.
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Other, true, layout));
