@@ -30,7 +30,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use novo_core::{DeviceTag, Project, Structure, WireId};
 use novo_layout::assembly::{Phase, WireJob, steps};
 use novo_layout::drill::Surface;
-use novo_reports::{WireClass, WireCutJob, wire_class};
+use novo_reports::{WireClass, WireCutJob, on_main_circuit, wire_class};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -409,7 +409,8 @@ fn mm(v: f64) -> String {
 
 /// Protective earth is what the wire-it sheet calls earth (its potential or an
 /// end on a PE pin) or a green-yellow colour. The rest follows usual practice,
-/// not a reading of the schematic: 2.5 mm² and up is power, else control.
+/// not a reading of the schematic: 2.5 mm² and up is power, and so is a thinner
+/// wire on a motor or on a device's three main poles; else control.
 fn circuit_rank(project: &Project, job: &WireCutJob) -> u8 {
     let colour = job.colour.to_lowercase();
     // Whole words, so "grey pearl" is not earth.
@@ -424,7 +425,7 @@ fn circuit_rank(project: &Project, job: &WireCutJob) -> u8 {
         || wire_class(project, job) == WireClass::Earth;
     if earth {
         2
-    } else if job.cross_section_mm2.is_some_and(|s| s >= 2.5) {
+    } else if job.cross_section_mm2.is_some_and(|s| s >= 2.5) || on_main_circuit(project, job) {
         0
     } else {
         1
@@ -434,7 +435,7 @@ fn circuit_rank(project: &Project, job: &WireCutJob) -> u8 {
 fn circuit_name(rank: u8) -> &'static str {
     match rank {
         0 => "power",
-        2 => "earth",
+        2 => "green-yellow earth",
         _ => "control",
     }
 }

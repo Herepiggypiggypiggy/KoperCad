@@ -24,9 +24,9 @@
 use std::collections::BTreeMap;
 
 use novo_core::{
-    AnyId, CabinetPlacement, Cable, Device, DeviceTag, Endpoint, Junction, ModelError, Page,
-    PageKind, Part, Potential, PotentialSystem, Project, Rail, Result, Structure, SymbolInstance,
-    SymbolRole, Terminal, Text, Tx, Value, Wire,
+    AnyId, CabinetPlacement, Cable, Device, DeviceTag, Endpoint, FRONT_GENERATOR, Junction,
+    ModelError, Page, PageKind, Part, Potential, PotentialSystem, Project, Rail, Result, Structure,
+    SymbolInstance, SymbolRole, Terminal, Text, Tx, Value, Wire,
 };
 
 /// What an append did.
@@ -304,7 +304,17 @@ pub fn append_project(
         {
             continue;
         }
-        let tag = moved(&page.structure, structure);
+        // The front matter speaks for the whole project, so there is one, under no structure.
+        let front = matches!(&page.kind, PageKind::Generated { generator }
+            if generator == FRONT_GENERATOR);
+        if front && tx.project().pages().any(|p| p.kind == page.kind) {
+            continue;
+        }
+        let tag = if front {
+            DeviceTag::default()
+        } else {
+            moved(&page.structure, structure)
+        };
         let used = tx
             .project()
             .pages_in_order()

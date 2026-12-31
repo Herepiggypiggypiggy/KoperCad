@@ -475,12 +475,15 @@ fn test_tab_body(
                     } else {
                         format!("{}.  Wire {name}, {reading}", point.seq)
                     };
-                    ui.selectable_label(selected, text).on_hover_text(format!(
-                        "{} -> {}\nContinuity {}",
-                        point.from,
-                        point.to,
-                        point.expected.continuity_text()
-                    ))
+                    // Cut at the pane edge instead of widening the pane (B7-456);
+                    // the whole row is in the hover text.
+                    ui.add(egui::Button::selectable(selected, &text).truncate())
+                        .on_hover_text(format!(
+                            "{text}\n{} -> {}\nContinuity {}",
+                            point.from,
+                            point.to,
+                            point.expected.continuity_text()
+                        ))
                 });
                 if first_rows.len() < 2 {
                     first_rows.push(row.response.rect.top());

@@ -68,11 +68,11 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**). The coil pulls in. Now look at the motor **-M1**: which of **U1**, **V1** and **W1** carry voltage?
+Press start (**-S1**). The coil pulls in. Now look at the motor **-M1** (printed **=A1+FLD-M1**): which of **U1**, **V1** and **W1** carry voltage?
 If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
-Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1**: welke van **U1**, **V1** en **W1** voeren spanning?
+Druk op start (**-S1**). De spoel trekt aan. Kijk nu naar de motor **-M1** (afgedrukt als **=A1+FLD-M1**): welke van **U1**, **V1** en **W1** voeren spanning?
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 

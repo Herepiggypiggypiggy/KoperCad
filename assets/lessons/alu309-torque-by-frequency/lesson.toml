@@ -144,8 +144,8 @@ id = "done"
 title = "What you can say now"
 title_nl = "Wat je nu kunt zeggen"
 text = """
-Up to the rated frequency a drive keeps the flux, and so the torque, constant by raising the voltage with the frequency. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
+Up to the rated frequency a drive raises the voltage with the frequency to hold the flux, and so the torque, up; at very low speed the flux still falls short, as the table shows. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
 """
 text_nl = """
-Tot de nominale frequentie houdt een regelaar de flux, en dus het koppel, constant door de spanning met de frequentie te laten stijgen. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
+Tot de nominale frequentie verhoogt een regelaar de spanning met de frequentie om de flux, en dus het koppel, op peil te houden; heel langzaam schiet de flux toch tekort, zoals de tabel toont. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
 """

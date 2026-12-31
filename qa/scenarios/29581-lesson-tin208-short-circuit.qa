@@ -34,7 +34,7 @@ wait 6
 scroll 1180 600 40 line
 wait 6
 shot 03-inputs-open
-click 1230 559
+click 1230 508
 wait 2
 text "6"
 key Enter
@@ -42,19 +42,21 @@ wait 12
 shot 03-breaking-typed
 note step 4 curve C (ticks and advances by itself)
 shot 04-curve-card
-click 1220 528
+click 1220 535
 wait 2
 text "C"
 key Enter
 wait 12
 shot 04-curve-typed
-note step 5 pick wire 10 (manual, Next)
+note step 5 pick wire 10: Next waits for the click
+try click_text "Next"
+wait 20
+expect "Pick the wire leaving"
 shot 05-wire-card
 click_sheet 120 116
 wait 80
 shot 05-wire-picked
-click_text "Next"
-wait 4
+expect "State its length"
 note step 6 length 40
 scroll 1180 600 -300 line
 wait 6

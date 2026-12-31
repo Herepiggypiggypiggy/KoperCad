@@ -4,7 +4,7 @@ name: CI
 # - A PULL REQUEST runs lint (clippy only on the changed crates and the crates that build on them) and
 #   nextest for those same crates (scripts/ci/scope.sh); a lesson-only PR runs just the lesson tests. The
 #   novo-cfd physics shards run when novo-cfd itself changed, the add-on jobs when add-on parts changed.
-# - A PUSH TO MAIN runs lint and the whole workspace on Linux (three shards).
+# - A PUSH TO MAIN runs lint and the whole workspace on Linux (eight shards).
 # - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: Windows clippy and tests, the
 #   novo-cfd shards, the add-on jobs. A red nightly opens an issue (job "tracker row"). Performance is
 #   perf.yml, also nightly.
@@ -23,14 +23,17 @@ on:
   pull_request:
     # ready_for_review: the novo-cfd shards are skipped while a pull request is a draft and run
     # when it is marked ready.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # labeled: the label `hosted-tests` starts the test shards of the head it is put on (hosted-tests-label.yml
+    # takes it off again at the next push).
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Another label gets its own group, so it never cancels a running test run.
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'hosted-tests' && github.event.label.name != 'full-ci' && github.run_id || 'x' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only token for every job: fork pull requests run this workflow too.
@@ -125,24 +128,34 @@ jobs:
         run: scripts/ci/scope.sh
 
   # All tests except novo-cfd: unit and integration tests under nextest, doc
-  # tests under `cargo test --doc` (nextest does not run those). The 9300 tests are cut in three
-  # shards by nextest (round robin over the sorted test list, so a new test is in exactly one
-  # shard). Each shard builds the workspace (about 7 minutes on 4 cores) and runs a third of the
-  # tests (about 4.5 minutes instead of 14). The repository is public, so extra runners cost
-  # no allowance. the `test (workspace N/3)` shards are the result to look at.
+  # tests under `cargo test --doc` (nextest does not run those). The tests are cut in eight shards
+  # by nextest, `slice:` (round robin over the list of all tests, so a new test is in exactly one
+  # shard). `count:` deals each test binary out from shard 1 again, which piles the binaries with
+  # one long test on the first shards. Each shard builds the workspace (3 to 7 minutes with the
+  # cache, 4 cores) and runs an eighth of the tests (2026-12-28: five shards ran 30 to over 50 minutes
+  # of tests each and one hit the 60 minute limit). The
+  # repository is public, so extra runners cost no allowance. The `test (workspace N/8)` shards
+  # are the result to look at.
   test:
-    name: test (workspace ${{ matrix.shard }}/3)
+    name: test (workspace ${{ matrix.shard }}/8)
     # A lesson-only or docs-only pull request, or one that leaves out novo-app, needs one shard (scope.sh `single`);
-    # the other two used to start, check out and end at once, and each still waited for a runner in a queue that
+    # the others used to start, check out and end at once, and each still waited for a runner in a queue that
     # holds a runner per job. They are not started now.
     needs: changes
-    if: github.event_name != 'schedule'
+    # On a pull request the shards run when both strict reviewers have approved the head and the label
+    # `hosted-tests` is put on it (or with the label `full-ci`). A skipped shard job is not a test result: a merge
+    # needs `test (workspace N/8)` green on the exact head.
+    if: >-
+      github.event_name != 'schedule' &&
+      (github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'hosted-tests') ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3]') }}
+        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -185,12 +198,12 @@ jobs:
           df -h /
       - name: tests (whole workspace)
         if: steps.scope.outputs.full == 'true'
-        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition slice:${{ matrix.shard }}/8
       - name: tests (changed crates and the crates that build on them)
         if: steps.scope.outputs.full != 'true' && steps.scope.outputs.lesson_only != 'true' && steps.scope.outputs.pkgs != '' && (steps.scope.outputs.single != 'true' || matrix.shard == 1)
         run: |
           part=""
-          if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition count:${{ matrix.shard }}/3"; fi
+          if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition slice:${{ matrix.shard }}/8"; fi
           cargo nextest run --no-tests=pass ${{ steps.scope.outputs.pkgs }} --no-fail-fast $part
       - name: tests (lesson-only pull request)
         if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
@@ -404,7 +417,7 @@ jobs:
   # Decides whether the heavy jobs (Windows, novo-cfd, add-ons) run outside pull requests: the nightly run when main
   # moved since the last green CI run, and manual runs. A push to main never starts them. Pull requests: see `changes`.
   # One commit status, "tests", says whether the tests really ran: tests-status.yml sets it to
-  # pending, and only this job turns it green, after lint and all three shards passed. A skipped
+  # pending, and only this job turns it green, after lint and every test shard passed. A skipped
   # or cancelled one is not a pass. Own branches only: a fork's token cannot write statuses.
   # No checkout, so nothing from the pull request runs with the write permission.
   tests-status:
@@ -412,7 +425,8 @@ jobs:
     needs: [lint, test]
     if: >-
       !cancelled() && github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'hosted-tests' || github.event.label.name == 'full-ci')
     runs-on: ubuntu-latest
     permissions:
       statuses: write
@@ -420,11 +434,13 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          STATE: ${{ needs.lint.result == 'success' && needs.test.result == 'success' && 'success' || 'failure' }}
+          # Tests not started yet (no label `hosted-tests`) is pending, never success.
+          STATE: ${{ needs.lint.result == 'success' && (needs.test.result == 'success' && 'success' || needs.test.result == 'skipped' && 'pending') || 'failure' }}
+          DESCRIPTION: ${{ needs.test.result == 'skipped' && 'lint ran; test shards wait for the label hosted-tests' || 'lint and the test shards have run' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state="$STATE" -f target_url="$RUN"
-          -f description="lint and the three test shards: $STATE"
+          -f description="$DESCRIPTION"
 
   gate:
     if: github.event_name != 'pull_request'

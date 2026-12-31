@@ -1843,6 +1843,84 @@ fn a_board_appended_to_the_site_project_keeps_its_cables_in_their_entries() {
     }
 }
 
+#[test]
+fn a_hand_linked_e_stop_reaches_a_machine_of_every_moving_kit() {
+    use novo_site::interface::ModuleDescriptor;
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    let mut entries = palette(None).0;
+    let mut descriptors = Vec::new();
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                let text = std::fs::read_to_string(path).unwrap();
+                let descriptor = ModuleDescriptor::from_toml(&text).unwrap();
+                entries.push(entry_of(&descriptor));
+                descriptors.push(descriptor);
+            }
+        }
+    }
+    descriptors.extend(novo_site::standin::catalog::core_descriptors());
+    let ratings = novo_site::report::ratings_of(descriptors);
+    let estop = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "core.e-stop")
+        .unwrap();
+    let errors = |site: &Site| -> Vec<String> {
+        all_findings(site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.severity == novo_site::model::Severity::Error)
+            .map(|f| format!("{} {}", f.code, f.message))
+            .collect()
+    };
+    let mut bad = Vec::new();
+    for entry in entries.iter().filter(|e| takes_estop(&e.snapshot)) {
+        let module = entry.snapshot.module_id.clone();
+        if module.starts_with("core.") {
+            continue;
+        }
+        let mut site = Site::new("T");
+        let chain = place(&mut site, estop, 1000.0, 1000.0, 100.0).unwrap();
+        let machine = place(&mut site, entry, 9000.0, 1000.0, 100.0).unwrap();
+        let port = ratings[&module]
+            .ports
+            .iter()
+            .find(|p| {
+                matches!(
+                    &p.spec,
+                    novo_site::interface::PortSpec::Safety(s) if matches!(
+                        s.function,
+                        novo_site::interface::SafetyFunction::EStop
+                            | novo_site::interface::SafetyFunction::ZoneStop
+                    )
+                )
+            })
+            .unwrap_or_else(|| panic!("{module}: no stop input"));
+        let link = link_by_hand(
+            &mut site,
+            &ratings,
+            PortRef::new(chain, "chain"),
+            PortRef::new(machine, port.id.as_str()),
+        )
+        .unwrap();
+        let after = errors(&site);
+        if !after.is_empty() {
+            bad.push(format!("{module}: {after:?}"));
+        }
+        unlink(&mut site, &ratings, link).unwrap();
+        assert!(site.safety.functions.is_empty(), "{module}");
+        assert!(
+            errors(&site).iter().any(|e| e.starts_with("SAF-03")),
+            "{module}"
+        );
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
 /// PW-B-269: a board drawn for a site takes the site's fault current (the preset's own 6 kA was
 /// used before). The breakers in the parts library break 6 kA, so a site at 10 or 20 kA refuses the
 /// board with the reason, and is never drawn with breakers that cannot break it.

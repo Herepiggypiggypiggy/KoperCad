@@ -167,3 +167,56 @@ fn automatic_section_names_are_not_prefixed_twice() {
         "the busbar reference names the size the sections are planned with"
     );
 }
+
+/// At the default 25 kA supply the 400 A incomer is a molded-case circuit breaker, because our
+/// planning figure of the 400 A switch withstands 12 kA; the lineup check then says "within the
+/// rating". Above what the breaker's planning figure covers (36 kA) it still says so (PW-B-063).
+#[test]
+fn the_incomer_withstands_the_default_supply() {
+    let rows = vec![row("Pump", 24, 7.5, "dol", false, "")];
+    let at = |ka: f64| {
+        let mut s = supply();
+        s.short_circuit_ka = ka;
+        lineup_from_rows(&rows, &s).unwrap()
+    };
+    let ok = at(25.0);
+    assert!(ok.config.incomer_breaker, "{:?}", ok.config);
+    assert_eq!(ok.lineup.incomer.article, "MCCB-3P-400A");
+    let report = ok.config.report(None);
+    assert!(
+        report.contains(
+            "Incoming breaker 400 A: 25 kA supply against 36 kA (Icu at 400 V) - within the rating"
+        ),
+        "{report}"
+    );
+    assert!(!report.contains("ABOVE the rating\nSection"), "{report}");
+    assert!(
+        !ok.notes.iter().any(|n| n.starts_with("WARNING")),
+        "{:?}",
+        ok.notes
+    );
+    // A small supply keeps the switch-disconnector.
+    let small = at(10.0);
+    assert!(!small.config.incomer_breaker);
+    assert_eq!(small.lineup.incomer.article, "SD-3P-400A");
+    // Above the breaker's planning figure the lineup still says so.
+    let big = at(50.0);
+    assert!(
+        big.notes
+            .iter()
+            .any(|n| n.starts_with("WARNING") && n.contains("36 kA")),
+        "{:?}",
+        big.notes
+    );
+    // The project keeps the answer and reads it back.
+    let pairs = ok.config.to_pairs();
+    let back = novo_examples::lineup::LineupConfig::from_pairs(|k| {
+        pairs.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back, ok.config);
+    // And the lineup draws and checks clean.
+    let spec = ok.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+}

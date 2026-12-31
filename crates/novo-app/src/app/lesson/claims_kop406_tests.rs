@@ -205,4 +205,13 @@ fn the_heat_panel_words_lessons_two_and_three_quote_are_on_the_panel() {
     for said in ["Preliminary", "Model estimate", "Heat balance"] {
         assert!(LESSON_2.contains(said), "lesson 2 does not quote: {said}");
     }
+    // Lesson 3, the accuracy-statement step: the "?" of the Heat pane says one of these two things,
+    // and the limits and the missing or assumed values come after a run.
+    assert!(view.contains("Checked against benchmarks."));
+    assert!(view.contains("Not validated: treat it as a model, not a measurement."));
+    assert!(view.contains("Missing or assumed:"));
+    assert!(view.contains("statement and its limits appear here after a run."));
+    for said in ["Not validated", "Checked against benchmarks"] {
+        assert!(LESSON_3.contains(said), "lesson 3 does not quote: {said}");
+    }
 }
