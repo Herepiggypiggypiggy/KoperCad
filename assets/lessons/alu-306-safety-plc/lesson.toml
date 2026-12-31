@@ -38,10 +38,10 @@ id = "safe-io"
 title = "Safe channels are marked"
 title_nl = "Veilige kanalen zijn gemarkeerd"
 text = """
-A safe input reads two channels or one with its own test pulse, and a safe output switches itself off if its test fails. The I/O list must show which channels are safe, so nobody wires a standard sensor to a safe input and believes it is safe.
+A safe input reads two channels or one with its own test pulse, and a safe output switches itself off if its test fails. The I/O list must show which channels are safe, so nobody wires a standard sensor to a safe input and believes it is safe. What if someone does?
 """
 text_nl = """
-Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is.
+Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is. En als iemand dat toch doet?
 """
 how = ["Pick the answer you think is right. The card says why afterwards."]
 how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]
@@ -113,10 +113,10 @@ id = "change"
 title = "A change is a validation"
 title_nl = "Een wijziging is een validatie"
 text = """
-Changing the safety program means a new check of the logic, a new test of every function it touches, a new signature of the program and a record of who approved it. Keep the safety program small for that reason.
+Changing the safety program means a new check of the logic, a new test of every function it touches, a new signature of the program and a record of who approved it. Keep the safety program small for that reason. So what must be tested after a change?
 """
 text_nl = """
-Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein.
+Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein. Wat moet er dus na een wijziging getest worden?
 """
 how = ["Pick the answer you think is right. The card says why afterwards."]
 how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]

@@ -1,9 +1,9 @@
 //! The cable on the output of a frequency converter, judged as a circuit of
 //! its own. The breaker before the drive protects the supply side only.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{DeviceId, Netlist, SymbolInstance, SymbolRole};
+use novo_core::{DeviceId, Netlist, SymbolId, SymbolInstance, SymbolRole};
 
 use crate::Context;
 use crate::calc::cable::Method;
@@ -19,16 +19,111 @@ use crate::calc_checks::{
     wire_insulation, wire_length, wire_number, wire_section,
 };
 use crate::calc_view::CircuitEntry;
+use crate::protection::earth_fault::{line_pin, load_pins};
 use crate::standards::keys;
 
 const RATED_CURRENT_A: &str = "rated_current_a";
 
-/// The entry of one drive, and the motors its output cable reaches.
-pub(crate) struct DriveCircuit {
-    pub entry: CircuitEntry,
-    pub motors: BTreeSet<DeviceId>,
+/// The motors only a drive can start, with the drive's tag. A motor that a fuse
+/// or breaker also reaches without the drive (a bypass contactor or a soft
+/// starter beside it) is not one of them.
+pub(crate) fn drive_fed_motors(cx: &Context<'_>, netlist: &Netlist) -> BTreeMap<DeviceId, String> {
+    let project = cx.project;
+    let symbols_of = |device: DeviceId| -> Vec<&SymbolInstance> {
+        cx.by_device
+            .get(&device)
+            .into_iter()
+            .flatten()
+            .copied()
+            .collect()
+    };
+    let drives: BTreeSet<DeviceId> = project
+        .symbols()
+        .filter(|s| crate::calc_checks::is_frequency_converter(s))
+        .filter_map(device_of)
+        .collect();
+    let mut fed = BTreeMap::new();
+    if drives.is_empty() {
+        return fed;
+    }
+    // The pins the drives' output wiring reaches.
+    let mut reached: BTreeMap<(SymbolId, u16), String> = BTreeMap::new();
+    for &drive in &drives {
+        let tag = project
+            .device(drive)
+            .map(|d| d.tag.to_string())
+            .unwrap_or_default();
+        for c in crate::circuit_walk::drive_output_conductors(
+            project,
+            netlist,
+            cx.pieces(netlist),
+            drive,
+            &symbols_of(drive),
+        ) {
+            let Some(wire) = project.wire(c.wire) else {
+                continue;
+            };
+            for pin in [wire.from, wire.to].into_iter().filter_map(|e| e.as_pin()) {
+                reached.insert((pin.symbol, pin.pin), tag.clone());
+                if let Some(motor) = project.symbol(pin.symbol).and_then(motor_of) {
+                    fed.insert(motor, tag.clone());
+                }
+            }
+        }
+    }
+    // A protective device reached at its line side stands behind a drive, and
+    // its motors with it. Any other one feeds its motors without the drive.
+    let mut behind = Vec::new();
+    let mut beside = BTreeSet::new();
+    for symbol in project
+        .symbols()
+        .filter(|s| crate::circuit_walk::breaks_short_circuits(s))
+    {
+        let Some(device) = device_of(symbol) else {
+            continue;
+        };
+        let load: BTreeSet<u16> = load_pins(symbol).collect();
+        let drive_tag = symbols_of(device).iter().find_map(|s| {
+            reached
+                .iter()
+                .find(|((id, pin), _)| *id == s.id && !load.contains(pin) && line_pin(s, *pin))
+                .map(|(_, tag)| tag.clone())
+        });
+        let motors = crate::circuit_walk::conductors(
+            project,
+            netlist,
+            cx.pieces(netlist),
+            device,
+            &symbols_of(device),
+        )
+        .into_iter()
+        .filter_map(|c| project.wire(c.wire))
+        .flat_map(|w| [w.from, w.to])
+        .filter_map(|e| project.symbol(e.as_pin()?.symbol).and_then(motor_of))
+        .collect::<BTreeSet<_>>();
+        match drive_tag {
+            Some(tag) => behind.extend(motors.into_iter().map(|m| (m, tag.clone()))),
+            None => beside.extend(motors),
+        }
+    }
+    fed.extend(behind);
+    fed.retain(|motor, _| !beside.contains(motor));
+    fed
 }
 
+fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
+    match symbol.role {
+        SymbolRole::Device { device, .. } => Some(device),
+        _ => None,
+    }
+}
+
+fn motor_of(symbol: &SymbolInstance) -> Option<DeviceId> {
+    device_of(symbol).filter(|_| symbol.symbol.0.contains("/motors/"))
+}
+
+/// The circuit of one drive's output cable.
+///
 /// `None` when nothing is wired to the drive's motor terminals.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn drive_circuit(
@@ -39,7 +134,7 @@ pub(crate) fn drive_circuit(
     voltage: f64,
     drop_limit: f64,
     tables: &TableSet,
-) -> Option<DriveCircuit> {
+) -> Option<CircuitEntry> {
     let project = cx.project;
     let symbols: Vec<&SymbolInstance> = cx
         .by_device
@@ -59,20 +154,6 @@ pub(crate) fn drive_circuit(
         return None;
     }
     let tag = project.device(drive)?.tag.to_string();
-    let mut motors = BTreeSet::new();
-    for c in &conductors {
-        let Some(wire) = project.wire(c.wire) else {
-            continue;
-        };
-        for end in [wire.from, wire.to] {
-            if let Some(s) = end.as_pin().and_then(|p| project.symbol(p.symbol))
-                && s.symbol.0.contains("/motors/")
-                && let SymbolRole::Device { device, .. } = s.role
-            {
-                motors.insert(device);
-            }
-        }
-    }
     let rated = device_number(project, drive, RATED_CURRENT_A).filter(|a| *a > 0.0);
     let mut entry = CircuitEntry {
         device: drive,
@@ -97,7 +178,7 @@ pub(crate) fn drive_circuit(
             .push("the supply (project electrical inputs)".into());
     }
     let Some(network) = network else {
-        return Some(DriveCircuit { entry, motors });
+        return Some(entry);
     };
     // Most failures, then the thinnest section, stands for the circuit.
     let mut worst: Option<(usize, f64)> = None;
@@ -219,7 +300,7 @@ pub(crate) fn drive_circuit(
                 .push("length of the drive's output wires (the motor cable)".into());
         }
     }
-    Some(DriveCircuit { entry, motors })
+    Some(entry)
 }
 
 /// The two rows a drive output can be judged on, and what is left open.

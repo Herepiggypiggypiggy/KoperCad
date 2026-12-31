@@ -5,7 +5,9 @@
 //! A supply is only suggested from an output of the same voltage and kind of current.
 
 use super::{Ratings, power_of, tag};
-use crate::interface::{BusRole, Direction, Domain, PortSpec, SignalForm, SignalRole};
+use crate::interface::{
+    BusRole, Direction, Domain, PortSpec, SafetyFunction, SignalForm, SignalRole,
+};
 use crate::model::{
     Actuation, FunctionKind, InstanceId, LinkKind, PortRef, ResetKind, SafeAction, Site,
     StopCategory,
@@ -61,8 +63,9 @@ pub fn apply(site: &mut Site, change: &Change) -> Result<(), String> {
             let Some(f) = site.safety.functions.get_mut(&id) else {
                 return Err("The emergency stop function is gone.".into());
             };
-            if f.sensors.is_empty() {
-                f.sensors.push(PortRef::new(*chain, "chain"));
+            let sensor = PortRef::new(*chain, "chain");
+            if !f.sensors.contains(&sensor) {
+                f.sensors.push(sensor);
             }
             if !f.actuations.iter().any(|a| a.instance == *machine) {
                 f.actuations.push(Actuation::new(
@@ -74,6 +77,66 @@ pub fn apply(site: &mut Site, change: &Change) -> Result<(), String> {
             Ok(())
         }
     }
+}
+
+/// The E-stop chain and the machine it stops, when a link between these two ports carries the
+/// emergency stop: from a chain's safety output to a machine's stop input (an E-stop, pull-cord
+/// or zone stop; a guard door or light curtain input is not one).
+fn stop_ends(
+    site: &Site,
+    ratings: &Ratings,
+    a: &PortRef,
+    b: &PortRef,
+) -> Option<(InstanceId, InstanceId)> {
+    let safety = |r: &PortRef| {
+        ports(site, ratings, r.instance)
+            .find(|p| p.id.as_str() == r.port)
+            .and_then(|p| match &p.spec {
+                PortSpec::Safety(s) => Some((p.direction, s.function)),
+                _ => None,
+            })
+    };
+    let ((da, fa), (db, fb)) = (safety(a)?, safety(b)?);
+    let stops = |f| matches!(f, SafetyFunction::EStop | SafetyFunction::ZoneStop);
+    match (da, db) {
+        (Direction::Out, Direction::In) if fa == SafetyFunction::EStop && stops(fb) => {
+            Some((a.instance, b.instance))
+        }
+        (Direction::In, Direction::Out) if fb == SafetyFunction::EStop && stops(fa) => {
+            Some((b.instance, a.instance))
+        }
+        _ => None,
+    }
+}
+
+/// A link that carries the emergency stop puts its machine under the site's stop function, which
+/// is made when the site has none. Returns whether the link is such a link.
+pub fn stop_linked(site: &mut Site, ratings: &Ratings, a: &PortRef, b: &PortRef) -> bool {
+    stop_ends(site, ratings, a, b)
+        .is_some_and(|(chain, machine)| apply(site, &Change::Stop { chain, machine }).is_ok())
+}
+
+/// The counterpart of [`stop_linked`] after a link was removed: the machine leaves the stop
+/// function unless another link still carries the stop to it.
+pub fn stop_unlinked(site: &mut Site, ratings: &Ratings, a: &PortRef, b: &PortRef) {
+    let Some((chain, machine)) = stop_ends(site, ratings, a, b) else {
+        return;
+    };
+    let still = site
+        .links
+        .values()
+        .any(|l| stop_ends(site, ratings, &l.from, &l.to).is_some_and(|(_, m)| m == machine));
+    if still {
+        return;
+    }
+    let sensor = PortRef::new(chain, "chain");
+    site.safety.functions.retain(|_, f| {
+        if f.kind != FunctionKind::EmergencyStop || !f.sensors.contains(&sensor) {
+            return true;
+        }
+        f.actuations.retain(|a| a.instance != machine);
+        !f.actuations.is_empty()
+    });
 }
 
 /// The ports of one machine, with their specs.

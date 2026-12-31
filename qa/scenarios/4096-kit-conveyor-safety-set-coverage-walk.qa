@@ -1,0 +1,68 @@
+@title Kit lesson walk by real input: Check a conveyor line's safety functions (conveyor-safety-set-coverage)
+@area Learn
+# Walk of the kit lesson conveyor-safety-set-coverage, first written by the lesson walk generator and edited to install the kit first (a kit lesson is not in assets/lessons, so scripts/walks.sh does not regenerate it). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text "Check a conveyor line's safety functions"
+wait 6
+key Enter
+wait 40
+note step 1 overview
+expect "A line has more than one safety function"
+shot 01-overview-card
+wait 12
+shot 01-overview-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 upstream
+expect "Why a stop reaches the belts upstream"
+shot 02-upstream-card
+wait 12
+shot 02-upstream-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open
+expect "Open the safety functions"
+shot 03-open-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 rating
+expect "What a rated level means"
+shot 04-rating-card
+wait 12
+shot 04-rating-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 coverage
+expect "Set coverage is the to-do list"
+shot 05-coverage-card
+wait 12
+shot 05-coverage-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 now
+expect "What you can do now"
+shot 06-now-card
+wait 12
+shot 06-now-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

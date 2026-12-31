@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "conveyor-plan"
+name = "Conveyor line plan"
+description = "Plan one belt: sizing with reasons, drive or not, energy per day, sorter layout and zero-pressure accumulation (estimate)."
+verb = "Conveyor line plan"
+wizard = "plan-conveyor-line"
+keywords = ["conveyor", "belt", "plan", "sorting", "diverter", "scanner", "accumulation", "zero pressure", "energy", "drive"]

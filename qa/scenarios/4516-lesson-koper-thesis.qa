@@ -28,13 +28,14 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Required against achieved"
+# Enlarge the pane first: docked, the button sits under its bottom edge.
+click 1320 372
+wait 15
+shot max
 click_text "New safety function"
 wait 10
 shot 03-new-safety-function
 check_layout
-click 1320 372
-wait 15
-shot max
 click_text "Stop category not stated" ComboBox
 wait 6
 click_text "Stop category 0"
@@ -163,8 +164,8 @@ key Enter
 wait_s 6
 click 1320 484
 wait 15
-# The calculations gate needs a length on every wire (B5-97): breaker inputs one by one, one wire's
-# Length field, then "Add a property to all" (length_m) on each power page.
+# The calculations gate needs a length on every wire (B5-97): breaker inputs one by one, then
+# "Add a property to all" (length_m) on each power page.
 note step 5 calculations, a gate
 expect "Every circuit judged"
 shot 09-calcs-window
@@ -216,7 +217,7 @@ scroll 1180 600 -250 line
 wait 4
 shot q2-inspector
 click_text "" TextInput #1
-text 6
+text 5
 key Enter
 wait 4
 click_text "" TextInput #1
@@ -302,98 +303,64 @@ click_text "=MCC+CAB-Q10 ·" Button
 wait 4
 key Escape
 wait 6
-click 466 325
-wait 10
-click 616 593
-text 5
-key Enter
-wait 6
-key ctrl+k
-wait 4
-text "calculations"
-wait 6
-key Enter
-wait_s 6
-click_text "=MCC+CAB-Q2 ·" Button
-wait 6
-click_text "Show on the drawing" Button
-wait 12
-click 766 50
-wait 12
-click 172 467
-wait 12
-click 302 497
-text 5
-key Enter
-wait 8
-key ctrl+k
-wait 4
-text "calculations"
-wait 6
-key Enter
-wait_s 6
-click_text "=MCC+CAB-Q2 ·" Button
-wait 6
-click_text "=MCC+CAB-Q3 ·" Button
-wait 6
-click_text "Show on the drawing" Button
-wait 12
-click 766 50
-wait 12
-click 302 497
-text 10
-key Enter
-wait 8
-key ctrl+k
-wait 4
-text "calculations"
-wait 6
-key Enter
-wait_s 6
-click 766 50
-wait 8
-key Escape
+# The lesson's How: Select all on each page with power wires, then "Add a property to all".
+# Each page: an empty spot first, so Select all goes to the drawing.
+click 900 400
 wait 6
 key ctrl+a
 wait 10
-click 530 409
+scroll 1180 640 -1500
+wait 6
+click 1097 686
 text length_m
-wait 4
-click 628 409
+key Tab
+key ctrl+a
 text 5
 wait 4
-click 703 409
+shot 13-lengths-page-1
+click_anchor inspector.add_property
 wait 10
+shot 13-lengths-added-1
 key Escape
 wait 6
 key PageDown
 wait 8
+click 734 640
+wait 6
 key ctrl+a
 wait 10
-click 530 318
+scroll 1180 640 -1500
+wait 6
+click 1097 686
 text length_m
-wait 4
-click 628 318
+key Tab
+key ctrl+a
 text 5
 wait 4
-click 703 318
+shot 13-lengths-page-2
+click_anchor inspector.add_property
 wait 10
+shot 13-lengths-added-2
 key Escape
 wait 6
-key PageUp
-wait 6
-key PageUp
+key PageDown
 wait 8
+click 900 400
+wait 6
 key ctrl+a
 wait 10
-click 530 382
+scroll 1180 640 -1500
+wait 6
+click 1097 686
 text length_m
-wait 4
-click 628 382
+key Tab
+key ctrl+a
 text 5
 wait 4
-click 703 382
+shot 13-lengths-page-3
+click_anchor inspector.add_property
 wait 10
+shot 13-lengths-added-3
 key Escape
 wait 6
 key ctrl+k
