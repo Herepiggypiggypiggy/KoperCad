@@ -148,7 +148,11 @@ fn no_short_route_enters_the_body_of_any_symbol_with_close_pins() {
                     let halfway = points.len() == 4
                         && (points[1..3].iter().all(|p| (p.x - mx).abs() < 0.01)
                             || points[1..3].iter().all(|p| (p.y - my).abs() < 0.01));
-                    if !halfway {
+                    // The other short shape turns once, at a pin's level.
+                    let turns_once = points.len() == 3
+                        && (points[0].x - points[2].x).abs() > 0.01
+                        && (points[0].y - points[2].y).abs() > 0.01;
+                    if !halfway && !turns_once {
                         continue;
                     }
                     short += 1;

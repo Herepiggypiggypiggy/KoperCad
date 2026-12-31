@@ -279,13 +279,23 @@ pub fn plan_route(
     // The route found, or the pins' own route that was turned away for it.
     let passes = |bends: &[Point]| through_pin(a, bends, b, &foreign);
     let own = route_through(a, from, &[], b, to);
+    // Pins less than two stubs apart along the way they face leave no room for a clean way.
+    let cramped = match from.or(to) {
+        Some(Direction::Up | Direction::Down) => (a.y - b.y).abs() <= 2.0 * crate::geometry::STUB,
+        Some(Direction::Left | Direction::Right) => {
+            (a.x - b.x).abs() <= 2.0 * crate::geometry::STUB
+        }
+        None => false,
+    };
+    // Elsewhere a route that already goes round the pin stays as it is.
     let through = routed
         .as_ref()
         .is_ok_and(|bends| !bends.is_empty() && passes(bends))
-        || (!own.is_empty() && passes(&own));
+        || (!own.is_empty() && passes(&own) && (cramped || routed.is_err()));
     if !through {
         return routed;
     }
+    // Where no short shape fits, the route through the pin is kept as it was.
     // A routed wire that runs through another pin reads as joined to it (PC2-72: two wires from
     // the outputs of a supply each ran through the other's pin). Where the pins leave no room for
     // the usual route, turn once at a pin's level or cross over halfway between the two.
@@ -296,14 +306,13 @@ pub fn plan_route(
         let mut pts = vec![a];
         pts.extend_from_slice(bends);
         pts.push(b);
-        // Pins at both ends: wires of the same pin may run together.
         blocking(
             index.overlaps(&pts, ignore),
             a,
             start_wires,
             b,
             end_wires,
-            (true, true),
+            (pin_at(project, page, a), pin_at(project, page, b)),
         )
         .is_empty()
     };
@@ -318,6 +327,18 @@ pub fn plan_route(
         })
         .min_by_key(|bends| route_cost(a, bends, b))
         .map_or(routed, Ok)
+}
+
+/// Whether a symbol's pin is at `at`.
+fn pin_at(project: &Project, page: PageId, at: Point) -> bool {
+    project.page_contents(page).symbols.iter().any(|id| {
+        project.symbol(*id).is_some_and(|s| {
+            (0..s.pins.len()).any(|i| {
+                s.pin_position(i as u16)
+                    .is_some_and(|p| p.approx_eq(at, EPS))
+            })
+        })
+    })
 }
 
 /// [`plan_route`] before the look at the pins it passes over.
@@ -337,17 +358,7 @@ fn plan_any_route(
     let index = SegmentIndex::new(project, page);
     // A copy of a stretch is refused where the wire ends in the open (on
     // another wire); between two pins it is the wire the pins already have.
-    let pin_at = |at: Point| {
-        project.page_contents(page).symbols.iter().any(|id| {
-            project.symbol(*id).is_some_and(|s| {
-                (0..s.pins.len()).any(|i| {
-                    s.pin_position(i as u16)
-                        .is_some_and(|p| p.approx_eq(at, EPS))
-                })
-            })
-        })
-    };
-    let pins = (pin_at(a), pin_at(b));
+    let pins = (pin_at(project, page, a), pin_at(project, page, b));
     let check = |bends: &[Point]| -> Vec<Overlap> {
         let mut pts = vec![a];
         pts.extend_from_slice(bends);
@@ -722,6 +733,36 @@ fn segment_hits_box(a: Point, b: Point, (lo, hi): (Point, Point)) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The route found already goes round the pin the plain route would pass: it stays.
+    #[test]
+    fn a_clean_detour_is_left_as_it_is() {
+        use novo_core::{Document, Pin, Placement, SymbolRole};
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("1")?;
+                tx.place_symbol(
+                    page,
+                    "test/coil",
+                    Placement::at(Point::new(160.0, 124.0)),
+                    vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 16.0)],
+                    SymbolRole::Unassigned,
+                )?;
+                Ok(page)
+            })
+            .unwrap();
+        let (a, b) = (Point::new(200.0, 116.0), Point::new(160.0, 160.0));
+        let (from, to) = (Some(Direction::Down), Some(Direction::Up));
+        let project = doc.project();
+        let foreign = foreign_pins(project, page, a, b);
+        let plain = route_through(a, from, &[], b, to);
+        assert!(through_pin(a, &plain, b, &foreign), "{plain:?}");
+        let found = plan_any_route(project, page, a, from, &[], b, to, &[], &[], &[]).unwrap();
+        assert!(!through_pin(a, &found, b, &foreign), "{found:?}");
+        let planned = plan_route(project, page, a, from, &[], b, to, &[], &[], &[]).unwrap();
+        assert_eq!(planned, found);
+    }
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)
