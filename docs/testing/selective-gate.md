@@ -85,7 +85,7 @@ scripts/qa-select.sh --files FILE --explain    # a list of file names, e.g. a PR
 
 The full gate does not run on pull requests. It runs:
 
-- every night at 03:00 UTC on main, in `.github/workflows/restructure-gate.yml` (job `G4 QA gate`; the artifact
+- every night on main (started at 21:05 UTC, fallback schedule 22:10), in `.github/workflows/restructure-gate.yml` (job `G4 QA gate`; the artifact
   `restructure-gate-qa` has `gate.md` with the sha, `timings.tsv` and the report, kept 14 days). GitHub's Linux runner
   has Xvfb and a software Vulkan driver, which is what the gate needs, so no GPU is required;
 - by hand: `scripts/gates/g4-qa-gate.sh --out DIR` (no `--select`), or Actions > Restructure gate > Run workflow;

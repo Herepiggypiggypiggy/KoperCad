@@ -52,7 +52,6 @@ const LIT_WIDTH: f32 = 4.5;
 /// A tripped device that would not come on, and the reason to show for it.
 struct Refused {
     id: DeviceId,
-    tag: String,
     text: String,
 }
 
@@ -913,6 +912,12 @@ impl LiveView {
         self.order.clear();
     }
 
+    /// What the card says about the last switch that would not come on.
+    #[cfg(test)]
+    pub(in crate::app) fn refused_text(&self) -> Option<&str> {
+        self.refused.as_ref().map(|r| r.text.as_str())
+    }
+
     /// Whether a push button is held down right now.
     #[cfg(test)]
     pub(super) fn hold_is_down(&self) -> bool {
@@ -1051,12 +1056,18 @@ fn operate_rows(
             })
             .inner;
         let tip = if op.momentary {
-            "Hold the mouse button down; it springs back when you let go"
+            "Hold the mouse button down; it springs back when you let go. Shift+click keeps it held"
         } else {
             "Click to switch; it stays until you click again"
         };
         let response = response.on_hover_text(tip);
-        if op.momentary {
+        let shift = ui.input(|i| i.modifiers.shift);
+        if op.momentary && shift {
+            // Latched, every contact together, until it is Shift+clicked again.
+            if response.clicked() {
+                *clicked = Some((op.symbol, 0, true));
+            }
+        } else if op.momentary {
             // `clicked` too: a tap inside one frame is never seen held.
             if response.is_pointer_button_down_on() || response.clicked() {
                 *pressed = Some((op.symbol, 0));
@@ -1065,6 +1076,12 @@ fn operate_rows(
             *clicked = Some((op.symbol, 0, true));
         }
     }
+}
+
+/// A click on a contact badge works every contact of the device, with Shift this one only.
+/// A pushbutton has one actuator, so Shift+click latches all of its contacts.
+pub(super) fn flips_every_contact(project: &Project, symbol: SymbolId, shift: bool) -> bool {
+    !shift || is_momentary(project, symbol)
 }
 
 /// The symbols that switch together with `symbol`: the ones drawn for the
@@ -2163,9 +2180,8 @@ impl NovoApp {
         }
         // Gone once the device is no longer tripped, by the breaker itself or by a defect.
         if let Some(r) = live.refused.as_ref().filter(|r| {
-            let trip = super::protect_live::trip_defect(&r.tag);
             let guard = live.protect.bench.guard(r.id);
-            live.defects.has(&trip) || guard.is_some_and(|g| g.tripped.is_some())
+            live.defects.trips(project, r.id) || guard.is_some_and(|g| g.tripped.is_some())
         }) {
             live_drafts.push(super::sim::flags::live_draft(
                 "switch_on",
@@ -2241,11 +2257,8 @@ impl NovoApp {
             .analysis(project, &solved.netlist, &solved.settled.poles)
             .clone();
         if live.recorder.open {
-            let currents: Vec<(SymbolId, f64)> = states
-                .motors
-                .keys()
-                .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
-                .collect();
+            let currents =
+                novo_sim::network::motor_currents(&analysis, states.motors.keys().copied());
             live.recorder
                 .rec
                 .sample(project, &solved.netlist, &solved.settled, &currents, dt);
@@ -2680,7 +2693,7 @@ impl NovoApp {
                         if self.wb.live.latched(project, badge.symbol) {
                             format!("{name} · latched, Shift+click to release")
                         } else {
-                            format!("{name} · hold to press")
+                            format!("{name} · hold to press\nShift+click keeps it held")
                         }
                     } else {
                         format!(
@@ -2714,7 +2727,8 @@ impl NovoApp {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
                         } else {
-                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                            let all = flips_every_contact(project, badge.symbol, shift);
+                            hands.clicked = Some((badge.symbol, badge.group, all));
                         }
                     }
                 });
@@ -3052,7 +3066,8 @@ impl NovoApp {
                         }
                     }
                 }
-                ui.horizontal(|ui| {
+                // Wrapped: a docked pane is narrower than the row with a timer counting (PW-B-211).
+                ui.horizontal_wrapped(|ui| {
                     if !badges.is_empty() {
                         let reset = ui
                             .small_button("Reset")
@@ -3419,7 +3434,11 @@ impl NovoApp {
         }
         if toggle_measure {
             self.wb.live.measure.on ^= true;
-            self.wb.live.measure.open_pending = self.wb.live.measure.on;
+            self.wb.live.measure.open_pending = if self.wb.live.measure.on {
+                crate::app::measure::OPEN_FRAMES
+            } else {
+                0
+            };
             if self.wb.live.measure.on {
                 self.put_tool_away();
             }
@@ -3612,7 +3631,12 @@ impl NovoApp {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
-            self.wb.live.press(doc.project(), symbol, group);
+            // A button latched by Shift+click is already down: a plain press changes nothing.
+            // It used to open the poles while the mouse was down, so a motor's release step
+            // ticked while the motor ran on (B7-1097).
+            if !self.wb.live.latched(doc.project(), symbol) {
+                self.wb.live.press(doc.project(), symbol, group);
+            }
         }
     }
 
@@ -3626,10 +3650,9 @@ impl NovoApp {
         let name = symbol_name(project, symbol);
         if let Some(id) = self.wb.live.tripped_guard(project, symbol) {
             self.wb.live.protect_reset(project, id);
-            let tag = project.device(id).map(|d| d.tag.to_string());
-            if let (Some(why), Some(tag)) = (self.wb.live.protect.refused.clone(), tag) {
+            if let Some(why) = self.wb.live.protect.refused.clone() {
                 let text = format!("{name} stays off. {why}");
-                self.wb.live.refused = Some(Refused { id, tag, text });
+                self.wb.live.refused = Some(Refused { id, text });
             }
             return true;
         }
@@ -3638,24 +3661,19 @@ impl NovoApp {
             .symbol(symbol)
             .and_then(|s| s.device())
             .and_then(|d| project.device(d));
-        let Some((id, tag)) = device.map(|d| (d.id, d.tag.to_string())) else {
+        let Some(id) = device.map(|d| d.id) else {
             return false;
         };
-        if !self
-            .wb
-            .live
-            .defects
-            .has(&super::protect_live::trip_defect(&tag))
-        {
+        if !self.wb.live.defects.trips(project, id) {
             return false;
         }
         // A lesson that hides the fault must not be told where it is.
         let text = if self.wb.live.defects.any_masked() {
             format!("{name} does not stay on")
         } else {
-            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+            format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
-        self.wb.live.refused = Some(Refused { id, tag, text });
+        self.wb.live.refused = Some(Refused { id, text });
         true
     }
 

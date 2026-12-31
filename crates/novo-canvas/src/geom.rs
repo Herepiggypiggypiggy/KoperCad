@@ -257,9 +257,166 @@ pub fn arc_points(center: Vec2, radius: f32, start: f32, sweep: f32, tolerance: 
         .collect()
 }
 
+std::thread_local! {
+    static PLAIN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For tests: on this thread, look through the changed boxes one by one, as
+/// a plain list, with no shortcut. The drawing must come out the same.
+#[doc(hidden)]
+pub fn use_plain_changed_boxes(on: bool) {
+    PLAIN.set(on);
+}
+
+pub(crate) fn plain_changed_boxes() -> bool {
+    PLAIN.get()
+}
+
+/// Side of one cell of [`ChangedBoxes`], in mm.
+const CELL: f32 = 16.0;
+/// A box spanning more cells than this is kept aside and looked at by every
+/// question.
+const MAX_CELLS: i64 = 64;
+
+/// The places of a drawing that changed, for the placing passes: each asks
+/// for every label "did anything near here change?". A new page with 10,000
+/// symbols reports 20,000 boxes, and looking through all of them for each of
+/// 10,000 notes took most of a second, so they are kept by grid cell.
+#[derive(Debug, Default)]
+pub(crate) struct ChangedBoxes {
+    boxes: Vec<Aabb>,
+    cells: std::collections::HashMap<(i32, i32), Vec<u32>>,
+    /// Boxes too large to enter cell by cell.
+    wide: Vec<u32>,
+}
+
+impl ChangedBoxes {
+    pub fn push(&mut self, b: Aabb) {
+        if b.is_empty() {
+            return;
+        }
+        let at = self.boxes.len() as u32;
+        self.boxes.push(b);
+        // A plain list is every box kept aside, where each question looks at it.
+        let span = if plain_changed_boxes() {
+            None
+        } else {
+            Self::span(&b, MAX_CELLS)
+        };
+        match span {
+            Some((xs, ys)) => {
+                for x in xs.0..=xs.1 {
+                    for y in ys.0..=ys.1 {
+                        self.cells.entry((x, y)).or_default().push(at);
+                    }
+                }
+            }
+            None => self.wide.push(at),
+        }
+    }
+
+    /// Whether any box intersects `area`.
+    pub fn touches(&self, area: &Aabb) -> bool {
+        let hit = |&i: &u32| self.boxes[i as usize].intersects(area);
+        // Cells are cheaper to walk than boxes, and a hit ends the walk.
+        let Some((xs, ys)) = Self::span(area, self.boxes.len() as i64) else {
+            return self.boxes.iter().any(|b| b.intersects(area));
+        };
+        self.wide.iter().any(hit)
+            || (xs.0..=xs.1).any(|x| {
+                (ys.0..=ys.1).any(|y| self.cells.get(&(x, y)).is_some_and(|c| c.iter().any(hit)))
+            })
+    }
+
+    /// The cells `b` covers, or `None` where they are more than `most`.
+    fn span(b: &Aabb, most: i64) -> Option<((i32, i32), (i32, i32))> {
+        let cell = |v: f32| (v / CELL).floor() as i32;
+        let xs = (cell(b.min.x), cell(b.max.x));
+        let ys = (cell(b.min.y), cell(b.max.y));
+        let count = |r: (i32, i32)| i64::from(r.1) - i64::from(r.0) + 1;
+        (count(xs).saturating_mul(count(ys)) <= most).then_some((xs, ys))
+    }
+}
+
+impl Extend<Aabb> for ChangedBoxes {
+    fn extend<I: IntoIterator<Item = Aabb>>(&mut self, boxes: I) {
+        for b in boxes {
+            self.push(b);
+        }
+    }
+}
+
+impl From<&[Aabb]> for ChangedBoxes {
+    fn from(boxes: &[Aabb]) -> Self {
+        let mut out = Self::default();
+        out.extend(boxes.iter().copied());
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Which boxes go into which cells decides only how fast the answers come, so the answers
+    /// cannot show it.
+    #[test]
+    fn changed_boxes_are_kept_by_the_cells_they_cover() {
+        let at = |w: f32, h: f32| Aabb::new(Vec2::ZERO, Vec2::new(w, h));
+        let cells = |b: Aabb| {
+            let mut boxes = ChangedBoxes::default();
+            boxes.push(b);
+            let mut keys: Vec<_> = boxes.cells.keys().copied().collect();
+            keys.sort_unstable();
+            (keys, boxes.wide.len())
+        };
+        assert_eq!(cells(at(20.0, 10.0)), (vec![(0, 0), (1, 0)], 0));
+        // 8 by 8 cells is the most that is entered, 9 by 8 is kept aside.
+        let (keys, wide) = cells(at(127.0, 127.0));
+        assert_eq!((keys.len(), wide), (64, 0));
+        assert_eq!(cells(at(128.0, 127.0)), (Vec::new(), 1));
+        let endless = Aabb::new(Vec2::splat(f32::NEG_INFINITY), Vec2::splat(f32::INFINITY));
+        assert_eq!(cells(endless), (Vec::new(), 1));
+        use_plain_changed_boxes(true);
+        let plain = cells(at(20.0, 10.0));
+        use_plain_changed_boxes(false);
+        assert_eq!(plain, (Vec::new(), 1));
+    }
+
+    #[test]
+    fn changed_boxes_answer_like_a_list_of_them() {
+        let mut seed = 7u32;
+        let mut next = move |span: f32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 8) as f32 / (1u32 << 24) as f32 * span
+        };
+        let mut boxed = |i: usize| {
+            let min = Vec2::new(next(600.0) - 300.0, next(600.0) - 300.0);
+            // Some larger than the cells walked, some flat.
+            let size = match i % 17 {
+                0 => Vec2::new(next(900.0), next(900.0)),
+                1 => Vec2::ZERO,
+                _ => Vec2::new(next(30.0), next(30.0)),
+            };
+            Aabb::new(min, min + size)
+        };
+        let mut list = vec![Aabb::EMPTY];
+        let mut boxes = ChangedBoxes::from(list.as_slice());
+        let mut hits = 0;
+        for i in 0..600 {
+            let area = if i == 599 { Aabb::EMPTY } else { boxed(i + 3) };
+            let expect = list.iter().any(|b| b.intersects(&area));
+            assert_eq!(boxes.touches(&area), expect, "{i}: {area:?}");
+            hits += usize::from(expect);
+            if i % 4 == 0 {
+                let b = boxed(i);
+                list.push(b);
+                boxes.push(b);
+            }
+        }
+        assert!(hits > 50 && hits < 550, "{hits}");
+    }
+
     use std::f32::consts::{FRAC_PI_2, PI};
 
     #[test]

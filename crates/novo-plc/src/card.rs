@@ -268,6 +268,14 @@ pub fn allocate(
         .collect()
 }
 
+/// The station and slot a device states, read as for a card.
+pub fn place(props: &Properties) -> (String, Option<u16>) {
+    (
+        text(props, STATION).unwrap_or_default(),
+        int(props, SLOT).and_then(|n| u16::try_from(n).ok()),
+    )
+}
+
 fn text(props: &Properties, key: &str) -> Option<String> {
     match props.get(key)? {
         Value::Text(t) if !t.trim().is_empty() => Some(t.trim().to_owned()),

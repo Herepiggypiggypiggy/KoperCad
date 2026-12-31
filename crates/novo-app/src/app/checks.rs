@@ -52,6 +52,8 @@ pub(super) struct CheckJob {
 /// Why the pill says "Checks off" during a lesson that keeps the checks quiet.
 pub(super) const CHECKS_OFF: &str =
     "This lesson keeps the design checks quiet, so nothing has been checked.";
+/// The button that ends the quiet in the Issues list.
+pub(super) const CHECKS_ON: &str = "Turn checks on";
 
 impl NovoApp {
     /// Problems marked where they are (DESIGN.md §5, principle 7): a
@@ -379,6 +381,14 @@ impl NovoApp {
     fn issues_list_rows(&mut self, ui: &mut egui::Ui) -> bool {
         self.recovered_note(ui);
         self.sync_flags();
+        if self.learn.quiet_checks() {
+            // No counts and no "No issues": nothing was looked at (CHW-221).
+            ui.label(CHECKS_OFF);
+            if ui.button(CHECKS_ON).clicked() {
+                self.learn.checks_asked = true;
+            }
+            return false;
+        }
         let mut summary = self.counted_summary();
         // Counting the plate's flags: the chips say what the Cabinet strip said (F30-4).
         if let Some(ids) = &self.wb.issue_ui.plate_only {
@@ -1104,12 +1114,20 @@ impl NovoApp {
         let order = jump_order(self.shown_problems());
         let n = order.len();
         if n == 0 {
-            self.message(Level::Info, "No problems on the drawing");
+            // With the checks off nothing was looked at, so "No problems" would be a claim.
+            self.message(
+                Level::Info,
+                if self.learn.quiet_checks() {
+                    CHECKS_OFF
+                } else {
+                    "No problems on the drawing"
+                },
+            );
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
             self.learn_command_failed(if forward {
                 "check.next_problem"
             } else {
-                "check.prev_problem"
+                "check.previous_problem"
             });
             return;
         }

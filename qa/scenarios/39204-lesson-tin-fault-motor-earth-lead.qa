@@ -87,9 +87,6 @@ wait 12
 shot 07-compare-after
 check_layout
 note step 8 repair
-# Measuring opened the terminal drawer: close it so the Defects card has room.
-click 1330 487
-wait 6
 expect "Repair it"
 shot 08-repair-card
 key ctrl+k
