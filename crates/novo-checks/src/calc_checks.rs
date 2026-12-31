@@ -508,6 +508,7 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let machine_rule = stated.is_none()
         && crate::standards::selected(project).contains(&crate::standards::StandardSet::Iec60204);
     let feeds = crate::feeding::Feeds::new(project, netlist);
+    let behind = overload_behind(project);
     for wire in project.wires() {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -559,44 +560,54 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
             _ => continue,
         };
-        // The current of a motor the wire feeds (from the one reading of it) goes before
-        // any switch at the other end; else a stated full-load current of a remote
-        // device. The smallest rated device on the net is the fallback.
-        let remote_flc = || {
-            let ends = [wire.from, wire.to].map(|end| {
-                let device = crate::plant::endpoint_device(project, end);
-                (end, device)
-            });
-            let remote = |d: DeviceId| crate::plant::device_distance_m(project, d).is_some();
-            let three_phase = supply == Supply::ThreePhase;
-            ends.iter()
-                .filter_map(|(end, device)| Some((end, (*device)?)))
-                .filter(|(end, d)| {
-                    project
-                        .device(*d)
-                        .is_some_and(|x| x.tag.letter_code().starts_with('M'))
-                        && (remote(*d) || is_winding(project, **end))
-                })
-                .find_map(|(_, d)| motor_current_on(project, d, voltage, three_phase))
-                .map(|(a, _)| a)
-                .or_else(|| {
-                    ends.iter()
-                        .filter_map(|(_, device)| *device)
-                        .filter(|d| remote(*d))
-                        .find_map(|d| device_number(project, d, "flc_a"))
-                })
+        // The current of a motor whose winding the wire ends on (from the one reading of it)
+        // goes before any switch at the other end; else a stated full-load current of a remote
+        // device. A motor's brake and sensor wires do not carry the motor current. The smallest
+        // rated device on the net is the fallback.
+        let ends =
+            [wire.from, wire.to].map(|end| (end, crate::plant::endpoint_device(project, end)));
+        let is_motor = |d: DeviceId| {
+            project
+                .device(d)
+                .is_some_and(|x| x.tag.letter_code().starts_with('M'))
         };
-        let current = number(&wire.properties, LOAD_CURRENT_A)
-            .or_else(remote_flc)
-            .or_else(|| {
-                netlist
-                    .devices_on_net(project, net)
-                    .into_iter()
-                    .filter(|d| !only_auxiliary_of_protector(project, netlist, net, *d))
-                    .filter_map(|d| crate::calc_checks::rating_a(project, d))
-                    .filter(|a| *a > 0.0)
-                    .min_by(f64::total_cmp)
-            });
+        let remote = |d: DeviceId| crate::plant::device_distance_m(project, d).is_some();
+        let three_phase = supply == Supply::ThreePhase;
+        let motor = ends
+            .iter()
+            .filter_map(|(end, device)| Some((end, (*device)?)))
+            .filter(|(end, d)| is_motor(*d) && is_winding(project, **end))
+            .find_map(|(_, d)| motor_current_on(project, d, voltage, three_phase))
+            .map(|(a, _)| a);
+        let typed_amps = number(&wire.properties, LOAD_CURRENT_A);
+        // A lead of one winding end of a six-lead star-delta motor carries the phase current,
+        // and the winding has two of them in series: 2 R I/√3, not √3 R I.
+        let share = behind.get(&wire.id).map_or(1.0, |(_, share)| *share);
+        let (current, supply) = match motor {
+            Some(amps) if typed_amps.is_none() && three_phase && share < 1.0 => {
+                (Some(amps * share), Supply::TwoWire)
+            }
+            _ => {
+                let remote_flc = || {
+                    motor.or_else(|| {
+                        ends.iter()
+                            .filter_map(|(_, device)| *device)
+                            .filter(|d| remote(*d) && !is_motor(*d))
+                            .find_map(|d| device_number(project, d, "flc_a"))
+                    })
+                };
+                let smallest = || {
+                    netlist
+                        .devices_on_net(project, net)
+                        .into_iter()
+                        .filter(|d| !only_auxiliary_of_protector(project, netlist, net, *d))
+                        .filter_map(|d| crate::calc_checks::rating_a(project, d))
+                        .filter(|a| *a > 0.0)
+                        .min_by(f64::total_cmp)
+                };
+                (typed_amps.or_else(remote_flc).or_else(smallest), supply)
+            }
+        };
         let Some(current) = current else { continue };
         let mut run = Run::new(length, section, current, supply, voltage);
         run.temperature_c = wire_insulation(project, wire).max_temperature();

@@ -128,8 +128,8 @@ manual = "a reading step: the learner reads the Overload row"
 id = "bigger"
 title = "A bigger motor"
 title_nl = "Een grotere motor"
-text = "Now the pump is replaced by a 4 kW motor: the same formula gives about 8.1 A. Close Calculations with Esc, select the same wire, type 8.1 in Load current A and press Enter."
-text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule geeft ongeveer 8,1 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.1 bij Load current A en druk op Enter."
+text = "Now the pump is replaced by a 4 kW motor: the same formula, with 0.89 as the efficiency of this size, gives about 8.1 A. Close Calculations with Esc, select the same wire, type 8.1 in Load current A and press Enter."
+text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule, met 0,89 als rendement van deze grootte, geeft ongeveer 8,1 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.1 bij Load current A en druk op Enter."
 how = [
   "Press Esc, click the wire, type 8.1 in Load current A and press Enter.",
 ]

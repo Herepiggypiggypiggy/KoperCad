@@ -568,3 +568,46 @@ fn a_one_phase_remote_motor_runs_on_its_plate_current() {
     let current = runs.iter().find(|r| r.device == ms.m1).unwrap().current_a;
     assert_eq!(current.map(|c| c.0), Some(9.5), "{runs:?}");
 }
+
+/// A 24 V sensor or brake wire on a motor carries its own current, not the motor's, however far
+/// away the motor is.
+#[test]
+fn a_motors_sensor_wire_does_not_carry_the_motor_current() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .transact("Sensor", |tx| {
+            tx.set_property(ms.m1, "power_kw", Some(15.0.into()))?;
+            tx.set_property(ms.m1, "distance_m", Some(200.0.into()))?;
+            let supply = tx.add_potential("24VS", PotentialKind::DcPositive)?;
+            tx.update::<Potential>(supply, |p| p.voltage = Some(24.0))?;
+            let page = tx.add_page("Sensor")?;
+            let pins = vec![Pin::new("T1", 0.0, 0.0), Pin::new("T2", 0.0, 8.0)];
+            let sensor = tx.place_symbol(
+                page,
+                "test/block",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins,
+                SymbolRole::Device {
+                    device: ms.m1,
+                    main: false,
+                },
+            )?;
+            let feed = tx.place_symbol(
+                page,
+                "test/block",
+                Placement::at(Point::new(0.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::PotentialFeed { potential: supply },
+            )?;
+            let wire = tx.connect(Endpoint::pin(feed, 0), Endpoint::pin(sensor, 0))?;
+            tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(0.75))?;
+            Ok(wire)
+        })
+        .unwrap()
+        .0;
+    let drops = of_kind(&doc, ProblemKind::VoltageDrop);
+    assert!(
+        !drops.iter().any(|p| p.at == vec![AnyId::Wire(wire)]),
+        "{drops:#?}"
+    );
+}
