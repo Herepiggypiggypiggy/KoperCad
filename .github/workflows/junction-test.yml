@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: The test, as written
         shell: pwsh
-        run: cargo test -p novo-cli --bin kopercad-cli userdata
+        run: cargo test -p novo-cli --lib userdata
       - name: With the guard taken out it must fail
         shell: pwsh
         run: |
@@ -21,6 +21,6 @@ jobs:
           $old = 'fs::symlink_metadata(path).is_ok_and(|m| m.is_dir())'
           if (-not $s.Contains($old)) { throw 'guard line not found' }
           $s.Replace($old, 'path.is_dir()') | Set-Content $p -NoNewline
-          cargo test -p novo-cli --bin kopercad-cli junction
+          cargo test -p novo-cli --lib junction
           if ($LASTEXITCODE -eq 0) { throw 'the test passed without the guard' }
           exit 0
