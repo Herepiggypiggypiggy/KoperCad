@@ -670,6 +670,30 @@ fn rows_above_35_mm2_judge_old_boards_and_beyond_the_table_is_said_not_judged() 
         of_kind(&check(&project), ProblemKind::UndersizedWire).len(),
         1
     );
+    // 95 mm² behind 100 or 125 A is simply thicker than needed: the 70 mm² row carries 125 A.
+    for amps in [100.0, 125.0] {
+        let (project, _) = breaker_with_wire("iec/protection/mcb_3p", amps, Some(95.0));
+        assert!(
+            of_kind(&check(&project), ProblemKind::UndersizedWire).is_empty(),
+            "95 mm² behind {amps} A"
+        );
+    }
+    // 42.4 mm² is judged with the 35 mm² row (IEC 60204-1): flagged behind 90 A, without the
+    // note that the row is ours; 50 mm² is judged with our row and says so.
+    let (project, _) = breaker_with_wire("iec/protection/mcb_3p", 90.0, Some(42.4));
+    let found = check(&project);
+    let thin = of_kind(&found, ProblemKind::UndersizedWire);
+    assert_eq!(thin.len(), 1, "{found:#?}");
+    assert!(
+        thin[0].message.contains("carries about 83 A"),
+        "{}",
+        thin[0].message
+    );
+    assert!(
+        !thin[0].message.contains("calculated by us"),
+        "{}",
+        thin[0].message
+    );
     // 95 mm² is beyond the table: an information line that it is not judged, never "fine".
     let (project, _) = breaker_with_wire("iec/protection/mcb_3p", 160.0, Some(95.0));
     let found = check(&project);

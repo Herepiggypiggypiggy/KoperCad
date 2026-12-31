@@ -585,6 +585,9 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// The first row of [`AMPACITY_B2`] that is our own calculation and not a value of IEC 60204-1.
+const FIRST_OWN_ROW_MM2: f64 = 50.0;
+
 /// Current-carrying capacity of copper conductors with PVC insulation, in
 /// amperes, by cross-section in mm²: IEC 60204-1 (Table 6), installation
 /// method B2 (cable in conduit or a wiring duct, the usual case in a
@@ -713,7 +716,12 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
                 };
                 let Some(mm2) = section(wire) else { continue };
                 let Some(amps) = ampacity(mm2) else {
-                    // Above the last row of the table: not judged, and said so.
+                    // Above the last row of the table: not judged, and said so, but only when the
+                    // rating is above what the last row carries (a thicker wire than needed is
+                    // fine behind a device the last row already carries).
+                    if rated <= AMPACITY_B2[AMPACITY_B2.len() - 1].1 + EPS {
+                        continue;
+                    }
                     let entry = beyond.entry(device).or_default();
                     entry.0.insert(symbol.id);
                     entry.1.insert(wire.id);
@@ -775,7 +783,8 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         );
         // A supply net (L+, L1) can hold many wires: count them rather
         // than leave the reader to guess from the marks.
-        let ours = if thinnest > 35.0 + EPS {
+        // The row that judged the wire: the largest listed section not above it.
+        let ours = if thinnest >= FIRST_OWN_ROW_MM2 - EPS {
             "; the rows above 35 mm² are calculated by us, not IEC 60204-1 values"
         } else {
             ""
