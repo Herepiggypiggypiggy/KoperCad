@@ -311,3 +311,18 @@ fn a_held_button_restarts_no_pump() {
         }
     }
 }
+
+/// PW-A-095: the lamp ready contact, the run command of the plant control and
+/// the reactor stand at `+FLD`, so the device list must not call them cabinet parts.
+#[test]
+fn switches_and_the_reactor_in_the_field_are_said_to_be_there() {
+    let (got, _) = plant(2, true);
+    let blocks: Vec<&str> = got.texts.devices.split("[[device]]").collect();
+    for tag in ["+FLD-B3\"", "+FLD-B20\"", "+FLD-E"] {
+        let block = blocks.iter().find(|b| b.contains(tag)).expect(tag);
+        assert!(
+            block.contains("\"mounting_site\" = \"field\""),
+            "{tag}: {block}"
+        );
+    }
+}
