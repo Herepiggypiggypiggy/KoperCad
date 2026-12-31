@@ -283,7 +283,7 @@ impl Report for CutList {
             summary.push(
                 vec![
                     Cell::text(&title),
-                    Cell::Int(group.len() as i64),
+                    Cell::Int(group.iter().map(|w| i64::from(w.pieces)).sum()),
                     Cell::Number((total / 1000.0 * 100.0).round() / 100.0),
                 ],
                 Vec::new(),
@@ -294,7 +294,8 @@ impl Report for CutList {
         let mut sections = Vec::new();
         if !tables.is_empty() {
             // The same wires as wire production, so the same count.
-            summary.title = CUT_LIST_COUNT_TITLE.replace("{n}", &wires.len().to_string());
+            let pieces: u32 = wires.iter().map(|w| w.pieces).sum();
+            summary.title = CUT_LIST_COUNT_TITLE.replace("{n}", &pieces.to_string());
             sections.push(summary);
             sections.extend(tables);
         }

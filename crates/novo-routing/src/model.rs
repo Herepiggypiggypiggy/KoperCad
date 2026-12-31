@@ -1756,13 +1756,24 @@ fn plan_structures(
     out: &mut Routed,
 ) {
     for (structure, jobs) in jobs {
-        let p = plan_constrained(
-            &network(project, structure).with_way_round(rules.way_round),
-            &jobs,
-            rules,
-            avoid,
-            keep,
-        );
+        let net = network(project, structure).with_way_round(rules.way_round);
+        // A cable too thick for a wiring duct (the parallel supply of a large board) runs in the cable
+        // compartment beside the ducts: it takes the same way for length and bends but no room in
+        // a duct, so it is planned apart and its duct problems are left out (a planning choice).
+        let thick = crate::plan::too_thick_for_a_duct(&jobs);
+        let (apart, jobs): (Vec<Job>, Vec<Job>) =
+            jobs.into_iter().partition(|j| thick.contains(&j.id));
+        let mut p = plan_constrained(&net, &jobs, rules, avoid, keep);
+        if !apart.is_empty() {
+            let q = plan_constrained(&net, &apart, rules, avoid, keep);
+            p.routes.extend(q.routes);
+            p.problems.extend(q.problems.into_iter().filter(|x| {
+                !matches!(
+                    x,
+                    crate::Problem::OverfullDuct { .. } | crate::Problem::UnsizedDuct { .. }
+                )
+            }));
+        }
         let weak_spec = project
             .get::<novo_core::Structure>(structure)
             .is_some_and(|s| {

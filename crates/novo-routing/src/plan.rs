@@ -81,6 +81,20 @@ fn wire_area(job: &Job) -> (f64, bool) {
     }
 }
 
+/// Outer diameter above which a wire or a group of cables in parallel runs in the cable
+/// compartment beside the ducts, not in a wiring duct, mm (a planning figure: a wiring duct is
+/// 30 to 60 mm wide and one wire of 20 mm or more would take most of it).
+pub const CABLE_COMPARTMENT_MM: f64 = 20.0;
+
+/// The jobs thicker than [`CABLE_COMPARTMENT_MM`]: the supply of a large board, several cables in
+/// parallel counted as one wire of their summed area.
+pub(crate) fn too_thick_for_a_duct(jobs: &[Job]) -> Vec<u64> {
+    jobs.iter()
+        .filter(|j| j.diameter_mm.is_some_and(|d| d > CABLE_COMPARTMENT_MM))
+        .map(|j| j.id)
+        .collect()
+}
+
 /// Routes all jobs, longest direct distance first (then job id), so the long
 /// wires get the short paths and the fill steers the later ones. The result
 /// does not depend on the order the jobs are given in, except that routes

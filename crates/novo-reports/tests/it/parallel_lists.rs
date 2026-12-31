@@ -246,7 +246,7 @@ fn overfull(doc: &Document) -> bool {
 }
 
 #[test]
-fn the_check_for_full_ducts_counts_every_cable_of_a_run_in_parallel() {
+fn cables_in_parallel_too_thick_for_a_duct_run_beside_it_and_do_not_fill_it() {
     // The duct is 50 x 60 mm with half of it allowed: 1500 mm2. Find the wire size whose wires fill it
     // between a third and all of it, so that one cable of each passes and three of each do not.
     let mut doc = cabinet();
@@ -267,8 +267,10 @@ fn the_check_for_full_ducts_counts_every_cable_of_a_run_in_parallel() {
     set_all(&mut doc, section, 1);
     assert!(!overfull(&doc), "one cable of each fits at {section} mm2");
     set_all(&mut doc, section, 3);
+    // Three cables of 150 mm2 side by side are one wire of 26 mm: no wiring duct, so they run in
+    // the cable compartment beside it and take no room in the duct.
     assert!(
-        overfull(&doc),
-        "three cables of each do not fit at {section} mm2"
+        !overfull(&doc),
+        "three cables of each at {section} mm2 run beside the duct"
     );
 }

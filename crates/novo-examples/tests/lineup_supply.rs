@@ -416,3 +416,40 @@ fn the_parallel_count_reads_whole_numbers_and_floats() {
     p.insert("parallel".into(), Value::Text("3".into()));
     assert_eq!(parallel_count(&p), 1);
 }
+
+#[test]
+fn the_parallel_supply_takes_no_room_in_any_duct() {
+    // 40 x 7.5 kW: a 630 A supply of three cables, each too thick together for any wiring duct.
+    let (_, doc) = built(40);
+    let p = doc.project();
+    let thick: Vec<u64> = p
+        .wires()
+        .filter(|w| novo_core::parallel_count(&w.properties) > 1)
+        .map(|w| w.id.raw())
+        .collect();
+    assert!(!thick.is_empty());
+    let routed = novo_routing::model::route_connections(
+        p,
+        &novo_routing::model::wire_connections(p),
+        &novo_routing::Rules::default(),
+    );
+    for id in &thick {
+        assert!(routed.routes.contains_key(id), "supply wire {id} is routed");
+    }
+    for (_, plan) in &routed.plans {
+        for fill in &plan.fill {
+            assert!(
+                fill.jobs.iter().all(|j| !thick.contains(j)),
+                "duct {} carries a supply cable",
+                fill.duct
+            );
+        }
+        assert!(
+            plan.problems
+                .iter()
+                .all(|x| !matches!(x, novo_routing::Problem::OverfullDuct { .. })),
+            "{:?}",
+            plan.problems
+        );
+    }
+}

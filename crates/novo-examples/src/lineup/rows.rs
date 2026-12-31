@@ -425,7 +425,15 @@ pub(super) const MAIN_SWITCH_A: [u32; 10] =
 /// list, the bill, the cable entry, the voltage drop, the cable rating and the fault-current
 /// calculation read it: each cable carries its part of the current); the length stays that of one run.
 pub(super) fn parallel_cables(rated_a: u32) -> u32 {
-    rated_a.div_ceil(300).max(2)
+    // The cables bunched together carry less each (IEC 60364-5-52 grouping factor): the count is
+    // the smallest whose derated total reaches the rating. The 300 A of one cable is a planning
+    // figure: the built-in table stops at 120 mm2.
+    (2..=MAX_PARALLEL_CABLES + 1)
+        .find(|n| {
+            f64::from(*n) * novo_checks::calc::cable::grouping_factor(*n) * 300.0 + 0.5
+                >= f64::from(rated_a)
+        })
+        .unwrap_or(MAX_PARALLEL_CABLES + 1)
 }
 
 /// Most cables in parallel the planning ladder uses; a switch that needs more is fed by busbar
@@ -433,7 +441,9 @@ pub(super) fn parallel_cables(rated_a: u32) -> u32 {
 pub(super) const MAX_PARALLEL_CABLES: u32 = 4;
 
 /// Busbar trunking articles by the rated current of the main switch (planning choices).
-const TRUNKING: [(u32, &str); 6] = [
+const TRUNKING: [(u32, &str); 8] = [
+    (800, "BUSDUCT-800A"),
+    (1000, "BUSDUCT-1000A"),
     (1250, "BUSDUCT-1250A"),
     (1600, "BUSDUCT-1600A"),
     (2000, "BUSDUCT-2000A"),
