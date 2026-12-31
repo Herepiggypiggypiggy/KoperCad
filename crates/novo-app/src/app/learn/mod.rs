@@ -339,6 +339,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "macro.place",
     "macro.place_button",
     "macro.save_confirm",
+    "macros.editor_list",
     "macros.export",
     "macros.place_search",
     "macros.window",
@@ -533,6 +534,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) lang: Lang,
     progress: Progress,
     progress_path: Option<PathBuf>,
+    /// Where certificates go instead of beside the projects (tests).
+    pub(in crate::app) certificate_dir: Option<PathBuf>,
+    /// What the last certificate press came to, shown on the progress page.
+    pub(in crate::app) certificate_line: Option<String>,
     user_dir: Option<PathBuf>,
     /// The lesson being done, and the id of its entry.
     pub(in crate::app) run: Option<Run>,
@@ -582,6 +587,12 @@ pub(crate) struct LearnState {
     /// The first answer given to each prediction step of this run, by lesson and step: a
     /// second answer never counts as a right first one.
     first_answers: BTreeMap<(String, String), usize>,
+    /// The review page is open in the Learn space.
+    pub(in crate::app) review_open: bool,
+    /// The progress page is open.
+    pub(in crate::app) progress_open: bool,
+    /// The review question answered and still on screen: lesson, step and the option chosen.
+    pub(in crate::app) review_answer: Option<(String, String, usize)>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
     /// repaired fault is not planted again on the next frame.
     pub(in crate::app) planted: Option<(String, usize)>,
@@ -721,6 +732,8 @@ impl LearnState {
             lang: Lang::En,
             progress: Progress::default(),
             progress_path: None,
+            certificate_dir: None,
+            certificate_line: None,
             user_dir: None,
             run: None,
             hidden: false,
@@ -745,6 +758,9 @@ impl LearnState {
             helped: false,
             predicted: None,
             first_answers: BTreeMap::new(),
+            review_open: false,
+            progress_open: false,
+            review_answer: None,
             planted: None,
             planted_any: false,
             faults_were_active: false,
@@ -893,6 +909,48 @@ impl LearnState {
 
     pub(in crate::app) fn progress(&self) -> &Progress {
         &self.progress
+    }
+
+    pub(in crate::app) fn set_certificate_name(&mut self, name: &str) {
+        name.clone_into(&mut self.progress.certificate_name);
+        self.save();
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn miss_for_test(&mut self, lesson: &str, step: &str, due: &str) {
+        self.progress.miss(lesson, step, due);
+    }
+
+    /// Marks a lesson completed, as the last step's Next does.
+    #[cfg(test)]
+    pub(in crate::app) fn complete_for_test(&mut self, lesson: &str) {
+        self.skip_through_for_test(lesson);
+        // As if every step was done, not skipped.
+        if let Some(done) = self.progress.lessons.get_mut(lesson) {
+            done.skipped.clear();
+            done.unskipped = Some(true);
+        }
+    }
+
+    /// Skips through every step of a lesson.
+    #[cfg(test)]
+    pub(in crate::app) fn skip_through_for_test(&mut self, lesson: &str) {
+        let lesson = self.catalog.get(lesson).expect("lesson").lesson.clone();
+        let mut run = self.progress.run_for(lesson);
+        while run.skip() {}
+        self.progress.record(&run, &today());
+    }
+
+    /// An answer given on the review page.
+    pub(in crate::app) fn review(
+        &mut self,
+        lesson: &str,
+        step: &str,
+        right: bool,
+        after: impl Fn(u32) -> String,
+    ) {
+        self.progress.reviewed(lesson, step, right, after);
+        self.save();
     }
 
     pub(in crate::app) fn reset_progress(&mut self) {
@@ -1067,7 +1125,12 @@ impl LearnState {
     /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
     /// the level being worked on, else [`Self::offered`].
     pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
-        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+        // A finished card is still the running lesson, and there is nothing of it to continue.
+        let under_way = self
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() != novo_learn::Phase::Finished);
+        if under_way && let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
             return Some(e.clone());
         }
         // The lesson left part way, before the next one of any level (walk batch 51).
@@ -1076,10 +1139,7 @@ impl LearnState {
             .last
             .as_deref()
             .and_then(|id| self.catalog.get(id))
-            && matches!(
-                self.progress.standing(&e.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+            && self.progress.part_way(&e.lesson)
         {
             return Some(e.clone());
         }
@@ -1090,11 +1150,7 @@ impl LearnState {
 
     /// Whether the offered lesson was begun: on the card, or left part way.
     pub(in crate::app) fn offer_begun(&self, entry: &Entry) -> bool {
-        self.running() == Some(entry.lesson.id.as_str())
-            || matches!(
-                self.progress.standing(&entry.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+        self.running() == Some(entry.lesson.id.as_str()) || self.progress.part_way(&entry.lesson)
     }
 
     /// The word on a Continue button: it names the lesson it resumes, so that a press next to
@@ -1256,11 +1312,16 @@ fn example_project() -> Option<Project> {
 }
 
 /// Today as `YYYY-MM-DD` (UTC), for the progress file.
-fn today() -> String {
+pub(in crate::app) fn today() -> String {
+    date_in(0)
+}
+
+/// The date `days` from today.
+pub(in crate::app) fn date_in(days: u32) -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    civil_date((secs / 86_400) as i64)
+    civil_date((secs / 86_400) as i64 + i64::from(days))
 }
 
 /// The date `days` after 1970-01-01, proleptic Gregorian.
@@ -2025,11 +2086,23 @@ impl NovoApp {
         if choice >= predict.options.len() {
             return Err("there is no such option".into());
         }
+        let key = (run.lesson().id.clone(), step.id.clone());
+        let right = choice == predict.answer;
+        let first = !self.learn.first_answers.contains_key(&key);
         self.learn
             .first_answers
-            .entry((run.lesson().id.clone(), step.id.clone()))
+            .entry(key.clone())
             .or_insert(choice);
-        self.learn.predicted = Some((run.lesson().id.clone(), step.id.clone(), choice));
+        self.learn.predicted = Some((key.0.clone(), key.1.clone(), choice));
+        if first {
+            if right {
+                self.learn.progress.forget_missed(&key.0, &key.1);
+            } else {
+                let due = date_in(novo_learn::REVIEW_DAYS[0]);
+                self.learn.progress.miss(&key.0, &key.1, &due);
+            }
+            self.learn.save();
+        }
         Ok(())
     }
 
@@ -2440,10 +2513,7 @@ impl NovoApp {
 
     /// The saved drawing of a lesson that is part way, to open in place of its sample.
     fn learn_saved_drawing(&self, lesson: &novo_learn::Lesson) -> Option<Project> {
-        if !matches!(
-            self.learn.progress.standing(lesson),
-            novo_learn::Standing::InProgress { .. }
-        ) {
+        if !self.learn.progress.part_way(lesson) {
             return None;
         }
         let text = std::fs::read_to_string(self.learn.drawing_path(&lesson.id)?).ok()?;
@@ -2519,7 +2589,9 @@ impl NovoApp {
     /// by the lesson's, and what was open belonged to it.
     pub(in crate::app) fn reset_workspace_for_lesson(&mut self) {
         self.wb.sheet_windows = Default::default();
+        let recipes = self.take_edited_recipes();
         self.wb.interop = Default::default();
+        self.wb.interop.describe = recipes;
         self.wb.shell = Default::default();
         self.wb.changes_ui = Default::default();
         self.wb.parts_ui = Default::default();
@@ -2963,6 +3035,19 @@ impl NovoApp {
         self.learn.first_answers.clear();
     }
 
+    /// Keeps the learner's note on the open step, in the progress file.
+    pub(in crate::app) fn learn_set_note(&mut self, text: &str) {
+        let Some(run) = self.learn.run.as_ref() else {
+            return;
+        };
+        let Some(step) = run.step() else {
+            return;
+        };
+        let (lesson, step) = (run.lesson().id.clone(), step.id.clone());
+        self.learn.progress.set_note(&lesson, &step, text);
+        self.learn.save();
+    }
+
     /// The card's Hint: opens the next hint of the open step.
     pub(in crate::app) fn learn_open_hint(&mut self) {
         let Some(step) = self.learn.run.as_ref().and_then(|r| r.step()) else {
@@ -2974,6 +3059,15 @@ impl NovoApp {
             self.learn.hints_shown = 0;
         }
         self.learn.hints_shown = (self.learn.hints_shown + 1).min(total);
+    }
+
+    /// "Do it for me" did something: the card says so, and the run does not count for a
+    /// certificate.
+    fn learn_mark_helped(&mut self) {
+        self.learn.helped = true;
+        if let Some(run) = self.learn.run.as_mut() {
+            run.mark_helped();
+        }
     }
 
     /// The card's Skip: does the step for the learner when its `solve` is
@@ -3000,7 +3094,7 @@ impl NovoApp {
         if let Some(hand) = here.clone().and_then(|h| hand::Hand::for_step(&ops, h)) {
             self.learn.hand = Some(hand);
             self.learn.stuck_on = here;
-            self.learn.helped = true;
+            self.learn_mark_helped();
             ctx.request_repaint();
             return;
         }
@@ -3031,7 +3125,7 @@ impl NovoApp {
             }
         }
         if applied {
-            self.learn.helped = true;
+            self.learn_mark_helped();
             self.learn_step(ctx);
         }
         // The step may have ticked and moved on already: never press on into the next one.
@@ -3154,6 +3248,79 @@ impl NovoApp {
             .skip(1)
             .find(|e| learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed)
             .map(|e| e.lesson.id.clone())
+    }
+
+    /// Where a lesson's course is: the level and the course the learner last had selected, else
+    /// the first holding it (a level's capstone or self-check has no course), else the course
+    /// an add-on brings, which stands in no level.
+    pub(in crate::app) fn learn_course_of(&self, id: &str) -> Option<CourseAt> {
+        let learn = &self.learn;
+        let holds = |course: &novo_learn::Course| {
+            course
+                .path
+                .as_deref()
+                .and_then(|wanted| learn.catalog.paths.iter().find(|p| p.id == wanted))
+                .is_some_and(|path| {
+                    learn
+                        .catalog
+                        .path_lessons(path, learn.show_drafts)
+                        .any(|e| e.lesson.id == id)
+                })
+        };
+        let mut first = None;
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                if !holds(course) {
+                    continue;
+                }
+                let found = CourseAt::Level(programme.id.clone(), Some(i));
+                if learn.programme.as_deref() == Some(programme.id.as_str())
+                    && learn.space_sel == Some(i)
+                {
+                    return Some(found);
+                }
+                first.get_or_insert(found);
+            }
+        }
+        first
+            .or_else(|| {
+                learn
+                    .catalog
+                    .programmes
+                    .iter()
+                    .find(|p| p.capstone.iter().chain(&p.selfcheck).any(|l| l == id))
+                    .map(|p| CourseAt::Level(p.id.clone(), None))
+            })
+            .or_else(|| {
+                // Only a lesson that did not ship with the program: the shipped reading paths
+                // outside the levels are not courses.
+                let shipped = format!("{id}/lesson.toml");
+                if EMBEDDED_LESSONS.iter().any(|(key, _)| *key == shipped) {
+                    return None;
+                }
+                let path = learn.catalog.paths.iter().find(|path| {
+                    learn
+                        .catalog
+                        .path_lessons(path, learn.show_drafts)
+                        .any(|e| e.lesson.id == id)
+                })?;
+                Some(CourseAt::Path(path.id.clone()))
+            })
+    }
+
+    /// The finished card's "Course overview": the level page with that course selected.
+    pub(in crate::app) fn learn_overview(&mut self) {
+        let Some(id) = self.learn.running().map(str::to_owned) else {
+            return;
+        };
+        match self.learn_course_of(&id) {
+            Some(CourseAt::Level(programme, course)) => {
+                self.open_learn_level(&programme);
+                self.learn.space_sel = course;
+            }
+            Some(CourseAt::Path(path)) => self.open_learn_path(&path),
+            None => {}
+        }
     }
 
     /// Back, Skip and Next, from the card or the commands.
@@ -3360,6 +3527,11 @@ impl NovoApp {
             self.message(Level::Info, "No lesson is open. Start one from Learn.");
             return;
         }
+        // My progress and Review would stay on top of what is asked for.
+        if id == "help.learn" {
+            self.learn.review_open = false;
+            self.learn.progress_open = false;
+        }
         match id {
             "help.learn" => match argument.map(str::trim).filter(|a| !a.is_empty()) {
                 Some(words) => match self.learn_best_match(words) {
@@ -3490,6 +3662,14 @@ pub(crate) enum Move {
     Next,
     Back,
     Skip,
+}
+
+/// The course a lesson leads back to when it is finished.
+pub(in crate::app) enum CourseAt {
+    /// A level page, with one of its courses selected.
+    Level(String, Option<usize>),
+    /// The page of a course that stands in no level.
+    Path(String),
 }
 
 /// The block of a project's add-on data that says which lesson the drawing belongs to.
