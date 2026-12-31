@@ -211,12 +211,12 @@ Het relais **-F2** staat nog uit en zijn bimetaal is nog warm: het reset pas na 
 """
 how = [
   "Press {key:view.command_palette}, type **protective devices**, press Enter, click the title of the card if it is folded, and press **x60** to run the protection clock faster.",
-  "Wait some seconds, then click the Defects card title if it is folded and press Repair next to Tripped -F2. If it stays, wait and press again.",
+  "Wait some seconds, then click the Defects card title if it is folded and press Reset next to Tripped -F2. If it stays, wait and press again.",
   "On the Control circuit page hold the badge of **-S1**, then let go.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **protective devices**, druk op Enter, klik op de titel van de kaart als die dichtgevouwen is, en kies **x60** om de klok van de beveiliging sneller te laten lopen.",
-  "Wacht enkele seconden klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Repair naast Tripped -F2. Blijft het staan, wacht en druk nog eens.",
+  "Wacht enkele seconden en klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Reset naast Tripped -F2. Blijft het staan, wacht en druk nog eens.",
   "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
 ]
 hints = ["A push button reacts to a held press; a quick click does nothing."]

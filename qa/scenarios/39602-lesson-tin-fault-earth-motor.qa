@@ -178,6 +178,12 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
+# The How list sits under the fold of the squeezed card: scroll it into view.
+scroll_text "Run the pump again" -200
+wait 12
+shot 10-run-how
+scroll_text "Run the pump again" 200
+wait 8
 try click_text "Defects and walk-throughs"
 wait 8
 key ctrl+k
@@ -194,7 +200,7 @@ click_text "x60" Button
 wait_s 25
 try click_text "Defects and walk-throughs"
 wait 12
-click_text "Repair" Button
+click_text "Reset" Button
 wait 20
 key ctrl+k
 wait 4

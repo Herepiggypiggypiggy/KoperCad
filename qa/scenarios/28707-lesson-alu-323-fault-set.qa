@@ -144,18 +144,42 @@ wait 24
 note step 14 inject-earth
 expect "Put the earth fault in"
 shot 14-inject-earth-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 10
+pick_entry defects.kind "Earth fault at a pin"
+pick_entry defects.pin_device "-S1"
+pick_entry defects.pin "13"
+click_anchor defects.inject
+wait 15
 shot 14-inject-earth-after
 check_layout
 wait 90
 note step 15 repair-earth
 expect "Repair the defect"
 shot 15-repair-earth-card
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
+# The How list sits under the fold of the squeezed card: scroll it into view.
+scroll_text "Repair the defect" -200
+wait 12
+shot 15-repair-earth-how
+scroll_text "Repair the defect" 200
+wait 8
+# The rows under In the plant now: the one of the tripped breaker says Reset.
+scroll_text "Defects and walk-throughs" -130
+wait 12
+shot 15-repair-earth-rows
+scroll_text "Defects and walk-throughs" 130
+wait 8
+try ensure_visible "Inject a defect" "Defects and walk-throughs"
+wait 12
+shot 15-repair-earth-rows-by-hand
+click_anchor defects.repair
+wait 15
+click_text "Reset" Button
+wait 15
 shot 15-repair-earth-after
 check_layout
 wait 90

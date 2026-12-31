@@ -150,12 +150,12 @@ text_nl = """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
   "The card names no row for a hidden fault. In the Defects card type the tag of the device you found in the Faulty device box (the earth colour begins at the start button, so -S1) and press Repair this device under it.",
-  "The short circuit also tripped the breaker -F3, and the card lists that as a row of its own: press Repair next to it so the circuit is whole again.",
+  "The short circuit also tripped the breaker -F3, and the card lists that as a row of its own: press Reset next to it so the circuit is whole again.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
   "De kaart toont geen rij voor een verborgen fout. Typ in de Defects-kaart in het vak Faulty device de tag van het apparaat dat je vond (de aardkleur begint bij de startknop, dus -S1), en druk eronder op Repair this device.",
-  "De kortsluiting heeft ook de automaat -F3 laten uitschakelen en de kaart toont die als eigen rij: druk ernaast op Repair zodat het schema weer heel is.",
+  "De kortsluiting heeft ook de automaat -F3 laten uitschakelen en de kaart toont die als eigen rij: druk ernaast op Reset zodat het schema weer heel is.",
 ]
 hints = [
   "The card shows no row for a hidden fault. The device is the one where the earth colour begins: the start button -S1.",
