@@ -122,7 +122,7 @@ impl Report for SpareCapacity {
                 let (total, free) = (rows.len(), rows.iter().filter(|r| r.spare).count());
                 s.push(
                     vec![
-                        Cell::Text(format!("Strip {}", strip.tag)),
+                        Cell::Text(format!("Terminal strip {}", strip.tag)),
                         Cell::Text(format!("{total} terminals")),
                         Cell::Int((total - free) as i64),
                         Cell::Int(free as i64),

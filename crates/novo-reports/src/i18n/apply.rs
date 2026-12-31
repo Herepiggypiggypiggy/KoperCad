@@ -439,7 +439,7 @@ pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{tag} (outside diameter {od} mm) does not fit {name} ({size})",
     "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})",
     "{tag} is shielded but {name} is not an EMC gland",
-    "Strip {tag}",
+    "Terminal strip {tag}",
     "{x} mm from left, {y} mm from top",
     "{x} mm from left, {y} mm from top to the centre",
     "{x} mm from left, {y} mm from back to the centre",

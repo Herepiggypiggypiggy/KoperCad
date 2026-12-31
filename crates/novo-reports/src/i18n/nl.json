@@ -30,7 +30,7 @@
     "{tag} (outside diameter {od} mm) does not fit {name} ({size})": "{tag} (buitendiameter {od} mm) past niet in {name} ({size})",
     "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})": "{tag} (buitendiameter {od} mm, geschat) past niet in {name} ({size})",
     "{tag} is shielded but {name} is not an EMC gland": "{tag} is afgeschermd maar {name} is geen EMC-wartel",
-    "Strip {tag}": "Klemmenstrook {tag}",
+    "Terminal strip {tag}": "Klemmenstrook {tag}",
     "own rule": "eigen regel",
     "Lifting": "Hijsen",
     "Devices' centre of weight": "Zwaartepunt van de apparaten",

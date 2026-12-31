@@ -144,7 +144,7 @@ fn section(
         };
         for (j, other) in list.iter().enumerate() {
             if i != j
-                && places[j].0 == place
+                && same_figures(&places[j].0, &place)
                 && place != [Cell::Empty, Cell::Empty, Cell::Empty]
                 && wall(e) == wall(other)
                 && (wall(e).is_some()
@@ -252,6 +252,18 @@ fn section(
         s.push(cells, vec![]);
     }
     Some(s)
+}
+
+/// Whether two rows show one place. A stated depth and the same figure assumed are one place.
+fn same_figures(a: &[Cell; 3], b: &[Cell; 3]) -> bool {
+    let figure = |c: &Cell| match c {
+        Cell::Text(t) => t
+            .strip_suffix(" (middle)")
+            .and_then(|n| n.parse::<f64>().ok()),
+        Cell::Number(n) => Some(*n),
+        _ => None,
+    };
+    a.iter().map(figure).eq(b.iter().map(figure))
 }
 
 /// "From back mm": the figure itself says when it is the middle of the cabinet, since the note
