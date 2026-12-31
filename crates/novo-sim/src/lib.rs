@@ -355,18 +355,60 @@ fn drive_designation(project: &Project, symbol: &novo_core::SymbolInstance) -> O
     Some(designation.rsplit_once(':')?.0.to_owned())
 }
 
+/// The drives of a drawing by short tag, and the terminals that could name a run input: found
+/// once, so each drive does not search the whole project again.
+struct DriveNames {
+    /// Each drive's designation.
+    drives: std::collections::BTreeMap<novo_core::SymbolId, String>,
+    /// The designations carried by one short tag (`U21`).
+    tags: std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// Each terminal's symbol and designation.
+    terminals: std::collections::BTreeMap<novo_core::SymbolId, String>,
+}
+
+impl DriveNames {
+    fn new(project: &Project) -> Self {
+        let mut names = Self {
+            drives: Default::default(),
+            tags: Default::default(),
+            terminals: Default::default(),
+        };
+        for s in project.symbols() {
+            let Some(full) = drive_designation(project, s) else {
+                continue;
+            };
+            if let Some((_, tag)) = full.rsplit_once('-') {
+                names
+                    .tags
+                    .entry(tag.to_owned())
+                    .or_default()
+                    .insert(full.clone());
+            }
+            names.drives.insert(s.id, full);
+        }
+        if !names.drives.is_empty() {
+            for s in project.symbols() {
+                if matches!(s.role, novo_core::SymbolRole::Terminal { .. })
+                    && let Some(d) = project.pin_designation(novo_core::PinRef::new(s.id, 0))
+                {
+                    names.terminals.insert(s.id, d);
+                }
+            }
+        }
+        names
+    }
+}
+
 /// The nets on which a drawing names the run inputs of the drive `symbol` (`U1:DI1`, `U1:FWD`
 /// or `U1:REV` for a drive tagged `-U1`), and whether the drawing leaves open which drive is
 /// meant: two drives share the short tag, and only the plain name is drawn.
 fn run_command_nets(
     project: &Project,
     netlist: &Netlist,
+    names: &DriveNames,
     symbol: novo_core::SymbolId,
 ) -> (Vec<usize>, bool) {
-    let Some(full) = project
-        .symbol(symbol)
-        .and_then(|s| drive_designation(project, s))
-    else {
+    let Some(full) = names.drives.get(&symbol) else {
         return (Vec::new(), false);
     };
     let Some((structure, tag)) = full.rsplit_once('-') else {
@@ -374,10 +416,7 @@ fn run_command_nets(
     };
     // Two drives can share a short tag (`U21` in each crane's cabinet). Then the plain name
     // says neither, and a terminal counts only in the drive's own function and location.
-    let short = format!("-{tag}");
-    let shared_tag = project.symbols().any(|s| {
-        drive_designation(project, s).is_some_and(|other| other != full && other.ends_with(&short))
-    });
+    let shared_tag = names.tags.get(tag).is_some_and(|all| all.len() > 1);
     // The run input, or either direction input on a drive drawn with two.
     const INPUTS: [&str; 3] = ["DI1", "FWD", "REV"];
     let plain = INPUTS.map(|input| format!("{tag}:{input}"));
@@ -400,12 +439,10 @@ fn run_command_nets(
         .filter(|s| {
             signal(s).is_some_and(|(_, name)| {
                 whole.contains(name) || !shared_tag && plain.contains(name)
-            }) || project
-                .pin_designation(novo_core::PinRef::new(s.id, 0))
-                .is_some_and(|d| {
-                    let own = d.rsplit_once('-').is_some_and(|(at, _)| at == structure);
-                    labels.iter().any(|l| d.ends_with(l)) && (own || !shared_tag)
-                })
+            }) || names.terminals.get(&s.id).is_some_and(|d| {
+                let own = d.rsplit_once('-').is_some_and(|(at, _)| at == structure);
+                labels.iter().any(|l| d.ends_with(l)) && (own || !shared_tag)
+            })
         })
         .filter_map(net)
         .collect();
@@ -437,6 +474,7 @@ fn run_command_nets(
 fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
     use novo_symbols::{Library, Pack};
     let mut out = Vec::new();
+    let names = DriveNames::new(project);
     for symbol in project.symbols() {
         let Some(pack) = Pack::of(&symbol.symbol.0) else {
             continue;
@@ -483,7 +521,7 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
         if !inputs.is_empty() {
             let drive = def.function.as_str() == "converter.vfd";
             let (command, unclear) = if drive {
-                run_command_nets(project, netlist, symbol.id)
+                run_command_nets(project, netlist, &names, symbol.id)
             } else {
                 Default::default()
             };
