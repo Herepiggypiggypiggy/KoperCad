@@ -42,13 +42,17 @@ $ours = @(
     Put 'Local\KoperCAD' 'ai\api-key'
     Put 'Local\KoperCAD' 'cache\meshes\a.kmsh'
     Put 'Local\KoperCAD' 'addons\registry.toml'
-    Put 'Roaming\KoperCAD' 'parts.json'
     Put 'Roaming\KoperCAD' 'data\app.ron'
-    Put 'Roaming\KoperCAD' 'Macros\m\a.kcmacro'
-    Put 'Roaming\KoperCAD' 'templates\a.kdt.json'
-    Put 'Roaming\NovoElectric' 'parts.json'
+    Put 'Roaming\KoperCAD' 'keymap.txt'
+    Put 'Roaming\KoperCAD' 'traceparts.json'
+    Put 'Roaming\NovoElectric' 'app.ron'
 )
 $theirs = @(
+    Put 'Roaming\KoperCAD' 'parts.json'
+    Put 'Roaming\NovoElectric' 'parts.json'
+    Put 'Roaming\KoperCAD' 'Macros\m\a.kcmacro'
+    Put 'Roaming\KoperCAD' 'templates\a.kdt.json'
+    Put 'Roaming\KoperCAD' 'symbols\a.kcdevice'
     foreach ($base in $bases.Keys) {
         Put $base 'not-kopercad.bin'
         Put $base 'My plant.kopercad'
