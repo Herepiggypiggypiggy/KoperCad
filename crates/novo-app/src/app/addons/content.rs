@@ -1684,6 +1684,18 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         problem.clear();
                     }
                 });
+            // The column order a pasted line must follow (PW-A-060).
+            let order = f
+                .columns
+                .iter()
+                .map(column_label)
+                .collect::<Vec<_>>()
+                .join("; ");
+            ui.label(
+                egui::RichText::new(format!("Columns in this order: {order}"))
+                    .small()
+                    .weak(),
+            );
             let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
             if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {

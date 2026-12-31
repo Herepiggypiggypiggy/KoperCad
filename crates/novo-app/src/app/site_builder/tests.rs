@@ -1452,19 +1452,15 @@ fn an_undo_while_the_machines_are_drawn_writes_nothing() {
     assert_eq!(devices(&d), before);
 }
 
+/// The drawings state the site's fault current. A rating is never made up to suit it
+/// (PW-B-041): where the generic breaker is too weak, none is stated and Check says which
+/// breakers it could not judge.
 #[test]
 fn generate_picks_breakers_for_the_sites_fault_current() {
     use novo_site::model::regen::Accept;
     use novo_site::model::store;
-    // A weak supply, the usual ones, a strong one and one no planning breaker can break.
-    for (ka, class) in [
-        (6.0, 10.0),
-        (10.0, 10.0),
-        (20.0, 25.0),
-        (30.0, 36.0),
-        (50.0, 50.0),
-        (120.0, 100.0),
-    ] {
+    // The generic breakers break 10 kA. On a stronger supply nothing is claimed for them.
+    for ka in [6.0, 10.0, 20.0, 50.0, 120.0] {
         let mut site = Site::new("T");
         super::example::water_bottling(&mut site, &example_palette()).unwrap();
         site.supply.short_circuit_ka.value = ka;
@@ -1495,23 +1491,31 @@ fn generate_picks_breakers_for_the_sites_fault_current() {
             .filter_map(|q| q.properties.get("breaking_capacity_ka"))
             .map(|v| format!("{v:?}"))
             .collect();
-        assert_eq!(
-            rated,
-            [format!("{:?}", novo_core::Value::Float(class))].into(),
-            "{ka} kA"
-        );
-        let under: Vec<String> = novo_checks::check(doc.project())
+        let said: Vec<String> = novo_checks::check(doc.project())
             .into_iter()
             .map(|p| p.message)
-            .filter(|m| m.contains("only breaks"))
+            .filter(|m| m.contains("break"))
             .collect();
-        println!("{ka} kA: {class} kA breakers, {} findings", under.len());
-        if ka > class {
-            // Above the largest planning class Check says so, device by device.
-            assert!(!under.is_empty(), "{ka} kA");
-            println!("{}", under[0]);
+        if ka <= 10.0 {
+            assert_eq!(
+                rated,
+                [format!("{:?}", novo_core::Value::Float(10.0))].into(),
+                "{ka} kA"
+            );
+            assert!(said.iter().all(|m| !m.contains("only breaks")), "{said:?}");
         } else {
-            assert!(under.is_empty(), "{ka} kA: {under:?}");
+            assert!(rated.is_empty(), "{ka} kA: {rated:?}");
+            assert!(
+                doc.project().parts().any(|q| q
+                    .description
+                    .contains("high breaking capacity type to be chosen")),
+                "{ka} kA"
+            );
+            assert!(
+                said.iter()
+                    .any(|m| m.contains("not checked for breaking capacity")),
+                "{ka} kA: {said:?}"
+            );
         }
     }
 }
