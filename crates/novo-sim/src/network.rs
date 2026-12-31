@@ -193,7 +193,15 @@ fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String>
 /// The voltage the usual names stand for, where the drawing states none: a meter that read
 /// 0 V on a live conductor would teach the wrong thing.
 fn usual_volts(p: &novo_core::Potential) -> Option<f64> {
-    match (p.kind, p.name.as_str()) {
+    // `L1.IN` is L1 on the supply side of the main switch, `C2.L1` the L1 of the second
+    // crane of a runway.
+    let name = p.name.strip_suffix(".IN").unwrap_or(&p.name);
+    let name = name
+        .strip_prefix('C')
+        .and_then(|rest| rest.split_once('.'))
+        .filter(|(n, _)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        .map_or(name, |(_, rest)| rest);
+    match (p.kind, name) {
         (PotentialKind::Line, "L1" | "L2" | "L3") => Some(400.0),
         (PotentialKind::Line, "L") => Some(230.0),
         (PotentialKind::DcPositive, name) if name.starts_with("+24V") => Some(24.0),

@@ -9,6 +9,18 @@ short_circuit_ka = 10.0
 default_mm2 = 0.75
 
 [[potential]]
+name = "L1.IN"
+kind = "line"
+
+[[potential]]
+name = "L2.IN"
+kind = "line"
+
+[[potential]]
+name = "L3.IN"
+kind = "line"
+
+[[potential]]
 name = "L1"
 kind = "line"
 

@@ -21,8 +21,10 @@ fn class_of(project: &Project, id: PotentialId) -> Option<String> {
 }
 
 fn phase_of(name: &str) -> Option<Phase> {
+    let name = name.trim();
     match name
-        .trim()
+        .strip_suffix(".IN")
+        .unwrap_or(name)
         .rsplit(['.', '_', ' '])
         .next()?
         .to_uppercase()

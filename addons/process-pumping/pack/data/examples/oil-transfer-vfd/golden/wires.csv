@@ -1,7 +1,17 @@
 Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length basis,Needs mm²,Sizing,Torque
-1,"=""=PS+CAB-X0:L1""","=""=PS+CAB-Q0:1""",L1,,10,,"=""=PS+CAB/1.1""",1305,"routed, no depth",,,
-4,"=""=PS+CAB-X0:L2""","=""=PS+CAB-Q0:3""",L2,,10,,"=""=PS+CAB/1.2""",1334,"routed, no depth",,,
-6,"=""=PS+CAB-X0:L3""","=""=PS+CAB-Q0:5""",L3,,10,,"=""=PS+CAB/1.2""",1363,"routed, no depth",,,
+1,"=""=PS+CAB-X0:L1""","=""=PS+CAB-Q0:1""",L1.IN,,10,,"=""=PS+CAB/1.1""",1305,"routed, no depth",1.5 (estimate),ok (estimate),
+20,"=""=PS+CAB-Q0:4""","=""=PS+CAB-Q11:3""",L2,,2.5,,"=""=PS+CAB/1.2""",362,routed,10,"drawn 2.5, carries the whole supply",
+34,"=""=PS+CAB-Q11:3""","=""=PS+CAB-Q12:3""",L2,,2.5,,"=""=PS+CAB/2.2""",175,routed,10,"drawn 2.5, carries the whole supply",
+48,"=""=PS+CAB-Q12:3""","=""=PS+CAB-Q13:3""",L2,,2.5,,"=""=PS+CAB/2.4""",175,routed,10,"drawn 2.5, carries the whole supply",
+4,"=""=PS+CAB-X0:L2""","=""=PS+CAB-Q0:3""",L2.IN,,10,,"=""=PS+CAB/1.2""",1334,"routed, no depth",1.5 (estimate),ok (estimate),
+24,"=""=PS+CAB-Q0:6""","=""=PS+CAB-Q11:5""",L3,,2.5,,"=""=PS+CAB/1.2""",485,routed,10,"drawn 2.5, carries the whole supply",
+38,"=""=PS+CAB-Q11:5""","=""=PS+CAB-Q12:5""",L3,,2.5,,"=""=PS+CAB/2.2""",175,routed,10,"drawn 2.5, carries the whole supply",
+52,"=""=PS+CAB-Q12:5""","=""=PS+CAB-Q13:5""",L3,,2.5,,"=""=PS+CAB/2.4""",175,routed,10,"drawn 2.5, carries the whole supply",
+6,"=""=PS+CAB-X0:L3""","=""=PS+CAB-Q0:5""",L3.IN,,10,,"=""=PS+CAB/1.2""",1363,"routed, no depth",1.5 (estimate),ok (estimate),
+9,"=""=PS+CAB-Q0:2""","=""=PS+CAB-Q10:1""",L1,,1.5,,"=""=PS+CAB/1.1""",441,routed,10,"drawn 1.5, carries the whole supply",
+16,"=""=PS+CAB-Q10:1""","=""=PS+CAB-Q11:1""",L1,,2.5,,"=""=PS+CAB/1.3""",192,routed,10,"drawn 2.5, carries the whole supply",
+30,"=""=PS+CAB-Q11:1""","=""=PS+CAB-Q12:1""",L1,,2.5,,"=""=PS+CAB/2.1""",175,routed,10,"drawn 2.5, carries the whole supply",
+44,"=""=PS+CAB-Q12:1""","=""=PS+CAB-Q13:1""",L1,,2.5,,"=""=PS+CAB/2.4""",175,routed,10,"drawn 2.5, carries the whole supply",
 10,"=""=PS+CAB-Q10:2""","=""=PS+CAB-G1:L""",L1,,1.5,,"=""=PS+CAB/1.3""",808,routed,,,
 13,"=""=PS+CAB-Q10:4""","=""=PS+CAB-G1:N""",N,,1.5,,"=""=PS+CAB/1.4""",817,routed,1.5,"ok, N",
 17,"=""=PS+CAB-Q11:2""","=""=PS+CAB-K11:1""",L1,,2.5,,"=""=PS+CAB/2.1""",1065,routed,1.5 (estimate),ok (estimate),
@@ -136,4 +146,4 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 145,"=""=PS+CAB-S132:14""","=""=PS+CAB-K96:13""","=""+24V""",,0.75,,"=""=PS+CAB/6.7""",1043,"door, no gap",,,
 147,"=""=PS+CAB-K13:14""","=""=PS+CAB-H13:X1""","=""+24V""",,0.75,,"=""=PS+CAB/6.8""",647,"door, no gap",,,
 
-136 connections between device pins (supply and PE leads: see Wire production)
+146 connections between device pins (supply and PE leads: see Wire production)

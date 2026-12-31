@@ -64,7 +64,25 @@ pub fn supply_page(
     {
         tb.push(kit.term(x0, name, key, (40.0 + 16.0 * i as f64, 52.0)));
     }
-    for (i, pot) in [p.l1, p.l2, p.l3, p.n].into_iter().enumerate() {
+    // The supply side of the main switch has its own names: what is called L1, L2, L3
+    // everywhere else is behind `Q0`, so the wire list shows the switch in every path.
+    let mut incoming = Vec::new();
+    for name in ["L1.IN", "L2.IN", "L3.IN"] {
+        let id = kit
+            .tx
+            .project()
+            .potentials()
+            .find(|p| p.name == name)
+            .map(|p| p.id);
+        incoming.push(match id {
+            Some(id) => id,
+            None => kit.tx.add_potential(name, PotentialKind::Line)?,
+        });
+    }
+    for (i, pot) in [incoming[0], incoming[1], incoming[2], p.n]
+        .into_iter()
+        .enumerate()
+    {
         let f = kit.feed(pot, (40.0 + 16.0 * i as f64, 24.0));
         supply_wires.push(kit.wire_mm2((f, "1"), (tb[i], "1"), mm2));
     }

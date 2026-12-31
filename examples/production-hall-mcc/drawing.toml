@@ -2,7 +2,7 @@
 kind = "supply"
 page = "1"
 strip = "=PHM+CAB1-X0"
-mm2 = 35.0
+mm2 = 50.0
 protection_a = 125.0
 
 [[element]]

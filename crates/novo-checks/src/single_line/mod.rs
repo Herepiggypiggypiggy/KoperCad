@@ -190,7 +190,8 @@ fn build(
                 .to_owned(),
         );
     }
-    let parent = parents(&items, netlist, &consumers);
+    let switched = crate::switched_potentials(project, netlist);
+    let parent = parents(&items, netlist, &consumers, &switched);
     let tags: Vec<String> = items.iter().map(|i| tag_of(project, i.device)).collect();
     let order = tree_order(&items, &tags, &parent);
 
@@ -249,7 +250,12 @@ fn build(
 }
 
 /// Which device hangs on which: the neighbour closest to the supply that carries the net.
-fn parents(items: &[Item], netlist: &Netlist, consumers: &BTreeSet<NetId>) -> Vec<Option<usize>> {
+fn parents(
+    items: &[Item],
+    netlist: &Netlist,
+    consumers: &BTreeSet<NetId>,
+    switched: &std::collections::HashSet<PotentialId>,
+) -> Vec<Option<usize>> {
     let by_load: Vec<(usize, &Item)> = items.iter().enumerate().collect();
     let mut parent: Vec<Option<usize>> = vec![None; items.len()];
     for (i, item) in &by_load {
@@ -268,7 +274,17 @@ fn parents(items: &[Item], netlist: &Netlist, consumers: &BTreeSet<NetId>) -> Ve
         parent[*i] = best.map(|(_, inv)| usize::MAX - inv);
         // The same potential on two nets is the same conductor, drawn with potential symbols
         // instead of a wire: a board's breakers hang on their RCD this way (PW-A-065).
-        if parent[*i].is_none() && item.line.keys().any(|n| consumers.contains(n)) {
+        // The same holds behind a main switch, for every circuit.
+        let behind_switch = item.line.keys().any(|n| {
+            netlist
+                .net(*n)
+                .potentials
+                .iter()
+                .any(|p| switched.contains(p))
+        });
+        if parent[*i].is_none()
+            && (behind_switch || item.line.keys().any(|n| consumers.contains(n)))
+        {
             parent[*i] = by_potential(items, netlist, *i);
         }
     }

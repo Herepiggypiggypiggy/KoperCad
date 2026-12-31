@@ -38,21 +38,21 @@ at = [ 88.0, 40.0,]
 kind = "feed"
 page = "1"
 id = "s36"
-potential = "L1"
+potential = "L1.IN"
 at = [ 40.0, 12.0,]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s38"
-potential = "L2"
+potential = "L2.IN"
 at = [ 56.0, 12.0,]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s40"
-potential = "L3"
+potential = "L3.IN"
 at = [ 72.0, 12.0,]
 
 [[element]]

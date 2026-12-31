@@ -142,15 +142,39 @@ basis = "b10d"
 value = 1000000.0
 
 [[potential]]
-name = "L1"
+name = "L1.IN"
 kind = "line"
 
 [[potential]]
-name = "L2"
+name = "L2.IN"
 kind = "line"
 
 [[potential]]
-name = "L3"
+name = "L3.IN"
+kind = "line"
+
+[[potential]]
+name = "C1.L1"
+kind = "line"
+
+[[potential]]
+name = "C2.L1"
+kind = "line"
+
+[[potential]]
+name = "C1.L2"
+kind = "line"
+
+[[potential]]
+name = "C2.L2"
+kind = "line"
+
+[[potential]]
+name = "C1.L3"
+kind = "line"
+
+[[potential]]
+name = "C2.L3"
 kind = "line"
 
 [[potential]]

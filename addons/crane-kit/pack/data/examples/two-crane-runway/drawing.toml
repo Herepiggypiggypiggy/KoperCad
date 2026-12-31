@@ -38,21 +38,21 @@ at = [88.0, 40.0]
 kind = "feed"
 page = "1"
 id = "c1_s36"
-potential = "L1"
+potential = "L1.IN"
 at = [40.0, 12.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "c1_s38"
-potential = "L2"
+potential = "L2.IN"
 at = [56.0, 12.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "c1_s40"
-potential = "L3"
+potential = "L3.IN"
 at = [72.0, 12.0]
 
 [[element]]
@@ -2151,21 +2151,21 @@ at = [88.0, 40.0]
 kind = "feed"
 page = "8"
 id = "c2_s36"
-potential = "L1"
+potential = "L1.IN"
 at = [40.0, 12.0]
 
 [[element]]
 kind = "feed"
 page = "8"
 id = "c2_s38"
-potential = "L2"
+potential = "L2.IN"
 at = [56.0, 12.0]
 
 [[element]]
 kind = "feed"
 page = "8"
 id = "c2_s40"
-potential = "L3"
+potential = "L3.IN"
 at = [72.0, 12.0]
 
 [[element]]

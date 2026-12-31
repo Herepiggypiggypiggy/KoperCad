@@ -275,6 +275,56 @@ fn two_feeds_in_one_net_never_pair_with_each_other() {
     );
 }
 
+/// A name on a wire and the same name on an arrow elsewhere join two places: no supply lead.
+#[test]
+fn a_name_on_a_wire_makes_an_arrow_of_that_name_a_reference() {
+    use novo_core::{Endpoint, Pin, Placement, PotentialKind, SymbolRole};
+    let mut doc = Document::default();
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("1")?;
+        let mut block = |tag: &str, x: f64| {
+            let device = tx.add_device(DeviceTag::parse(tag)?, "Block")?;
+            let pins = (0..2).map(|i| Pin::new(i.to_string(), 8.0 * f64::from(i), 0.0));
+            tx.place_symbol(
+                page,
+                "test/block",
+                Placement::at(Point::new(x, 60.0)),
+                pins.collect(),
+                SymbolRole::Device { device, main: true },
+            )
+        };
+        let (a, b) = (block("-X1", 40.0)?, block("-X2", 120.0)?);
+        let device = tx.add_device(DeviceTag::parse("-Q0")?, "Main switch")?;
+        let switch = tx.place_symbol(
+            page,
+            "test/switch_disconnector",
+            Placement::at(Point::new(40.0, 40.0)),
+            vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+            SymbolRole::Device { device, main: true },
+        )?;
+        let potential = tx.add_potential("L1", PotentialKind::Line)?;
+        let arrow = tx.place_symbol(
+            page,
+            "iec/connectivity/potential_feed",
+            Placement::at(Point::new(120.0, 20.0)),
+            vec![Pin::new("1", 0.0, 8.0)],
+            SymbolRole::PotentialFeed { potential },
+        )?;
+        let named = tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(a, 0))?;
+        tx.update::<Wire>(named, |w| w.potential = Some(potential))?;
+        tx.connect(Endpoint::pin(arrow, 0), Endpoint::pin(b, 0))?;
+        Ok(())
+    })
+    .expect("draw");
+    let jobs = wire_cut_jobs(doc.project());
+    assert!(
+        jobs.iter()
+            .all(|j| !j.end_a.designation.contains("(feed)")
+                && !j.end_b.designation.contains("(feed)")),
+        "{jobs:?}"
+    );
+}
+
 #[test]
 fn wires_in_the_same_ducts_are_one_bundle_laid_longest_first() {
     let (doc, _) = cabinet();

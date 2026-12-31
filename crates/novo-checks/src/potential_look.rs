@@ -31,7 +31,9 @@ impl Phase {
 /// output `U`, `V`, `W`, or either behind a source tag (`T1-L2`, `-T1:2V`).
 /// Anything else (`T1-2U1`, `24V AC`) is a line without a phase.
 pub fn phase_of(name: &str) -> Option<Phase> {
-    let last = name.rsplit(['-', ':']).next()?.trim();
+    // `L1.IN` is L1 ahead of the main switch; `C1.L1` is L1 of the first crane.
+    let name = name.strip_suffix(".IN").unwrap_or(name);
+    let last = name.rsplit(['-', ':', '.']).next()?.trim();
     let last = last.trim_start_matches(|c: char| c.is_ascii_digit());
     match last.to_ascii_uppercase().as_str() {
         "L1" | "U" => Some(Phase::L1),
@@ -161,6 +163,10 @@ mod tests {
         assert_eq!(phase_of("T1-L3"), Some(Phase::L3));
         assert_eq!(phase_of("T1-2U1"), None);
         assert_eq!(phase_of("L"), None);
+        // Ahead of the main switch, and with the crane's number in front.
+        assert_eq!(phase_of("L1.IN"), Some(Phase::L1));
+        assert_eq!(phase_of("C1.L2"), Some(Phase::L2));
+        assert_eq!(phase_of("C2.L3.IN"), Some(Phase::L3));
     }
 
     #[test]

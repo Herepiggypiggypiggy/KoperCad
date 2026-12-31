@@ -262,8 +262,19 @@ fn the_control_transformer_is_fed_from_behind_the_main_switch() {
                     !on_arrow,
                     "{id}: {tag} {pin} sits on a supply arrow in front of the main switch"
                 );
+                // Behind the switch the net carries the name of its phase; further on it
+                // only carries what reaches it through a switch.
+                let on_the_switch = net.endpoints.iter().any(|e| {
+                    e.as_pin()
+                        .and_then(|pin| p.pin_designation(pin))
+                        .is_some_and(|d| {
+                            ["-Q0:2", "-Q0:4", "-Q0:6"]
+                                .iter()
+                                .any(|load| d.ends_with(load))
+                        })
+                });
                 assert!(
-                    !net.reachable.is_empty(),
+                    on_the_switch || !net.reachable.is_empty(),
                     "{id}: {tag} {pin} is not fed through any switch"
                 );
             }

@@ -259,7 +259,8 @@ impl TerminalRules {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
 pub struct PotentialRules {
     /// A terminal named like a supply potential (`-X4:PE`, `-X1:N`, `PEN`)
-    /// defines that potential on its net.
+    /// defines that potential on its net. Not on a net that carries the
+    /// supply's incoming side (`L1.IN`, ahead of the main switch).
     #[serde(default)]
     pub from_terminal_names: bool,
 }

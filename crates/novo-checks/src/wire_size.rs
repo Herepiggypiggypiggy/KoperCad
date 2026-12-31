@@ -160,6 +160,10 @@ impl WireSize {
 
     /// The verdict in a few words for a table cell.
     pub fn verdict_text(&self) -> String {
+        // More current than the largest size in the table carries: no verdict.
+        if self.verdict == Verdict::Adequate && self.required_mm2.is_none() {
+            return "not judged".to_owned();
+        }
         match self.verdict {
             Verdict::Adequate => "ok".to_owned(),
             Verdict::Undersized => format!(

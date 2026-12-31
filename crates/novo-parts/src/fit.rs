@@ -584,7 +584,9 @@ pub fn coil_supply(project: &Project, device: &Device) -> Option<Supply> {
     // `L1`..`L3` carry the line-to-line voltage of their system; a single
     // `L` carries its own.
     let phase = |p: &Potential, v: f64| {
-        if matches!(p.name.as_str(), "L1" | "L2" | "L3") {
+        // `L1.IN` is ahead of the main switch, `C1.L1` is the first crane's.
+        let name = p.name.strip_suffix(".IN").unwrap_or(&p.name);
+        if matches!(name.rsplit('.').next(), Some("L1" | "L2" | "L3")) {
             nominal(v / 3f64.sqrt())
         } else {
             v

@@ -44,6 +44,8 @@ mod lesson_drawings_clean;
 mod lesson_kop404_claims;
 mod live_recorder;
 mod macro_grid;
+mod main_switch;
+mod main_switch_wires;
 mod measure_readings;
 mod pdf_terminal_numbers;
 mod piece_names;

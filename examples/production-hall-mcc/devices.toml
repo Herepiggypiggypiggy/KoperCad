@@ -25,8 +25,8 @@ poles = 2.0
 rated_current_a = 6.0
 
 [[article]]
-id = "CABLE-5G35"
-description = "Power cable 5G35 mm²"
+id = "CABLE-5G50"
+description = "Power cable 5G50 mm²"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -1144,7 +1144,7 @@ article = "RELAY-4CO-24VDC"
 
 [[cable_part]]
 tag = "=PHM-W0"
-article = "CABLE-5G35"
+article = "CABLE-5G50"
 
 [[cable_part]]
 tag = "=PHM-W11"

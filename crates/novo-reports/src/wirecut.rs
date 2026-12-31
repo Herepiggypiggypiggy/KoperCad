@@ -461,7 +461,9 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
         .map(|i| Measured {
             from: i.from,
             to: i.to,
-            cross_section_mm2: sections(project, &i.wires).last().copied(),
+            cross_section_mm2: sections(project, &i.sized_by().collect::<Vec<_>>())
+                .last()
+                .copied(),
             cable_mm: crate::lengths::cable_mm(project, &i.wires),
         })
         .collect();
@@ -475,7 +477,8 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
         .iter()
         .zip(lengths.into_iter().zip(paths))
         .map(|(item, (length, path))| {
-            let section = sections(project, &item.wires).last().copied();
+            let sized: Vec<_> = item.sized_by().collect();
+            let section = sections(project, &sized).last().copied();
             let mut numbers: Vec<&str> = item
                 .wires
                 .iter()
@@ -937,8 +940,17 @@ impl Report for WireCut {
                 Column::new("sleeve", "Sleeve text", 18.0),
             ],
         );
+        // A link drawn thinner than the supply it carries is cut as drawn: say what it carries.
+        let thin: std::collections::HashMap<Vec<WireId>, f64> = items(project, true)
+            .iter()
+            .filter(|i| i.drawn_thinner().is_some())
+            .filter_map(|i| Some((i.wires.iter().map(|w| w.id).collect(), i.supplied()?)))
+            .collect();
         for (i, j) in jobs.iter().enumerate() {
-            let cells = job_cells(i + 1, j);
+            let mut cells = job_cells(i + 1, j);
+            if let (Some(supply), Some(mm2)) = (thin.get(&j.wires), j.cross_section_mm2) {
+                cells[3] = Cell::text(format!("{mm2} (supply {supply})"));
+            }
             let wires: Vec<AnyId> = j.wires.iter().map(|w| AnyId::from(*w)).collect();
             let pick = |idx: &[usize]| idx.iter().map(|&k| cells[k].clone()).collect::<Vec<_>>();
             cuts.push(
