@@ -739,7 +739,7 @@ fn a_supply_reaches_a_lost_wire_past_a_signal_name_on_it() {
     }
     for way in [Way::Contact, Way::Short, Way::Output, Way::OutputOnWire] {
         let mut doc = Document::default();
-        let ((wire, coil, p24, second, output, other), _) = doc
+        let ((wire, coil, p24, second, output, other, far), _) = doc
             .transact("d", |tx| {
                 let p24 = tx.add_potential("24V", DcPositive)?;
                 let second = tx.add_potential("24V2", DcPositive)?;
@@ -795,7 +795,17 @@ fn a_supply_reaches_a_lost_wire_past_a_signal_name_on_it() {
                     tx.connect(from, Endpoint::pin(id, 0))?;
                     tx.connect(Endpoint::pin(id, 1), wire)?;
                 }
-                Ok((wire, coil, p24, second, output, other))
+                // The signal name's second place, with a coil of its own.
+                let far = block(tx, "test/block", feed(sig))?;
+                let relay = tx.add_device(DeviceTag::parse("=A1+C-K2")?, "")?;
+                let relay = SymbolRole::Device {
+                    device: relay,
+                    main: true,
+                };
+                let far_coil = block(tx, "iec/relays/coil", relay)?;
+                tx.connect(Endpoint::pin(far, 1), Endpoint::pin(far_coil, 0))?;
+                tx.connect(Endpoint::pin(far_coil, 1), Endpoint::pin(back, 1))?;
+                Ok((wire, coil, p24, second, output, other, far_coil))
             })
             .unwrap();
         let project = doc.project();
@@ -826,5 +836,9 @@ fn a_supply_reaches_a_lost_wire_past_a_signal_name_on_it() {
         let carries = settled.solution.of(&netlist, wire);
         assert_eq!(carries, &Live::Carries(second), "{way:?}");
         assert!(settled.energized.contains(&coil), "{way:?}, coil");
+        assert!(
+            settled.energized.contains(&far),
+            "{way:?}, the second place"
+        );
     }
 }

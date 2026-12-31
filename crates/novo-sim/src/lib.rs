@@ -780,8 +780,9 @@ fn solve_pass(
         let real = !signal(potential);
         let mut seen = vec![false; count];
         seen[start] = true;
-        // Whether the walk has gone through such a net: then it enters lost wires only.
-        let mut queue = VecDeque::from([(start, named_only(start))]);
+        // Whether the walk has gone through such a net: then it enters lost wires only. A
+        // signal's own walk goes on as usual, and from the lost wire to the name's other places.
+        let mut queue = VecDeque::from([(start, real && named_only(start))]);
         while let Some((net, through)) = queue.pop_front() {
             // On such a net the signal names carry the walk on to their other places.
             let carried = netlist.nets()[net]
@@ -805,10 +806,12 @@ fn solve_pass(
                         found[next].push(potential);
                     }
                     queue.push_back((next, true));
-                } else if (!through || orphaned[next]) && (by_name || !defines[next]) {
+                } else if (!through || orphaned[next] || (by_name && lost_name(net)))
+                    && (by_name || !defines[next])
+                {
                     seen[next] = true;
                     found[next].push(potential);
-                    queue.push_back((next, through));
+                    queue.push_back((next, through && orphaned[next]));
                 }
             }
         }
