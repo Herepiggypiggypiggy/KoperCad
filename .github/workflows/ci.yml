@@ -23,14 +23,17 @@ on:
   pull_request:
     # ready_for_review: the novo-cfd shards are skipped while a pull request is a draft and run
     # when it is marked ready.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # labeled: the label `hosted-tests` starts the test shards of the head it is put on (hosted-tests-label.yml
+    # takes it off again at the next push).
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Another label gets its own group, so it never cancels a running test run.
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'hosted-tests' && github.event.label.name != 'full-ci' && github.run_id || 'x' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only token for every job: fork pull requests run this workflow too.
@@ -139,7 +142,14 @@ jobs:
     # the others used to start, check out and end at once, and each still waited for a runner in a queue that
     # holds a runner per job. They are not started now.
     needs: changes
-    if: github.event_name != 'schedule'
+    # On a pull request the shards run when both strict reviewers have approved the head and the label
+    # `hosted-tests` is put on it (or with the label `full-ci`). A skipped shard job is not a test result: a merge
+    # needs `test (workspace N/8)` green on the exact head.
+    if: >-
+      github.event_name != 'schedule' &&
+      (github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'hosted-tests') ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -415,7 +425,8 @@ jobs:
     needs: [lint, test]
     if: >-
       !cancelled() && github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'hosted-tests' || github.event.label.name == 'full-ci')
     runs-on: ubuntu-latest
     permissions:
       statuses: write
@@ -423,11 +434,13 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          STATE: ${{ needs.lint.result == 'success' && needs.test.result == 'success' && 'success' || 'failure' }}
+          # Tests not started yet (no label `hosted-tests`) is pending, never success.
+          STATE: ${{ needs.lint.result == 'success' && (needs.test.result == 'success' && 'success' || needs.test.result == 'skipped' && 'pending') || 'failure' }}
+          DESCRIPTION: ${{ needs.test.result == 'skipped' && 'lint ran; test shards wait for the label hosted-tests' || 'lint and the test shards have run' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state="$STATE" -f target_url="$RUN"
-          -f description="lint and the test shards: $STATE"
+          -f description="$DESCRIPTION"
 
   gate:
     if: github.event_name != 'pull_request'

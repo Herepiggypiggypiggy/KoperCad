@@ -81,7 +81,11 @@ fn a_missing_figure_is_said_not_to_be_known() {
     p.retain(|(k, _)| *k != "incoming.rating_ka");
     let got = found(&project(&p));
     assert_eq!(got.len(), 1);
-    assert!(got[0].message.starts_with("Short-circuit rating not known"));
+    assert!(
+        got[0]
+            .message
+            .starts_with("Short-circuit rating not stated")
+    );
 
     let mut p = full(100.0, 12.0);
     p.retain(|(k, _)| *k != "supply.short_circuit_ka");
@@ -107,4 +111,57 @@ fn the_board_properties_are_read_when_the_incoming_ones_are_absent() {
         got.iter().any(|p| p.severity == Severity::Warning),
         "{got:?}"
     );
+}
+
+/// RR-4329-2: a typed figure that is a minimum fault current does not hide the maximum the
+/// transformer can deliver.
+#[test]
+fn the_larger_of_the_typed_and_the_derived_fault_current_is_compared() {
+    let mut p = full(100.0, 3.0);
+    p.push(("supply.transformer_kva", f(630.0)));
+    p.push(("supply.uk_percent", f(4.0)));
+    let got = found(&project(&p));
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert_eq!(got[0].severity, Severity::Error);
+}
+
+/// RR-4329-1: a device with no stated rating is reported as "not stated" with the reason, not
+/// passed.
+#[test]
+fn a_device_with_no_stated_rating_says_why() {
+    let mut p = full(100.0, 5.0);
+    p.retain(|(k, _)| *k != "incoming.rating_ka");
+    p.retain(|(k, _)| *k != "incoming.rating_basis");
+    p.push((
+        "incoming.rating_basis",
+        Value::Text("the switch article states no withstand".into()),
+    ));
+    let got = found(&project(&p));
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(
+        got[0]
+            .message
+            .starts_with("Short-circuit rating not stated")
+    );
+    assert!(got[0].message.contains("states no withstand"));
+}
+
+/// With only one of the transformer figures the derived maximum is not used: a typed current equal
+/// to the rating stays a pass (the derived value of a typed current alone is above it by the
+/// voltage factor).
+#[test]
+fn one_transformer_figure_alone_does_not_change_the_typed_fault_current() {
+    for key in ["supply.transformer_kva", "supply.uk_percent"] {
+        let mut p = full(100.0, 12.0);
+        p.push((
+            key,
+            f(if key == "supply.uk_percent" {
+                4.0
+            } else {
+                630.0
+            }),
+        ));
+        let got = found(&project(&p));
+        assert!(got.is_empty(), "{key}: {got:?}");
+    }
 }
