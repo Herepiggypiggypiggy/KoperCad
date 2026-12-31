@@ -4,10 +4,10 @@
 //! symbol and its counterpart agree on function, behavior and connection
 //! designations and differ only in artwork (see `docs/design/symbol-packs.md`).
 
-/// A drawing standard shipped with the program.
 /// The one name of the NFPA symbol set.
 pub const NFPA_LABEL: &str = "NFPA-style (not verified)";
 
+/// A drawing standard shipped with the program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Pack {
     /// IEC 60617, the default.

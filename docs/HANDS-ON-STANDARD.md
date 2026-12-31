@@ -2,7 +2,7 @@
 
 1. Open Ctrl+K, type `standard`, press Enter: the Project settings window
    opens with IEC 60617 selected.
-2. Choose "NFPA-style (not verified)": the window title gains " · NFPA". Placed symbols do not
+2. Choose "NFPA-style (not verified)": the window title gains " · NFPA-style". Placed symbols do not
    change yet; the window offers "Switch N placed symbols to NFPA-style".
 3. Press Q (hold) for the wheel: Breaker no longer offers RCBO or Surge in
    NFPA, and a picked item attaches the NFPA drawing.

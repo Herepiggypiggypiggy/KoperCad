@@ -413,5 +413,7 @@ mod tests {
         };
         assert_eq!(drawing_standard(""), "IEC 60617");
         assert_eq!(drawing_standard("nfpa"), "NFPA-style (not verified)");
+        // A Dutch document translates the warning too.
+        assert!(crate::i18n::FIXED_CELL_TEXTS.contains(&novo_symbols::NFPA_LABEL));
     }
 }
