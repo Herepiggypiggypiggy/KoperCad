@@ -753,6 +753,17 @@ fn pump_float() -> Result<MacroFile> {
 /// safety limit thermostat. Open points: L1 L2 L3, the control supply, N
 /// below the coil.
 fn heater_thermostat() -> Result<MacroFile> {
+    heater_thermostat_drawing(false)
+}
+
+/// The drawing earlier builds installed: a control thermostat that closed when hot, so the
+/// heater switched on when it was warm. `starter.rs` renews an untouched copy of it.
+#[doc(hidden)]
+pub fn heater_thermostat_closing_when_hot() -> Result<MacroFile> {
+    heater_thermostat_drawing(true)
+}
+
+fn heater_thermostat_drawing(closes_when_hot: bool) -> Result<MacroFile> {
     capture(
         "Heater with thermostat",
         "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
@@ -781,7 +792,13 @@ fn heater_thermostat() -> Result<MacroFile> {
                 s.wire((k1m, 2 * p + 1), (e1s, p))?;
             }
             let f2s = s.put("iec/protection/mcb_1p", 100.0, 40.0, f2, true)?;
-            let t1 = s.put("iec/sensors/temperature_no", 100.0, 72.0, b1, true)?;
+            // The control thermostat opens when it is hot: the heater stops at the set value.
+            let control = if closes_when_hot {
+                "iec/sensors/temperature_no"
+            } else {
+                "iec/sensors/temperature_nc"
+            };
+            let t1 = s.put(control, 100.0, 72.0, b1, true)?;
             let t2 = s.put("iec/sensors/temperature_nc", 100.0, 96.0, b2, true)?;
             let coil = s.put("iec/coils/contactor", 100.0, 120.0, k1, true)?;
             s.wire((f2s, 1), (t1, 0))?;

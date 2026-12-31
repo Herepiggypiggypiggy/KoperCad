@@ -1,0 +1,54 @@
+@title Take back one change from a revision comparison, and filter by kind
+@area Project
+key ctrl+n
+wait 10
+key ctrl+k
+wait 4
+text "Revision history"
+wait 6
+key Enter
+wait 6
+expect "No revision has been issued yet."
+shot 01-empty
+check_layout
+click_text "Issue revision…"
+wait 6
+text "Order placed"
+key Enter
+wait 30
+expect "First issue"
+expect "No changes since A"
+shot 02-issued
+key ctrl+k
+wait 4
+text "Unlock page"
+wait 6
+key Enter
+wait 10
+key q
+wait 4
+text "lg"
+wait 6
+key Enter
+wait 6
+click_sheet 148 100
+wait 8
+key Escape
+wait 10
+key ctrl+k
+wait 4
+text "Revision history"
+wait 6
+key Enter
+wait 10
+expect "Not issued yet, since A"
+shot 03-pending
+check_layout
+click_text "Show them"
+wait 10
+expect "added"
+shot 04-compare
+click_text "Take back" #1
+wait 20
+shot 05-taken-back
+check_layout

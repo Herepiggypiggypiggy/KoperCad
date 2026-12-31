@@ -1,7 +1,7 @@
 [[path]]
 id = "conveyor-kit"
-title = "Conveyor lines"
-title_nl = "Transportbandlijnen"
-summary = "Read, run, size and fault-find a conveyor line."
-summary_nl = "Lees, bedien, bereken en onderzoek een transportbandlijn."
+title = "Conveyor and packaging"
+title_nl = "Transportbanden en verpakking"
+summary = "Read a conveyor line: its drawing, motor feeders, sensors, supply and safety."
+summary_nl = "Lees een transportbandlijn: tekening, motorgroepen, sensoren, voeding en veiligheid."
 lessons = ["conveyor-read-a-line", "conveyor-motor-feeders", "conveyor-sensors", "conveyor-supply-and-24v", "conveyor-safety-set-coverage"]

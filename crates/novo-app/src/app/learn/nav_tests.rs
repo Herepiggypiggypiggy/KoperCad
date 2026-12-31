@@ -787,3 +787,65 @@ fn every_course_and_level_names_what_it_still_asks_for() {
         "{shown}"
     );
 }
+
+/// Presses Shift+Enter and leaves it held down, so a second call is the key repeating.
+fn shift_enter(lv: &mut Lv) {
+    let input = egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::SHIFT,
+        }],
+        ..Default::default()
+    };
+    let app = &mut lv.d.app;
+    let mut frame = lv.d.ctx.run_ui(input, |ui| app.show(ui));
+    frame.textures_delta.clear();
+    lv.frames(2);
+}
+
+fn release_enter(lv: &mut Lv) {
+    let input = egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: None,
+            pressed: false,
+            repeat: false,
+            modifiers: egui::Modifiers::SHIFT,
+        }],
+        ..Default::default()
+    };
+    let app = &mut lv.d.app;
+    let mut frame = lv.d.ctx.run_ui(input, |ui| app.show(ui));
+    frame.textures_delta.clear();
+}
+
+#[test]
+fn shift_enter_is_next_and_the_finished_card_leads_to_the_course() {
+    let mut lv = Lv::start("first-supply");
+    let at = |lv: &Lv| lv.d.app.learn.run.as_ref().unwrap().index();
+    lv.frames(2);
+    shift_enter(&mut lv);
+    assert_eq!(at(&lv), 1, "the reading step's Next");
+    shift_enter(&mut lv);
+    release_enter(&mut lv);
+    shift_enter(&mut lv);
+    release_enter(&mut lv);
+    assert_eq!(at(&lv), 1, "nothing while Next is off");
+    while lv.d.app.learn.run.as_ref().unwrap().phase() != novo_learn::Phase::Finished {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    let n = names(&mut lv);
+    assert!(n.iter().any(|l| l.contains("course overview")), "{n:?}");
+    shift_enter(&mut lv);
+    assert!(lv.d.app.learn.window);
+    assert_eq!(lv.d.app.learn.programme.as_deref(), Some("lead"));
+    assert_eq!(lv.d.app.learn.space_sel, Some(0));
+    let offer = lv.d.app.learn.level_offer().expect("a lesson is offered");
+    assert_ne!(
+        offer.lesson.id, "first-supply",
+        "no Continue on the finished one"
+    );
+}

@@ -1,0 +1,29 @@
+@title (1920) Cabinet: a device dragged from the Unplaced list shows where it will land (PC2-284)
+@area Cabinet
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
+wait 40
+key ctrl+2
+wait 20
+click_text "Next"
+wait 20
+click_text "Next"
+wait 20
+expect "Drag a device onto the plate"
+mouse_down 310 190
+move 500 250
+wait 4
+move 750 320
+wait 4
+move 850 340
+wait 10
+shot holding
+mouse_up 850 340
+wait 20
+shot dropped
+expect "1 placed"
+check_layout

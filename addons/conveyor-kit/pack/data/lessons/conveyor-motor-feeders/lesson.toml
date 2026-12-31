@@ -55,8 +55,8 @@ solve = [ { select = "-K13" } ]
 id = "motor"
 title = "Select the motor"
 title_nl = "Selecteer de motor"
-text = "The motor is 0.37 kW. Its planning current is 1.0 A, the top of the breaker's range."
-text_nl = "De motor is 0,37 kW. De rekenstroom is 1,0 A, de bovenkant van het bereik."
+text = "The motor is 0.37 kW. It sits in the field, at the end of the belt's motor cable."
+text_nl = "De motor is 0,37 kW. Hij zit in het veld, aan het eind van de motorkabel van de band."
 how = ["Click motor **-M13** on the drawing."]
 how_nl = ["Klik in de tekening op motor **-M13**."]
 point = { at = { device = "=CNV+FLD-M13" } }
@@ -67,8 +67,8 @@ solve = [ { select = "=CNV+FLD-M13" } ]
 id = "jam"
 title = "Predict: the belt jams"
 title_nl = "Voorspel: de band loopt vast"
-text = "The discharge belt jams and its motor draws far more than 1.0 A. Which part is there to notice it?"
-text_nl = "De afvoerband loopt vast en de motor trekt veel meer dan 1,0 A. Welk onderdeel is er om dat te merken?"
+text = "The discharge belt jams and its motor draws far more than its normal current. Which part is there to notice it?"
+text_nl = "De afvoerband loopt vast en de motor trekt veel meer dan zijn normale stroom. Welk onderdeel is er om dat te merken?"
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 pause = true
@@ -118,6 +118,6 @@ solve = [ { select = "-Q11" } ]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
-text = "You can name the parts of a belt's feeder, read its motor current and breaker range and say which part reacts to a jam."
-text_nl = "Je kunt de onderdelen van een motorgroep benoemen, de motorstroom en het bereik van de beveiliging lezen en zeggen welk onderdeel op een vastloper reageert."
+text = "You can name the parts of a belt's feeder, read the breaker's range and say which part reacts to a jam."
+text_nl = "Je kunt de onderdelen van een motorgroep benoemen, het bereik van de beveiliging lezen en zeggen welk onderdeel op een vastloper reageert."
 manual = "A reading step: nothing changes and there is nothing to check."

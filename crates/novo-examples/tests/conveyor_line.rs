@@ -637,6 +637,62 @@ fn a_stuck_start_button_does_not_restart_the_line_after_a_reset() {
     }
 }
 
+/// The motor protectors of a long line stand side by side in order: the heat step must not slide
+/// one to the end of its rail and push the rest onto the next one (PW-A-087).
+#[test]
+fn the_motor_protectors_of_twelve_belts_stand_together() {
+    let rows: Vec<BeltRow> = (0..12)
+        .map(|i| {
+            let mut r = row(&format!("Belt {}", i + 1));
+            if i % 3 == 1 {
+                r.drive = "drive".into();
+            }
+            r
+        })
+        .collect();
+    let spec = conveyor_from_rows(&rows, &input())
+        .unwrap()
+        .line
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    // Rail, x and width of -Q10 to -Q22 in that order.
+    let mut at = Vec::new();
+    for n in 10..=22 {
+        let tag = format!("-Q{n}");
+        let d = project
+            .devices()
+            .find(|d| d.tag.to_string().ends_with(&tag))
+            .unwrap_or_else(|| panic!("{tag}"));
+        let p = project
+            .structures()
+            .filter_map(|s| novo_layout::model::load(project, s.id))
+            .flat_map(|l| l.placements)
+            .find(|p| p.id == d.id.raw())
+            .unwrap_or_else(|| panic!("{tag} is not on a plate"));
+        at.push((tag, p.rail, p.x, p.size.width));
+    }
+    let mut largest = (0.0_f64, String::new());
+    let mut rail_changes = 0;
+    for w in at.windows(2) {
+        let (a, b) = (&w[0], &w[1]);
+        if a.1 == b.1 {
+            let gap = b.2 - a.2 - a.3;
+            assert!(gap >= 0.0, "{} before {}: {gap} mm", b.0, a.0);
+            if gap > largest.0 {
+                largest = (gap, format!("{} to {}", a.0, b.0));
+            }
+        } else {
+            rail_changes += 1;
+        }
+    }
+    assert!(largest.0 < 12.0, "largest gap {largest:?}, on rails {at:?}");
+    // Thirteen do not fit on one rail: they run on to the next one, once.
+    assert_eq!(rail_changes, 1, "{at:?}");
+}
+
 /// PW-A-086: every motor protection breaker of the generated line states a breaking capacity,
 /// marked as an estimate, so the single-line schedule can be checked.
 #[test]

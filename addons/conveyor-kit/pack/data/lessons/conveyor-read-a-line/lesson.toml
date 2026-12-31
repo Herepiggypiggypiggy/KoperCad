@@ -101,7 +101,7 @@ how = ["Click the 13-14 contact of **-K13** in column 4 on the drawing."]
 how_nl = ["Klik in de tekening op het 13-14-contact van **-K13** in kolom 4."]
 point = { at = { device = "-K13" } }
 expect = { selected = "-K13" }
-solve = [ { select = "-K13" } ]
+solve = [ { select = "-K13:13" } ]
 
 [[step]]
 id = "follow"
@@ -113,7 +113,7 @@ how = ["Keep **-K13** selected and press {key:nav.partner}.", "Still on the same
 how_nl = ["Laat **-K13** geselecteerd en druk op {key:nav.partner}.", "Nog op dezelfde pagina? Druk nog eens op {key:nav.partner}: vanaf een contact gaat hij eerst naar de spoel."]
 point = { at = { device = "-K13" } }
 expect = { page = "Belt motor feeders 1 to 3" }
-solve = [ { select = "-K13" }, { command = "nav.partner" } ]
+solve = [ { select = "-K13:A1" }, { command = "nav.partner" } ]
 
 [[step]]
 id = "motor"

@@ -338,6 +338,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "macro.place",
     "macro.place_button",
     "macro.save_confirm",
+    "macros.editor_list",
     "macros.export",
     "macros.place_search",
     "macros.window",
@@ -1126,7 +1127,12 @@ impl LearnState {
     /// What Continue offers in the Learn space: the lesson on the card, else the next lesson of
     /// the level being worked on, else [`Self::offered`].
     pub(in crate::app) fn level_offer(&self) -> Option<Entry> {
-        if let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
+        // A finished card is still the running lesson, and there is nothing of it to continue.
+        let under_way = self
+            .run
+            .as_ref()
+            .is_some_and(|r| r.phase() != novo_learn::Phase::Finished);
+        if under_way && let Some(e) = self.running().and_then(|id| self.catalog.get(id)) {
             return Some(e.clone());
         }
         // The lesson left part way, before the next one of any level (walk batch 51).
@@ -1685,7 +1691,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
-        facts.readings = self.wb.live.measure.taken_facts();
+        facts.readings = self.wb.live.measure.seen_facts();
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
@@ -2585,7 +2591,9 @@ impl NovoApp {
     /// by the lesson's, and what was open belonged to it.
     pub(in crate::app) fn reset_workspace_for_lesson(&mut self) {
         self.wb.sheet_windows = Default::default();
+        let recipes = self.take_edited_recipes();
         self.wb.interop = Default::default();
+        self.wb.interop.describe = recipes;
         self.wb.shell = Default::default();
         self.wb.changes_ui = Default::default();
         self.wb.parts_ui = Default::default();
@@ -3244,6 +3252,79 @@ impl NovoApp {
             .map(|e| e.lesson.id.clone())
     }
 
+    /// Where a lesson's course is: the level and the course the learner last had selected, else
+    /// the first holding it (a level's capstone or self-check has no course), else the course
+    /// an add-on brings, which stands in no level.
+    pub(in crate::app) fn learn_course_of(&self, id: &str) -> Option<CourseAt> {
+        let learn = &self.learn;
+        let holds = |course: &novo_learn::Course| {
+            course
+                .path
+                .as_deref()
+                .and_then(|wanted| learn.catalog.paths.iter().find(|p| p.id == wanted))
+                .is_some_and(|path| {
+                    learn
+                        .catalog
+                        .path_lessons(path, learn.show_drafts)
+                        .any(|e| e.lesson.id == id)
+                })
+        };
+        let mut first = None;
+        for programme in &learn.catalog.programmes {
+            for (i, course) in programme.courses.iter().enumerate() {
+                if !holds(course) {
+                    continue;
+                }
+                let found = CourseAt::Level(programme.id.clone(), Some(i));
+                if learn.programme.as_deref() == Some(programme.id.as_str())
+                    && learn.space_sel == Some(i)
+                {
+                    return Some(found);
+                }
+                first.get_or_insert(found);
+            }
+        }
+        first
+            .or_else(|| {
+                learn
+                    .catalog
+                    .programmes
+                    .iter()
+                    .find(|p| p.capstone.iter().chain(&p.selfcheck).any(|l| l == id))
+                    .map(|p| CourseAt::Level(p.id.clone(), None))
+            })
+            .or_else(|| {
+                // Only a lesson that did not ship with the program: the shipped reading paths
+                // outside the levels are not courses.
+                let shipped = format!("{id}/lesson.toml");
+                if EMBEDDED_LESSONS.iter().any(|(key, _)| *key == shipped) {
+                    return None;
+                }
+                let path = learn.catalog.paths.iter().find(|path| {
+                    learn
+                        .catalog
+                        .path_lessons(path, learn.show_drafts)
+                        .any(|e| e.lesson.id == id)
+                })?;
+                Some(CourseAt::Path(path.id.clone()))
+            })
+    }
+
+    /// The finished card's "Course overview": the level page with that course selected.
+    pub(in crate::app) fn learn_overview(&mut self) {
+        let Some(id) = self.learn.running().map(str::to_owned) else {
+            return;
+        };
+        match self.learn_course_of(&id) {
+            Some(CourseAt::Level(programme, course)) => {
+                self.open_learn_level(&programme);
+                self.learn.space_sel = course;
+            }
+            Some(CourseAt::Path(path)) => self.open_learn_path(&path),
+            None => {}
+        }
+    }
+
     /// Back, Skip and Next, from the card or the commands.
     pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
@@ -3583,6 +3664,14 @@ pub(crate) enum Move {
     Next,
     Back,
     Skip,
+}
+
+/// The course a lesson leads back to when it is finished.
+pub(in crate::app) enum CourseAt {
+    /// A level page, with one of its courses selected.
+    Level(String, Option<usize>),
+    /// The page of a course that stands in no level.
+    Path(String),
 }
 
 /// The block of a project's add-on data that says which lesson the drawing belongs to.

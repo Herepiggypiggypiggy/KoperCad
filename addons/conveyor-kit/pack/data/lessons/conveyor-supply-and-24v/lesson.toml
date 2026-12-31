@@ -31,8 +31,8 @@ manual = "A reading step: nothing changes and there is nothing to check."
 id = "main"
 title = "Select the main switch"
 title_nl = "Selecteer de hoofdschakelaar"
-text = "**-Q0** takes the whole line off the supply."
-text_nl = "**-Q0** schakelt de hele lijn van het net."
+text = "**-Q0** takes all three phases off the line. The neutral does not go through it."
+text_nl = "**-Q0** haalt alle drie de fasen van de lijn. De nul loopt er niet doorheen."
 how = ["Click the main switch **-Q0** on the drawing."]
 how_nl = ["Klik in de tekening op de hoofdschakelaar **-Q0**."]
 point = { at = { device = "-Q0" } }
@@ -92,15 +92,15 @@ pause = true
 options = ["Nothing in the cabinet is live", "The motor feeders", "The sensors and their relays"]
 options_nl = ["Niets in de kast staat onder spanning", "De motorgroepen", "De sensoren met hun relais"]
 answer = 1
-why = "Only the 24 V side is dead. The protection breakers and contactors are still fed from the main switch. Never treat a dead control circuit as a dead cabinet."
-why_nl = "Alleen de 24V-kant is spanningsloos. De motorbeveiligingen en contactoren worden nog uit de hoofdschakelaar gevoed. Zie een dode stuurstroom nooit als een dode kast."
+why = "The 230 V input of -G1 is dead too, and so is the 24 V side. The protection breakers and contactors are still fed from the main switch. Never treat a dead control circuit as a dead cabinet."
+why_nl = "De 230V-ingang van -G1 is ook spanningsloos, net als de 24V-kant. De motorbeveiligingen en contactoren worden nog uit de hoofdschakelaar gevoed. Zie een dode stuurstroom nooit als een dode kast."
 
 [[step]]
 id = "alone"
 title = "Now alone: before work on a motor"
 title_nl = "Nu zelf: voor werk aan een motor"
-text = "Select the one switch that takes every motor feeder off the supply. Its own supply terminals stay live."
-text_nl = "Selecteer de ene schakelaar die alle motorgroepen van het net haalt. Zijn eigen voedingsklemmen blijven onder spanning."
+text = "Select the one switch that takes all three phases off every motor feeder. Its own supply terminals stay live. Before work on a motor, switch it off and lock it. Then make the circuit dead first, and prove it: test the meter, test every phase against the other phases and a sound earth, test the meter again. Only then work."
+text_nl = "Selecteer de ene schakelaar die alle drie de fasen van elke motorgroep haalt. Zijn eigen voedingsklemmen blijven onder spanning. Zet hem voor werk aan een motor uit en vergrendel hem. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test elke fase tegen de andere fasen en een goede aarde, test de meter opnieuw. Werk pas daarna."
 how = ["Click that switch on the drawing."]
 how_nl = ["Klik in de tekening op die schakelaar."]
 hints = ["It is the switch the incoming terminals run to."]
