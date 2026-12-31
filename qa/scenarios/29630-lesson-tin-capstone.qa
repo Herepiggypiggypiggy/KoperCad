@@ -28,9 +28,9 @@ key Enter
 wait_s 5
 note step 3 safety, a gate
 expect "Reach the level you require"
-# At 1366x768 the docked Safety functions pane is only about 250 px tall under the Learn card; the enlarge button
-# in its title bar opens it as a large window, as a learner would.
-click 1321 447
+# At 1366x768 the docked Safety functions pane is only about 250 px tall under the Learn card; its Float button
+# (named "Float this window") opens it as a large window, as a learner would.
+click_text "Float this window"
 wait 8
 click_text "New safety function"
 wait 10
