@@ -73,6 +73,25 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
         })
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((rated, part)) = rating.filter(|_| !adjustable) {
+        // The figure of a holder or base is the largest link it takes, not the fuse's.
+        if is_holder(part) {
+            let (_, a) = stated[0];
+            let over = stated.iter().find(|(_, a)| *a > rated + 1e-9);
+            return Some(match over {
+                Some((_, a)) => PartFit::Outside(format!(
+                    "{tag}: {} A is stated, but its part {} holds at most {} A: choose a holder that takes it",
+                    num(*a),
+                    name(part),
+                    num(rated)
+                )),
+                None => PartFit::Unknown(format!(
+                    "{tag}: its part {} is a holder for links up to {} A, so the {} A stated cannot be checked against it",
+                    name(part),
+                    num(rated),
+                    num(a)
+                )),
+            });
+        }
         // The dial of an electronic trip unit sets Ir anywhere up to the rating.
         let electronic = crate::protection::model::electronic_unit(project, device);
         let (_, bad) = stated.iter().find(|(key, a)| {
@@ -99,6 +118,26 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
         name(first),
         num(stated[0].1)
     )))
+}
+
+/// Whether a part only holds a fuse link: its rating is a ceiling, not the fuse's.
+fn is_holder(part: &novo_core::Part) -> bool {
+    let text = format!("{} {}", part.type_number, part.description).to_lowercase();
+    [
+        "fuse holder",
+        "fuse-holder",
+        "fuseholder",
+        "fuse block",
+        "fuse base",
+        "fuse carrier",
+        "fuse terminal",
+        "fuse socket",
+        "fuse switch",
+        "fuse-switch",
+        "fuse disconnector",
+    ]
+    .iter()
+    .any(|w| text.contains(w))
 }
 
 pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {

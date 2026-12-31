@@ -1,4 +1,4 @@
-@title 1920: A rating stated on a fuse: the part with no rating is noted, a part with another rating is an error
+@title 1920: A rating stated on a fuse: a holder is noted as unchecked, a current above it or a fuse of another rating is an error
 @area Problems
 @sizes 1920x1080
 open_starter_example
@@ -34,5 +34,49 @@ text problems list
 wait 8
 key Enter
 wait 60
-expect "choose the part with the rating you need"
+expect "is a holder for links up to 100 A"
+shot holder-unchecked
+key Escape
+wait 6
+click 1782 313
+key ctrl+a
+text 125
+key Enter
+wait 20
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "holds at most 100 A"
+shot holder-over
+key Escape
+wait 6
+click 1782 313
+key ctrl+a
+text 10
+key Enter
+wait 20
+key Escape
+wait 6
+scroll 1720 300 3000
+wait 20
+click 1863 182
+wait 20
+text GEN-FUSE-BLADE-30A
+wait 20
+click 1720 134
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text problems list
+wait 8
+key Enter
+wait 60
+expect "is rated 30 A"
 shot rating-wrong

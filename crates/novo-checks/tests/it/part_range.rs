@@ -215,3 +215,31 @@ fn a_fuse_takes_the_rating_of_its_link_not_of_its_holder() {
         }
     }
 }
+
+/// A holder carries the rating of the largest link it takes, not the fuse's: on its own it
+/// cannot confirm a current, and only one above it is wrong.
+#[test]
+fn a_holder_on_its_own_is_unchecked_below_its_rating_and_wrong_above_it() {
+    for holder in [
+        "Blade fuse holder block, 6 ways",
+        "Fuse switch disconnector 3-pole",
+        "Fuse base NH00",
+        "Cylindrical fuse carrier 10x38",
+    ] {
+        for (stated, severity) in [(10.0, Severity::Info), (125.0, Severity::Error)] {
+            let (mut doc, ms) = case(&[("rated_current_a", 100.0)], stated);
+            doc.transact("Holder", |tx| {
+                let part = tx.project().device(ms.f1).unwrap().parts[0];
+                tx.update::<Part>(part, |p| p.description = holder.into())
+            })
+            .unwrap();
+            let found = findings(&doc);
+            assert_eq!(found.len(), 1, "{holder} {stated}: {found:?}");
+            assert_eq!(
+                found[0].severity, severity,
+                "{holder}: {}",
+                found[0].message
+            );
+        }
+    }
+}
