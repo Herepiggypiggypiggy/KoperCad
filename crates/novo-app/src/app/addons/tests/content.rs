@@ -1079,6 +1079,19 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
             .map(|m| &m.text)
             .collect::<Vec<_>>()
     );
+    let drawn = match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("incoming.rated_a")
+    {
+        Some(novo_core::Value::Float(a)) => *a,
+        other => panic!("no incoming.rated_a: {other:?}"),
+    };
     added.insert("main_a".to_owned(), json!(63));
     d.app
         .run_generator("generate.board_add_circuit", &added, "Add circuit");
@@ -1117,9 +1130,42 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
         d.app.messages().iter().any(|m| m.text.contains(&told)),
         "the kept demand {kept} is not the one told"
     );
-    assert_ne!(
+    assert_eq!(
         props.get("incoming.rated_a"),
-        Some(&novo_core::Value::Float(63.0))
+        Some(&novo_core::Value::Float(drawn))
+    );
+    // A second raise still says what the main switch is drawn for, not the earlier raise.
+    let mut more = std::collections::BTreeMap::new();
+    more.insert(
+        "added".to_owned(),
+        json!([room("Garage", "lighting", 300.0, 1)]),
+    );
+    more.insert("main_a".to_owned(), json!(80));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &more, "Add circuit");
+    d.frame();
+    let told = format!("still drawn for {drawn:.0} A");
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains(&told)),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .get("board.main_a"),
+        Some(&novo_core::Value::Float(80.0))
     );
 }
 
@@ -1141,10 +1187,15 @@ fn the_raised_main_fuse_must_be_a_fuse_size_above_the_present_one() {
     );
     // 1 A is no fuse size either: it is refused, not read as "keep".
     added.insert("main_a".to_owned(), json!(1));
+    let first = d.app.messages().len();
     d.app
         .run_generator("generate.board_add_circuit", &added, "Add circuit");
     d.frame();
-    assert!(d.app.messages().iter().any(|m| m.text.contains("1 A is not a fuse size")));
+    assert!(
+        d.app.messages()[first..]
+            .iter()
+            .any(|m| m.text.contains("1 A is not a fuse size"))
+    );
     added.insert("main_a".to_owned(), json!(47));
     let before = d.app.messages().len();
     d.app

@@ -2,7 +2,7 @@
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Building kit 0.4.0: a circuit the main fuse cannot carry is refused with the way out (Raise the main fuse to), and the form stays open with the typed row.
+# Building kit 0.4.0: a circuit the main fuse cannot carry is refused with the way out (Raise the main fuse to), the form stays open with the typed row, and a raised fuse lets it in with a warning that the first sheet is not redrawn.
 # Fails on main, where the refusal closes the form and the typed row is lost.
 open_starter_example
 wait 20
@@ -50,3 +50,15 @@ expect "Raise the main fuse to"
 expect "Workshop"
 shot refused-form-stays-open
 check_layout
+click 967 523
+key ctrl+a
+text 63
+key Tab
+wait 2
+shot raise-typed
+click_text "Add to the board"
+wait 30
+expect "Added to the open board"
+expect "The main fuse is now 63 A"
+expect "still drawn for 35 A"
+shot raised-and-added

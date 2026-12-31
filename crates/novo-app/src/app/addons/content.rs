@@ -523,7 +523,13 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        // The fuse of the answers is what a raise compares with; the rating of the main switch
+        // is what the first sheet is drawn for (`incoming.rated_a`), which a raise leaves alone.
         let present_fuse = input.main_a;
+        let drawn_a = match props.get("incoming.rated_a") {
+            Some(novo_core::Value::Float(a)) => *a,
+            _ => present_fuse,
+        };
         let mut stays: Option<String> = None;
         let raised = match raise_main_a {
             Some(a) if !novo_examples::board::MAIN_FUSE_SIZES_A.contains(&a) => {
@@ -719,7 +725,7 @@ Create the board with the board wizard of the Building kit first.",
             self.message(
                 Level::Warning,
                 format!(
-                    "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {present_fuse:.0} A, and the project check keeps comparing the demand with {present_fuse:.0} A until you change them."
+                    "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {drawn_a:.0} A, and the project check keeps comparing the demand with {drawn_a:.0} A. Draw the board again with the board wizard to size them for {a:.0} A."
                 ),
             );
         }

@@ -136,6 +136,30 @@ fn a_circuit_that_the_main_fuse_cannot_carry_is_refused_with_the_rating_needed()
     );
 }
 
+/// Above 63 A the sizes the add form accepts are named (80, 100, 125), and above 125 A the top.
+#[test]
+fn the_refusal_names_a_main_fuse_size_the_form_takes() {
+    let (input, rows) = presets::apartment();
+    let added = [row("Sauna", "appliance", 9000.0, 1, 10.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("at least 80 A") || n.contains("at least 100 A")),
+        "{:?}",
+        add.notes
+    );
+    let added = [row("Furnace", "appliance", 9000.0, 8, 10.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("largest main fuse the board planner takes (125 A)")),
+        "{:?}",
+        add.notes
+    );
+}
+
 #[test]
 fn the_phase_of_a_new_circuit_is_the_least_loaded_one() {
     let (mut input, rows) = presets::house_ev();

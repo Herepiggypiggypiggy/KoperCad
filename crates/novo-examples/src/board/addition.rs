@@ -194,7 +194,10 @@ pub fn plan_addition(
     plan.demand_a = rules::demand_a(&plan.circuits, input.phases);
     let main_ok = plan.demand_a <= input.main_a;
     if !main_ok {
-        let needed = rules::standard_rating(plan.demand_a);
+        let needed = rules::MAIN_FUSE_SIZES_A
+            .iter()
+            .copied()
+            .find(|&a| a >= plan.demand_a - 1e-9);
         notes.push(match needed {
             Some(a) => format!(
                 "The estimated demand of {:.0} A is above the main fuse of {:.0} A (estimate, diversity {}). The supply would need at least {a:.0} A; nothing was added.",
@@ -203,8 +206,10 @@ pub fn plan_addition(
                 super::DIVERSITY
             ),
             None => format!(
-                "The estimated demand of {:.0} A is above the main fuse of {:.0} A and above the largest rating this generator plans; nothing was added.",
-                plan.demand_a, input.main_a
+                "The estimated demand of {:.0} A is above the main fuse of {:.0} A and above the largest main fuse the board planner takes ({:.0} A); nothing was added.",
+                plan.demand_a,
+                input.main_a,
+                rules::MAIN_FUSE_SIZES_A.last().copied().unwrap_or(0.0)
             ),
         });
     }
