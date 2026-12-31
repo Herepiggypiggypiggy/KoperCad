@@ -187,7 +187,7 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: Users, swap: &mut
         let list: &[Found] = found.as_ref().map_or(&[], |(_, list)| list);
         if list.is_empty() {
             ui.label("Nothing in the catalog can be shown to stand in for it.");
-            ui.weak("Import the maker's price list or add the replacement to the part's data.");
+            ui.weak("A part is offered by its data only when both state the same function and their descriptions say the same. Name a replacement in the part's data.");
         }
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])

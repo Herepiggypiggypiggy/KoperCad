@@ -123,112 +123,41 @@ fn differences(original: &CatalogPart, candidate: &CatalogPart) -> (Vec<String>,
     (notes, fits)
 }
 
-/// What a PLC module's channels are, read from its words: the data states how many, not
-/// which way. `(inputs, outputs, analog)`.
-fn io_kind(part: &CatalogPart) -> (bool, bool, bool) {
-    let text = format!("{} {}", part.description, part.type_number).to_lowercase();
-    let has = |word: &str| {
-        text.split(|c: char| !c.is_alphanumeric())
-            .any(|w| w.strip_suffix('s').unwrap_or(w) == word)
-    };
-    (
-        has("input") || has("di") || has("ai"),
-        has("output") || has("do") || has("dq") || has("ao") || has("aq"),
-        has("analog") || has("analogue") || has("ai") || has("ao") || has("aq"),
-    )
-}
+/// Words two descriptions may differ in: each says how a push button springs back.
+const HARMLESS_WORDS: &[&str] = &["momentary", "spring", "return"];
 
-/// Words of a description that change the job however equal the numbers are: what a conductor
-/// or a device protects, its colour, how it trips and what it speaks.
-const DECIDING_WORDS: &[&str] = &[
-    "pe",
-    "n",
-    "protective",
-    "earth",
-    "ground",
-    "neutral",
-    "emergency",
-    "safety",
-    "residual",
-    "gray",
-    "grey",
-    "blue",
-    "green",
-    "yellow",
-    "red",
-    "black",
-    "white",
-    "orange",
-    "profibus",
-    "profinet",
-    "canopen",
-    "ethercat",
-    "devicenet",
-    "modbus",
-    "siren",
-    "horn",
-    "flash",
-    "beacon",
-    "buzzer",
-    "fuse",
-    "disconnect",
-    "no",
-    "nc",
-];
-
-/// The words that decide the job, a trip curve (C16), a thread or gland size (M12, PG11) and a
-/// "type" letter: two parts must say the same ones.
-fn marks(part: &CatalogPart) -> std::collections::BTreeSet<String> {
-    let mut words: Vec<String> = part
-        .description
-        .replace(&part.order_number, " ")
-        .to_lowercase()
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .map(str::to_owned)
-        .collect();
-    // "Type A" and "type AC" residual current devices: the letters after "type" decide.
-    for i in 1..words.len() {
-        if words[i - 1] == "type" {
-            words[i] = format!("type {}", words[i]);
-        }
+/// What the description says, in order, without the maker, the order number and the harmless
+/// words. Descriptions come in any language and name things no list foresees, so anything
+/// else that differs counts.
+fn wording(part: &CatalogPart) -> Vec<String> {
+    let mut text = part.description.to_lowercase();
+    if !part.manufacturer.is_empty() {
+        text = text.replace(&part.manufacturer.to_lowercase(), " ");
     }
-    words
-        .into_iter()
-        .filter(|w| w.starts_with("type ") || is_size(w) || DECIDING_WORDS.contains(&w.as_str()))
+    let order = part.order_number.to_lowercase();
+    text.split_whitespace()
+        .map(|w| w.trim_matches([',', ';', ':', '.', '(', ')']))
+        .filter(|w| !w.is_empty() && *w != order && !HARMLESS_WORDS.contains(w))
+        .map(str::to_owned)
         .collect()
 }
 
-/// A trip curve with its current (B16, C6) or a thread size (M12, PG11).
-fn is_size(word: &str) -> bool {
-    ["pg", "b", "c", "d", "k", "z", "m"].iter().any(|start| {
-        word.strip_prefix(start)
-            .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()))
-    })
-}
-
 /// Whether the data says enough for a part to be offered as equal. It does not when the part's
-/// function is not stated or one value alone decides: an earth terminal and a plain one both
-/// state only a cross section. A PLC module needs the same direction and kind of channels, and
-/// an overload relay is never matched by data, because it has to plug onto its contactor.
+/// function is not stated, one value alone decides or the two descriptions say different
+/// things: an earth terminal and a plain one can state the same values. An overload relay is
+/// never matched by data, because it has to plug onto its contactor.
 fn may_match_by_data(original: &CatalogPart, candidate: &CatalogPart) -> bool {
     let decides = original
         .data
         .keys()
         .filter(|k| !INFORMATION.contains(&k.as_str()))
         .count();
-    if original.function.trim().is_empty() || decides < 2 || marks(original) != marks(candidate) {
+    let says = wording(original);
+    if original.function.trim().is_empty() || decides < 2 || says.is_empty() {
         return false;
     }
     let words = format!("{} {}", original.function, original.description).to_lowercase();
-    if words.contains("overload relay") {
-        return false;
-    }
-    if original.function == "plc io module" {
-        let kind = io_kind(original);
-        return (kind.0 || kind.1) && kind == io_kind(candidate);
-    }
-    true
+    says == wording(candidate) && !words.contains("overload relay")
 }
 
 /// Whether two parts do the same kind of job.
@@ -296,7 +225,7 @@ mod tests {
     fn part(order: &str, data: &[(&str, i64)]) -> CatalogPart {
         let mut p: CatalogPart = serde_json::from_value(serde_json::json!({
             "manufacturer": "Acme", "order_number": order,
-            "function": "mcb", "letter_codes": ["F"],
+            "function": "mcb", "letter_codes": ["F"], "description": "Breaker",
         }))
         .unwrap();
         for (k, v) in data {
@@ -428,8 +357,51 @@ mod tests {
         for old in catalog.parts().iter().filter(|p| !p.function.is_empty()) {
             for s in stand_ins(&catalog, old, 50) {
                 if s.why == Why::SameData {
-                    assert_eq!(marks(old), marks(s.part), "{}", old.order_number);
+                    assert_eq!(wording(old), wording(s.part), "{}", old.order_number);
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn descriptions_that_differ_are_never_matched_by_data() {
+        let pairs = [
+            ("Durchgangsklemme", "Schutzleiterklemme"),
+            ("Doorgangsklem", "Aardklem"),
+            ("Feed-through terminal", "Grounding terminal"),
+            ("Feed-through terminal", "Fuse disconnect terminal"),
+            ("Feed-through terminal", "Knife disconnect terminal"),
+            ("Interface relay", "Noodstop relay"),
+            ("Interface relay", "Not-Halt relay"),
+            ("Interface relay", "E-stop relay"),
+            ("Interface relay", "Time relay"),
+            ("Relay, coil 24 V DC", "Relay, coil 230 V AC"),
+            ("Contactor, coil 24 V DC", "Contactor, coil 230 V AC"),
+            ("MCB C16A", "MCB B16A"),
+            ("MCB C 16 A", "MCB B 16 A"),
+            ("MCB C curve", "MCB D curve"),
+            ("RCD 30 mA", "RCD 300 mA"),
+            ("RCD instantaneous", "RCD selective"),
+            ("Push button, 1 NO", "Push button, 2 NO"),
+            ("Push button, red", "Push button, red latching mushroom"),
+            ("Sensor PNP", "Sensor NPN"),
+            (
+                "Limit switch, snap action",
+                "Limit switch, positive opening",
+            ),
+            ("Pilot light 24 V", "Pilot light 230 V"),
+        ];
+        let data = [("rated_current_a", 16), ("poles", 1)];
+        for (one, other) in pairs {
+            for (from, to) in [(one, other), (other, one)] {
+                let mut old = part("old", &data);
+                old.description = from.to_owned();
+                let mut new = part("new", &data);
+                new.description = to.to_owned();
+                let mut catalog = Catalog::new();
+                catalog.upsert(old.clone());
+                catalog.upsert(new);
+                assert!(stand_ins(&catalog, &old, 10).is_empty(), "{from} -> {to}");
             }
         }
     }
