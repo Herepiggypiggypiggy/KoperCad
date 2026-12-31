@@ -403,15 +403,16 @@ pub fn lex(source: &str) -> Result<Vec<Token>, ParseError> {
             }
             b'"' => {
                 lx.bump();
-                let mut s = String::new();
+                let mut bytes = Vec::new();
                 loop {
                     match lx.bump() {
                         Some(b'"') => break,
-                        Some(b) => s.push(b as char),
+                        Some(b) => bytes.push(b),
                         None => return lx.err("a quoted label is never closed"),
                     }
                 }
-                Tok::Text(s)
+                // The label is UTF-8 text: a title with an umlaut stays one.
+                Tok::Text(String::from_utf8_lossy(&bytes).into_owned())
             }
             c if c.is_ascii_alphabetic() || c == b'_' => {
                 let w = lx.word();

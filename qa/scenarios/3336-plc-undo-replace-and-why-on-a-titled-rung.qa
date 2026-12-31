@@ -1,0 +1,28 @@
+@title PLC program window: Undo replace brings the text back
+@area Simulation
+# An example replaces the text; Undo replace puts it back.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_text "Sequence"
+wait 10
+expect "Undo replace"
+shot 00-replaced
+click_text "Undo replace"
+wait 10
+expect "tank"
+shot 01-brought-back
+check_layout

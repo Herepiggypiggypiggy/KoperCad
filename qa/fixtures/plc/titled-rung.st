@@ -1,0 +1,4 @@
+PROGRAM P
+VAR a AT %IX0.0 : BOOL; k AT %QX0.0 : BOOL; END_VAR
+RUNG "Fün" [a] -- (k);
+END_PROGRAM

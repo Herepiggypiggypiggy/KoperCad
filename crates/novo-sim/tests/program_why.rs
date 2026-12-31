@@ -214,3 +214,10 @@ fn a_one_line_rung_with_a_title_shows_what_it_reads_also_with_an_umlaut() {
         assert_eq!(names, ["a", "b"], "{title}");
     }
 }
+
+#[test]
+fn a_rung_title_with_an_umlaut_keeps_its_letters() {
+    let src = "PROGRAM P\nVAR a AT %IX0.0 : BOOL; k AT %QX0.0 : BOOL; END_VAR\nRUNG \"Fün\" [a] -- (k);\nEND_PROGRAM";
+    let p = novo_sim::program::Program::parse(src).unwrap();
+    assert_eq!(p.rungs[0].title, "Fün");
+}
