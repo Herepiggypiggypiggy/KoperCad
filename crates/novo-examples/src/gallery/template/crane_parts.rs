@@ -50,7 +50,16 @@ pub fn rate_parts(
     options: CraneOptions,
     powers: &MotorPowers,
 ) -> ModelResult<Vec<PartRow>> {
-    let rules = RuleSet::default();
+    let mut rules = RuleSet::default();
+    // The planning table stops at 63 A; the large hoists of this drawing need the rows above it.
+    rules.wire_by_breaker.extend([
+        (80.0, 35.0),
+        (100.0, 35.0),
+        (125.0, 50.0),
+        (160.0, 70.0),
+        (200.0, 95.0),
+        (250.0, 120.0),
+    ]);
     let mut cat = Catalogue::from_ladders(&rules);
     // A drive of each standard motor size, rated for the typical IE3 current of that size: a
     // planning ladder, not a maker's row. Above the largest size no drive is chosen.
@@ -91,6 +100,9 @@ pub fn rate_parts(
         ));
     }
     let mut rows: Vec<PartRow> = Vec::new();
+    // What the supply wiring ahead of the motion breakers has to carry.
+    let (mut total_a, mut largest_a) = (0.0_f64, 0.0_f64);
+    let mut breakers: Vec<novo_core::DeviceId> = Vec::new();
     for (page_name, role, drive, kw, ratio) in motions {
         let Some(kw) = kw else { continue };
         let Some(motor) = motor_data(kw, drive, ratio) else {
@@ -136,6 +148,8 @@ pub fn rate_parts(
             .find(|p| p.name == page_name)
             .map(|p| p.id);
         let Some(page) = page else { continue };
+        total_a += motor.current_fast_a;
+        largest_a = largest_a.max(rating.unwrap_or(0.0));
         let on_page: Vec<(novo_core::DeviceId, String, String)> = {
             let project = doc.project();
             let mut seen = std::collections::BTreeSet::new();
@@ -184,6 +198,15 @@ pub fn rate_parts(
                 ));
             }
         }
+        breakers.extend(
+            on_page
+                .iter()
+                .filter(|(_, _, d)| {
+                    let d = d.to_lowercase();
+                    d.contains("breaker") && !d.contains("control")
+                })
+                .map(|(id, _, _)| *id),
+        );
         // The power wires: both ends on a rated part or on the motor or converter.
         let power: std::collections::BTreeSet<novo_core::DeviceId> = on_page
             .iter()
@@ -228,7 +251,26 @@ pub fn rate_parts(
             rows.push((first.1.clone(), "wire_mm2", wire));
         }
     }
+    // No protection in the crane stands ahead of the motion breakers, so the wires from the
+    // incoming supply to them take what every motion draws together, and at least what the
+    // largest of the breakers lets through.
+    let feed_rating = BREAKER_RATINGS_A
+        .iter()
+        .copied()
+        .find(|a| *a >= total_a)
+        .map(|a| a.max(largest_a));
+    if let Some((_, mm2)) =
+        feed_rating.and_then(|a| rules.wire_by_breaker.iter().find(|(up_to, _)| a <= *up_to))
+    {
+        let feed: Vec<(novo_core::WireId, f64)> = feed_wires(doc.project(), &breakers)
+            .into_iter()
+            .map(|id| (id, *mm2))
+            .collect();
+        set_sections(doc, &feed)?;
+    }
     section_every_wire(doc)?;
+    thicken_to_protection(doc, &rules.section_ladder_mm2)?;
+    enlarge_transformer(doc)?;
     Ok(rows)
 }
 
@@ -269,6 +311,78 @@ fn section_every_wire(doc: &mut Document) -> ModelResult<()> {
     Ok(())
 }
 
+/// A breaker rated above what a wire on it carries in the basic table: the wire goes up one
+/// size at a time until the check is content.
+fn thicken_to_protection(doc: &mut Document, ladder_mm2: &[f64]) -> ModelResult<()> {
+    for _ in 0..ladder_mm2.len() {
+        let project = doc.project();
+        let marked: std::collections::BTreeSet<novo_core::WireId> = novo_checks::check(project)
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
+            .flat_map(|p| p.at)
+            .filter_map(|id| match id {
+                novo_core::AnyId::Wire(w) => Some(w),
+                _ => None,
+            })
+            .collect();
+        let thicker: Vec<(novo_core::WireId, f64)> = marked
+            .into_iter()
+            .filter_map(|id| {
+                let now = project.wire(id)?.cross_section_mm2?;
+                let next = ladder_mm2.iter().copied().find(|s| *s > now)?;
+                Some((id, next))
+            })
+            .collect();
+        if thicker.is_empty() {
+            break;
+        }
+        set_sections(doc, &thicker)?;
+    }
+    Ok(())
+}
+
+/// More hoist units switch more coils in one command: the control transformer takes the next
+/// standard power until its secondary holds them.
+fn enlarge_transformer(doc: &mut Document) -> ModelResult<()> {
+    const POWERS_VA: [i64; 4] = [400, 630, 1000, 1600];
+    for va in POWERS_VA {
+        let sags = novo_checks::check(doc.project())
+            .iter()
+            .any(|p| p.kind == novo_checks::ProblemKind::TransformerRegulation);
+        if !sags {
+            break;
+        }
+        let transformers: Vec<(novo_core::DeviceId, String)> = doc
+            .project()
+            .devices()
+            .filter_map(|d| {
+                let now = match d.properties.get("power_va")? {
+                    Value::Text(t) => t.parse::<f64>().ok()?,
+                    Value::Float(f) => *f,
+                    Value::Int(i) => *i as f64,
+                    _ => return None,
+                };
+                (now < va as f64).then(|| {
+                    let text = d
+                        .description
+                        .replace(&format!("{now} VA"), &format!("{va} VA"));
+                    (d.id, text)
+                })
+            })
+            .collect();
+        doc.transact("Crane control transformer", |tx| {
+            for (id, description) in &transformers {
+                tx.update::<novo_core::Device>(*id, |d| {
+                    d.properties.insert("power_va".to_owned(), Value::Int(va));
+                    d.description.clone_from(description);
+                })?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+
 fn set_sections(doc: &mut Document, sections: &[(novo_core::WireId, f64)]) -> ModelResult<()> {
     doc.transact("Crane wire sections", |tx| {
         for (id, mm2) in sections {
@@ -277,6 +391,58 @@ fn set_sections(doc: &mut Document, sections: &[(novo_core::WireId, f64)]) -> Mo
         Ok(())
     })?;
     Ok(())
+}
+
+/// The wires of the phases from the incoming supply up to the line side of `breakers`: the nets
+/// on their pins 1, 3 and 5, and the nets on the other side of every switching pole on the way.
+fn feed_wires(
+    project: &novo_core::Project,
+    breakers: &[novo_core::DeviceId],
+) -> Vec<novo_core::WireId> {
+    let netlist = project.netlist();
+    let line_side = |name: &str| matches!(name, "1" | "3" | "5");
+    let mut nets = std::collections::BTreeSet::new();
+    for s in project.symbols() {
+        if !s.device().is_some_and(|d| breakers.contains(&d)) {
+            continue;
+        }
+        for (i, pin) in s.pins.iter().enumerate() {
+            if line_side(&pin.name) {
+                nets.extend(netlist.net_of(Endpoint::pin(s.id, i as u16)));
+            }
+        }
+    }
+    // A pole's load side on a feeding net makes its line side feed too: the main contactor
+    // and the main switch.
+    loop {
+        let before = nets.len();
+        for s in project.symbols() {
+            for (i, pin) in s.pins.iter().enumerate() {
+                let line = match pin.name.as_str() {
+                    "2" => "1",
+                    "4" => "3",
+                    "6" => "5",
+                    _ => continue,
+                };
+                let on_feed = netlist
+                    .net_of(Endpoint::pin(s.id, i as u16))
+                    .is_some_and(|n| nets.contains(&n));
+                if !on_feed {
+                    continue;
+                }
+                let other = s.pins.iter().position(|p| p.name == line);
+                nets.extend(other.and_then(|j| netlist.net_of(Endpoint::pin(s.id, j as u16))));
+            }
+        }
+        if nets.len() == before {
+            break;
+        }
+    }
+    project
+        .wires()
+        .filter(|w| netlist.net_of_wire(w).is_some_and(|n| nets.contains(&n)))
+        .map(|w| w.id)
+        .collect()
 }
 
 /// The wires of `page` between the main circuits of two different `power` devices, with every
