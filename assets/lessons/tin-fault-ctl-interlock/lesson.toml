@@ -151,16 +151,34 @@ Het stopcontact is gesloten. Daarna komt het contact van de motorbeveiliging, pe
 """
 how = [
   "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
+  "Prove these points dead before you measure: press {ui:live.measure.proving} on the Measure card (click its title first if it is folded). The meter reads 230 V.",
+  "Choose {ui:live.measure.voltage} and press Clear leads before each pair: pin **11** of **-Q1** to **PE** of **-X0** and pin **12** of **-Q1** to **PE** of **-X0**. Each reads 0 V. **PE** of **-X0** is on the page Incoming supply and 24 V: press {key:view.command_palette}, type **Incoming supply** and press Enter, click it, then go back to the page Control: up, down, stop the same way. A lead already placed stays on.",
+  "Press {ui:live.measure.proving} again. The meter still works, so the zero is real.",
+  "Choose {ui:live.measure.resistance} and press Clear leads.",
   "Click pin **11** of **-Q1**, then pin **12**. A third click starts a new reading.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
+  "Toon eerst spanningsloosheid aan: druk op de kaart Measure op {ui:live.measure.proving} (klik eerst op de titel als de kaart dichtgevouwen is). De meter leest 230 V.",
+  "Kies {ui:live.measure.voltage} en druk vóór elk paar op Clear leads: pen **11** van **-Q1** naar **PE** van **-X0** en pen **12** van **-Q1** naar **PE** van **-X0**. Elk toont 0 V. **PE** van **-X0** staat op de pagina Incoming supply and 24 V: druk op {key:view.command_palette}, typ **Incoming supply** en druk op Enter, klik erop en ga op dezelfde manier terug naar de pagina Control: up, down, stop. Een geplaatste meetpen blijft zitten.",
+  "Druk opnieuw op {ui:live.measure.proving}. De meter werkt nog, dus de nul is echt.",
+  "Kies {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pen **11** van **-Q1** en dan op pen **12**. Een derde klik begint een nieuwe meting.",
 ]
 hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
-expect = { measured = { kind = "resistance", between = ["-Q1:11", "-Q1:12"], open = false, supply_off = true } }
-solve = [ { measure = { kind = "resistance", between = ["-Q1:11", "-Q1:12"] } } ]
+expect = { all = [
+  { proved_dead = { between = ["-Q1:11", "-X0:PE"] } },
+  { proved_dead = { between = ["-Q1:12", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-Q1:11", "-Q1:12"], open = false, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-Q1:11", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-Q1:12", "-X0:PE"] } },
+  { test_meter = true },
+  { measure = { kind = "resistance", between = ["-Q1:11", "-Q1:12"] } },
+]
 
 [[step]]
 id = "interlock"
@@ -174,16 +192,34 @@ Ook gesloten. Daarna komt de vergrendeling van de omlaag-contactor: pennen **11*
 """
 how = [
   "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
+  "Prove these points dead before you measure: press {ui:live.measure.proving} on the Measure card (click its title first if it is folded). The meter reads 230 V.",
+  "Choose {ui:live.measure.voltage} and press Clear leads before each pair: pin **11** of **-K2** to **PE** of **-X0** and pin **12** of **-K2** to **PE** of **-X0**. Each reads 0 V. **PE** of **-X0** is on the page Incoming supply and 24 V: press {key:view.command_palette}, type **Incoming supply** and press Enter, click it, then go back to the page Control: up, down, stop the same way. A lead already placed stays on.",
+  "Press {ui:live.measure.proving} again. The meter still works, so the zero is real.",
+  "Choose {ui:live.measure.resistance} and press Clear leads.",
   "Click pin **11** of **-K2**, then pin **12**.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
+  "Toon eerst spanningsloosheid aan: druk op de kaart Measure op {ui:live.measure.proving} (klik eerst op de titel als de kaart dichtgevouwen is). De meter leest 230 V.",
+  "Kies {ui:live.measure.voltage} en druk vóór elk paar op Clear leads: pen **11** van **-K2** naar **PE** van **-X0** en pen **12** van **-K2** naar **PE** van **-X0**. Elk toont 0 V. **PE** van **-X0** staat op de pagina Incoming supply and 24 V: druk op {key:view.command_palette}, typ **Incoming supply** en druk op Enter, klik erop en ga op dezelfde manier terug naar de pagina Control: up, down, stop. Een geplaatste meetpen blijft zitten.",
+  "Druk opnieuw op {ui:live.measure.proving}. De meter werkt nog, dus de nul is echt.",
+  "Kies {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pen **11** van **-K2** en dan op pen **12**.",
 ]
 hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
-expect = { measured = { kind = "resistance", between = ["-K2:11", "-K2:12"], open = true, supply_off = true } }
-solve = [ { measure = { kind = "resistance", between = ["-K2:11", "-K2:12"] } } ]
+expect = { all = [
+  { proved_dead = { between = ["-K2:11", "-X0:PE"] } },
+  { proved_dead = { between = ["-K2:12", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-K2:11", "-K2:12"], open = true, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-K2:11", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-K2:12", "-X0:PE"] } },
+  { test_meter = true },
+  { measure = { kind = "resistance", between = ["-K2:11", "-K2:12"] } },
+]
 
 [[step]]
 id = "find"
