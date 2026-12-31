@@ -69,6 +69,18 @@ fn docked_heights(ui: &egui::Ui) -> ((f32, f32), f32) {
 
 /// The window's first size: the old 820 x 520 on a small screen, more on a
 /// large one so the table is not squeezed (a person can still resize it).
+/// Which way the Parts window scrolls as a whole: never sideways; up and down only
+/// when it is docked (floating, the list and the detail pane scroll on their own).
+fn window_scroll(docked: bool) -> [bool; 2] {
+    [false, docked]
+}
+
+/// A click on a row asks the detail to come to the top; it does so only while that row is
+/// still the picked one (a later pick or a cleared pick drops the request).
+fn detail_jump_due(jump_to: &Option<PartKey>, selected: &Option<PartKey>) -> bool {
+    jump_to.is_some() && jump_to == selected
+}
+
 fn window_size(ctx: &egui::Context) -> [f32; 2] {
     let screen = ctx.content_rect().size();
     [
@@ -86,6 +98,9 @@ pub(crate) struct PartsWindow {
     /// Scroll the selected row into view on the next frame (set when the
     /// arrow keys move the selection).
     reveal: bool,
+    /// The part a click just picked: docked, its detail is scrolled into view once it shows.
+    /// Arrow keys in the search box change the pick without this, so they never move the pane.
+    jump_to: Option<PartKey>,
     catalog: Catalog,
     library: Option<LocalLibrary>,
     sources: SourceTable,
@@ -255,6 +270,7 @@ impl PartsWindow {
             maker: None,
             selected: None,
             reveal: false,
+            jump_to: None,
             catalog,
             library,
             sources,
@@ -1231,9 +1247,11 @@ impl NovoApp {
         );
         let shown = crate::app::panel::dialog(ctx, "Parts", window_size(ctx))
             .open(crate::app::panel::esc(ctx, &mut open))
-            // The list and the detail pane scroll on their own; an outer
-            // scroll area would give them no height to fill.
-            .scroll([false, false])
+            // Floating, the list and the detail pane scroll on their own; an outer
+            // scroll area would give them no height to fill. Docked, the heights are fixed
+            // (see `docked_heights`) and the pane scrolls as a whole: without that the pane
+            // under a lesson card cut the table and the detail with no way to reach them.
+            .scroll(window_scroll(crate::app::panel::is_docked(ctx, "Parts")))
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
         let looks = (
             win.quality.shows_price_gap() && !looked.0,
@@ -1999,9 +2017,42 @@ fn parts_ui(
         }
     }
     if win.import.is_some() || dragging {
-        egui::Panel::bottom("parts_status")
-            .resizable(false)
-            .show(ui, |ui| status_ui(ui, win, dragging, actions));
+        if crate::app::panel::is_docked(ui.ctx(), "Parts") {
+            // Docked, the pane scrolls as a whole: a bottom panel would be laid over the pane's
+            // own contents (and the lesson card above it), so the status goes in the flow.
+            ui.separator();
+            let shown = ui.scope(|ui| status_ui(ui, win, dragging, actions));
+            ui.separator();
+            // A new status (the import started, finished or failed) is brought into view once:
+            // the pane may be scrolled down to a part's detail while the status sits above it.
+            let key = {
+                use std::hash::{Hash, Hasher};
+                let mut h = std::collections::hash_map::DefaultHasher::new();
+                dragging.hash(&mut h);
+                if let Some(i) = win.import.as_ref() {
+                    std::mem::discriminant(&i.phase).hash(&mut h);
+                    i.label.hash(&mut h);
+                }
+                Some(h.finish())
+            };
+            if status_is_new(ui.ctx(), key) {
+                ui.scroll_to_rect(shown.response.rect, Some(egui::Align::TOP));
+            }
+            // For the QA scene dump: is the status inside the part of the pane that is in view?
+            let place = if ui.clip_rect().contains_rect(shown.response.rect) {
+                "parts status inside pane"
+            } else {
+                "parts status outside pane"
+            };
+            ui.data_mut(|d| d.insert_temp(egui::Id::new("parts_status_place"), place.to_owned()));
+        } else {
+            egui::Panel::bottom("parts_status")
+                .resizable(false)
+                .show(ui, |ui| status_ui(ui, win, dragging, actions));
+        }
+    } else {
+        // No status: the next one, even an identical one (a second drag), is new again.
+        status_is_new(ui.ctx(), None);
     }
     if ui.available_width() < NARROW_WIDTH {
         // Docked at the side the table and a detail pane would not both fit: the detail goes
@@ -2019,12 +2070,19 @@ fn parts_ui(
         });
         if win.selected.is_some() {
             ui.separator();
-            ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
+            let detail = ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
                 detail_ui(ui, win, actions)
             });
+            // A click on a part brings its detail to the top of the pane: under a lesson card the
+            // pane is short and the detail sat below the table, out of view until scrolled to.
+            if detail_jump_due(&win.jump_to, &win.selected) {
+                ui.scroll_to_rect(detail.response.rect, Some(egui::Align::TOP));
+                win.jump_to = None;
+            }
         }
         return;
     }
+    win.jump_to = None;
     let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
     egui::Panel::right("parts_detail")
         .default_size(detail_width)
@@ -2118,6 +2176,7 @@ fn list_ui(
             };
             let response = table_row(ui, &columns, &widths, &cells, state, ("part_row", key));
             if response.clicked() {
+                win.jump_to = Some(key.clone());
                 actions.push(PartsAction::Select(key.clone()));
             }
         }
@@ -2213,6 +2272,17 @@ fn suppliers_strip(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<P
 }
 
 /// The strip under the list: what the import is waiting for, or its result.
+/// Whether the status shown now differs from the one shown last frame (nothing counts as a
+/// status of its own), so the pane scrolls to it once per appearance.
+fn status_is_new(ctx: &egui::Context, key: Option<u64>) -> bool {
+    let id = egui::Id::new("parts_status_seen");
+    let new = ctx.data(|d| d.get_temp::<Option<u64>>(id)) != Some(key);
+    if new {
+        ctx.data_mut(|d| d.insert_temp(id, key));
+    }
+    new && key.is_some()
+}
+
 fn status_ui(ui: &mut egui::Ui, win: &PartsWindow, dragging: bool, actions: &mut Vec<PartsAction>) {
     if dragging {
         let who = win.target().map_or_else(
@@ -2632,6 +2702,41 @@ mod table_tests;
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_detail_jumps_only_for_the_row_that_was_clicked() {
+        let a = Some(super::PartKey::new("ABB", "A1"));
+        let b = Some(super::PartKey::new("ABB", "B2"));
+        assert!(super::detail_jump_due(&a, &a), "the clicked row is picked");
+        assert!(
+            !super::detail_jump_due(&a, &b),
+            "another row was picked since"
+        );
+        assert!(!super::detail_jump_due(&a, &None), "the pick was cleared");
+        assert!(!super::detail_jump_due(&None, &None), "nothing was clicked");
+        assert!(!super::detail_jump_due(&None, &a), "a pick without a click");
+    }
+
+    #[test]
+    fn the_window_scrolls_up_and_down_only_when_docked() {
+        assert_eq!(super::window_scroll(false), [false, false]);
+        assert_eq!(super::window_scroll(true), [false, true]);
+    }
+
+    #[test]
+    fn status_scrolls_again_on_a_second_identical_status() {
+        let ctx = egui::Context::default();
+        assert!(super::status_is_new(&ctx, Some(7)), "first drag scrolls");
+        assert!(
+            !super::status_is_new(&ctx, Some(7)),
+            "same frame state does not"
+        );
+        assert!(!super::status_is_new(&ctx, None));
+        assert!(
+            super::status_is_new(&ctx, Some(7)),
+            "second drag scrolls again"
+        );
+    }
+
     use super::*;
     use novo_core::Properties;
     use novo_parts::Dimensions;

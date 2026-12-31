@@ -709,6 +709,12 @@ impl NovoApp {
             dump["lesson"] = v;
         }
         if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("parts_status_place")))
+        {
+            // For `expect_scene`: where the docked Parts import line lies in its pane.
+            dump["parts_status"] = serde_json::Value::String(v);
+        }
+        if let Some(v) =
             ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("protection_chart_place")))
         {
             // For `expect_scene`: whether the Protection chart lies whole inside its pane.
