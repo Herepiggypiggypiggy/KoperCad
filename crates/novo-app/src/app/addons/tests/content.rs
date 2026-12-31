@@ -1256,6 +1256,9 @@ fn the_board_documents_write_a_workbook_of_the_open_board() {
     d.frame();
     let report = d.app.wb.addons.sizing_report.clone().expect("a report");
     assert!(report.contains("6 circuits"), "{report}");
+    // The start of the circuit schedule is in the report, with the group device a circuit is behind.
+    assert!(report.contains("Circuit schedule:\n-F1  "), "{report}");
+    assert!(report.contains("30 mA type A"), "{report}");
     let files: Vec<_> = std::fs::read_dir(&out)
         .unwrap()
         .filter_map(|e| e.ok())

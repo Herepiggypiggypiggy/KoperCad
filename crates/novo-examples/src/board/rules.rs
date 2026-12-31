@@ -10,9 +10,10 @@ use super::{
 pub const STANDARD_RATINGS_A: &[f64] = &[6.0, 10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0];
 
 /// Main fuse sizes in A that the add-a-circuit form accepts under "Raise the main fuse to": the
-/// standard ratings from 10 A and the three sizes above them up to the 125 A the planner accepts.
+/// standard ratings from 10 A, the 35 A the board wizard starts at, and the three sizes above 63 A
+/// up to the 125 A the planner accepts.
 pub const MAIN_FUSE_SIZES_A: &[f64] = &[
-    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
+    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 35.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
 ];
 
 /// The sections a final circuit may get, in mm2.
@@ -462,7 +463,7 @@ pub fn assign_groups(
     circuits: &mut [Circuit],
     input: &BoardInput,
     notes: &mut Vec<String>,
-) -> Vec<Group> {
+) -> Result<Vec<Group>, BoardError> {
     let mut grouped: Vec<usize> = Vec::new();
     for (i, c) in circuits.iter_mut().enumerate() {
         if !c.needs_rcd {
@@ -518,23 +519,23 @@ pub fn assign_groups(
         }
         for g in groups.iter_mut() {
             g.circuits.sort_unstable();
-            // The RCD rating covers the design current of its circuits.
+            // The RCD rating covers the design current of its circuits; when no device is large
+            // enough the board is refused, never drawn with a smaller one.
             g.in_a = [25.0, 40.0, 63.0]
                 .into_iter()
                 .find(|&r| r >= g.sum_ib_a)
-                .unwrap_or(63.0);
-            if g.sum_ib_a > 63.0 {
-                notes.push(format!(
-                    "Group {} carries {:.0} A of design current, more than a 63 A residual current device; use more RCBOs.",
-                    g.n, g.sum_ib_a
-                ));
-            }
+                .ok_or_else(|| {
+                    BoardError(format!(
+                        "Group {} carries {:.0} A of design current, more than the largest (63 A) residual current device; use more RCBOs or a sub-board.",
+                        g.n, g.sum_ib_a
+                    ))
+                })?;
         }
     }
     if input.earthing == Earthing::Tt && !groups.is_empty() {
         notes.push("Group devices are 30 mA; the selective 100 mA device ahead of them keeps one fault from switching the whole board off.".into());
     }
-    groups
+    Ok(groups)
 }
 
 /// A circuit that feeds in (inverter, battery): its current is not demand.
@@ -548,18 +549,12 @@ mod tests {
 
     /// The fuse sizes the add form takes under "Raise the main fuse to".
     #[test]
-    fn the_main_fuse_sizes_are_the_standard_ratings_from_10_a_and_the_three_above() {
+    fn the_main_fuse_sizes_are_the_standard_ratings_from_10_a_35_a_and_the_three_above() {
         assert_eq!(
             MAIN_FUSE_SIZES_A,
             [
-                10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0
+                10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 35.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0
             ]
         );
-        let standard: Vec<f64> = STANDARD_RATINGS_A
-            .iter()
-            .copied()
-            .filter(|a| *a >= 10.0)
-            .collect();
-        assert_eq!(MAIN_FUSE_SIZES_A[..standard.len()], standard[..]);
     }
 }

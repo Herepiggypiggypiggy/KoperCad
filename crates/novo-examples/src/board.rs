@@ -328,7 +328,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         c.n = i + 1;
     }
     rules::assign_phases(&mut circuits, input.phases);
-    let groups = rules::assign_groups(&mut circuits, input, &mut notes);
+    let groups = rules::assign_groups(&mut circuits, input, &mut notes)?;
     let phase_a = rules::phase_currents(&circuits, input.phases);
     let total: f64 = circuits.iter().map(|c| c.ib_a).sum();
     let demand_a = rules::demand_a(&circuits, input.phases);
@@ -375,7 +375,11 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
                 .into(),
         );
     }
-    let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
+    let main_switch_a = rules::MAIN_FUSE_SIZES_A
+        .iter()
+        .copied()
+        .find(|&a| a >= input.main_a - 1e-9)
+        .unwrap_or(input.main_a);
     if let Some(g) = groups.iter().find(|g| g.in_a + 1e-9 < main_switch_a) {
         notes.push(format!(
             "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). They may need overload and short-circuit protection ahead of them. That is not judged here: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.",

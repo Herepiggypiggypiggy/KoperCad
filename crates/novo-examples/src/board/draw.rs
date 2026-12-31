@@ -296,10 +296,15 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
     let mut out_pins: Vec<String> = (0..=np).map(|i| format!("{q1}:{}", 2 * i + 2)).collect();
     let mut rcd_out_mm2 = main_mm2;
     if plan.main_rcd {
-        let rcd_a = [25.0, 40.0, 63.0, 80.0, 100.0]
+        let rcd_a = [25.0, 40.0, 63.0, 80.0, 100.0, 125.0]
             .into_iter()
             .find(|&a| a >= inp.main_a)
-            .unwrap_or(100.0);
+            .ok_or_else(|| {
+                BoardError(format!(
+                    "no main residual current device is large enough for a {:.0} A main fuse (the list ends at 125 A)",
+                    inp.main_a
+                ))
+            })?;
         let rcd_mm2 = internal_mm2(rcd_a);
         let r = s.sym(
             &p1,

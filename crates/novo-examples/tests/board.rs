@@ -657,3 +657,58 @@ fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
         );
     }
 }
+
+/// A TT board with a 125 A main fuse gets a main residual current device of 125 A, not the 100 A
+/// the list used to end with (strict review of PR 4830).
+#[test]
+fn a_tt_board_with_a_125_a_main_fuse_gets_a_125_a_main_rcd() {
+    let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::Tt);
+    inp.main_a = 125.0;
+    let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+    assert!(p.main_rcd);
+    let spec = spec_texts(&p).unwrap().parse().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let rcd = project
+        .devices()
+        .find(|d| d.tag.product == ["F100"])
+        .expect("the main residual current device -F100");
+    let article = rcd
+        .parts
+        .first()
+        .and_then(|id| project.part(*id))
+        .map(|part| part.order_number.clone())
+        .unwrap_or_default();
+    assert!(article.contains("125A"), "{article}");
+}
+
+/// Group residual current devices stop at 63 A: when the circuits of a group need more, the
+/// board is refused with the reason and not drawn with a smaller device.
+#[test]
+fn a_group_that_needs_more_than_63_a_is_refused() {
+    let mut inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    inp.main_a = 125.0;
+    let rows = [row("Sockets", "sockets", 3680.0, 20, 10.0)];
+    match plan(&rows, &inp) {
+        Err(e) => assert!(e.0.contains("63 A"), "{e}"),
+        Ok(p) => {
+            assert!(
+                p.groups.iter().all(|g| g.sum_ib_a <= g.in_a + 1e-9),
+                "a group is drawn with a device below its load: {:?}",
+                p.groups
+                    .iter()
+                    .map(|g| (g.in_a, g.sum_ib_a))
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+}
+
+/// The 35 A the board wizard starts at is a size the add form takes; a size that is not in the
+/// list is not.
+#[test]
+fn the_wizard_default_main_fuse_is_a_size_the_add_form_takes() {
+    assert!(novo_examples::board::MAIN_FUSE_SIZES_A.contains(&35.0));
+    assert!(!novo_examples::board::MAIN_FUSE_SIZES_A.contains(&47.0));
+}

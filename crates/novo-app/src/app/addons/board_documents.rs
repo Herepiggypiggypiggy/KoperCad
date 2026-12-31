@@ -30,13 +30,40 @@ and their loads +FLD-E<n>, as the board wizard names them.",
         let Some(path) = self.write_documents(&outputs, "board documents") else {
             return;
         };
+        // The start of the circuit schedule, as written: the circuit, its breaker and its residual
+        // current device, with the group device a circuit is behind.
+        let schedule: Vec<String> = circuits
+            .iter()
+            .take(12)
+            .map(|c| {
+                let amps = c
+                    .in_a
+                    .map(|a| format!("{a:.0} A {}", c.curve))
+                    .unwrap_or_default();
+                let rcd = if c.rcd.is_empty() {
+                    "no residual current device".to_owned()
+                } else {
+                    c.rcd.clone()
+                };
+                format!("-F{}  {}: {amps}, {rcd}", c.n, c.name)
+            })
+            .collect();
+        let more = if circuits.len() > schedule.len() {
+            format!(
+                "\n... and {} more in the file",
+                circuits.len() - schedule.len()
+            )
+        } else {
+            String::new()
+        };
         let report = format!(
             "Board documents\n{} circuits and {groups} group device(s), {:.1} kW connected.\nWritten to {}\n\
 Sheets: Circuit schedule, Schedule per room, Group devices, User card. The values are read from the drawing, so \
-a hand edit shows; a blank cell means the drawing gives none.",
+a hand edit shows; a blank cell means the drawing gives none.\n\nCircuit schedule:\n{}{more}",
             circuits.len(),
             watts / 1000.0,
-            path.display()
+            path.display(),
+            schedule.join("\n")
         );
         self.wb.addons.sizing_title = Some("Board documents");
         self.wb.addons.sizing_report = Some(report);

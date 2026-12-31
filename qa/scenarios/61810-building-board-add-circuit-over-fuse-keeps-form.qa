@@ -62,3 +62,16 @@ expect "Added to the open board"
 expect "The main fuse is now 63 A"
 expect "still drawn for 35 A"
 shot raised-and-added
+key ctrl+k
+wait 6
+text Board documents
+wait 8
+key Enter
+wait 10
+click_text "Write the documents"
+wait 8
+expect "Circuit schedule:"
+expect "group F10"
+wait 4
+shot schedule-group
+check_layout
