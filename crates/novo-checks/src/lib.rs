@@ -1386,6 +1386,54 @@ impl<'a> Context<'a> {
     }
 }
 
+/// The potentials that leave a main switch (or other switch disconnector): on
+/// a net of an even pin and on no net of an odd one, and drawn at two places or
+/// more, as a name carried from the switch to what it feeds is. A name drawn
+/// once behind the switch can be a second supply of its own.
+pub fn switched_potentials(
+    project: &novo_core::Project,
+    netlist: &novo_core::Netlist,
+) -> std::collections::HashSet<novo_core::PotentialId> {
+    let (mut line, mut load) = (
+        std::collections::HashSet::new(),
+        std::collections::HashSet::new(),
+    );
+    for symbol in project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("switch_disconnector"))
+    {
+        for (i, pin) in symbol.pins.iter().enumerate() {
+            let Ok(number) = pin.name.parse::<u32>() else {
+                continue;
+            };
+            let Some(net) = u16::try_from(i)
+                .ok()
+                .and_then(|i| netlist.net_of(novo_core::Endpoint::pin(symbol.id, i)))
+                .and_then(|id| netlist.nets().get(id.0 as usize))
+            else {
+                continue;
+            };
+            let side = if number % 2 == 0 {
+                &mut load
+            } else {
+                &mut line
+            };
+            side.extend(net.defined.iter().copied());
+        }
+    }
+    load.difference(&line)
+        .copied()
+        .filter(|p| {
+            netlist
+                .nets()
+                .iter()
+                .filter(|n| n.defined.contains(p))
+                .nth(1)
+                .is_some()
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

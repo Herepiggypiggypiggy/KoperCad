@@ -195,28 +195,73 @@ impl<'a> Nets<'a> {
             }
         }
 
-        // Distance from the nets that define a potential.
-        let sources: Vec<usize> = netlist
+        // Distance from the nets that define a potential. A name that only
+        // exists behind a main switch is not a supply of its own: what hangs
+        // on it is fed, and loads, through the switch.
+        let switched = crate::switched_potentials(project, netlist);
+        let (behind, sources): (Vec<_>, Vec<_>) = netlist
             .nets()
             .iter()
             .filter(|net| !net.defined.is_empty())
-            .map(|net| net.id.0 as usize)
-            .collect();
+            .partition(|net| net.defined.iter().all(|p| switched.contains(p)));
+        let behind: Vec<usize> = behind.iter().map(|net| net.id.0 as usize).collect();
+        let mut sources: Vec<usize> = sources.iter().map(|net| net.id.0 as usize).collect();
         let mut dist: Vec<Option<u32>> = vec![None; n];
-        let mut queue: VecDeque<usize> = VecDeque::new();
-        for &s in &sources {
-            dist[s] = Some(0);
-            queue.push_back(s);
-        }
-        while let Some(a) = queue.pop_front() {
-            let d = dist[a].unwrap_or(0);
-            for e in &adj[a] {
-                if dist[e.to].is_none() {
-                    dist[e.to] = Some(d + 1);
-                    queue.push_back(e.to);
+        let walk = |from: &[usize], dist: &mut Vec<Option<u32>>| {
+            let mut queue: VecDeque<usize> = VecDeque::new();
+            // Nearest first, so that each net gets its shortest way.
+            let mut from = from.to_vec();
+            from.sort_by_key(|&s| dist[s].unwrap_or(0));
+            for s in from {
+                if dist[s].is_none() {
+                    dist[s] = Some(0);
+                }
+                queue.push_back(s);
+            }
+            while let Some(a) = queue.pop_front() {
+                let d = dist[a].unwrap_or(0);
+                for e in &adj[a] {
+                    if dist[e.to].is_none() {
+                        dist[e.to] = Some(d + 1);
+                        queue.push_back(e.to);
+                    }
                 }
             }
+        };
+        walk(&sources, &mut dist);
+        // Every place a name is drawn at is the same conductor, as far from
+        // the supply as the one the switch reaches.
+        let named = |i: usize| &netlist.nets()[i].defined;
+        loop {
+            let same: Vec<(usize, u32)> = behind
+                .iter()
+                .filter(|&&s| dist[s].is_none())
+                .filter_map(|&s| {
+                    (0..n)
+                        .filter(|&o| named(o).iter().any(|p| named(s).contains(p)))
+                        .filter_map(|o| dist[o])
+                        .min()
+                        .map(|d| (s, d))
+                })
+                .collect();
+            if same.is_empty() {
+                break;
+            }
+            for &(s, d) in &same {
+                dist[s] = Some(d);
+            }
+            let from: Vec<usize> = same.iter().map(|&(s, _)| s).collect();
+            walk(&from, &mut dist);
         }
+        // Where nothing supplies the switch in the drawing, the name behind
+        // it is all there is to go by.
+        let unfed: Vec<usize> = behind
+            .iter()
+            .copied()
+            .filter(|&s| dist[s].is_none())
+            .collect();
+        walk(&unfed, &mut dist);
+        sources.extend(unfed);
 
         Nets {
             netlist,

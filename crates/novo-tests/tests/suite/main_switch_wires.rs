@@ -225,3 +225,86 @@ fn a_link_behind_the_main_switch_has_one_size() {
         failures.join("\n")
     );
 }
+
+/// The cross-section of one row; the smallest, where a row lists several.
+fn section(cell: &str) -> Option<f64> {
+    cell.split(',')
+        .filter_map(|s| s.trim().parse::<f64>().ok())
+        .min_by(f64::total_cmp)
+}
+
+/// The links behind each main switch that are thinner than what they feed, walking the wire
+/// list from the switch's load pin. A device ends the walk: no row goes through it, so a
+/// protective device limits what is behind it by itself.
+fn thin_links(project: &Project) -> Vec<String> {
+    let mut at: BTreeMap<String, Vec<(String, Option<f64>)>> = BTreeMap::new();
+    for row in WireList
+        .generate(project)
+        .sections
+        .iter()
+        .flat_map(|s| &s.rows)
+    {
+        let (from, to) = (row.cells[1].to_string(), row.cells[2].to_string());
+        let size = section(&row.cells[5].to_string());
+        at.entry(from.clone()).or_default().push((to.clone(), size));
+        at.entry(to).or_default().push((from, size));
+    }
+    /// The largest section at or behind `pin`, and the thin links on the way.
+    fn walk(
+        at: &BTreeMap<String, Vec<(String, Option<f64>)>>,
+        pin: &str,
+        seen: &mut BTreeSet<String>,
+        thin: &mut Vec<String>,
+    ) -> f64 {
+        let mut largest = 0.0_f64;
+        for (next, size) in at.get(pin).into_iter().flatten() {
+            if !seen.insert(next.clone()) {
+                continue;
+            }
+            let behind = walk(at, next, seen, thin);
+            if let Some(size) = *size {
+                if size < behind {
+                    thin.push(format!(
+                        "{pin} to {next} is {size} mm2, {behind} mm2 behind it"
+                    ));
+                }
+                largest = largest.max(size);
+            }
+            largest = largest.max(behind);
+        }
+        largest
+    }
+    let mut thin = Vec::new();
+    for device in project.devices() {
+        if !project
+            .symbols_of_device(device.id)
+            .iter()
+            .any(|s| s.symbol.0.contains("switch_disconnector"))
+        {
+            continue;
+        }
+        for pole in ["2", "4", "6", "8"] {
+            let pin = format!("{}:{pole}", device.tag);
+            let mut seen = BTreeSet::from([pin.clone()]);
+            walk(&at, &pin, &mut seen, &mut thin);
+        }
+    }
+    thin
+}
+
+#[test]
+fn no_link_behind_a_main_switch_is_thinner_than_what_it_feeds() {
+    let mut failures = Vec::new();
+    for example in examples() {
+        let thin = thin_links(example.project());
+        if !thin.is_empty() {
+            failures.push(format!(
+                "{}: {} thin, first {}",
+                example.id,
+                thin.len(),
+                thin[0]
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

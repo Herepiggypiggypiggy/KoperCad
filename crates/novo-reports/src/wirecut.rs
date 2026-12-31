@@ -461,7 +461,9 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
         .map(|i| Measured {
             from: i.from,
             to: i.to,
-            cross_section_mm2: sections(project, &i.wires).last().copied(),
+            cross_section_mm2: sections(project, &i.sized_by().collect::<Vec<_>>())
+                .last()
+                .copied(),
             cable_mm: crate::lengths::cable_mm(project, &i.wires),
         })
         .collect();
@@ -475,7 +477,8 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
         .iter()
         .zip(lengths.into_iter().zip(paths))
         .map(|(item, (length, path))| {
-            let section = sections(project, &item.wires).last().copied();
+            let sized: Vec<_> = item.sized_by().collect();
+            let section = sections(project, &sized).last().copied();
             let mut numbers: Vec<&str> = item
                 .wires
                 .iter()

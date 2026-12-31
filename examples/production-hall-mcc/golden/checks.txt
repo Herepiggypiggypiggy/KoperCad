@@ -2,3 +2,4 @@ Info check.not_checked: 21 devices not checked for earth fault: wires without le
 Info check.not_checked: 22 devices not checked for cable rating: no installation method on the wires
 Info check.not_checked: 4 devices not checked for breaking capacity: not stated
 Info check.same_short_tag: -X1 is used under =PHM+CAB2, =PHM+CAB3, =PHM+CAB4: separate devices
+Warning check.cable_text: Cable =PHM-W0: core N, L3, L2, L1 is not 35 mm²
