@@ -1,0 +1,55 @@
+@title The PLC hardware list when empty, with two cards in one slot, and exported in Dutch
+@area PLC
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text PLC hardware list
+wait 6
+key Enter
+wait 20
+expect "no PLC card"
+shot empty
+key ctrl+k
+text "add card DI16 #1"
+wait 5
+key Enter
+wait 20
+key ctrl+k
+text "add card DQ8 #1"
+wait 5
+key Enter
+wait 20
+key ctrl+k
+wait 4
+text PLC hardware list
+wait 6
+key Enter
+wait 20
+expect "slot shared"
+shot shared-slot
+check_layout
+key ctrl+k
+wait 6
+text "report language"
+wait 8
+key Enter
+wait 15
+click_text "Nederlands"
+wait 8
+key Escape
+wait 5
+key ctrl+k
+wait 4
+text PLC hardware list
+wait 6
+key Enter
+wait 15
+click_text "Export" Button #1
+wait 10
+shot export-menu
+click_text "Export report (PDF)"
+wait 60
+expect_file "~/Documents/KoperCAD/*.pdf" 1000
+keep_file "~/Documents/KoperCAD/*.pdf"

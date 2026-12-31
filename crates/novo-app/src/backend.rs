@@ -183,6 +183,21 @@ pub trait ProjectBackend {
         None
     }
 
+    /// The kept backups of the open project's file, newest first.
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
+    /// The kept backups of the project file at `path`, open or not, newest first.
+    fn backups_of(&self, _path: &Path) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
+    /// Why the last save could not be backed up, if it could not.
+    fn backup_problem(&self) -> Option<String> {
+        None
+    }
+
     /// The project as it was when `revision` was issued, if the file still
     /// keeps it (DESIGN §7).
     fn revision_snapshot(&self, _revision: novo_core::RevisionId) -> Option<Project> {
@@ -332,12 +347,20 @@ pub struct StorageBackend {
     /// nothing is written next to the user's files. `None` keeps them
     /// beside the project. Untitled projects already live in app data.
     recovery_dir: Option<PathBuf>,
+    /// The per-user folder backups of saved projects are kept under; `None`
+    /// keeps no backups.
+    backup_root: Option<PathBuf>,
+    /// Why the last backup was not written.
+    backup_problem: Option<String>,
     /// The open untitled project came from a kept file, so it is kept
     /// again on close even without new changes.
     keep: bool,
     /// The file the open project was read from without being able to write
     /// it back. There is no session then: no lock, no recovery file.
     read_only: Option<PathBuf>,
+    /// What the read-only file keeps beside its model (revision snapshots,
+    /// sidecars), held in memory for viewing and for Save as.
+    read_only_kept: Option<novo_storage::ProjectFile>,
     /// The person's autosave interval; `None` keeps the storage default.
     autosave_interval: Option<Duration>,
     /// Tests: writes to the project file fail, as for a locked file or a
@@ -400,6 +423,37 @@ impl StorageBackend {
         self
     }
 
+    /// Keeps a backup of each saved project under `dir`.
+    pub fn with_backup_root(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.backup_root = Some(dir.into());
+        self
+    }
+
+    /// The folder of the backups of the project file at `path`.
+    fn backup_dir_of(&self, path: &Path) -> Option<PathBuf> {
+        if self.in_untitled_dir(path) {
+            return None;
+        }
+        Some(novo_storage::backup_dir(self.backup_root.as_deref()?, path))
+    }
+
+    /// Keeps a copy of what was just saved. A backup that cannot be written
+    /// does not fail the save.
+    fn back_up_saved(&mut self, path: &Path) {
+        let Some(dir) = self.backup_dir_of(path) else {
+            return;
+        };
+        if let Some(session) = self.session.as_mut() {
+            self.backup_problem = session
+                .back_up(&dir, SystemTime::now())
+                .err()
+                .map(|e| e.to_string());
+            if let Some(e) = &self.backup_problem {
+                log::warn!("could not back up {}: {e}", path.display());
+            }
+        }
+    }
+
     /// The recovery folder for the project file at `path`: none for
     /// untitled projects, whose files are already in app data.
     fn recovery_dir_for(&self, path: &Path) -> Option<&Path> {
@@ -408,6 +462,26 @@ impl StorageBackend {
         } else {
             self.recovery_dir.as_deref()
         }
+    }
+
+    /// The sidecar of the open file, or of the read-only one.
+    fn sidecar_json(&self, key: &str) -> Option<String> {
+        match &self.read_only_kept {
+            Some(kept) => kept.sidecar(key),
+            None => self.session.as_ref()?.sidecar(key),
+        }
+        .ok()
+        .flatten()
+    }
+
+    /// In a read-only project this stays in memory and goes with Save as.
+    fn put_sidecar_json(&mut self, key: &str, json: &str) -> Result<(), BackendError> {
+        match (&mut self.read_only_kept, &mut self.session) {
+            (Some(kept), _) => kept.put_sidecar(key, json)?,
+            (None, Some(session)) => session.put_sidecar(key, json)?,
+            (None, None) => {}
+        }
+        Ok(())
     }
 
     /// Writes and closes the open project's file. If the write fails,
@@ -459,6 +533,7 @@ impl StorageBackend {
         self.restored_unsaved = false;
         self.keep = false;
         self.read_only = None;
+        self.read_only_kept = None;
         let untitled = self.untitled.take();
         let Some(session) = self.session.take() else {
             return Ok(());
@@ -602,12 +677,14 @@ impl ProjectBackend for StorageBackend {
         if own {
             self.close_session()?;
         }
-        let project = novo_storage::ProjectFile::read(path)?;
+        let kept = novo_storage::ProjectFile::read_to_memory(path)?;
+        let project = kept.load()?;
         if !own {
             self.close_session()?;
         }
         self.document = Some(Document::new(healed(project)));
         self.read_only = Some(path.to_owned());
+        self.read_only_kept = Some(kept);
         Ok(OpenReport::default())
     }
 
@@ -634,21 +711,44 @@ impl ProjectBackend for StorageBackend {
                 session.set_recovery_dir(recovery_dir.as_deref());
             }
             None => {
-                self.session = Some(Session::create_in(
-                    path,
-                    document.project(),
-                    recovery_dir.as_deref(),
-                )?)
+                let mut session =
+                    Session::create_in(path, document.project(), recovery_dir.as_deref())?;
+                if let Some(kept) = &self.read_only_kept {
+                    session.take_kept_from(kept)?;
+                }
+                self.session = Some(session);
             }
         }
         document.mark_saved();
         self.restored_unsaved = false;
         self.read_only = None;
+        self.read_only_kept = None;
         if let Some(temp) = self.untitled.take() {
             remove_file_if_exists(&temp);
         }
         self.keep = false;
+        self.back_up_saved(path);
         Ok(())
+    }
+
+    fn backup_problem(&self) -> Option<String> {
+        self.backup_problem.clone()
+    }
+
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        // A read-only file has no session, but its backups are there all the same.
+        self.session
+            .as_ref()
+            .map(Session::path)
+            .or(self.read_only.as_deref())
+            .map(|path| self.backups_of(path))
+            .unwrap_or_default()
+    }
+
+    fn backups_of(&self, path: &Path) -> Vec<novo_storage::Backup> {
+        self.backup_dir_of(path)
+            .map(|dir| novo_storage::list_backups(&dir))
+            .unwrap_or_default()
     }
 
     fn close(&mut self) -> Result<(), BackendError> {
@@ -666,47 +766,36 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn revision_snapshot(&self, revision: novo_core::RevisionId) -> Option<Project> {
-        self.session.as_ref()?.snapshot(revision).ok().flatten()
+        match &self.read_only_kept {
+            Some(kept) => kept.snapshot(revision),
+            None => self.session.as_ref()?.snapshot(revision),
+        }
+        .ok()
+        .flatten()
     }
 
     fn commissioning_json(&self) -> Option<String> {
-        self.session
-            .as_ref()?
-            .sidecar(COMMISSIONING_KEY)
-            .ok()
-            .flatten()
+        self.sidecar_json(COMMISSIONING_KEY)
     }
 
     fn set_commissioning_json(&mut self, json: &str) {
-        if let Some(session) = self.session.as_mut()
-            && let Err(e) = session.put_sidecar(COMMISSIONING_KEY, json)
-        {
+        if let Err(e) = self.put_sidecar_json(COMMISSIONING_KEY, json) {
             log::warn!("could not keep the commissioning data: {e}");
         }
     }
 
     fn review_notes_json(&self) -> Option<String> {
-        self.session
-            .as_ref()?
-            .sidecar(novo_revisions::NOTES_SIDECAR_KEY)
-            .ok()
-            .flatten()
+        self.sidecar_json(novo_revisions::NOTES_SIDECAR_KEY)
     }
 
     fn set_review_notes_json(&mut self, json: &str) {
-        if let Some(session) = self.session.as_mut()
-            && let Err(e) = session.put_sidecar(novo_revisions::NOTES_SIDECAR_KEY, json)
-        {
+        if let Err(e) = self.put_sidecar_json(novo_revisions::NOTES_SIDECAR_KEY, json) {
             log::warn!("could not keep the review notes: {e}");
         }
     }
 
     fn heat_summary_json(&self) -> Option<String> {
-        self.session
-            .as_ref()?
-            .sidecar(HEAT_SUMMARY_KEY)
-            .ok()
-            .flatten()
+        self.sidecar_json(HEAT_SUMMARY_KEY)
     }
 
     fn set_heat_summary_json(&mut self, json: &str) -> bool {
@@ -1587,6 +1676,40 @@ pub(crate) mod tests {
         ro.open_read_only(&path).unwrap();
         let other = dir.path().join(".").join("plant.novo");
         assert!(matches!(ro.save(&other), Err(BackendError::ReadOnly)));
+    }
+
+    #[test]
+    fn save_as_from_read_only_keeps_issued_revisions_and_notes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("plant.novo");
+        let copy = dir.path().join("copy.novo");
+        let mut backend = StorageBackend::default();
+        backend.new_project("Plant").unwrap();
+        backend.save(&path).unwrap();
+        let issued = backend
+            .issue_revision(Some("A".to_owned()), "2026-10-15", "AB", "First")
+            .unwrap();
+        backend.set_review_notes_json("notes");
+        backend.set_commissioning_json("checks");
+        assert!(backend.set_heat_summary_json("heat"));
+        backend.save(&path).unwrap();
+        let revision = backend.document().unwrap().project();
+        let revision = revision.latest_revision().unwrap().id;
+        drop(issued);
+        backend.close().unwrap();
+
+        let mut ro = StorageBackend::default();
+        ro.open_read_only(&path).unwrap();
+        assert!(ro.revision_snapshot(revision).is_some());
+        ro.save(&copy).unwrap();
+        ro.close().unwrap();
+
+        let mut reopened = StorageBackend::default();
+        reopened.open(&copy).unwrap();
+        assert!(reopened.revision_snapshot(revision).is_some());
+        assert_eq!(reopened.review_notes_json().as_deref(), Some("notes"));
+        assert_eq!(reopened.commissioning_json().as_deref(), Some("checks"));
+        assert_eq!(reopened.heat_summary_json().as_deref(), Some("heat"));
     }
 
     #[test]

@@ -9,7 +9,12 @@
 //! `crate::theme::ui_palette()`. The window selects what it shows through
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
+#[cfg(test)]
+mod addon_tests;
+mod addons;
 mod certificate;
+#[cfg(test)]
+mod golden_tests;
 mod progress;
 mod review;
 mod space;

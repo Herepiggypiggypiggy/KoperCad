@@ -104,8 +104,8 @@ The Cables drawer sits under the sheet, so the diagram stays on screen while you
 text_nl = """
 De lade Kabels staat onder het blad, zodat het plan in beeld blijft terwijl je kabels wijzigt.
 """
-how = ["Press {key:view.cables_drawer}, or click the **Cables** tab at the bottom of the window"]
-how_nl = ["Druk op {key:view.cables_drawer}, of klik onderin op het tabblad **Cables**"]
+how = ["Press {key:view.cables_drawer}, or click **Cable list** in the bar at the bottom of the window"]
+how_nl = ["Druk op {key:view.cables_drawer}, of klik in de balk onderin op **Cable list**"]
 demo = [
   { press = "view.cables_drawer" },
 ]
