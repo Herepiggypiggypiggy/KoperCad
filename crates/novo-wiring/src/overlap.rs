@@ -314,10 +314,7 @@ pub fn plan_route(
                 && clear(bends)
                 && !through_pin(a, bends, b, &foreign)
                 && !on_body(a, bends, b, &boxes)
-                // A cross-over must not pass through the wire's own two symbols.
-                && !bends
-                    .windows(2)
-                    .any(|leg| own.iter().any(|bx| segment_hits_box(leg[0], leg[1], *bx)))
+                && !on_own_body(a, bends, b, &own)
         })
         .min_by_key(|bends| route_cost(a, bends, b))
         .map_or(routed, Ok)
@@ -664,8 +661,15 @@ fn device_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Poi
     out
 }
 
-/// The pin boxes of the symbols the wire's own two ends are on.
-fn own_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Point, Point)> {
+/// The bodies of the symbols the wire's own two ends are on: the box of each symbol's pins, and
+/// where the pins stand in one column or row (a coil, a contact), [`BODY_MARGIN`] to each side of
+/// it. With each box, whether `a` and `b` are on that symbol.
+fn own_boxes(
+    project: &Project,
+    page: PageId,
+    a: Point,
+    b: Point,
+) -> Vec<((Point, Point), bool, bool)> {
     let mut out = Vec::new();
     for id in project.page_contents(page).symbols {
         let Some(s) = project.symbol(id) else {
@@ -674,20 +678,40 @@ fn own_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Point,
         let pins: Vec<Point> = (0..s.pins.len())
             .filter_map(|i| s.pin_position(i as u16))
             .collect();
-        if !pins
-            .iter()
-            .any(|p| p.approx_eq(a, EPS) || p.approx_eq(b, EPS))
-        {
+        let at_a = pins.iter().any(|p| p.approx_eq(a, EPS));
+        let at_b = pins.iter().any(|p| p.approx_eq(b, EPS));
+        if !at_a && !at_b {
             continue;
         }
         let min = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::INFINITY, f64::min);
         let max = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
-        out.push((
+        let (mut lo, mut hi) = (
             Point::new(min(|p| p.x), min(|p| p.y)),
             Point::new(max(|p| p.x), max(|p| p.y)),
-        ));
+        );
+        if hi.x - lo.x < EPS {
+            (lo.x, hi.x) = (lo.x - BODY_MARGIN, hi.x + BODY_MARGIN);
+        }
+        if hi.y - lo.y < EPS {
+            (lo.y, hi.y) = (lo.y - BODY_MARGIN, hi.y + BODY_MARGIN);
+        }
+        out.push(((lo, hi), at_a, at_b));
     }
     out
+}
+
+/// Whether a leg of the route touches one of the wire's own symbols. The leg that starts at a
+/// symbol's own pin necessarily touches it there and is left to [`eases_out`].
+fn on_own_body(a: Point, bends: &[Point], b: Point, own: &[((Point, Point), bool, bool)]) -> bool {
+    let mut pts = vec![a];
+    pts.extend_from_slice(bends);
+    pts.push(b);
+    let last = pts.len() - 2;
+    pts.windows(2).enumerate().any(|(i, leg)| {
+        own.iter().any(|(bx, at_a, at_b)| {
+            !(*at_a && i == 0 || *at_b && i == last) && segment_hits_box(leg[0], leg[1], *bx)
+        })
+    })
 }
 
 /// Whether the axis-aligned segment `a`-`b` touches the box.
