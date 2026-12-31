@@ -1670,7 +1670,7 @@ at = [24.0, 24.0]
 [[element]]
 kind = "text"
 page = "20"
-text = "=PLC+CAB-A1  CPU  192.168.0.1"
+text = "=PLC+CAB-A1  CPU  192.168.0.10"
 at = [24.0, 32.0]
 
 [[element]]
