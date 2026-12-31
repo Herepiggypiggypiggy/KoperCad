@@ -244,7 +244,8 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     let _ = writeln!(
         out,
         "With the running motors adding {:.1} times their rated current (not those behind a frequency drive), the bus sees about {:.1} kA in the first cycles\n",
-        MOTOR_X, r.bus_with_motors_ka
+        MOTOR_X,
+        shown(r.bus_with_motors_ka, i.breaking_ka)
     );
     for (f, c) in r.feeders.iter().zip(&i.feeders) {
         let release = match f.release_ok {
@@ -306,6 +307,27 @@ pub fn setting_max_a(text: &str) -> Option<f64> {
     match head.split_once('-') {
         Some((_, hi)) => first_number(hi),
         None => first_number(head),
+    }
+}
+
+/// A current shown with one decimal that is known to be above `limit_ka`: rounded to the nearest
+/// 0.1 kA, or up to the next one when the nearest would read as not above the limit
+/// (25.04 kA against 25 kA reads "25.1 kA", not "25.0 kA"; 25.1215 kA reads "25.1 kA").
+fn shown_above(ka: f64, limit_ka: f64) -> f64 {
+    let near = (ka * 10.0).round() / 10.0;
+    if near > limit_ka {
+        near
+    } else {
+        (ka * 10.0 - 1e-9).ceil() / 10.0
+    }
+}
+
+/// A current for a report line: as it is, unless it is above `limit_ka`, then [`shown_above`].
+fn shown(ka: f64, limit_ka: f64) -> f64 {
+    if ka > limit_ka {
+        shown_above(ka, limit_ka)
+    } else {
+        ka
     }
 }
 
@@ -431,6 +453,10 @@ mod tests {
         let r = check_faults(&i).unwrap();
         assert!(!r.feeders[0].breaking_ok);
         assert!(report_text(&i, &r).contains("ABOVE breaking capacity"));
+        assert!(
+            report_text(&i, &r).contains("about 25.1 kA"),
+            "same rounding as the note"
+        );
         assert!(r.notes[0].contains("breaking capacity"));
     }
 
@@ -548,18 +574,6 @@ mod tests {
         let mixed =
             check_faults(&input(vec![drive("A", 2.5, 10.0), feeder("B", 2.5, 10.0)])).unwrap();
         assert!((mixed.bus_with_motors_ka - 25.06075).abs() < 1e-9);
-    }
-}
-
-/// A current shown with one decimal that is known to be above `limit_ka`: rounded to the nearest
-/// 0.1 kA, or up to the next one when the nearest would read as not above the limit
-/// (25.04 kA against 25 kA reads "25.1 kA", not "25.0 kA"; 25.1215 kA reads "25.1 kA").
-fn shown_above(ka: f64, limit_ka: f64) -> f64 {
-    let near = (ka * 10.0).round() / 10.0;
-    if near > limit_ka {
-        near
-    } else {
-        (ka * 10.0 - 1e-9).ceil() / 10.0
     }
 }
 
