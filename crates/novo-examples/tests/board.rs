@@ -640,14 +640,3 @@ fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
         );
     }
 }
-
-/// The fuse sizes the add form takes under "Raise the main fuse to".
-#[test]
-fn the_main_fuse_sizes_are_the_standard_ratings_and_the_three_above() {
-    assert_eq!(
-        novo_examples::board::MAIN_FUSE_SIZES_A,
-        [
-            10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0
-        ]
-    );
-}

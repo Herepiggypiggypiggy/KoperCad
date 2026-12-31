@@ -541,3 +541,25 @@ pub fn assign_groups(
 pub fn is_generation(c: &Circuit) -> bool {
     class_of(&c.kind).is_some_and(|k| k.generation)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The fuse sizes the add form takes under "Raise the main fuse to".
+    #[test]
+    fn the_main_fuse_sizes_are_the_standard_ratings_from_10_a_and_the_three_above() {
+        assert_eq!(
+            MAIN_FUSE_SIZES_A,
+            [
+                10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0
+            ]
+        );
+        let standard: Vec<f64> = STANDARD_RATINGS_A
+            .iter()
+            .copied()
+            .filter(|a| *a >= 10.0)
+            .collect();
+        assert_eq!(MAIN_FUSE_SIZES_A[..standard.len()], standard[..]);
+    }
+}
