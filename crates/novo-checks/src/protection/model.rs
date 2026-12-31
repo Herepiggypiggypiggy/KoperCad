@@ -320,7 +320,7 @@ fn motor_load(project: &Project, id: DeviceId) -> MotorLoad {
         tag: project
             .device(id)
             .map_or_else(String::new, |d| d.tag.to_string()),
-        rated_a: crate::calc_checks::rating_a(project, id).filter(|a| *a > 0.0),
+        rated_a: crate::calc_checks::motor_current(project, id).map(|(a, _)| a),
         ratio: ratio.unwrap_or(super::plot::TYPICAL_START_RATIO),
         ratio_assumed: ratio.is_none(),
     }

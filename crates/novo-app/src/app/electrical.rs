@@ -50,7 +50,7 @@ const fn field(
 }
 
 /// The supply: either a stated fault current or a transformer.
-pub(super) const SUPPLY: [Field; 8] = [
+pub(super) const SUPPLY: [Field; 10] = [
     field(calc::SUPPLY_VOLTAGE_V, "System voltage", "V", "400"),
     field(
         calc::SUPPLY_SHORT_CIRCUIT_KA,
@@ -83,6 +83,18 @@ pub(super) const SUPPLY: [Field; 8] = [
         "Network behind it, Sk (min)",
         "MVA",
         "250",
+    ),
+    field(
+        calc::SUPPLY_GENERATOR_KVA,
+        "Standby generator",
+        "kVA",
+        "none",
+    ),
+    field(
+        calc::SUPPLY_GENERATOR_SUSTAINED_RATIO,
+        "Generator sustained Ik",
+        "x rated",
+        "3",
     ),
 ];
 

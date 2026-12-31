@@ -1,0 +1,24 @@
+@title Calculations: copy the report, use the project's drives, neutral with third harmonics
+@area Windows
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+text calculations
+key enter
+wait 15
+click_text "Copy calculation report"
+wait 5
+expect "Calculations copied as text"
+shot calc-report-copied
+check_layout
+click_text "Power quality"
+wait 20
+expect "Use the project's drives"
+expect "Neutral with third harmonics"
+shot power-quality-drives
+check_layout
+scroll 683 450 -400
+wait 5
+shot power-quality-neutral
+check_layout

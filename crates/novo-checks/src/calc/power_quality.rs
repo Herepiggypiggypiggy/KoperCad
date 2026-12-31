@@ -5,6 +5,14 @@
 //! readable copy of one). The burden, bank current, resonance order and detuning order are plain physics. The
 //! drive distortion figures and the breaker setting factors are typical values from makers' application
 //! guides, and every result built on them is an estimate that a measurement and the maker's data replace.
+//! The one rule taken from a standard is the neutral with third harmonics: NEN 1010 (IEC 60364-5-52) table
+//! 52.E.1, tested against the worked example of 52.E.2.
+
+use std::collections::BTreeSet;
+
+use novo_core::{DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolRole};
+
+use crate::calc_checks::device_number;
 
 /// Copper at about 30 °C, ohm mm² per metre.
 pub const COPPER_OHM_MM2_PER_M: f64 = 0.0178;
@@ -56,6 +64,145 @@ impl FrontEnd {
             FrontEnd::ActiveFrontEnd => (1.0, 5.0),
         }
     }
+}
+
+/// What NEN 1010 table 52.E.1 says about a four- or five-core cable whose
+/// neutral carries third harmonics.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Neutral {
+    /// Neutral current, A: three times the third-harmonic current of a phase.
+    pub neutral_a: f64,
+    /// Whether the cable is sized on the neutral current.
+    pub sized_on_neutral: bool,
+    /// The reduction factor of the table.
+    pub factor: f64,
+    /// The current the cable's ordinary three-loaded-conductor rating must
+    /// reach, A.
+    pub required_rating_a: f64,
+}
+
+/// `phase_a` is the design current of a phase, `third_pct` the share of the
+/// third harmonic in it. `None` for values that are not positive numbers or a
+/// share above 100 %.
+pub fn neutral(phase_a: f64, third_pct: f64) -> Option<Neutral> {
+    if !(phase_a.is_finite() && phase_a > 0.0 && (0.0..=100.0).contains(&third_pct)) {
+        return None;
+    }
+    let neutral_a = 3.0 * phase_a * third_pct / 100.0;
+    let (sized_on_neutral, factor) = if third_pct <= 15.0 {
+        (false, 1.0)
+    } else if third_pct <= 33.0 {
+        (false, 0.86)
+    } else if third_pct <= 45.0 {
+        (true, 0.86)
+    } else {
+        (true, 1.0)
+    };
+    let carried = if sized_on_neutral { neutral_a } else { phase_a };
+    Some(Neutral {
+        neutral_a,
+        sized_on_neutral,
+        factor,
+        required_rating_a: carried / factor,
+    })
+}
+
+/// Device or part key: the input current of a drive, A, from its data sheet.
+pub const INPUT_CURRENT_A: &str = "input_current_a";
+/// Fundamental power factor times efficiency assumed when a drive's input
+/// current is worked out from its power: an estimate.
+pub const DRIVE_PF_EFFICIENCY: f64 = 0.95;
+
+/// The frequency drives of a project and what they draw.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ProjectDrives {
+    /// Sum of the fundamental input currents, A.
+    pub input_a: f64,
+    /// Tag and current of every drive counted; `true` when the current was
+    /// worked out from the power.
+    pub drives: Vec<(String, f64, bool)>,
+    /// Drives with neither an input current nor a power.
+    pub unknown: Vec<String>,
+}
+
+fn is_drive(symbol: &str) -> bool {
+    // Either symbol set: match below the pack's name.
+    symbol.split_once('/').is_some_and(|(_, name)| {
+        name == "drives/frequency_converter" || name.starts_with("modules/drive_vfd")
+    })
+}
+
+/// The voltage the input power of a drive is divided by: the phase voltage for one line and the
+/// neutral, the line voltage for two lines without it, else the three-phase √3 U.
+fn feed_volts(project: &Project, netlist: &Netlist, device: DeviceId, line_voltage: f64) -> f64 {
+    let mut lines = BTreeSet::new();
+    let mut neutral = false;
+    for symbol in project.symbols_of_device(device) {
+        for (index, pin) in symbol.pins.iter().enumerate() {
+            if !pin.name.starts_with(['L', 'N']) {
+                continue;
+            }
+            let Some(potential) = u16::try_from(index)
+                .ok()
+                .and_then(|i| netlist.net_of(Endpoint::pin(symbol.id, i)))
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p))
+            else {
+                continue;
+            };
+            match potential.kind {
+                PotentialKind::Line => {
+                    lines.insert(potential.id);
+                }
+                PotentialKind::Neutral => neutral = true,
+                _ => {}
+            }
+        }
+    }
+    match (lines.len(), neutral) {
+        (1, true) => line_voltage / 3.0_f64.sqrt(),
+        (2, false) => line_voltage,
+        _ => 3.0_f64.sqrt() * line_voltage,
+    }
+}
+
+/// `line_voltage` is the supply the drives hang on, V.
+pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
+    let mut seen = BTreeSet::new();
+    let mut out = ProjectDrives::default();
+    let netlist = project.netlist();
+    for symbol in project.symbols().filter(|s| is_drive(&s.symbol.0)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !seen.insert(device) {
+            continue;
+        }
+        let tag = project
+            .device(device)
+            .map(|d| d.tag.to_string())
+            .unwrap_or_default();
+        let stated = |key| device_number(project, device, key).filter(|v| *v > 0.0);
+        let current = stated(INPUT_CURRENT_A).map(|a| (a, false)).or_else(|| {
+            // Without a power of its own, the drive at its full rating.
+            let kw = stated("power_kw").or_else(|| stated("rated_power_kw"))?;
+            (line_voltage > 0.0).then(|| {
+                // The power is the motor's shaft power: its losses come on top.
+                let watts = kw * 1000.0 / novo_parts::rating::typical_efficiency(kw);
+                let volts = feed_volts(project, &netlist, device, line_voltage);
+                let a = watts / (volts * DRIVE_PF_EFFICIENCY);
+                (a, true)
+            })
+        });
+        match current {
+            Some((a, estimated)) => {
+                out.input_a += a;
+                out.drives.push((tag, a, estimated));
+            }
+            None => out.unknown.push(tag),
+        }
+    }
+    out
 }
 
 /// One front end's figures at the point of common coupling, low and high.
@@ -255,6 +402,22 @@ pub fn bank(b: &Bank) -> Option<BankResult> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The worked example of NEN 1010 52.E.2: a 39 A load.
+    #[test]
+    fn neutral_rule_gives_the_standards_worked_example() {
+        for (share, wanted) in [(20.0, 45.3), (40.0, 54.4), (50.0, 58.5)] {
+            let n = neutral(39.0, share).unwrap();
+            assert!(
+                (n.required_rating_a - wanted).abs() < 0.1,
+                "{share} %: {}",
+                n.required_rating_a
+            );
+        }
+        assert_eq!(neutral(39.0, 15.0).unwrap().required_rating_a, 39.0);
+        assert!(neutral(39.0, 101.0).is_none());
+        assert!(neutral(0.0, 20.0).is_none());
+    }
 
     fn near(a: f64, b: f64, tol: f64) {
         assert!((a - b).abs() <= tol, "{a} against {b}");

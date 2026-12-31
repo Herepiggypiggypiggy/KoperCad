@@ -19,7 +19,7 @@ check_layout
 note step 2 predict
 expect "How many amperes is that?"
 shot 02-predict-card
-click_text "About 4.7 A: the same, also divided by the motor's efficiency and power factor"
+click_text "About 4.6 A: the same, also divided by the motor's efficiency and power factor"
 wait 8
 wait 12
 shot 02-predict-after

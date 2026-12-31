@@ -165,7 +165,9 @@ pub(crate) fn drive_circuit(
         missing: Vec::new(),
         report: None,
         smallest_section_mm2: None,
+        decided_by: None,
         section_mm2: None,
+        design: None,
     };
     if rated.is_none() {
         entry
@@ -285,6 +287,19 @@ pub(crate) fn drive_circuit(
                     !judge(network, &bigger, rated, tables).has_failure()
                 })
             });
+            // The next section down that was tried, and what it fails.
+            entry.decided_by = entry.smallest_section_mm2.flatten().and_then(|passing| {
+                let below = tables
+                    .sections()
+                    .iter()
+                    .copied()
+                    .rfind(|&s| s < passing - 1e-9 && s >= section - 1e-9)?;
+                let mut smaller = design.clone();
+                smaller.cable.section_mm2 = below;
+                let fails = judge(network, &smaller, rated, tables);
+                Some((below, fails.failures().map(|r| r.title).collect()))
+            });
+            entry.design = Some(design);
             entry.report = Some(report);
         }
     }

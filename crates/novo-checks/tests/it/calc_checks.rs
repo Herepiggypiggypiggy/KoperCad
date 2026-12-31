@@ -521,3 +521,127 @@ fn rows_for_the_poles_of_one_device_name_their_wire() {
     messages.dedup();
     assert_eq!(messages.len(), found.len(), "{found:#?}");
 }
+
+#[test]
+fn a_breaker_the_generator_cannot_trip_instantly_is_warned_about() {
+    let (mut doc, ms) = starter();
+    doc.transact("Numbers", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        tx.update::<Potential>(ms.l, |p| p.voltage = Some(230.0))?;
+        tx.set_property(ms.f3, "rated_current_a", Some(16.0.into()))?;
+        tx.set_property(ms.f3, "trip_curve", Some("C".into()))
+    })
+    .unwrap();
+    // Without a generator nothing is said.
+    let said = |doc: &Document| {
+        of_kind(doc, ProblemKind::DisconnectionTime)
+            .into_iter()
+            .filter(|p| p.message.contains("generator"))
+            .collect::<Vec<_>>()
+    };
+    assert!(said(&doc).is_empty());
+    let size = |doc: &mut Document, kva: f64| {
+        doc.transact("Generator", |tx| {
+            tx.set_info(|info| {
+                info.properties
+                    .insert("supply.generator_kva".into(), kva.into());
+            })
+        })
+        .unwrap();
+    };
+    // 20 kVA is 28.9 A, held at 3 times: 87 A, under the 160 A of a C16.
+    size(&mut doc, 20.0);
+    let found = said(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].message.contains("160 A"), "{}", found[0].message);
+    assert!(found[0].message.contains("87 A"), "{}", found[0].message);
+    // 60 kVA holds 260 A: the breaker fires.
+    size(&mut doc, 60.0);
+    assert!(said(&doc).is_empty());
+}
+
+#[test]
+fn a_drive_drawn_with_nfpa_symbols_or_on_one_phase_is_counted_as_drawn() {
+    use novo_checks::calc::power_quality::project_drives;
+    let mut doc = Document::default();
+    doc.transact("Drives", |tx| {
+        let page = tx.add_page("1")?;
+        let (_, pots) = tx.add_potential_system(
+            "230 V",
+            PotentialSet::ThreePhase {
+                voltage: 400.0,
+                neutral: true,
+                pe: true,
+                pen: false,
+            },
+            Some(50.0),
+            "",
+        )?;
+        for (i, (tag, key)) in [
+            ("T1", "nfpa/drives/frequency_converter"),
+            ("T2", "iec/drives/frequency_converter"),
+            ("T3", "iec/drives/frequency_converter"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let device = tx.add_device(DeviceTag::product(tag), "")?;
+            tx.set_property(device, "power_kw", Some(1.1.into()))?;
+            let symbol = tx.place_symbol(
+                page,
+                key,
+                Placement::at(Point::new(40.0 * i as f64, 0.0)),
+                vec![Pin::new("L1", 0.0, 0.0), Pin::new("L2", 8.0, 0.0)],
+                SymbolRole::Device { device, main: true },
+            )?;
+            // -T2 is fed from one line and the neutral.
+            if i == 1 {
+                for (pin, potential) in [(0, pots[0]), (1, pots[3])] {
+                    tx.set_pin_feed(symbol, pin, Some(potential))?;
+                }
+            }
+            // -T3 from two lines without the neutral.
+            if i == 2 {
+                for (pin, potential) in [(0, pots[0]), (1, pots[1])] {
+                    tx.set_pin_feed(symbol, pin, Some(potential))?;
+                }
+            }
+        }
+        Ok(())
+    })
+    .unwrap();
+    let found = project_drives(doc.project(), 400.0);
+    let of = |tag: &str| found.drives.iter().find(|d| d.0.contains(tag)).unwrap().1;
+    // 1.1 / 0.841 kW = 1308 W. Three-phase: over √3 · 400 · 0.95 = 1.99 A. One line and the
+    // neutral: over 230.9 · 0.95 = 5.96 A. Two lines without it: over 400 · 0.95 = 3.44 A.
+    assert!((of("T1") - 1.987).abs() < 0.01, "{found:?}");
+    assert!((of("T2") - 5.962).abs() < 0.01, "{found:?}");
+    assert!((of("T3") - 3.442).abs() < 0.01, "{found:?}");
+}
+
+#[test]
+fn a_generator_is_judged_where_the_potentials_state_no_voltage() {
+    let (mut doc, ms) = starter();
+    doc.transact("Numbers", |tx| {
+        let potentials: Vec<_> = tx.project().potentials().map(|p| p.id).collect();
+        for p in potentials {
+            tx.update::<Potential>(p, |p| p.voltage = None)?;
+        }
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.generator_kva".into(), 20.0.into());
+        })?;
+        tx.set_property(ms.f3, "rated_current_a", Some(16.0.into()))?;
+        tx.set_property(ms.f3, "trip_curve", Some("C".into()))
+    })
+    .unwrap();
+    assert!(
+        check(doc.project())
+            .iter()
+            .any(|p| p.message.contains("on the generator")),
+        "{:#?}",
+        check(doc.project())
+    );
+}

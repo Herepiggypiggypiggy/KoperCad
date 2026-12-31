@@ -1,0 +1,22 @@
+@title A standby generator too small for a breaker's instantaneous trip is warned about
+@area Windows
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+text calculations
+key enter
+wait 15
+click_text "Electrical inputs..."
+wait 15
+shot inputs
+click 1097 369
+wait 3
+text 5
+key Enter
+wait 20
+click_text "1 warning"
+wait 20
+shot warning
+expect "on the generator"
+check_layout

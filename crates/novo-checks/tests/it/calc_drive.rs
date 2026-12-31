@@ -201,3 +201,39 @@ fn warnings(doc: &Document) -> Vec<String> {
         .map(|p| p.message)
         .collect()
 }
+
+#[test]
+fn the_report_of_a_drive_output_says_what_is_not_stated_and_gives_each_rule() {
+    let (mut doc, drive, _) = drive_and_motor(5.8, 20.0);
+    doc.transact("No rating", |tx| {
+        tx.set_property(drive, "rated_current_a", None)
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let text = novo_checks::calc_report::calculation_report(&s);
+    assert!(text.contains("| Device rating In | not stated |"), "{text}");
+    assert!(text.contains("| Cable rating Iz |"), "{text}");
+    // A drive output has no short-circuit levels: no heading over nothing.
+    let drive_part = text
+        .split("\n## Circuit ")
+        .find(|part| part.contains("| Device rating In | not stated |"))
+        .unwrap();
+    assert!(
+        !drive_part.contains("Short-circuit currents"),
+        "{drive_part}"
+    );
+    for c in s.circuits.iter().filter_map(|c| c.report.as_ref()) {
+        for row in &c.rows {
+            assert!(
+                !novo_checks::calc_report::formula(row.title).is_empty(),
+                "no formula for {}",
+                row.title
+            );
+            assert!(
+                !novo_checks::calc_view::clause(row.title).is_empty(),
+                "no clause for {}",
+                row.title
+            );
+        }
+    }
+}

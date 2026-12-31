@@ -156,6 +156,9 @@ pub struct CircuitReport {
     pub tables: String,
     /// The cable's rating `Iz`, A, when it could be read.
     pub iz_a: Option<f64>,
+    /// The table rating of one cable and the ambient and grouping factors
+    /// `Iz` was made from.
+    pub iz_factors: Option<(f64, f64, f64)>,
 }
 
 impl CircuitReport {
@@ -317,7 +320,19 @@ pub fn evaluate(
         ));
     }
 
+    let iz_factors = {
+        let cable = &design.cable;
+        let loaded = match design.supply {
+            Supply::ThreePhase => Loaded::Three,
+            Supply::TwoWire => Loaded::Two,
+        };
+        tables
+            .ampacity(cable.section_mm2, cable.insulation, cable.method, loaded)
+            .zip(tables.ambient_factor(cable.ambient_c, cable.insulation))
+            .map(|(base, k)| (base, k, tables.grouping_factor(cable.grouped_circuits)))
+    };
     CircuitReport {
+        iz_factors,
         name: design.name.clone(),
         rows,
         at_device,
@@ -807,6 +822,33 @@ pub fn smallest_passing_section(
     None
 }
 
+/// Why `section` is the answer: the next smaller listed section at or above
+/// the design's, and the titles of the rows it fails. `None` when `section`
+/// is the smallest one tried, so no check had to push the size up.
+pub fn deciding_checks(
+    network: &Network,
+    at: NodeId,
+    design: &CircuitDesign,
+    tables: &TableSet,
+    section: f64,
+) -> Option<(f64, Vec<&'static str>)> {
+    let below = tables
+        .sections()
+        .iter()
+        .copied()
+        .rfind(|s| *s >= design.cable.section_mm2 - 1e-9 && *s < section - 1e-9)?;
+    let mut trial = design.clone();
+    trial.cable.section_mm2 = below;
+    if design.cable.pe_mm2.is_some() {
+        trial.cable.pe_mm2 = min_pe_section(below);
+    }
+    let failed: Vec<&str> = evaluate(network, at, &trial, tables)
+        .failures()
+        .map(|r| r.title)
+        .collect();
+    (!failed.is_empty()).then_some((below, failed))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1080,6 +1122,11 @@ mod tests {
             smaller.cable.pe_mm2 = min_pe_section(smaller.cable.section_mm2);
             assert!(evaluate(&net, net.root(), &smaller, &tables).has_failure());
         }
+        // The check named as deciding is one the smaller section really fails.
+        let (below, failed) = deciding_checks(&net, net.root(), &d, &tables, section).unwrap();
+        assert!(below < section);
+        assert!(failed.contains(&"Voltage drop"), "{failed:?}");
+        assert!(deciding_checks(&net, net.root(), &d, &tables, 1.5).is_none());
         // A hopeless request has no answer.
         let mut huge = d.clone();
         huge.load_current_a = 900.0;

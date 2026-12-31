@@ -13,8 +13,7 @@ use novo_core::{
     DeviceId, Endpoint, NetId, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
 };
 
-use crate::calc::starter::{MotorSpec, motor_current};
-use crate::calc_checks::{LOAD_CURRENT_A, device_number, number, supply_voltage};
+use crate::calc_checks::{LOAD_CURRENT_A, device_number, number};
 use crate::checks::protects_against_overload;
 use crate::protection::earth_fault::{line_pin, load_pins};
 use crate::standards::keys;
@@ -88,21 +87,7 @@ fn load_current(project: &Project, device: DeviceId, kind: Load) -> Option<f64> 
         // only a stated full-load current counts.
         Load::Coil => None,
         Load::Other => stated(keys::FLC_A),
-        Load::Motor => crate::calc_checks::rating_a(project, device)
-            .filter(|a| *a > 0.0)
-            .or_else(|| stated(keys::FLC_A))
-            .or_else(|| {
-                let power_kw = stated("power_kw")?;
-                motor_current(&MotorSpec {
-                    power_kw,
-                    voltage: supply_voltage(project),
-                    rated_current_a: None,
-                    efficiency: None,
-                    cos_phi: None,
-                    start_time_s: None,
-                })
-                .map(|(a, _)| a)
-            }),
+        Load::Motor => crate::calc_checks::motor_current(project, device).map(|(a, _)| a),
     }
 }
 

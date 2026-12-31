@@ -1,0 +1,22 @@
+@title Power quality: fill the drive current from the project's drives
+@area Windows
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text example pump station
+wait 6
+key enter
+wait 40
+key ctrl+k
+text calculations
+key enter
+wait 15
+click_text "Power quality"
+wait 20
+expect "Use the project's drives"
+shot drives-before
+click_text "Use the project's drives"
+wait 10
+expect "7.71"
+shot drives-filled
+check_layout

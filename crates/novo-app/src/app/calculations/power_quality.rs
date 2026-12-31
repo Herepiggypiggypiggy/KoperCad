@@ -10,9 +10,10 @@ use std::fmt::Write as _;
 use eframe::egui;
 use novo_checks::calc::mechanical::Verdict;
 use novo_checks::calc::power_quality::{
-    Bank, BankKind, BankResult, CtLoop, CtResult, FrontEnd, bank, ct_burden, distortion,
-    supply_ratio,
+    Bank, BankKind, BankResult, CtLoop, CtResult, FrontEnd, bank, ct_burden, distortion, neutral,
+    project_drives, supply_ratio,
 };
+use novo_core::Project;
 
 use super::mechanical::{drag, fmt, result_line, row};
 use crate::app::model_labels::{Model, badge};
@@ -25,6 +26,9 @@ pub(in crate::app) struct PowerState {
     /// Short-circuit current, kA; zero takes the supply's from Electrical inputs.
     isc_ka: f64,
     front_end: FrontEnd,
+    /// Design current of a phase and the third harmonic in it, for the neutral.
+    phase_a: f64,
+    third_pct: f64,
     ct: CtLoop,
     bank: Bank,
 }
@@ -36,6 +40,8 @@ impl Default for PowerState {
             demand_a: 250.0,
             isc_ka: 0.0,
             front_end: FrontEnd::Reactor5,
+            phase_a: 39.0,
+            third_pct: 20.0,
             ct: CtLoop {
                 primary_a: 100.0,
                 secondary_a: 5.0,
@@ -109,6 +115,26 @@ fn harmonic_lines(s: &PowerState, supply_ka: Option<f64>) -> Vec<(Verdict, Strin
         },
     ));
     out
+}
+
+fn neutral_lines(phase_a: f64, third_pct: f64) -> Vec<(Verdict, String)> {
+    let Some(n) = neutral(phase_a, third_pct) else {
+        return vec![(Verdict::Note, "Enter a phase current.".into())];
+    };
+    let on = if n.sized_on_neutral {
+        "neutral"
+    } else {
+        "phase"
+    };
+    vec![(
+        Verdict::Note,
+        format!(
+            "Neutral current {} A. Size on the {on} current, factor {}: the cable's three-conductor rating must reach {} A",
+            fmt(n.neutral_a),
+            n.factor,
+            fmt(n.required_rating_a)
+        ),
+    )]
 }
 
 fn ct_lines(l: &CtLoop) -> Vec<(Verdict, String)> {
@@ -209,6 +235,10 @@ pub(in crate::app) fn power_text(s: &PowerState, supply_ka: Option<f64>) -> Stri
     let mut out = String::from("Power quality estimates (typical values, not a measurement)\n");
     for (title, lines) in [
         ("Drive harmonics", harmonic_lines(s, supply_ka)),
+        (
+            "Neutral with third harmonics",
+            neutral_lines(s.phase_a, s.third_pct),
+        ),
         ("Metering current transformer", ct_lines(&s.ct)),
         (
             "Power factor correction bank",
@@ -237,8 +267,36 @@ fn show(ui: &mut egui::Ui, lines: Vec<(Verdict, String)>) {
     }
 }
 
+/// Fills the drive current from the drives drawn in the project.
+fn from_project(ui: &mut egui::Ui, project: &Project, s: &mut PowerState, voltage: f64) {
+    let found = project_drives(project, voltage);
+    let button = ui.add_enabled(
+        !found.drives.is_empty(),
+        egui::Button::new(format!("Use the project's drives ({})", found.drives.len())),
+    );
+    if button.clicked() {
+        s.drive_a = found.input_a;
+    }
+    for (tag, a, estimated) in &found.drives {
+        let how = if *estimated {
+            " (estimated from its power)"
+        } else {
+            ""
+        };
+        ui.weak(format!("{tag}: {a:.1} A{how}"));
+    }
+    if !found.unknown.is_empty() {
+        ui.weak(format!(
+            "Not counted, no input current or power: {}",
+            found.unknown.join(", ")
+        ));
+    }
+}
+
 pub(in crate::app) fn tab(
     ui: &mut egui::Ui,
+    project: &Project,
+    voltage: f64,
     s: &mut PowerState,
     supply_ka: Option<f64>,
     copy: &mut Option<String>,
@@ -280,6 +338,7 @@ pub(in crate::app) fn tab(
             );
         });
     });
+    from_project(ui, project, s, voltage);
     show(ui, harmonic_lines(s, supply_ka));
     egui::Grid::new("pq_ladder")
         .num_columns(3)
@@ -303,6 +362,28 @@ pub(in crate::app) fn tab(
     crate::app::window_help::add(
         ui.ctx(),
         "Full-load figures from makers' application guides. Voltage distortion and the limits of IEEE 519 or IEC 61000 are not checked.",
+    );
+
+    ui.add_space(10.0);
+    ui.strong("Neutral with third harmonics");
+    grid(ui, "pq_neutral", |ui| {
+        row(
+            ui,
+            "Phase current",
+            "The design current of one phase.",
+            |ui| drag(ui, &mut s.phase_a, "A", 0.0, 10_000.0, 1.0),
+        );
+        row(
+            ui,
+            "Third harmonic",
+            "Its share of the phase current.",
+            |ui| drag(ui, &mut s.third_pct, "%", 0.0, 100.0, 0.5),
+        );
+    });
+    show(ui, neutral_lines(s.phase_a, s.third_pct));
+    crate::app::window_help::add(
+        ui.ctx(),
+        "NEN 1010 (IEC 60364-5-52) table 52.E.1: four- and five-core cables, balanced load, the neutral of the same section as the phases.",
     );
 
     ui.add_space(10.0);

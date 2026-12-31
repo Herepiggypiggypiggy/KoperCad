@@ -443,3 +443,106 @@ fn wires_of_one_number_are_listed_once() {
         assert_eq!(lines.len(), c.unchecked.len(), "{:?}", c.unchecked);
     }
 }
+
+#[test]
+fn the_report_states_every_input_formula_and_verdict() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    let s = sheet(&doc);
+    let text = novo_checks::calc_report::calculation_report(&s);
+    for wanted in [
+        // The thinnest wire of the circuit is the one shown: the motor
+        // lead behind the overload relay.
+        "| Load current Ib | 4.58 A |",
+        "| Overload relay setting | 4.58 A |",
+        "| Length L | 12 m |",
+        "| Device rating In | 16 A |",
+        "### Overload: pass",
+        "Ib <= In <= Iz",
+        "At the cable end: Ik3 max",
+        "Planning values",
+    ] {
+        assert!(text.contains(wanted), "{wanted} is missing:\n{text}");
+    }
+    // Every judged row has its rule written out.
+    for c in s.circuits.iter().filter_map(|c| c.report.as_ref()) {
+        for row in &c.rows {
+            assert!(
+                !novo_checks::calc_report::formula(row.title).is_empty(),
+                "no formula for {}",
+                row.title
+            );
+        }
+    }
+}
+
+#[test]
+fn the_drives_of_a_project_give_the_harmonic_source_current() {
+    use novo_checks::calc::power_quality::project_drives;
+    let mut doc = Document::default();
+    doc.transact("Drives", |tx| {
+        let page = tx.add_page("1")?;
+        for (i, (tag, key, value)) in [
+            ("T1", "input_current_a", Some(20.0)),
+            ("T2", "power_kw", Some(5.5)),
+            ("T3", "power_kw", None),
+            ("T4", "rated_power_kw", Some(2.2)),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let device = tx.add_device(DeviceTag::product(tag), "")?;
+            if let Some(v) = value {
+                tx.set_property(device, key, Some(v.into()))?;
+            }
+            tx.place_symbol(
+                page,
+                "iec/drives/frequency_converter",
+                Placement::at(Point::new(40.0 * i as f64, 0.0)),
+                vec![Pin::new("L1", 0.0, 0.0)],
+                SymbolRole::Device { device, main: true },
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let found = project_drives(doc.project(), 400.0);
+    // 5.5 kW and a 2.2 kW rating are shaft power: over their typical efficiencies
+    // (0.896 and 0.867) and (√3 · 400 · 0.95), 9.33 and 3.86 A on top of the stated 20 A.
+    assert!((found.input_a - 33.18).abs() < 0.01, "{found:?}");
+    assert_eq!(found.drives.len(), 3);
+    assert_eq!(found.unknown.len(), 1);
+}
+
+#[test]
+fn the_report_names_what_was_not_checked() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    let mut s = sheet(&doc);
+    s.circuits[0].unchecked = vec!["wire 14: cross-section not stated".to_owned()];
+    let text = novo_checks::calc_report::calculation_report(&s);
+    assert!(
+        text.contains("- Not checked: wire 14: cross-section not stated"),
+        "{text}"
+    );
+    assert!(text.contains("is not passing"), "{text}");
+}
+
+#[test]
+fn the_report_of_a_failing_circuit_says_which_section_passes_and_why() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 1.5, 200.0);
+    let s = sheet(&doc);
+    let failing = s
+        .circuits
+        .iter()
+        .find(|c| c.decided_by.is_some())
+        .expect("200 m of 1.5 mm² fails");
+    let size = failing.smallest_section_mm2.flatten().unwrap();
+    let text = novo_checks::calc_report::calculation_report(&s);
+    assert!(
+        text.contains(&format!("Smallest passing section: {size} mm²")),
+        "{text}"
+    );
+    assert!(text.contains("Decided by "), "{text}");
+}

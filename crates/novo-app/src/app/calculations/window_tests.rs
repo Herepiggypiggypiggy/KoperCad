@@ -700,7 +700,7 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
         .iter()
         .map(|i| i.0)
         .collect();
-    for key in ["flc_a", "power_w", "distance_m", "network"] {
+    for key in ["flc_a", "power_kw", "distance_m", "network"] {
         assert!(keys.contains(&key), "{key}");
     }
 }
@@ -1312,4 +1312,108 @@ fn the_other_safety_number_fields_typed_digit_by_digit_are_kept_whole() {
             _ => assert_eq!(ccf, 80, "{anchor}"),
         }
     }
+}
+
+/// PW-B-322: the power typed in the Inspector is the one the checks read.
+#[test]
+fn a_motor_power_typed_in_the_inspector_is_checked() {
+    let (_dir, mut d, ms) = open();
+    let said = |d: &Drive| {
+        novo_checks::check(d.app.backend.document().unwrap().project())
+            .into_iter()
+            .map(|p| p.message)
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    d.app.set_device_input(ms.f2, "setting_min_a", "4");
+    d.app.set_device_input(ms.f2, "setting_max_a", "6");
+    d.frame();
+    let before = said(&d);
+
+    d.app.set_device_input(ms.m1, "power_kw", "15");
+    d.frame();
+    let typed: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert!(typed.iter().any(|m| m.contains("-F2")), "{typed:#?}");
+
+    // A project saved with the older field reads the same, and typing replaces it.
+    let doc = d.app.backend.document_mut().unwrap();
+    doc.transact("Older field", |tx| {
+        tx.set_property(ms.m1, "power_kw", Some(2.2.into()))?;
+        tx.set_property(ms.m1, "power_w", Some(15000.0.into()))
+    })
+    .unwrap();
+    let older: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert_eq!(older, typed);
+    d.app.set_device_input(ms.m1, "power_kw", "2.2");
+    assert_eq!(said(&d), before);
+    // A full-load current typed on the motor is checked the same way.
+    d.app.set_device_input(ms.m1, "flc_a", "28");
+    d.frame();
+    let amps: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert!(amps.iter().any(|m| m.contains("-F2")), "{amps:#?}");
+    let project = d.app.backend.document().unwrap().project();
+    assert!(
+        !project
+            .device(ms.m1)
+            .unwrap()
+            .properties
+            .contains_key("power_w")
+    );
+}
+
+/// PW-B-322: a lamp keeps its power in watts, which is what the simulation reads.
+#[test]
+fn a_lamp_power_typed_in_the_inspector_reaches_the_simulation() {
+    use novo_core::{DeviceTag, Endpoint, Pin, Placement, Point, SymbolRole};
+    let (_dir, mut d, _) = open();
+    let (h1, lamp) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Lamp", |tx| {
+            let page = tx.add_page("99")?;
+            let (_, supply) = tx.add_potential_system(
+                "24 V lamp",
+                novo_core::PotentialSet::Dc { voltage: 24.0 },
+                None,
+                "",
+            )?;
+            let h1 = tx.add_device(DeviceTag::parse("=A1-H9").unwrap(), "Lamp")?;
+            let role = SymbolRole::Device {
+                device: h1,
+                main: true,
+            };
+            let pins = vec![Pin::new("X1", 0.0, 0.0), Pin::new("X2", 0.0, 8.0)];
+            let lamp = tx.place_symbol(
+                page,
+                "iec/signalling/lamp",
+                Placement::at(Point::new(80.0, 80.0)),
+                pins,
+                role,
+            )?;
+            for (i, &potential) in supply.iter().take(2).enumerate() {
+                let feed = tx.place_symbol(
+                    page,
+                    "t/feed",
+                    Placement::at(Point::new(40.0, 80.0 + 8.0 * i as f64)),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::PotentialFeed { potential },
+                )?;
+                tx.connect(Endpoint::pin(feed, 0), Endpoint::pin(lamp, i as u16))?;
+            }
+            Ok((h1, lamp))
+        })
+        .unwrap()
+        .0;
+    let drawn = |d: &Drive| {
+        let project = d.app.backend.document().unwrap().project();
+        let netlist = novo_core::Netlist::build(project);
+        novo_sim::network::analyse(project, &netlist, &novo_sim::PoleState::all_open())
+            .load(lamp)
+            .map(|l| l.power_w)
+    };
+    d.app.set_device_input(h1, "power_w", "4.8");
+    d.frame();
+    let watts = drawn(&d).expect("the lamp is simulated");
+    assert!((watts - 4.8).abs() < 0.01, "{watts}");
 }

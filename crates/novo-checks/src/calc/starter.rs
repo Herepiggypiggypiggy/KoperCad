@@ -48,51 +48,8 @@ pub struct MotorSpec {
     pub start_time_s: Option<f64>,
 }
 
-/// Typical IE3 four-pole efficiency by shaft power (IEC 60034-30-1), used
-/// only when the plate gives no current.
-pub fn typical_efficiency(power_kw: f64) -> f64 {
-    const TABLE: [(f64, f64); 21] = [
-        (0.75, 0.825),
-        (1.1, 0.841),
-        (1.5, 0.853),
-        (2.2, 0.867),
-        (3.0, 0.877),
-        (4.0, 0.886),
-        (5.5, 0.896),
-        (7.5, 0.904),
-        (11.0, 0.914),
-        (15.0, 0.921),
-        (18.5, 0.926),
-        (22.0, 0.930),
-        (30.0, 0.936),
-        (37.0, 0.939),
-        (45.0, 0.942),
-        (55.0, 0.946),
-        (75.0, 0.950),
-        (90.0, 0.952),
-        (110.0, 0.954),
-        (132.0, 0.956),
-        (200.0, 0.960),
-    ];
-    TABLE
-        .iter()
-        .find(|(p, _)| power_kw <= *p)
-        .map_or(0.96, |(_, e)| *e)
-}
-
-/// Typical power factor at full load by size.
-pub fn typical_cos_phi(power_kw: f64) -> f64 {
-    match power_kw {
-        p if p <= 1.5 => 0.78,
-        p if p <= 4.0 => 0.80,
-        p if p <= 7.5 => 0.81,
-        p if p <= 11.0 => 0.82,
-        p if p <= 22.0 => 0.84,
-        p if p <= 37.0 => 0.85,
-        p if p <= 75.0 => 0.86,
-        _ => 0.87,
-    }
-}
+// One table for the whole program: the part picker reads it too.
+pub use novo_parts::rating::{typical_cos_phi, typical_efficiency};
 
 /// The motor's current and the estimates behind it.
 pub fn motor_current(m: &MotorSpec) -> Option<(f64, Vec<String>)> {
