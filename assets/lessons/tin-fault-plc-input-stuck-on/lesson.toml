@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-input-stuck-on"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the PLC sees sensors that are not there"
@@ -78,17 +78,31 @@ id = "contact"
 title = "Test the sensor"
 title_nl = "Test de sensor"
 text = """
-Prove that the sensor is not stuck: measure continuity across **-B1**, pin **13** to pin **14**, with nothing in front of it.
+Prove that the sensor is not stuck: measure continuity across **-B1**, pin **13** to pin **14**, with nothing in front of it. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-Bewijs dat de sensor niet hangt: meet de doorgang over **-B1**, pen **13** naar pen **14**, met niets ervoor.
+Bewijs dat de sensor niet hangt: meet de doorgang over **-B1**, pen **13** naar pen **14**, met niets ervoor. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
-how = ["In the Live potentials section press Measure, then Resistance. Click pin -B1:13 and then pin -B1:14 on the drawing."]
-how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B1:13 en daarna op pen -B1:14."]
+how = [
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **L+** of **-G1** and pin **L-** of **-G1** on the page Incoming supply and 24 V. This is the supply that feeds your point.",
+  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
+  "Go back to the page Digital inputs: machine. Now measure, with Clear leads pressed first:",
+  "In the Live potentials section press Measure, then Resistance. Click pin -B1:13 and then pin -B1:14 on the drawing.",
+]
+how_nl = [
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **L+** van **-G1** en pen **L-** van **-G1** op de pagina Incoming supply and 24 V. Dit is de voeding van je meetpunt.",
+  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
+  "Ga terug naar de pagina Digital inputs: machine. Meet nu, druk eerst op Clear leads:",
+  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B1:13 en daarna op pen -B1:14.",
+]
 hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
 hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
-expect = { measured = { kind = "resistance", between = ["-B1:13", "-B1:14"], open = true } }
-solve = [ { measure = { kind = "resistance", between = ["-B1:13", "-B1:14"] } } ]
+expect = { all = [{ proved_dead = { between = ["-G1:L+", "-G1:L-"] } }, { measured = { kind = "resistance", between = ["-B1:13", "-B1:14"], open = true, supply_off = true } }] }
+solve = [{ test_meter = true }, { supply_off = true }, { page = "Incoming supply and 24 V" }, { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } }, { test_meter = true }, { page = "Digital inputs: machine" }, { measure = { kind = "resistance", between = ["-B1:13", "-B1:14"] } }]
 
 [[step]]
 id = "kind"
@@ -161,11 +175,17 @@ Nothing is operated. Look at the dots of **-B1** and **-B2** again.
 text_nl = """
 Niets is bediend. Kijk opnieuw naar de stipjes van **-B1** en **-B2**.
 """
-how = ["Pick the option that fits what you saw."]
-how_nl = ["Kies de optie die past bij wat je zag."]
+how = [
+  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
+  "Pick the option that fits what you saw.",
+]
+how_nl = [
+  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
+  "Kies de optie die past bij wat je zag.",
+]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [{ supply_off = false }, { choose = 1 }]
 [step.predict]
 options = ["Still filled, on both open sensors just as before", "Empty, like the grey wires below the switches", "Empty, but only -B1"]
 options_nl = ["Nog steeds gevuld, bij beide open sensoren net als eerst", "Leeg, net als de grijze draden onder de schakelaars", "Leeg, maar alleen -B1"]

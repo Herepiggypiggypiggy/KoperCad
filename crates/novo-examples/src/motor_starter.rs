@@ -527,6 +527,13 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     tx.update::<Device>(m1, |d| {
         d.properties.insert("power_kw".into(), 2.2.into());
     })?;
+    // The fuse links in the -F1 holder, gG 16 A: the motor circuit's short-circuit protection.
+    // The shipped example only; the bare Gate 1 starter stays as it was drawn.
+    if with_supply {
+        tx.update::<Device>(f1, |d| {
+            d.properties.insert("rated_current_a".into(), 16.0.into());
+        })?;
+    }
 
     Ok(MotorStarter {
         main_page,

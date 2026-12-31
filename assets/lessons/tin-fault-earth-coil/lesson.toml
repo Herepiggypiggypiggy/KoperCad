@@ -96,43 +96,55 @@ id = "meter-after"
 title = "Meter the coil side"
 title_nl = "Meet de spoelkant"
 text = """
-Do not press start again. Read resistance with the supply isolated, from coil terminal **-K1:A1** to protective earth at **-M1:PE** on the page Main circuit. A healthy conductor reads OL.
+Do not press start again. Read resistance with the supply isolated, from coil terminal **-K1:A1** to protective earth at **-M1:PE** on the page Main circuit. A healthy conductor reads OL. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-Druk niet nog eens op start. Meet weerstand met de voeding afgeschakeld, van spoelklem **-K1:A1** naar de beschermingsaarde bij **-M1:PE** op de pagina Main circuit. Een gezonde geleider leest OL.
+Druk niet nog eens op start. Meet weerstand met de voeding afgeschakeld, van spoelklem **-K1:A1** naar de beschermingsaarde bij **-M1:PE** op de pagina Main circuit. Een gezonde geleider leest OL. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
 how = [
-  "Press {ui:live.measure} on the Live potentials card and choose {ui:live.measure.resistance}.",
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **1** of **-F3** and pin **A2** of **-K1**. This is the supply that feeds your point.",
+  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
+  "Now measure, with Clear leads pressed first:",
+  "Choose {ui:live.measure.resistance} and press Clear leads.",
   "Click pin **A1** of **-K1** on the Control circuit page, then open the Main circuit page and click **PE** of **-M1**.",
 ]
 how_nl = [
-  "Druk op {ui:live.measure} op de kaart Live potentials en kies {ui:live.measure.resistance}.",
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F3** en pen **A2** van **-K1**. Dit is de voeding van je meetpunt.",
+  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
+  "Meet nu, druk eerst op Clear leads:",
+  "Kies {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pen **A1** van **-K1** op de pagina Control circuit, open dan de pagina Main circuit en klik op **PE** van **-M1**.",
 ]
 hints = ["The page tabs and the command search both open the Main circuit page; the first lead stays where you put it."]
 hints_nl = ["De paginalijst en de opdrachtzoeker openen beide de pagina Main circuit; de eerste meetpen blijft staan."]
-expect = { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], at_most = 5 } }
-solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } } ]
+expect = { all = [{ proved_dead = { between = ["-F3:1", "-K1:A2"] } }, { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], at_most = 5, supply_off = true } }] }
+solve = [{ test_meter = true }, { supply_off = true }, { measure = { kind = "voltage", between = ["-F3:1", "-K1:A2"] } }, { test_meter = true }, { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } }]
 
 [[step]]
 id = "meter-before"
 title = "Meter the other side of start"
 title_nl = "Meet de andere kant van start"
 text = """
-Now find out which side of the open start contact is earthed. Read from **-S1:13** to **-M1:PE**. Press Clear leads first.
+Now find out which side of the open start contact is earthed. Read from **-S1:13** to **-M1:PE**. Press Clear leads first. The incoming supply stays off.
 """
 text_nl = """
-Zoek nu uit welke kant van het open startcontact aan aarde ligt. Meet van **-S1:13** naar **-M1:PE**. Druk eerst op Clear leads.
+Zoek nu uit welke kant van het open startcontact aan aarde ligt. Meet van **-S1:13** naar **-M1:PE**. Druk eerst op Clear leads. De voeding blijft uit.
 """
 how = [
+  "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
   "Press Clear leads, click pin **13** of **-S1** on the Control circuit page, then **PE** of **-M1** on the Main circuit page.",
 ]
 how_nl = [
+  "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
   "Druk op Clear leads, klik op pen **13** van **-S1** op de pagina Control circuit en dan op **PE** van **-M1** op de pagina Main circuit.",
 ]
 hints = ["Pin 13 is the top of the start contact, on the stop button's side."]
 hints_nl = ["Pen 13 is de bovenkant van het startcontact, aan de kant van de stopknop."]
-expect = { measured = { kind = "resistance", between = ["-S1:13", "-M1:PE"], open = true } }
+expect = { measured = { kind = "resistance", between = ["-S1:13", "-M1:PE"], open = true, supply_off = true } }
 solve = [ { measure = { kind = "resistance", between = ["-S1:13", "-M1:PE"] } } ]
 
 [[step]]
@@ -185,20 +197,22 @@ id = "prove"
 title = "Prove the repair"
 title_nl = "Bewijs het herstel"
 text = """
-First meter again, before any power comes back: **-K1:A1** to **-M1:PE** must now read OL.
+First meter again, before any power comes back: **-K1:A1** to **-M1:PE** must now read OL. The incoming supply stays off.
 """
 text_nl = """
-Meet eerst opnieuw, voor er weer spanning op komt: **-K1:A1** naar **-M1:PE** moet nu OL lezen.
+Meet eerst opnieuw, voor er weer spanning op komt: **-K1:A1** naar **-M1:PE** moet nu OL lezen. De voeding blijft uit.
 """
 how = [
+  "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
   "If the Measure card is folded, click its title. Press Clear leads, then click **A1** of **-K1** and **PE** of **-M1**.",
 ]
 how_nl = [
+  "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
   "Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op **A1** van **-K1** en op **PE** van **-M1**.",
 ]
 hints = ["Use the same two pins as before. The order of the two does not matter."]
 hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
-expect = { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], open = true } }
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], open = true, supply_off = true } }
 solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } } ]
 
 [[step]]
@@ -212,17 +226,19 @@ text_nl = """
 De automaat **-F3** staat nog uit. Reset hem, houd dan start even ingedrukt en laat los: **-K1** moet aangetrokken blijven.
 """
 how = [
+  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
   "Reset it: in the Defects card press Repair next to Tripped -F3.",
   "On the Control circuit page hold the badge of **-S1**, then let go.",
 ]
 how_nl = [
+  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
   "Reset hem: druk op de kaart Defects op Repair naast Tripped -F3.",
   "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
 ]
 hints = ["A push button reacts to a held press; a quick click does nothing."]
 hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }, { faults_left = 0 } ] }
-solve = [ { command = "sim.defects" }, { repair = "*" }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+expect = { all = [{ supply_off = false }, { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }, { faults_left = 0 }] }
+solve = [{ supply_off = false }, { command = "sim.defects" }, { repair = "*" }, { page = "Control circuit" }, { live_pole = { device = "-S1" } }]
 
 [[step]]
 id = "report-back"

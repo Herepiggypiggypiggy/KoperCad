@@ -1783,6 +1783,13 @@ pub(super) fn show_docked<R>(
             order
                 .iter()
                 .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
+                // The Measure card is opened from the Live card: until it is open, the step's
+                // room goes to the Live card, so that its Measure button stays in view.
+                .or_else(|| {
+                    (f == "measure_card")
+                        .then(|| order.iter().position(|n| n == "live_card"))
+                        .flatten()
+                })
         });
         let by_hand = hand_opened(ctx)
             .and_then(|h| order.iter().position(|n| *n == h))

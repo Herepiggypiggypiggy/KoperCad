@@ -783,6 +783,7 @@ impl LiveView {
             faults,
             forced: &solved.forced,
             defects: self.defects.generation(),
+            supply_off: self.defects.supply_off(),
         });
     }
 

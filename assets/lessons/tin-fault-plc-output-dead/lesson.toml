@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-output-dead"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the PLC output does not switch"
@@ -78,17 +78,31 @@ id = "coil"
 title = "Test the coil"
 title_nl = "Test de spoel"
 text = """
-A dead coil would also leave the conveyor still. Measure across it, **-K21:A1** to **-K21:A2**. A good coil shows a resistance, not OL.
+A dead coil would also leave the conveyor still. Measure across it, **-K21:A1** to **-K21:A2**. A good coil shows a resistance, not OL. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-Ook een kapotte spoel houdt de band stil. Meet erover, **-K21:A1** naar **-K21:A2**. Een goede spoel toont een weerstand, geen OL.
+Ook een kapotte spoel houdt de band stil. Meet erover, **-K21:A1** naar **-K21:A2**. Een goede spoel toont een weerstand, geen OL. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
-how = ["In the Live potentials section press Measure, then Resistance. Click pin -K21:A1 and then pin -K21:A2 on the drawing."]
-how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -K21:A1 en daarna op pen -K21:A2."]
+how = [
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **L+** of **-G1** and pin **L-** of **-G1** on the page Incoming supply and 24 V. This is the supply that feeds your point.",
+  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
+  "Go back to the page Digital outputs. Now measure, with Clear leads pressed first:",
+  "In the Live potentials section press Measure, then Resistance. Click pin -K21:A1 and then pin -K21:A2 on the drawing.",
+]
+how_nl = [
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **L+** van **-G1** en pen **L-** van **-G1** op de pagina Incoming supply and 24 V. Dit is de voeding van je meetpunt.",
+  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
+  "Ga terug naar de pagina Digital outputs. Meet nu, druk eerst op Clear leads:",
+  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -K21:A1 en daarna op pen -K21:A2.",
+]
 hints = ["The reading on a winding is an estimate, but a broken winding would read OL."]
 hints_nl = ["De meting op een wikkeling is een schatting, maar een gebroken wikkeling geeft OL."]
-expect = { measured = { kind = "resistance", between = ["-K21:A1", "-K21:A2"], open = false } }
-solve = [ { measure = { kind = "resistance", between = ["-K21:A1", "-K21:A2"] } } ]
+expect = { all = [{ proved_dead = { between = ["-G1:L+", "-G1:L-"] } }, { measured = { kind = "resistance", between = ["-K21:A1", "-K21:A2"], open = false, supply_off = true } }] }
+solve = [{ test_meter = true }, { supply_off = true }, { page = "Incoming supply and 24 V" }, { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } }, { test_meter = true }, { page = "Digital outputs" }, { measure = { kind = "resistance", between = ["-K21:A1", "-K21:A2"] } }]
 
 [[step]]
 id = "kind"
@@ -161,12 +175,18 @@ Before the proof, switch the same output off again, so that the next step shows 
 text_nl = """
 Zet voor het bewijs dezelfde uitgang weer uit, zodat de volgende stap toont dat jouw commando alleen **-K21** start.
 """
-how = ["If the badge on the first DO box of -A3 is filled, click it once to switch the output off. If it is already empty, leave it and press {ui:build_order.next}."]
-how_nl = ["Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een keer op om de uitgang uit te zetten. Is het al leeg, laat het zo en druk op {ui:build_order.next}."]
+how = [
+  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
+  "If the badge on the first DO box of -A3 is filled, click it once to switch the output off. If it is already empty, leave it and press {ui:build_order.next}.",
+]
+how_nl = [
+  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
+  "Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een keer op om de uitgang uit te zetten. Is het al leeg, laat het zo en druk op {ui:build_order.next}.",
+]
 hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
 hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
-expect = { not = { coil_on = "-K21" } }
-solve = [ { live_coil = { device = "-A3", output = true } }, { live_coil = { device = "-A3", output = true } } ]
+expect = { all = [{ supply_off = false }, { not = { coil_on = "-K21" } }] }
+solve = [ { supply_off = false } ]
 
 [[step]]
 id = "verify"

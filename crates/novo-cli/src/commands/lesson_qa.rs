@@ -373,6 +373,21 @@ fn op_lines(
                 let _ = writeln!(out, "click_pin {pin}\nwait 8");
             }
         }
+        SolveOp::Supply(o) => {
+            // One button toggles the supply, which every lesson starts with on.
+            let _ = writeln!(
+                out,
+                "# supply {}\nclick_anchor live.supply\nwait 8",
+                if o.supply_off { "off" } else { "on" }
+            );
+        }
+        SolveOp::Proving(_) => {
+            if !st.measuring {
+                let _ = writeln!(out, "click_anchor live.measure\nwait 10");
+                st.measuring = true;
+            }
+            let _ = writeln!(out, "click_anchor live.measure.proving\nwait 8");
+        }
         SolveOp::MarkLogRow(m) => {
             let a = &m.mark_log_row;
             let log = lesson.logs.iter().find(|l| l.id == a.log);

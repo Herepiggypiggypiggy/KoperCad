@@ -876,7 +876,10 @@ impl NovoApp {
         if let Some(view) = self.canvas.schematic() {
             view.canvas.card_room = room;
         }
-        if placing && !self.wb.inspector.pinned {
+        // With the meter in hand a click on a pin places a lead: the Inspector it would bring up
+        // folds the Measure card away (the card is where the next action is).
+        let metering = self.wb.live.on && self.wb.live.measure.on;
+        if (placing || metering) && !self.wb.inspector.pinned {
             if let Some(view) = self.canvas.schematic() {
                 view.canvas.card_room = [0.0, 0.0];
             }

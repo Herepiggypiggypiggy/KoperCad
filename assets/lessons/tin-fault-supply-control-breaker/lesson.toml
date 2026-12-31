@@ -1,7 +1,7 @@
 # TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
 format = 1
 id = "tin-fault-supply-control-breaker"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the control circuit is dead"
@@ -77,34 +77,57 @@ id = "good"
 title = "A contact that should be closed"
 title_nl = "Een contact dat gesloten hoort te zijn"
 text = """
-A voltage picture shows where to look; a continuity check says which part is open. Isolate first (the meter ignores live voltage for resistance). First see what closed looks like. Read the stop button, pins **11** and **12** of **-S0**. A closed contact reads near 0 ohm.
+A voltage picture shows where to look; a continuity check says which part is open. First see what closed looks like. Read the stop button, pins **11** and **12** of **-S0**. A closed contact reads near 0 ohm. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-Het spanningsbeeld toont waar je moet kijken; een doorgangsmeting zegt welk deel open is. Eerst spanningsloos (de meter negeert spanning bij weerstand). Kijk eerst hoe gesloten eruitziet. Meet de stopknop, pennen **11** en **12** van **-S0**. Een gesloten contact geeft bijna 0 ohm.
+Het spanningsbeeld toont waar je moet kijken; een doorgangsmeting zegt welk deel open is. Kijk eerst hoe gesloten eruitziet. Meet de stopknop, pennen **11** en **12** van **-S0**. Een gesloten contact geeft bijna 0 ohm. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
-how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **11** of **-S0** (red lead), then pin **12** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
-how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **11** van **-S0** (rode meetpen) en dan op pen **12** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+how = [
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **1** of **-F3** and pin **A2** of **-K1**. This is the supply that feeds your point.",
+  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
+  "Now measure, with Clear leads pressed first:",
+  "Pick {ui:live.measure.resistance} on the Measure card and press Clear leads.",
+  "Click pin **11** of **-S0** (red lead), then pin **12** (black lead).",
+  "If the reading is cut off, close the Inspector with its cross.",
+]
+how_nl = [
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F3** en pen **A2** van **-K1**. Dit is de voeding van je meetpunt.",
+  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
+  "Meet nu, druk eerst op Clear leads:",
+  "Kies op de kaart Measure voor {ui:live.measure.resistance} en druk op Clear leads.",
+  "Klik op pen **11** van **-S0** (rode meetpen) en dan op pen **12** (zwarte).",
+  "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje.",
+]
 hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
-point = { ui = "live.measure" }
-expect = { measured = { kind = "resistance", between = ["-S0:11", "-S0:12"], open = false } }
-solve = [ { measure = { kind = "resistance", between = ["-S0:11", "-S0:12"] } } ]
+expect = { all = [{ proved_dead = { between = ["-F3:1", "-K1:A2"] } }, { measured = { kind = "resistance", between = ["-S0:11", "-S0:12"], open = false, supply_off = true } }] }
+solve = [{ test_meter = true }, { supply_off = true }, { measure = { kind = "voltage", between = ["-F3:1", "-K1:A2"] } }, { test_meter = true }, { measure = { kind = "resistance", between = ["-S0:11", "-S0:12"] } }]
 
 [[step]]
 id = "breaker"
 title = "The control breaker"
 title_nl = "De stuurautomaat"
 text = """
-Now read the control breaker, pins **1** and **2** of **-F3**. It should read like the stop button.
+Now read the control breaker, pins **1** and **2** of **-F3**. It should read like the stop button. The incoming supply stays off.
 """
 text_nl = """
-Meet nu de stuurautomaat, pennen **1** en **2** van **-F3**. Hij hoort hetzelfde te geven als de stopknop.
+Meet nu de stuurautomaat, pennen **1** en **2** van **-F3**. Hij hoort hetzelfde te geven als de stopknop. De voeding blijft uit.
 """
-how = ["Click pin **1** of **-F3**, then pin **2**. A third click starts a new reading."]
-how_nl = ["Klik op pen **1** van **-F3** en dan op pen **2**. Een derde klik begint een nieuwe meting."]
+how = [
+  "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
+  "Click pin **1** of **-F3**, then pin **2**. A third click starts a new reading.",
+]
+how_nl = [
+  "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
+  "Klik op pen **1** van **-F3** en dan op pen **2**. Een derde klik begint een nieuwe meting.",
+]
 hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
-expect = { measured = { kind = "resistance", between = ["-F3:1", "-F3:2"], open = true } }
+expect = { measured = { kind = "resistance", between = ["-F3:1", "-F3:2"], open = true, supply_off = true } }
 solve = [ { measure = { kind = "resistance", between = ["-F3:1", "-F3:2"] } } ]
 
 [[step]]
@@ -180,12 +203,18 @@ text = """
 text_nl = """
 **Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
 """
-how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
-how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+how = [
+  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
+  "Press and hold the round badge of **-S1** in the drawing, then let go.",
+]
+how_nl = [
+  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
+  "Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los.",
+]
 hints = ["A push button reacts to a held press. A quick click only selects it."]
 hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
-expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+expect = { all = [{ supply_off = false }, { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }] }
+solve = [{ supply_off = false }, { page = "Control circuit" }, { live_pole = { device = "-S1" } }]
 
 [[step]]
 id = "done"
