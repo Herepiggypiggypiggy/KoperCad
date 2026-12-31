@@ -131,6 +131,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.io", "io"),
     ("report.cable_schedule", "cableschedule"),
     ("report.plugs", "plugs"),
+    ("report.plc_hardware", "plc_hardware"),
     ("report.singleline", "singleline"),
     ("report.queries", "queries"),
 ];
@@ -1766,6 +1767,7 @@ mod tests {
                 "I/O list",
                 "Cable schedule",
                 "Plug connection list",
+                "PLC hardware",
                 "Single-line diagram",
                 "My reports",
             ]
@@ -1958,6 +1960,9 @@ fn empty_report_hint(id: &str) -> &'static str {
         "io" => {
             "Nothing to list yet: no PLC card and no PLC channel symbol is drawn. Add a PLC card (Ctrl+K, type \"add plc card\") or import a signal list (Ctrl+K, type \"import io list\")."
         }
+        "plc_hardware" => {
+            "Nothing to list yet: no PLC card, CPU or interface module is drawn. Add a PLC card (Ctrl+K, type \"add plc card\")."
+        }
         "plugs" => {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."
         }
@@ -2087,7 +2092,14 @@ mod empty_hint_tests {
 
     #[test]
     fn an_empty_report_says_how_to_get_rows() {
-        for id in ["io", "plugs", "terminals", "cables", "cableschedule"] {
+        for id in [
+            "io",
+            "plc_hardware",
+            "plugs",
+            "terminals",
+            "cables",
+            "cableschedule",
+        ] {
             assert!(
                 empty_report_hint(id).len() > "Nothing to list yet".len(),
                 "{id} names what to do"

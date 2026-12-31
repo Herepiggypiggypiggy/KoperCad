@@ -248,6 +248,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "a button in the PLC window and a step of the PLC workbench; the Simulate menu is at its row ceiling",
     ),
     (
+        "report.plc_hardware",
+        "listed in the Reports workspace; the Reports menu is at its row ceiling",
+    ),
+    (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
     ),
