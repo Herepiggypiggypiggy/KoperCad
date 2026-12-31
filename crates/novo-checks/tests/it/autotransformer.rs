@@ -423,7 +423,7 @@ fn rate(
 /// The finding marks the contactor it names, so the Issues list can select it.
 #[test]
 fn a_too_small_contactor_is_marked_by_its_finding() {
-    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
     rate(&mut doc, [motor, k1, k2, k3], "rated_current_a", 70.0, 40.0);
     let problems = contactor_problems(&doc);
     // -K3 is the contactor the motor check itself judges.
@@ -451,7 +451,7 @@ fn a_too_small_contactor_is_marked_by_its_finding() {
 /// too, and a power of zero states nothing.
 #[test]
 fn a_power_only_figure_is_named_as_an_estimate() {
-    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
     rate(&mut doc, [motor, k1, k2, k3], "power_kw", 0.75, 0.5);
     let problems = contactor_problems(&doc);
     assert_eq!(problems.len(), 3, "{problems:#?}");
@@ -473,7 +473,7 @@ fn a_power_only_figure_is_named_as_an_estimate() {
 /// than rounding leaves.
 #[test]
 fn a_contactor_at_the_motors_current_passes() {
-    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
     for current in [40.0, 40.0 + 5e-10, 40.0 + 1e-9] {
         rate(
             &mut doc,
@@ -508,7 +508,7 @@ fn a_direct_starter_is_no_autotransformer_starter() {
 /// A part too small for the motor is not offered, even as a lower match.
 #[test]
 fn no_suggestion_is_too_small_for_the_motor() {
-    let (mut doc, [motor, _, k1, _, _]) = starter();
+    let (mut doc, [motor, _, k1, _, _, _]) = starter();
     doc.transact("Motor", |tx| {
         tx.set_property(motor, "rated_current_a", Some(22.0.into()))
     })
