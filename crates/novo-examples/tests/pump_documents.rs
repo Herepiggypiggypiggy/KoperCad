@@ -70,6 +70,8 @@ fn the_alarm_list_reads_its_causes_from_the_circuit() {
             ),
             (Class::Trip, "=PS+CAB-Q11", vec![], vec![]),
             (Class::Trip, "=PS+CAB-Q12", vec![], vec![]),
+            // The lamp of the emergency stop circuit, which every station has.
+            (Class::Warning, "=PS+CAB-H60", vec![], vec![]),
         ]
     );
 }
