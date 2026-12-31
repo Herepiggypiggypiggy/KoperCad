@@ -188,7 +188,7 @@ pub fn plan_addition_drawn(
                 .circuits
                 .iter()
                 .enumerate()
-                .filter(|(_, c)| listed.iter().any(|m| *m == c.name))
+                .filter(|(_, c)| listed.contains(&c.name))
                 .map(|(i, _)| i)
                 .collect();
             let g = &mut plan.groups[gi];
