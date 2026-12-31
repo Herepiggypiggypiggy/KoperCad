@@ -23,4 +23,44 @@ expect "To confirm (estimated)"
 expect_not "enter a value"
 expect "I have looked at"
 shot preset-chosen
+
+scroll 200 400 -1500
+wait 20
+click 91 322
+wait 30
+expect "Estimated planning value"
+shot bridge-estimate
+click 101 522
+key ctrl+a
+text 17.3
+key Enter
+wait 30
+shot bridge-typed
+scroll 200 400 -1500
+wait 20
+click 86 387
+wait 30
+scroll 200 400 -250
+wait 20
+expect "Estimated planning value"
+shot crab-estimate
+scroll 200 400 -1500
+wait 20
+click 82 436
+wait 30
+scroll 200 400 -250
+wait 20
+shot hoist-estimate
+scroll 200 400 3000
+wait 20
+click 74 134
+wait 30
+click_text "Single girder, about 5 t"
+wait 30
+expect "The preset reset"
+shot preset-reset
+click_text "Undo preset"
+wait 30
+expect "5 points"
+shot undone
 check_layout
