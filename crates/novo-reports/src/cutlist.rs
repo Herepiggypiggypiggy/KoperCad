@@ -104,6 +104,18 @@ pub(crate) fn cross_section(cell: &Cell) -> Option<f64> {
     }
 }
 
+/// The pieces a cross-section cell asks for: `3 × 150` is three pieces, anything else one.
+fn pieces_of(cell: &Cell) -> u32 {
+    match cell {
+        Cell::Text(t) => t
+            .split_once('×')
+            .and_then(|(n, _)| n.trim().parse::<u32>().ok())
+            .filter(|n| *n >= 1)
+            .unwrap_or(1),
+        _ => 1,
+    }
+}
+
 fn text_of(cell: &Cell) -> String {
     cell.to_string()
 }
@@ -125,6 +137,8 @@ struct Wire {
     colour: String,
     section: Option<f64>,
     length: f64,
+    /// Equal pieces to cut (cables in parallel), read from the cross-section cell `3 × 150`.
+    pieces: u32,
     row: Row,
 }
 
@@ -189,6 +203,7 @@ impl Report for CutList {
                     colour: text_of(&at(row, "color")),
                     section: cross_section(&at(row, "cross_section_mm2")),
                     length: number_of(&at(row, "length_mm")),
+                    pieces: pieces_of(&at(row, "cross_section_mm2")),
                     row: row.clone(),
                 });
             }
@@ -236,31 +251,39 @@ impl Report for CutList {
                     Column::new("cut_mm", "Cut mm", 10.0).right(),
                 ],
             );
+            // Only a list with cables in parallel gets the count column, so other cut lists stay as they were.
+            let with_qty = wires.iter().any(|w| w.pieces > 1);
+            if with_qty {
+                table
+                    .columns
+                    .insert(4, Column::new("qty", "Qty", 6.0).right());
+            }
             let mut total = 0.0;
             for w in group {
                 let cut = this.cut_mm(w.length, w.section);
                 // A core is cut from the cable, which is bought once.
                 if w.cable.is_empty() {
-                    total += cut;
+                    total += cut * f64::from(w.pieces);
                 }
-                table.push(
-                    vec![
-                        Cell::text(&w.number),
-                        Cell::text(&w.from),
-                        Cell::text(&w.to),
-                        Cell::text(&w.cable),
-                        Cell::text(&w.basis),
-                        Cell::Number(w.length),
-                        Cell::Number(allowance(w)),
-                        Cell::Number(cut),
-                    ],
-                    w.row.sources.clone(),
-                );
+                let mut cells = vec![
+                    Cell::text(&w.number),
+                    Cell::text(&w.from),
+                    Cell::text(&w.to),
+                    Cell::text(&w.cable),
+                    Cell::text(&w.basis),
+                    Cell::Number(w.length),
+                    Cell::Number(allowance(w)),
+                    Cell::Number(cut),
+                ];
+                if with_qty {
+                    cells.insert(4, Cell::Int(i64::from(w.pieces)));
+                }
+                table.push(cells, w.row.sources.clone());
             }
             summary.push(
                 vec![
                     Cell::text(&title),
-                    Cell::Int(group.len() as i64),
+                    Cell::Int(group.iter().map(|w| i64::from(w.pieces)).sum()),
                     Cell::Number((total / 1000.0 * 100.0).round() / 100.0),
                 ],
                 Vec::new(),
@@ -271,7 +294,8 @@ impl Report for CutList {
         let mut sections = Vec::new();
         if !tables.is_empty() {
             // The same wires as wire production, so the same count.
-            summary.title = CUT_LIST_COUNT_TITLE.replace("{n}", &wires.len().to_string());
+            let pieces: u32 = wires.iter().map(|w| w.pieces).sum();
+            summary.title = CUT_LIST_COUNT_TITLE.replace("{n}", &pieces.to_string());
             sections.push(summary);
             sections.extend(tables);
         }

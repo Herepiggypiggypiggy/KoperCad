@@ -45,6 +45,7 @@
 //! | [`SectionBusbar`](ProblemKind::SectionBusbar) | warning | A cabinet row whose busbar is missing in a section it passes through, or whose neighbouring sections state different currents |
 //! | [`UnsizedDuct`](ProblemKind::UnsizedDuct) | info | A duct with wires through it but no cross-section, so its fill cannot be checked |
 //! | [`GuessedWire`](ProblemKind::GuessedWire) | info | Wires with no cross-section, routed with a default size (one problem for all of them) |
+//! | [`BesideDucts`](ProblemKind::BesideDucts) | info | Wires too thick for a wiring duct, planned beside the ducts and left out of the fill check |
 //! | [`AmbiguousInterruption`](ProblemKind::AmbiguousInterruption) | info | A name used by more than two interruption points: a branch, which EPLAN would read differently |
 //! | [`WireNumber`](ProblemKind::WireNumber) | warning | A wire number used on two nets |
 //! | [`UntaggedDevice`](ProblemKind::UntaggedDevice) | warning | A device without a product level in its tag |
@@ -464,6 +465,9 @@ pub enum ProblemKind {
     /// the fill figures are only as good as that guess (novo-routing). One
     /// problem lists all of them.
     GuessedWire,
+    /// Wires thicker than a wiring duct takes (the parallel supply cables of a large board): planned
+    /// beside the ducts, so the duct fill check does not count them (novo-routing). One problem lists all.
+    BesideDucts,
     /// A rule of a selected standard is not met (IEC 60204-1, NFPA 79,
     /// UL 508A; [`standards`]). Only produced for projects that selected a
     /// standard. Each problem carries its rule id in [`Problem::rule`] and
@@ -527,7 +531,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 99] = [
+    pub const ALL: [ProblemKind; 100] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -561,6 +565,7 @@ impl ProblemKind {
         ProblemKind::SectionBusbar,
         ProblemKind::UnsizedDuct,
         ProblemKind::GuessedWire,
+        ProblemKind::BesideDucts,
         ProblemKind::Standard,
         ProblemKind::CableRating,
         ProblemKind::DeviceCollision,
@@ -723,6 +728,7 @@ impl ProblemKind {
             | ProblemKind::UnplacedDevice
             | ProblemKind::UnsizedDuct
             | ProblemKind::GuessedWire
+            | ProblemKind::BesideDucts
             | ProblemKind::DepthUnknown
             | ProblemKind::NotChecked
             | ProblemKind::PlugPins
@@ -779,6 +785,7 @@ impl ProblemKind {
             ProblemKind::SectionBusbar => "Section busbar",
             ProblemKind::UnsizedDuct => "Duct without size",
             ProblemKind::GuessedWire => "Wire size guessed",
+            ProblemKind::BesideDucts => "Wire beside the ducts",
             ProblemKind::Standard => "Standards",
             ProblemKind::CableRating => "Cable rating",
             ProblemKind::DeviceCollision => "Devices overlap",
@@ -885,6 +892,7 @@ impl ProblemKind {
             ProblemKind::SectionBusbar => "check.section_busbar",
             ProblemKind::UnsizedDuct => "check.unsized_duct",
             ProblemKind::GuessedWire => "check.guessed_wire",
+            ProblemKind::BesideDucts => "check.beside_ducts",
             ProblemKind::Standard => "check.standard",
             ProblemKind::DeviceCollision => "check.device_collision",
             ProblemKind::DeviceOutsidePlate => "check.device_outside_plate",

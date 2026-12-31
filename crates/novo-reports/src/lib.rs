@@ -180,7 +180,7 @@ pub use wire_defaults::{SIZES_MM2, UnsetWires, WireDefaults, apply_wire_defaults
 pub use wirecut::{
     CableRun, END_PROCESSING_KEY, FERRULE_KEY, JOB_COLUMNS, STRIP_LENGTH_KEY, StripBasis, WireCut,
     WireCutJob, WireEnd, cable_runs, duct_capacities_mm2, duct_names, end_basis_text,
-    hookup_cut_mm, typical_strip_mm, wire_cut_csv, wire_cut_jobs, wire_cut_jobs_with,
+    hookup_cut_mm, typical_strip_mm, wire_cut_csv, wire_cut_jobs, wire_cut_jobs_with, wire_pieces,
 };
 pub use wireit::{
     DONE_KEY as WIREIT_DONE_KEY, DuctStep, Progress as WireItProgress, WireClass, WireItPlan,

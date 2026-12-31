@@ -463,6 +463,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                     mm2,
                     location,
                     protection_a,
+                    parallel,
                     ..
                 } => {
                     let made = b::supply_page(
@@ -471,8 +472,11 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                         &at(location),
                         &ex.plant,
                         strips[strip.as_str()],
-                        *mm2,
-                        *protection_a,
+                        b::SupplyRun {
+                            mm2: *mm2,
+                            protection_a: *protection_a,
+                            parallel: parallel.unwrap_or(1),
+                        },
                     )?;
                     for (name, order) in made {
                         supply_blocks.push((strips[strip.as_str()], name, order));

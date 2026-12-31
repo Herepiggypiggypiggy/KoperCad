@@ -220,9 +220,13 @@ pub fn truth_rows(project: &Project, input: &HandoverInput) -> Vec<TruthRow> {
     } else {
         let mut bases: std::collections::BTreeMap<&str, usize> = Default::default();
         for j in &jobs {
-            *bases.entry(j.basis.as_str()).or_default() += 1;
+            *bases.entry(j.basis.as_str()).or_default() += j.pieces.max(1) as usize;
         }
-        let guessed = jobs.iter().filter(|j| is_estimate(&j.basis)).count();
+        let guessed: usize = jobs
+            .iter()
+            .filter(|j| is_estimate(&j.basis))
+            .map(|j| j.pieces.max(1) as usize)
+            .sum();
         let present = bases
             .iter()
             .map(|(b, n)| format!("{n} {b}"))
@@ -258,7 +262,7 @@ pub fn truth_rows(project: &Project, input: &HandoverInput) -> Vec<TruthRow> {
                 format!(
                     "{} to cut, by basis: {present}. Routed through the model's ducts or taken from a stated \
                      cable length: calculated, not measured on the plate.{notes}{counts}",
-                    plural(jobs.len(), "wire", "wires")
+                    plural(crate::wire_pieces(&jobs), "wire", "wires")
                 ),
             )
         } else {
@@ -268,7 +272,7 @@ pub fn truth_rows(project: &Project, input: &HandoverInput) -> Vec<TruthRow> {
                 format!(
                     "{guessed} of {} to cut are estimates. By basis: {present}. See the Basis column of the wire \
                      list. Check the estimated ones on the plate.{notes}{counts}",
-                    plural(jobs.len(), "wire", "wires")
+                    plural(crate::wire_pieces(&jobs), "wire", "wires")
                 ),
             )
         });

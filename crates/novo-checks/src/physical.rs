@@ -68,6 +68,7 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
         project.wires().map(|w| (w.id.raw(), w.id)).collect();
     let wire = |job: u64| wires.get(&job).copied();
     let mut guessed: Vec<AnyId> = Vec::new();
+    let mut beside: Vec<AnyId> = Vec::new();
     let mut free_air: BTreeMap<PageId, Vec<WireId>> = BTreeMap::new();
     for (structure, plan) in &routed.plans {
         for problem in &plan.problems {
@@ -129,6 +130,9 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 RoutingProblem::GuessedWire { job } => {
                     guessed.extend(wire(*job).map(AnyId::Wire));
                 }
+                RoutingProblem::BesideDucts { job } => {
+                    beside.extend(wire(*job).map(AnyId::Wire));
+                }
                 // The wire was routed as if it had not asked for the clearance
                 // (`route.keep_clear`), so the EMC finding it was meant to clear
                 // is still there: that is where the designer sees it.
@@ -179,6 +183,19 @@ pub(crate) fn routing(cx: &Context<'_>, out: &mut Vec<Problem>) {
         wires.sort();
         wires.dedup();
         out.push(free_air_problem(cx, page, &wires));
+    }
+    if !beside.is_empty() {
+        beside.sort();
+        let n = beside.len();
+        out.push(Problem::new(
+            ProblemKind::BesideDucts,
+            beside,
+            format!(
+                "{n} wire{} too thick for a wiring duct: planned beside the ducts, so {} not counted in the duct fill",
+                if n == 1 { " is" } else { "s are" },
+                if n == 1 { "it is" } else { "they are" }
+            ),
+        ));
     }
     if !guessed.is_empty() {
         guessed.sort();

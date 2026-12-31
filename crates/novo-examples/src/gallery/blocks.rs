@@ -6,7 +6,7 @@
 
 use novo_core::{PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx};
 
-use super::kit::{Article, Kit};
+use super::kit::{Article, Kit, Pin};
 
 /// The potentials every plant example uses.
 #[derive(Clone, Copy)]
@@ -38,6 +38,42 @@ pub const TERM: &str = "iec/terminals/terminal";
 pub const TERM_PE: &str = "iec/terminals/terminal_pe";
 pub const TERM_N: &str = "iec/terminals/terminal_n";
 
+/// Marks a wire as part of a busbar trunking run: it is no wire to cut, list or order.
+fn mark_trunking(kit: &mut Kit<'_, '_>, wire: novo_core::WireId) {
+    let _ = kit.tx.update::<novo_core::Wire>(wire, |w| {
+        w.properties
+            .insert("trunking".into(), novo_core::Value::Bool(true));
+    });
+}
+
+/// A supply wire: sized to `mm2`, or left without a size for busbar trunking (`trunk`), which has no
+/// conductor section to state.
+fn supply_wire(
+    kit: &mut Kit<'_, '_>,
+    a: Pin<'_>,
+    b: Pin<'_>,
+    mm2: f64,
+    trunk: bool,
+) -> novo_core::WireId {
+    if trunk {
+        let w = kit.wire(a, b);
+        mark_trunking(kit, w);
+        w
+    } else {
+        kit.wire_mm2(a, b, mm2)
+    }
+}
+
+/// What the supply cable is: the cross-section of one cable, the rating of the
+/// switch behind it and how many cables run in parallel (1 for one; 0 for busbar trunking, whose
+/// run has no cable cores).
+#[derive(Debug, Clone, Copy)]
+pub struct SupplyRun {
+    pub mm2: f64,
+    pub protection_a: Option<f64>,
+    pub parallel: u32,
+}
+
 /// Page "Incoming supply and 24 V": the supply terminals `X0`, the main
 /// switch `Q0`, the control supply breaker `Q10` and the 24 V power supply
 /// `G1`, in `cab` (`=DOR+CAB`). The supply cable is `{plant}-W0`, `mm2` big.
@@ -47,9 +83,14 @@ pub fn supply_page(
     cab: &str,
     plant: &str,
     x0: novo_core::DeviceId,
-    mm2: f64,
-    protection_a: Option<f64>,
+    run: SupplyRun,
 ) -> ModelResult<Vec<(String, String)>> {
+    let SupplyRun {
+        mm2,
+        protection_a,
+        parallel,
+    } = run;
+    let trunk = parallel == 0;
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -66,19 +107,23 @@ pub fn supply_page(
     }
     for (i, pot) in [p.l1, p.l2, p.l3, p.n].into_iter().enumerate() {
         let f = kit.feed(pot, (40.0 + 16.0 * i as f64, 24.0));
-        supply_wires.push(kit.wire_mm2((f, "1"), (tb[i], "1"), mm2));
+        supply_wires.push(supply_wire(kit, (f, "1"), (tb[i], "1"), mm2, trunk));
     }
     let f = kit.feed_pe(p.pe, (104.0, 24.0));
-    supply_wires.push(kit.wire_mm2((f, "1"), (tb[4], "1"), mm2));
+    supply_wires.push(supply_wire(kit, (f, "1"), (tb[4], "1"), mm2, trunk));
     let fnn_down = kit.feed_down(p.n, (88.0, 68.0));
-    kit.wire_mm2((tb[3], "2"), (fnn_down, "1"), mm2);
+    let n_behind = supply_wire(kit, (tb[3], "2"), (fnn_down, "1"), mm2, trunk);
     let fpe_down = kit.feed_down(p.pe, (104.0, 68.0));
-    kit.wire_mm2((tb[4], "2"), (fpe_down, "1"), mm2);
+    let pe_behind = supply_wire(kit, (tb[4], "2"), (fpe_down, "1"), mm2, trunk);
     let q0 = kit.put(
         "iec/switches/switch_disconnector_3p",
         (40.0, 78.0),
         &format!("{cab}-Q0"),
     );
+    // Every conductor of the supply run: the phases and N and PE before the terminals, X0 to Q0 and behind
+    // Q0 (N and PE end at the terminals). Each is cut, crimped and counted once per cable.
+    let mut phase_wires: Vec<novo_core::WireId> = supply_wires.clone();
+    phase_wires.extend([n_behind, pe_behind]);
     for (i, t) in tb.iter().take(3).enumerate() {
         let pole = ["1", "3", "5"][i];
         let corners: &[(f64, f64)] = match i {
@@ -87,13 +132,18 @@ pub fn supply_page(
             _ => &[],
         };
         let w = kit.wire_via((*t, "2"), (q0, pole), corners);
-        kit.set_mm2(w, mm2);
+        if trunk {
+            mark_trunking(kit, w);
+        } else {
+            kit.set_mm2(w, mm2);
+        }
+        phase_wires.push(w);
     }
     kit.describe(&format!("{cab}-Q0"), "Main switch");
     for (i, pot) in [p.l1, p.l2, p.l3].into_iter().enumerate() {
         let pin = ["2", "4", "6"][i];
         let f = kit.feed_down(pot, (40.0 + 8.0 * i as f64, 106.0));
-        kit.wire_mm2((q0, pin), (f, "1"), mm2);
+        phase_wires.push(supply_wire(kit, (q0, pin), (f, "1"), mm2, trunk));
     }
     let fl = kit.feed(p.l1, (120.0, 68.0));
     let fnn = kit.feed(p.n, (128.0, 68.0));
@@ -120,14 +170,45 @@ pub fn supply_page(
     let f0 = kit.feed_down(p.p0, (128.0, 160.0));
     kit.wire((g1, "L+"), (f24, "1"));
     kit.wire((g1, "L-"), (f0, "1"));
-    kit.cable(
+    let supply = kit.cable(
         &format!("{plant}-W0"),
         &["PE", "N", "L3", "L2", "L1"],
         &supply_wires.iter().rev().copied().collect::<Vec<_>>(),
         mm2,
         12.0,
-        "Incoming supply cable",
+        &match parallel {
+            0 => "Incoming supply: busbar trunking".to_owned(),
+            1 => "Incoming supply cable".to_owned(),
+            n => format!("Incoming supply: {n} cables in parallel, drawn as one"),
+        },
     )?;
+    if parallel > 1 {
+        // The run is 12 m long, each of the cables; the fault-current calculation reads `parallel` on the
+        // wires (the phase impedance is divided by it, the protective conductor is not; the voltage drop and
+        // the cable rating judge one cable with its share of the current) and the bill of materials multiplies the length
+        // by it on the cable.
+        let n = f64::from(parallel);
+        kit.tx.update::<novo_core::Cable>(supply, |c| {
+            c.properties
+                .insert("parallel".into(), novo_core::Value::Float(n));
+        })?;
+        for w in &phase_wires {
+            kit.tx.update::<novo_core::Wire>(*w, |w| {
+                w.properties
+                    .insert("parallel".into(), novo_core::Value::Float(n));
+            })?;
+        }
+    }
+    if parallel == 0 {
+        // Trunking has no cores to size and no cable to put in a gland.
+        kit.tx.update::<novo_core::Cable>(supply, |c| {
+            for core in &mut c.cores {
+                core.cross_section_mm2 = None;
+            }
+            c.properties
+                .insert("trunking".into(), novo_core::Value::Bool(true));
+        })?;
+    }
     // With the switch rating known, the terminals are the block that holds the cable and the
     // current; a cable no block holds lands on the switch (the strip is marked `direct`).
     let mut blocks = Vec::new();

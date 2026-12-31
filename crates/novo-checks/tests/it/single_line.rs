@@ -1056,3 +1056,42 @@ fn a_factor_where_the_current_is_stated_is_reported_as_unused() {
             .any(|n| n.starts_with("A diversity factor is stated but not used at"))
     );
 }
+
+#[test]
+fn cables_in_parallel_share_the_current_in_the_diagram() {
+    let (mut doc, b) = board();
+    let wire = {
+        let sl = build(&doc);
+        let run = node(&sl, doc.project(), b.m1).link.as_ref().unwrap();
+        run.segments[0].wire
+    };
+    let single = {
+        let sl = build(&doc);
+        node(&sl, doc.project(), b.m1)
+            .link
+            .as_ref()
+            .unwrap()
+            .iz_a
+            .value
+            .unwrap()
+    };
+    state(&mut doc, &[wire], "parallel", Value::Int(3));
+    let sl = build(&doc);
+    let run = node(&sl, doc.project(), b.m1).link.as_ref().unwrap();
+    // Each of the three cables carries 12 A / 3 = 4 A over 30 m of 2.5 mm2.
+    let expected = three_phase_drop(4.0, 30.0, 2.5, 400.0);
+    assert!(
+        (run.drop_percent.value.unwrap() - expected).abs() < 1e-6,
+        "{:?} vs {expected}",
+        run.drop_percent
+    );
+    // Three cables lying in a bundle: each is derated for three circuits, the run has three of them.
+    let tables = TableSet::builtin();
+    let each = tables
+        .ampacity(2.5, Insulation::Pvc, Method::C, Loaded::Three)
+        .unwrap()
+        * tables.grouping_factor(3);
+    let iz = run.iz_a.value.unwrap();
+    assert!((iz - 3.0 * each).abs() < 1e-6, "{iz} vs {}", 3.0 * each);
+    assert!(iz > single, "{iz} vs {single}");
+}

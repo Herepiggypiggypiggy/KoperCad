@@ -274,7 +274,7 @@ pub fn ferrule_counts(jobs: &[WireCutJob], standard: &FerruleStandard) -> Vec<Fe
                 per_pin
                     .entry((end.pin, f.clone()))
                     .or_insert((0, j.cross_section_mm2))
-                    .0 += 1;
+                    .0 += j.pieces.max(1) as usize;
             }
         }
     }
@@ -329,9 +329,14 @@ pub fn ferrule_counts(jobs: &[WireCutJob], standard: &FerruleStandard) -> Vec<Fe
 /// instead of a ferrule.
 pub fn ends_with_stated_processing(jobs: &[WireCutJob]) -> usize {
     jobs.iter()
-        .flat_map(|j| [&j.end_a, &j.end_b])
-        .filter(|e| e.ferrule.is_none() && e.processing_basis == crate::StripBasis::Stated)
-        .count()
+        .flat_map(|j| {
+            [&j.end_a, &j.end_b]
+                .into_iter()
+                .map(move |e| (e, j.pieces.max(1) as usize))
+        })
+        .filter(|(e, _)| e.ferrule.is_none() && e.processing_basis == crate::StripBasis::Stated)
+        .map(|(_, n)| n)
+        .sum()
 }
 
 /// Wire ends that get no ferrule: `(unknown cross-section, switched off)`.
@@ -342,10 +347,11 @@ pub fn ends_without_ferrule(jobs: &[WireCutJob]) -> (usize, usize) {
     for j in jobs {
         for end in [&j.end_a, &j.end_b] {
             if end.ferrule.is_none() && end.processing_basis != crate::StripBasis::Stated {
+                let n = j.pieces.max(1) as usize;
                 if j.cross_section_mm2.is_none() {
-                    unknown += 1;
+                    unknown += n;
                 } else {
-                    off += 1;
+                    off += n;
                 }
             }
         }

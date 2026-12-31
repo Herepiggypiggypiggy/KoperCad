@@ -28,6 +28,18 @@ pub enum Value {
     Text(String),
 }
 
+/// How many equal cables run side by side as one: the property `parallel` on a cable or one of its
+/// wires, stored as a whole number (typed in the property sheet) or as a float (written by a
+/// generator). 1 when the property is absent or below 1. One reader for the cable lists, the bill,
+/// the cable entries, the wire lists and the fault calculations.
+pub fn parallel_count(properties: &Properties) -> u32 {
+    match properties.get("parallel") {
+        Some(Value::Int(n)) if *n >= 1 => u32::try_from(*n).unwrap_or(1),
+        Some(Value::Float(n)) if *n >= 1.0 => n.round() as u32,
+        _ => 1,
+    }
+}
+
 impl From<bool> for Value {
     fn from(v: bool) -> Self {
         Value::Bool(v)
@@ -1506,4 +1518,38 @@ pub struct Part {
     pub description: String,
     #[serde(default)]
     pub properties: Properties,
+}
+
+#[cfg(test)]
+mod parallel_count_tests {
+    use super::*;
+
+    fn with(v: Option<Value>) -> Properties {
+        let mut p = Properties::new();
+        if let Some(v) = v {
+            p.insert("parallel".into(), v);
+        }
+        p
+    }
+
+    #[test]
+    fn the_parallel_count_is_a_whole_number_of_at_least_one() {
+        assert_eq!(parallel_count(&with(None)), 1);
+        for (v, n) in [
+            (Value::Int(1), 1),
+            (Value::Int(3), 3),
+            (Value::Int(12), 12),
+            (Value::Int(0), 1),
+            (Value::Int(-2), 1),
+            (Value::Float(0.4), 1),
+            (Value::Float(1.0), 1),
+            (Value::Float(2.0), 2),
+            (Value::Float(2.6), 3),
+            (Value::Float(3.4), 3),
+            (Value::Text("3".into()), 1),
+            (Value::Bool(true), 1),
+        ] {
+            assert_eq!(parallel_count(&with(Some(v.clone()))), n, "{v:?}");
+        }
+    }
 }

@@ -465,9 +465,10 @@ fn reel_groups(
         let reel_mm = reel_m * 1000.0;
         let label = group_label(mm2, &colour);
         // The allowance is held back by cutting "longer" wires from the reel.
+        // A wire run in parallel is cut as `pieces` equal wires: each one is a demand on the reel.
         let mut demands = Vec::new();
-        let mut usable: Vec<usize> = Vec::new();
-        for (id, j) in list.iter().enumerate() {
+        let mut usable: Vec<&WireCutJob> = Vec::new();
+        for j in list.iter() {
             if j.cut_mm * allowance > reel_mm + 1e-6 {
                 problems.push(format!(
                     "Wire {} ({label}) is {} m, longer than a {} m reel: use a longer reel or join it",
@@ -477,11 +478,13 @@ fn reel_groups(
                 ));
                 continue;
             }
-            demands.push(Demand {
-                id,
-                length: j.cut_mm * allowance,
-            });
-            usable.push(id);
+            for _ in 0..j.pieces.max(1) {
+                demands.push(Demand {
+                    id: usable.len(),
+                    length: j.cut_mm * allowance,
+                });
+                usable.push(j);
+            }
         }
         let held_here: Vec<f64> = held
             .wires
@@ -497,7 +500,7 @@ fn reel_groups(
             .bins
             .iter()
             .map(|b| {
-                let used: f64 = b.cuts.iter().map(|c| list[c.id].cut_mm).sum();
+                let used: f64 = b.cuts.iter().map(|c| usable[c.id].cut_mm).sum();
                 ReelRow {
                     source: b.source,
                     wires: b.cuts.len(),
@@ -513,7 +516,7 @@ fn reel_groups(
             label,
             mm2,
             wires: usable.len(),
-            metres: usable.iter().map(|&i| list[i].cut_mm).sum::<f64>() / 1000.0,
+            metres: usable.iter().map(|j| j.cut_mm).sum::<f64>() / 1000.0,
             new_reels: plan.bars_bought(),
             reels,
             estimated: list.iter().filter(|j| is_estimate(&j.basis)).count(),
@@ -832,7 +835,16 @@ fn cable_picks(project: &Project, jobs: &[WireCutJob], picks: &mut Vec<PickLine>
             qty: run.metres(),
             unit: "m",
             from: "Cable drum".into(),
-            for_: format!("{} cores, length {}", run.cores, run.basis()),
+            for_: format!(
+                "{} cores, length {}{}",
+                run.cores,
+                run.basis(),
+                if run.count > 1 {
+                    format!(", {}", run.metres_text())
+                } else {
+                    String::new()
+                }
+            ),
             basis: if run.stated {
                 Basis::Model
             } else {
@@ -914,7 +926,7 @@ fn lug_picks(
     for j in jobs {
         for end in [&j.end_a, &j.end_b] {
             if end.ferrule.is_none() && end.processing_basis == crate::StripBasis::Stated {
-                *lugs.entry(end.processing.clone()).or_default() += 1;
+                *lugs.entry(end.processing.clone()).or_default() += j.pieces.max(1) as usize;
             }
         }
     }

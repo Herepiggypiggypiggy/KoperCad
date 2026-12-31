@@ -263,14 +263,7 @@ fn estimated_od_mm(cores: usize, section_mm2: Option<f64>, shielded: bool) -> Op
     if cores <= 1 {
         return Some(d);
     }
-    let bundle = match cores {
-        2 => 2.0,
-        3 => 2.155,
-        4 => 2.414,
-        5 => 2.701,
-        6 | 7 => 3.0,
-        n => (n as f64 / 0.6).sqrt(),
-    };
+    let bundle = bundle_factor(cores);
     // Screened signal cables (LiYCY type) have a thinner sheath than power cables.
     let sheath = if shielded {
         0.2 + 0.12 * d
@@ -278,6 +271,20 @@ fn estimated_od_mm(cores: usize, section_mm2: Option<f64>, shielded: bool) -> Op
         0.3 + 0.4 * d
     };
     Some(d * bundle + 2.0 * sheath)
+}
+
+/// The diameter of the circle around `n` equal round bodies, as a multiple of one body (round packing up
+/// to seven, about 60% area packing beyond).
+fn bundle_factor(n: usize) -> f64 {
+    match n {
+        0 | 1 => 1.0,
+        2 => 2.0,
+        3 => 2.155,
+        4 => 2.414,
+        5 => 2.701,
+        6 | 7 => 3.0,
+        n => (n as f64 / 0.6).sqrt(),
+    }
 }
 
 /// The named entries of an enclosure (`entry.<name>` properties) and what could not be read.
@@ -324,6 +331,12 @@ pub fn cable_need(project: &Project, cable: novo_core::CableId, near: Point) -> 
             shielded,
         )
     });
+    // Cables in parallel pass the wall together in one opening: the circle around the bundle of equal
+    // cables (the same packing figures as for the cores of one cable).
+    let od = match (od, novo_core::parallel_count(&c.properties) as usize) {
+        (Some(od), n) if n > 1 => Some((od * bundle_factor(n)).ceil()),
+        (od, _) => od,
+    };
     Some(CableNeed {
         tag: c.tag.to_string(),
         od_mm: od,
@@ -360,6 +373,30 @@ pub fn assignment(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The packing factors are the diameters of the circle round 1..7 equal bodies (and 60 % area packing
+    /// beyond), so a cable of three parallel runs is judged as the bundle it is.
+    #[test]
+    fn the_bundle_factor_is_the_packing_circle_of_the_bodies() {
+        for (n, f) in [
+            (0, 1.0),
+            (1, 1.0),
+            (2, 2.0),
+            (3, 2.155),
+            (4, 2.414),
+            (5, 2.701),
+            (6, 3.0),
+            (7, 3.0),
+        ] {
+            assert_eq!(bundle_factor(n), f, "{n} bodies");
+        }
+        assert!((bundle_factor(8) - (8.0f64 / 0.6).sqrt()).abs() < 1e-12);
+        assert!((bundle_factor(12) - (12.0f64 / 0.6).sqrt()).abs() < 1e-12);
+        // Never a smaller circle for more bodies.
+        for n in 1..40 {
+            assert!(bundle_factor(n + 1) >= bundle_factor(n), "{n}");
+        }
+    }
 
     /// Datasheet outside diameters (H05VV-F, Oelflex Classic 110) against the estimate.
     #[test]

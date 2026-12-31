@@ -138,6 +138,8 @@ pub struct WireCutJob {
     /// the wire number. The schedules keep the number.
     pub sleeve: String,
     pub cross_section_mm2: Option<f64>,
+    /// How many equal pieces are cut: the wire's `parallel` property (cables in parallel), else 1.
+    pub pieces: u32,
     pub colour: String,
     /// The wire's routed length with the service loops, in whole millimetres
     /// (the wire list's cut length).
@@ -190,13 +192,36 @@ pub struct CableRun {
     /// Whether the cable states its length (Length (m) in its properties);
     /// otherwise `length_mm` is an estimate from the longest core.
     pub stated: bool,
+    /// How many equal cables run side by side as one (`parallel` on the cable): `length_mm` is the length
+    /// of each.
+    pub count: u32,
 }
 
 impl CableRun {
-    /// Metres to buy, rounded up to 0.1 m (as in the bench cut list and the
-    /// wire production workbook).
+    /// Metres to buy in all: the length of one cable rounded up to 0.1 m (as in the bench cut list
+    /// and the wire production workbook), times the cables of a run in parallel. Rounded once, so
+    /// the total is always the printed length times the number.
     pub fn metres(&self) -> f64 {
+        (self.metres_each() * f64::from(self.count.max(1)) * 10.0).round() / 10.0
+    }
+
+    /// The length of one cable, rounded up to 0.1 m.
+    pub fn metres_each(&self) -> f64 {
         (self.length_mm / 1000.0 * 10.0).ceil() / 10.0
+    }
+
+    /// `36 m`, or `3 x 12 m = 36 m` for a run of cables in parallel.
+    pub fn metres_text(&self) -> String {
+        if self.count > 1 {
+            format!(
+                "{} x {} m = {} m",
+                self.count,
+                crate::bench::number_text(self.metres_each()),
+                crate::bench::number_text(self.metres())
+            )
+        } else {
+            format!("{} m", crate::bench::number_text(self.metres()))
+        }
     }
 
     /// `stated` or `estimated`, for the Length basis column.
@@ -224,6 +249,7 @@ pub fn cable_runs(project: &Project, jobs: &[WireCutJob]) -> Vec<CableRun> {
             cores: 0,
             length_mm: stated.unwrap_or(0.0),
             stated: stated.is_some(),
+            count: novo_core::parallel_count(&cable.properties),
         });
         // Distinct cores; a connection with no core index counts as one.
         let seen = cores.entry(id).or_default();
@@ -251,11 +277,16 @@ pub fn cable_runs(project: &Project, jobs: &[WireCutJob]) -> Vec<CableRun> {
     out
 }
 
+/// How many wires the jobs cut: a run of cables in parallel is cut as `pieces` equal wires.
+pub fn wire_pieces(jobs: &[WireCutJob]) -> usize {
+    jobs.iter().map(|j| j.pieces.max(1) as usize).sum()
+}
+
 /// Metres of hookup wire to pull: the jobs that are not cable cores.
 pub fn hookup_cut_mm(jobs: &[WireCutJob]) -> f64 {
     jobs.iter()
         .filter(|j| j.cable.is_none())
-        .map(|j| j.cut_mm)
+        .map(|j| j.cut_mm * f64::from(j.pieces.max(1)))
         .sum()
 }
 
@@ -463,6 +494,7 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
             to: i.to,
             cross_section_mm2: sections(project, &i.wires).last().copied(),
             cable_mm: crate::lengths::cable_mm(project, &i.wires),
+            pieces: crate::lengths::pieces_of(&i.wires),
         })
         .collect();
     let lengths::Measurement {
@@ -502,6 +534,12 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
             WireCutJob {
                 wires: item.wires.iter().map(|w| w.id).collect(),
                 cross_section_mm2: section,
+                pieces: item
+                    .wires
+                    .iter()
+                    .map(|w| novo_core::parallel_count(&w.properties))
+                    .max()
+                    .unwrap_or(1),
                 colour: join_distinct(item.wires.iter().filter_map(|w| {
                     w.color
                         .clone()
@@ -794,7 +832,7 @@ fn job_cells(n: usize, j: &WireCutJob) -> Vec<Cell> {
     vec![
         Cell::Int(n as i64),
         Cell::text(j.number.clone()),
-        Cell::Int(1),
+        Cell::Int(i64::from(j.pieces)),
         j.cross_section_mm2.into(),
         Cell::text(j.colour.clone()),
         Cell::Number(j.cut_mm),
@@ -912,7 +950,14 @@ impl Report for WireCut {
             Column::new("to", "To", 25.0),
             Column::new("basis", "Length basis", 14.0),
         ];
-        let mut title = WIRE_CUT_COUNT_TITLE.replace("{n}", &jobs.len().to_string());
+        let mut title = WIRE_CUT_COUNT_TITLE.replace(
+            "{n}",
+            &jobs
+                .iter()
+                .map(|j| j.pieces.max(1) as usize)
+                .sum::<usize>()
+                .to_string(),
+        );
         if jobs.iter().any(|j| j.basis.starts_with('~')) {
             title = format!("{title}. {}", novo_layout::spec::ESTIMATE_NOTICE);
         }
@@ -956,8 +1001,8 @@ impl Report for WireCut {
                 j.colour.clone(),
             );
             let e = stock.entry(key).or_default();
-            e.0 += 1;
-            e.1 += j.cut_mm;
+            e.0 += j.pieces as usize;
+            e.1 += j.cut_mm * f64::from(j.pieces);
         }
         let mut stock_rows: Vec<_> = stock.into_iter().collect();
         stock_rows.sort_by(|a, b| {
@@ -1151,4 +1196,34 @@ pub(crate) fn torque_text(project: &Project, pin: PinRef) -> String {
             }
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod cable_run_tests {
+    use super::*;
+
+    fn run(length_mm: f64, count: u32) -> CableRun {
+        CableRun {
+            cable: CableId::from(1),
+            tag: "-W0".into(),
+            cores: 5,
+            length_mm,
+            stated: false,
+            count,
+        }
+    }
+
+    #[test]
+    fn the_total_is_the_printed_length_times_the_number() {
+        // 4.32 m rounds up to 4.4 m; three of them are 13.2 m, not 13 m.
+        let r = run(4320.0, 3);
+        assert_eq!(r.metres_each(), 4.4);
+        assert_eq!(r.metres(), 13.2);
+        assert_eq!(r.metres_text(), "3 x 4.4 m = 13.2 m");
+        // An exact length stays exact: 12 m times three is 36 m.
+        assert_eq!(run(12000.0, 3).metres_text(), "3 x 12 m = 36 m");
+        // One cable is its rounded length.
+        assert_eq!(run(4320.0, 1).metres(), 4.4);
+        assert_eq!(run(4320.0, 1).metres_text(), "4.4 m");
+    }
 }

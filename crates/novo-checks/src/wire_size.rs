@@ -243,6 +243,8 @@ pub fn grouping_from_ducts(
     let mut wire_spans: BTreeMap<WireId, BTreeMap<u64, Vec<(f64, f64)>>> = BTreeMap::new();
     let mut runs_of: BTreeMap<WireId, BTreeSet<usize>> = BTreeMap::new();
     let mut loads: BTreeMap<usize, (Option<f64>, Option<f64>)> = BTreeMap::new();
+    // Cables side by side in one run each count as a circuit of their own in the bunch.
+    let mut pieces_of: BTreeMap<usize, usize> = BTreeMap::new();
     let tables = TableSet::builtin();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
@@ -251,6 +253,14 @@ pub fn grouping_from_ducts(
             .value
             .filter(|_| !matches!(link.current_a.origin, Origin::Assumed | Origin::Proposed));
         loads.insert(node.id, (stated_load, link.iz_a.value));
+        let pieces = link
+            .segments
+            .iter()
+            .filter_map(|seg| project.wire(seg.wire))
+            .map(|w| novo_core::parallel_count(&w.properties) as usize)
+            .max()
+            .unwrap_or(1);
+        pieces_of.insert(node.id, pieces);
         for seg in &link.segments {
             let Some(route) = routed.routes.get(&seg.wire.raw()) else {
                 continue;
@@ -290,7 +300,11 @@ pub fn grouping_from_ducts(
                         .map(|(id, _)| *id)
                         .collect();
                     // `iz_a` rates the run alone, so scale it to the bunch.
-                    let k = tables.grouping_factor(u32::try_from(here.len()).unwrap_or(u32::MAX));
+                    let cables: usize = here
+                        .iter()
+                        .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                        .sum();
+                    let k = tables.grouping_factor(u32::try_from(cables).unwrap_or(u32::MAX));
                     let light = |id: &usize| {
                         matches!(loads.get(id), Some((Some(load), Some(iz)))
                             if *load <= 0.3 * iz * k)
@@ -299,7 +313,23 @@ pub fn grouping_from_ducts(
                         .get(&wire)
                         .is_some_and(|r| r.iter().any(|id| here.contains(id) && light(id)));
                     // The wire's own circuit is always one of them.
-                    let n = here.iter().filter(|id| !light(id)).count() + usize::from(own_light);
+                    let n: usize = here
+                        .iter()
+                        .filter(|id| !light(id))
+                        .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                        .sum::<usize>()
+                        + if own_light {
+                            runs_of
+                                .get(&wire)
+                                .into_iter()
+                                .flatten()
+                                .filter(|id| here.contains(id) && light(id))
+                                .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                                .max()
+                                .unwrap_or(1)
+                        } else {
+                            0
+                        };
                     most = most.max(n);
                 }
             }
@@ -493,8 +523,13 @@ pub fn size_from(
             // protection (IEC 60364-4-43 §433.1, §433.2.2), so the breaker or
             // fuse above it does not have to be covered by the cable.
             let (relay, share) = behind.get(&wire_id).copied().unwrap_or((None, 1.0));
-            let load = load * share;
-            let above = protector.as_ref().map(|(_, n)| n * share);
+            // Cables in parallel share the current and the rating of the device above them
+            // equally; each one is judged for its part, lying together with the others.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
+            let load = load * share / each;
+            let above = protector.as_ref().map(|(_, n)| n * share / each);
+            let relay = relay.map(|r| r / each);
             let guard = match (above, relay) {
                 (Some(a), Some(r)) => Some(a.min(r)),
                 (a, r) => a.or(r),
@@ -522,19 +557,14 @@ pub fn size_from(
                     30.0
                 }
             };
-            let circuits = match wire_number(project, wire, GROUPED_CIRCUITS)
+            let stated = wire_number(project, wire, GROUPED_CIRCUITS)
                 .filter(|n| *n >= 1.0)
-                .map(|n| n.round() as u32)
-            {
-                Some(n) => n,
-                None => match grouping.get(&wire_id).max(grouping.get(&beside)) {
-                    Some(n) => *n,
-                    None => {
-                        assumed.push("one circuit (not grouped)");
-                        1
-                    }
-                },
-            };
+                .map(f64::round);
+            let from_ducts = grouping.get(&wire_id).max(grouping.get(&beside)).copied();
+            if stated.is_none() && from_ducts.is_none() {
+                assumed.push("one circuit (not grouped)");
+            }
+            let circuits = crate::calc_checks::bunch(stated, from_ducts, parallel);
             let at = |section: f64| Circuit {
                 design_current: load,
                 device_rating: design,
@@ -623,9 +653,9 @@ pub fn size_from(
                                         crate::single_line::fmt(design)
                                     )
                                 }
-                                Some((tag, n)) if *n * share > load => format!(
+                                Some((tag, n)) if *n * share / each > load => format!(
                                     ", {} A {} {tag}",
-                                    crate::single_line::fmt(*n * share),
+                                    crate::single_line::fmt(*n * share / each),
                                     if set.is_some() {
                                         "set on"
                                     } else {
@@ -653,6 +683,14 @@ pub fn size_from(
                 }
                 (Some(_), _) => Verdict::Adequate,
             };
+            if parallel > 1
+                && let Some(first) = reasons.first_mut()
+            {
+                first.push_str(&format!(
+                    " ({parallel} cables in parallel: each carries 1/{parallel} of the current and is \
+                     derated as one of {parallel} lying together)"
+                ));
+            }
             let candidate = WireSize {
                 wire: wire_id,
                 load_a: load,

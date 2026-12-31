@@ -50,7 +50,7 @@ impl NovoApp {
         let written = self.write_production(
             path,
             text.as_bytes(),
-            &format!("{} wires", jobs.len()),
+            &format!("{} wires", novo_reports::wire_pieces(&jobs)),
             (job::WIRE_CUT, JobRetry::WireCut),
         );
         if written.is_some() {

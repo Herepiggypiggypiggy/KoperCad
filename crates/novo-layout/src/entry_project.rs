@@ -89,9 +89,9 @@ fn check_position(tx: &Tx<'_>, structure: StructureId, e: &Entry) -> Result<()> 
         )));
     }
     if let Size::Hole { dia_mm } = e.size
-        && !(dia_mm.is_finite() && dia_mm > 0.0 && dia_mm <= 200.0)
+        && !(dia_mm.is_finite() && dia_mm > 0.0 && dia_mm <= 400.0)
     {
-        return Err(refuse("a hole is between 0 and 200 mm"));
+        return Err(refuse("a hole is between 0 and 400 mm"));
     }
     Ok(())
 }
@@ -286,11 +286,17 @@ pub fn propose_entries(
     let mut names = existing.clone();
     let mut out = Vec::new();
     for (i, c) in rest.into_iter().enumerate() {
-        let size = c
-            .od_mm
-            .and_then(entries::gland_for)
-            .map(Size::Gland)
-            .unwrap_or(Size::Gland(gland("M25").unwrap_or(entries::GLANDS[0])));
+        // Above the largest gland (a run of busbar trunking, a very large cable) the wall gets a
+        // plain hole 10 mm wider than the run.
+        let size = match c.od_mm {
+            Some(od) if od > entries::MAX_GLAND_OD_MM => Size::Hole {
+                dia_mm: (od + 10.0).ceil(),
+            },
+            od => od
+                .and_then(entries::gland_for)
+                .map(Size::Gland)
+                .unwrap_or(Size::Gland(gland("M25").unwrap_or(entries::GLANDS[0]))),
+        };
         let name = next_name(&names);
         let x = if count == 1 {
             plate.width / 2.0

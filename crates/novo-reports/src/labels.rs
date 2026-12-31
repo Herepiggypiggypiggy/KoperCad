@@ -146,14 +146,17 @@ impl Report for Labels {
                 .flatten()
                 .collect::<Vec<_>>();
             let sleeve = |e: &crate::WireEnd| e.sleeve_text().unwrap_or_else(|| "-".to_owned());
-            cuts.push(
-                lines(&[
-                    job.sleeve.clone(),
-                    first.join("  "),
-                    format!("{} > {}", sleeve(&job.end_a), sleeve(&job.end_b)),
-                ]),
-                job.wires.iter().map(|w| (*w).into()).collect(),
-            );
+            // A run in parallel is cut as several wires: a label for each piece.
+            for _ in 0..job.pieces.max(1) {
+                cuts.push(
+                    lines(&[
+                        job.sleeve.clone(),
+                        first.join("  "),
+                        format!("{} > {}", sleeve(&job.end_a), sleeve(&job.end_b)),
+                    ]),
+                    job.wires.iter().map(|w| (*w).into()).collect(),
+                );
+            }
         }
         cuts.title = format!(
             "Cut piece labels · {} (one per wire to cut, in production order)",
@@ -204,8 +207,17 @@ impl Report for Labels {
         all.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
         for cable in all {
             let cores = cable.cores.iter().filter(|c| !c.shield).count();
-            let count = if cores == 0 {
+            let parallel = novo_core::parallel_count(&cable.properties);
+            let trunking = matches!(
+                cable.properties.get("trunking"),
+                Some(novo_core::Value::Bool(true))
+            );
+            let count = if trunking {
+                "busbar trunking".to_owned()
+            } else if cores == 0 {
                 String::new()
+            } else if parallel > 1 {
+                format!("{parallel} x {cores} cores")
             } else {
                 format!("{cores} cores")
             };

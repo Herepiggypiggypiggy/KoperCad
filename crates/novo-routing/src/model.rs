@@ -290,7 +290,12 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
     use novo_core::{Endpoint, JunctionId};
     use std::collections::BTreeMap;
 
-    let diameter = |w: &novo_core::Wire| wire_diameter_mm(wire_section_mm2(project, w));
+    // Equal cables side by side (property `parallel`) take the room of one wire of the summed area:
+    // the diameter grows by the root of their number.
+    let diameter = |w: &novo_core::Wire| {
+        wire_diameter_mm(wire_section_mm2(project, w))
+            .map(|d| d * f64::from(novo_core::parallel_count(&w.properties)).sqrt())
+    };
     let mut out: Vec<Connection> = Vec::new();
     let placements: HashMap<DeviceId, &CabinetPlacement> = project
         .all::<CabinetPlacement>()

@@ -50,8 +50,13 @@ fn page_of(project: &Project, job: &WireCutJob) -> Option<PageId> {
 /// A cut length as printed: estimates carry `~`.
 fn length_text(job: &WireCutJob) -> String {
     let mm = crate::bench::number_text(job.cut_mm);
-    if is_estimate(&job.basis) {
+    let mm = if is_estimate(&job.basis) {
         format!("~{mm}")
+    } else {
+        mm
+    };
+    if job.pieces > 1 {
+        format!("{} × {mm}", job.pieces)
     } else {
         mm
     }

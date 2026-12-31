@@ -81,7 +81,7 @@ pub struct WireSet {
 impl WireSet {
     pub fn of(project: &Project) -> WireSet {
         let list = WireList::build(project, false);
-        let to_cut = wire_cut_jobs(project).len();
+        let to_cut = crate::wire_pieces(&wire_cut_jobs(project));
         WireSet {
             connections: list.row_count(),
             to_cut,

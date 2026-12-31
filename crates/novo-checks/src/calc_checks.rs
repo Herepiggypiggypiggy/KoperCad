@@ -21,7 +21,7 @@
 //! | `insulation` | wire or cable | `PVC` (default) or `XLPE` |
 //! | `install_method` | wire or cable | reference method `B1`, `B2` or `C` for the cable rating (silent without it) |
 //! | `ambient_c` | wire or cable | ambient air temperature, °C (30) |
-//! | `grouped_circuits` | wire or cable | circuits bunched together, this one included (1) |
+//! | `grouped_circuits` | wire or cable | circuits bunched together, this one included (1); on a run of cables in parallel each cable counts, so a typed n means n - 1 + the cables |
 //! | `supply.short_circuit_ka` | project | prospective short-circuit current, kA |
 //! | `supply.min_short_circuit_ka` | project | smallest short-circuit current the supply can deliver, kA |
 //! | `supply.transformer_kva`, `supply.uk_percent` | project | feeding transformer; replaces `supply.short_circuit_ka` |
@@ -69,6 +69,18 @@ pub const INSULATION: &str = "insulation";
 pub const INSTALL_METHOD: &str = "install_method";
 pub const AMBIENT_C: &str = "ambient_c";
 pub const GROUPED_CIRCUITS: &str = "grouped_circuits";
+
+/// How many cables lie together with a wire. A count typed on the wire is of circuits, this one
+/// included (the field says so): the other circuits count once each and the run itself counts as
+/// its cables, so `n - 1 + cables`. The count read from the ducts already holds every cable of the
+/// run, so it is not multiplied again; with neither, the cables of the run are the bunch.
+pub(crate) fn bunch(stated: Option<f64>, from_ducts: Option<u32>, pieces: u32) -> u32 {
+    match (stated.filter(|n| *n >= 1.0), from_ducts) {
+        (Some(n), _) => (n as u32).saturating_sub(1).saturating_add(pieces),
+        (None, Some(n)) => n.max(pieces),
+        (None, None) => pieces,
+    }
+}
 pub const SUPPLY_MIN_SHORT_CIRCUIT_KA: &str = "supply.min_short_circuit_ka";
 pub const SUPPLY_TRANSFORMER_KVA: &str = "supply.transformer_kva";
 pub const SUPPLY_UK_PERCENT: &str = "supply.uk_percent";
@@ -551,7 +563,15 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .min_by(f64::total_cmp)
             });
         let Some(current) = current else { continue };
-        let mut run = Run::new(length, section, current, supply, voltage);
+        // Cables in parallel share the current: one of them carries its part.
+        let parallel = novo_core::parallel_count(&wire.properties);
+        let mut run = Run::new(
+            length,
+            section,
+            current / f64::from(parallel),
+            supply,
+            voltage,
+        );
         run.temperature_c = wire_insulation(project, wire).max_temperature();
         // A limit the user stated is used as it is; unstated, a 24 V DC
         // control wire gets the tighter control limit.
@@ -562,7 +582,12 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             None if dc_control => crate::calc::drop::DC_CONTROL_LIMIT_PERCENT,
             _ => limit,
         };
-        if let Some(finding) = check_drop(&run, limit) {
+        if let Some(mut finding) = check_drop(&run, limit) {
+            if parallel > 1 {
+                finding.message.push_str(&format!(
+                    " ({parallel} cables in parallel: each carries 1/{parallel} of the current)"
+                ));
+            }
             out.push(problem(
                 ProblemKind::VoltageDrop,
                 finding,
@@ -1045,18 +1070,23 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 conductor.load_a.map(|a| a / conductor.share),
             );
             let limit = set.unwrap_or(rated) * conductor.share;
+            // Cables in parallel share the current and the device rating equally; they lie
+            // together, so each one counts as a circuit in the group and is derated for it.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
             let circuit = |method| Circuit {
-                design_current: conductor.load_a.unwrap_or(0.0),
-                device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
+                design_current: conductor.load_a.unwrap_or(0.0) / each,
+                device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)) / each,
                 section_mm2: section,
                 insulation: wire_insulation(project, wire),
                 method,
                 loaded,
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
-                grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
-                    .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
-                    .filter(|n| *n >= 1.0)
-                    .map_or(1, |n| n as u32),
+                grouped_circuits: bunch(
+                    wire_number(project, wire, GROUPED_CIRCUITS),
+                    cx.grouping.get(&wire.id).copied(),
+                    parallel,
+                ),
             };
             let smallest = crate::calc::tables::TableSet::builtin().sections()[0];
             let mut suffix = "";
@@ -1113,6 +1143,12 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .get(&wire.id)
                     .filter(|_| wire_number(project, wire, GROUPED_CIRCUITS).is_none());
                 finding.message = format!("{tag}: {}{suffix}", finding.message);
+                if parallel > 1 {
+                    finding.message.push_str(&format!(
+                        " ({parallel} cables in parallel: each carries 1/{parallel} of the current \
+                         and is derated for lying in a bundle of {parallel})"
+                    ));
+                }
                 if let Some(a) = set {
                     finding
                         .message
@@ -1192,10 +1228,14 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                 conductor.load_a.map(|a| a / conductor.share),
             );
             let limit = set.unwrap_or(rated) * conductor.share;
+            // The same reading as the check: cables in parallel share the current and the device
+            // rating and count as circuits of one group.
+            let parallel = novo_core::parallel_count(&wire.properties);
+            let each = f64::from(parallel);
             let fits = |s: f64| {
                 check_overload(&Circuit {
-                    design_current: conductor.load_a.unwrap_or(0.0),
-                    device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
+                    design_current: conductor.load_a.unwrap_or(0.0) / each,
+                    device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)) / each,
                     section_mm2: s,
                     insulation: wire_insulation(project, wire),
                     method: installation_method_text(project, wire)
@@ -1205,10 +1245,11 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                     // A net with no voltage is judged as three-phase, as the sheet does.
                     loaded: wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Three),
                     ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
-                    grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
-                        .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
-                        .filter(|n| *n >= 1.0)
-                        .map_or(1, |n| n as u32),
+                    grouped_circuits: bunch(
+                        wire_number(project, wire, GROUPED_CIRCUITS),
+                        grouping.get(&wire.id).copied(),
+                        parallel,
+                    ),
                 })
                 .is_empty()
             };
@@ -2131,5 +2172,38 @@ mod motor_protector_tests {
     fn an_ordinary_breaker_still_needs_its_curve() {
         let (doc, q1) = with_symbol("iec/protection/circuit_breaker");
         assert_eq!(device_trip(doc.project(), q1), (None, false));
+    }
+}
+
+#[cfg(test)]
+mod bunch_tests {
+    use super::bunch;
+
+    #[test]
+    fn a_count_read_from_the_ducts_already_holds_the_cables_of_the_run() {
+        // Three cables alone in a duct: the duct count is 3 and stays 3, not 9.
+        assert_eq!(bunch(None, Some(3), 3), 3);
+        // Two other circuits and three cables of this run: 5 in the duct count, kept as is.
+        assert_eq!(bunch(None, Some(5), 3), 5);
+    }
+
+    #[test]
+    fn a_typed_count_is_of_circuits_and_the_run_counts_as_its_cables() {
+        // Two circuits typed on a run of three cables: the other circuit and the three cables
+        // lie together, 1 + 3 = 4 (what the ducts count for the same layout).
+        assert_eq!(bunch(Some(2.0), Some(9), 3), 4);
+        assert_eq!(bunch(Some(2.0), None, 1), 2);
+        // One circuit typed is the run alone: its cables.
+        assert_eq!(bunch(Some(1.0), None, 3), 3);
+        // A typed value below one is no count.
+        assert_eq!(bunch(Some(0.0), None, 3), 3);
+    }
+
+    #[test]
+    fn with_no_count_the_cables_of_the_run_are_the_bunch() {
+        assert_eq!(bunch(None, None, 3), 3);
+        assert_eq!(bunch(None, None, 1), 1);
+        // A duct count never reads lower than the cables of the run itself.
+        assert_eq!(bunch(None, Some(2), 3), 3);
     }
 }

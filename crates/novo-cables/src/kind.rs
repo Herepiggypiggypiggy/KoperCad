@@ -227,12 +227,29 @@ pub fn default_types() -> Vec<CableType> {
 /// A project cable's type name: its part's type number when it has a part,
 /// else the type read from its cores.
 pub fn type_label(project: &Project, cable: &Cable) -> String {
-    if let Some(part) = cable.part.and_then(|p| project.part(p))
-        && !part.type_number.is_empty()
-    {
-        return part.type_number.clone();
+    let typed = cable
+        .part
+        .and_then(|p| project.part(p))
+        .filter(|part| !part.type_number.is_empty())
+        .map(|part| part.type_number.clone());
+    let base = typed
+        .clone()
+        .unwrap_or_else(|| CableType::of_cable(cable).name());
+    // A busbar trunking run is no cable with cores: the lists say what it is.
+    if matches!(
+        cable.properties.get("trunking"),
+        Some(novo_core::Value::Bool(true))
+    ) {
+        return match typed {
+            Some(t) => format!("busbar trunking {t}"),
+            None => "busbar trunking".into(),
+        };
     }
-    CableType::of_cable(cable).name()
+    // Cables run in parallel and drawn as one (`parallel` on the cable): the list says how many.
+    match novo_core::parallel_count(&cable.properties) {
+        n if n >= 2 => format!("{n} × {base}"),
+        _ => base,
+    }
 }
 
 #[cfg(test)]

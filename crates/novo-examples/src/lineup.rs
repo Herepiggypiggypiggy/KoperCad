@@ -123,6 +123,22 @@ pub struct Incomer {
     pub cable: &'static str,
 }
 
+impl Incomer {
+    /// Whether the supply is busbar trunking, not cables.
+    pub fn is_trunking(&self) -> bool {
+        self.cable.starts_with("BUSDUCT")
+    }
+
+    /// Cables of the supply that run in parallel (1 for a single cable and for busbar trunking).
+    pub fn parallel(&self) -> u32 {
+        if self.cable == "CABLE-5G150" {
+            rows::parallel_cables(self.rated_a)
+        } else {
+            1
+        }
+    }
+}
+
 /// The cabinet intent (`cabinet.toml`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CabinetIntent {
@@ -630,6 +646,8 @@ struct Block {
     mm2: f64,
     /// Rating of the main switch behind the supply terminals, A.
     protection_a: Option<f64>,
+    /// Cables in parallel behind the one line the page draws; `None` for one cable.
+    parallel: Option<u32>,
 }
 
 /// The drawing state: what the Python `Spec` helper holds.
@@ -1992,11 +2010,23 @@ impl Lineup {
                 "Power cable 5G35 mm\u{b2}".to_owned()
             } else if self.incomer.cable == "CABLE-5G120" {
                 "Power cable 5G120 mm\u{b2}".to_owned()
+            } else if self.incomer.cable.starts_with("BUSDUCT") {
+                format!(
+                    "Busbar trunking {} A (planning, to be checked)",
+                    self.incomer.rated_a
+                )
             } else {
                 "Power cable 5G150 mm\u{b2}, run in parallel above 400 A (planning, to be checked)"
                     .to_owned()
             };
-            s.article(self.incomer.cable, &cable_text, (0.0, 0.0, 0.0), 0.0, &[]);
+            // Trunking has no cores to size an entry from; its planning outside size (about 100 mm
+            // plus 5 mm per 100 A, an estimate) lets the cable entry proposal give it a hole.
+            let od = [(
+                "outer_diameter_mm",
+                100.0 + f64::from(self.incomer.rated_a) / 20.0,
+            )];
+            let props: &[(&'static str, f64)] = if self.incomer.is_trunking() { &od } else { &[] };
+            s.article(self.incomer.cable, &cable_text, (0.0, 0.0, 0.0), 0.0, props);
         } else {
             for (id, desc, size, loss, amps) in [
                 (
@@ -2074,6 +2104,12 @@ impl Lineup {
             strip: x0s,
             mm2: self.incomer.supply_mm2,
             protection_a: Some(rated),
+            // 0 marks busbar trunking: the run has no cable cores to size or to put in a gland.
+            parallel: if self.incomer.is_trunking() {
+                Some(0)
+            } else {
+                (self.incomer.parallel() > 1).then(|| self.incomer.parallel())
+            },
         });
         s.device(
             s.tag("Q0"),
@@ -2542,6 +2578,9 @@ fn drawing_text(s: &Draft) -> String {
         ]);
         if let Some(a) = b.protection_a {
             out.push(format!("protection_a = {}", num(a)));
+        }
+        if let Some(n) = b.parallel {
+            out.push(format!("parallel = {n}"));
         }
         out.push(String::new());
     }

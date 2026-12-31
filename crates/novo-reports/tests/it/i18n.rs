@@ -792,6 +792,15 @@ fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
     );
 }
 
+#[test]
+fn the_cable_label_texts_of_a_parallel_or_trunking_supply_have_a_dutch_form() {
+    let nl = Translator::new("nl", &ProjectTable::default());
+    assert_eq!(nl.tr("busbar trunking"), "railsysteem");
+    assert_eq!(nl.tr("5 cores"), "5 aders");
+    assert_eq!(nl.tr("3 x 5 cores"), "3 x 5 aders");
+    assert_eq!(nl.tr("busbar trunking 630 A"), "railsysteem 630 A");
+}
+
 /// The I/O list and the PLC hardware list of a project with every kind of section.
 fn plc_reports() -> Vec<novo_reports::ReportOutput> {
     let mut doc = novo_core::Document::default();
