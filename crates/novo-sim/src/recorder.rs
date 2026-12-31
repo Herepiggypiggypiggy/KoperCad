@@ -328,7 +328,11 @@ impl Recorder {
                 let &i = index.get(&key)?;
                 signals[i].channel.edges.last().map(|e| e.1)
             },
-            |motor| currents.get(&motor).and_then(|c| c.v.last().copied()),
+            // A trace no longer fed (its motor's power was cleared) has no current now.
+            |motor| {
+                let trace = currents.get(&motor).filter(|c| c.t.last() == Some(&t))?;
+                trace.v.last().copied()
+            },
         );
         if fires {
             if trigger.stop {
@@ -513,4 +517,30 @@ fn natural(name: &str) -> Vec<(String, u64)> {
     }
     out.push((text, number.unwrap_or(0)));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_current_that_is_no_longer_fed_is_not_judged() {
+        let motor = SymbolId(9);
+        let mut rec = Recorder::default();
+        let mut trace = Trace::new("M1", "A");
+        trace.push(0.0, 10.0);
+        rec.currents.insert(motor, trace);
+        rec.set_trigger(Some(Trigger {
+            condition: Condition::Current {
+                motor,
+                above: true,
+                amps: 5.0,
+            },
+            count: 1,
+            after: 0.0,
+            stop: true,
+        }));
+        rec.judge(1.0);
+        assert!(!rec.watch.held());
+    }
 }

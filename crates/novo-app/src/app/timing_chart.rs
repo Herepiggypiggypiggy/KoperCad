@@ -163,18 +163,7 @@ pub(super) fn draw(
         }
     }
     for tr in &d.analog {
-        let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
-        if let Some(v) = tr.value_at(t0) {
-            w.push(t0, v);
-        }
-        for (&t, &v) in tr.t.iter().zip(&tr.v) {
-            if t > t0 && t < t1 {
-                w.push(t, v);
-            }
-        }
-        if let Some(v) = tr.value_at(t1) {
-            w.push(t1, v);
-        }
+        let w = in_window(tr, t0, t1);
         let w = w.decimate((plot_w as usize).max(16) * 2);
         let (mut lo_v, mut hi_v) = (w.min().unwrap_or(0.0), w.max().unwrap_or(1.0));
         // A trace that starts from nothing is read from zero.
@@ -257,6 +246,28 @@ pub(super) fn draw(
     }
 }
 
+/// The part of a trace between `t0` and `t1`; nothing is drawn after its last
+/// sample, where the recording (or this motor's current) ends.
+fn in_window(tr: &novo_sim::trace::Trace, t0: f64, t1: f64) -> novo_sim::trace::Trace {
+    let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
+    let t1 = tr.t.last().map_or(t0, |&last| t1.min(last));
+    if t1 < t0 {
+        return w;
+    }
+    if let Some(v) = tr.value_at(t0) {
+        w.push(t0, v);
+    }
+    for (&t, &v) in tr.t.iter().zip(&tr.v) {
+        if t > t0 && t < t1 {
+            w.push(t, v);
+        }
+    }
+    if let Some(v) = tr.value_at(t1) {
+        w.push(t1, v);
+    }
+    w
+}
+
 fn nice_step(raw: f64) -> f64 {
     let raw = raw.max(1e-9);
     let mag = 10f64.powf(raw.log10().floor());
@@ -269,5 +280,19 @@ fn nice_step(raw: f64) -> f64 {
         5.0
     } else {
         10.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_current_line_stops_where_its_samples_stop() {
+        let mut tr = novo_sim::trace::Trace::new("M1", "A");
+        tr.push(0.0, 5.0);
+        tr.push(6.0, 5.0);
+        assert_eq!(in_window(&tr, 0.0, 20.0).t, [0.0, 6.0]);
+        assert!(in_window(&tr, 8.0, 20.0).t.is_empty());
     }
 }
