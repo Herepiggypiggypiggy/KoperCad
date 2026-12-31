@@ -84,7 +84,15 @@ pub fn rename_label(
             };
             let id = find_or_add_potential(tx, name, kind, voltage).map_err(fail)?;
             tx.set_role(symbol, SymbolRole::PotentialFeed { potential: id })
-                .map_err(fail)
+                .map_err(fail)?;
+            // The last feed of a name takes a drive's statement of it along.
+            if id != potential && !is_drawn(tx.project(), potential) {
+                let old = tx.project().potential(potential).map(|p| p.name.clone());
+                if let Some(old) = old {
+                    follow_statements(tx, &old, name).map_err(fail)?;
+                }
+            }
+            Ok(())
         }
         SymbolRole::Interruption { .. } => tx
             .set_role(
@@ -137,6 +145,11 @@ pub fn rename_potential(tx: &mut Tx<'_>, id: PotentialId, name: &str) -> Result<
     if old == name || tx.project().potentials().any(|p| p.name == old) {
         return Ok(());
     }
+    follow_statements(tx, &old, name)
+}
+
+/// Rewrites every device statement that lists `old` to list `new`.
+fn follow_statements(tx: &mut Tx<'_>, old: &str, new: &str) -> Result<()> {
     let follow: Vec<(DeviceId, String)> = tx
         .project()
         .devices()
@@ -145,7 +158,7 @@ pub fn rename_potential(tx: &mut Tx<'_>, id: PotentialId, name: &str) -> Result<
                 let renamed: Vec<&str> = list
                     .split(',')
                     .map(str::trim)
-                    .map(|n| if n == old { name } else { n })
+                    .map(|n| if n == old { new } else { n })
                     .collect();
                 Some((d.id, renamed.join(", ")))
             }
@@ -159,6 +172,15 @@ pub fn rename_potential(tx: &mut Tx<'_>, id: PotentialId, name: &str) -> Result<
         })?;
     }
     Ok(())
+}
+
+/// Whether anything in the drawing still gives a net this potential.
+fn is_drawn(project: &Project, id: PotentialId) -> bool {
+    project.symbols().any(|s| {
+        matches!(&s.role, SymbolRole::PotentialFeed { potential } if *potential == id)
+            || s.feeds.iter().any(|f| f.potential == id)
+    }) || project.wires().any(|w| w.potential == Some(id))
+        || project.terminals().any(|t| t.feed == Some(id))
 }
 
 /// Renames a device after checking the new tag, so a refused rename never
@@ -232,6 +254,39 @@ mod tests {
             text("24V.T1, DRIVE_24V")
         );
         assert_eq!(after_rename("DRIVE_24V", &["24V"]), text("DRIVE_24V"));
+    }
+
+    #[test]
+    fn a_statement_follows_the_last_feed_of_a_name_when_it_is_renamed() {
+        let stated_after = |feeds: usize| {
+            let mut doc = Document::default();
+            doc.transact("rename", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(DeviceTag::product("U21"), "")?;
+                tx.update::<novo_core::Device>(device, |d| {
+                    d.properties.insert(
+                        SUPPLY_STATEMENT_KEY.to_owned(),
+                        Value::Text("24V.U21".to_owned()),
+                    );
+                })?;
+                let supply = tx.add_potential("24V.U21", PotentialKind::Signal)?;
+                let mut first = None;
+                for i in 0..feeds {
+                    let at = Placement::at(Point::new(i as f64 * 16.0, 0.0));
+                    let role = SymbolRole::PotentialFeed { potential: supply };
+                    let key = crate::potential::FEED_SYMBOL;
+                    let id = tx.place_symbol(page, key, at, vec![], role)?;
+                    first.get_or_insert(id);
+                }
+                rename_label(tx, first.unwrap(), "24V.T1").unwrap();
+                Ok(())
+            })
+            .unwrap();
+            let device = doc.project().devices().next().unwrap();
+            device.properties.get(SUPPLY_STATEMENT_KEY).cloned()
+        };
+        assert_eq!(stated_after(1), Some(Value::Text("24V.T1".to_owned())));
+        assert_eq!(stated_after(2), Some(Value::Text("24V.U21".to_owned())));
     }
 
     #[test]

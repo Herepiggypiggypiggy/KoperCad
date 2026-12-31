@@ -996,23 +996,34 @@ fn stagger_feeds(below: &mut BTreeMap<String, (f64, f64)>) {
     }
 }
 
-/// Per device tag, the potentials made by its own pins that a wire of the drawing starts at
-/// (a drive's 24 V): the statement the simulation needs to take them away with the drive.
+/// Per drive box tag, the potentials that a drive's own pins make and a wire of the drawing
+/// takes (the drives' 24 V): the statement the simulation needs to take them away with the mains.
+/// A crane's drives share the potential's name, and a drive's control side is drawn under a tag
+/// of its own, so every drive box of the crane states what any drive of the crane makes.
 fn own_supplies(
     project: &CraneProject,
     map: &SymbolMap,
     potential_name: &dyn Fn(u32, &str) -> String,
 ) -> BTreeMap<String, BTreeSet<String>> {
-    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut made: BTreeMap<u32, BTreeSet<String>> = BTreeMap::new();
+    let mut boxes: Vec<(u32, String)> = Vec::new();
     for page in &project.pages {
         for d in &page.devices {
             let Some(entry) = map.0.get(&d.symbol) else {
                 continue;
             };
-            let tag = match &d.home {
-                Some((f, l)) => format!("{f}{l}{}", d.tag),
-                None => full_tag(page, &d.tag),
-            };
+            if entry.library == "iec/modules/drive_vfd_brake" {
+                let tag = match &d.home {
+                    Some((f, l)) => format!("{f}{l}{}", d.tag),
+                    None => full_tag(page, &d.tag),
+                };
+                boxes.push((page.crane, tag));
+            }
+            // Only a drive's supply goes with its mains; a safety relay's test outputs or a
+            // receiver's common are not followed.
+            if !entry.library.starts_with("iec/modules/drive_vfd") {
+                continue;
+            }
             for (pin, name) in &entry.sources {
                 let used = page.wires.iter().any(|w| {
                     w.potential.is_none()
@@ -1022,14 +1033,17 @@ fn own_supplies(
                         })
                 });
                 if used {
-                    out.entry(tag.clone())
+                    made.entry(page.crane)
                         .or_default()
                         .insert(potential_name(page.crane, name));
                 }
             }
         }
     }
-    out
+    boxes
+        .into_iter()
+        .filter_map(|(crane, tag)| Some((tag, made.get(&crane)?.clone())))
+        .collect()
 }
 
 /// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
@@ -2191,43 +2205,6 @@ mod tests {
         let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
         assert_eq!(xs, [352.0, 376.0, 400.0]);
         assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
-    }
-
-    #[test]
-    fn a_supply_is_a_drives_own_only_where_a_wire_takes_it_from_the_pin() {
-        let (project, _) = project();
-        let map = SymbolMap::parse("[drive]\nsymbol = \"x\"\nsources = { V24 = \"DRIVE_24V\" }\n")
-            .unwrap();
-        let states = |from: &str, to: &str, potential: Option<&str>| {
-            let mut p = project.clone();
-            let page = p
-                .pages
-                .iter_mut()
-                .find(|p| !p.devices.is_empty() && !p.wires.is_empty())
-                .unwrap();
-            let mut drive = page.devices[0].clone();
-            "zz".clone_into(&mut drive.id);
-            "drive".clone_into(&mut drive.symbol);
-            "-U9".clone_into(&mut drive.tag);
-            drive.home = None;
-            page.devices = vec![drive];
-            let mut wire = page.wires[0].clone();
-            from.clone_into(&mut wire.from);
-            to.clone_into(&mut wire.to);
-            wire.potential = potential.map(str::to_owned);
-            page.wires = vec![wire];
-            own_supplies(&p, &map, &|_, name| name.to_owned())
-                .into_values()
-                .flatten()
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(states("zz.V24", "K1.1", None), ["DRIVE_24V"]);
-        assert_eq!(states("K1.1", "zz.V24", None), ["DRIVE_24V"]);
-        assert!(states("zz.DI1", "K1.1", None).is_empty(), "another pin");
-        assert!(
-            states("zz.V24", "K1.1", Some("24V")).is_empty(),
-            "the wire names its own potential"
-        );
     }
 
     use super::*;

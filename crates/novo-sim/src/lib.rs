@@ -282,7 +282,7 @@ fn settle_supplies(
             .collect();
         let next_fed = outlets.fed(state, Some(&solution));
         let next_lost = gone(Some(&solution));
-        if (&next, &next_fed, &next_lost) == (&active, &fed, &lost) {
+        if next == active && next_fed == fed && next_lost == lost {
             break;
         }
         (active, fed, lost) = (next, next_fed, next_lost);

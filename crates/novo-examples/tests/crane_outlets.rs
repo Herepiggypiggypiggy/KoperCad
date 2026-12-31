@@ -390,24 +390,25 @@ fn the_control_supplies_of_configured_cranes_follow_the_main_switch() {
 }
 
 #[test]
-fn a_generated_crane_states_the_24v_its_drives_make() {
-    let mut with_drives = answers(vec![]);
-    with_drives["values"]["drive.bridge.kind"] = json!("vfd");
-    with_drives["values"]["drive.hoist.kind"] = json!("vfd");
-    let p = generate(with_drives).unwrap();
-    assert!(
-        p.texts.wiring.contains("DRIVE_24V"),
-        "the drives feed their own inputs"
-    );
-    let stating: Vec<&str> = p
-        .texts
-        .devices
-        .split("[[device]]")
-        .filter(|d| d.contains("\"own_supply\" = \"DRIVE_24V\""))
-        .collect();
-    assert!(!stating.is_empty(), "{}", p.texts.devices);
-    for d in stating {
-        assert!(d.contains("drive.vfd"), "only drives state it: {d}");
+fn a_generated_crane_has_no_statement_that_cannot_be_followed() {
+    for controller in ["pendant", "radio"] {
+        let mut with_drives = answers(vec![]);
+        for (key, value) in [
+            ("drive.bridge.kind", "vfd"),
+            ("drive.hoist.kind", "vfd"),
+            ("controller.kind", controller),
+        ] {
+            with_drives["values"][key] = json!(value);
+        }
+        let texts = generate(with_drives).unwrap().texts;
+        assert!(texts.devices.contains("\"own_supply\" = \"DRIVE_24V\""));
+        let spec = texts.parse().unwrap();
+        let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        assert_eq!(
+            novo_sim::own_supply_problems(doc.project()),
+            [],
+            "{controller}"
+        );
     }
-    p.texts.parse().unwrap();
 }
