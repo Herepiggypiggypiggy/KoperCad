@@ -59,8 +59,12 @@ impl NovoApp {
         let mut commit = false;
         let said = self.backend.document().and_then(|doc| {
             let said = novo_sim::same::shown(doc.project(), potential.id)?;
-            let name = doc.project().potential(said.earlier)?.name.clone();
-            Some((name, said.holds.is_ok()))
+            // The other potential may be gone: the field is then empty, and Enter clears.
+            let name = doc
+                .project()
+                .potential(said.earlier)
+                .map(|p| p.name.clone());
+            Some((name.unwrap_or_default(), said.holds.is_ok()))
         });
         let dead = said.as_ref().is_some_and(|(_, holds)| !holds);
         let stated = said.map(|(name, _)| name).unwrap_or_default();

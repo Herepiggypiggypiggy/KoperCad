@@ -386,6 +386,53 @@ fn stating_again_or_emptying_clears_the_line() {
     }
 }
 
+/// The other places the Issues line has to be answerable where it points.
+#[test]
+fn the_line_is_answerable_where_it_points() {
+    // The earlier name is merged away: emptying the field clears the line.
+    let mut d = drawing();
+    d.doc
+        .transact("Merge", |tx| {
+            let (from, into) = (potential(tx, "L4"), potential(tx, "L6"));
+            clash::merge_potential(tx, from, into)
+        })
+        .unwrap();
+    let stating = id_of(d.doc.project(), "L5").unwrap();
+    d.doc
+        .transact("Empty", |tx| novo_sim::same::state(tx, stating, None))
+        .unwrap();
+    assert!(!asked(d.doc.project()));
+
+    // The names swap places: the line points at the feed that now has the stating name.
+    let mut d = drawing();
+    let (a, b) = (d.a, d.b);
+    d.doc
+        .transact("Swap", |tx| {
+            retype(tx, b, "L8")?;
+            retype(tx, a, "L5")
+        })
+        .unwrap();
+    let said = novo_sim::same::statements(d.doc.project()).remove(0);
+    assert_eq!(
+        novo_sim::same::marks(d.doc.project(), &said),
+        vec![a.into()]
+    );
+
+    // Moved to a name that states something of its own: nothing left to ask.
+    let mut d = drawing();
+    let (b, other) = (d.b, d.other);
+    d.doc
+        .transact("State", |tx| {
+            let (third, earlier) = (potential(tx, "L6"), potential(tx, "L4"));
+            novo_sim::same::state(tx, third, Some(earlier))
+        })
+        .unwrap();
+    d.doc
+        .transact("Retype", |tx| retype(tx, b, &name_of(tx.project(), other)))
+        .unwrap();
+    assert!(!asked(d.doc.project()));
+}
+
 fn copied(d: &Drawing) -> Clip {
     let items = [AnyId::Symbol(d.a), AnyId::Symbol(d.b)];
     let wires = d.doc.project().wires().map(|w| AnyId::from(w.id));

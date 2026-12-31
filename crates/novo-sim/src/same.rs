@@ -273,20 +273,30 @@ pub fn shown(project: &Project, name: PotentialId) -> Option<Statement> {
         .cloned()
 }
 
-/// The objects to mark for a statement that does not hold: what it was about, as far as it is
-/// still drawn, or else what gives the name now. Empty when there is nothing left to mark.
+/// The objects to mark for a statement that does not hold: what gives its name now, where the
+/// field shows it, or else what it was about, as far as it is still drawn. Empty when there is
+/// nothing left to answer.
 #[must_use]
 pub fn marks(project: &Project, said: &Statement) -> Vec<AnyId> {
     let now = givers(project);
-    let mut left: BTreeSet<Giver> = now
-        .values()
-        .flatten()
-        .copied()
-        .filter(|g| said.given_by.contains(g))
-        .collect();
-    if left.is_empty() {
-        left = now.get(&said.name).cloned().unwrap_or_default();
-    }
+    let left: BTreeSet<Giver> = if let Some(here) = now.get(&said.name) {
+        here.clone()
+    } else {
+        let carrying: Vec<(&PotentialId, BTreeSet<Giver>)> = now
+            .iter()
+            .map(|(p, here)| (p, here & &said.given_by))
+            .filter(|(_, left)| !left.is_empty())
+            .collect();
+        // A name it moved to that already states something that holds has answered it.
+        let followed = statements(project);
+        if carrying
+            .iter()
+            .any(|(p, _)| followed.iter().any(|s| s.name == **p && s.holds.is_ok()))
+        {
+            return Vec::new();
+        }
+        carrying.into_iter().flat_map(|(_, left)| left).collect()
+    };
     let mut at: Vec<AnyId> = left.into_iter().map(Giver::object).collect();
     at.dedup();
     at

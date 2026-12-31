@@ -40,3 +40,13 @@ click 640 205
 wait 10
 shot stated
 check_layout
+# The feed is given another name: the statement is shown as not followed.
+click 1172 127
+wait 5
+key ctrl+a
+text "L7"
+key Return
+wait 15
+expect "Not followed any more"
+shot not-followed
+check_layout
