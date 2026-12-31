@@ -1271,6 +1271,32 @@ fn a_refused_link_names_the_ports_as_the_user_reads_them() {
     assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
 }
 
+/// The box that Generate shows before it writes says which board stays without circuits.
+#[test]
+fn the_generate_box_says_which_board_is_left_undrawn() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame_with(Vec::new());
+    d.app.toggle_site_builder();
+    let mut win = d.app.wb.engineering.site_builder.take().unwrap();
+    let module = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+        "../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml"
+    ))
+    .unwrap();
+    let entry = super::logic::entry_of(&module);
+    place(&mut win.site, &entry, 1000.0, 1000.0, 100.0).unwrap();
+    win.changed();
+    d.app.site_generate(&mut win, false);
+    let notes = &win.preview.as_ref().expect("the box").notes;
+    let told = notes
+        .iter()
+        .filter(|n| n.contains("its circuits are not drawn"))
+        .count();
+    assert_eq!(told, 1, "{notes:?}");
+}
+
 /// The app with the builder open on a site of two cranes, and Generate asked for with the
 /// drawings made on the worker, as in the real program.
 fn generating() -> (tempfile::TempDir, crate::app::gate1_tests::Drive, usize) {

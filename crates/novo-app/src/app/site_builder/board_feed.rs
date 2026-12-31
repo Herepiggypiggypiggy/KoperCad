@@ -339,6 +339,8 @@ mod tests {
                 found[0].message
             );
             assert!(found[0].message.contains("20.0 kA"), "{}", found[0].message);
+            let unknown = feed(&site, &site.instances[&id].wizard);
+            assert_eq!(unknown.length_m, 0.0, "no length is assumed");
             assert!(undrawn(&site, &site.instances[&id]));
             let (want, _) = super::super::logic::desired(&site);
             assert!(

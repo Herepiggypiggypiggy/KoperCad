@@ -1552,4 +1552,104 @@ mod tests {
             "{gap}, spacing {spacing}"
         );
     }
+
+    fn board_win(length: Option<&str>) -> (SiteBuilder, novo_site::model::InstanceId) {
+        let module = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+            "../../../../../addons/building-kit/pack/data/modules/board-3ph.module.toml"
+        ))
+        .unwrap();
+        let entry = super::super::logic::entry_of(&module);
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let id =
+            super::super::logic::place(&mut win.site, &entry, 1000.0, 1000.0, GRID_MM).unwrap();
+        if let Some(length) = length {
+            let inst = win.site.instance_mut(id).unwrap();
+            inst.wizard
+                .insert(board_feed::LENGTH.to_owned(), length.to_owned());
+        }
+        (win, id)
+    }
+
+    /// One frame of the board's fields; every text on screen with its centre.
+    fn board_frame(
+        ctx: &egui::Context,
+        win: &mut SiteBuilder,
+        id: novo_site::model::InstanceId,
+        events: Vec<Event>,
+    ) -> Vec<(String, Pos2)> {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                board_fields(ui, win, id);
+            });
+        });
+        out.textures_delta.clear();
+        out.shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => {
+                    Some((t.galley.text().to_owned(), t.pos + t.galley.size() / 2.0))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Drags the length field, which shows `shown`, to each point; the stored length after each.
+    fn drag_length(start: Option<&str>, shown: &str, points: &[f32]) -> Vec<f64> {
+        let ctx = egui::Context::default();
+        let (mut win, id) = board_win(start);
+        board_frame(&ctx, &mut win, id, Vec::new());
+        let texts = board_frame(&ctx, &mut win, id, Vec::new());
+        let at = texts
+            .iter()
+            .find(|(t, _)| t == shown)
+            .unwrap_or_else(|| panic!("{shown} is not on screen: {texts:?}"))
+            .1;
+        let to = |x: f32| Event::PointerMoved(at + Vec2::new(x, 0.0));
+        let press = Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        };
+        board_frame(&ctx, &mut win, id, vec![to(0.0), press]);
+        points
+            .iter()
+            .map(|x| {
+                board_frame(&ctx, &mut win, id, vec![to(*x)]);
+                win.site.instances[&id]
+                    .wizard
+                    .get(board_feed::LENGTH)
+                    .map_or(f64::NAN, |v| v.parse().unwrap())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn dragging_the_feeder_length_moves_it_half_a_metre_per_point() {
+        let got = drag_length(Some("100"), "100.0", &[20.0, 120.0]);
+        assert!((got[1] - got[0] - 50.0).abs() < 2.0, "{got:?}");
+    }
+
+    #[test]
+    fn the_feeder_length_runs_from_nothing_to_a_kilometre() {
+        assert_eq!(drag_length(Some("10"), "10.0", &[-20.0, -3000.0])[1], 0.0);
+        assert_eq!(drag_length(Some("10"), "10.0", &[20.0, 3000.0])[1], 1000.0);
+    }
+
+    #[test]
+    fn the_feeder_length_says_not_entered_only_while_there_is_none() {
+        for (length, shown) in [(None, "not entered"), (Some("0.5"), "0.5")] {
+            let ctx = egui::Context::default();
+            let (mut win, id) = board_win(length);
+            board_frame(&ctx, &mut win, id, Vec::new());
+            let texts = board_frame(&ctx, &mut win, id, Vec::new());
+            assert!(texts.iter().any(|(t, _)| t == shown), "{shown}: {texts:?}");
+        }
+    }
 }
