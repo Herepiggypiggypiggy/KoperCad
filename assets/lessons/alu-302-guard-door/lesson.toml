@@ -233,3 +233,5 @@ You can wire a guard door to two safety relay channels and say why doors in seri
 text_nl = """
 Je kunt een hekdeur op twee relaiskanalen aansluiten en zeggen waarom deuren in serie elkaars storingen verbergen. De categorie en het niveau komen nog steeds uit de hele functie: leg de deurschakelaar vast in het veiligheidsvenster met de waarden uit zijn gegevensblad en lees daar de schatting. Open {ui:menu.Check} (in het KoperCAD-menu linksboven) en kies {ui:cmd.check.safety}.
 """
+
+[[step

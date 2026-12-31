@@ -52,6 +52,7 @@ pub use trust::{Trust, TrustStore};
 pub use version::{Requirement, Version};
 pub use worker::{Done, EngineStats, EngineWorker};
 
-#[cfg(any())]
 #[test]
-fn planted_test_that_is_compiled_out() {}
+fn planted_test_that_really_fails() {
+    assert_eq!(1 + 1, 3);
+}

@@ -3,5 +3,3 @@
 tests = [
   "crates/novo-app/src/app/lesson/claims_alu_302_tests.rs::guard_door_leaves_a_relay_a_door_switch_and_four_channel_wires",
 ]
-
-[[step
