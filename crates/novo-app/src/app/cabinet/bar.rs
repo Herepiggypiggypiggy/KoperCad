@@ -251,7 +251,7 @@ pub(in crate::app) fn note_rect_in(
 ) {
     // "Do it for me" is about to press it: bring it into view first, as a learner would.
     let wanted = ui.data(|d| d.get_temp::<String>(hand_wants()));
-    if wanted.as_deref() == Some(id) && !ui.clip_rect().contains_rect(rect) {
+    if wanted.as_deref() == Some(id) && needs_scroll(ui.clip_rect(), rect) {
         ui.scroll_to_rect(rect, Some(egui::Align::Center));
         let frame = ui.ctx().cumulative_frame_nr();
         ui.data_mut(|d| d.insert_temp(hand_wants().with("moving"), frame));
@@ -259,6 +259,36 @@ pub(in crate::app) fn note_rect_in(
     let seen = rect.intersect(ui.clip_rect());
     let rect = if seen.is_positive() { seen } else { rect };
     note_rect(ui.ctx(), id, label, rect, clicked);
+}
+
+/// Whether "Do it for me" has to scroll before it can press `rect`. A control that fits the
+/// pane has to be wholly in view. A wider or taller one never is, so its middle is enough.
+fn needs_scroll(clip: egui::Rect, rect: egui::Rect) -> bool {
+    if rect.width() <= clip.width() && rect.height() <= clip.height() {
+        !clip.contains_rect(rect)
+    } else {
+        !clip.contains(rect.center())
+    }
+}
+
+#[cfg(test)]
+mod scroll_tests {
+    use super::needs_scroll;
+    use eframe::egui::{Rect, pos2};
+
+    fn rect(x0: f32, y0: f32, x1: f32, y1: f32) -> Rect {
+        Rect::from_min_max(pos2(x0, y0), pos2(x1, y1))
+    }
+
+    #[test]
+    fn a_control_larger_than_its_pane_does_not_scroll_for_ever() {
+        let pane = rect(0.0, 0.0, 200.0, 100.0);
+        assert!(!needs_scroll(pane, rect(10.0, 10.0, 80.0, 30.0)));
+        assert!(needs_scroll(pane, rect(10.0, 90.0, 80.0, 110.0)));
+        // Wider than the pane and in the middle of it: the part in view is pressed.
+        assert!(!needs_scroll(pane, rect(-20.0, 10.0, 220.0, 30.0)));
+        assert!(needs_scroll(pane, rect(-20.0, 110.0, 220.0, 130.0)));
+    }
 }
 
 /// The temporary memory that names the control "Do it for me" wants on screen.

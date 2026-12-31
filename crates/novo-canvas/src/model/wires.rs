@@ -1,6 +1,7 @@
 //! Wires, junctions and branch dots.
 
 use super::*;
+use crate::geom::ChangedBoxes;
 
 pub(super) fn junctions_of(w: &novo_core::Wire) -> [Option<JunctionId>; 2] {
     w.ends().map(|e| match e {
@@ -94,7 +95,7 @@ impl PageScene {
     ) -> Vec<crate::Aabb> {
         let mut ids: Vec<WireId> = self.number_slots.keys().copied().collect();
         ids.sort();
-        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut changed = changed.map(ChangedBoxes::from);
         let mut touched = Vec::new();
         for id in ids {
             let key = item_id(AnyId::Wire(id));
@@ -104,7 +105,7 @@ impl PageScene {
             let (slot, at) = &self.number_slots[&id];
             if let Some(boxes) = &changed {
                 let reach = crate::Aabb::from_points(slot.points.iter().copied()).expand(4.0);
-                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                if !boxes.touches(&reach) {
                     continue;
                 }
             }

@@ -23,6 +23,9 @@ thread_local! {
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
     static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps with a `not` check that already held as they
+    /// opened, so they tick only if the learner undoes it first.
+    static WAITS_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -453,10 +456,7 @@ impl Drive {
                 .unwrap_or_default();
             for skipped in passed {
                 // Ticked and moved on before anything was done on it.
-                if !matches!(
-                    skipped.expect,
-                    None | Some(Check::Gate(_) | Check::CoilOff(_))
-                ) {
+                if !skipped.state_goal && !matches!(skipped.expect, None | Some(Check::Gate(_))) {
                     HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
                 }
                 let outcome = if skipped.expect.is_some() {
@@ -487,10 +487,10 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
-            // A gate step asks whether something still holds, and `coil_off` that an output is
-            // off, which it may be already; both may open ticked. Any other step that does has
-            // nothing for the learner to do.
-            if !matches!(step.expect, Some(Check::Gate(_) | Check::CoilOff(_)))
+            // A gate step asks whether something still holds, so it may open ticked. Any other
+            // step that does has nothing for the learner to do.
+            if !step.state_goal
+                && !matches!(step.expect, Some(Check::Gate(_)))
                 && self
                     .app
                     .learn
@@ -499,6 +499,15 @@ impl Drive {
                     .is_some_and(|r| r.held_on_open())
             {
                 HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
+            if self
+                .app
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.waits_for_a_change())
+            {
+                WAITS_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
             }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
@@ -522,6 +531,7 @@ impl Drive {
                     }
                     self.frame();
                 }
+                self.wait_for_reading();
                 self.frame();
                 self.frame();
                 let done = self
@@ -726,6 +736,17 @@ impl Drive {
         Ok(())
     }
 
+    /// A meter reading counts only once the Measure card has stayed in view for
+    /// `measure::OPEN_FRAMES` frames: draw them, as the app does, before judging a step.
+    fn wait_for_reading(&mut self) {
+        for _ in 0..=crate::app::measure::OPEN_FRAMES {
+            if self.app.wb.live.measure.open_pending == 0 {
+                break;
+            }
+            self.frame();
+        }
+    }
+
     fn replay_step(&mut self, step: &Step) -> Outcome {
         if step.expect.is_none() {
             // A reading step may still carry a `solve` that opens the panel
@@ -765,6 +786,7 @@ impl Drive {
                 };
             }
         }
+        self.wait_for_reading();
         self.frame();
         self.frame();
         let ticked = self.app.learn.run.as_ref().is_some_and(|r| {
@@ -930,6 +952,14 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
     );
 }
 
+/// `not` checks that hold as the step opens and still tick: the learner is told to press or hold
+/// the control, which makes the check false, and to let go, which makes it true.
+const RELEASED_BY_THE_LEARNER: &[&str] = &[
+    "alu-323-two-faults/release",
+    "hoist-interlock/try-down",
+    "tin-fault-two-coil-and-pole/try",
+];
+
 /// The lessons one shard plays.
 fn shard_of(ids: &[String], shard: usize) -> Vec<String> {
     ids.iter().skip(shard).step_by(SHARDS).cloned().collect()
@@ -964,6 +994,7 @@ fn replay_alone_shard(shard: usize) {
         .collect();
     let mut failed = Vec::new();
     let mut short = Vec::new();
+    let mut stuck = Vec::new();
     for id in ids {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
@@ -983,7 +1014,13 @@ fn replay_alone_shard(shard: usize) {
         if outcomes.len() != steps {
             short.push(format!("{id}: {} of {steps} steps", outcomes.len()));
         }
+        let waits: Vec<String> = WAITS_ON_OPEN.with(|h| h.borrow_mut().drain(..).collect());
         for (step, outcome) in outcomes {
+            // After a step the replay could not do, the circuit is not as the learner has it.
+            let key = format!("{id}/{step}");
+            if !gap && waits.contains(&key) && !RELEASED_BY_THE_LEARNER.contains(&key.as_str()) {
+                stuck.push(key);
+            }
             match outcome {
                 Outcome::Failed(why) if !gap && !ahead.contains(&(id.clone(), step.clone())) => {
                     failed.push(format!("{id}/{step}: {why}"))
@@ -1025,6 +1062,13 @@ fn replay_alone_shard(shard: usize) {
         "steps already done as they open (make the check ask for the change, or turn the step \
          into a reading step):\n{}",
         held.join("\n")
+    );
+    assert!(
+        stuck.is_empty(),
+        "steps that open already true and only tick after being seen false, which the How text \
+         does not ask for: mark the step `state_goal = true`, or add it to \
+         RELEASED_BY_THE_LEARNER if doing what it says makes the check false first:\n{}",
+        stuck.join("\n")
     );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
@@ -1619,4 +1663,23 @@ solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 
     let project = d.app.backend.document().unwrap().project();
     assert_eq!(project.symbols().count(), 2);
     assert_eq!(project.wires().count(), 0);
+}
+
+/// Meter steps of two lessons: a replay judges them only after the card has counted the reading.
+#[test]
+fn meter_steps_tick_once_the_card_has_counted_the_reading() {
+    let mut all = Vec::new();
+    for id in ["tin-fault-ctl-overload-contact", "tin-fault-ctl-interlock"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        for (step, outcome) in d.replay_lesson(id) {
+            if let Outcome::Failed(why) = &outcome {
+                all.push(format!("{id}/{step}: {why}"));
+            }
+        }
+    }
+    assert!(all.is_empty(), "{all:#?}");
 }

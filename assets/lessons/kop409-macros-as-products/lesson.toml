@@ -4,7 +4,7 @@
 # typing a parameter and pressing Save cannot tick a step; those steps are `manual` readings with Next.
 format = 1
 id = "kop409-macros-as-products"
-version = 1
+version = 3
 status = "ready"
 title = "Turn a circuit into a macro others can place"
 title_nl = "Maak van een schakeling een macro die anderen kunnen plaatsen"
@@ -131,18 +131,19 @@ id = "editor"
 title = "Open the parameter editor on it"
 title_nl = "Open de parameterbewerker erop"
 text = """
-The macro now has a text with **{load}** in it but no parameter of that name yet. Open the editor and pick **feeder** in its Macro box.
+The macro now has a text with **{load}** in it but no parameter of that name yet. Open the editor and pick **feeder** at {ui:macros.editor_list}.
 """
 text_nl = """
-De macro heeft nu een tekst met **{load}** erin maar nog geen parameter van die naam. Open de bewerker en kies **feeder** in het vak Macro.
+De macro heeft nu een tekst met **{load}** erin maar nog geen parameter van die naam. Open de bewerker en kies **feeder** bij {ui:macros.editor_list}.
 """
+point = { ui = "macros.editor_list" }
 how = [
   "Press {key:view.command_palette}, type edit macro and press Enter.",
-  "In the Macro box of the window, pick feeder.",
+  "At {ui:macros.editor_list} in the window, pick feeder.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ edit macro en druk op Enter.",
-  "Kies in het vak Macro van het venster feeder.",
+  "Kies in het venster bij {ui:macros.editor_list} feeder.",
 ]
 hints = [
   "The same window opens from the Macros window with Edit parameters.",

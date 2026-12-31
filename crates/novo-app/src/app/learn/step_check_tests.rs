@@ -108,15 +108,20 @@ fn jumping_to_the_next_problem_with_none_does_not_report_the_command() {
     let ctx = lv.d.ctx.clone();
     lv.d.app.run_command(&ctx, "check.next_problem", None);
     lv.frames(3);
-    assert_eq!(lv.last(), "No problems on the drawing");
-    let seen =
-        lv.d.app
-            .learn
-            .run
-            .as_ref()
-            .unwrap()
-            .has_seen(&novo_learn::Event::Command("check.next_problem".to_owned()));
-    assert!(!seen, "a jump with nothing to jump to was reported");
+    assert_eq!(lv.last(), crate::app::checks::CHECKS_OFF);
+    lv.d.app.run_command(&ctx, "check.previous_problem", None);
+    lv.frames(3);
+    assert_eq!(lv.last(), crate::app::checks::CHECKS_OFF);
+    for id in ["check.next_problem", "check.previous_problem"] {
+        let seen =
+            lv.d.app
+                .learn
+                .run
+                .as_ref()
+                .unwrap()
+                .has_seen(&novo_learn::Event::Command(id.to_owned()));
+        assert!(!seen, "{id}: a jump with nothing to jump to was reported");
+    }
 }
 
 #[test]
@@ -1114,4 +1119,78 @@ fn a_type_it_here_note_waits_for_its_field() {
     lv.d.replay_op(&select).unwrap();
     lv.frames(5);
     assert!(lv.d.app.note_has_its_control(&note));
+}
+
+/// CHW-221: a lesson's quiet checks must not outlive what the lesson shows.
+fn quiet_lesson() -> Lv {
+    let lv = Lv::start("tags-and-pages");
+    assert!(lv.d.app.learn.quiet_checks());
+    lv
+}
+
+#[test]
+fn closing_the_lesson_card_turns_the_checks_back_on() {
+    let mut lv = quiet_lesson();
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "learn.close", None);
+    lv.frames(2);
+    assert!(!lv.d.app.learn.card_on());
+    assert!(!lv.d.app.learn.quiet_checks());
+}
+
+#[test]
+fn opening_another_project_turns_the_checks_back_on() {
+    let mut lv = quiet_lesson();
+    lv.d.app.learn_project_changed();
+    lv.frames(2);
+    assert!(!lv.d.app.learn.quiet_checks());
+}
+
+#[test]
+fn asking_for_the_checks_turns_them_on_until_the_next_lesson() {
+    let mut lv = quiet_lesson();
+    lv.d.app.learn.checks_asked = true;
+    lv.frames(2);
+    assert!(!lv.d.app.learn.quiet_checks());
+    lv.d.app.start_lesson_now("tags-and-pages");
+    lv.frames(5);
+    assert!(lv.d.app.learn.quiet_checks());
+}
+
+#[test]
+fn the_turn_checks_on_button_turns_them_on() {
+    let mut lv = quiet_lesson();
+    lv.d.app.show_issues(false);
+    lv.frames(3);
+    lv.click_label(crate::app::checks::CHECKS_ON);
+    assert!(!lv.d.app.learn.quiet_checks());
+}
+
+#[test]
+fn the_list_with_checks_off_keeps_the_outline_open() {
+    let mut lv = quiet_lesson();
+    lv.d.app.show_issues(false);
+    lv.d.app.outline_open = true;
+    lv.frames(3);
+    assert!(
+        lv.has_label(crate::app::checks::CHECKS_ON),
+        "the list is on show"
+    );
+    // Nothing in it was clicked, so it must not close as after a click on a problem.
+    assert!(lv.d.app.outline_open);
+}
+
+#[test]
+fn nobody_has_asked_for_the_checks_before_the_first_lesson() {
+    let lv = Lv::blank();
+    assert!(!lv.d.app.learn.checks_asked);
+}
+
+#[test]
+fn the_end_of_a_lesson_forgets_that_the_checks_were_asked_for() {
+    let mut lv = quiet_lesson();
+    lv.d.app.learn.checks_asked = true;
+    lv.d.app.learn_end();
+    assert!(lv.d.app.learn.run.is_none());
+    assert!(!lv.d.app.learn.checks_asked);
 }

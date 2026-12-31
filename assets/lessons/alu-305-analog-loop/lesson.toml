@@ -10,7 +10,7 @@
 # Claims: crates/novo-app/src/app/lesson/claims_alu305a_tests.rs
 format = 1
 id = "alu-305-analog-loop"
-version = 1
+version = 2
 status = "ready"
 title = "The 4-20 mA loop: live zero, budget and a broken wire"
 title_nl = "De 4-20 mA-lus: levend nulpunt, budget en een draadbreuk"

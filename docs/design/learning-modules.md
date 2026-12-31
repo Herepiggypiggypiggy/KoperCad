@@ -129,6 +129,10 @@ Rules of the format
 - TOML only. `[[step]]` tables run in file order. Every text field is plain, with the small markup
   in section 3.
 - `id` fields use `[a-z0-9-]`. A step id never changes after it ships (progress is keyed by it).
+- A check with a `not` in it is true before the person has done anything, so it counts only after
+  it has been false once since the step opened. Where the goal is the state itself (an output that
+  is to be off, and may be off already), add `state_goal = true`: it then ticks as the step opens
+  and the card says it was already so.
 - A step with no `expect` is a **reading step** and shows a **Next** button. `pause = true` forces
   Next even when there is an `expect` (read, then act).
 - Unknown keys are an error in CI, so a typo cannot silently disable a check.
@@ -228,7 +232,7 @@ now has X".
 | `{ potential_kind = { kind = "protective_earth", page = "Motor feeder" } }` | some wire (on that page) is on a net with a potential of that kind |
 | `{ wiring_mode = "lines" }` | the wiring mode setting |
 | `{ enclosure_depth = 250.0 }` | the cabinet's stored enclosure has this inside depth in mm (for a step whose button greys out once its work is done, such as Apply; use inside `any` beside `clicked`) |
-| `{ live = true }`, `{ coil_on = "-K1" }`, `{ pole_closed = "-S1" }`, `{ lit = "-K1:A1" }` | the live view is on, a coil is energized, a pole is closed, a pin carries voltage; `{ cog_runs = "-A1" }`: the device runs its program, so a program that came with the project has been allowed (the shell passes these in `Facts`; "released" is `{ not = { coil_on = ... } }`, which counts only after the coil was seen on; `{ coil_off = "-K1" }` holds at once when the live view is on and the coil is off, for "make sure it is off") |
+| `{ live = true }`, `{ coil_on = "-K1" }`, `{ pole_closed = "-S1" }`, `{ lit = "-K1:A1" }` | the live view is on, a coil is energized, a pole is closed, a pin carries voltage; `{ cog_runs = "-A1" }`: the device runs its program, so a program that came with the project has been allowed (the shell passes these in `Facts`; "released" is `{ not = { coil_on = ... } }`) |
 
 Anything that is shell or simulation state rather than document state (tool, page, selection,
 zoom, wiring mode, live view, design-check results) arrives in `Facts`, filled in by the app. That is

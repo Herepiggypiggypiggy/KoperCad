@@ -1,6 +1,6 @@
 format = 1
 id = "first-reading"
-version = 1
+version = 2
 status = "ready"
 title = "Read a motor starter: pages, contacts and checks"
 title_nl = "Lees een motorstarter: pagina's, contacten en controles"

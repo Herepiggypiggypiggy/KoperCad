@@ -10,7 +10,7 @@
 # Needs from the Cabinet owner: the anchors named below.
 format = 1
 id = "rails-and-ducts"
-version = 3
+version = 4
 status = "ready"
 title = "Rails and wiring ducts"
 title_nl = "Rails en bedradingskanalen"
