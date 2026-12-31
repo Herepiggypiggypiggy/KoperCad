@@ -36,7 +36,6 @@ try click_text "Accept all (9)"
 try click_text "Accept all (10)"
 try click_text "Accept all (11)"
 wait 20
-expect "3RT2026"
 shot 02b-accepted
 click_text "Close"
 wait 10
@@ -44,3 +43,20 @@ click 1315 28
 wait 15
 shot 03-issues
 expect_not "AC-3"
+# The accepted contactors are on -K1.
+click 323 200
+wait 30
+expect "3RT2026"
+shot 03b-contactor
+# A larger plate current on the motor: the accepted contactors are now too small.
+click 338 632
+wait 30
+click 1219 367
+key ctrl+a
+text 60
+key Enter
+wait 30
+click 1315 28
+wait 30
+shot 04-too-small
+expect "AC-3"

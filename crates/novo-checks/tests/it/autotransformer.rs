@@ -391,3 +391,139 @@ fn an_import_that_does_not_say_its_kind_stays_listed() {
         novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), f2, "", 500, &loads);
     assert!(hits.iter().any(|h| h.part.order_number == "X-1"));
 }
+
+fn contactor_problems(doc: &Document) -> Vec<novo_checks::Problem> {
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| {
+            p.message
+                .contains("of the autotransformer starter is rated")
+        })
+        .collect()
+}
+
+/// Sets the three contactors' AC-3 rating and, on the motor, one stated figure.
+fn rate(
+    doc: &mut Document,
+    [motor, k1, k2, k3]: [novo_core::DeviceId; 4],
+    key: &str,
+    value: f64,
+    ac3: f64,
+) {
+    doc.transact("Ratings", |tx| {
+        tx.set_property(motor, key, Some(value.into()))?;
+        for k in [k1, k2, k3] {
+            tx.set_property(k, "ac3_current_a", Some(ac3.into()))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+/// The finding marks the contactor it names, so the Issues list can select it.
+#[test]
+fn a_too_small_contactor_is_marked_by_its_finding() {
+    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    rate(&mut doc, [motor, k1, k2, k3], "rated_current_a", 70.0, 40.0);
+    let problems = contactor_problems(&doc);
+    // -K3 is the contactor the motor check itself judges.
+    assert_eq!(problems.len(), 2, "{problems:#?}");
+    for k in [k1, k2] {
+        let tag = doc.project().device(k).unwrap().tag.to_string();
+        let symbols: Vec<novo_core::AnyId> = doc
+            .project()
+            .symbols_of_device(k)
+            .iter()
+            .map(|s| novo_core::AnyId::Symbol(s.id))
+            .collect();
+        let finding = problems
+            .iter()
+            .find(|p| p.message.contains(&format!("contactor {tag} ")))
+            .unwrap();
+        assert!(
+            symbols.iter().any(|s| finding.at.contains(s)),
+            "{tag}: {finding:#?}"
+        );
+    }
+}
+
+/// From the power alone the findings are warnings that say so; a motor under 1 kW is judged
+/// too, and a power of zero states nothing.
+#[test]
+fn a_power_only_figure_is_named_as_an_estimate() {
+    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    rate(&mut doc, [motor, k1, k2, k3], "power_kw", 0.75, 0.5);
+    let problems = contactor_problems(&doc);
+    assert_eq!(problems.len(), 3, "{problems:#?}");
+    for p in &problems {
+        assert_eq!(p.severity, novo_checks::Severity::Warning, "{p:#?}");
+        assert!(p.message.contains("(estimated from its power)"), "{p:#?}");
+    }
+    // The contactors are sized for that motor as well.
+    let loads = novo_checks::motor_loads(doc.project());
+    for k in [k1, k2, k3] {
+        assert!(loads.contains_key(&k), "{loads:?}");
+    }
+    rate(&mut doc, [motor, k1, k2, k3], "power_kw", 0.0, 0.5);
+    let loads = novo_checks::motor_loads(doc.project());
+    assert!(loads.is_empty(), "{loads:?}");
+}
+
+/// A contactor rated exactly the motor's current passes, and so does one short of it by no more
+/// than rounding leaves.
+#[test]
+fn a_contactor_at_the_motors_current_passes() {
+    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    for current in [40.0, 40.0 + 5e-10, 40.0 + 1e-9] {
+        rate(
+            &mut doc,
+            [motor, k1, k2, k3],
+            "rated_current_a",
+            current,
+            40.0,
+        );
+        let problems = contactor_problems(&doc);
+        assert!(problems.is_empty(), "{current}: {problems:#?}");
+    }
+    rate(&mut doc, [motor, k1, k2, k3], "rated_current_a", 40.1, 40.0);
+    assert_eq!(contactor_problems(&doc).len(), 2);
+}
+
+/// Without an autotransformer in the path there is no further contactor to judge.
+#[test]
+fn a_direct_starter_is_no_autotransformer_starter() {
+    for (key, value) in [("power_kw", 37.0), ("rated_current_a", 70.0)] {
+        let mut doc = Document::default();
+        let ms = novo_tests::motor_starter(&mut doc).unwrap();
+        doc.transact("Ratings", |tx| {
+            tx.set_property(ms.m1, key, Some(value.into()))?;
+            tx.set_property(ms.k1, "ac3_current_a", Some(9.0.into()))
+        })
+        .unwrap();
+        let problems = contactor_problems(&doc);
+        assert!(problems.is_empty(), "{key}: {problems:#?}");
+    }
+}
+
+/// A part too small for the motor is not offered, even as a lower match.
+#[test]
+fn no_suggestion_is_too_small_for_the_motor() {
+    let (mut doc, [motor, _, k1, _, _]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "rated_current_a", Some(22.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    let hits =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), k1, "", 200, &loads);
+    assert!(!hits.is_empty());
+    for hit in hits {
+        let ac3 = hit.part.data.get("ac3_current_a").and_then(number);
+        assert!(
+            ac3.is_none_or(|a| a >= 22.0),
+            "{}: {ac3:?}",
+            hit.part.order_number
+        );
+    }
+}
