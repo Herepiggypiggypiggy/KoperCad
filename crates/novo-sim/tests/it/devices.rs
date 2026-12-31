@@ -441,3 +441,114 @@ fn a_drives_own_24_volts_named_as_a_signal_commands_it() {
         PotentialKind::Signal
     ));
 }
+
+/// A powered drive `=A-U1` with its motor and `U1:FWD` drawn. The command comes from a contact on
+/// +24V, or from a PLC output. `other` places a second device `=B-U1`: a drive or a plain relay.
+/// Returns whether the first motor has its command and whether the drawing is called unclear.
+fn one_u1(other: Option<&str>, plc: bool, on: bool) -> (bool, bool) {
+    let mut doc = Document::default();
+    let ((motor, source), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let pins = |names: &[&str]| -> Vec<Pin> {
+                names
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect()
+            };
+            let device = tx.add_device(novo_core::DeviceTag::parse("=A-U1").expect("a tag"), "")?;
+            let drive = tx.place_symbol(
+                page,
+                "iec/drives/frequency_converter",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins(&["L1", "L2", "L3", "U", "V", "W"]),
+                SymbolRole::Device { device, main: true },
+            )?;
+            if let Some(key) = other {
+                let device =
+                    tx.add_device(novo_core::DeviceTag::parse("=B-U1").expect("a tag"), "")?;
+                tx.place_symbol(
+                    page,
+                    key,
+                    Placement::at(Point::new(300.0, 0.0)),
+                    pins(&["L1", "L2", "L3", "U", "V", "W"]),
+                    SymbolRole::Device { device, main: true },
+                )?;
+            }
+            let motor = put(tx, page, "iec/motors/motor_3ph", 100.0, U);
+            for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, i as u16))?;
+                tx.connect(
+                    Endpoint::pin(drive, 3 + i as u16),
+                    Endpoint::pin(motor, i as u16),
+                )?;
+            }
+            let signal = tx.add_potential("U1:FWD", PotentialKind::Signal)?;
+            let run = feed(tx, page, 40.0, signal);
+            let p = tx.add_potential("+24V", DcPositive)?;
+            let supply = feed(tx, page, 48.0, p);
+            let source = if plc {
+                let device = tx.add_device(novo_core::DeviceTag::product("A1"), "")?;
+                let output = tx.place_symbol(
+                    page,
+                    "iec/plc/digital_output",
+                    Placement::at(Point::new(60.0, 0.0)),
+                    pins(&["Q0.0"]),
+                    SymbolRole::Device {
+                        device,
+                        main: false,
+                    },
+                )?;
+                tx.connect(Endpoint::pin(output, 0), Endpoint::pin(run, 0))?;
+                output
+            } else {
+                let contact = put(tx, page, "iec/contacts/no", 60.0, &["13", "14"]);
+                tx.update::<novo_core::SymbolInstance>(contact, |s| {
+                    s.pass_through = vec![vec![0, 1]];
+                })?;
+                tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(contact, 0))?;
+                tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(run, 0))?;
+                contact
+            };
+            Ok((motor, source))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let mut poles = PoleState::all_open();
+    let mut forced = BTreeSet::new();
+    if plc && on {
+        forced.insert(source);
+    } else if !plc {
+        poles.set(source, 0, on);
+    }
+    let settled = settle(project, &netlist, &poles, &forced, &none);
+    let states = device_states(project, &netlist, &settled);
+    (
+        !states.idle.contains(&motor),
+        states.unclear.contains(&motor),
+    )
+}
+
+#[test]
+fn a_second_u1_that_is_no_drive_changes_nothing() {
+    let other = Some("iec/contacts/no");
+    assert_eq!(one_u1(other, false, false), (false, false));
+    assert_eq!(one_u1(other, false, true), (true, false));
+}
+
+#[test]
+fn a_plain_name_shared_by_two_drives_moves_neither() {
+    let other = Some("iec/drives/frequency_converter");
+    assert_eq!(one_u1(other, false, true), (false, true));
+}
+
+#[test]
+fn a_plc_output_that_is_on_commands_the_drive() {
+    assert_eq!(one_u1(None, true, false), (false, false));
+    assert_eq!(one_u1(None, true, true), (true, false));
+}
