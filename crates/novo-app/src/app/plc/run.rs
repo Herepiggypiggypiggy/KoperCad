@@ -1484,6 +1484,11 @@ mod height_tests {
     fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
         assert_eq!(program_height(400.0, false), 260.0);
         assert_eq!(program_height(400.0, true), 100.0);
+        assert_eq!(
+            program_height(200.0, true),
+            76.0,
+            "a short window keeps the least"
+        );
         assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
         assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
     }

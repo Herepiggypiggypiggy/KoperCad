@@ -121,3 +121,42 @@ fn several_statements_on_one_line_repeat_and_for_and_labelled_il_stores_are_foun
     let r = rt(il, 1);
     assert_eq!(why(il, &r, "q").len(), 1);
 }
+
+#[test]
+fn an_array_index_in_a_statement_is_not_a_ladder_contact() {
+    let src = "PROGRAM P\nVAR tab : ARRAY[0..3] OF INT; x : INT; y : INT; END_VAR\ny := tab[1] * (x);\nEND_PROGRAM";
+    let r = rt(src, 1);
+    assert!(why(src, &r, "x").is_empty(), "x is only read there");
+    assert_eq!(why(src, &r, "y").len(), 1);
+}
+
+#[test]
+fn a_store_with_a_label_or_tabs_ends_the_chain_of_the_next_store() {
+    let src = "PROGRAM P\nVAR a : BOOL; b : BOOL; p : BOOL; q : BOOL; END_VAR\nIL\n\tLD a\n\tST\tp\nagain: LD b\n\tST q\nEND_IL;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "q");
+    assert_eq!(w.len(), 1);
+    let names: Vec<&str> = w[0].operands.iter().map(|o| o.0.as_str()).collect();
+    assert_eq!(names, ["b"], "a is p's condition, not q's: {w:?}");
+    let src2 = "PROGRAM P\nVAR a : BOOL; b : BOOL; p : BOOL; q : BOOL; END_VAR\nIL\n\tLD a\nlab: ST p\n\tLD b\n\tST q\nEND_IL;\nEND_PROGRAM";
+    let r2 = rt(src2, 1);
+    let names: Vec<String> = why(src2, &r2, "q")[0]
+        .operands
+        .iter()
+        .map(|o| o.0.clone())
+        .collect();
+    assert_eq!(names, ["b"]);
+}
+
+#[test]
+fn the_loop_variable_of_for_is_cut_at_do() {
+    let src = "PROGRAM P\nVAR x : INT; i : INT; END_VAR\nFOR i := 1 TO 3 DO x := x + i; END_FOR;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "i");
+    assert_eq!(w.len(), 1);
+    assert_eq!(w[0].text, "i := 1 TO 3");
+    assert!(w[0].operands.is_empty(), "i does not read x: {w:?}");
+    let wx = why(src, &r, "x");
+    assert_eq!(wx.len(), 1);
+    assert_eq!(wx[0].text, "x := x + i");
+}

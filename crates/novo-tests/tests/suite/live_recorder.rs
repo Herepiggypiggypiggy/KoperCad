@@ -404,3 +404,21 @@ fn a_row_that_is_unticked_while_the_program_runs_is_taken_away_not_dropped_low()
     assert!(d.channel("gone").is_none());
     assert!(d.channel("keep").is_some());
 }
+
+#[test]
+fn rows_captured_by_a_stopped_recording_stay_when_the_program_changes() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..5 {
+        b.frame();
+        b.recorder
+            .sample_program(&[("old".to_owned(), ProgramValue::Bool(true))]);
+    }
+    b.recorder.set_paused(true);
+    // Another program is started while the recording stands still: its rows do not wipe the
+    // captured ones.
+    b.recorder
+        .forget_unticked_program_rows(&[("new".to_owned(), ProgramValue::Bool(true))]);
+    let (d, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    assert!(d.channel("old").is_some());
+}

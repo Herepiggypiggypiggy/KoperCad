@@ -346,17 +346,22 @@ impl Recorder {
         }
     }
 
-    /// Records the program variables at the time of the last circuit sample, so a coil and the
-    /// program variable that drives it line up on one time axis. Call it right after
-    /// [`Recorder::sample`]; it does nothing while paused or before the first sample. A name that
-    /// changes between a switch and a number starts a new row.
     /// While the program runs: a row whose variable is no longer ticked is taken away (its picture
-    /// so far goes with it) instead of being drawn as a fall that never took place.
+    /// so far goes with it) instead of being drawn as a fall that never took place. Does nothing
+    /// while paused or before the first sample, like [`Recorder::sample_program`]: a stopped
+    /// recording keeps the rows it captured.
     pub fn forget_unticked_program_rows(&mut self, values: &[(String, ProgramValue)]) {
+        if self.paused || !self.started {
+            return;
+        }
         self.program
             .retain(|name, _| values.iter().any(|(n, _)| n == name));
     }
 
+    /// Records the program variables at the time of the last circuit sample, so a coil and the
+    /// program variable that drives it line up on one time axis. Call it right after
+    /// [`Recorder::sample`]; it does nothing while paused or before the first sample. A name that
+    /// changes between a switch and a number starts a new row.
     pub fn sample_program(&mut self, values: &[(String, ProgramValue)]) {
         if self.paused || !self.started {
             return;

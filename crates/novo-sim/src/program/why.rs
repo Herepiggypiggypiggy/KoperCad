@@ -148,6 +148,12 @@ fn st_assignments(line: &str, target: &str) -> Vec<usize> {
 /// `y := NOT (x);` in Structured Text is not taken for a coil.
 fn ladder_coil(line: &str, target: &str) -> Option<usize> {
     let lower = line.to_ascii_lowercase();
+    // Only a line that starts as a rung: `[`, `{` or `--`. A `]` inside a Structured Text
+    // statement (`y := tab[1] * (x);`) is an array index, not a contact.
+    let head = lower.trim_start();
+    if !(head.starts_with('[') || head.starts_with('{') || head.starts_with("--")) {
+        return None;
+    }
     // A rung line has contacts `[..]` or `{..}` or dashes; the coils stand after the first of
     // them. (Several coils may follow one another, with or without dashes.)
     let from_contact = lower.find([']', '}']).map(|p| p + 1);
@@ -176,8 +182,9 @@ fn ladder_coil(line: &str, target: &str) -> Option<usize> {
     None
 }
 
-/// Instruction List stores of `target`: `ST name`, `STN name`, `S name`, `R name`.
-fn il_store(line: &str, target: &str) -> bool {
+/// The operator and operand of an Instruction List line, a label in front and `;` behind left
+/// off: `again: ST q` is `("st", "q")`. None when the line is not `OP operand`.
+fn il_op(line: &str) -> Option<(String, String)> {
     let t = line.trim().to_ascii_lowercase();
     let t = t.trim_end_matches(';').trim();
     // A label in front (`again: ST x`) is not part of the instruction.
@@ -189,9 +196,27 @@ fn il_store(line: &str, target: &str) -> bool {
     };
     let mut words = t.split_whitespace();
     let (Some(op), Some(operand), None) = (words.next(), words.next(), words.next()) else {
-        return false;
+        return None;
     };
-    ["st", "stn", "s", "r"].contains(&op) && operand == target
+    Some((op.to_owned(), operand.to_owned()))
+}
+
+/// Instruction List stores of `target`: `ST name`, `STN name`, `S name`, `R name`.
+fn il_store(line: &str, target: &str) -> bool {
+    il_op(line).is_some_and(|(op, operand)| {
+        ["st", "stn", "s", "r"].contains(&op.as_str()) && operand == target
+    })
+}
+
+/// Where the word `DO` stands in `text` (as a word of its own), if it does.
+fn do_word(text: &str) -> Option<usize> {
+    let lower = text.to_ascii_lowercase();
+    lower.match_indices("do").map(|(p, _)| p).find(|&p| {
+        let before = lower[..p].chars().next_back();
+        let after = lower[p + 2..].chars().next();
+        before.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'))
+            && after.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'))
+    })
 }
 
 /// The statements of `source` that write `name`, with the value of each operand in `rt` now.
@@ -227,6 +252,12 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
             let last = starts.len() - 1;
             for (k, start) in starts.into_iter().enumerate() {
                 let mut text = t[start..].to_owned();
+                // `FOR i := 1 TO 3 DO ...`: the statement of the loop variable ends at DO.
+                let is_for = t[..start].trim_end().to_ascii_lowercase().ends_with("for");
+                if is_for && let Some(d) = do_word(&text) {
+                    text.truncate(d);
+                    text.push(';');
+                }
                 // Only the last one on the line may continue on the next lines.
                 while k == last && !text.contains(';') && i + 1 < lines.len() {
                     i += 1;
@@ -253,10 +284,11 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
             while from > 0 {
                 let prev = lines[from - 1].trim();
                 let up = prev.to_ascii_uppercase();
+                // The previous store, with a label or tabs in front too, ends the chain.
+                let stored = il_op(prev).is_some_and(|(op, _)| op == "st" || op == "stn");
                 if prev.is_empty()
                     || up == "IL"
-                    || up.starts_with("ST ")
-                    || up.starts_with("STN ")
+                    || stored
                     || up.starts_with("RUNG")
                     || up.starts_with("END_")
                 {
