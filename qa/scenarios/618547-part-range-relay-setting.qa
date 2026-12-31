@@ -6,7 +6,9 @@ wait 30
 click 245 411
 wait 30
 shot relay-inspector
-click 1228 428
+scroll 1180 600 -1000
+wait 15
+click 1228 462
 key ctrl+a
 text 8
 key Enter
@@ -21,4 +23,14 @@ key Enter
 wait 60
 expect "3.5 to 5 A"
 shot relay-problem
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 60
+expect "Overload"
+shot relay-calculation
 check_layout
