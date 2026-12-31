@@ -81,6 +81,8 @@ pub struct Adopted {
     /// ones, because their number or order changed: they start with no memory, so an input that is
     /// already on can give one edge.
     pub edge_memory_reset: bool,
+    /// Sequence charts whose steps changed: they start again at the initial step.
+    pub charts_restarted: Vec<String>,
 }
 
 impl Adopted {
@@ -115,6 +117,12 @@ impl Adopted {
             s.push_str(&format!(
                 "; output gone, now off: {}",
                 list(&self.outputs_off)
+            ));
+        }
+        if !self.charts_restarted.is_empty() {
+            s.push_str(&format!(
+                "; chart restarted at its initial step, its outputs off (its steps changed): {}",
+                list(&self.charts_restarted)
             ));
         }
         if self.edge_memory_reset {
@@ -222,34 +230,77 @@ impl Runtime {
             .map(|(i, d)| (d.name.as_str(), i))
             .collect();
         let mut used = vec![false; old.cells.len()];
-        // Compiler-made variables (edge memory) are numbered `__1`, `__2`, ...: they belong to the
-        // same contact only while the whole list of them is unchanged.
-        let hidden_types = |r: &Runtime| -> Vec<VarType> {
-            r.program
-                .vars
-                .iter()
-                .filter(|d| d.hidden)
-                .map(|d| d.ty.clone())
-                .collect()
+        // Compiler-made variables (edge memory) are numbered `__1`, `__2`, ...: the number says
+        // nothing, so each belongs to the contact that reads the same thing (its type and the
+        // variables it reads), not to the one with the same number. A contact that has no match
+        // starts without memory.
+        let hidden_key = |r: &Runtime, slot: usize| {
+            (r.program.vars[slot].ty.clone(), r.program.edge_input(slot))
         };
-        let same_hidden = hidden_types(self) == hidden_types(old);
-        if !same_hidden && !hidden_types(self).is_empty() {
-            report.edge_memory_reset = true;
+        let mut old_hidden: Vec<(usize, (VarType, String))> = old
+            .program
+            .vars
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| d.hidden)
+            .map(|(slot, _)| (slot, hidden_key(old, slot)))
+            .collect();
+        // A sequence chart whose steps changed starts again at its initial step: carrying the old
+        // flags over left no step active, or two (a renamed step is a new flag).
+        let mut chart_slots = std::collections::BTreeSet::new();
+        let mut chart_outputs = std::collections::BTreeSet::new();
+        for chart in &self.program.charts {
+            let names = |c: &super::model::SfcChart| -> Vec<String> {
+                c.steps.iter().map(|s| s.name.clone()).collect()
+            };
+            let unchanged = old
+                .program
+                .charts
+                .iter()
+                .any(|o| o.title == chart.title && names(o) == names(chart));
+            if !unchanged {
+                report.charts_restarted.push(chart.title.clone());
+                // What the old chart's steps drove has no step to switch it off any more.
+                for o in old.program.charts.iter().filter(|o| o.title == chart.title) {
+                    chart_outputs.extend(o.driven.iter().copied());
+                }
+                for st in &chart.steps {
+                    chart_slots.insert(st.flag);
+                    chart_slots.insert(st.timer);
+                }
+            }
         }
         for (i, decl) in self.program.vars.iter().enumerate() {
             if decl.hidden {
-                if same_hidden && let Some(&j) = by_name.get(decl.name.as_str()) {
-                    used[j] = true;
-                    match (self.cells.get(i), old.cells.get(j)) {
-                        (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) if t1 == t2 => {
-                            self.cells[i] = Cell::Val(*t2, *v);
-                        }
-                        // An edge contact is a hidden block (R_TRIG, F_TRIG): its last input.
-                        (Some(Cell::Block(b1)), Some(Cell::Block(b2))) if b1.kind == b2.kind => {
-                            self.cells[i] = Cell::Block(b2.clone());
-                        }
-                        _ => {}
+                let key = hidden_key(self, i);
+                let matched = old_hidden.iter().position(|(_, k)| *k == key);
+                let Some(at) = matched else {
+                    if !key.1.is_empty() {
+                        report.edge_memory_reset = true;
                     }
+                    continue;
+                };
+                let (j, _) = old_hidden.remove(at);
+                used[j] = true;
+                match (self.cells.get(i), old.cells.get(j)) {
+                    (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) if t1 == t2 => {
+                        self.cells[i] = Cell::Val(*t2, *v);
+                    }
+                    // An edge contact is a hidden block (R_TRIG, F_TRIG): its last input.
+                    (Some(Cell::Block(b1)), Some(Cell::Block(b2))) if b1.kind == b2.kind => {
+                        self.cells[i] = Cell::Block(b2.clone());
+                    }
+                    _ => {}
+                }
+                continue;
+            }
+            let driven_by_restarted_chart =
+                decl.address.is_some_and(|a| chart_outputs.contains(&a));
+            if chart_slots.contains(&i) || driven_by_restarted_chart {
+                // Fresh: the initial step is active, the others are not (the old flags are dropped
+                // without being listed as removed).
+                if let Some(&j) = by_name.get(decl.name.as_str()) {
+                    used[j] = true;
                 }
                 continue;
             }
@@ -289,6 +340,10 @@ impl Runtime {
         // keeping its image could leave a contactor on until the next restart.
         for a in old.outputs.keys() {
             if self.program.addresses.contains(a) {
+                if chart_outputs.contains(a) {
+                    // Driven by a chart that starts again: off until its steps drive it.
+                    continue;
+                }
                 if let Some(v) = old.outputs.get(a) {
                     self.outputs.insert(*a, *v);
                 }

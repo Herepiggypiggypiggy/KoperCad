@@ -311,3 +311,22 @@ fn a_language_word_with_more_behind_it_on_its_line_is_still_refused() {
         "an ST statement that starts with those letters"
     );
 }
+
+#[test]
+fn a_type_that_cannot_be_read_is_refused_and_a_readable_one_is_not_changed() {
+    let wrap = |decl: &str| format!("PROGRAM P\nVAR {decl} END_VAR\nEND_PROGRAM");
+    let xml = plcopen::write(&wrap("a : ARRAY[1..3]\n\tOF\n\tREAL;")).unwrap();
+    assert!(
+        xml.contains("lower=\"1\" upper=\"3\"") && xml.contains("<REAL/>"),
+        "{xml}"
+    );
+    // A type named like an array is a name, not an array.
+    let src = "TYPE ArrayData : STRUCT n : INT; END_STRUCT END_TYPE\nPROGRAM P\nVAR b : ArrayData; END_VAR\nEND_PROGRAM";
+    let xml = plcopen::write(src).unwrap();
+    assert!(xml.contains("<derived name=\"ArrayData\"/>"), "{xml}");
+    assert!(plcopen::write(&wrap("c : ARRAY[1..2, 1..3] OF INT;")).is_err());
+    let xml =
+        plcopen::write("FUNCTION F : REAL VAR_INPUT x : INT; END_VAR\nF := 1.0;\nEND_FUNCTION")
+            .unwrap();
+    assert!(xml.contains("<returnType><REAL/></returnType>"), "{xml}");
+}

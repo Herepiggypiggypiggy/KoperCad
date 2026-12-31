@@ -78,8 +78,9 @@ impl Address {
     /// The bytes of the space the address covers, from the first and how many. The number of a
     /// word or double word IS its first byte, as the I/O list and From drawing write it: `%IW4`
     /// is bytes 4 and 5, `%QD8` bytes 8 to 11, a bit address `%QX4.1` byte 4. (A system that
-    /// counts words, where `%IW4` is bytes 8 and 9, is not supported; this is the one rule the
-    /// program check, From drawing and the simulated PLC share.)
+    /// counts words, where `%IW4` is bytes 8 and 9, is not supported; the program check and From
+    /// drawing use this rule. The simulated PLC keeps each address in its own cell: writing `%QB0`
+    /// does not change `%QX0.0`.)
     fn span(&self) -> (u32, u32) {
         match self.size {
             Size::Bit | Size::Byte => (self.byte, 1),

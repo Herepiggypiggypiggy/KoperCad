@@ -588,7 +588,7 @@ pub fn references(program: &Program) -> Vec<VarRef> {
     }
     let mut out = Vec::new();
     for (slot, v) in program.vars.iter().enumerate() {
-        if v.hidden || v.name.contains('.') || v.name.contains('(') {
+        if v.hidden || v.name.contains('(') {
             continue;
         }
         let writes = lines(

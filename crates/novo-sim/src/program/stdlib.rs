@@ -217,7 +217,8 @@ pub const MOTOR_STARTER: LibBlock = LibBlock {
    the contactor is commanded and the feedback does not come within fb_time, when the feedback is
    on without a command (welded contactor), or when the overload trips. ack clears it once the
    cause is gone. A start held down through a fault, a stop or an ack does not restart the motor:
-   start must be released and pressed again. *)
+   start must be released and pressed again. A start that is already on at the first scan
+   starts the motor. *)
 FUNCTION_BLOCK MotorStarter
 VAR_INPUT
     start : BOOL; stop_ok : BOOL; overload_ok : BOOL; feedback : BOOL; ack : BOOL;

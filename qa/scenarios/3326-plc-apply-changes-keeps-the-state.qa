@@ -19,7 +19,6 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
-click_text "Close"
 wait 20
 click_anchor plc.text
 wait 10

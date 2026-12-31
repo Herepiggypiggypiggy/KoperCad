@@ -160,3 +160,43 @@ fn the_loop_variable_of_for_is_cut_at_do() {
     assert_eq!(wx.len(), 1);
     assert_eq!(wx[0].text, "x := x + i");
 }
+
+#[test]
+fn a_statement_inside_a_comment_over_two_lines_is_not_a_writer() {
+    let src = "PROGRAM P\nVAR x : BOOL; y : BOOL; END_VAR\n(* Example: an output follows an input:\n   x := y; *)\nx := TRUE;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "x");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].line, 5);
+}
+
+#[test]
+fn a_variable_of_a_function_block_with_the_programs_name_is_not_the_programs() {
+    let src = "FUNCTION_BLOCK Hyst\nVAR_INPUT x : REAL; END_VAR\nVAR_OUTPUT q : BOOL; END_VAR\nq := x > 1.0;\nq := q AND x < 5.0;\nEND_FUNCTION_BLOCK\nPROGRAM P\nVAR q : BOOL; h : Hyst; END_VAR\nh(x := 2.0);\nq := h.q;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "q");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].line, 10);
+}
+
+#[test]
+fn an_array_element_that_is_assigned_is_found() {
+    let src = "PROGRAM P\nVAR a : ARRAY[0..3] OF INT; b : INT; END_VAR\na[1] := 5;\na[2] := b + 1;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "a[1]");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].text, "a[1] := 5");
+    assert_eq!(why(src, &r, "a[2]").len(), 1);
+}
+
+#[test]
+fn a_one_line_rung_and_a_for_with_do_on_the_next_line_are_found() {
+    let src = "PROGRAM P\nVAR a AT %IX0.0 : BOOL; k AT %QX0.0 : BOOL; i : INT; s : INT; END_VAR\nRUNG \"Main contactor\" [a] -- (k);\nFOR i := 1 TO 3\n    DO s := s + i; END_FOR;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "k");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].line, 3);
+    let w = why(src, &r, "i");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].text, "i := 1 TO 3");
+}

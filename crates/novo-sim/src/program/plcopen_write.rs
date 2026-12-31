@@ -260,39 +260,52 @@ fn parse_decls(source: &str, text: &str) -> Result<Vec<Decl>, ParseError> {
     Ok(out)
 }
 
-/// The XML of a type written as text: `INT`, `STRING`, `ARRAY [1..3] OF INT`, a derived name.
-fn type_xml(ty: &str) -> String {
-    let t = ty.trim();
+/// The XML of a type written as text: `INT`, `STRING`, `ARRAY [1..3] OF INT`, a derived name. A
+/// type it cannot read is refused with a reason, never written as another type.
+fn type_xml(ty: &str) -> Result<String, String> {
+    let t = ty.split_whitespace().collect::<Vec<_>>().join(" ");
+    let t = t.as_str();
     let upper = t.to_ascii_uppercase();
-    if let Some(rest) = upper.strip_prefix("ARRAY") {
-        let orig_rest = &t[t.len() - rest.len()..];
-        let (dims, base) = match orig_rest.to_ascii_uppercase().find(" OF ") {
-            Some(p) => (&orig_rest[..p], orig_rest[p + 4..].trim()),
-            None => (orig_rest, "INT"),
+    let is_array = upper
+        .strip_prefix("ARRAY")
+        .is_some_and(|r| r.chars().next().is_some_and(|c| c == ' ' || c == '['));
+    if is_array {
+        let rest = &t[5..];
+        let Some(p) = rest.to_ascii_uppercase().find(" OF ") else {
+            return Err(format!("the array type `{t}` has no `OF`"));
         };
-        let dims = dims.trim().trim_start_matches('[').trim_end_matches(']');
-        let (lo, hi) = dims.split_once("..").unwrap_or(("0", "0"));
-        return format!(
+        let dims = rest[..p].trim();
+        let base = rest[p + 4..].trim();
+        let dims = dims
+            .strip_prefix('[')
+            .and_then(|d| d.strip_suffix(']'))
+            .ok_or_else(|| format!("the array type `{t}` has no `[low..high]`"))?;
+        let Some((lo, hi)) = dims.split_once("..").filter(|_| !dims.contains(',')) else {
+            return Err(format!(
+                "the array type `{t}` is not one `[low..high]` range (several ranges are not written)"
+            ));
+        };
+        return Ok(format!(
             "<array><dimension lower=\"{}\" upper=\"{}\"/><baseType>{}</baseType></array>",
             escape(lo.trim()),
             escape(hi.trim()),
-            type_xml(base)
-        );
+            type_xml(base)?
+        ));
     }
     if upper == "STRING" || upper.starts_with("STRING[") || upper.starts_with("STRING(") {
-        return "<string/>".to_owned();
+        return Ok("<string/>".to_owned());
     }
     const ELEMENTARY: [&str; 18] = [
         "BOOL", "SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT", "ULINT", "REAL", "LREAL",
         "BYTE", "WORD", "DWORD", "LWORD", "TIME", "DATE", "TOD",
     ];
     if ELEMENTARY.contains(&upper.as_str()) {
-        return format!("<{upper}/>");
+        return Ok(format!("<{upper}/>"));
     }
-    format!("<derived name=\"{}\"/>", escape(t))
+    Ok(format!("<derived name=\"{}\"/>", escape(t)))
 }
 
-fn variable_xml(d: &Decl) -> String {
+fn variable_xml(d: &Decl) -> Result<String, String> {
     let at = d
         .address
         .as_ref()
@@ -308,11 +321,11 @@ fn variable_xml(d: &Decl) -> String {
             )
         })
         .unwrap_or_default();
-    format!(
+    Ok(format!(
         "<variable name=\"{}\"{at}><type>{}</type>{init}</variable>",
         escape(&d.name),
-        type_xml(&d.ty)
-    )
+        type_xml(&d.ty)?
+    ))
 }
 
 /// `TYPE name : STRUCT ... END_STRUCT END_TYPE` or `TYPE name : (a, b := 5); END_TYPE`.
@@ -340,7 +353,7 @@ fn data_type_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
         let decls = parse_decls(source, &after[inner_start..inner_end])?;
         x.push_str("<struct>");
         for d in &decls {
-            x.push_str(&variable_xml(d));
+            x.push_str(&variable_xml(d).map_err(|e| xml_err(line_of(source, u.start), e))?);
         }
         x.push_str("</struct>");
     } else if let Some(open) = am.find('(') {
@@ -396,7 +409,12 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
     if u.keyword == "FUNCTION" {
         // `FUNCTION name : type`
         let after = &text[body_from..];
-        let line_end = after.find('\n').unwrap_or(after.len());
+        // The head ends at the line end or, when `VAR_INPUT ...` follows on the same line, there.
+        let first_var = ws
+            .iter()
+            .find(|w| w.start >= body_from && w.upper.starts_with("VAR"))
+            .map_or(after.len(), |w| w.start - body_from);
+        let line_end = after.find('\n').unwrap_or(after.len()).min(first_var);
         let head_clean = strip_comments(&after[..line_end]);
         let head = head_clean.trim();
         if let Some(t) = head.strip_prefix(':') {
@@ -478,7 +496,8 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
         escape(&u.name)
     );
     if let Some(rt) = &return_type {
-        let _ = writeln!(x, "          <returnType>{}</returnType>", type_xml(rt));
+        let t = type_xml(rt).map_err(|e| xml_err(line_of(source, u.start), e))?;
+        let _ = writeln!(x, "          <returnType>{t}</returnType>");
     }
     for (section, constant, retain, decl_text) in &sections {
         let decls = parse_decls(source, decl_text)?;
@@ -494,7 +513,8 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
         }
         let _ = writeln!(x, "          <{section}{attrs}>");
         for d in &decls {
-            let _ = writeln!(x, "            {}", variable_xml(d));
+            let v = variable_xml(d).map_err(|e| xml_err(line_of(source, u.start), e))?;
+            let _ = writeln!(x, "            {v}");
         }
         let _ = writeln!(x, "          </{section}>");
     }

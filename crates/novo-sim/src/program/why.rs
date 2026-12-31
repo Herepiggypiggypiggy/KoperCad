@@ -28,6 +28,42 @@ const WORDS: [&str; 22] = [
     "CASE", "OF", "WHILE", "DO", "FOR", "TO", "BY", "RETURN", "EXIT", "S",
 ];
 
+/// The source with every comment blanked, also one that runs over several lines; line breaks stay,
+/// so the line numbers do not move.
+fn strip_comments(source: &str) -> String {
+    let chars: Vec<char> = source.chars().collect();
+    let mut out = String::with_capacity(source.len());
+    let (mut i, mut in_text) = (0, false);
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\'' {
+            in_text = !in_text;
+        }
+        if !in_text && c == '(' && chars.get(i + 1) == Some(&'*') {
+            let mut j = i + 2;
+            while j < chars.len() && !(chars[j] == '*' && chars.get(j + 1) == Some(&')')) {
+                j += 1;
+            }
+            let end = (j + 2).min(chars.len());
+            for &k in &chars[i..end] {
+                out.push(if k == '\n' { '\n' } else { ' ' });
+            }
+            i = end;
+            continue;
+        }
+        if !in_text && c == '/' && chars.get(i + 1) == Some(&'/') {
+            while i < chars.len() && chars[i] != '\n' {
+                out.push(' ');
+                i += 1;
+            }
+            continue;
+        }
+        out.push(c);
+        i += 1;
+    }
+    out
+}
+
 fn strip(line: &str) -> String {
     let mut s = line.to_owned();
     while let (Some(a), Some(b)) = (s.find("(*"), s.find("*)")) {
@@ -108,12 +144,29 @@ fn st_assignments(line: &str, target: &str) -> Vec<usize> {
     while let Some(p) = lower[from..].find(":=") {
         let at = from + p;
         from = at + 2;
-        // The identifier just before `:=` (blanks allowed between).
+        // The identifier just before `:=` (blanks allowed between), with an index `[..]` behind it.
         let mut end = at;
         while end > 0 && b[end - 1] == b' ' {
             end -= 1;
         }
         let mut start = end;
+        if start > 0 && b[start - 1] == b']' {
+            // Back to the matching `[`.
+            let mut depth = 0;
+            while start > 0 {
+                start -= 1;
+                match b[start] {
+                    b']' => depth += 1,
+                    b'[' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
         while start > 0
             && (b[start - 1].is_ascii_alphanumeric()
                 || b[start - 1] == b'_'
@@ -121,7 +174,9 @@ fn st_assignments(line: &str, target: &str) -> Vec<usize> {
         {
             start -= 1;
         }
-        if start == end || lower[start..end] != *target {
+        let written: String = lower[start..end].chars().filter(|c| *c != ' ').collect();
+        let wanted: String = target.chars().filter(|c| *c != ' ').collect();
+        if start == end || written != wanted {
             continue;
         }
         // What stands before it: nothing, `;`, a label `:` or one of the words that open a statement.
@@ -150,10 +205,22 @@ fn ladder_coil(line: &str, target: &str) -> Option<usize> {
     let lower = line.to_ascii_lowercase();
     // Only a line that starts as a rung: `[`, `{` or `--`. A `]` inside a Structured Text
     // statement (`y := tab[1] * (x);`) is an array index, not a contact.
-    let head = lower.trim_start();
-    if !(head.starts_with('[') || head.starts_with('{') || head.starts_with("--")) {
+    let mut head = lower.trim_start();
+    // A one-line rung: `RUNG "Main contactor" [running] -- (k_main);`. Take the header off.
+    if head.starts_with("rung") {
+        head = match head.rfind('"') {
+            Some(q) if head.matches('"').count() >= 2 => head[q + 1..].trim_start(),
+            _ => head["rung".len()..].trim_start(),
+        };
+    }
+    if !(head.starts_with('[')
+        || head.starts_with('{')
+        || head.starts_with('|')
+        || head.starts_with("--"))
+    {
         return None;
     }
+    let lower = head.to_owned();
     // A rung line has contacts `[..]` or `{..}` or dashes; the coils stand after the first of
     // them. (Several coils may follow one another, with or without dashes.)
     let from_contact = lower.find([']', '}']).map(|p| p + 1);
@@ -222,10 +289,11 @@ fn do_word(text: &str) -> Option<usize> {
 /// The statements of `source` that write `name`, with the value of each operand in `rt` now.
 /// Empty when the program text has none.
 pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
-    let lines: Vec<String> = source.lines().map(strip).collect();
+    let lines: Vec<String> = strip_comments(source).lines().map(strip).collect();
     let target = name.to_ascii_lowercase();
     let mut out = Vec::new();
     let mut in_var = false;
+    let mut in_unit = false;
     let mut i = 0;
     while i < lines.len() {
         let t = lines[i].trim();
@@ -241,6 +309,16 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
             ]
             .iter()
             .any(|k| upper.starts_with(k));
+        // The body of a function or a function block is another unit: a variable of the same name
+        // in it is not the program's.
+        if upper.starts_with("FUNCTION") {
+            in_unit = true;
+        }
+        if in_unit {
+            in_unit = !(upper.starts_with("END_FUNCTION"));
+            i += 1;
+            continue;
+        }
         if opens_var || in_var {
             in_var = !upper.contains("END_VAR");
             i += 1;
@@ -254,6 +332,14 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
                 let mut text = t[start..].to_owned();
                 // `FOR i := 1 TO 3 DO ...`: the statement of the loop variable ends at DO.
                 let is_for = t[..start].trim_end().to_ascii_lowercase().ends_with("for");
+                if is_for && k == last {
+                    // The DO may stand on a later line.
+                    while do_word(&text).is_none() && !text.contains(';') && i + 1 < lines.len() {
+                        i += 1;
+                        text.push(' ');
+                        text.push_str(lines[i].trim());
+                    }
+                }
                 if is_for && let Some(d) = do_word(&text) {
                     text.truncate(d);
                     text.push(';');

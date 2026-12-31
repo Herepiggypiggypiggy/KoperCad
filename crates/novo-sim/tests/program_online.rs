@@ -191,3 +191,87 @@ fn an_edge_contact_keeps_its_memory_when_the_contacts_are_the_same_and_the_reset
         r.summary()
     );
 }
+
+fn chart(initial: &str, second: &str) -> String {
+    format!(
+        "PROGRAM P\nVAR go AT %IX0.0 : BOOL; valve AT %QX0.0 : BOOL; END_VAR\nSFC \"Seq\"\n    INITIAL STEP {initial};\n    STEP {second};\n    ACTION {second}: valve := TRUE; END_ACTION\n    TRANSITION {initial} -> {second} WHEN go;\n    TRANSITION {second} -> {initial} WHEN NOT go;\nEND_SFC;\nEND_PROGRAM"
+    )
+}
+
+#[test]
+fn renaming_the_active_step_of_a_chart_restarts_it_instead_of_leaving_no_step_active() {
+    let mut c = ctrl(&chart("idle", "run"));
+    let mut on = IoImage::new();
+    on.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(true));
+    c.scan(&on);
+    c.scan(&on);
+    assert!(
+        c.runtime()
+            .output_bool(novo_sim::program::Address::parse("%QX0.0").unwrap()),
+        "the second step is active and drives the valve"
+    );
+    // The active step is renamed.
+    let r = c.online_change(Program::parse(&chart("idle", "working")).unwrap());
+    assert_eq!(r.charts_restarted, ["Seq"]);
+    assert!(r.summary().contains("chart restarted"), "{}", r.summary());
+    let mut off = IoImage::new();
+    off.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(false));
+    c.scan(&off);
+    c.scan(&off);
+    assert!(
+        !c.runtime()
+            .output_bool(novo_sim::program::Address::parse("%QX0.0").unwrap()),
+        "the chart is at its initial step, the valve is off"
+    );
+    c.scan(&on);
+    c.scan(&on);
+    assert!(
+        c.runtime()
+            .output_bool(novo_sim::program::Address::parse("%QX0.0").unwrap()),
+        "and it still runs"
+    );
+    // Renaming the initial step while another is active gives one active step, not two.
+    let mut c = ctrl(&chart("idle", "run"));
+    c.scan(&on);
+    c.scan(&on);
+    let r = c.online_change(Program::parse(&chart("start", "run")).unwrap());
+    assert_eq!(r.charts_restarted, ["Seq"]);
+    let active = ["start_X", "run_X"]
+        .iter()
+        .filter(|n| num(&c, n) != 0.0)
+        .count();
+    assert_eq!(active, 1, "one step active after the change");
+}
+
+#[test]
+fn a_chart_that_did_not_change_keeps_its_active_step() {
+    let mut c = ctrl(&chart("idle", "run"));
+    let mut on = IoImage::new();
+    on.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(true));
+    c.scan(&on);
+    c.scan(&on);
+    let r = c.online_change(
+        Program::parse(&chart("idle", "run").replace("valve := TRUE", "valve := go")).unwrap(),
+    );
+    assert!(r.charts_restarted.is_empty());
+    assert_eq!(num(&c, "run_X"), 1.0);
+}
+
+#[test]
+fn two_edge_contacts_swapped_are_not_the_same_contacts() {
+    let two = |first: &str, second: &str| {
+        format!(
+            "PROGRAM P\nVAR a AT %IX0.0 : BOOL; b AT %IX0.1 : BOOL; pa : BOOL; pb : BOOL; END_VAR\nRUNG \"one\"\n  {{ [P {first}] }} -- (pa);\nRUNG \"two\"\n  {{ [P {second}] }} -- (pb);\nEND_PROGRAM"
+        )
+    };
+    let mut c = ctrl(&two("a", "b"));
+    let mut io = IoImage::new();
+    io.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(true));
+    c.scan(&io);
+    c.scan(&io);
+    // The contacts' inputs swap places: the first rung now reads b, which is off.
+    let r = c.online_change(Program::parse(&two("b", "a")).unwrap());
+    let _ = r;
+    c.scan(&io);
+    assert_eq!(num(&c, "pb"), 0.0, "a held input gives no false edge");
+}

@@ -1,7 +1,8 @@
 //! "From I/O list" in the test bench: cases written from the drawn PLC channels. The cases only
 //! assert what holds for any sound program, so they are a starting point the user extends:
-//! every output is off after a cold start, and every digital input switched on and off runs without a fault
-//! without a runtime fault.
+//! every output the program does not set at start is off after a cold start (an output that starts
+//! on, such as a healthy lamp, needs its own case), and every digital input switched on and off
+//! runs without a runtime fault.
 
 use novo_plc::{ChannelType, IoRow};
 use novo_sim::program::Address;

@@ -284,7 +284,14 @@ impl Parser<'_> {
             ));
         }
         let _ = Field::Out(0);
+        let mut driven = Vec::new();
+        for a in &actions {
+            collect_outputs(&a.body, &self.vars, &mut driven);
+        }
+        driven.sort();
+        driven.dedup();
         self.charts.push(SfcChart {
+            driven,
             title,
             line: start_line,
             steps: steps
@@ -307,5 +314,35 @@ impl Parser<'_> {
                 .collect(),
         });
         Ok(())
+    }
+}
+
+/// The direct addresses that `body` assigns, by name or by address.
+fn collect_outputs(body: &[Stmt], vars: &[VarDecl], out: &mut Vec<crate::program::Address>) {
+    for st in body {
+        match &st.kind {
+            StmtKind::Assign(Target::Var(slot), _) => {
+                if let Some(a) = vars.get(*slot).and_then(|d| d.address) {
+                    out.push(a);
+                }
+            }
+            StmtKind::Assign(Target::Direct(a), _) => out.push(*a),
+            StmtKind::If(arms, other) => {
+                for (_, b) in arms {
+                    collect_outputs(b, vars, out);
+                }
+                collect_outputs(other, vars, out);
+            }
+            StmtKind::Case(_, arms, other) => {
+                for (_, b) in arms {
+                    collect_outputs(b, vars, out);
+                }
+                collect_outputs(other, vars, out);
+            }
+            StmtKind::For { body, .. } | StmtKind::While(_, body) | StmtKind::Repeat(body, _) => {
+                collect_outputs(body, vars, out);
+            }
+            _ => {}
+        }
     }
 }

@@ -292,3 +292,19 @@ fn drawn_cards_with_words_at_even_bytes_check_clean() {
     );
     assert!(has(&clash, Kind::SharedAddress), "{:?}", kinds(&clash));
 }
+
+#[test]
+fn the_cross_reference_lists_structure_fields() {
+    let src = "TYPE Tank : STRUCT level : REAL; limit : REAL; END_STRUCT END_TYPE\nPROGRAM P\nVAR tank : Tank; hi : BOOL; END_VAR\ntank.level := 1.0;\nhi := tank.level > tank.limit;\nEND_PROGRAM";
+    let p = novo_sim::program::Program::parse(src).unwrap();
+    let rows = novo_sim::program::check::references(&p);
+    let level = rows
+        .iter()
+        .find(|r| r.name == "tank.level")
+        .expect("field listed");
+    assert!(
+        !level.writes.is_empty() && !level.reads.is_empty(),
+        "{level:?}"
+    );
+    assert!(rows.iter().any(|r| r.name == "tank.limit"));
+}
