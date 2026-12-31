@@ -59,6 +59,20 @@ pub(in crate::app) fn on_page(project: &Project, problem: &Problem, page: Option
     if problem.page == Some(page) {
         return true;
     }
+    // A short is a matter of its whole net, and its message names every page of it.
+    if problem.kind == ProblemKind::PotentialConflict {
+        let netlist = project.netlist();
+        let on_net = |id: &AnyId| {
+            let AnyId::Wire(w) = *id else { return false };
+            project
+                .wire(w)
+                .and_then(|w| netlist.net_of(w.from))
+                .is_some_and(|net| netlist.pages_of_net(project, net).contains(&page))
+        };
+        if problem.at.iter().any(on_net) {
+            return true;
+        }
+    }
     // "Terminals N have no part" is marked on the strip's first symbol; N may be drawn
     // somewhere else, and that page lists it too.
     if bare_terminals(project, problem).any(|(p, _)| p == page) {
@@ -139,7 +153,15 @@ pub(in crate::app) fn page_heading(project: &Project, page: Option<PageId>) -> S
 pub(in crate::app) fn as_table<'a>(
     rows: impl Iterator<Item = (&'a str, &'a str, String)>,
 ) -> String {
-    let clean = |text: &str| text.replace(['\t', '\n', '\r'], " ");
+    let clean = |text: &str| {
+        let text = text.replace(['\t', '\n', '\r'], " ");
+        // A row starts with a tag, and a sheet reads "-K1" or "=A1" as a formula.
+        if novo_util::csv::needs_guard(&text) {
+            novo_util::csv::guard(&text, true)
+        } else {
+            text
+        }
+    };
     let mut out = String::from("Severity\tProblem\tPage\n");
     for (severity, message, page) in rows {
         out.push_str(&format!(
@@ -286,6 +308,15 @@ mod tests {
         assert_eq!(
             super::as_table(rows.into_iter()),
             "Severity\tProblem\tPage\nError\ta b c\tPage 1\n"
+        );
+    }
+
+    #[test]
+    fn a_tag_in_the_copied_list_is_not_read_as_a_formula_by_a_sheet() {
+        let rows = [("Warning", "-K1: A1 not connected", "=A1/2".to_owned())];
+        assert_eq!(
+            super::as_table(rows.into_iter()),
+            "Severity\tProblem\tPage\nWarning\t=\"-K1: A1 not connected\"\t=\"=A1/2\"\n"
         );
     }
 

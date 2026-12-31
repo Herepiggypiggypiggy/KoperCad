@@ -624,6 +624,7 @@ impl NovoApp {
                         .backend
                         .document()
                         .and_then(|d| novo_checks::quick_fix(d.project(), p));
+                    let rested = self.repairs_rested();
                     let outer = ui.horizontal_top(|ui| {
                         if triangle {
                             row_triangle(
@@ -639,7 +640,10 @@ impl NovoApp {
                             let row = ui.selectable_label(false, text);
                             // One click, one undo step, for the problems with one answer.
                             let fixed = fix.as_ref().is_some_and(|fix| {
-                                let button = ui.small_button(fix.label.as_str());
+                                let button = ui.add_enabled(
+                                    rested,
+                                    egui::Button::new(fix.label.as_str()).small(),
+                                );
                                 match &fix.note {
                                     Some(note) => button.on_hover_text(note.as_str()),
                                     None => button,
@@ -1285,8 +1289,20 @@ impl NovoApp {
         }
     }
 
+    /// Whether the last repair is long enough ago: the rows move up after one, and the second
+    /// press of a double click would repair the row that arrives under the pointer.
+    pub(super) fn repairs_rested(&self) -> bool {
+        self.wb
+            .issue_ui
+            .repaired_at
+            .is_none_or(|at| at.elapsed() >= std::time::Duration::from_millis(600))
+    }
+
     /// Runs the one-click repair of problem `index` as one undo step.
     pub(super) fn fix_problem(&mut self, index: usize) {
+        if !self.repairs_rested() {
+            return;
+        }
         let Some(problem) = self.shown_problems().get(index).cloned() else {
             return;
         };
@@ -1298,10 +1314,13 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
-            Some(Ok(_)) => self.message(
-                Level::Info,
-                format!("Repaired with \"{}\". Undo takes it back.", fix.label),
-            ),
+            Some(Ok(_)) => {
+                self.wb.issue_ui.repaired_at = Some(std::time::Instant::now());
+                self.message(
+                    Level::Info,
+                    format!("Repaired with \"{}\". Undo takes it back.", fix.label),
+                );
+            }
             Some(Err(e)) => self.message(
                 Level::Error,
                 format!("The repair \"{}\" failed: {e}", fix.label),
@@ -1441,16 +1460,6 @@ impl NovoApp {
             self.wb.issue_ui.walked = Some(walked);
             self.wb.issue_ui.at = None;
         }
-        // With one plate's problems shown, its rows are the list.
-        if self.wb.issue_ui.plate_only.is_some() {
-            let flags = self.listed_flags();
-            if !flags.is_empty() {
-                let at = self.next_row(flags.len(), forward);
-                self.message(Level::Info, flag_text(&flags[at]));
-                self.locate_on_plate(&flags[at]);
-                return;
-            }
-        }
         // F8 walks what the list shows, in its order.
         let narrowed = self.wb.issue_ui.this_page
             || self.wb.issue_ui.plate_only.is_some()
@@ -1463,12 +1472,15 @@ impl NovoApp {
             .filter(|(_, _, p)| jumpable(p))
             .map(|(_, i, _)| i)
             .collect();
-        // Nothing of the drawing is shown with one plate's problems.
-        let n = if self.wb.issue_ui.plate_only.is_some() {
+        // The drawing's rows, then the Cabinet's. Nothing of the drawing is shown with one
+        // plate's problems.
+        let drawing = if self.wb.issue_ui.plate_only.is_some() {
             0
         } else {
             order.len()
         };
+        let flags = self.listed_flags();
+        let n = drawing + flags.len();
         if n == 0 {
             // With the checks off nothing was looked at, so "No problems" would be a claim.
             self.message(
@@ -1490,13 +1502,28 @@ impl NovoApp {
             return;
         }
         let at = self.next_row(n, forward);
-        self.go_problem(order[at]);
+        if at < drawing {
+            self.go_problem(order[at]);
+        } else {
+            let flag = &flags[at - drawing];
+            self.message(Level::Info, flag_text(flag));
+            self.locate_on_plate(flag);
+        }
     }
 
     /// Opens the Problems list at the row of problem `index` and flashes it,
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        // A search, This page, a plate or a chip can hide the very row asked for.
+        let listed = self.listed_problems().1.iter().any(|r| r.1 == index);
+        if !listed || self.wb.issue_ui.plate_only.is_some() {
+            let ui = &mut self.wb.issue_ui;
+            ui.search.clear();
+            ui.this_page = false;
+            ui.plate_only = None;
+            ui.filter = [true; 3];
+        }
         self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self

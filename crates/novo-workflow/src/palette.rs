@@ -834,8 +834,8 @@ fn child_rows(
     }
 }
 
-/// The parts devices carry, by maker, order number, type or description: Enter goes to the
-/// first device that carries the part, and the row names them all.
+/// The parts devices, terminals and cables carry, by maker, order number, type or
+/// description: Enter goes to the first that carries the part, and the row names them all.
 fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
     let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
     // One letter would list every part.
@@ -854,11 +854,28 @@ fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
         if !words.iter().all(|w| text.contains(w.as_str())) {
             continue;
         }
-        let devices: Vec<_> = project
+        let devices = project
             .devices()
             .filter(|d| d.parts.contains(&part.id))
-            .collect();
-        let Some(first) = devices.first() else {
+            .map(|d| (Target::Device(d.id), d.tag.to_string()));
+        let terminals = project.devices().flat_map(|strip| {
+            project
+                .terminals_of_strip(strip.id)
+                .into_iter()
+                .filter(|t| novo_terminals::terminal_part(project, t.id) == Some(part.id))
+                .map(|t| {
+                    (
+                        Target::Device(strip.id),
+                        format!("{}:{}", strip.tag, t.name),
+                    )
+                })
+        });
+        let cables = project
+            .cables()
+            .filter(|c| c.part == Some(part.id))
+            .map(|c| (Target::Cable(c.id), c.tag.to_string()));
+        let carriers: Vec<(Target, String)> = devices.chain(terminals).chain(cables).collect();
+        let Some((target, _)) = carriers.first() else {
             continue;
         };
         // Typed words that are only in the maker's name or the description (`contact` in
@@ -866,18 +883,19 @@ fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
         // below the symbols and commands they may name. A number asks for it.
         let numbers = format!("{} {}", part.order_number, part.type_number).to_lowercase();
         let by_number = words.iter().any(|w| numbers.contains(w.as_str()));
-        let tags: Vec<String> = devices.iter().take(8).map(|d| d.tag.to_string()).collect();
-        let more = devices.len().saturating_sub(tags.len());
+        let tags: Vec<&str> = carriers.iter().take(8).map(|c| c.1.as_str()).collect();
+        let more = carriers.len().saturating_sub(tags.len());
         let more = if more > 0 {
             format!(" and {more} more")
         } else {
             String::new()
         };
         rows.push(Row {
-            target: Target::Device(first.id),
+            target: target.clone(),
             kind: Kind::Device,
             label: format!("{} {}", part.manufacturer, part.order_number),
-            detail: join_detail(&part.description, &format!("{}{more}", tags.join(" "))),
+            // The tags come first: the end of a long row is cut off.
+            detail: join_detail(&format!("{}{more}", tags.join(" ")), &part.description),
             group: "",
             completion: None,
             shortcut: None,

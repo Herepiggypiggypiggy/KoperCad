@@ -708,3 +708,55 @@ fn f8_starts_again_after_one_plates_rows_and_names_an_empty_plate_as_narrowed() 
     d.app.wb.issue_ui.plate_only = None;
     assert_eq!(f8(&mut d), Some(0), "not on to row 3");
 }
+
+#[test]
+fn a_search_that_leaves_only_cabinet_rows_steps_to_them() {
+    let (_dir, mut d) = with_coils(6);
+    let draft = novo_flags::FlagDraft {
+        severity: novo_flags::Severity::Red,
+        unchecked: false,
+        source: novo_flags::Source::Layout,
+        rule: "door".to_owned(),
+        anchors: vec![novo_flags::Anchor::Project],
+        title: "Door hits".to_owned(),
+        detail: novo_flags::Detail::new(["too hot".to_owned()]),
+        actions: Vec::new(),
+        waiver_key: None,
+        life: novo_flags::Life::Live,
+    };
+    d.app
+        .wb
+        .flags
+        .store
+        .replace_source(&novo_flags::Source::Layout, vec![draft]);
+    d.app.wb.issue_ui.search = "door".into();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "check.next_problem", None);
+    let shown = settle(&mut d);
+    assert!(!shown.has("No problem in what"), "{:?}", shown.texts);
+}
+
+#[test]
+fn show_in_list_clears_the_search_that_hides_the_row() {
+    let (_dir, mut d) = with_coils(6);
+    d.app.wb.issue_ui.search = "nothing like it".into();
+    d.app.wb.issue_ui.filter = [false; 3];
+    d.app.show_in_problem_list(0);
+    assert!(d.app.wb.issue_ui.search.is_empty());
+    assert_eq!(d.app.wb.issue_ui.filter, [true; 3]);
+    // A row the search already shows keeps it.
+    d.app.wb.issue_ui.search = "K".into();
+    d.app.show_in_problem_list(0);
+    assert_eq!(d.app.wb.issue_ui.search, "K");
+}
+
+#[test]
+fn a_repair_rests_before_the_next_one() {
+    let (_dir, mut d) = new_project();
+    assert!(d.app.repairs_rested());
+    d.app.wb.issue_ui.repaired_at = Some(std::time::Instant::now());
+    assert!(!d.app.repairs_rested());
+    d.app.wb.issue_ui.repaired_at =
+        std::time::Instant::now().checked_sub(std::time::Duration::from_secs(1));
+    assert!(d.app.repairs_rested());
+}

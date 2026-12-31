@@ -10,6 +10,8 @@ pub(crate) struct IssueState {
     pub(in crate::app) copy_asked: bool,
     /// When the list was last copied: the button says so for a moment.
     pub(in crate::app) copied_at: Option<std::time::Instant>,
+    /// When the last one-click repair ran.
+    pub(in crate::app) repaired_at: Option<std::time::Instant>,
     /// For each shown problem, whether it stands on the "This page" page.
     pub(in crate::app) here: Option<(HereKey, Vec<bool>)>,
     /// Design-check results for one project revision.
@@ -86,6 +88,7 @@ impl Default for IssueState {
             copy_asked: false,
             here: None,
             copied_at: None,
+            repaired_at: None,
             problems: None,
             waived: None,
             check_job: None,

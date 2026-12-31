@@ -1,4 +1,4 @@
-@title This page drops the other page's problems
+@title This page keeps the problems that name the page, and drops the others
 @area Problems
 @sizes 1366x768 1920x1080
 open qa/fixtures/cooling-tower-shorts.novo
@@ -10,6 +10,7 @@ shot all-pages
 click_text "This page"
 wait 10
 expect "Protective earth pin of -T1"
-expect_not "pages 2, 1a"
+# The short names page 1a, so it stays on that page.
+expect "pages 2, 1a"
 shot this-page
 check_layout

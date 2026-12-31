@@ -1,14 +1,19 @@
 //! One-click repairs for the problems that have only one sensible answer.
 
-use novo_core::{AnyId, Command, DeviceId, Project, SymbolRole};
+use novo_core::{AnyId, Command, DeviceId, Endpoint, Project, SymbolRole};
 
 use crate::{PinFix, Problem, ProblemKind, pin_fix};
 
 /// The repair of `problem`, or `None` when choosing it takes a person. One undo step.
 pub fn quick_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
+    // The list can be older than the drawing: nothing is repaired around a thing that is gone.
+    let wire_gone = |id: &AnyId| matches!(*id, AnyId::Wire(w) if project.wire(w).is_none());
+    if problem.at.iter().any(wire_gone) {
+        return None;
+    }
     match problem.kind {
         ProblemKind::PinNames | ProblemKind::Plc => pin_fix(project, problem),
-        ProblemKind::ZeroLengthWire => remove(&problem.at, "Delete the empty wire"),
+        ProblemKind::ZeroLengthWire => remove_empty_wire(project, &problem.at),
         ProblemKind::RedundantWire => remove_extra_wire(project, &problem.at),
         ProblemKind::DanglingJunction => remove(&problem.at, "Delete the junction"),
         ProblemKind::DuplicateTag => retag(project, problem),
@@ -19,6 +24,41 @@ pub fn quick_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
 fn remove(ids: &[AnyId], label: &str) -> Option<PinFix> {
     let commands: Vec<Command> = ids.iter().map(|&id| Command::Remove { id }).collect();
     batch(label.to_owned(), commands, None)
+}
+
+/// A wire of no length can still be the connection (a pin to a junction on it), so it goes
+/// only when other wires keep its ends joined, or one end leads nowhere else.
+fn remove_empty_wire(project: &Project, at: &[AnyId]) -> Option<PinFix> {
+    let [AnyId::Wire(id)] = at else {
+        return None;
+    };
+    let wire = project.wire(*id)?;
+    let others = || project.wires().filter(|w| w.id != *id);
+    let leads_nowhere = |end: Endpoint| {
+        matches!(end, Endpoint::Free { .. })
+            || (matches!(end, Endpoint::Junction { .. })
+                && !others().any(|w| w.ends().contains(&end)))
+    };
+    let mut seen = vec![wire.from];
+    let mut next = 0;
+    while next < seen.len() {
+        let here = seen[next];
+        next += 1;
+        for w in others() {
+            if w.ends().contains(&here) {
+                for end in w.ends() {
+                    if !seen.contains(&end) {
+                        seen.push(end);
+                    }
+                }
+            }
+        }
+    }
+    let kept = seen.contains(&wire.to) || leads_nowhere(wire.from) || leads_nowhere(wire.to);
+    if !kept {
+        return None;
+    }
+    remove(at, "Delete the empty wire")
 }
 
 /// Two wires between the same pins: the one that says less goes, the second when neither says
@@ -89,6 +129,23 @@ fn retag(project: &Project, problem: &Problem) -> Option<PinFix> {
     if devices.iter().any(loose_contact) {
         return None;
     }
+    // Repaired since the list was made: the tags differ now, and renumbering again would
+    // change a device that is already unique.
+    let tags: Vec<String> = devices
+        .iter()
+        .filter_map(|&d| project.device(d))
+        .map(|d| d.tag.to_string())
+        .collect();
+    if tags.len() != devices.len() || tags.windows(2).any(|w| w[0] != w[1]) {
+        return None;
+    }
+    // A cable under the same tag keeps the error after the devices are apart: a person's choice.
+    if project
+        .cables()
+        .any(|c| tags.first().is_some_and(|t| c.tag.to_string() == *t))
+    {
+        return None;
+    }
     let mut commands = Vec::new();
     let mut names = Vec::new();
     for (taken, &id) in (0..).zip(devices.iter().skip(1)) {
@@ -111,19 +168,33 @@ fn retag(project: &Project, problem: &Problem) -> Option<PinFix> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_core::WireId;
 
-    fn removed(wires: &[u64]) -> Vec<AnyId> {
-        let at = wires.iter().map(|&n| AnyId::Wire(WireId(n))).collect();
+    /// Which of `n` bare wires between the same two junctions the repair removes.
+    fn removed(n: usize) -> Vec<usize> {
+        let mut project = Project::default();
+        let wires = project
+            .transact("wires", |tx| {
+                let page = tx.add_page("1")?;
+                let a = tx.add_junction(page, novo_core::Point::new(0.0, 0.0))?;
+                let b = tx.add_junction(page, novo_core::Point::new(10.0, 0.0))?;
+                (0..n)
+                    .map(|_| tx.connect(a, b))
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .unwrap()
+            .0;
+        let at = wires.iter().map(|&w| AnyId::Wire(w)).collect();
         let problem = Problem::new(ProblemKind::RedundantWire, at, "x".into());
-        let fix = quick_fix(&Project::default(), &problem).expect("a repair");
+        let fix = quick_fix(&project, &problem).expect("a repair");
         let Command::Batch { commands, .. } = fix.command else {
             panic!("one undo step");
         };
         commands
             .into_iter()
             .map(|c| match c {
-                Command::Remove { id } => id,
+                Command::Remove { id: AnyId::Wire(w) } => {
+                    wires.iter().position(|&x| x == w).unwrap()
+                }
                 other => panic!("{other:?}"),
             })
             .collect()
@@ -131,8 +202,8 @@ mod tests {
 
     #[test]
     fn a_redundant_wire_repair_keeps_the_first_of_two_and_removes_a_lone_one() {
-        assert_eq!(removed(&[1, 2]), [AnyId::Wire(WireId(2))]);
-        assert_eq!(removed(&[1]), [AnyId::Wire(WireId(1))]);
+        assert_eq!(removed(2), [1]);
+        assert_eq!(removed(1), [0]);
     }
 
     #[test]
@@ -171,5 +242,56 @@ mod tests {
         );
         number(&mut project, wires[0], "18");
         assert_eq!(gone(&project), None);
+    }
+
+    #[test]
+    fn a_renumbering_already_done_is_not_done_again() {
+        let mut project = Project::default();
+        let ((a, b), _) = project
+            .transact("devices", |tx| {
+                let a = tx.add_device(novo_core::DeviceTag::product("K1"), "")?;
+                let b = tx.add_device(novo_core::DeviceTag::product("K1"), "")?;
+                Ok((a, b))
+            })
+            .unwrap();
+        let at = vec![AnyId::Device(a), AnyId::Device(b)];
+        let problem = Problem::new(ProblemKind::DuplicateTag, at, "x".into());
+        assert!(quick_fix(&project, &problem).is_some());
+        project
+            .transact("renumber", |tx| {
+                tx.update::<novo_core::Device>(b, |d| d.tag = novo_core::DeviceTag::product("K2"))
+            })
+            .unwrap();
+        assert!(quick_fix(&project, &problem).is_none());
+    }
+
+    #[test]
+    fn an_empty_wire_that_is_the_connection_is_not_offered() {
+        let mut project = Project::default();
+        let ((tie, other), _) = project
+            .transact("wires", |tx| {
+                let page = tx.add_page("1")?;
+                let at = novo_core::Point::new(0.0, 0.0);
+                let a = tx.add_junction(page, at)?;
+                let b = tx.add_junction(page, at)?;
+                let c = tx.add_junction(page, novo_core::Point::new(10.0, 0.0))?;
+                let d = tx.add_junction(page, novo_core::Point::new(-10.0, 0.0))?;
+                tx.connect(d, a)?;
+                Ok((tx.connect(a, b)?, tx.connect(b, c)?))
+            })
+            .unwrap();
+        let offered = |project: &Project, wire| {
+            let problem = Problem::new(
+                ProblemKind::ZeroLengthWire,
+                vec![AnyId::Wire(wire)],
+                "x".into(),
+            );
+            quick_fix(project, &problem).is_some()
+        };
+        assert!(!offered(&project, tie), "it joins the two wires");
+        // With nothing beyond one end it joins nothing and may go.
+        project.transact("cut", |tx| tx.remove(other)).unwrap();
+        assert!(offered(&project, tie));
+        assert!(!offered(&project, other), "a wire that is gone");
     }
 }

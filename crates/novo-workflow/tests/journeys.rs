@@ -1078,6 +1078,34 @@ fn a_part_number_finds_the_devices_that_carry_the_part() {
 }
 
 #[test]
+fn a_part_number_finds_terminals_and_cables_too() {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).unwrap();
+    let terminal = doc
+        .project()
+        .devices()
+        .find_map(|d| doc.project().terminals_of_strip(d.id).first().map(|t| t.id))
+        .expect("a terminal");
+    let cable = doc.project().cables().next().expect("a cable").id;
+    doc.transact("parts", |tx| {
+        let block = tx.add_part("Acme", "TB-3044")?;
+        let lead = tx.add_part("Acme", "CB-1119")?;
+        tx.update::<novo_core::Terminal>(terminal, |t| t.part = Some(block))?;
+        tx.update::<novo_core::Cable>(cable, |c| c.part = Some(lead))
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    for label in ["Acme TB-3044", "Acme CB-1119"] {
+        let query = label.split(' ').nth(1).unwrap();
+        let rows = palette.search(query, &src);
+        assert!(rows.iter().any(|r| r.label == label), "{query}: {rows:?}");
+    }
+}
+
+#[test]
 fn a_part_row_names_up_to_eight_devices_and_ranks_by_the_words_typed() {
     let mut doc = Document::default();
     doc.transact("parts", |tx| {
