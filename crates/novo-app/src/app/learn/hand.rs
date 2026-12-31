@@ -296,7 +296,16 @@ impl NovoApp {
                         SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
                         SolveOp::ListRow(l) => self
                             .learn_row_rect(&l.list_row.list, &l.list_row.row)
-                            .map(|r| (r.center(), None)),
+                            .map(|r| (r.center(), None))
+                            // The press on the card closed the menu the row is in: open it
+                            // again from the control that carries the list's name.
+                            .or_else(|| {
+                                let menu = &l.list_row.list;
+                                (hand.frames > SETTLE && !hand.opened.contains(menu))
+                                    .then(|| self.learn_anchor(menu))
+                                    .flatten()
+                                    .map(|r| (r.center(), Some(menu.clone())))
+                            }),
                         _ => self.hand_target(ctx, &op).map(|pos| (pos, None)),
                     };
                     let Some((pos, opener)) = target else {
