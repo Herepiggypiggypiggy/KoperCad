@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-iolink-ports"
+name = "IO-Link port check"
+description = "Cable length and cross section, supply current and voltage at the device for every IO-Link port (estimate)."
+verb = "IO-Link port check"
+wizard = "check-iolink-ports"
+keywords = ["io-link", "iolink", "port", "sensor", "actuator", "voltage drop"]

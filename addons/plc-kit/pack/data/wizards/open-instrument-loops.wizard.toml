@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "open-instrument-loops"
+title = "Instrument loops"
+generator = "generate.plc_loops"
+submit = "Open the loop list"
+help = "Opens a window with every instrument loop of the open project. What you change there is kept in the project and used by the alarm list, junction box and loop check tools."

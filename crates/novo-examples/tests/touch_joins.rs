@@ -249,6 +249,8 @@ fn no_generator_wires_parts_that_overlap() {
         source: String::new(),
         accuracy_pct: None,
         tx_min_v: None,
+        hart: false,
+        scaling: Default::default(),
     })
     .collect();
     let instruments = list.project().expect("instruments");

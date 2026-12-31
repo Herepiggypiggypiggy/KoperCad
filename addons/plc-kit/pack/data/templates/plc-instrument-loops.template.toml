@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-instrument-loops"
+name = "Instrument loops"
+description = "All instrument loops of the project in one list: range, signal, cable, junction box, alarms and trips, with what is wrong or missing next to each loop."
+verb = "Instrument loops"
+wizard = "open-instrument-loops"
+keywords = ["instrument", "index", "loop", "transmitter", "alarm", "trip", "4-20 ma"]

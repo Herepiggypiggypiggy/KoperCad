@@ -1,0 +1,4 @@
+# Tests that back the numbers this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_instruments_tests.rs::hart_and_barrier_lesson_quotes_the_loop_figures",
+]

@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-valve-outputs"
+name = "Valve output check"
+description = "Analog outputs to valve positioners: load on the output, raw values and what the valve does without a signal, added as list pages."
+verb = "Valve output check"
+wizard = "check-valve-outputs"
+keywords = ["analog output", "positioner", "valve", "split range", "fail safe"]

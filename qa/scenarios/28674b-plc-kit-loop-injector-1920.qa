@@ -1,0 +1,21 @@
+@title (1920x1080) PLC kit loop injector: the window shows raw value, program value and state, and a broken wire is named
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Loop injector
+wait 8
+key Enter
+wait 10
+click_text "Open the injector"
+wait 10
+expect "Program value"
+shot middle
+click_text "Broken wire"
+wait 6
+expect "none (fault)"
+shot broken

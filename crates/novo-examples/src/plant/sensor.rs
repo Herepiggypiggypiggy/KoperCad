@@ -99,7 +99,7 @@ impl Transmitter {
 
 /// Raw count of a 4-20 mA input card, S7-style: 4 mA = 0, 20 mA = 27648, linear in between;
 /// down to 1.185 mA reads as a negative count, below that the card reports underflow
-/// (-32768, what a broken wire gives), above 22.96 mA overflow (32767).
+/// (-32768, what a broken wire gives), above 22.81 mA overflow (32767).
 ///
 /// Estimate: this is the usual convention of Siemens analog input modules, not read from a
 /// datasheet for a specific module (the module rows carry the sourced figures).

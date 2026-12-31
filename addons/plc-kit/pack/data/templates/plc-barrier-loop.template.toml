@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-barrier-loop"
+name = "Ex barrier loop check"
+description = "Voltage left behind a zener barrier and the entity figures of barrier, cable and transmitter (a calculation aid, not an assessment)."
+verb = "Ex barrier loop check"
+wizard = "check-barrier-loop"
+keywords = ["barrier", "zener", "intrinsic safety", "atex", "ex", "entity", "transmitter"]

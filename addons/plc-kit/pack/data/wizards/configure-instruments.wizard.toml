@@ -15,7 +15,7 @@ param = "instruments"
 min_rows = 1
 max_rows = 32
 section = "Instruments"
-help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit."
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, HART."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "service", label = "Service", kind = "text" },
@@ -28,6 +28,7 @@ columns = [
   { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
   { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
   { id = "unit", label = "Unit", kind = "text" },
+  { id = "hart", label = "HART", kind = "toggle" },
 ]
 
 [[field]]
@@ -46,6 +47,26 @@ columns = [
   { id = "source", label = "Data sheet", kind = "text" },
   { id = "accuracy_pct", label = "Acc. %", kind = "number", min = 0, max = 20, default = 0 },
   { id = "tx_min_v", label = "Min V", kind = "number", min = 0, max = 30, default = 0 },
+]
+
+[[field]]
+id = "scaling"
+label = "Scaling and alarms"
+kind = "table"
+param = "scaling"
+min_rows = 0
+max_rows = 32
+section = "Scaling"
+help = "Optional, matched by tag: sensor limits, the range the program scales with, the normal value and alarms. Leave a cell empty when it is not known."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "sensor_low", label = "Sensor low", kind = "text" },
+  { id = "sensor_high", label = "Sensor high", kind = "text" },
+  { id = "plc_low", label = "Program low", kind = "text" },
+  { id = "plc_high", label = "Program high", kind = "text" },
+  { id = "normal", label = "Normal value", kind = "text" },
+  { id = "alarm_low", label = "Alarm low", kind = "text" },
+  { id = "alarm_high", label = "Alarm high", kind = "text" },
 ]
 
 [[field]]

@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-loop-checks"
+name = "Loop check sheets"
+description = "A commissioning sheet per instrument: what to apply, what to read, setpoint tests and the wire break test."
+verb = "Loop check sheets"
+wizard = "make-loop-checks"
+keywords = ["loop check", "commissioning", "test sheet", "fat", "sat", "checkout"]

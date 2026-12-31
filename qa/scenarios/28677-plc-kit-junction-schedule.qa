@@ -1,0 +1,46 @@
+@title PLC kit junction box schedule: instruments get pairs and terminals and the schedule becomes a page
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Junction box schedule
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+shot first-paste
+click 1100 412
+text JB1;90;0.75
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot box-added
+click 968 598
+wait 4
+click 1100 639
+text PT101;JB1;ma;2;10
+key Enter
+text TT102;JB1;rtd;3;15
+wait 2
+shot instruments-pasted
+scroll 1100 400 -600
+wait 4
+click_text "Add pasted rows" #2
+wait 4
+shot added
+click_text "Make the schedule"
+wait 20
+expect "multipair"
+shot report
+key Escape
+wait 6
+key PageUp
+wait 6
+key PageUp
+wait 6
+shot first-page

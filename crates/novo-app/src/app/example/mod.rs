@@ -594,7 +594,7 @@ impl NovoApp {
     pub(in crate::app) fn new_plc_instruments(
         &mut self,
         list: &novo_examples::analog::InstrumentList,
-    ) {
+    ) -> bool {
         let built = list
             .project()
             .and_then(|p| Ok((list.report()?, list.csv()?, p.build_spec()?)));
@@ -605,10 +605,10 @@ impl NovoApp {
                     Level::Error,
                     format!("The instruments could not be drawn: {e}"),
                 );
-                return;
+                return false;
             }
         };
-        self.open_built(
+        let opened = self.open_built(
             &list.name,
             |doc| {
                 novo_examples::build::build_spec(doc, &spec)
@@ -621,6 +621,9 @@ impl NovoApp {
             "New project with your instrument list, data sheets and loop diagrams. Figures without a data sheet are estimates.",
             false,
         );
+        if !opened {
+            return false;
+        }
         let (kept_report, kept_csv) = (report.clone(), csv.clone());
         self.edit_project("Instrument list", |tx| {
             novo_checks::standards::set_info_property(
@@ -636,6 +639,7 @@ impl NovoApp {
         });
         self.wb.addons.sizing_title = Some("Instrument list");
         self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+        true
     }
 
     /// File > Templates and examples > Pump station / Motor control centre.

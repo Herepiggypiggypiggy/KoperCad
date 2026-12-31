@@ -1,0 +1,33 @@
+@title PLC kit valve output check: a fail position against the process is named and the list becomes a page
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Valve output check
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+shot first-paste
+click 1100 385
+text FV101;ma;10;0;100;0.75;open;close;zero;0;100
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot row-added
+click_text "Check the outputs"
+wait 20
+expect "outputs"
+shot report
+key Escape
+wait 6
+key PageUp
+wait 6
+key PageUp
+wait 6
+shot first-page

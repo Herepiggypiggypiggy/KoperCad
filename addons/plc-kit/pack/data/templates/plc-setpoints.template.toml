@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-setpoints"
+name = "Alarm and trip list"
+description = "Every alarm and trip setpoint with its raw value, reset point and checks, added as list pages to your project."
+verb = "Alarm and trip list"
+wizard = "check-setpoints"
+keywords = ["alarm", "trip", "setpoint", "hysteresis", "interlock", "raw value"]

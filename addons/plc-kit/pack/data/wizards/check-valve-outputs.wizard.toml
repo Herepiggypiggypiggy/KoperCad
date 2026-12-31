@@ -1,0 +1,57 @@
+format = 1
+
+[wizard]
+id = "check-valve-outputs"
+title = "Valve output check"
+generator = "generate.plc_valve_outputs"
+submit = "Check the outputs"
+help = "Checks every analog output to a positioner: load, raw values, split range and whether the valve goes where the process needs it when the signal is lost or the CPU stops. Figures not from a data sheet are estimates."
+
+[[field]]
+id = "max_load_ohm"
+label = "Highest load"
+kind = "number"
+param = "max_load_ohm"
+section = "Output card"
+unit = "Ω"
+min = 50
+max = 2000
+step = 10
+default = 500
+help = "Of a current output; 500 is an estimate, take the card's manual."
+
+[[field]]
+id = "min_load_ohm"
+label = "Lowest load"
+kind = "number"
+param = "min_load_ohm"
+section = "Output card"
+unit = "Ω"
+min = 100
+max = 100000
+step = 100
+default = 1000
+help = "Of a voltage output; an estimate."
+
+[[field]]
+id = "valves"
+label = "Valves"
+kind = "table"
+param = "valves"
+min_rows = 1
+max_rows = 64
+section = "Valves"
+help = "Signal ma or v. Fail and Wanted: close, open or stay. On stop: zero, hold or a percentage. Range is the part of the command the valve strokes over."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "signal", label = "Signal", kind = "text" },
+  { id = "pos_v", label = "V at 20mA", kind = "number", min = 0, max = 30, default = 10 },
+  { id = "pos_ohm", label = "Input Ω", kind = "number", min = 0, max = 1000000, default = 10000 },
+  { id = "cable_m", label = "Cable m", kind = "number", min = 0, max = 3000, default = 20 },
+  { id = "mm2", label = "mm2", kind = "number", min = 0.14, max = 6, default = 0.75 },
+  { id = "fail", label = "Fail", kind = "text" },
+  { id = "wanted", label = "Wanted", kind = "text" },
+  { id = "stop", label = "On stop", kind = "text" },
+  { id = "range_low", label = "From %", kind = "number", min = 0, max = 100, default = 0 },
+  { id = "range_high", label = "To %", kind = "number", min = 0, max = 100, default = 100 },
+]

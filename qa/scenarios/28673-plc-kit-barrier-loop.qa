@@ -1,0 +1,19 @@
+@title PLC kit Ex barrier loop check: voltage left behind a zener barrier, with the figures not entered reported as not checked
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Ex barrier loop check
+wait 8
+key Enter
+wait 10
+expect "Barrier"
+shot wizard
+click_text "Check the loop"
+wait 20
+expect "Not checked"
+shot report

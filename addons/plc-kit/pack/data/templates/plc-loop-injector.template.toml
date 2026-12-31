@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-loop-injector"
+name = "Loop injector"
+description = "Set the current or voltage of a loop and see what the input card and the program read: raw value, scaled value, wire break, overrange and alarms."
+verb = "Loop injector"
+wizard = "open-loop-injector"
+keywords = ["injector", "simulate", "signal", "loop check", "commissioning", "4-20 ma"]
