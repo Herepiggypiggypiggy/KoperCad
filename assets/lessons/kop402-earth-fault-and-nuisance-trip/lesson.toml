@@ -2,13 +2,13 @@
 # the lesson says only what the simulator shows. Fault 1 (planted on "call"): earth fault at -M1:U1, repaired by
 # picking the device -M1 (W38). At rest, with the contactor open, wires 3 and 4 and the motor terminal U1 are lit;
 # with the contactor in, every wire is lit and the leak no longer stands out; the leak current runs through the
-# rated overload relay -F2 of the example, which trips within moments of the start (claims_kop402_tests).
+# motor fuses -F1 of the example (gG 16 A), which blow at once on starting (claims_kop402_tests).
 # Fault 2 (planted on "trip-call"): -F2 tripped, repaired by picking -F2 (W38). The Tripped defect only opens the
-# relay. The Measure tool now reads an injected earth fault and the example's -F2 is rated, so its trip on the leak
-# current is modelled (PR 3121); the lesson still does not teach the readings.
+# relay. The Measure tool now reads an injected earth fault and the example's -F1 and -F2 are rated, so the
+# trip on the leak current is modelled (PR 3121); the lesson still does not teach the readings.
 format = 1
 id = "kop402-earth-fault-and-nuisance-trip"
-version = 1
+version = 3
 status = "ready"
 title = "A leak to earth and a trip with no reason"
 title_nl = "Een lek naar aarde en een trip zonder reden"
@@ -133,10 +133,10 @@ id = "hides"
 title = "Does it still show when the pump runs?"
 title_nl = "Zie je het nog als de pomp draait?"
 text = """
-Start the pump and the leak current also runs through the overload relay -F2: it trips within moments and the contactor falls, so the picture never settles while the pump runs. When is the best moment to look for such a fault?
+Start the pump and the leak current also runs through the motor fuses -F1: they blow at once, so the picture never settles while the pump runs. When is the best moment to look for such a fault?
 """
 text_nl = """
-Start de pomp en de lekstroom loopt ook door het overstroomrelais -F2: dat schakelt binnen enkele ogenblikken uit en het schakelrelais valt af, dus het beeld komt nooit tot rust zolang de pomp draait. Wanneer kijk je het best naar zo'n fout?
+Start de pomp en de lekstroom loopt ook door de motorzekeringen -F1: die branden meteen door, dus het beeld komt nooit tot rust zolang de pomp draait. Wanneer kijk je het best naar zo'n fout?
 """
 how = ["Pick the moment when this kind of fault shows."]
 how_nl = ["Kies het moment waarop dit soort fout zichtbaar is."]
@@ -155,8 +155,8 @@ options_nl = [
   "Altijd: het beeld is hetzelfde",
 ]
 answer = 0
-why = "A leak makes voltage appear where none belongs. While the pump runs every wire has voltage anyway, so the extra voltage hides, and this leak also trips the overload relay -F2 within moments of the start, so there is no steady picture to read. At rest the lit stretch stands out."
-why_nl = "Een lek laat spanning verschijnen waar die niet hoort. Terwijl de pomp draait staat er toch spanning op elke draad, dus de extra spanning verbergt zich, en dit lek laat het overstroomrelais -F2 kort na de start uitschakelen, dus er is geen stabiel beeld om te lezen. In rust valt het verlichte stuk op."
+why = "A leak makes voltage appear where none belongs. While the pump runs every wire has voltage anyway, so the extra voltage hides, and this leak also blows the motor fuses -F1 at once on starting, so there is no steady picture to read. At rest the lit stretch stands out."
+why_nl = "Een lek laat spanning verschijnen waar die niet hoort. Terwijl de pomp draait staat er toch spanning op elke draad, dus de extra spanning verbergt zich, en dit lek laat de motorzekeringen -F1 bij het starten meteen doorbranden, dus er is geen stabiel beeld om te lezen. In rust valt het verlichte stuk op."
 
 [[step]]
 id = "device"
@@ -201,18 +201,20 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you name the device that holds it.
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you name the device that holds it. If you started the pump, the card also lists **Tripped -F1**, and **-K1** is still pulled in: press stop **-S0** first, so new fuses cannot start the pump by themselves, then reset that too, after the fault.
 """
 text_nl = """
-**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat noemt dat hem draagt.
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat noemt dat hem draagt. Heb je de pomp gestart, dan toont de kaart ook **Tripped -F1** en is **-K1** nog aangetrokken: druk eerst op stop **-S0**, zodat nieuwe zekeringen de pomp niet vanzelf starten, en reset die dan ook, na de fout.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
   "In the Defects card type the tag of the faulty device in the field Faulty device and press Repair this device under it.",
+  "If the card lists Tripped -F1, hold the badge of **-S0** on the Control circuit page first, then press Reset next to it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
   "Typ in de Defects-kaart de tag van het defecte apparaat in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
+  "Staat Tripped -F1 op de kaart, houd dan eerst op de pagina Control circuit de badge van **-S0** ingedrukt en druk daarna op Reset ernaast.",
 ]
 hints = [
   "The card does not list the fault. Pick the device you named in the earlier step.",

@@ -348,6 +348,15 @@ fn is_fuse(project: &Project, device: DeviceId, cx: &Context<'_>) -> bool {
     }) && project.device(device).is_some()
 }
 
+fn is_overload_relay(device: DeviceId, cx: &Context<'_>) -> bool {
+    cx.by_device.get(&device).is_some_and(|symbols| {
+        symbols.iter().any(|s| {
+            let name = s.symbol.0.rsplit('/').next().unwrap_or_default();
+            name.starts_with("overload_relay")
+        })
+    })
+}
+
 fn circuit_entry(
     cx: &Context<'_>,
     netlist: &Netlist,
@@ -425,11 +434,12 @@ fn circuit_entry(
         trip.and_then(McbCurve::from_trip)
             .map(|curve| Characteristic::Mcb { curve, in_a: rated })
     };
+    let relay = is_overload_relay(device, cx);
     let icu = breaking_ka(project, device);
-    if icu.is_none() {
+    if icu.is_none() && !relay {
         missing.push("breaking capacity (kA) of the device or its part".to_owned());
     }
-    if characteristic.is_none() && trip.is_none() {
+    if characteristic.is_none() && trip.is_none() && !relay {
         missing.push("trip curve (B, C or D) of the device".to_owned());
     }
     let let_through = crate::calc_checks::device_let_through(project, device);
@@ -633,6 +643,21 @@ fn circuit_entry(
             notes,
         };
         let mut report = evaluate(network, network.root(), &design, tables);
+        if relay {
+            // Only overload and voltage drop are questions for a relay.
+            report.rows.retain(|r| {
+                !matches!(
+                    r.title,
+                    "Breaking capacity"
+                        | "Disconnection"
+                        | "Short-circuit (maximum)"
+                        | "Short-circuit (minimum)"
+                )
+            });
+            report.assumptions.push(
+                "an overload relay is no short-circuit or earth-fault protection: the fuse or breaker before it is judged for that".to_owned(),
+            );
+        }
         // A current the part cannot be set to is not a protection setting:
         // the overload check cannot pass on it.
         let unsettable = crate::checks::outside_setting_range(project, device);

@@ -318,22 +318,21 @@ fn an_earth_leak_lights_the_stretch_below_an_open_contactor_and_hides_when_the_p
     );
     rig.hold("-S1");
     let lit = rig.lit();
-    // The overload relay -F2 of the example is rated (4.8 A) and carries the fault current of the
-    // leaking phase through its heater, so it trips within moments of the start and the contactor
-    // falls: the leaking phase stays lit, the picture never settles with all three phases lit.
+    // The motor fuses -F1 (gG 16 A) carry the fault current of the leaking phase and blow at once,
+    // long before the overload relay could act: the picture never settles with all three phases lit.
     assert!(
         has(&lit, &["-M1:U1"]),
         "the leaking phase is lit once start is pressed: {lit:?}"
     );
     for _ in 0..5 {
-        if rig.d.app.learn_facts().tripped.contains("=A1+CAB-F2") {
+        if rig.d.app.learn_facts().tripped.contains("=A1+CAB-F1") {
             break;
         }
         rig.settle();
     }
     assert!(
-        rig.d.app.learn_facts().tripped.contains("=A1+CAB-F2"),
-        "the relay trips on the leak current"
+        rig.d.app.learn_facts().tripped.contains("=A1+CAB-F1"),
+        "the fuses blow on the leak current"
     );
     rig.release();
     rig.hold("-S0");
