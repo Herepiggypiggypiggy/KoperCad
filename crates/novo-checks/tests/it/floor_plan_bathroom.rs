@@ -267,7 +267,11 @@ fn each_kind_of_point_hears_the_rule_of_its_zone() {
         inside,
         "P1: zone 1, no switch in zone 1 (NEN 1010 701.512.102)",
     );
-    assert!(note_about("switch_single", beside, None).is_empty());
+    one(
+        "switch_single",
+        beside,
+        "P1: zone 2, in zone 2 the switch needs at least IPX4 (NEN 1010 701.512.2)",
+    );
     assert!(note_about("junction_box", inside, None).is_empty());
     // Outside the zones, and above them: nothing.
     assert!(note_about("socket", (57.0, 20.0), None).is_empty());

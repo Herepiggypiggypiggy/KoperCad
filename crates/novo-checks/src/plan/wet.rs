@@ -132,6 +132,9 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                     Some("in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)")
                 }
                 (_, Some(_), 1) => Some("no switch in zone 1 (NEN 1010 701.512.102)"),
+                (_, Some(_), _) => {
+                    Some("in zone 2 the switch needs at least IPX4 (NEN 1010 701.512.2)")
+                }
                 _ => None,
             };
             if let Some(what) = what {
