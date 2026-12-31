@@ -523,7 +523,15 @@ fn power_section(
             })
         });
         return if earth {
-            novo_checks::calc::pe::min_pe_section(mm2)
+            // Above 35 mm² Table 54.2 halves the phase: take the next section that exists.
+            novo_checks::calc::pe::min_pe_section(mm2).map(|least| {
+                novo_checks::calc::tables::TableSet::builtin()
+                    .sections()
+                    .iter()
+                    .copied()
+                    .find(|s| *s >= least)
+                    .unwrap_or(least)
+            })
         } else {
             Some(mm2)
         };
@@ -563,8 +571,9 @@ fn power_section(
                     | "motor_3ph"
                     | "motor_3ph_6"
                     | "switch_main_3p"
+                    | "switch_main_4p"
             ) && map.0.contains_key(&dev.symbol)
-                && is_power_pin(pin);
+                && (is_power_pin(pin) || dev.symbol.ends_with("_4p") && matches!(pin, "7" | "8"));
             if !power {
                 return Some(false);
             }
