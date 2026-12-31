@@ -10,8 +10,6 @@ alu-311-fix-it/analog-cable
 alu-311-fix-it/shield-one
 alu-311-fix-it/shield-two
 alu-311-hot-spots/open-worst
-alu-311-motor-cable/after
-alu-311-motor-cable/apply
 alu-311-motor-cable/preview
 alu-315-spec-sheet/export-spec
 alu-315-variants/export-variant
@@ -32,11 +30,11 @@ crane-hoist/estop-reset
 crane-hoist/limit
 cross-references/select-coil
 ctl-stop-wins/find
+emc-fix-it/on-the-plate
 fault-start-dead/find
 fault-wont-hold/find
 first-fault/find
 first-overload/find
-kop405-when-a-margin-is-the-product/back
 kop408-design-for-fault-finding/find
 kop409-cogs-device-model/select
 measure-dead/off
@@ -46,7 +44,6 @@ safety-estop-stop-categories/new
 safety-first-function/actuator
 safety-reset-in-the-window/new
 safety-risk-to-required-level/new
-standards-check/calculations
 tin-fault-earth-coil/run
 tin-fault-potentials/verify
 wire-numbers/preview
