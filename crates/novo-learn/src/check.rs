@@ -52,6 +52,8 @@ pub struct Facts {
     pub live: bool,
     /// Ids of the view layers on screen (see [`Check::Showing`]).
     pub showing: BTreeSet<String>,
+    /// The parameters of the macro last saved in this lesson, each `name=default`.
+    pub macro_parameters: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
     /// Tags of the devices whose program (cog) runs in the live view.
@@ -153,6 +155,9 @@ pub enum Check {
     /// only after the coil was seen on, this holds at once: for a step that says "make sure it
     /// is off" when it may be off already.
     CoilOff(String),
+    /// A macro's parameter was saved in this lesson with this name and default, written
+    /// `load=Pump`. A save of something else does not count.
+    MacroParameter(String),
     /// The device with this tag runs its program (cog) in the live view. A program that came with
     /// the project runs once the person has allowed it, also when that was in an earlier session.
     CogRuns(String),
@@ -509,6 +514,11 @@ impl Check {
                 .live_coils
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
+            Check::MacroParameter(want) => cx
+                .facts
+                .macro_parameters
+                .iter()
+                .any(|have| have.eq_ignore_ascii_case(want)),
             Check::CoilOff(tag) => {
                 cx.facts.live
                     && !cx
@@ -651,6 +661,7 @@ impl Check {
             Check::CogRuns(_)
             | Check::CoilOn(_)
             | Check::CoilOff(_)
+            | Check::MacroParameter(_)
             | Check::Lit(_)
             | Check::PoleClosed(_)
             | Check::Fault(_)
@@ -695,6 +706,7 @@ impl Check {
             | Check::Live(_)
             | Check::CoilOn(_)
             | Check::CoilOff(_)
+            | Check::MacroParameter(_)
             | Check::Lit(_)
             | Check::PoleClosed(_)
             | Check::Fault(_)
@@ -1714,6 +1726,7 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(!yes("{ macro_parameter = \"load=Pump\" }", &[]));
         assert!(yes("{ coil_off = \"-K2\" }", &[]));
         assert!(!yes("{ coil_off = \"-K1\" }", &[]));
         assert!(!check("{ coil_off = \"-K2\" }").has_negation());

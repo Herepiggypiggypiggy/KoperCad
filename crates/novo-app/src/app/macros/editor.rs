@@ -351,7 +351,15 @@ impl NovoApp {
         }
         ed.open = open && ed.open;
         if saved {
-            self.learn_signal("macro_parameters_saved");
+            let list = self
+                .wb
+                .macro_windows
+                .editor
+                .drafts
+                .iter()
+                .map(|d| format!("{}={}", d.name.trim(), d.default.trim()))
+                .collect();
+            self.learn.macro_parameters = list;
         }
     }
 }

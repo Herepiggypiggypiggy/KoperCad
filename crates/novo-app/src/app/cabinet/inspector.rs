@@ -421,10 +421,19 @@ fn show(
             }
             ui.add_space(6.0);
             widgets::field(ui, "Placed", &placed.to_string());
+            let top = ui.cursor().min;
             widgets::field(
                 ui,
                 "Plate used",
                 &format!("{:.0} %", (used_percent.max(0.0) + 0.0)),
+            );
+            // The number is on screen, for the lesson that asks to read it.
+            crate::app::cabinet::bar::note_rect(
+                ui.ctx(),
+                "cabinet.plate.open",
+                "Plate used",
+                egui::Rect::from_min_max(top, ui.min_rect().right_bottom()),
+                false,
             );
             if let Some(stock) = novo_layout::model::load(project, *structure)
                 .and_then(|l| l.enclosure)

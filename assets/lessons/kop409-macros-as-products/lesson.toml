@@ -179,7 +179,7 @@ hints = [
 hints_nl = [
   "De parameternaam heeft geen haken: load, niet {load}.",
 ]
-expect = { signal = "macro_parameters_saved" }
+expect = { macro_parameter = "load=Pump" }
 manual = "typing into the macro parameter editor, which the replay cannot do"
 
 [[step]]

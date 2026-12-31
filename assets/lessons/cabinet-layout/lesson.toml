@@ -238,15 +238,15 @@ solve = [ { cabinet = "accept" } ]
 
 [[step]]
 id = "read-rule"
-title = "Read the rule line"
-title_nl = "Lees de regelregel"
+title = "Read the place rule"
+title_nl = "Lees de plaatsingsregel"
 text = """
-Click one device and look in the inspector under {ui:cabinet.placement} (unfold it if it is closed; at 1366 x 768 scroll the inspector down). The rule is a short code-like line that starts with a device letter, such as "A K zone=middle rail=own class=signal".
-Read it as: a K device goes in the middle zone, on a rail of its own, and counts as a signal device.
+Click one device and look in the inspector under {ui:cabinet.placement} (unfold it if it is closed; at 1366 x 768 scroll the inspector down). **Place rule** is a sentence that starts with the device letters, such as "Devices with letter A, K go to the middle of the plate, on rails of their own."
+Read it as: a K device goes in the middle of the plate, on a rail of its own.
 """
 text_nl = """
-Klik één component aan en kijk in de inspector onder {ui:cabinet.placement} (klap het open als het dicht is; op 1366 x 768 scrol je de inspector omlaag). De regel is een korte codeachtige regel die met een letter begint, zoals "A K zone=middle rail=own class=signal".
-Lees het zo: een K-component komt in de middelste zone, op een eigen rail, en telt als signaalcomponent.
+Klik één component aan en kijk in de inspector onder {ui:cabinet.placement} (klap het open als het dicht is; op 1366 x 768 scrol je de inspector omlaag). **Place rule** is een zin die met de letters van componenten begint, zoals "Devices with letter A, K go to the middle of the plate, on rails of their own."
+Lees het zo: een K-component komt midden op de plaat, op een eigen rail.
 """
 point = { ui = "cabinet.canvas" }
 
@@ -276,9 +276,9 @@ title = "That is the layout"
 title_nl = "Dat is de indeling"
 text = """
 You placed a device by hand, turned it, made a too-close warning and read it in words, undid it, and let Place all lay out the whole plate by the rules.
-Next lesson: the five rails and five ducts Place all added, and what they are for.
+Next lesson: the five rails and six ducts Place all added, and what they are for.
 """
 text_nl = """
 Je zette een component met de hand neer, draaide het, maakte een waarschuwing te dicht bij elkaar en las die in woorden, maakte het ongedaan en liet Place all de hele plaat volgens de regels indelen.
-Volgende les: de vijf rails en vijf kanalen die Place all toevoegde en waar ze voor dienen.
+Volgende les: de vijf rails en zes kanalen die Place all toevoegde en waar ze voor dienen.
 """

@@ -1027,6 +1027,61 @@ fn the_loop_budget_step_waits_for_the_problems_list() {
     lv.ticked("state-loop");
 }
 
+/// Saving whatever "Add parameter" made is not the step: the parameter is `load`, default
+/// Pump, which the next step fills in.
+#[test]
+fn the_macro_parameter_step_waits_for_load_with_its_default() {
+    let mut lv = Lv::start("kop409-macros-as-products");
+    let ctx = lv.d.ctx.clone();
+    for _ in 0..30 {
+        if lv.step() == "parameter" {
+            break;
+        }
+        lv.d.app.learn_skip(&ctx);
+        lv.frames(60);
+    }
+    lv.not_yet("parameter");
+    lv.d.app.wb.macro_windows.editor.add();
+    lv.frames(3);
+    lv.click_label("Save");
+    lv.not_yet("parameter");
+    let draft = lv.d.app.wb.macro_windows.editor.drafts.last_mut();
+    let draft = draft.expect("the added parameter");
+    draft.name = "load".into();
+    draft.default = "Pump".into();
+    lv.frames(3);
+    lv.click_label("Save");
+    lv.ticked("parameter");
+}
+
+/// Plate setup with a device still selected shows that device, not the plate: the step
+/// waits until "Plate used" is on screen.
+#[test]
+fn the_plate_step_waits_until_the_plate_used_number_shows() {
+    let mut lv = Lv::start("rails-and-ducts");
+    skip_to(&mut lv, "plate-card");
+    lv.frames(30);
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "view.cabinet", None);
+    lv.frames(5);
+    let press = |lv: &mut Lv, id: &str| {
+        let rect = lv.d.app.learn_drawn(id).expect(id);
+        lv.click_screen(rect.center());
+        lv.frames(10);
+    };
+    if lv.d.app.learn_drawn("cabinet.plate").is_none() {
+        press(&mut lv, "cabinet.more");
+    }
+    lv.d.app.solve_select("-K1", false).expect("select -K1");
+    lv.frames(5);
+    press(&mut lv, "cabinet.plate");
+    lv.not_yet("plate-card");
+    // A click on an empty spot of the plate.
+    lv.d.app.solve_select("", false).expect("clear");
+    lv.frames(30);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("plate-card"));
+}
+
 /// B7-462: opening the project rules is not the step; switching a page kind is.
 #[test]
 fn the_page_rules_step_waits_for_a_page_kind_to_be_switched() {

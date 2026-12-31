@@ -39,6 +39,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cabinet.placement", "Placement"),
     ("cabinet.placement.open", "Placement"),
     ("cabinet.plate", "Plate setup"),
+    ("cabinet.plate.open", "Plate used"),
     ("cabinet.plate_apply", "Apply plate"),
     ("cabinet.plate_check", "Plate size check"),
     ("cabinet.plate_drawing", "Plate drawing"),

@@ -48,21 +48,21 @@ solve = [ { command = "view.cabinet" } ]
 
 [[step]]
 id = "select-device"
-how = ["Click -K1 on the plate.", "Unfold {ui:cabinet.placement} in the inspector and read Mounted on, Position and Place rule."]
-how_nl = ["Klik op -K1 op de plaat.", "Klap {ui:cabinet.placement} in de inspector open en lees Mounted on, Position en Place rule."]
+how = ["Click -K1 on the plate.", "Unfold {ui:cabinet.placement} in the inspector and read Mounted on and Place rule."]
+how_nl = ["Klik op -K1 op de plaat.", "Klap {ui:cabinet.placement} in de inspector open en lees Mounted on en Place rule."]
 title = "A device knows its rail"
 title_nl = "Een component kent zijn rail"
 text = """
-Click **-K1**. Unfold {ui:cabinet.placement} in the inspector (not the field "Mounted"). It shows **Mounted on** with the number of its rail, **Position** in millimetres from the plate corner,
+Click **-K1**. Unfold {ui:cabinet.placement} in the inspector (not the field "Mounted"). It shows **Mounted on** with the number of its rail
 and **Place rule**: the rule that decided where it goes, for example "Devices with letter A, K go to the middle of the plate, on rails of their own."
-The rail runs behind the device, through its middle, like a real DIN rail.
-A device that sits on a rail moves with it; the rail is the real mounting.
+**Position**, in millimetres from the plate corner, stands just above the section.
+The rail runs behind the device, like a real DIN rail, and the device moves with it.
 """
 text_nl = """
-Klik op **-K1**. Klap {ui:cabinet.placement} in de inspector open (niet het veld "Mounted"). Daar staat **Mounted on** met het nummer van de rail, **Position** in millimeters vanaf de hoek van de plaat
+Klik op **-K1**. Klap {ui:cabinet.placement} in de inspector open (niet het veld "Mounted"). Daar staat **Mounted on** met het nummer van de rail
 en **Place rule**: de regel die bepaalde waar het komt, bijvoorbeeld "Devices with letter A, K go to the middle of the plate, on rails of their own."
-De rail loopt achter het component, door het midden, zoals een echte DIN-rail.
-Een component op een rail beweegt met de rail mee; de rail is de echte bevestiging.
+**Position**, in millimeters vanaf de hoek van de plaat, staat vlak boven dat blok.
+De rail loopt achter het component, zoals een echte DIN-rail, en het component beweegt mee.
 """
 point = { ui = "cabinet.inspector" }
 expect = { all = [ { selected = "-K1" }, { showing = "cabinet.placement" } ] }
@@ -105,18 +105,18 @@ how_nl = ["Klik op een lege plek op de plaat om de selectie te wissen.", "Klik o
 title = "How full is the plate?"
 title_nl = "Hoe vol is de plaat?"
 text = """
-Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
-If the plate data was already showing, **Plate setup** closes it: click it again until the inspector shows **Plate used**.
+Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and {ui:cabinet.plate.open} as a percentage.
+If the plate data was already showing, **Plate setup** closes it: click it again until the inspector shows {ui:cabinet.plate.open}.
 It counts only what the devices cover. Rails and ducts take space too, so the plate is fuller than the number says.
 """
 text_nl = """
-Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
-Toont de inspector de plaatgegevens al, dan sluit **Plate setup** ze: klik er nog eens op tot de inspector **Plate used** toont.
+Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en {ui:cabinet.plate.open} als percentage.
+Toont de inspector de plaatgegevens al, dan sluit **Plate setup** ze: klik er nog eens op tot de inspector {ui:cabinet.plate.open} toont.
 Het telt alleen wat de componenten bedekken. Rails en kanalen nemen ook ruimte in, dus de plaat is voller dan het getal zegt.
 """
 point = { ui = "cabinet.plate" }
-expect = { clicked = "cabinet.plate" }
-solve = [ { ui_click = "cabinet.plate" } ]
+expect = { showing = "cabinet.plate" }
+solve = [ { select = "" }, { ui_click = "cabinet.plate" } ]
 
 [[step]]
 id = "slide-along"

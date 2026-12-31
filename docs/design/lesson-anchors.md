@@ -44,6 +44,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.placement`: {ui:cabinet.placement} shows **Placement**
 - `cabinet.placement.open`: {ui:cabinet.placement.open} shows **Placement**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
+- `cabinet.plate.open`: {ui:cabinet.plate.open} shows **Plate used**
 - `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
 - `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
 - `cabinet.plate_drawing`: {ui:cabinet.plate_drawing} shows **Plate drawing**
@@ -425,7 +426,6 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
-- `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
 - `note_added`
