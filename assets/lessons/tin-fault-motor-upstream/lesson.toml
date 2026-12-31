@@ -1,7 +1,7 @@
 # TIN-211 motor fault: the wire into the input of fuse F1 pole 5 is open, upstream of the contactor. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-motor-upstream"
-version = 2
+version = 3
 status = "ready"
 kind = "challenge"
 title = "Fault: the phase is lost before the contactor"
@@ -120,11 +120,11 @@ text_nl = """
 Meet wat de motorkabel bereikt: tussen de uitgangen **2** en **6** van het overstroomrelais -F2.
 """
 how = [
-  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}. If that card folds up, click its header.",
+  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}.",
   "Click pin **2** of -F2, then pin **6**, the pins just below the relay.",
 ]
 how_nl = [
-  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}.",
   "Klik op pin **2** van -F2 en dan op pin **6**, de pennen vlak onder het relais.",
 ]
 hints = [
@@ -286,11 +286,11 @@ Het herstel stopt de pomp, dus bewijs het zoals de bediener dat doet: start hem 
 """
 how = [
   "Open the page Control circuit and hold the mouse button on the round badge of **-S1** for a moment.",
-  "Open the page Main circuit, then in the Measure card click pin **1** of -F1 and then pin **5**. If the card folds up, click its header.",
+  "Open the page Main circuit, then click pin **1** of -F1 on the drawing and then pin **5**.",
 ]
 how_nl = [
   "Open de pagina Control circuit en houd de muisknop even ingedrukt op de ronde knop van **-S1**.",
-  "Open de pagina Main circuit en klik in de kaart Measure op pin **1** van -F1 en dan op pin **5**. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Open de pagina Main circuit en klik op de tekening op pin **1** van -F1 en dan op pin **5**.",
 ]
 hints = [
   "If the reading does not come, click the two pins once more.",

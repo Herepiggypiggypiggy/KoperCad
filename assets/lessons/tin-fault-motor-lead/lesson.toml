@@ -1,7 +1,7 @@
 # TIN-211 motor fault: the conductor to motor terminal V1 is open. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-motor-lead"
-version = 2
+version = 3
 status = "ready"
 kind = "challenge"
 title = "Fault: a phase is missing at the motor"
@@ -120,12 +120,12 @@ text_nl = """
 Begin aan het verste eind, bij de belasting. Meet de spanning tussen **U1** en **V1** en daarna tussen **U1** en **W1** van de motor -M1.
 """
 how = [
-  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}. If that card folds up, click its header.",
+  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}.",
   "Click pin **U1** of -M1, then pin **V1**. Read the value.",
   "Click pin **U1** again, then pin **W1**. If a list opens at the bottom of the window, press its Close button.",
 ]
 how_nl = [
-  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}.",
   "Klik op pin **U1** van -M1 en dan op pin **V1**. Lees de waarde.",
   "Klik weer op pin **U1** en dan op pin **W1**. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
 ]
@@ -238,11 +238,11 @@ Het herstel stopt de pomp, dus bewijs het zoals de bediener dat doet: start hem 
 """
 how = [
   "Open the page Control circuit and hold the mouse button on the round badge of **-S1** for a moment.",
-  "Open the page Main circuit, then in the Measure card click pin **U1** of -M1 and then pin **V1**. If the card folds up, click its header.",
+  "Open the page Main circuit, then click pin **U1** of -M1 on the drawing and then pin **V1**.",
 ]
 how_nl = [
   "Open de pagina Control circuit en houd de muisknop even ingedrukt op de ronde knop van **-S1**.",
-  "Open de pagina Main circuit en klik in de kaart Measure op pin **U1** van -M1 en dan op pin **V1**. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Open de pagina Main circuit en klik op de tekening op pin **U1** van -M1 en dan op pin **V1**.",
 ]
 hints = [
   "If the reading does not come, click the two pins once more.",
