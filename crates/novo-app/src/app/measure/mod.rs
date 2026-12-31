@@ -49,6 +49,10 @@ struct Key {
     probes: [Option<Endpoint>; 2],
 }
 
+/// For how many frames after a lead is placed the card is kept in view: the Inspector docks a
+/// frame or two after a click on a pin and would roll it up again.
+pub(super) const OPEN_FRAMES: u8 = 6;
+
 /// Everything the Live view keeps about measuring.
 #[derive(Default)]
 pub(crate) struct MeasureLive {
@@ -69,7 +73,7 @@ pub(crate) struct MeasureLive {
     seen: usize,
     key: Option<Key>,
     /// The card was just switched on: open it and fold the rest of its stack once it is docked.
-    pub(super) open_pending: bool,
+    pub(super) open_pending: u8,
 }
 
 /// What a solved Live view gives the meter.
@@ -104,7 +108,7 @@ impl MeasureLive {
         self.taken.clear();
         self.seen = 0;
         self.key = None;
-        self.open_pending = false;
+        self.open_pending = 0;
     }
 
     /// No reading while the leads are not both on the circuit.
@@ -170,7 +174,7 @@ impl MeasureLive {
         self.probes[slot] = Some(probe);
         self.key = None;
         // The reading is what the pin was clicked for: unfold a card that was rolled up.
-        self.open_pending = true;
+        self.open_pending = OPEN_FRAMES;
     }
 
     /// Places the probes on the pins a lesson names and selects the reading.
@@ -196,6 +200,8 @@ impl MeasureLive {
         }
         self.on = true;
         self.key = None;
+        // "Do it for me" asks for the reading as a click does.
+        self.open_pending = OPEN_FRAMES;
         Ok(())
     }
 
@@ -520,5 +526,66 @@ mod seen_tests {
         assert!(m.seen_facts().is_empty(), "the card is folded");
         m.mark_seen();
         assert_eq!(m.seen_facts().len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod card_tests {
+    use crate::app::gate1_tests::Drive;
+    use crate::app::panel_dock::{is_folded, set_folded};
+
+    /// The starter example with the live view and the meter open.
+    fn metering() -> (tempfile::TempDir, Drive) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::app::Action::OpenStarterExample);
+        d.frame();
+        d.app.toggle_live();
+        d.app.wb.live.measure.on = true;
+        settle(&mut d);
+        (dir, d)
+    }
+
+    fn settle(d: &mut Drive) {
+        for _ in 0..12 {
+            d.frame_with(Vec::new());
+        }
+    }
+
+    fn measure(d: &mut Drive) {
+        let args = novo_learn::lesson::MeasureArgs {
+            kind: "voltage".into(),
+            between: vec!["-F1:1".into(), "-F1:3".into()],
+            at: None,
+        };
+        d.app.solve_measure(&args).expect("a reading");
+    }
+
+    #[test]
+    fn a_folded_card_opens_for_a_reading_and_only_then_counts_it() {
+        let (_dir, mut d) = metering();
+        let ctx = d.ctx.clone();
+        set_folded(&ctx, "measure_card", true);
+        settle(&mut d);
+        measure(&mut d);
+        assert!(
+            d.app.wb.live.measure.seen_facts().is_empty(),
+            "not yet shown"
+        );
+        settle(&mut d);
+        assert!(!is_folded(&ctx, "measure_card"));
+        assert_eq!(d.app.wb.live.measure.seen_facts().len(), 1);
+    }
+
+    #[test]
+    fn an_open_card_leaves_the_other_panes_as_they_are() {
+        let (_dir, mut d) = metering();
+        let ctx = d.ctx.clone();
+        assert!(!is_folded(&ctx, "live_card"));
+        measure(&mut d);
+        settle(&mut d);
+        assert!(!is_folded(&ctx, "live_card"));
+        assert_eq!(d.app.wb.live.measure.seen_facts().len(), 1);
     }
 }

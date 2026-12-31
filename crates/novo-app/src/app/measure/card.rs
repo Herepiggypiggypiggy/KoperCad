@@ -44,6 +44,8 @@ impl NovoApp {
         let two = m.needs() == 2;
         let mut actions = Vec::new();
         let mut seen = false;
+        // The card's body was drawn, with or without a reading yet.
+        let mut open = false;
         let mut anchors: Vec<(&'static str, egui::Response, &'static str)> = Vec::new();
         let shown = Panel::new("measure_card", "Measure", canvas, Side::Right, 300.0)
             .top(10.0)
@@ -52,6 +54,7 @@ impl NovoApp {
             .dockable()
             .scrolls()
             .show(ctx, |ui| {
+                open = true;
                 ui.horizontal(|ui| {
                     if ui.small_button("× Close").clicked() {
                         actions.push(Action::Close);
@@ -129,19 +132,31 @@ impl NovoApp {
                     }
                 }
             });
-        if seen {
-            self.wb.live.measure.mark_seen();
-        }
         if let Some(r) = shown {
             self.anchor("live.measure.card", r.response.rect, "Measure card");
         }
-        if std::mem::take(&mut self.wb.live.measure.open_pending) {
-            // The card is what the learner asked for, also when it is rolled up: open it and
-            // fold the other panes of its stack, as the fold arrow does, so the reading is not
-            // hidden under the Live card.
-            super::super::panel_dock::open_as_by_hand(ctx, "measure_card");
-            super::super::panel_dock::grow_to(ctx, "measure_card", 260.0);
+        // A rolled-up pane still draws its body to measure it, so ask the dock as well.
+        let rolled = super::super::panel_dock::is_folded(ctx, "measure_card");
+        let seen = seen && !rolled;
+        let in_view = !rolled && if reading.is_some() { seen } else { open };
+        let waiting = self.wb.live.measure.open_pending;
+        if waiting > 0 {
+            self.wb.live.measure.open_pending = waiting - 1;
+            // The card is what the learner asked for. Nothing else is touched while it is in
+            // view; rolled up, it is unfolded, and only if that is not enough do the other
+            // panes of its stack fold, as the fold arrow does.
+            if !in_view {
+                if waiting == super::OPEN_FRAMES {
+                    super::super::panel_dock::unfold_as_by_hand(ctx, "measure_card");
+                } else {
+                    super::super::panel_dock::open_as_by_hand(ctx, "measure_card");
+                }
+                super::super::panel_dock::grow_to(ctx, "measure_card", 260.0);
+            }
             ctx.request_repaint();
+        } else if seen {
+            // Counted once the card has stayed in view, not on the frame it first showed.
+            self.wb.live.measure.mark_seen();
         }
         for (id, response, label) in anchors {
             self.anchor_response(id, &response, label);
