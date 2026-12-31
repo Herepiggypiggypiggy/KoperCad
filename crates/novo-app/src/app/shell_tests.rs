@@ -257,6 +257,39 @@ fn dont_save_and_save_both_replace_the_project() {
     assert!(!app.modal_open());
 }
 
+/// "Open a copy" of a backup with unsaved edits asks first, and Cancel leaves no file.
+#[test]
+fn opening_a_backup_copy_asks_about_unsaved_edits_first() {
+    let ctx = themed_ctx();
+    let dir = tempfile::tempdir().unwrap();
+    let kept = dir.path().join("100.kopercad");
+    std::fs::write(&kept, b"kept").unwrap();
+    let backup = novo_storage::Backup {
+        path: kept,
+        made: 100,
+        bytes: 4,
+    };
+    let mut app = app_with(DirtyBackend::default());
+    app.run(&ctx, Action::NewProject);
+    app.project_path = Some(dir.path().join("plant.kopercad"));
+    let files = || std::fs::read_dir(dir.path()).unwrap().count();
+    app.open_backup_copy(&backup);
+    assert!(app.modal_open());
+    assert_eq!(files(), 1, "no copy before the answer");
+    app.answer_save_changes(&ctx, None);
+    assert!(!app.modal_open());
+    assert_eq!(files(), 1, "Cancel leaves no file");
+    app.open_backup_copy(&backup);
+    // Saving cleans up old backups: the chosen one may be gone by the time of the copy.
+    std::fs::remove_file(&backup.path).unwrap();
+    app.answer_save_changes(&ctx, Some(true));
+    assert_eq!(
+        files(),
+        1,
+        "the copy, made from what was read when it was chosen"
+    );
+}
+
 #[test]
 fn a_refused_save_names_the_chosen_file_once() {
     use novo_storage::StorageError as S;

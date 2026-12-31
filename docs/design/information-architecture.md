@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 112 |
 | drawer toolbar | 19 |
 | panel | 24 |
-| palette only | 40 |
+| palette only | 42 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -189,6 +189,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `nav.show_schematic` | Show in schematic | View › Go to |  |
 | `addons.manage` | Add-ons | File |  |
 | `app.preferences` | Preferences | File |  |
+| `file.backups` | Backups | Keys |  |
 | `file.choose_dwg_converter` | Choose the DWG converter | File › Import |  |
 | `file.close` | Close project | File | Ctrl+W |
 | `file.eplan_export_script` | Get the EPLAN export script | File › Import |  |
@@ -261,6 +262,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
+| `revision.history` | Revision history | Keys |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |

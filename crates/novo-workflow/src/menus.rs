@@ -264,6 +264,14 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the Reports workspace lists it beside the cut list and the command field finds it; the Reports menu is at its row ceiling",
     ),
     (
+        "file.backups",
+        "the \"Backups…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
+    (
+        "revision.history",
+        "the \"Revision history…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
+    (
         "plc.workbench",
         "the Start centre PLC card, a button in the PLC overview and Ctrl+K; the Draw menu is at its row ceiling",
     ),
