@@ -1,0 +1,26 @@
+name: junction-test
+on:
+  push:
+    branches: [claude/4765-evidence]
+permissions:
+  contents: read
+jobs:
+  junction:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: The test, as written
+        shell: pwsh
+        run: cargo test -p novo-cli --bin kopercad-cli userdata
+      - name: With the guard taken out it must fail
+        shell: pwsh
+        run: |
+          $p = 'crates/novo-cli/src/userdata.rs'
+          $s = Get-Content $p -Raw
+          $old = 'fs::symlink_metadata(path).is_ok_and(|m| m.is_dir())'
+          if (-not $s.Contains($old)) { throw 'guard line not found' }
+          $s.Replace($old, 'path.is_dir()') | Set-Content $p -NoNewline
+          cargo test -p novo-cli --bin kopercad-cli junction
+          if ($LASTEXITCODE -eq 0) { throw 'the test passed without the guard' }
+          exit 0

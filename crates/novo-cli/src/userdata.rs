@@ -517,4 +517,52 @@ mod tests {
         assert_eq!(remove(&local, &roaming, false), 0);
         assert!(elsewhere.is_file());
     }
+
+    /// A junction is what a Windows user can make without admin rights, so it is what a moved
+    /// or shared folder usually is.
+    #[cfg(windows)]
+    #[test]
+    fn a_junction_to_another_folder_is_not_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
+        // Each junction sits where the file behind it has a name that would be removed. Below a
+        // browser profile every name is.
+        let cases = [
+            (
+                &roaming,
+                "KoperCAD/lesson-files",
+                "3RT2016-1AP01-practice.stp",
+            ),
+            (&local, "KoperCAD/logs", "kopercad.log"),
+            (&local, "KoperCAD/cache/traceparts/P1", "P1.step"),
+            (
+                &local,
+                "KoperCAD/browser/profile/maker/linked",
+                "letter.docx",
+            ),
+            (&local, "KoperCAD/browser/profile/other", "letter.docx"),
+        ];
+        let mut behind = Vec::new();
+        for (number, (base, link, name)) in cases.into_iter().enumerate() {
+            let target = dir.path().join(format!("elsewhere{number}"));
+            let file = put(&target, name);
+            let link = link
+                .split('/')
+                .fold(base.clone(), |path, part| path.join(part));
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            let made = std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .arg(&link)
+                .arg(&target)
+                .output()
+                .unwrap();
+            assert!(made.status.success(), "mklink /J: {made:?}");
+            assert!(link.join(name).is_file(), "the junction leads to the file");
+            behind.push(file);
+        }
+        assert_eq!(remove(&local, &roaming, false), 0);
+        for file in &behind {
+            assert!(file.is_file(), "removed: {}", file.display());
+        }
+    }
 }
