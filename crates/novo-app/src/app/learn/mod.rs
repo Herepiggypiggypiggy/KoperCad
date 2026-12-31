@@ -301,6 +301,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "inspector.part_change",
     "inspector.power_factor",
     "inspector.rated_current",
+    "inspector.same_conductor",
     "inspector.standby_w",
     "inspector.start_method",
     "inspector.zone",

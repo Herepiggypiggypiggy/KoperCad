@@ -86,6 +86,7 @@ impl NovoApp {
                             .desired_width(120.0),
                     )
                     .labelled_by(label.id);
+                crate::app::field_anchors::note(ui.ctx(), "inspector.same_conductor", field.rect);
                 commit_same = field.lost_focus() && ui.input(|i| !i.key_pressed(egui::Key::Escape));
             });
             ui.weak(
