@@ -44,7 +44,8 @@ pub fn changes(channel: &DigitalChannel, edge: Edge, from: f64, to: f64) -> Vec<
         .edges
         .windows(2)
         .filter(|w| {
-            let (before, after) = (w[0].1 != Level::Low, w[1].1 != Level::Low);
+            // On means running, as for the trigger: a faulted motor is not on.
+            let (before, after) = (w[0].1 == Level::High, w[1].1 == Level::High);
             match edge {
                 Edge::Rise => !before && after,
                 Edge::Fall => before && !after,
@@ -64,7 +65,7 @@ pub fn stats(channel: &DigitalChannel, from: f64, to: f64) -> Stats {
     let on_time: f64 = channel
         .segments(to)
         .iter()
-        .filter(|s| s.2 != Level::Low)
+        .filter(|s| s.2 == Level::High)
         .map(|s| (s.1.min(to) - s.0.max(from)).max(0.0))
         .sum();
     let widths: Vec<f64> = rises
@@ -257,5 +258,16 @@ mod tests {
         assert!((s.mean - 3.0).abs() < 1e-9, "{}", s.mean);
         assert!((s.rms - 12f64.sqrt()).abs() < 1e-9, "{}", s.rms);
         assert_eq!(analog_stats(&Trace::new("x", "A"), 0.0, 1.0), None);
+    }
+
+    #[test]
+    fn a_faulted_motor_is_not_on() {
+        let mut c = DigitalChannel::new("M1", "Motors");
+        c.set(0.0, Level::Low);
+        c.set(1.0, Level::Alarm);
+        c.set(3.0, Level::High);
+        c.set(4.0, Level::Low);
+        let s = stats(&c, 0.0, 5.0);
+        assert_eq!((s.rises, s.on_time), (1, 1.0));
     }
 }

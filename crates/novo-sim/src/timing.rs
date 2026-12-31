@@ -262,7 +262,7 @@ impl TimingDiagram {
             }
         }
         for tr in &self.analog {
-            let sub = decimate_window(tr, t0, t1, (plot_w as usize).max(16) * 2);
+            let sub = tr.window(t0, t1).decimate((plot_w as usize).max(16) * 2);
             let (lo_v, hi_v) = (sub.min().unwrap_or(0.0), sub.max().unwrap_or(1.0));
             let (lo_v, hi_v) = if hi_v - lo_v < 1e-12 {
                 (lo_v - 1.0, hi_v + 1.0)
@@ -296,22 +296,6 @@ impl TimingDiagram {
         s.push_str("</svg>\n");
         s
     }
-}
-
-fn decimate_window(tr: &Trace, t0: f64, t1: f64, max: usize) -> Trace {
-    let mut w = Trace::new(tr.name.clone(), tr.unit.clone());
-    if let Some(v) = tr.value_at(t0) {
-        w.push(t0, v);
-    }
-    for (&t, &v) in tr.t.iter().zip(&tr.v) {
-        if t > t0 && t < t1 {
-            w.push(t, v);
-        }
-    }
-    if let Some(v) = tr.value_at(t1) {
-        w.push(t1, v);
-    }
-    w.decimate(max)
 }
 
 fn nice_step(raw: f64) -> f64 {
