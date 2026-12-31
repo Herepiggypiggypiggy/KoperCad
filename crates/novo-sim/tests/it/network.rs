@@ -5,7 +5,7 @@ use novo_core::{
     SymbolRole, Tx, Value,
 };
 use novo_sim::PoleState;
-use novo_sim::network::{NoteKind, analyse};
+use novo_sim::network::{NoteKind, analyse, motor_currents};
 
 fn close(got: f64, want: f64, rel: f64) {
     let tol = rel * want.abs().max(1e-12);
@@ -172,6 +172,18 @@ fn a_motor_without_power_is_reported_not_guessed() {
             .iter()
             .any(|n| n.kind == NoteKind::Missing && n.symbol == Some(f.motor))
     );
+}
+
+#[test]
+fn a_motor_without_power_gets_no_current_rather_than_zero() {
+    let draws = |kw| {
+        let f = feeder(kw, None);
+        let netlist = novo_core::Netlist::build(f.doc.project());
+        let a = analyse(f.doc.project(), &netlist, &PoleState::all_open());
+        motor_currents(&a, std::iter::once(f.motor))
+    };
+    assert!(draws(None).is_empty());
+    assert_eq!(draws(Some(7.5)).len(), 1);
 }
 
 #[test]

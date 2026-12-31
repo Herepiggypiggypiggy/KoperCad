@@ -56,34 +56,40 @@ mm2 = 16
 page = "1"
 from = "p1_Xin_T1_4:1"
 to = "p1_rail_PE:#0"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_PEb:PE"
 to = "p1_rail_PE:#0"
+mm2 = 16
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_1:2"
 to = "p1_Ef:1"
+mm2 = 16
 cable = "=CRN+A1-WS01"
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_2:2"
 to = "p1_Ef:2"
+mm2 = 16
 cable = "=CRN+A1-WS01"
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_3:2"
 to = "p1_Ef:3"
+mm2 = 16
 cable = "=CRN+A1-WS01"
 
 [[wire]]
 page = "1"
 from = "p1_Xin_T1_4:2"
 to = "p1_Ef:4"
+mm2 = 16
 cable = "=CRN+A1-WS01"
 
 [[wire]]
@@ -3036,7 +3042,7 @@ description = "2x, one pair; length to be confirmed"
 [[cable]]
 tag = "=CRN+A1-WS01"
 cores = ["1", "2", "3", "GNYE"]
-mm2 = 1.5
+mm2 = 16
 length_m = 0.0
 description = "4G (3P) or 5G (3PN), cross-section to confirm; length to be confirmed"
 
