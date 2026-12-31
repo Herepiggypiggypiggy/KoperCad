@@ -600,8 +600,11 @@ fn solve_pass(
                 .map(|&p| (p, i)),
         );
     }
+    // A short to a potential that is lost, or an output fed from it, feeds nothing.
     for &(pin, potential) in &defects.leaks {
-        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize) {
+        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
+            && !defects.lost.contains(&potential)
+        {
             found[net].push(potential);
             sources.push((potential, net));
         }
@@ -609,6 +612,7 @@ fn solve_pass(
     for &(pin, potential) in drives {
         if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
             && !defines[net]
+            && !defects.lost.contains(&potential)
         {
             found[net].push(potential);
             sources.push((potential, net));

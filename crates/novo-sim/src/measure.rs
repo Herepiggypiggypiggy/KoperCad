@@ -484,7 +484,7 @@ pub fn current(
         else {
             continue;
         };
-        if pin_net == source {
+        if pin_net == source || extra.lost.contains(&potential) {
             continue;
         }
         let (a, b) = (analysis.net(pin_net), analysis.net(source));
