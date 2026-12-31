@@ -825,6 +825,13 @@ fn gradient_strip(painter: &egui::Painter, rect: egui::Rect, m: &Metal) {
 }
 
 impl NovoApp {
+    /// Opens the Learn space on the page of one course.
+    pub(in crate::app) fn open_learn_path(&mut self, id: &str) {
+        self.open_learn_level("");
+        self.learn.programme = None;
+        self.learn.only_path = Some(id.to_owned());
+    }
+
     /// Opens the Learn space on a level.
     pub(in crate::app) fn open_learn_level(&mut self, id: &str) {
         self.go(Section::Programme(id.to_owned()));

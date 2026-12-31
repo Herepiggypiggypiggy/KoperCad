@@ -3026,8 +3026,25 @@ impl NovoApp {
                     }
                     // The landing box of a device dragged in from the list.
                     self.cabinet.ghost = None;
+                    // While the list row is being dragged egui counts no other widget as
+                    // hovered, so the canvas reports no cursor: take the pointer itself
+                    // (PC2-284).
+                    let under_drag = out.cursor_raw.or_else(|| {
+                        let p = out
+                            .response
+                            .contains_pointer()
+                            .then(|| ui.input(|i| i.pointer.latest_pos()))
+                            .flatten()?;
+                        let rect = out.response.rect;
+                        Some(
+                            self.cabinet
+                                .view
+                                .viewport
+                                .screen_to_world(vec2(p.x - rect.min.x, p.y - rect.min.y)),
+                        )
+                    });
                     if let (Some(id), Some(at)) =
-                        (out.response.dnd_hover_payload::<u64>(), out.cursor_raw)
+                        (out.response.dnd_hover_payload::<u64>(), under_drag)
                         && let Some(c) = cands.iter().find(|c| c.id == *id)
                     {
                         let (x, y) = rail_landing(

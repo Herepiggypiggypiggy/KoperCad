@@ -518,6 +518,7 @@ impl Drive {
                     }
                     self.frame();
                 }
+                self.wait_for_reading();
                 self.frame();
                 self.frame();
                 let done = self
@@ -722,6 +723,17 @@ impl Drive {
         Ok(())
     }
 
+    /// A meter reading counts only once the Measure card has stayed in view for
+    /// `measure::OPEN_FRAMES` frames: draw them, as the app does, before judging a step.
+    fn wait_for_reading(&mut self) {
+        for _ in 0..=crate::app::measure::OPEN_FRAMES {
+            if self.app.wb.live.measure.open_pending == 0 {
+                break;
+            }
+            self.frame();
+        }
+    }
+
     fn replay_step(&mut self, step: &Step) -> Outcome {
         if step.expect.is_none() {
             // A reading step may still carry a `solve` that opens the panel
@@ -761,6 +773,7 @@ impl Drive {
                 };
             }
         }
+        self.wait_for_reading();
         self.frame();
         self.frame();
         let ticked = self.app.learn.run.as_ref().is_some_and(|r| {
@@ -1615,4 +1628,23 @@ solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 
     let project = d.app.backend.document().unwrap().project();
     assert_eq!(project.symbols().count(), 2);
     assert_eq!(project.wires().count(), 0);
+}
+
+/// Meter steps of two lessons: a replay judges them only after the card has counted the reading.
+#[test]
+fn meter_steps_tick_once_the_card_has_counted_the_reading() {
+    let mut all = Vec::new();
+    for id in ["tin-fault-ctl-overload-contact", "tin-fault-ctl-interlock"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        for (step, outcome) in d.replay_lesson(id) {
+            if let Outcome::Failed(why) = &outcome {
+                all.push(format!("{id}/{step}: {why}"));
+            }
+        }
+    }
+    assert!(all.is_empty(), "{all:#?}");
 }
