@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 
 use novo_addons::Content;
 use novo_addons::kit_content::crane_answers;
+
+use super::wizard_window::ESTIMATES_KEY;
 use novo_examples::crane_profile::run::{KitFiles, RunError, run};
 use novo_examples::lineup::SpecTexts;
 use serde_json::Value;
@@ -116,7 +118,18 @@ pub(in crate::app) fn crane_jobs(
         .enumerate()
         .map(|(n, p)| {
             let mut kept = kept.to_vec();
-            kept.push(("crane.std.report".into(), p.report.clone()));
+            let estimates: Vec<&str> = params
+                .get(ESTIMATES_KEY)
+                .and_then(Value::as_object)
+                .map(|m| m.values().filter_map(Value::as_str).collect())
+                .unwrap_or_default();
+            let report = name_estimates(&p.report, &estimates);
+            // The Design report page reads its own property, which the generated texts set;
+            // the kept values are written after them.
+            if !estimates.is_empty() {
+                kept.push(("crane.design_report".into(), report.clone()));
+            }
+            kept.push(("crane.std.report".into(), report));
             CraneJob {
                 name: p.name,
                 texts: p.texts,
@@ -126,6 +139,25 @@ pub(in crate::app) fn crane_jobs(
             }
         })
         .collect())
+}
+
+/// The design report with the values that are still estimates listed under its open points.
+fn name_estimates(report: &str, names: &[&str]) -> String {
+    if names.is_empty() {
+        return report.to_owned();
+    }
+    let lines: String = names
+        .iter()
+        .map(|n| format!("- {n}: estimated planning value, type the nameplate value\n"))
+        .collect();
+    let head = "## Open points\n\n";
+    match report.split_once(head) {
+        Some((before, rest)) => {
+            let rest = rest.strip_prefix("None.\n").unwrap_or(rest);
+            format!("{before}{head}{lines}{rest}")
+        }
+        None => format!("{report}\n{head}{lines}"),
+    }
 }
 
 /// One page the answers would make, as the workspace's page tree shows it.
@@ -865,6 +897,22 @@ mod tests {
     }
 
     #[test]
+    fn the_design_report_page_names_the_estimates() {
+        let mut p = params("single", &LAYOUT_ON);
+        p.insert(
+            ESTIMATES_KEY.into(),
+            serde_json::json!({ "motors.hoist.current_fast_a": "Hoist unit: Fast-speed current" }),
+        );
+        let job = &crane_jobs(&kit_content(), &p, &[]).unwrap()[0];
+        let (_, report) = job
+            .kept
+            .iter()
+            .find(|(k, _)| k == "crane.design_report")
+            .expect("the report page gets the named report");
+        assert!(report.contains("Hoist unit: Fast-speed current: estimated planning value"));
+    }
+
+    #[test]
     fn two_cranes_in_one_project_by_default_and_one_each_on_request() {
         let both = jobs("tandem", &LAYOUT_ON);
         assert_eq!(both.len(), 1);
@@ -1058,5 +1106,16 @@ mod tests {
             "{found:?}"
         );
         assert!(found[0].contains("on page 62"), "{found:?}");
+    }
+
+    #[test]
+    fn the_report_names_the_estimates_under_open_points() {
+        let report = "# R\n\n## Open points\n\nNone.\n";
+        let out = name_estimates(report, &["Hoist: Fast-speed current"]);
+        assert!(!out.contains("None."), "{out}");
+        assert!(out.ends_with(
+            "## Open points\n\n- Hoist: Fast-speed current: estimated planning value, type the nameplate value\n"
+        ));
+        assert_eq!(name_estimates(report, &[]), report);
     }
 }

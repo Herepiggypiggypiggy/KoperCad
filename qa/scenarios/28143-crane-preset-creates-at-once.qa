@@ -1,0 +1,91 @@
+@title Crane workspace: a preset fills the form so a new user can create at once, with the estimates named
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Without a preset Create is disabled until three motor currents are typed. A preset fills them with
+# planning values, marks them as estimates, and Create asks the person to confirm. Fails on main (no presets).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 16
+expect "Start from a preset"
+expect "enter a value"
+shot presets-offered
+click_text "Single girder, about 5 t"
+wait 30
+expect "chosen"
+expect "To confirm (estimated)"
+expect_not "enter a value"
+expect "I have looked at"
+shot preset-chosen
+
+scroll 200 400 -1500
+wait 20
+click 91 322
+wait 30
+expect "Estimated planning value"
+shot bridge-estimate
+click 101 522
+key ctrl+a
+text 17.3
+key Enter
+wait 30
+shot bridge-typed
+scroll 200 400 -1500
+wait 20
+click 86 387
+wait 30
+scroll 200 400 -250
+wait 20
+expect "Estimated planning value"
+shot crab-estimate
+scroll 200 400 -1500
+wait 20
+click 82 436
+wait 30
+scroll 200 400 -250
+wait 20
+shot hoist-estimate
+scroll 200 400 3000
+wait 20
+click 74 134
+wait 30
+click_text "Single girder, about 5 t"
+wait 30
+expect "The preset reset"
+shot preset-reset
+click_text "Undo preset"
+wait 30
+expect "5 points"
+shot undone
+click 973 671
+wait 10
+click 1276 671
+wait 120
+shot created
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 30
+click_text "Don't save"
+wait 60
+expect "To confirm (estimated)"
+shot reopened
+key Escape
+wait 10
+click 750 29
+wait 40
+click_text "Design report"
+wait 40
+scroll 800 500 -4000
+wait 30
+expect "estimated planning value"
+shot design-report-open-points
+check_layout

@@ -10,7 +10,7 @@ use novo_core::Value as Prop;
 use novo_parts::CatalogPart;
 use serde_json::json;
 
-use crate::app::addons::wizard_window::{CataloguePicks, Lookup, WizardWindow};
+use crate::app::addons::wizard_window::{CataloguePicks, ESTIMATES_KEY, Lookup, WizardWindow};
 use crate::app::gate1_tests::Drive;
 
 const STEPPED: &str = r#"
@@ -344,4 +344,87 @@ fn a_crane_project_keeps_its_answers_and_the_wizard_starts_from_them_again() {
         json!(12.5)
     );
     assert!(d.app.kept_answers("generate.crane_project").is_empty());
+}
+
+#[test]
+fn a_preset_fills_the_form_and_its_estimates_stay_marked_until_typed() {
+    let mut w = window();
+    w.wizard.presets = vec![novo_addons::kit_content::wizard::PresetDecl {
+        id: "p".into(),
+        title: "P".into(),
+        help: String::new(),
+        values: [(
+            w.wizard.fields[0].id.clone(),
+            w.answers[&w.wizard.fields[0].id].clone(),
+        )]
+        .into(),
+        estimates: vec![w.wizard.fields[0].id.clone()],
+    }];
+    assert!(w.estimated().is_empty());
+    w.apply_preset(0);
+    assert_eq!(w.estimated().len(), 1);
+    w.set_answer(&w.wizard.fields[0].id.clone(), json!(4));
+    assert!(w.estimated().is_empty());
+}
+
+/// A preset with one planning value on the first field (`units`).
+fn with_units_preset(w: &mut WizardWindow) {
+    w.wizard.presets = vec![novo_addons::kit_content::wizard::PresetDecl {
+        id: "p".into(),
+        title: "P".into(),
+        help: String::new(),
+        values: [("units".to_owned(), json!(3))].into(),
+        estimates: vec!["units".to_owned()],
+    }];
+}
+
+#[test]
+fn an_estimate_is_still_marked_when_the_wizard_opens_from_the_kept_answers() {
+    let mut w = window();
+    with_units_preset(&mut w);
+    w.apply_preset(0);
+    let kept = w.current_params();
+
+    let mut again = window();
+    with_units_preset(&mut again);
+    again.restore(&kept);
+    assert_eq!(again.answers["units"], json!(3));
+    assert_eq!(
+        again.estimated().len(),
+        1,
+        "the mark is gone after reopening"
+    );
+
+    again.set_answer("units", json!(2));
+    assert!(again.estimated().is_empty());
+    assert!(!again.current_params().contains_key(ESTIMATES_KEY));
+}
+
+#[test]
+fn a_preset_says_what_it_reset_and_one_undo_puts_every_answer_back() {
+    let mut w = window();
+    with_units_preset(&mut w);
+    w.set_answer("hoist", json!("frequency"));
+    let before = w.answers.clone();
+    w.apply_preset(0);
+    assert_eq!(
+        w.reset_by_preset(),
+        ["Hoist: Hoist drive (Frequency drive)"]
+    );
+    assert!(w.undo_preset());
+    assert_eq!(w.answers, before);
+    assert!(w.estimated().is_empty());
+    assert!(!w.undo_preset(), "there is one undo");
+}
+
+#[test]
+fn a_second_preset_does_not_list_the_first_ones_values_as_the_persons() {
+    let mut w = window();
+    with_units_preset(&mut w);
+    let mut other = w.wizard.presets[0].clone();
+    other.values.insert("units".to_owned(), json!(4));
+    w.wizard.presets.push(other);
+    w.apply_preset(0);
+    w.apply_preset(1);
+    assert!(w.reset_by_preset().is_empty(), "{:?}", w.reset_by_preset());
 }

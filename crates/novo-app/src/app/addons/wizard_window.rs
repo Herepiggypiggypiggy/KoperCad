@@ -18,6 +18,18 @@ use serde_json::Value;
 
 use super::content::field_row;
 
+/// The kept answer that lists the fields still holding a preset's planning value, as
+/// `{ param: label }`.
+pub(super) const ESTIMATES_KEY: &str = "_estimates";
+
+/// What "Undo preset" puts back, and what the preset reset.
+struct Undo {
+    answers: Answers,
+    preset: Option<usize>,
+    estimates: Answers,
+    reset: Vec<String>,
+}
+
 /// The wizard that is open: a copy, so removing the add-on while it is open changes nothing.
 pub(in crate::app) struct WizardWindow {
     pub(super) addon_name: String,
@@ -25,6 +37,11 @@ pub(in crate::app) struct WizardWindow {
     pub(super) wizard: Wizard,
     pub(super) answers: Answers,
     pub(super) flow: Flow,
+    /// The preset the answers were last started from, by its place in the wizard.
+    pub(super) preset: Option<usize>,
+    /// The fields that started from a planning value, by id, with that value.
+    estimates: Answers,
+    undo: Option<Undo>,
     /// Set after a press of Next or Create that found problems: the page names them.
     pub(super) tried: bool,
     /// Tells this opening of the wizard from the last one, so its page starts at the top.
@@ -63,6 +80,9 @@ impl WizardWindow {
             answers: wizard.defaults(GENERATORS),
             wizard,
             flow: Flow::new(),
+            preset: None,
+            estimates: Answers::new(),
+            undo: None,
             tried: false,
             serial: {
                 static OPENED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -79,11 +99,34 @@ impl WizardWindow {
             profiles: &w.profiles,
         });
         w.wizard.reconcile(&mut w.answers, GENERATORS, &picks);
-        if !kept.is_empty() {
-            w.wizard.prefill(&mut w.answers, kept, &picks);
-            w.wizard.reconcile(&mut w.answers, GENERATORS, &picks);
-        }
+        w.restore(kept);
         w
+    }
+
+    /// Takes the answers a project kept, and marks again the ones it kept as estimates.
+    pub(super) fn restore(&mut self, kept: &BTreeMap<String, Value>) {
+        if kept.is_empty() {
+            return;
+        }
+        let picks = CataloguePicks(Lookup {
+            parts: &self.parts,
+            profiles: &self.profiles,
+        });
+        self.wizard.prefill(&mut self.answers, kept, &picks);
+        self.wizard.reconcile(&mut self.answers, GENERATORS, &picks);
+        self.restore_estimates(kept);
+    }
+
+    /// Marks the fields `kept` lists as estimates; call once the answers hold `kept`.
+    pub(super) fn restore_estimates(&mut self, kept: &BTreeMap<String, Value>) {
+        let named = kept.get(ESTIMATES_KEY).and_then(Value::as_object);
+        self.estimates = self
+            .wizard
+            .fields
+            .iter()
+            .filter(|f| named.is_some_and(|n| n.contains_key(&f.param)))
+            .filter_map(|f| Some((f.id.clone(), self.answers.get(&f.id)?.clone())))
+            .collect();
     }
 
     pub(super) fn picks(&self) -> CataloguePicks<'_> {
@@ -101,7 +144,19 @@ impl WizardWindow {
 
     /// The generator's parameters for the answers as they are (complete or not), for the preview.
     pub(super) fn current_params(&self) -> BTreeMap<String, Value> {
-        self.wizard.params_unchecked(&self.answers, GENERATORS)
+        let mut params = self.wizard.params_unchecked(&self.answers, GENERATORS);
+        let marked: serde_json::Map<String, Value> = self
+            .estimated()
+            .into_iter()
+            .filter_map(|(id, label)| {
+                let f = self.wizard.fields.iter().find(|f| f.id == id)?;
+                Some((f.param.clone(), Value::from(label)))
+            })
+            .collect();
+        if !marked.is_empty() {
+            params.insert(ESTIMATES_KEY.into(), Value::Object(marked));
+        }
+        params
     }
 
     /// Everything wrong with the answers, in field order.
@@ -171,6 +226,8 @@ impl WizardWindow {
     /// touched, which is never reported as reset).
     pub(super) fn after_edit(&mut self, edited: &str) {
         self.refused = None;
+        // A later edit is the person's own: the one undo of a preset would take it back too.
+        self.undo = None;
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
@@ -182,6 +239,108 @@ impl WizardWindow {
             .filter_map(|id| self.wizard.fields.iter().find(|f| &f.id == id))
             .map(|f| format!("{} was changed because an earlier answer changed", f.label))
             .collect();
+    }
+
+    /// Starts the form again from a preset: the defaults with the preset's answers over them.
+    /// The project name the person typed is kept.
+    pub(super) fn apply_preset(&mut self, index: usize) {
+        let Some(preset) = self.wizard.presets.get(index).cloned() else {
+            return;
+        };
+        let mut answers = self.wizard.defaults(GENERATORS);
+        for (id, v) in &self.answers {
+            if id.contains("name") {
+                answers.insert(id.clone(), v.clone());
+            }
+        }
+        answers.extend(preset.values.clone());
+        let undo = Undo {
+            reset: self.lost(&answers),
+            answers: std::mem::replace(&mut self.answers, answers),
+            preset: self.preset,
+            estimates: std::mem::replace(
+                &mut self.estimates,
+                preset
+                    .estimates
+                    .iter()
+                    .filter_map(|id| Some((id.clone(), preset.values.get(id)?.clone())))
+                    .collect(),
+            ),
+        };
+        self.preset = Some(index);
+        self.after_edit("");
+        self.undo = Some(undo);
+    }
+
+    /// The answers the person had set that `new` does not keep, as "Section: Label (old value)".
+    fn lost(&self, new: &Answers) -> Vec<String> {
+        let defaults = self.wizard.defaults(GENERATORS);
+        // What the last preset put there is not the person's.
+        let preset = self.preset.and_then(|i| self.wizard.presets.get(i));
+        self.wizard
+            .fields
+            .iter()
+            .enumerate()
+            .filter_map(|(i, f)| {
+                let old = self.answers.get(&f.id)?;
+                if !self.wizard.is_visible(i, &self.answers)
+                    || defaults.get(&f.id) == Some(old)
+                    || preset.and_then(|p| p.values.get(&f.id)) == Some(old)
+                    || new.get(&f.id) == Some(old)
+                {
+                    return None;
+                }
+                let text = match old {
+                    Value::String(t) => self
+                        .options(i)
+                        .iter()
+                        .find(|o| &o.value == t)
+                        .map_or_else(|| t.clone(), |o| o.label.clone()),
+                    Value::Number(n) => n.to_string(),
+                    Value::Bool(b) => (if *b { "on" } else { "off" }).to_owned(),
+                    _ => "rows".to_owned(),
+                };
+                Some(format!("{} ({text})", full_label(&f.section, &f.label)))
+            })
+            .collect()
+    }
+
+    /// What the last preset reset, while it can still be undone.
+    pub(super) fn reset_by_preset(&self) -> &[String] {
+        self.undo.as_ref().map_or(&[], |u| &u.reset)
+    }
+
+    /// Puts back every answer as it was before the last preset.
+    pub(super) fn undo_preset(&mut self) -> bool {
+        let Some(undo) = self.undo.take() else {
+            return false;
+        };
+        self.answers = undo.answers;
+        self.preset = undo.preset;
+        self.estimates = undo.estimates;
+        self.refused = None;
+        self.notes.clear();
+        true
+    }
+
+    /// Whether a preset can be undone.
+    pub(super) fn can_undo_preset(&self) -> bool {
+        self.undo.is_some()
+    }
+
+    /// The fields that still hold the preset's planning value, as (id, label).
+    pub(super) fn estimated(&self) -> Vec<(String, String)> {
+        self.wizard
+            .fields
+            .iter()
+            .enumerate()
+            .filter(|(i, f)| {
+                self.estimates.contains_key(&f.id)
+                    && self.wizard.is_visible(*i, &self.answers)
+                    && self.answers.get(&f.id) == self.estimates.get(&f.id)
+            })
+            .map(|(_, f)| (f.id.clone(), full_label(&f.section, &f.label)))
+            .collect()
     }
 
     pub(super) fn next(&mut self) {
@@ -241,6 +400,14 @@ impl WizardWindow {
                 None
             }
         }
+    }
+}
+
+fn full_label(section: &str, label: &str) -> String {
+    if section.is_empty() {
+        label.to_owned()
+    } else {
+        format!("{section}: {label}")
     }
 }
 
