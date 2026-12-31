@@ -2257,11 +2257,8 @@ impl NovoApp {
             .analysis(project, &solved.netlist, &solved.settled.poles)
             .clone();
         if live.recorder.open {
-            let currents: Vec<(SymbolId, f64)> = states
-                .motors
-                .keys()
-                .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
-                .collect();
+            let currents =
+                novo_sim::network::motor_currents(&analysis, states.motors.keys().copied());
             live.recorder
                 .rec
                 .sample(project, &solved.netlist, &solved.settled, &currents, dt);

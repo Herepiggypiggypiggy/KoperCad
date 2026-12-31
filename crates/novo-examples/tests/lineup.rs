@@ -1075,3 +1075,26 @@ fn every_starter_type_survives_the_rebalance_round_trip() {
         );
     }
 }
+
+/// A motor control centre writes `incoming.rated_a` (the rating of its incoming switch) but keeps
+/// no main fuse (`board.main_a`): the undersized-wire check says nothing about a fuse there.
+#[test]
+fn a_motor_control_centre_gets_no_main_fuse_message() {
+    let built = lineup::lineup_from_rows(&[row("Pump", 6, 7.5, "dol")], &supply()).unwrap();
+    let spec = built.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    doc.transact("incoming", |tx| {
+        tx.set_info(|i| {
+            for (k, v) in built.config.incoming_pairs() {
+                i.properties.insert(k, v);
+            }
+        })
+    })
+    .unwrap();
+    let said: Vec<_> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
+        .collect();
+    assert!(said.is_empty(), "{said:#?}");
+}
