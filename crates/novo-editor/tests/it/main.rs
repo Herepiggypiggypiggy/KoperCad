@@ -15,6 +15,7 @@ mod nfpa_keys;
 mod open_end;
 mod part_number_key;
 mod pin_kind_wiring;
+mod plan_lines;
 mod row_refusal;
 mod shift_move;
 mod undo;

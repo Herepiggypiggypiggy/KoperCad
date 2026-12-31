@@ -8,7 +8,7 @@
 
 use novo_core::{Project, SymbolId};
 
-use super::{cable, circuits, route, switching};
+use super::{cable, circuits, route, switching, wet};
 use crate::calc::Insulation;
 use crate::calc::cable::{Loaded, Method, ampacity};
 
@@ -70,6 +70,7 @@ pub fn notes(project: &Project) -> Vec<Note> {
     out.extend(
         switching::problems(project)
             .into_iter()
+            .chain(wet::problems(project))
             .map(|(text, points)| Note { points, text }),
     );
     out

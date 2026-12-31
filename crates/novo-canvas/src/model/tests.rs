@@ -3482,6 +3482,88 @@ fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
     assert!(tag.bounds().max.x < 200.0, "left of the wire: {tag:?}");
 }
 
+/// Line ends, and labels as text, place and height.
+type Drawn = (Vec<(Vec2, Vec2)>, Vec<(String, Vec2, f32)>);
+
+/// The floor plan item of a page that holds only the bath or shower `wet`.
+fn wet_item(wet: &str) -> Drawn {
+    let mut doc = Document::default();
+    let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+    for (key, value) in [
+        ("plan.scale", Value::Float(50.0)),
+        ("plan.wet", Value::Text(wet.into())),
+    ] {
+        doc.execute(novo_core::Command::SetProperty {
+            target: page.into(),
+            key: key.into(),
+            value: Some(value),
+        })
+        .unwrap();
+    }
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let item = ps.scene().get(crate::ItemId(u64::MAX - 3)).unwrap();
+    let lines = item
+        .primitives
+        .iter()
+        .map(|p| match p.shape {
+            crate::Shape::Line { a, b } => (a, b),
+            _ => panic!("only lines"),
+        })
+        .collect();
+    let labels = item
+        .labels
+        .iter()
+        .map(|l| (l.text.clone(), l.pos, l.height))
+        .collect();
+    (lines, labels)
+}
+
+fn near(a: Vec2, b: Vec2) -> bool {
+    (a - b).length() < 1e-3
+}
+
+#[test]
+fn a_bath_is_drawn_with_zone_2_round_it() {
+    let (lines, labels) = wet_item(r#"[{"kind":"tray","a":[84.0,48.0],"b":[48.0,72.0]}]"#);
+    let corners = [(48.0, 48.0), (84.0, 48.0), (84.0, 72.0), (48.0, 72.0)];
+    let corners = corners.map(|(x, y)| Vec2::new(x, y));
+    // 0.6 m at 1:50 is 12 mm; each corner turns a quarter in eight steps.
+    let outer: Vec<Vec2> = (0..36)
+        .map(|i| {
+            let angle = (180.0 + (i / 9) as f32 * 90.0 + (i % 9) as f32 * 11.25).to_radians();
+            corners[i / 9] + Vec2::new(angle.cos(), angle.sin()) * 12.0
+        })
+        .collect();
+    assert_eq!(lines.len(), 4 + 36);
+    for (points, lines) in [(corners.to_vec(), &lines[..4]), (outer, &lines[4..])] {
+        for (i, (a, b)) in lines.iter().enumerate() {
+            assert!(near(*a, points[i]), "{i}: {a:?}");
+            assert!(near(*b, points[(i + 1) % points.len()]), "{i}: {b:?}");
+        }
+    }
+    assert_eq!(
+        labels,
+        [("bath / shower".to_owned(), Vec2::new(66.0, 60.0), 2.5)]
+    );
+}
+
+#[test]
+fn an_open_shower_is_drawn_as_the_circle_of_zone_1() {
+    let (lines, labels) = wet_item(r#"[{"kind":"open","at":[100.0,80.0]}]"#);
+    let at = Vec2::new(100.0, 80.0);
+    // 1.2 m at 1:50 is 24 mm, in 48 pieces.
+    assert_eq!(lines.len(), 48);
+    let point = |i: usize| {
+        let angle = (i as f32 * 7.5).to_radians();
+        at + Vec2::new(angle.cos(), angle.sin()) * 24.0
+    };
+    for (i, (a, b)) in lines.iter().enumerate() {
+        assert!(near(*a, point(i)), "{i}: {a:?}");
+        assert!(near(*b, point(i + 1)), "{i}: {b:?}");
+    }
+    assert_eq!(labels, [("shower, zone 1".to_owned(), at, 2.5)]);
+}
+
 /// Draws nothing, so only the pin numbers are on the page.
 struct NoArt;
 

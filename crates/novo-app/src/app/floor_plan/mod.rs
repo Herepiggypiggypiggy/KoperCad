@@ -3,7 +3,7 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, cable, lines, review, rooms, route, switching};
+use novo_checks::plan::{self, cable, lines, review, rooms, route, switching, wet};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_editor::LineKind;
 use novo_interop::underlay as bg;
@@ -32,6 +32,22 @@ const QUICK: [(&str, &str); 8] = [
     ("Smoke detector", "iec/installation/smoke_detector"),
 ];
 
+/// What the two clicks of Set scale depend on: the page's scale and where its
+/// background drawing lies. A distance is only asked while these still hold.
+pub(super) type DrawingState = (
+    Option<f64>,
+    super::background_panel::Placement,
+    Option<String>,
+);
+
+fn drawing_state(page: &novo_core::Page) -> DrawingState {
+    (
+        plan::scale_of(page),
+        super::background_panel::Placement::of(&page.properties),
+        bg::stored_text(&page.properties).map(str::to_owned),
+    )
+}
+
 /// What a click in the panel asks for; run after the panel is drawn.
 enum Ask {
     NewPage,
@@ -59,6 +75,12 @@ enum Ask {
     DrawRoom,
     RenameRoom(usize, String),
     RemoveRoom(usize),
+    SaveRooms,
+    SaveMaterials,
+    DrawWet(LineKind),
+    RemoveWet,
+    Measure,
+    SetRealDistance(f64),
 }
 
 impl NovoApp {
@@ -101,6 +123,25 @@ impl NovoApp {
             .into_iter()
             .filter(|s| Some(s.page) == self.current_page)
             .collect();
+        let drawing = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .is_some_and(|p| bg::stored_text(&p.properties).is_some());
+        let measured = self
+            .wb
+            .floor_plan_measure
+            .as_ref()
+            .filter(|(page, _, then)| {
+                Some(*page) == self.current_page
+                    && project.page(*page).map(drawing_state).as_ref() == Some(then)
+            })
+            .is_some();
+        let wet_count = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .into_iter()
+            .flat_map(wet::wet)
+            .count();
         let walls = self
             .current_page
             .and_then(|p| project.page(p))
@@ -165,11 +206,39 @@ impl NovoApp {
                     if novo_theme::kit::number_committed(ui, &r) && value != scale {
                         ask = Some(Ask::Scale(value));
                     }
-                    let import = ui.button("Import drawing (DXF)");
-                    if import.on_hover_text("The floor plan to draw on").clicked() {
+                    let import = ui.button("Import DXF");
+                    if import.on_hover_text("The floor plan drawing to draw on").clicked() {
                         ask = Some(Ask::Import);
                     }
+                    if drawing {
+                        let measure = ui.button("Set scale");
+                        if measure
+                            .on_hover_text("Click both ends of a length you know, then type it")
+                            .clicked()
+                        {
+                            ask = Some(Ask::Measure);
+                        }
+                    }
                 });
+                if measured {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Real distance between the two clicks, m");
+                        let id = ui.make_persistent_id("plan_real_distance");
+                        let mut value = ui.data_mut(|d| d.get_temp::<f64>(id)).unwrap_or(0.0);
+                        let r = ui.add(
+                            novo_theme::kit::NumberField::new(&mut value)
+                                .range(0.0..=10_000.0)
+                                .decimals(2)
+                                .width(64.0),
+                        );
+                        if novo_theme::kit::number_committed(ui, &r) && value > 0.0 {
+                            ui.data_mut(|d| d.remove::<f64>(id));
+                            ask = Some(Ask::SetRealDistance(value));
+                        } else {
+                            ui.data_mut(|d| d.insert_temp(id, value));
+                        }
+                    });
+                }
 
                 super::dialog_ui::section(ui, "Place", false);
                 ui.horizontal_wrapped(|ui| {
@@ -436,6 +505,36 @@ impl NovoApp {
                             count(s.switches, "switch"),
                         ));
                     }
+                    if ui.button("Save room list (CSV)").clicked() {
+                        ask = Some(Ask::SaveRooms);
+                    }
+                }
+                super::dialog_ui::section(ui, "Bathroom", false);
+                ui.horizontal_wrapped(|ui| {
+                    let tray = ui.button("Bath or tray");
+                    if tray
+                        .on_hover_text("Click two opposite corners; draws zones 1 and 2")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawWet(LineKind::Tray));
+                    }
+                    let open = ui.button("Open shower");
+                    if open
+                        .on_hover_text("No tray: click the water outlet; draws zone 1")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawWet(LineKind::OpenShower));
+                    }
+                    if wet_count > 0 && ui.button("Remove last bath or shower").clicked() {
+                        ask = Some(Ask::RemoveWet);
+                    }
+                });
+                if wet_count > 0 {
+                    ui.weak(
+                        "Zones are judged up to 2.25 m. Under a shower head fixed higher \
+                         they reach up to the head. Walls cut a zone only between rooms you \
+                         have drawn.",
+                    );
                 }
                 super::dialog_ui::section(ui, "Walls and corners", false);
                 ui.horizontal_wrapped(|ui| {
@@ -451,6 +550,13 @@ impl NovoApp {
                         ask = Some(Ask::MoveCorner);
                     }
                 });
+                let materials = ui.button("Save materials list (CSV)");
+                if materials
+                    .on_hover_text("Points and boxes per room, cable per size")
+                    .clicked()
+                {
+                    ask = Some(Ask::SaveMaterials);
+                }
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");
                     if save
@@ -499,6 +605,18 @@ impl NovoApp {
             Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
             Some(Ask::UseLengths) => self.use_plan_lengths(),
             Some(Ask::SaveList) => self.save_circuit_list(),
+            Some(Ask::SaveRooms) => self.save_room_list(),
+            Some(Ask::SaveMaterials) => {
+                if let Some(path) = ask_csv_path("Save the materials list", "materials.csv") {
+                    self.write_list(&path, list::materials_list);
+                }
+            }
+            Some(Ask::DrawWet(kind)) => self.begin_plan_line(kind),
+            Some(Ask::Measure) => self.begin_plan_line(LineKind::Calibrate),
+            Some(Ask::SetRealDistance(metres)) => self.set_drawing_distance(metres),
+            Some(Ask::RemoveWet) => self.edit_wet("Remove bath or shower", |all| {
+                all.pop();
+            }),
             Some(Ask::Example) => self.add_example_floor_plan(),
             Some(Ask::AddBreaker) => self.add_circuit_breaker(),
             Some(Ask::Rating(circuit, amps)) => self.plan_edit(
@@ -525,6 +643,7 @@ impl NovoApp {
     /// finished one.
     pub(super) fn floor_plan_routes(&mut self) {
         let plan = self.current_plan().is_some();
+        self.keep_measure_on_one_drawing();
         let drawn = self.canvas.schematic().and_then(|view| {
             view.editor.route_lines = plan;
             view.editor.take_route_request()
@@ -535,6 +654,19 @@ impl NovoApp {
                 LineKind::Wall => self.add_wall(&corners),
                 LineKind::Room => self.add_room(&corners),
                 LineKind::MoveCorner => self.move_plan_corner(&corners),
+                LineKind::Tray => self.add_tray(&corners),
+                LineKind::Calibrate => {
+                    if let (Some(page), [a, b]) = (self.current_page, corners.as_slice()) {
+                        let then = self
+                            .backend
+                            .document()
+                            .and_then(|d| d.project().page(page))
+                            .map(drawing_state);
+                        self.wb.floor_plan_measure = then.map(|then| (page, [*a, *b], then));
+                        self.wb.floor_plan = true;
+                    }
+                }
+                LineKind::OpenShower => self.add_open_shower(&corners),
             }
         }
     }
@@ -544,6 +676,109 @@ impl NovoApp {
             view.editor.route_lines = true;
             view.editor.begin_plan_line(kind);
         }
+    }
+
+    /// A drawing that changes between the two clicks of Set scale (page scale,
+    /// undo) starts the measuring again: the first click no longer fits it.
+    fn keep_measure_on_one_drawing(&mut self) {
+        let half = self
+            .canvas
+            .schematic()
+            .is_some_and(|view| view.editor.half_measured());
+        let now = self
+            .current_page
+            .filter(|_| half)
+            .zip(self.backend.document())
+            .and_then(|(p, d)| d.project().page(p))
+            .map(|p| (p.id, drawing_state(p)));
+        if now.is_some() && self.wb.floor_plan_first.is_some() && self.wb.floor_plan_first != now {
+            self.begin_plan_line(LineKind::Calibrate);
+            self.wb.floor_plan_first = None;
+        } else {
+            self.wb.floor_plan_first = now;
+        }
+    }
+
+    /// Scales the background drawing so that the two measured clicks are
+    /// `metres` apart at the page's scale; the first click stays where it is.
+    pub(super) fn set_drawing_distance(&mut self, metres: f64) {
+        let Some((page, [a, b], then)) = self.wb.floor_plan_measure.take() else {
+            return;
+        };
+        let Some((current, scale, Some(_))) = self.current_plan() else {
+            return;
+        };
+        let apart = (a.x - b.x).hypot(a.y - b.y);
+        let now = self
+            .backend
+            .document()
+            .and_then(|d| d.project().page(page))
+            .map(drawing_state);
+        if current != page || now != Some(then) || apart <= 0.0 || metres <= 0.0 {
+            return;
+        }
+        let factor = metres * 1000.0 / scale / apart;
+        let Some(shown) = self
+            .backend
+            .document()
+            .and_then(|d| d.project().page(page))
+            .map(|p| super::background_panel::Placement::of(&p.properties))
+        else {
+            return;
+        };
+        let to = super::background_panel::Placement {
+            dx: a.x - factor * (a.x - shown.dx),
+            dy: a.y - factor * (a.y - shown.dy),
+            percent: shown.percent * factor,
+        };
+        let commands = shown
+            .edits(to)
+            .into_iter()
+            .map(|(key, value)| Command::SetProperty {
+                target: page.into(),
+                key: key.into(),
+                value: Some(Value::Float(value)),
+            })
+            .collect();
+        self.plan_edit("Set drawing scale", commands);
+    }
+
+    pub(super) fn add_tray(&mut self, corners: &[Point]) {
+        let [a, b] = corners else {
+            return;
+        };
+        if (a.x - b.x).abs() < 0.5 || (a.y - b.y).abs() < 0.5 {
+            self.message(Level::Info, "A bath needs two opposite corners");
+            return;
+        }
+        let tray = wet::Wet::Tray {
+            a: (a.x, a.y),
+            b: (b.x, b.y),
+        };
+        self.edit_wet("Place bath or tray", |all| all.push(tray));
+    }
+
+    pub(super) fn add_open_shower(&mut self, clicks: &[Point]) {
+        let [at] = clicks else {
+            return;
+        };
+        let shower = wet::Wet::Open { at: (at.x, at.y) };
+        self.edit_wet("Place open shower", |all| all.push(shower));
+    }
+
+    fn edit_wet(&mut self, label: &str, edit: impl FnOnce(&mut Vec<wet::Wet>)) {
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some(shown) = project.page(page) else {
+            return;
+        };
+        let mut all = wet::wet(shown);
+        edit(&mut all);
+        self.plan_edit(label, vec![wet::set_wet(page, &all)]);
     }
 
     pub(super) fn add_room(&mut self, corners: &[Point]) {
@@ -790,23 +1025,27 @@ impl NovoApp {
 
     /// Asks where to save the circuit list and writes it.
     fn save_circuit_list(&mut self) {
-        let Some(path) = crate::dialogs::FileDialog::new()
-            .set_title("Save the circuit list")
-            .set_file_name("circuit-list.csv")
-            .add_filter("CSV", &["csv"])
-            .save_file()
-        else {
-            return;
-        };
-        self.save_circuit_list_to(&path);
+        if let Some(path) = ask_csv_path("Save the circuit list", "circuit-list.csv") {
+            self.save_circuit_list_to(&path);
+        }
     }
 
     pub(super) fn save_circuit_list_to(&mut self, path: &std::path::Path) {
+        self.write_list(path, list::circuit_list);
+    }
+
+    fn save_room_list(&mut self) {
+        if let Some(path) = ask_csv_path("Save the room list", "room-list.csv") {
+            self.write_list(&path, list::room_list);
+        }
+    }
+
+    fn write_list(&mut self, path: &std::path::Path, list: fn(&novo_core::Project) -> String) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
         // The byte order mark makes Excel read the accents as UTF-8.
-        let text = format!("\u{feff}{}", list::circuit_list(project));
+        let text = format!("\u{feff}{}", list(project));
         match std::fs::write(path, text) {
             Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
             Err(e) => self.message(
@@ -1011,6 +1250,14 @@ fn room_name(ui: &mut egui::Ui, index: usize, name: &str) -> Option<String> {
     None
 }
 
+fn ask_csv_path(title: &str, name: &str) -> Option<std::path::PathBuf> {
+    crate::dialogs::FileDialog::new()
+        .set_title(title)
+        .set_file_name(name)
+        .add_filter("CSV", &["csv"])
+        .save_file()
+}
+
 /// What the selected points can be told: which of them switch each other,
 /// and how high they are mounted.
 fn selected_points(
@@ -1019,12 +1266,10 @@ fn selected_points(
     selected: &[SymbolId],
     ask: &mut Option<Ask>,
 ) {
-    ui.horizontal_wrapped(|ui| {
-        let unlink = switching::unlink(project, selected);
-        if !unlink.is_empty() && ui.button("Remove letter").clicked() {
-            *ask = Some(Ask::Edit("Remove switch letter", unlink));
-        }
-    });
+    let unlink = switching::unlink(project, selected);
+    if !unlink.is_empty() && ui.button("Remove letter").clicked() {
+        *ask = Some(Ask::Edit("Remove switch letter", unlink));
+    }
     ui.horizontal_wrapped(|ui| {
         ui.label("Height above floor, mm");
         let mut heights = selected
@@ -1040,6 +1285,11 @@ fn selected_points(
                 .decimals(0)
                 .width(64.0),
         );
+        if !same {
+            ui.weak("differs");
+        } else if first.is_none() {
+            ui.weak("not set");
+        }
         if novo_theme::kit::number_committed(ui, &r) && value != shown {
             let mm = (value > 0.0).then_some(value);
             *ask = Some(Ask::Edit(

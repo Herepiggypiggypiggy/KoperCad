@@ -1,0 +1,31 @@
+@title Floor plan: a bath with its zones, and a socket too close to it
+@area Schematic
+@sizes 1366x768
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "New floor plan page"
+wait 20
+click_text "Socket"
+wait 6
+click_sheet 96 64
+wait 4
+key Escape
+wait 6
+scroll 1180 250 -1200
+wait 8
+click_text "Bath or tray"
+wait 6
+click_sheet 48 48
+wait 4
+click_sheet 84 72
+wait 10
+expect "no socket outlet"
+shot floor-plan-bathroom
+check_layout

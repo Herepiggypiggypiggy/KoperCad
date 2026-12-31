@@ -403,8 +403,19 @@ impl Editor {
         let points = std::mem::take(&mut c.points);
         let kind = c.kind;
         if self.route_lines {
-            if points.len() < 2 {
-                self.notice = Some("Click two or more corners of the route, then Enter".into());
+            if points.len() < kind.clicks().unwrap_or(2) {
+                self.notice = Some(
+                    match kind {
+                        LineKind::Wall => "Click two or more corners of the wall, then Enter",
+                        LineKind::Room => "Click the corners of the room, then Enter",
+                        LineKind::Tray => "Click two opposite corners of the bath",
+                        LineKind::OpenShower => "Click where the water comes out",
+                        LineKind::Calibrate => "Click both ends of the length you know",
+                        LineKind::MoveCorner => "Click the corner, then where it goes",
+                        _ => "Click two or more corners of the route, then Enter",
+                    }
+                    .into(),
+                );
                 return false;
             }
             self.notice = None;

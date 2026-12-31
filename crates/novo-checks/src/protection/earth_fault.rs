@@ -276,6 +276,61 @@ fn is_extra_low(p: &Potential) -> bool {
     ) || p.voltage.is_some_and(|v| v > 0.0 && v <= 50.0)
 }
 
+/// Whether a device protects an extra-low voltage circuit. Either side of the
+/// device may be the one that says so. Only the protective symbols: an
+/// auxiliary contact switches its own circuit.
+fn switches_extra_low(project: &Project, netlist: &Netlist, symbols: &[&SymbolInstance]) -> bool {
+    symbols.iter().filter(|s| protective(s)).any(|s| {
+        (0..s.pins.len())
+            .filter_map(|p| u16::try_from(p).ok())
+            .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
+            .filter_map(|p| project.potential(p))
+            .any(is_extra_low)
+    })
+}
+
+/// The voltage a device's circuit carries, for checks that need to know why
+/// the study left it out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Supply {
+    /// At most 120 V DC or 50 V AC: what SELV and PELV allow.
+    ExtraLow,
+    /// An extra-low side, but more than that on another.
+    AboveExtraLow,
+    Other,
+}
+
+/// [`Supply`] of a device. A stated voltage above the limit on any pin wins
+/// over the kind, as L- of a direct current system often states none.
+pub(crate) fn supply_of(project: &Project, netlist: &Netlist, device: DeviceId) -> Supply {
+    let symbols: Vec<_> = project
+        .symbols()
+        .filter(|s| device_of(s) == Some(device))
+        .collect();
+    if !switches_extra_low(project, netlist, &symbols) {
+        return Supply::Other;
+    }
+    let high = symbols.iter().filter(|s| protective(s)).any(|s| {
+        (0..s.pins.len())
+            .filter_map(|p| u16::try_from(p).ok())
+            .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
+            .filter_map(|p| project.potential(p))
+            .any(|p| {
+                let direct = matches!(
+                    p.kind,
+                    PotentialKind::DcPositive | PotentialKind::DcNegative
+                );
+                p.voltage
+                    .is_some_and(|v| v.abs() > if direct { 120.0 } else { 50.0 })
+            })
+    });
+    if high {
+        Supply::AboveExtraLow
+    } else {
+        Supply::ExtraLow
+    }
+}
+
 /// A symbol that protects its circuit against overcurrent.
 fn protective(s: &SymbolInstance) -> bool {
     crate::checks::protects_against_overload(s)
@@ -542,15 +597,7 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
             .flat_map(|s| load_pins(s).map(|p| Endpoint::pin(s.id, p)))
             .find_map(|e| netlist.potential_of(e))
             .and_then(|p| project.potential(p));
-        // Either side of the device may be the one that says so. Only the
-        // protective symbols: an auxiliary contact switches its own circuit.
-        let extra_low = syms.iter().filter(|s| protective(s)).any(|s| {
-            (0..s.pins.len())
-                .filter_map(|p| u16::try_from(p).ok())
-                .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
-                .filter_map(|p| project.potential(p))
-                .any(is_extra_low)
-        });
+        let extra_low = switches_extra_low(project, netlist, syms);
         if extra_low {
             continue;
         }

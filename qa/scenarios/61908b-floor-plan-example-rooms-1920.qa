@@ -1,0 +1,17 @@
+@title Floor plan: the example plan with its rooms (1920x1080)
+@area Schematic
+@sizes 1920x1080
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "Add example floor plan"
+wait 30
+expect "Living room"
+shot floor-plan-example-rooms
+check_layout
