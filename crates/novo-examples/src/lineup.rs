@@ -283,7 +283,32 @@ fn plc_page(
             w(s, first, format!("{to}:1"), &[]);
         }
     }
-    s.text(page, note, (40.0, 160.0));
+    s.text(page, &wrap_words(note, NOTE_COLUMNS), (40.0, 160.0));
+}
+
+/// Characters to a line of a page note: 100 columns of 2.5 mm text take 150 mm, well inside the
+/// sheet from the note's left edge.
+const NOTE_COLUMNS: usize = 100;
+
+/// `text` broken at spaces into lines of at most `columns` characters (a longer word keeps its
+/// own line).
+fn wrap_words(text: &str, columns: usize) -> String {
+    let mut out = String::new();
+    let mut line = 0;
+    for word in text.split_whitespace() {
+        let len = word.chars().count();
+        if line > 0 && line + 1 + len > columns {
+            out.push('\n');
+            line = 0;
+        }
+        if line > 0 {
+            out.push(' ');
+            line += 1;
+        }
+        out.push_str(word);
+        line += len;
+    }
+    out
 }
 
 /// One enclosure of a lineup.
@@ -612,7 +637,12 @@ pub fn process_site() -> Lineup {
 // -- text helpers ---------------------------------------------------------------------------
 
 fn q(s: &str) -> String {
-    format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+    format!(
+        "\"{}\"",
+        s.replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace('\n', "\\n")
+    )
 }
 
 /// A float the way the shipped files write it (`40.0`, `0.75`).

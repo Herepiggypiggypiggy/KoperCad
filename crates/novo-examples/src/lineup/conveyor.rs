@@ -974,6 +974,11 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let lk = s.sym(p, "iec/contacts/no", (lamp_x, 40.0), s.tag("K10"));
         let lamp = s.sym(p, "iec/signalling/lamp_green", (lamp_x, 64.0), s.tag("H1"));
         let l0 = s.feed_dir(p, "0V", (lamp_x, 84.0), false, true);
+        let j5_name = if auto {
+            s.junction(p, (96.0, 96.0 + dy))
+        } else {
+            String::new()
+        };
         let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
             s.wire(p, &a, &b, 0.75, via, None)
         };
@@ -1003,12 +1008,16 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             w(s, format!("{hand}:{h2}"), j3.clone(), &[]);
             w(s, split, format!("{call}:{c1}"), &[(160.0, 56.0)]);
             w(s, format!("{call}:{c2}"), format!("{enabled}:{e1}"), &[]);
+            // The call branch joins the run relay's seal-in contact at a junction of its own, so
+            // that no two wires share the stretch into the rung's junction.
+            let j5 = j5_name.clone();
             w(
                 s,
                 format!("{enabled}:{e2}"),
-                j4.clone(),
+                j5.clone(),
                 &[(160.0, 96.0 + dy)],
             );
+            w(s, j5, j4.clone(), &[]);
 
             // Auto enabled relay K6: behind K8 and the selector on Auto it comes in only while the
             // run command is released, then holds itself. Turning the selector to Auto, a
@@ -1041,7 +1050,11 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         w(s, j3.clone(), format!("{s2}:{s2o1}"), &[]);
         w(s, j3, format!("{hold}:13"), &[(96.0, 64.0 + dy)]);
         w(s, format!("{s2}:{s2o2}"), j4.clone(), &[]);
-        w(s, format!("{hold}:14"), j4.clone(), &[(96.0, 96.0 + dy)]);
+        if auto {
+            w(s, format!("{hold}:14"), j5_name.clone(), &[]);
+        } else {
+            w(s, format!("{hold}:14"), j4.clone(), &[(96.0, 96.0 + dy)]);
+        }
         w(s, j4, format!("{coil}:A1"), &[]);
         w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
         w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);

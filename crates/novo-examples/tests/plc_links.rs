@@ -65,9 +65,26 @@ fn check(what: &str, spec: &Spec) {
     let inside = |a: Point| {
         a.x >= 10.0 && a.y >= 10.0 && a.x <= 410.0 && a.y <= 285.0 && (a.x <= 270.0 || a.y <= 250.0)
     };
+    // A note keeps inside the sheet: 2.5 mm characters, 0.6 mm of advance to the millimetre.
+    for t in p.texts() {
+        if let novo_core::TextContent::Literal { text } = &t.content {
+            let cols = text.lines().map(|l| l.chars().count()).max().unwrap_or(0);
+            let right = t.placement.offset.x + cols as f64 * t.height_mm * 0.6;
+            assert!(right <= 410.0, "{what}: text ends at {right:.0} mm: {text}");
+        }
+    }
     for w in p.wires() {
-        for pt in novo_wiring::geometry::wire_points(p, w.id).expect("routed") {
-            assert!(inside(pt), "{what}: wire at {pt:?}");
+        let pts = novo_wiring::geometry::wire_points(p, w.id).expect("routed");
+        for pt in &pts {
+            assert!(inside(*pt), "{what}: wire at {pt:?}");
+        }
+        for pair in pts.windows(2) {
+            assert!(
+                (pair[0].x - pair[1].x).abs() < 1e-6 || (pair[0].y - pair[1].y).abs() < 1e-6,
+                "{what}: slanted wire from {:?} to {:?}",
+                pair[0],
+                pair[1]
+            );
         }
     }
 }
@@ -108,6 +125,7 @@ fn notes(spec: &Spec) -> String {
         })
         .collect::<Vec<_>>()
         .join("\n")
+        .replace('\n', " ")
 }
 
 #[test]
