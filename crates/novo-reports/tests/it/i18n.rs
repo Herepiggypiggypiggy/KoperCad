@@ -4,9 +4,9 @@
 use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, Value};
 use novo_reports::designer::{Fields, builtin, preview_data, render};
 use novo_reports::i18n::{
-    self, Catalog, FIXED_SECTION_TITLES, LANGUAGE_KEY, ProjectTable, TABLE_KEY, Translator,
-    missing, render_in, strings_of_output, strings_of_template, translate_layout, translate_output,
-    translate_template,
+    self, Catalog, FIXED_CELL_PATTERNS, FIXED_CELL_TEXTS, FIXED_SECTION_TITLES, LANGUAGE_KEY,
+    ProjectTable, TABLE_KEY, Translator, missing, render_in, strings_of_output,
+    strings_of_template, translate_layout, translate_output, translate_template,
 };
 use novo_reports::{Cell, Column, Report, ReportOutput, Section, generate_all, standard_reports};
 use novo_tests::motor_starter;
@@ -928,4 +928,58 @@ fn the_dutch_workshop_sheets_have_no_english_words() {
         let gone = missing(&tr, &strings_of_output(output));
         assert!(gone.is_empty(), "{}: {gone:?}", output.report);
     }
+}
+
+/// Some fixed phrases have "; " inside them; a note that joins phrases must not cut them in two.
+#[test]
+fn a_fixed_phrase_reads_the_same_in_a_note_column_as_elsewhere() {
+    let tr = nl();
+    let fill = |pattern: &str| {
+        let mut out = String::new();
+        let mut inside = false;
+        for c in pattern.chars() {
+            match c {
+                '{' => {
+                    inside = true;
+                    out.push('7');
+                }
+                '}' => inside = false,
+                c if !inside => out.push(c),
+                _ => {}
+            }
+        }
+        out
+    };
+    let say = |key: &str, text: &str| {
+        let mut section = Section::new("s", "S", vec![Column::new(key, "H", 1.0)]);
+        section.push(vec![Cell::Text(text.into())], vec![]);
+        let output = ReportOutput {
+            report: "r".into(),
+            title: "T".into(),
+            revision: 0,
+            sections: vec![section],
+        };
+        translate_output(&output, &tr).sections[0].text_rows()[0][0].clone()
+    };
+    let phrases = FIXED_CELL_TEXTS
+        .iter()
+        .map(|t| (*t).to_owned())
+        .chain(FIXED_CELL_PATTERNS.iter().map(|p| fill(p)))
+        .filter(|t| t.contains("; "));
+    let mut seen = 0;
+    for phrase in phrases {
+        let alone = say("item", &phrase);
+        assert_eq!(say("note", &phrase), alone, "{phrase}");
+        assert_eq!(
+            say("note", &format!("spare; {phrase}; spare")),
+            format!(
+                "{}; {alone}; {}",
+                say("note", "spare"),
+                say("note", "spare")
+            ),
+            "{phrase}"
+        );
+        seen += 1;
+    }
+    assert!(seen >= 3, "{seen}");
 }

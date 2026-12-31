@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use novo_core::{Project, Structure};
 use novo_layout::entries::Size;
 use novo_layout::entry_project as ep;
+use novo_layout::entry_work::on_wall;
 use novo_layout::model::{keys, load};
 use novo_layout::openings::OpeningShape;
 use novo_layout::spec::{EnclosureSpec, PartKind};
@@ -65,6 +66,28 @@ impl Report for EnclosureSheet {
             revision: project.revision(),
             sections,
         }
+    }
+}
+
+/// A centre in its surface's own frame: the edges that frame starts from.
+fn centre(surface: &str, x: f64, y: f64) -> String {
+    let (x, y) = (mm(x), mm(y));
+    match surface {
+        "floor" | "roof" => format!("{x} mm from left, {y} mm from back to the centre"),
+        "left" | "right" => format!("{x} mm from back, {y} mm from top to the centre"),
+        _ => format!("{x} mm from left, {y} mm from top to the centre"),
+    }
+}
+
+fn on_the(surface: &str) -> &str {
+    match surface {
+        "door" => "on the door",
+        "left" => "on the left wall",
+        "right" => "on the right wall",
+        "roof" | "top" => "on the roof",
+        "floor" | "bottom" => "on the floor",
+        "plate" => "on the mounting plate",
+        other => other,
     }
 }
 
@@ -143,16 +166,58 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         }
     }
     let (list, unread) = ep::read(project, cabinet.id);
+    // A hole in a gland plate is drilled in the plate; the wall gets the plate's cut-out.
     let mut holes: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
+    let mut on_plates: BTreeMap<(String, String), usize> = BTreeMap::new();
     for e in &list {
         let size = match e.size {
             Size::Gland(g) => format!("gland {} (hole {} mm)", g.name, mm(g.hole_mm)),
             Size::Hole { dia_mm } => format!("hole {} mm", mm(dia_mm)),
         };
-        *holes.entry((e.side.key(), size)).or_default() += 1;
+        match &e.plate {
+            Some(name) => *on_plates.entry((name.clone(), size)).or_default() += 1,
+            None => *holes.entry((e.side.key(), size)).or_default() += 1,
+        }
     }
     for ((wall, size), n) in holes {
         row(&format!("Holes, {wall}"), format!("{n} x {size}"), "");
+    }
+    let plates = layout.as_ref().map_or(&[][..], |l| &l.entry_plates[..]);
+    for plate in plates {
+        let size = format!("{} x {} mm", mm(plate.w), mm(plate.h));
+        let cut = layout.as_ref().and_then(|l| {
+            on_wall(
+                l,
+                plate.side,
+                plate.x + plate.w / 2.0,
+                plate.y + plate.h / 2.0,
+                plate.depth_mm.map(|d| d + plate.h / 2.0),
+            )
+        });
+        let (value, wall) = match cut {
+            Some((wall, u, v)) => (format!("{size}; {}", centre(wall, u, v)), on_the(wall)),
+            None => (size, on_the(plate.side.key())),
+        };
+        row(&format!("Cut-out, gland plate {}", plate.name), value, wall);
+        if let Some(dia) = plate.fix_dia_mm {
+            row(
+                &format!("Fixing holes, gland plate {}", plate.name),
+                format!("{} x hole {} mm", plate.fixing_holes().len(), mm(dia)),
+                "",
+            );
+        }
+    }
+    for ((name, size), n) in on_plates {
+        let note = if plates.iter().any(|p| p.name == name) {
+            String::new()
+        } else {
+            format!("gland plate {name} is not defined")
+        };
+        row(
+            &format!("Holes, gland plate {name}"),
+            format!("{n} x {size}"),
+            &note,
+        );
     }
     if !list.is_empty() {
         row("Hole positions", "see the cable entry schedule".into(), "");
@@ -166,25 +231,10 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             OpeningShape::Round { dia } => format!("round {} mm", mm(dia)),
             OpeningShape::Rect { w, h } => format!("{} x {} mm", mm(w), mm(h)),
         };
-        // The opening's centre in its surface's own frame: the edges that frame starts from.
-        let (x, y) = (mm(o.x), mm(o.y));
-        let place = match o.surface.as_str() {
-            "floor" | "roof" => format!("{x} mm from left, {y} mm from back to the centre"),
-            "left" | "right" => format!("{x} mm from back, {y} mm from top to the centre"),
-            _ => format!("{x} mm from left, {y} mm from top to the centre"),
-        };
         row(
             &format!("Opening {}", o.name),
-            format!("{shape}; {place}"),
-            match o.surface.as_str() {
-                "door" => "on the door",
-                "left" => "on the left wall",
-                "right" => "on the right wall",
-                "roof" => "on the roof",
-                "floor" => "on the floor",
-                "plate" => "on the mounting plate",
-                other => other,
-            },
+            format!("{shape}; {}", centre(&o.surface, o.x, o.y)),
+            on_the(&o.surface),
         );
     }
     // A Note column with nothing in it is left out.
@@ -399,5 +449,77 @@ mod tests {
             let value = find(item).unwrap();
             assert!(value.contains(place), "{item}: {value}");
         }
+    }
+
+    /// The wall under a gland plate gets one cut-out; its holes are listed on the plate.
+    #[test]
+    fn holes_in_a_gland_plate_are_the_plates_and_the_wall_gets_the_cut_out() {
+        use novo_layout::enclosure::Enclosure;
+        use novo_layout::model::set_enclosure;
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 900.0,
+                        height: 1300.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    cab,
+                    &Enclosure {
+                        width: 1000.0,
+                        height: 1400.0,
+                        depth: 300.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                tx.set_property(
+                    cab,
+                    "entryplate.gp",
+                    Some(Value::Text("bottom 180 770 120 60".into())),
+                )?;
+                for (name, text) in [
+                    ("a", "bottom 200 780 M20 plate gp"),
+                    ("b", "left 220 800 M20 plate gp"),
+                    ("c", "bottom 100 600 M20 plate none"),
+                ] {
+                    tx.set_property(
+                        cab,
+                        novo_layout::entries::key(name),
+                        Some(Value::Text(text.into())),
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let find = |item: &str| rows.iter().find(|r| r[0] == item);
+        assert_eq!(
+            find("Cut-out, gland plate gp").unwrap()[1..],
+            [
+                "120 x 60 mm; 290 mm from left, 150 mm from back to the centre",
+                "on the floor"
+            ]
+        );
+        assert!(
+            find("Holes, gland plate gp").unwrap()[1].starts_with("2 x gland M20"),
+            "{rows:?}"
+        );
+        assert!(find("Fixing holes, gland plate gp").is_some());
+        assert_eq!(
+            find("Holes, gland plate none").unwrap()[2],
+            "gland plate none is not defined"
+        );
+        assert!(
+            rows.iter()
+                .all(|r| r[0] != "Holes, bottom" && r[0] != "Holes, left")
+        );
     }
 }

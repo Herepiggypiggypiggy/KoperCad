@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use novo_core::{Project, Structure};
-use novo_layout::entries::{self, CableNeed, Entry, Size, Source};
+use novo_layout::entries::{self, CableNeed, Entry, Side, Size, Source};
 use novo_layout::entry_project as ep;
 use novo_layout::entry_work::{NoPlace, hole_place};
 use novo_layout::model::load;
@@ -157,7 +157,8 @@ fn section(
                 && places[j].0 == place
                 && place != [Cell::Empty, Cell::Empty, Cell::Empty]
                 && wall(e) == wall(other)
-                && (wall(e).is_some() || e.side == other.side)
+                && (wall(e).is_some()
+                    || side_of(layout.as_ref(), e) == side_of(layout.as_ref(), other))
             {
                 place_notes.push(format!("same place as entry {}", other.name));
             }
@@ -167,7 +168,7 @@ fn section(
             s.push(
                 vec![
                     Cell::Text(e.name.clone()),
-                    Cell::Text(e.side.key().into()),
+                    Cell::Text(side_of(layout.as_ref(), e).key().into()),
                     place[0].clone(),
                     place[1].clone(),
                     place[2].clone(),
@@ -289,6 +290,15 @@ fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) 
     (cells, notes)
 }
 
+/// The wall the hole is in: its gland plate's when it names one that exists, whatever side the
+/// entry itself was written with, since the figures are measured there.
+fn side_of(layout: Option<&CabinetLayout>, e: &Entry) -> Side {
+    e.plate
+        .as_ref()
+        .and_then(|name| layout?.entry_plates.iter().find(|p| &p.name == name))
+        .map_or(e.side, |p| p.side)
+}
+
 fn size_text(e: &Entry) -> String {
     match e.size {
         Size::Gland(g) => g.name.to_owned(),
@@ -408,7 +418,7 @@ mod tests {
         use novo_layout::enclosure::Enclosure;
         use novo_layout::model::set_enclosure;
         // (entry, from left, from top, from back)
-        let cases: [(&str, &str, [&str; 3]); 14] = [
+        let cases: [(&str, &str, [&str; 3]); 15] = [
             ("b1", "bottom 200 1300 M20 depth 120", ["250", "", "120"]),
             ("b2", "bottom 200 1300 M20 depth 180", ["250", "", "180"]),
             ("f1", "floor 400 0 M20 depth 100", ["450", "", "100"]),
@@ -425,6 +435,8 @@ mod tests {
             // Gland plate "left 0 400 100 200": centre 150 deep and 50+400+100 = 550 down.
             ("s1", "left 20 450 M20 plate gl", ["", "500", "120"]),
             ("s2", "left 60 450 M20 plate gl", ["", "500", "160"]),
+            // Written on the left, but in the plate on the bottom: the wall printed is that one.
+            ("x1", "left 220 800 M20 plate gp", ["270", "", "150"]),
         ];
         let mut project = Project::new("t");
         project
@@ -472,6 +484,9 @@ mod tests {
         for (name, _, place) in cases {
             let row = rows.iter().find(|r| r[0] == name).expect(name);
             assert_eq!(row[2..5], place, "{name}");
+            if name == "x1" {
+                assert_eq!(row[1], "bottom");
+            }
             let wall = match row[1].as_str() {
                 "bottom" => "floor",
                 "top" => "roof",

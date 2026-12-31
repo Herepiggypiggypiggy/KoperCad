@@ -439,6 +439,9 @@ pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{n} x gland {name} (hole {d} mm)",
     "round {d} mm",
     "gland plate {name} is not defined",
+    "Cut-out, gland plate {name}",
+    "Holes, gland plate {name}",
+    "Fixing holes, gland plate {name}",
     "outside gland plate {name}",
     "same place as entry {name}",
     "{tag} is listed in more than one entry",
@@ -597,6 +600,35 @@ fn is_joined(column: Option<&String>, text: &str) -> bool {
         && !FIXED_CELL_TEXTS.contains(&text)
 }
 
+/// The phrases of a joined cell. Some fixed phrases have "; " inside them: the run of pieces
+/// that makes one of those stays together, with no "; " swallowed by a placeholder.
+fn joined_parts(text: &str) -> Vec<&str> {
+    let joins = |s: &str| s.matches("; ").count();
+    let one_phrase = |run: &str| {
+        FIXED_CELL_TEXTS.contains(&run)
+            || FIXED_CELL_PATTERNS
+                .iter()
+                .any(|p| joins(p) == joins(run) && matches_pattern(p, run))
+    };
+    let ends: Vec<usize> = text
+        .match_indices("; ")
+        .map(|(at, _)| at)
+        .chain([text.len()])
+        .collect();
+    let mut parts = Vec::new();
+    let (mut start, mut first) = (0, 0);
+    while first < ends.len() {
+        let last = (first + 1..ends.len())
+            .rev()
+            .find(|&i| one_phrase(&text[start..ends[i]]))
+            .unwrap_or(first);
+        parts.push(&text[start..ends[last]]);
+        start = ends[last] + 2;
+        first = last + 1;
+    }
+    parts
+}
+
 fn section(tr: &Translator, s: &Section) -> Section {
     let mut out = s.clone();
     if is_fixed_title(&s.title) {
@@ -615,8 +647,8 @@ fn section(tr: &Translator, s: &Section) -> Section {
                     *text = tr.translate("No (answer)").unwrap_or_else(|| text.clone());
                 } else if is_joined(keys.get(i), text) {
                     // Each part on its own: a pattern must not swallow the part before it.
-                    let parts: Vec<String> = text
-                        .split("; ")
+                    let parts: Vec<String> = joined_parts(text)
+                        .into_iter()
                         .map(|p| {
                             if is_fixed_cell(p) {
                                 tr.tr(p).into_owned()
@@ -761,7 +793,7 @@ pub fn strings_of_output(output: &ReportOutput) -> Vec<String> {
                 if text == "No" {
                     push(&mut out, "No (answer)");
                 } else if is_joined(column, text) {
-                    for part in text.split("; ").filter(|p| is_fixed_cell(p)) {
+                    for part in joined_parts(text).into_iter().filter(|p| is_fixed_cell(p)) {
                         push(&mut out, part);
                     }
                 } else if is_fixed_cell(text) || is_wall_word(column, text) {
