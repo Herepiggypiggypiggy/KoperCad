@@ -1684,6 +1684,18 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         problem.clear();
                     }
                 });
+            // The column order a pasted line must follow (PW-A-060).
+            let order = f
+                .columns
+                .iter()
+                .map(column_label)
+                .collect::<Vec<_>>()
+                .join("; ");
+            ui.label(
+                egui::RichText::new(format!("Columns in this order: {order}"))
+                    .small()
+                    .weak(),
+            );
             let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
             if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
@@ -1778,9 +1790,14 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             ..CraneInputs::default()
         };
         let mut from_project = get("from_project").as_bool().unwrap_or(true);
+        let mut used_typed_because_no_answers = false;
         let (crane, motor_kw) = if from_project {
             let Some(doc) = self.backend.document() else {
-                self.message(Level::Info, "The duty check needs an open crane project.");
+                self.refuse_wizard(
+                    Level::Info,
+                    "The duty check needs an open crane project, or untick \"Use the open crane project\" \
+to check the answers typed in this window.",
+                );
                 return;
             };
             let props = &doc.project().info().properties;
@@ -1800,6 +1817,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
 configurator does), so the answers typed in this window were used.",
                     );
                     from_project = false;
+                    used_typed_because_no_answers = true;
                     (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
                 }
             }
@@ -1814,7 +1832,14 @@ configurator does), so the answers typed in this window were used.",
         };
         match check_duty_default(&DutyInputs { crane, motor_kw }) {
             Ok(check) => {
-                let report = check.report();
+                let mut report = check.report();
+                if used_typed_because_no_answers {
+                    // The report itself says whose answers it used (PW-B-256).
+                    report = format!(
+                        "Answers used: the ones typed in the wizard window. The open project keeps no \
+crane answers (only a crane made by the configurator does).\n\n{report}"
+                    );
+                }
                 if from_project {
                     let kept = report.clone();
                     self.edit_project("Crane duty check", |tx| {
@@ -1828,7 +1853,9 @@ configurator does), so the answers typed in this window were used.",
                 self.wb.addons.sizing_title = Some("Crane duty check");
                 self.wb.addons.sizing_report = Some(report);
             }
-            Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+            Err(e) => {
+                self.refuse_wizard(Level::Error, format!("The duty check could not run: {e}"))
+            }
         }
     }
 
@@ -2112,6 +2139,14 @@ configurator does), so the answers typed in this window were used.",
         }
     }
 
+    /// Says why a wizard's generator could not run: the wizard window stays open with the reason
+    /// (a message alone is hidden behind it) and the message line says it too.
+    fn refuse_wizard(&mut self, level: Level, why: impl Into<String>) {
+        let why = why.into();
+        self.wb.addons.refusal = Some(why.clone());
+        self.message(level, why);
+    }
+
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class
     /// table) of the open crane project, from the answers the configurator keeps. Shows them and
     /// keeps the text as the property `crane.handover.report`.
@@ -2119,7 +2154,7 @@ configurator does), so the answers typed in this window were used.",
         use novo_drive::sizing::crane_config::CraneInputs;
         use novo_drive::sizing::handover::{Document, handover};
         let Some(doc) = self.backend.document() else {
-            self.message(
+            self.refuse_wizard(
                 Level::Info,
                 "The handover documents need an open crane project.",
             );
@@ -2132,7 +2167,7 @@ configurator does), so the answers typed in this window were used.",
             _ => None,
         };
         let Some(inputs) = CraneInputs::from_pairs(number) else {
-            self.message(
+            self.refuse_wizard(
                 Level::Info,
                 "The open project is not a configured crane (it keeps no crane.config answers). \
 Create the crane with the Crane kit configurator first.",
@@ -2156,7 +2191,7 @@ Create the crane with the Crane kit configurator first.",
                 self.wb.addons.sizing_title = Some("Crane handover");
                 self.wb.addons.sizing_report = Some(text);
             }
-            Err(e) => self.message(
+            Err(e) => self.refuse_wizard(
                 Level::Error,
                 format!("The handover documents could not be written: {e}"),
             ),

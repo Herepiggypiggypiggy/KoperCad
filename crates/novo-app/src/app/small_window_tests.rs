@@ -154,3 +154,50 @@ fn the_learn_space_draws_at_every_size() {
         }
     }
 }
+
+/// The words painted in one frame of a 1366x768 window.
+fn words(d: &mut Drive) -> String {
+    fn gather(shape: &egui::Shape, into: &mut String) {
+        match shape {
+            egui::Shape::Text(t) => {
+                into.push_str(t.galley.text());
+                into.push('\n');
+            }
+            egui::Shape::Vec(v) => v.iter().for_each(|s| gather(s, into)),
+            _ => {}
+        }
+    }
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1366.0, 768.0),
+        )),
+        ..Default::default()
+    };
+    let app = &mut d.app;
+    let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+    out.textures_delta.clear();
+    let mut into = String::new();
+    out.shapes.iter().for_each(|s| gather(&s.shape, &mut into));
+    into
+}
+
+/// B7-1143: the last step of the hoist self-check says the Programme page lists the gates.
+#[test]
+fn the_programme_page_lists_the_self_checks_and_their_gates() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.window = true;
+    d.app.learn.programme = Some("aluminium".to_owned());
+    let mut shown = String::new();
+    for _ in 0..4 {
+        shown = words(&mut d);
+    }
+    assert!(shown.contains("Aluminium self-check: the hoist"), "{shown}");
+    assert!(
+        shown.contains("Aluminium self-check: two faults"),
+        "{shown}"
+    );
+    // The capstone's line and one for each of the two self-checks.
+    assert_eq!(shown.matches("Gates met: ").count(), 3, "{shown}");
+}

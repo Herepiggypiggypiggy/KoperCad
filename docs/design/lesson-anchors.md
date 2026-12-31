@@ -220,6 +220,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macro.place_button`: {ui:macro.place_button} shows **Place button**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
+- `macros.editor_list`: {ui:macros.editor_list} shows **Macro list**
 - `macros.export`: {ui:macros.export} shows **Export...**
 - `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `macros.window`: {ui:macros.window} shows **Macros**
@@ -334,7 +335,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.wear`: {ui:safety.wear} shows **Wear %**
-- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
+- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA-style (not verified)**
 - `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
 - `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
 - `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**

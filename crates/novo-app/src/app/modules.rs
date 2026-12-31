@@ -119,6 +119,7 @@ mod probe;
 mod process_sim;
 mod project_rules;
 mod project_settings;
+pub(crate) use project_settings::NFPA_LABEL;
 mod project_tree;
 mod protect_live;
 mod protection;
@@ -135,6 +136,8 @@ mod shapes;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
+#[cfg(test)]
+mod signals_page_tests;
 mod sim;
 mod single_line_view;
 mod site_builder;

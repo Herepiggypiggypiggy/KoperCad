@@ -2287,6 +2287,84 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     assert_eq!(d.doc().project().symbols().count(), 0);
 }
 
+/// A finished lesson restarted and left part way comes back at its step with the drawing.
+#[test]
+fn a_finished_lesson_left_after_restart_resumes_with_the_drawing() {
+    let (dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_restart_pressed();
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    let drawn = d.doc().project().symbols().count();
+    assert!(drawn > 0);
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(entry.lesson.id, "tiny");
+    assert_eq!(d.app.learn.offer_word(&entry), "Continue");
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert_eq!(d.doc().project().symbols().count(), drawn, "the drawing");
+}
+
+/// "Do again" on a finished lesson that was stepped back starts over, in a fresh copy.
+#[test]
+fn a_finished_lesson_stepped_back_starts_over() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Back);
+    d.frame();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert!(!d.app.learn.progress().part_way(&entry.lesson));
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "hello");
+}
+
+/// A course an add-on brings stands in no level: its finished lesson leads to the course page.
+#[test]
+fn an_add_on_course_has_its_own_overview() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let lesson = LESSON.replace(
+        "track = \"basics\"",
+        "track = \"basics\"\npaths = [{ id = \"kit\", order = 1 }]",
+    );
+    files.insert("tiny/lesson.toml".into(), lesson);
+    files.insert(
+        "paths/kit.toml".into(),
+        "id = \"kit\"\norder = 1\ntitle = \"Kit course\"\nsummary = \"From a kit.\"\n".into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_overview();
+    d.frame();
+    assert_eq!(d.app.learn.only_path.as_deref(), Some("kit"));
+    assert!(d.app.learn.window);
+}
+
 /// The lists stay sorted, so that two pull requests adding entries touch different lines.
 #[test]
 fn anchor_signal_and_label_lists_are_sorted() {
@@ -2486,4 +2564,33 @@ fn lessons_name_only_menus_that_hold_the_command() {
     wrong.sort();
     wrong.dedup();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A control a step points at is off screen while its window is closed; the ring then goes to
+/// what opens it.
+#[test]
+fn every_control_the_macro_products_lesson_points_at_is_ringed_on_a_closed_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("kop409-macros-as-products");
+    d.frame();
+    d.frame();
+    let entry = d.app.learn.catalog.get("kop409-macros-as-products");
+    let ids: Vec<String> = entry
+        .expect("shipped")
+        .lesson
+        .steps
+        .iter()
+        .filter_map(|s| s.point.as_ref()?.ui.as_ref())
+        .flat_map(|u| u.ids().into_iter().map(str::to_owned))
+        .collect();
+    assert!(ids.iter().any(|id| id == "macros.editor_list"));
+    for id in ids {
+        assert!(
+            d.app.learn_anchor(&id).is_some(),
+            "{id} has nothing to ring"
+        );
+    }
 }

@@ -1,0 +1,25 @@
+@title Split view: with the cable Entries tab open a device is still picked on the plate
+@area Workspaces
+@sizes 1366x768
+# The tab takes clicks on its rings and by the plate edge only.
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+key ctrl+k
+wait 4
+text Cable entries
+wait 6
+key Enter
+wait 30
+shot entries-tab-open
+click 589 277
+wait 20
+move 300 700
+wait 10
+expect "=A1+CAB-K1"
+shot device-picked-with-entries-tab
+check_layout
