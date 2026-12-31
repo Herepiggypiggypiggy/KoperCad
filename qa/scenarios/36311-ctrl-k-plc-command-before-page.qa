@@ -7,5 +7,7 @@ key ctrl+k
 wait 4
 text plc
 wait 8
+expect "PLC input card"
+expect "PLC CPU"
 shot plc
 check_layout
