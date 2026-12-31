@@ -298,6 +298,144 @@ fn a_generated_line_starts_in_sequence_and_the_emergency_stop_drops_it() {
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
+#[test]
+fn the_emergency_stop_works_on_two_channels_that_both_drop() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let coil = |t: f64, device: &str, on: bool, note: &str| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Coil {
+                device: device.into(),
+                on,
+            },
+        },
+        note: note.into(),
+    };
+    let (k6, k7) = ("=CNV+CAB-K6", "=CNV+CAB-K7");
+    let w = Walkthrough {
+        format: 1,
+        name: "two channel emergency stop".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps: vec![
+            coil(
+                0.5,
+                k6,
+                true,
+                "channel 1 relay is in while the button is released",
+            ),
+            coil(
+                0.5,
+                k7,
+                true,
+                "channel 2 relay is in while the button is released",
+            ),
+            Step {
+                t: 1.0,
+                action: Action::Operate {
+                    device: "=CNV+CAB-S0".into(),
+                    pin: None,
+                    operated: true,
+                },
+                note: String::new(),
+            },
+            coil(2.0, k6, false, "pressing the button drops channel 1"),
+            coil(2.0, k7, false, "pressing the button drops channel 2"),
+        ],
+    };
+    let report = run(doc.project(), &w);
+    let failed: Vec<String> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| format!("t={} {}: {}", s.t, s.note, s.detail))
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Each channel of the emergency stop opens the release rung alone: with one relay's contact
+/// welded closed, the other channel still drops the line relay when the button is pressed.
+#[test]
+fn each_emergency_stop_channel_drops_the_line_alone() {
+    use novo_sim::inject::Defect;
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    for held in ["=CNV+CAB-K6", "=CNV+CAB-K7"] {
+        let step = |t: f64, action: Action| Step {
+            t,
+            action,
+            note: format!("channel {held} held in"),
+        };
+        let op = |t: f64, device: &str, operated: bool| {
+            step(
+                t,
+                Action::Operate {
+                    device: device.into(),
+                    pin: None,
+                    operated,
+                },
+            )
+        };
+        let k10 = |t: f64, on: bool| {
+            step(
+                t,
+                Action::Expect {
+                    check: Check::Coil {
+                        device: "=CNV+CAB-K10".into(),
+                        on,
+                    },
+                },
+            )
+        };
+        let w = Walkthrough {
+            format: 1,
+            name: "one channel held in".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps: vec![
+                step(
+                    0.1,
+                    Action::Inject {
+                        with: Defect::ContactWelded {
+                            device: held.into(),
+                            pin: None,
+                            mirror: false,
+                        },
+                    },
+                ),
+                op(0.5, "=CNV+CAB-S2", true),
+                op(0.8, "=CNV+CAB-S2", false),
+                k10(1.2, true),
+                op(2.0, "=CNV+CAB-S0", true),
+                k10(3.0, false),
+            ],
+        };
+        let report = run(doc.project(), &w);
+        let failed: Vec<String> = report
+            .steps
+            .iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .map(|s| format!("t={} {}: {}", s.t, s.note, s.detail))
+            .collect();
+        assert!(failed.is_empty(), "{}", failed.join("\n"));
+    }
+}
+
 fn kit_example_dir(id: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../addons/conveyor-kit/pack/data/examples")
@@ -334,10 +472,12 @@ fn kit_examples() -> Vec<(&'static str, &'static str, Vec<BeltRow>, f64)> {
         (
             "conveyor-incline-feed",
             "Inclined feed with a drive (example)",
-            vec![
-                belt("Pick belt", 5.0, 600.0, 0.4, 20.0, 0.0, 0.0, false),
-                belt("Incline", 12.0, 600.0, 0.4, 20.0, 10.0, 0.0, true),
-            ],
+            vec![belt("Pick belt", 5.0, 600.0, 0.4, 20.0, 0.0, 0.0, false), {
+                // The example is named "with a drive": the inclined belt runs on a frequency drive.
+                let mut incline = belt("Incline", 12.0, 600.0, 0.4, 20.0, 10.0, 0.0, true);
+                incline.drive = "drive".into();
+                incline
+            }],
             5.0,
         ),
         (

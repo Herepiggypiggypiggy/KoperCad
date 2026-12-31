@@ -116,6 +116,14 @@ generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
 [[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm², screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
 id = "MPCB-0.63-1A"
 description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact, 10 kA planning value"
 size = [45.0, 97.0, 97.0]
@@ -127,6 +135,20 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 1.0
+breaking_capacity_ka = 10.0
+
+[[article]]
+id = "MPCB-1-1.6A"
+description = "Motor protection circuit breaker, 1 to 1.6 A, with trip contact, 10 kA planning value"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.64
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 1.6
 breaking_capacity_ka = 10.0
 
 [[article]]
@@ -153,6 +175,19 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [article.props]
 rated_current_a = 1.0
+rated_power_kw = 0.37
+
+[[article]]
+id = "VFD-0.37KW-400V"
+description = "Frequency drive 0.37 kW, 400 V, IP20 (planning article)"
+size = [90.0, 200.0, 170.0]
+loss_w = 11.1
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+rated_current_a = 1.1
 rated_power_kw = 0.37
 
 [[device]]
@@ -190,12 +225,17 @@ power_kw = 0.37
 [[device]]
 tag = "=CNV+CAB-Q12"
 description = "Incline motor protection"
-article = "MPCB-0.63-1A"
+article = "MPCB-1-1.6A"
 
 [[device]]
 tag = "=CNV+CAB-K12"
 description = "Incline contactor"
 article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=CNV+CAB-U12"
+description = "Incline frequency drive"
+article = "VFD-0.37KW-400V"
 
 [[device]]
 tag = "=CNV+FLD-M12"
@@ -236,6 +276,16 @@ catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 "mounting_site" = "door"
 
 [[device]]
+tag = "=CNV+CAB-K6"
+description = "Emergency stop relay, channel 1"
+article = "RELAY-1CO-24VDC"
+
+[[device]]
+tag = "=CNV+CAB-K7"
+description = "Emergency stop relay, channel 2"
+article = "RELAY-1CO-24VDC"
+
+[[device]]
 tag = "=CNV+CAB-K8"
 description = "Start release relay"
 article = "RELAY-4CO-24VDC"
@@ -274,7 +324,7 @@ article = "CABLE-4G1.5"
 
 [[cable_part]]
 tag = "=CNV-W12"
-article = "CABLE-4G1.5"
+article = "CABLE-4G1.5-SCREENED"
 
 [[cable_part]]
 tag = "=CNV-W52"

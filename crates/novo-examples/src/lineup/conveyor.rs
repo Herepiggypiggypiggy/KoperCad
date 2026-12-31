@@ -250,7 +250,15 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
             sizing: if given { None } else { Some(sizing) },
         });
     }
-    let demand: f64 = belts.iter().map(|b| b.current_a).sum::<f64>() + CONTROL_A;
+    for b in &belts {
+        let amps = protected_current_a(b);
+        if mpcb_range(amps).is_none() {
+            return Err(LineupError(format!(
+                "no motor protection breaker range here covers {amps:.1} A"
+            )));
+        }
+    }
+    let demand: f64 = belts.iter().map(protected_current_a).sum::<f64>() + CONTROL_A;
     let incomer = incomer_for(demand).ok_or_else(|| {
         LineupError(format!(
             "the belts draw about {demand:.0} A together, more than the 125 A of the largest incoming switch here: \
@@ -366,6 +374,8 @@ const MPCB_RANGES: &[(f64, f64)] = &[
     (4.0, 6.3),
     (6.3, 10.0),
     (10.0, 16.0),
+    // The next step of the usual makers' series (ABB MS132: 16 to 20 A).
+    (16.0, 20.0),
 ];
 
 /// The generic protector's own breaking capacity, stated only where the supply is within it.
@@ -374,12 +384,26 @@ fn stated_ka(supply_ka: f64) -> Option<(&'static str, f64)> {
         .then_some(("breaking_capacity_ka", super::CONTROL_BREAKER_KA))
 }
 
-fn mpcb_range(current_a: f64) -> (f64, f64) {
+/// The current the motor protection breaker of a belt is chosen for: the motor's, or on a drive the
+/// drive's input current (the same 1.1 times the motor current the drive article states).
+fn protected_current_a(b: &Belt) -> f64 {
+    if b.starter == Starter::Drive {
+        (b.current_a * 1.1 * 10.0).round() / 10.0
+    } else {
+        b.current_a
+    }
+}
+
+fn mpcb_range(current_a: f64) -> Option<(f64, f64)> {
     MPCB_RANGES
         .iter()
         .copied()
         .find(|(lo, hi)| current_a >= *lo && current_a <= *hi)
-        .unwrap_or(MPCB_RANGES[MPCB_RANGES.len() - 1])
+}
+
+/// [`mpcb_range`] for a belt of a planned line: [`plan`] refuses a belt without one.
+fn planned_range(current_a: f64) -> (f64, f64) {
+    mpcb_range(current_a).expect("the plan refuses a current with no breaker range")
 }
 
 fn motor_article_id(kw: f64) -> String {
@@ -391,7 +415,7 @@ fn drive_article_id(kw: f64) -> String {
 }
 
 fn mpcb_article_id(current_a: f64) -> String {
-    let (lo, hi) = mpcb_range(current_a);
+    let (lo, hi) = planned_range(current_a);
     format!("MPCB-{}-{}A", kw_text(lo), kw_text(hi))
 }
 
@@ -494,7 +518,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         if !cables.contains(&c) {
             cables.push(c);
         }
-        let (_, hi) = mpcb_range(b.current_a);
+        let (_, hi) = planned_range(protected_current_a(b));
         if !mpcbs.contains(&hi) {
             mpcbs.push(hi);
         }
@@ -536,7 +560,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         "high breaking capacity type to be chosen".to_owned()
     };
     for hi in mpcbs {
-        let (lo, hi) = mpcb_range(hi);
+        let (lo, hi) = planned_range(hi);
         s.article(
             &mpcb_article_id(hi),
             // "planning value": the class of device, not read from a maker's sheet.
@@ -619,7 +643,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
 impl ConveyorLine {
     /// Writes the five spec files.
     pub fn generate(&self) -> Result<SpecTexts, LineupError> {
-        let demand: f64 = self.belts.iter().map(|b| b.current_a).sum::<f64>() + CONTROL_A;
+        let demand: f64 = self.belts.iter().map(protected_current_a).sum::<f64>() + CONTROL_A;
         let incomer = incomer_for(demand).ok_or_else(|| {
             LineupError(format!(
                 "the belts draw about {demand:.0} A, too much for one line"
@@ -698,6 +722,7 @@ impl ConveyorLine {
         format!(
             "Conveyor line of {} belts ({kw:.2} kW motors in all) drawn by the conveyor line configurator: motor feeders, end-of-belt sensors, \
 emergency stop, line start and stop, and a start sequence from the discharge end with {} s between belts, 24 V DC relay control, a laid-out cabinet with heat and parts list. \
+The emergency stop has two contacts on two plain relays that are not monitored, and one relay behind them carries the stop: choose a safety relay from your risk assessment. \
 Sizes and ratings are planning values (estimate), not a verified design.",
             self.belts.len(),
             self.start_delay_s
@@ -746,7 +771,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         s.device(
             s.tag(&format!("Q{n}")),
             format!("{} motor protection", b.name),
-            Part::Article(mpcb_article_id(b.current_a)),
+            Part::Article(mpcb_article_id(protected_current_a(b))),
         );
         let contactor = if b.motor_kw <= 4.0 {
             "CONT-3P-9A-24VDC"
@@ -858,6 +883,16 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             Part::Catalog(cat("start")?),
         );
         s.device(
+            s.tag("K6"),
+            "Emergency stop relay, channel 1".into(),
+            Part::Article("RELAY-1CO-24VDC".into()),
+        );
+        s.device(
+            s.tag("K7"),
+            "Emergency stop relay, channel 2".into(),
+            Part::Article("RELAY-1CO-24VDC".into()),
+        );
+        s.device(
             s.tag("K8"),
             "Start release relay".into(),
             Part::Article("RELAY-4CO-24VDC".into()),
@@ -883,22 +918,32 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         // only be started through K8, so a Start that is held or stuck during an emergency stop
         // reset, a breaker switched back on or the return of the supply starts nothing; the
         // button has to be released first.
+        //
+        // The emergency stop has two break contacts and uses both: each one feeds its own relay
+        // (K6 and K7), and the release path runs through a make contact of each. That makes the
+        // button and the first two relays double, nothing more: behind them one relay (K8) and
+        // one relay (K10) carry the stop, so a welded K8 contact holds the line running, and a
+        // welded K6 or K7 contact is not seen. These are plain relays without monitoring, not a
+        // safety relay; the help and the description of the line say so.
         let f24 = s.feed(p, "+24V", (30.0, 24.0), false);
-        let s0 = s.sym(p, "iec/operators/emergency_stop", (30.0, 40.0), s.tag("S0"));
-        let s1 = s.sym(p, "iec/operators/pushbutton_nc", (30.0, 64.0), s.tag("S1"));
+        let (e1, e2) = pins.no("K6");
+        let k6c = s.sym(p, "iec/contacts/no", (30.0, 40.0), s.tag("K6"));
+        let (e3, e4) = pins.no("K7");
+        let k7c = s.sym(p, "iec/contacts/no", (30.0, 64.0), s.tag("K7"));
+        let s1 = s.sym(p, "iec/operators/pushbutton_nc", (30.0, 88.0), s.tag("S1"));
         let (k91, k92) = pins.no("K9");
-        let trip = s.sym(p, "iec/contacts/no", (30.0, 88.0), s.tag("K9"));
-        let j1 = s.junction(p, (30.0, 112.0));
+        let trip = s.sym(p, "iec/contacts/no", (30.0, 112.0), s.tag("K9"));
+        let j1 = s.junction(p, (30.0, 136.0));
         let (s2o1, s2o2) = pins.no("S2");
         let s2 = s.sym(p, "iec/operators/pushbutton_no", (80.0, 72.0), s.tag("S2"));
         // The second half of the same 1 make + 1 break Start button.
         let (s2n1, s2n2) = pins.nc("S2");
-        let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 120.0), s.tag("S2"));
+        let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 144.0), s.tag("S2"));
         let (r1, r2) = pins.no("K8");
-        let rhold = s.sym(p, "iec/contacts/no", (46.0, 120.0), s.tag("K8"));
-        let j2 = s.junction(p, (30.0, 144.0));
-        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0), s.tag("K8"));
-        let rf0 = s.feed_dir(p, "0V", (30.0, 180.0), false, true);
+        let rhold = s.sym(p, "iec/contacts/no", (46.0, 144.0), s.tag("K8"));
+        let j2 = s.junction(p, (30.0, 168.0));
+        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 184.0), s.tag("K8"));
+        let rf0 = s.feed_dir(p, "0V", (30.0, 204.0), false, true);
         // Run rung: K8 in, then Start (make) or the run relay's own contact, to the run relay.
         let f24b = s.feed(p, "+24V", (80.0, 24.0), false);
         let (r3, r4) = pins.no("K8");
@@ -912,17 +957,40 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let lk = s.sym(p, "iec/contacts/no", (130.0, 40.0), s.tag("K10"));
         let lamp = s.sym(p, "iec/signalling/lamp_green", (130.0, 64.0), s.tag("H1"));
         let l0 = s.feed_dir(p, "0V", (130.0, 84.0), false, true);
+        // The two channels of the emergency stop, one relay each.
+        let (c11, c12) = pins.nc("S0");
+        let ca = s.feed(p, "+24V", (180.0, 24.0), false);
+        let s0 = s.sym(
+            p,
+            "iec/operators/emergency_stop",
+            (180.0, 40.0),
+            s.tag("S0"),
+        );
+        let ka = s.sym(p, "iec/coils/relay", (180.0, 64.0), s.tag("K6"));
+        let ca0 = s.feed_dir(p, "0V", (180.0, 84.0), false, true);
+        let (c21, c22) = pins.nc("S0");
+        let cb = s.feed(p, "+24V", (230.0, 24.0), false);
+        let s0b = s.sym(p, "iec/contacts/nc", (230.0, 40.0), s.tag("S0"));
+        let kb = s.sym(p, "iec/coils/relay", (230.0, 64.0), s.tag("K7"));
+        let cb0 = s.feed_dir(p, "0V", (230.0, 84.0), false, true);
         let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
             s.wire(p, &a, &b, 0.75, via, None)
         };
-        w(s, format!("{f24}:1"), format!("{s0}:11"), &[]);
-        w(s, format!("{s0}:12"), format!("{s1}:11"), &[]);
+        w(s, format!("{ca}:1"), format!("{s0}:{c11}"), &[]);
+        w(s, format!("{s0}:{c12}"), format!("{ka}:A1"), &[]);
+        w(s, format!("{ka}:A2"), format!("{ca0}:1"), &[]);
+        w(s, format!("{cb}:1"), format!("{s0b}:{c21}"), &[]);
+        w(s, format!("{s0b}:{c22}"), format!("{kb}:A1"), &[]);
+        w(s, format!("{kb}:A2"), format!("{cb0}:1"), &[]);
+        w(s, format!("{f24}:1"), format!("{k6c}:{e1}"), &[]);
+        w(s, format!("{k6c}:{e2}"), format!("{k7c}:{e3}"), &[]);
+        w(s, format!("{k7c}:{e4}"), format!("{s1}:11"), &[]);
         w(s, format!("{s1}:12"), format!("{trip}:{k91}"), &[]);
         w(s, format!("{trip}:{k92}"), j1.clone(), &[]);
         w(s, j1.clone(), format!("{s2nc}:{s2n1}"), &[]);
-        w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 112.0)]);
+        w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 136.0)]);
         w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
-        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 144.0)]);
+        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 168.0)]);
         w(s, j2, format!("{rcoil}:A1"), &[]);
         w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
         w(s, format!("{f24b}:1"), format!("{rrun}:{r3}"), &[]);
@@ -1076,5 +1144,21 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         texts
             .parse()
             .map_err(|e| LineupError(format!("generated spec does not parse: {e}")))
+    }
+}
+
+#[cfg(test)]
+mod range_tests {
+    use super::*;
+
+    #[test]
+    fn every_motor_size_on_a_drive_has_a_breaker_range() {
+        for (kw, amps) in belt::MOTORS {
+            let input = (amps * 1.1 * 10.0).round() / 10.0;
+            let (lo, hi) = mpcb_range(input).unwrap_or_else(|| panic!("{kw} kW"));
+            assert!(lo <= input && input <= hi, "{kw} kW: {lo} to {hi} A");
+        }
+        assert_eq!(mpcb_range(16.5), Some((16.0, 20.0)));
+        assert_eq!(mpcb_range(30.0), None);
     }
 }

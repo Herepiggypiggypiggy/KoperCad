@@ -1,7 +1,7 @@
 schema = 1
 id = "conveyor-long-line-six"
 name = "Long line, six belts with sensors (example)"
-description = "Conveyor line of 6 belts (2.22 kW motors in all) drawn by the conveyor line configurator: motor feeders, end-of-belt sensors, emergency stop, line start and stop, and a start sequence from the discharge end with 2.5 s between belts, 24 V DC relay control, a laid-out cabinet with heat and parts list. Sizes and ratings are planning values (estimate), not a verified design."
+description = "Conveyor line of 6 belts (2.22 kW motors in all) drawn by the conveyor line configurator: motor feeders, end-of-belt sensors, emergency stop, line start and stop, and a start sequence from the discharge end with 2.5 s between belts, 24 V DC relay control, a laid-out cabinet with heat and parts list. The emergency stop has two contacts on two plain relays that are not monitored, and one relay behind them carries the stop: choose a safety relay from your risk assessment. Sizes and ratings are planning values (estimate), not a verified design."
 plant = "=CNV"
 cabinet = "+CAB"
 supply_v = 400.0

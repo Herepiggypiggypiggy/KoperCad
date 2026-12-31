@@ -125,128 +125,183 @@ mm2 = 2.5
 [[wire]]
 page = "2"
 from = "s16:2"
-to = "t18:1"
+to = "s17:L1"
 mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "s16:4"
-to = "t19:1"
+to = "s17:L2"
 mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "s16:6"
-to = "t20:1"
+to = "s17:L3"
 mm2 = 2.5
 
 [[wire]]
 page = "2"
-from = "f17:1"
-to = "t21:1"
+from = "f18:1"
+to = "s17:PE"
 mm2 = 2.5
 
 [[wire]]
 page = "2"
-from = "t18:2"
-to = "s22:U1"
+from = "s17:U"
+to = "t19:1"
 mm2 = 1.5
-cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "s17:V"
+to = "t20:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s17:W"
+to = "t21:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s17:PE2"
+to = "t22:1"
+mm2 = 1.5
 
 [[wire]]
 page = "2"
 from = "t19:2"
-to = "s22:V1"
+to = "s25:U1"
 mm2 = 1.5
 cable = "=CNV-W12"
 
 [[wire]]
 page = "2"
 from = "t20:2"
-to = "s22:W1"
+to = "s25:V1"
 mm2 = 1.5
 cable = "=CNV-W12"
 
 [[wire]]
 page = "2"
 from = "t21:2"
-to = "s22:PE"
+to = "s25:W1"
 mm2 = 1.5
 cable = "=CNV-W12"
 
 [[wire]]
+page = "2"
+from = "t22:2"
+to = "s25:PE"
+mm2 = 1.5
+cable = "=CNV-W12"
+
+[[wire]]
+page = "2"
+from = "f24:1"
+to = "t23:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "t23:2"
+to = "s25:PE"
+mm2 = 1.5
+via = [[182.0, 224.0]]
+cable = "=CNV-W12"
+
+[[wire]]
 page = "3"
-from = "f23:1"
-to = "t24:1"
+from = "f26:1"
+to = "t27:1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "t24:2"
-to = "s25:13"
+from = "t27:2"
+to = "s28:13"
 mm2 = 0.75
 cable = "=CNV-W52"
 
 [[wire]]
 page = "3"
-from = "s25:14"
-to = "t26:1"
+from = "s28:14"
+to = "t29:1"
 mm2 = 0.75
 cable = "=CNV-W52"
 
 [[wire]]
 page = "3"
-from = "t26:2"
-to = "s27:A1"
+from = "t29:2"
+to = "s30:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s27:A2"
-to = "f28:1"
+from = "s30:A2"
+to = "f31:1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "f29:1"
-to = "s30:11"
+from = "f55:1"
+to = "s56:11"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s30:12"
-to = "s31:11"
+from = "s56:12"
+to = "s57:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s31:12"
-to = "s32:13"
+from = "s57:A2"
+to = "f58:1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s32:14"
-to = "j33"
+from = "f59:1"
+to = "s60:21"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "j33"
-to = "s35:21"
+from = "s60:22"
+to = "s61:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "j33"
+from = "s61:A2"
+to = "f62:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "f32:1"
+to = "s33:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s33:14"
+to = "s34:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s34:14"
+to = "s35:11"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s35:12"
 to = "s36:13"
-mm2 = 0.75
-via = [[46.0, 112.0]]
-
-[[wire]]
-page = "4"
-from = "s35:22"
-to = "j37"
 mm2 = 0.75
 
 [[wire]]
@@ -254,182 +309,207 @@ page = "4"
 from = "s36:14"
 to = "j37"
 mm2 = 0.75
-via = [[46.0, 144.0]]
 
 [[wire]]
 page = "4"
 from = "j37"
-to = "s38:A1"
+to = "s39:21"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s38:A2"
-to = "f39:1"
+from = "j37"
+to = "s40:13"
+mm2 = 0.75
+via = [[46.0, 136.0]]
+
+[[wire]]
+page = "4"
+from = "s39:22"
+to = "j41"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "f40:1"
-to = "s41:23"
+from = "s40:14"
+to = "j41"
+mm2 = 0.75
+via = [[46.0, 168.0]]
+
+[[wire]]
+page = "4"
+from = "j41"
+to = "s42:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s41:24"
-to = "j42"
+from = "s42:A2"
+to = "f43:1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "j42"
-to = "s34:13"
+from = "f44:1"
+to = "s45:23"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "j42"
-to = "s43:13"
+from = "s45:24"
+to = "j46"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j46"
+to = "s38:13"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "j46"
+to = "s47:13"
 mm2 = 0.75
 via = [[96.0, 64.0]]
 
 [[wire]]
 page = "4"
-from = "s34:14"
-to = "j44"
+from = "s38:14"
+to = "j48"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s43:14"
-to = "j44"
+from = "s47:14"
+to = "j48"
 mm2 = 0.75
 via = [[96.0, 96.0]]
 
 [[wire]]
 page = "4"
-from = "j44"
-to = "s45:A1"
+from = "j48"
+to = "s49:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s45:A2"
-to = "f46:1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "f47:1"
-to = "s48:23"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s48:24"
-to = "s49:X1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s49:X2"
+from = "s49:A2"
 to = "f50:1"
 mm2 = 0.75
 
 [[wire]]
-page = "5"
+page = "4"
 from = "f51:1"
-to = "s52:11"
+to = "s52:23"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s52:24"
+to = "s53:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s53:X2"
+to = "f54:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s52:12"
-to = "s53:11"
+from = "f63:1"
+to = "s64:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s53:12"
-to = "s54:A1"
+from = "s64:12"
+to = "s65:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s54:A2"
-to = "f55:1"
+from = "s65:12"
+to = "s66:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s66:A2"
+to = "f67:1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "f56:1"
-to = "s57:13"
+from = "f68:1"
+to = "s69:13"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s57:14"
-to = "s58:A1"
+from = "s69:14"
+to = "s70:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s58:A2"
-to = "f59:1"
+from = "s70:A2"
+to = "f71:1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "f60:1"
-to = "s61:17"
+from = "f72:1"
+to = "s73:17"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s61:18"
-to = "s62:21"
+from = "s73:18"
+to = "s74:21"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s62:22"
-to = "s63:A1"
+from = "s74:22"
+to = "s75:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s63:A2"
-to = "f64:1"
+from = "s75:A2"
+to = "f76:1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "f65:1"
-to = "s66:33"
+from = "f77:1"
+to = "s78:33"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s66:34"
-to = "s67:11"
+from = "s78:34"
+to = "s79:11"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s67:12"
-to = "s68:21"
+from = "s79:12"
+to = "s80:21"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s68:22"
-to = "s69:A1"
+from = "s80:22"
+to = "s81:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "6"
-from = "s69:A2"
-to = "f70:1"
+from = "s81:A2"
+to = "f82:1"
 mm2 = 0.75
 
 [[cable]]
@@ -441,10 +521,11 @@ description = "Pick belt motor cable"
 
 [[cable]]
 tag = "=CNV-W12"
-cores = ["BK", "BN", "GY", "GNYE"]
+cores = ["U", "V", "W", "GNYE", "SH"]
 mm2 = 1.5
 length_m = 12.0
 description = "Incline motor cable"
+shields = ["SH"]
 
 [[cable]]
 tag = "=CNV-W52"
