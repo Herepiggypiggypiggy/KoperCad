@@ -257,9 +257,123 @@ pub fn arc_points(center: Vec2, radius: f32, start: f32, sweep: f32, tolerance: 
         .collect()
 }
 
+/// Side of one cell of [`ChangedBoxes`], in mm.
+const CELL: f32 = 16.0;
+/// A box spanning more cells than this is kept aside and looked at by every
+/// question.
+const MAX_CELLS: i64 = 64;
+
+/// The places of a drawing that changed, for the placing passes: each asks
+/// for every label "did anything near here change?". A new page with 10,000
+/// symbols reports 20,000 boxes, and looking through all of them for each of
+/// 10,000 notes took most of a second, so they are kept by grid cell.
+#[derive(Debug, Default)]
+pub(crate) struct ChangedBoxes {
+    boxes: Vec<Aabb>,
+    cells: std::collections::HashMap<(i32, i32), Vec<u32>>,
+    /// Boxes too large to enter cell by cell.
+    wide: Vec<u32>,
+}
+
+impl ChangedBoxes {
+    pub fn push(&mut self, b: Aabb) {
+        if b.is_empty() {
+            return;
+        }
+        let at = self.boxes.len() as u32;
+        self.boxes.push(b);
+        match Self::span(&b, MAX_CELLS) {
+            Some((xs, ys)) => {
+                for x in xs.0..=xs.1 {
+                    for y in ys.0..=ys.1 {
+                        self.cells.entry((x, y)).or_default().push(at);
+                    }
+                }
+            }
+            None => self.wide.push(at),
+        }
+    }
+
+    /// Whether any box intersects `area`.
+    pub fn touches(&self, area: &Aabb) -> bool {
+        let hit = |&i: &u32| self.boxes[i as usize].intersects(area);
+        // Cells are cheaper to walk than boxes, and a hit ends the walk.
+        let Some((xs, ys)) = Self::span(area, self.boxes.len() as i64) else {
+            return self.boxes.iter().any(|b| b.intersects(area));
+        };
+        self.wide.iter().any(hit)
+            || (xs.0..=xs.1).any(|x| {
+                (ys.0..=ys.1).any(|y| self.cells.get(&(x, y)).is_some_and(|c| c.iter().any(hit)))
+            })
+    }
+
+    /// The cells `b` covers, or `None` where they are more than `most`.
+    fn span(b: &Aabb, most: i64) -> Option<((i32, i32), (i32, i32))> {
+        if !(b.min.is_finite() && b.max.is_finite()) {
+            return None;
+        }
+        let cell = |v: f32| (v / CELL).floor() as i32;
+        let xs = (cell(b.min.x), cell(b.max.x));
+        let ys = (cell(b.min.y), cell(b.max.y));
+        let count = |r: (i32, i32)| i64::from(r.1) - i64::from(r.0) + 1;
+        (count(xs).saturating_mul(count(ys)) <= most).then_some((xs, ys))
+    }
+}
+
+impl Extend<Aabb> for ChangedBoxes {
+    fn extend<I: IntoIterator<Item = Aabb>>(&mut self, boxes: I) {
+        for b in boxes {
+            self.push(b);
+        }
+    }
+}
+
+impl From<&[Aabb]> for ChangedBoxes {
+    fn from(boxes: &[Aabb]) -> Self {
+        let mut out = Self::default();
+        out.extend(boxes.iter().copied());
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn changed_boxes_answer_like_a_list_of_them() {
+        let mut seed = 7u32;
+        let mut next = move |span: f32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 8) as f32 / (1u32 << 24) as f32 * span
+        };
+        let mut boxed = |i: usize| {
+            let min = Vec2::new(next(600.0) - 300.0, next(600.0) - 300.0);
+            // Some larger than the cells walked, some flat.
+            let size = match i % 17 {
+                0 => Vec2::new(next(900.0), next(900.0)),
+                1 => Vec2::ZERO,
+                _ => Vec2::new(next(30.0), next(30.0)),
+            };
+            Aabb::new(min, min + size)
+        };
+        let mut list = vec![Aabb::EMPTY];
+        let mut boxes = ChangedBoxes::from(list.as_slice());
+        let mut hits = 0;
+        for i in 0..600 {
+            let area = if i == 599 { Aabb::EMPTY } else { boxed(i + 3) };
+            let expect = list.iter().any(|b| b.intersects(&area));
+            assert_eq!(boxes.touches(&area), expect, "{i}: {area:?}");
+            hits += usize::from(expect);
+            if i % 4 == 0 {
+                let b = boxed(i);
+                list.push(b);
+                boxes.push(b);
+            }
+        }
+        assert!(hits > 50 && hits < 550, "{hits}");
+    }
+
     use std::f32::consts::{FRAC_PI_2, PI};
 
     #[test]
