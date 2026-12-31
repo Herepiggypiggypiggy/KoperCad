@@ -72,6 +72,31 @@ fn the_open_cards_boxes_follow_what_the_project_holds() {
     assert!(app.wb.plc.workbench.rack_is_empty());
 }
 
+/// Taking the wires off one drawn channel: it is no longer wired, and its card shows the fault.
+#[test]
+fn a_channel_with_no_wire_is_not_wired_and_marks_its_card() {
+    let (mut app, before) = built();
+    let card = before[0].device;
+    let project = app.backend.document().expect("a project").project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let symbol = PlcIndex::build(project, library)
+        .symbols_of(card)
+        .next()
+        .expect("a drawn channel");
+    let wires: Vec<_> = (0..4)
+        .flat_map(|pin| project.wires_at(novo_core::Endpoint::pin(symbol, pin)))
+        .collect();
+    app.plc_transact("cut", |tx| {
+        for wire in &wires {
+            tx.remove(*wire)?;
+        }
+        Ok(())
+    });
+    let after = &list(&app)[0];
+    assert_eq!(after.loose, before[0].loose + 1);
+    assert!(after.problem.is_some());
+}
+
 #[test]
 fn a_start_on_another_cards_bytes_is_refused() {
     let (app, list) = built();

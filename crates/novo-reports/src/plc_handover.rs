@@ -103,6 +103,10 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
     for card in index.cards() {
         let mine: Vec<&IoRow> = rows.iter().filter(|r| r.card == card.device).collect();
         let spare = mine.iter().filter(|r| r.spare).count();
+        let wired = mine
+            .iter()
+            .filter(|r| index.wired(r.card, r.kind, r.channel))
+            .count();
         let device = project.device(card.device);
         let article = device
             .and_then(|d| d.parts.first())
@@ -122,7 +126,7 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
                 card.slot.map_or(Cell::Empty, |v| Cell::Int(i64::from(v))),
                 Cell::text(device.map(|d| d.tag.to_string()).unwrap_or_default()),
                 Cell::text(layout),
-                Cell::Int((mine.len() - spare) as i64),
+                Cell::Int(wired as i64),
                 Cell::Int(spare as i64),
                 Cell::text(if card.safe { "yes" } else { "" }),
                 Cell::text(article),
@@ -133,7 +137,7 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
     s
 }
 
-fn spare_list(rows: &[IoRow]) -> Section {
+fn spare_list(index: &PlcIndex, rows: &[IoRow]) -> Section {
     let mut s = Section::new(
         "spares",
         "Spare channels",
@@ -159,12 +163,16 @@ fn spare_list(rows: &[IoRow]) -> Section {
                 continue;
             }
             let spare = mine.iter().filter(|r| r.spare).count();
+            let wired = mine
+                .iter()
+                .filter(|r| index.wired(r.card, r.kind, r.channel))
+                .count();
             s.push(
                 vec![
                     Cell::text(station),
                     Cell::text(kind.code()),
                     Cell::Int(mine.len() as i64),
-                    Cell::Int((mine.len() - spare) as i64),
+                    Cell::Int(wired as i64),
                     Cell::Int(spare as i64),
                     Cell::Int((100 * spare / mine.len()) as i64),
                 ],
@@ -185,7 +193,7 @@ pub fn plc_handover(project: &Project, functions: &dyn Functions) -> Vec<ReportO
     [
         ("plc_io_check", "I/O check", check_sheet(&rows)),
         ("plc_cards", "Cards", card_list(project, &index, &rows)),
-        ("plc_spares", "Spare channels", spare_list(&rows)),
+        ("plc_spares", "Spare channels", spare_list(&index, &rows)),
     ]
     .into_iter()
     .map(|(report, title, section)| ReportOutput {

@@ -6,9 +6,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use eframe::egui;
-use novo_core::{AnyId, DeviceId, Project, SymbolId, Value};
-use novo_plc::card::{SIGNAL, SLOT, STATION, start_key};
-use novo_plc::{ChannelType, PlcIndex, Space, cards};
+use novo_core::{AnyId, DeviceId, DeviceTag, Project, SymbolId, Value};
+use novo_plc::card::{CHANNEL, SIGNAL, SLOT, SPARE, STATION, start_key};
+use novo_plc::{ChannelType, PlcIndex, Space, cards, channel_key};
 use novo_theme::{Palette, space};
 
 use crate::app::{Level, NovoApp};
@@ -100,8 +100,10 @@ pub(super) struct Module {
     pub station: String,
     pub slot: Option<u16>,
     pub layout: String,
-    /// One entry per channel: whether it is drawn.
+    /// One entry per channel: whether it is drawn and has a wire on it.
     pub wired: Vec<bool>,
+    /// Channels that are drawn but connected to nothing.
+    pub loose: usize,
     pub safe: bool,
     pub problem: Option<bool>,
     /// The width in millimetres the card's part records, if it has one.
@@ -119,6 +121,29 @@ fn width_of(project: &Project, device: DeviceId) -> Option<f64> {
     })
 }
 
+/// The card and its channel symbols: a problem on any of them is the card's.
+fn card_ids(index: &PlcIndex, card: DeviceId) -> Vec<AnyId> {
+    std::iter::once(AnyId::Device(card))
+        .chain(index.symbols_of(card).map(AnyId::Symbol))
+        .collect()
+}
+
+/// Where the card's spare channels are drawn as spare, by channel key.
+fn drawn_spares(project: &Project, card: DeviceId) -> BTreeMap<String, (String, SymbolId)> {
+    project
+        .symbols_of_device(card)
+        .into_iter()
+        .filter(|s| s.properties.contains_key(SPARE))
+        .filter_map(|s| {
+            let Some(Value::Text(key)) = s.properties.get(CHANNEL) else {
+                return None;
+            };
+            let place = project.location_of(s.id)?.qualified(&DeviceTag::default());
+            Some((key.clone(), (place, s.id)))
+        })
+        .collect()
+}
+
 /// Every card, in station and slot order.
 pub(super) fn modules(project: &Project, index: &PlcIndex) -> Vec<Module> {
     let issues: Vec<(bool, Vec<AnyId>)> = index
@@ -131,15 +156,23 @@ pub(super) fn modules(project: &Project, index: &PlcIndex) -> Vec<Module> {
         .iter()
         .map(|card| {
             let layout = card.channels();
-            let wired = ChannelType::ALL
+            let channels: Vec<(ChannelType, u16)> = ChannelType::ALL
                 .iter()
                 .flat_map(|&kind| (0..layout.count(kind)).map(move |n| (kind, n)))
-                .map(|(kind, n)| !index.drawn(card.device, kind, n).is_empty())
                 .collect();
-            let at = AnyId::Device(card.device);
+            let wired: Vec<bool> = channels
+                .iter()
+                .map(|&(kind, n)| index.wired(card.device, kind, n))
+                .collect();
+            let loose = channels
+                .iter()
+                .zip(&wired)
+                .filter(|((kind, n), w)| !**w && !index.drawn(card.device, *kind, *n).is_empty())
+                .count();
+            let own = card_ids(index, card.device);
             let problem = issues
                 .iter()
-                .filter(|(_, ids)| ids.contains(&at))
+                .filter(|(_, ids)| ids.iter().any(|id| own.contains(id)))
                 .map(|(red, _)| *red)
                 .max();
             Module {
@@ -157,6 +190,7 @@ pub(super) fn modules(project: &Project, index: &PlcIndex) -> Vec<Module> {
                     .collect::<Vec<_>>()
                     .join(" "),
                 wired,
+                loose,
                 safe: card.safe,
                 problem,
                 width_mm: width_of(project, card.device),
@@ -355,6 +389,7 @@ fn draw(
         ui.add_space(space::M);
         let channels: usize = on.iter().map(|m| m.wired.len()).sum();
         let used: usize = on.iter().flat_map(|m| &m.wired).filter(|w| **w).count();
+        let loose: usize = on.iter().map(|m| m.loose).sum();
         let width: f64 = on.iter().filter_map(|m| m.width_mm).sum();
         let unknown = on.iter().filter(|m| m.width_mm.is_none()).count();
         let name = if station.is_empty() {
@@ -364,8 +399,11 @@ fn draw(
         };
         let mut facts = format!(
             "{used} of {channels} channels wired, {} spare",
-            channels - used
+            channels - used - loose
         );
+        if loose > 0 {
+            facts.push_str(&format!(", {loose} drawn but not connected"));
+        }
         if unknown < on.len() {
             facts.push_str(&format!(", cards {width:.0} mm wide by their part records"));
             if unknown > 0 {
@@ -447,8 +485,9 @@ fn card_detail(
             }
         }
     });
+    let own = card_ids(index, m.device);
     for issue in index.issues() {
-        if issue.at().contains(&AnyId::Device(m.device)) {
+        if issue.at().iter().any(|id| own.contains(id)) {
             let colour = if issue.is_error() { p.error } else { p.warning };
             ui.colored_label(colour, issue.message(project));
         }
@@ -474,10 +513,11 @@ fn card_detail(
         ui.colored_label(p.warning, problem);
     }
     let rows: Vec<_> = index
-        .io_rows(project)
+        .io_rows_with(project, &project.netlist())
         .into_iter()
         .filter(|r| r.card == m.device)
         .collect();
+    let spares = drawn_spares(project, m.device);
     egui::Grid::new("plc_rack_channels")
         .num_columns(5)
         .striped(true)
@@ -507,7 +547,9 @@ fn card_detail(
                             && state.signal.as_ref().is_some_and(|(s, _)| *s == symbol)
                         {
                             state.signal = None;
-                            if text.trim() != row.signal {
+                            // Escape leaves the box without keeping what was typed
+                            let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                            if !escaped && text.trim() != row.signal {
                                 *edit = Some(Edit::Signal(symbol, text));
                             }
                         }
@@ -534,9 +576,20 @@ fn card_detail(
                             *edit = Some(Edit::Show(symbol.into()));
                         }
                     }
-                    _ => {
-                        ui.weak("not drawn");
-                    }
+                    _ => match spares.get(&channel_key(row.kind, row.channel)) {
+                        Some((place, symbol)) => {
+                            if ui
+                                .link(place)
+                                .on_hover_text("Drawn as spare; show it on the drawing")
+                                .clicked()
+                            {
+                                *edit = Some(Edit::Show((*symbol).into()));
+                            }
+                        }
+                        None => {
+                            ui.weak("not drawn");
+                        }
+                    },
                 }
                 ui.end_row();
             }

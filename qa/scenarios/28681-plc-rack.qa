@@ -25,6 +25,14 @@ click_text "Module -A2"
 wait 15
 shot card-open
 check_layout
+click_text "Valve position 1"
+wait 5
+key ctrl+a
+text Tank is full
+key Enter
+wait 15
+expect "Tank is full"
+shot renamed
 click_text "Move right"
 wait 15
 shot moved
