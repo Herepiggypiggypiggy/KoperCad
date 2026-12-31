@@ -252,7 +252,11 @@ impl Report for WeightSheet {
                 let m: f64 = routed.iter().map(|j| j.cut_mm).sum::<f64>() / 1000.0;
                 items.push(estimate(
                     "Wires routed on the plate",
-                    format!("{} wires, {m:.0} m", routed.len()),
+                    if routed.len() == 1 {
+                        format!("1 wire, {m:.0} m")
+                    } else {
+                        format!("{} wires, {m:.0} m", routed.len())
+                    },
                     kg,
                 ));
             }

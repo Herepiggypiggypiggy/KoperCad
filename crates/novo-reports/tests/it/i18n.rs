@@ -920,7 +920,11 @@ fn the_dutch_workshop_sheets_have_no_english_words() {
             }
         }
         for text in &texts {
-            let found = text
+            // The program's screens are English, so a Dutch sheet names a menu as the screen does.
+            let prose = text
+                .replace("Cabinet > Size enclosure", "")
+                .replace("Bench output > Kitting", "");
+            let found = prose
                 .split(|c: char| !c.is_alphabetic())
                 .find(|w| english.contains(&w.to_lowercase().as_str()));
             assert!(found.is_none(), "{}: {text:?}", output.report);

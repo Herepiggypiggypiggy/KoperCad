@@ -433,6 +433,12 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
 /// patterns.
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{n} wires, {m} m",
+    "1 wire, {m} m",
+    "{tag} has no outside diameter, so {name} cannot be checked",
+    "{tag} (outside diameter {od} mm) does not fit {name} ({size})",
+    "{tag} (outside diameter {od} mm, estimated) does not fit {name} ({size})",
+    "{tag} is shielded but {name} is not an EMC gland",
+    "Strip {tag}",
     "{x} mm from left, {y} mm from top",
     "{x} mm from left, {y} mm from top to the centre",
     "{x} mm from left, {y} mm from back to the centre",

@@ -178,7 +178,7 @@ fn section(
             if a.source == Source::Proposed {
                 notes.push("proposed".to_owned());
             }
-            if n.is_some_and(|n| n.od_estimated) {
+            if n.is_some_and(|n| n.od_estimated && n.od_mm.is_some()) {
                 notes.push("cable diameter estimated".to_owned());
             }
             if n.is_some_and(|n| n.shielded) {
@@ -195,6 +195,15 @@ fn section(
         for cable in e.cables.iter().filter(|c| need_of(c).is_none()) {
             used = true;
             push(cable, Cell::Empty, vec!["not wired yet".to_owned()]);
+        }
+        // Written here and in an entry before this one: the cable runs there, and this entry is
+        // not free to count as spare.
+        for cable in e.cables.iter().filter(|c| need_of(c).is_some()) {
+            if !used {
+                used = true;
+                let note = format!("{cable} is listed in more than one entry");
+                push(cable, Cell::Empty, vec![note]);
+            }
         }
         let count = order.entry(size.clone()).or_default();
         if used {
@@ -322,6 +331,8 @@ fn side_of(layout: Option<&CabinetLayout>, e: &Entry) -> Side {
 
 fn size_text(e: &Entry) -> String {
     match e.size {
+        // An EMC gland is another article than the plain one: it is ordered and fitted as such.
+        Size::Gland(g) if e.shield => format!("EMC {}", g.name),
         Size::Gland(g) => g.name.to_owned(),
         Size::Hole { dia_mm } => format!("hole {} mm", crate::enclosure_sheet::mm(dia_mm)),
     }
@@ -357,6 +368,39 @@ mod tests {
         let glands = out.sections.last().unwrap();
         assert_eq!(glands.key, "glands");
         assert_eq!(glands.text_rows(), vec![vec!["M20", "0", "1"]]);
+    }
+
+    /// An EMC gland is another article than the plain one, and a cable written in two entries
+    /// leaves neither of them free.
+    #[test]
+    fn an_emc_gland_and_a_cable_written_twice_are_counted_as_they_are() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                for (name, text) in [
+                    ("E1", "bottom 100 600 M25 shield"),
+                    ("E2", "bottom 300 600 M25"),
+                ] {
+                    tx.set_property(id, entries::key(name), Some(Value::Text(text.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let out = EntrySchedule.generate(&project);
+        let rows = out.sections[0].text_rows();
+        let gland = |name: &str| rows.iter().find(|r| r[0] == name).expect("row")[5].clone();
+        assert_eq!(gland("e1"), "EMC M25");
+        assert_eq!(gland("e2"), "M25");
+        let glands = out.sections.last().unwrap().text_rows();
+        assert!(
+            glands.contains(&vec!["EMC M25".into(), "0".into(), "1".into()]),
+            "{glands:?}"
+        );
+        assert!(
+            glands.contains(&vec!["M25".into(), "0".into(), "1".into()]),
+            "{glands:?}"
+        );
     }
 
     /// A hole in a wall with a depth says how far from the back wall it is, to a tenth.

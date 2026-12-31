@@ -79,6 +79,16 @@ fn kind_of(device: &Device, part: &Part) -> Option<Kind> {
     if text.contains("fuse holder") {
         return None;
     }
+    // "Automotive blade fuse": a fuse under an F tag is what is changed, whatever it is called.
+    if text.contains("fuse")
+        && device
+            .tag
+            .product
+            .last()
+            .is_some_and(|l| l.starts_with(['F', 'f']))
+    {
+        return Some(Kind::Fuse);
+    }
     if device.kind == DeviceKind::Plc {
         return Some(Kind::Plc);
     }
@@ -103,6 +113,9 @@ fn kind_of(device: &Device, part: &Part) -> Option<Kind> {
     })
 }
 
+/// Maker and order number, as [`crate::bom::article_key`] folds them.
+type Article = (String, String);
+
 impl Report for SpareParts {
     fn id(&self) -> &str {
         Self::ID
@@ -122,14 +135,22 @@ impl Report for SpareParts {
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
-        let mut used: BTreeMap<(Kind, PartId), Vec<&Device>> = BTreeMap::new();
+        // By article, as the bill of materials counts: two records of one order number are one row.
+        let mut used: BTreeMap<(Kind, Article), (PartId, Vec<&Device>)> = BTreeMap::new();
         for device in project.all::<Device>() {
             for &id in &device.parts {
                 let Some(part) = project.get::<Part>(id) else {
                     continue;
                 };
                 if let Some(kind) = kind_of(device, part) {
-                    used.entry((kind, id)).or_default().push(device);
+                    let mut key = crate::bom::article_key(part);
+                    if key.1.is_empty() {
+                        key = (id.raw().to_string(), String::new());
+                    }
+                    used.entry((kind, key))
+                        .or_insert_with(|| (id, Vec::new()))
+                        .1
+                        .push(device);
                 }
             }
         }
@@ -145,7 +166,7 @@ impl Report for SpareParts {
                 Column::new("keep", "Keep (own rule)", 13.0).right(),
             ],
         );
-        for ((kind, id), devices) in used {
+        for ((kind, _), (id, devices)) in used {
             let Some(part) = project.get::<Part>(id) else {
                 continue;
             };

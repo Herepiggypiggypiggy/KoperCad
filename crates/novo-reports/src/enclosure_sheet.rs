@@ -71,6 +71,9 @@ impl Report for EnclosureSheet {
 /// What one hole is, as the sheet counts it.
 fn size_line(e: &Entry) -> String {
     match e.size {
+        Size::Gland(g) if e.shield => {
+            format!("gland EMC {} (hole {} mm)", g.name, mm(g.hole_mm))
+        }
         Size::Gland(g) => format!("gland {} (hole {} mm)", g.name, mm(g.hole_mm)),
         Size::Hole { dia_mm } => format!("hole {} mm", mm(dia_mm)),
     }
