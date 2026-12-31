@@ -48,7 +48,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 5 test-tester
-expect "Test the tester first"
+expect "Test the tester and the earth"
 shot 05-test-tester-card
 click_anchor live.measure
 wait 10
@@ -58,13 +58,19 @@ click_pin -F1:1
 wait 8
 click_pin -F1:3
 wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:1
+wait 8
+click_pin -X0:PE
+wait 8
 wait 12
 shot 05-test-tester-after
 check_layout
 try click_text "Next"
 wait 12
 note step 6 dead
-expect "Prove the far side dead"
+expect "Prove every conductor dead"
 shot 06-dead-card
 click_anchor live.measure.voltage
 wait 8
@@ -72,13 +78,43 @@ click_pin -F1:2
 wait 8
 click_pin -F1:4
 wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:4
+wait 8
+click_pin -F1:6
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:2
+wait 8
+click_pin -F1:6
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:2
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:4
+wait 8
+click_pin -X0:PE
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:6
+wait 8
+click_pin -X0:PE
+wait 8
 wait 12
 shot 06-dead-after
 check_layout
 try click_text "Next"
 wait 12
 note step 7 upstream
-expect "Measure the other side again"
+expect "Test the tester again"
 shot 07-upstream-card
 click_anchor live.measure.voltage
 wait 8
