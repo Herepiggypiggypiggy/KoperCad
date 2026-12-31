@@ -981,3 +981,41 @@ fn asking_for_the_checks_turns_them_on_until_the_next_lesson() {
     lv.frames(5);
     assert!(lv.d.app.learn.quiet_checks());
 }
+
+#[test]
+fn the_turn_checks_on_button_turns_them_on() {
+    let mut lv = quiet_lesson();
+    lv.d.app.show_issues(false);
+    lv.frames(3);
+    lv.click_label(crate::app::checks::CHECKS_ON);
+    assert!(!lv.d.app.learn.quiet_checks());
+}
+
+#[test]
+fn the_list_with_checks_off_keeps_the_outline_open() {
+    let mut lv = quiet_lesson();
+    lv.d.app.show_issues(false);
+    lv.d.app.outline_open = true;
+    lv.frames(3);
+    assert!(
+        lv.has_label(crate::app::checks::CHECKS_ON),
+        "the list is on show"
+    );
+    // Nothing in it was clicked, so it must not close as after a click on a problem.
+    assert!(lv.d.app.outline_open);
+}
+
+#[test]
+fn nobody_has_asked_for_the_checks_before_the_first_lesson() {
+    let lv = Lv::blank();
+    assert!(!lv.d.app.learn.checks_asked);
+}
+
+#[test]
+fn the_end_of_a_lesson_forgets_that_the_checks_were_asked_for() {
+    let mut lv = quiet_lesson();
+    lv.d.app.learn.checks_asked = true;
+    lv.d.app.learn_end();
+    assert!(lv.d.app.learn.run.is_none());
+    assert!(!lv.d.app.learn.checks_asked);
+}
