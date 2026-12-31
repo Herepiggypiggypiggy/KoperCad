@@ -27,11 +27,11 @@ id = "intro"
 title = "Cables for the pump station"
 title_nl = "Kabels voor het pompstation"
 text = """
-The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet.
+The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet. The drawing leaves out the fuse or breaker a real motor circuit needs.
 At the end both have a cable with every {tip:core} assigned, so the cable list, wire list and bill of materials all agree.
 """
 text_nl = """
-De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel.
+De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 Aan het eind hebben beide een kabel met alle {tip:core}-en toegewezen, zodat kabellijst, draadlijst en stuklijst overeenkomen.
 """
 pause = true
@@ -85,21 +85,21 @@ pause = true
 
 [[step]]
 id = "cable-tool"
-title = "Pick the Cable tool"
-title_nl = "Kies het gereedschap Kabel"
+title = "Pick the Draw cable tool"
+title_nl = "Kies het gereedschap Draw cable"
 text = """
-To decide yourself which wires share a cable, take the Cable tool: you draw a line across the wires that belong together. Start with the two wires of the level transmitter, below terminals 4 and 5.
+To decide yourself which wires share a cable, take the Draw cable tool: you draw a line across the wires that belong together. Start with the two wires of the level transmitter, below terminals 4 and 5.
 """
 text_nl = """
-Wil je zelf bepalen welke draden een kabel delen, kies dan het gereedschap Kabel: je trekt een lijn over de draden die bij elkaar horen. Begin met de twee draden van de niveauzender, onder klem 4 en 5.
+Wil je zelf bepalen welke draden een kabel delen, kies dan het gereedschap Draw cable: je trekt een lijn over de draden die bij elkaar horen. Begin met de twee draden van de niveauzender, onder klem 4 en 5.
 """
 how = [
   "Move the pointer over the drawing",
-  "Press {key:tool.cable}; the status line says the Cable tool is active",
+  "Press {key:tool.cable}; the status line then starts with Cable:",
 ]
 how_nl = [
   "Beweeg de aanwijzer over de tekening",
-  "Druk op {key:tool.cable}; de statusregel meldt dat het gereedschap Kabel actief is",
+  "Druk op {key:tool.cable}; de statusregel begint dan met Cable:",
 ]
 demo = [
   { press = "tool.cable" },

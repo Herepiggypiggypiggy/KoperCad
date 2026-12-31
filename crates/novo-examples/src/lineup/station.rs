@@ -884,7 +884,7 @@ impl PlcStation {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(super::control_breaker(self.short_circuit_ka).0.into()),
         );
         let psu = match plan.psu_a {
             5 => ("Phoenix Contact", "2904601"),
@@ -1067,8 +1067,8 @@ fn articles(
         ],
     );
     s.article(
-        "MCB-2P-C6",
-        &super::control_breaker(supply_ka),
+        super::control_breaker(supply_ka).0,
+        &super::control_breaker(supply_ka).1,
         (36.0, 90.0, 70.0),
         3.0,
         &[

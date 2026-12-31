@@ -151,19 +151,27 @@ impl Default for CabinetIntent {
     }
 }
 
-/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
-fn control_breaker(supply_ka: f64) -> String {
-    let ka = breaking_class_ka(supply_ka);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
-}
+/// The breaking capacity of the generic control supply breaker, kA. It belongs to the part, so
+/// it does not follow the supply.
+const CONTROL_BREAKER_KA: f64 = 10.0;
 
-/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
-/// the next usual class, 10 kA at the least.
-fn breaking_class_ka(supply_ka: f64) -> f64 {
-    [10.0, 15.0, 25.0, 36.0, 50.0]
-        .into_iter()
-        .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0)
+/// The control supply breaker's article number and description. On a supply above what the
+/// generic breaker breaks, a different article is drawn that states no rating: the check then
+/// says it is not known, until a real breaker is chosen (PW-B-041).
+fn control_breaker(supply_ka: f64) -> (&'static str, String) {
+    if supply_ka <= CONTROL_BREAKER_KA {
+        let ka = CONTROL_BREAKER_KA;
+        (
+            "MCB-2P-C6",
+            format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA"),
+        )
+    } else {
+        (
+            "MCB-2P-C6-HBC",
+            "Miniature circuit breaker 2 pole, C 6 A, high breaking capacity type to be chosen"
+                .to_owned(),
+        )
+    }
 }
 
 /// A whole one-enclosure lineup.
@@ -944,6 +952,22 @@ impl Draft {
             loss_w,
             props: props.to_vec(),
         });
+    }
+
+    /// A device at `+FLD` is out on the machine. Motors and actuators are
+    /// read so from their letter code; a switch or a reactor there has to say
+    /// it, or it is listed and placed as a part of the cabinet. Pilot devices
+    /// (S, H, P) are left to the door rules.
+    fn field_devices_stay_in_the_field(&mut self) {
+        for d in &mut self.devices {
+            let code = d.tag.rsplit('-').next().unwrap_or("");
+            if d.tag.contains("+FLD-")
+                && !code.starts_with(['M', 'Y', 'S', 'H', 'P'])
+                && !d.text_props.iter().any(|(k, _)| *k == "mounting_site")
+            {
+                d.text_props.push(("mounting_site", "field"));
+            }
+        }
     }
 
     fn device(&mut self, tag: String, description: String, part: Part) {
@@ -1836,10 +1860,16 @@ impl Lineup {
         if self.sectioned() {
             let known = rows::MAIN_SWITCH_A
                 .iter()
-                .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .flat_map(|a| {
+                    // At 0 kA the switch, above its withstand current the breaker.
+                    [0.0, f64::MAX]
+                        .into_iter()
+                        .filter_map(move |ik| rows::main_incomer_at(0.8 * f64::from(*a), ik))
+                })
                 .chain(rows::small_section_incomer())
-                .find(|m| m.rated_a == self.incomer.rated_a);
-            let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
+                .filter(|m| m.rated_a == self.incomer.rated_a)
+                .find(|m| m.article == self.incomer.article);
+            let Some(known) = known else {
                 return Err(LineupError(format!(
                     "no planning article for incomer {}",
                     self.incomer.article
@@ -1932,10 +1962,13 @@ impl Lineup {
         let sectioned = self.sectioned();
         self.generate_with(|s| {
             if sectioned {
-                self.draw_sections(s)
+                self.draw_sections(s)?;
             } else {
-                self.draw_single(s)
+                self.draw_single(s)?;
             }
+            // Operator buttons and emergency stops are reached without opening the cabinet.
+            field::every_cabinet_pilot_on_the_door(s);
+            Ok(())
         })
     }
 
@@ -1964,7 +1997,12 @@ impl Lineup {
             s.article(
                 self.incomer.article,
                 &format!(
-                    "Switch-disconnector 3 pole, {} A, lockable handle",
+                    "{} 3 pole, {} A, lockable handle",
+                    if self.incomer.article.starts_with("MCCB") {
+                        "Molded-case circuit breaker"
+                    } else {
+                        "Switch-disconnector"
+                    },
                     self.incomer.rated_a
                 ),
                 size,
@@ -1976,8 +2014,8 @@ impl Lineup {
                 ],
             );
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -2025,8 +2063,8 @@ impl Lineup {
                 );
             }
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -2081,7 +2119,7 @@ impl Lineup {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(control_breaker(self.short_circuit_ka).0.into()),
         );
         s.device(
             s.tag("G1"),
@@ -2095,6 +2133,7 @@ impl Lineup {
         ));
 
         draw(&mut s)?;
+        s.field_devices_stay_in_the_field();
 
         Ok(SpecTexts {
             example: self.example_text(&s, cabinet_loc),

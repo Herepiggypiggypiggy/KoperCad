@@ -1,0 +1,40 @@
+@title Describe devices from parts asks before it drops an edited recipe (PW-C-095)
+@area Parts
+@sizes 1366x768
+open_starter_example
+wait 30
+key ctrl+k
+text Describe devices
+wait 5
+key Enter
+wait 30
+click_text "Add segment"
+wait 5
+click_text "Close"
+wait 10
+expect "Save the changes to the recipes"
+shot asked
+check_layout
+click_text "Keep editing"
+wait 5
+key Escape
+wait 10
+expect "Save the changes to the recipes"
+click_text "Discard changes"
+wait 10
+shot closed
+# Docked, the strip is narrow: the question wraps and all three answers stay on screen.
+key ctrl+k
+text Describe devices
+wait 5
+key Enter
+wait 30
+click_text "Dock at the right edge"
+wait 10
+click_text "Add segment"
+wait 5
+click_text "Close"
+wait 10
+expect "Keep editing"
+shot asked-docked
+check_layout

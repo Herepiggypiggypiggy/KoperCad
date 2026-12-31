@@ -25,10 +25,10 @@ id = "intro"
 title = "A feeder with no supply"
 title_nl = "Een motorgroep zonder voeding"
 text = """
-You will draw the power side of a motor starter: breaker, contactor, motor. Then you will say where the power comes from. A {tip:potential} is a named supply such as **L1**; a {tip:feed} puts that name on the page so wires can carry it.
+You will draw the core of a motor starter's power side: breaker, contactor, motor. A real one also needs overload protection. Then you will say where the power comes from. A {tip:potential} is a named supply such as **L1**; a {tip:feed} puts that name on the page so wires can carry it.
 """
 text_nl = """
-Je tekent de vermogenskant van een motorstarter: automaat, contactor, motor. Daarna zeg je waar de stroom vandaan komt. Een {tip:potential} is een benoemde voeding zoals **L1**; een {tip:feed} zet die naam op de pagina zodat draden hem kunnen voeren.
+Je tekent de kern van de vermogenskant van een motorstarter: automaat, contactor, motor. Een echte heeft ook overbelastingsbeveiliging nodig. Daarna zeg je waar de stroom vandaan komt. Een {tip:potential} is een benoemde voeding zoals **L1**; een {tip:feed} zet die naam op de pagina zodat draden hem kunnen voeren.
 """
 point = { area = { page = "1", x = 60, y = 28, w = 70, h = 110 } }
 pause = true
@@ -38,10 +38,10 @@ id = "place-breaker"
 title = "Place the breaker"
 title_nl = "Plaats de automaat"
 text = """
-The power side of a motor starter is three parts in one column. First the breaker. Each part takes the next free tag of its kind.
+This drawing has three parts in one column. First the breaker. Each part takes the next free tag of its kind.
 """
 text_nl = """
-De vermogenskant van een motorstarter is drie onderdelen in een kolom. Eerst de automaat. Elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
+Deze tekening heeft drie onderdelen in een kolom. Eerst de automaat. Elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
 """
 how = [
   "Tap {key:tool.place}, type **mcb3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",

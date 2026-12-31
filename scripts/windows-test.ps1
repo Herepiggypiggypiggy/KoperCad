@@ -329,7 +329,7 @@ if ($Mode -eq 'Install') {
         }
         if (-not (Test-Path $setup)) {
             # Nothing below can say anything true without the installer: do not inspect an existing install.
-            foreach ($r in @(@('INS-02', 'Silent per-user install'), @('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'))) {
+            foreach ($r in @(@('INS-02', 'Silent per-user install'), @('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'), @('INS-08', 'Remove user data'))) {
                 Record $r[0] $r[1] 'skip' 'no installer to test (see INS-01)'
             }
         }
@@ -343,7 +343,7 @@ if ($Mode -eq 'Install') {
         }
         $installed = Test-Path (Join-Path $dir 'kopercad.exe')
         if (-not $installed) {
-            foreach ($r in @(@('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'))) {
+            foreach ($r in @(@('INS-03', 'File association in HKCU only'), @('INS-04', 'Start menu entries'), @('INS-05', 'Installed copy starts'), @('INS-06', 'Update over a running copy'), @('INS-07', 'Uninstall'), @('INS-08', 'Remove user data'))) {
                 Record $r[0] $r[1] 'skip' 'INS-02 did not install, so there is nothing of this run to inspect'
             }
         }
@@ -376,6 +376,15 @@ if ($Mode -eq 'Install') {
             }
             "window titles $($out -join ', ')"
         }
+        # Files that are not the program's, and projects, in every data folder: the update and the
+        # silent uninstall below must leave all of them. The names are unique to this run.
+        $canaries = foreach ($base in (Join-Path $env:LOCALAPPDATA 'KoperCAD'), (Join-Path $env:LOCALAPPDATA 'NovoElectric'), (Join-Path $env:APPDATA 'KoperCAD'), (Join-Path $env:APPDATA 'NovoElectric')) {
+            New-Item -ItemType Directory -Force $base | Out-Null
+            foreach ($n in "not-kopercad-$Stamp.bin", "my-plant-$Stamp.kopercad") {
+                $f = Join-Path $base $n; Set-Content $f 'keep me'; $f
+            }
+        }
+        function Test-Canaries($after) { foreach ($f in $canaries) { if (-not (Test-Path $f)) { throw "$after removed $f" } } }
         Step 'INS-06' 'Update over a running copy closes it and replaces the files' {
             $p = Start-Process (Join-Path $dir 'kopercad.exe') -PassThru; Start-Sleep -Seconds 8
             $q = Start-Process $setup -ArgumentList ($silent + '/CLOSEAPPLICATIONS', "/LOG=$Out\installer-update.log") -PassThru
@@ -384,7 +393,19 @@ if ($Mode -eq 'Install') {
             Start-Sleep -Seconds 3
             if (-not $p.HasExited) { Stop-Process $p -Force; throw 'the running copy was not closed by the update' }
             if (-not (Test-Path (Join-Path $dir 'kopercad.exe'))) { throw 'kopercad.exe missing after update' }
-            'running copy closed, files replaced'
+            Test-Canaries 'the update'
+            'running copy closed, files replaced, data kept'
+        }
+        Step 'INS-08' 'Removing user data takes only what the program made' {
+            $l = Join-Path $Work 'ud-local'; $r = Join-Path $Work 'ud-roaming'
+            $ours = (Join-Path $l 'KoperCAD\logs\kopercad.log'), (Join-Path $r 'KoperCAD\keymap.txt')
+            $keep = (Join-Path $l 'KoperCAD\mine.bin'), (Join-Path $l 'KoperCAD\logs\my.kopercad'), (Join-Path $l 'NovoElectric\tool.exe'), (Join-Path $r 'KoperCAD\mine.bin'), (Join-Path $r 'KoperCAD\parts.json')
+            foreach ($f in $ours + $keep) { New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; Set-Content $f 'x' }
+            & (Join-Path $dir 'kopercad-cli.exe') remove-user-data --local $l --roaming $r | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "remove-user-data exit code $LASTEXITCODE" }
+            foreach ($f in $ours) { if (Test-Path $f) { throw "left behind: $f" } }
+            foreach ($f in $keep) { if (-not (Test-Path $f)) { throw "removed: $f" } }
+            'own files removed, others kept'
         }
         Step 'INS-07' 'Uninstall removes the program and the HKCU keys' {
             $p = Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList $silent -PassThru
@@ -393,7 +414,9 @@ if ($Mode -eq 'Install') {
             if (Test-Path (Join-Path $dir 'kopercad.exe')) { throw 'kopercad.exe is still there' }
             if (Test-Path 'HKCU:\Software\Classes\KoperCAD.Project') { throw 'association key left behind' }
             if (Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\KoperCAD.lnk')) { throw 'Start menu entry left behind' }
+            Test-Canaries 'the silent uninstall'
         }
+        $canaries | Remove-Item -Force -ErrorAction SilentlyContinue
         }
         }
     }

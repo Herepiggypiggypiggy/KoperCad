@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic, start, walkthrough};
+use super::{Acts, Sel, SiteBuilder, board_feed, logic, start, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -291,7 +291,7 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         );
         let right = 262.0;
         let w = (ui.available_width() - right - 8.0).max(320.0);
-        let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
+        let (resp, painter) = plan_area(ui, Vec2::new(w, h));
         plan(ui, win, &resp, &painter);
         notice(ui, win, resp.rect);
         ui.allocate_ui_with_layout(
@@ -464,6 +464,20 @@ fn fit(win: &mut SiteBuilder, size: Vec2) {
         lo.1 - (f64::from(size.y) / f64::from(win.zoom) - h) / 2.0,
     );
     win.fitted = true;
+}
+
+/// The floor plan's drawing area. Its identity is fixed, not taken from its
+/// place among the widgets: a panel that opens or closes during a drag must
+/// not lose the release.
+fn plan_area(ui: &mut egui::Ui, size: Vec2) -> (egui::Response, egui::Painter) {
+    let (_, rect) = ui.allocate_space(size);
+    let resp = ui.interact(
+        rect,
+        egui::Id::new("site_floor_plan"),
+        Sense::click_and_drag(),
+    );
+    let painter = ui.painter_at(rect);
+    (resp, painter)
 }
 
 fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter: &egui::Painter) {
@@ -847,7 +861,7 @@ fn interact(
                 win.armed = None;
                 win.notice = Some("Click the port to link it to".into());
             }
-            Some(first) => match logic::link(&mut win.site, first, r) {
+            Some(first) => match logic::link_by_hand(&mut win.site, &win.ratings, first, r) {
                 Ok(id) => {
                     win.sel = Sel::Link(id);
                     win.notice = Some("Linked".into());
@@ -892,7 +906,7 @@ fn interact(
 fn delete_selected(win: &mut SiteBuilder) {
     let res = match win.sel {
         Sel::Instance(id) => win.site.remove_instance(id),
-        Sel::Link(id) => win.site.remove_link(id),
+        Sel::Link(id) => logic::unlink(&mut win.site, &win.ratings, id),
         Sel::Area(id) => win.site.remove_area(id),
         Sel::None => return,
     };
@@ -913,6 +927,7 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
+            supply_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
             match win.sel {
                 Sel::Instance(id) => instance_panel(ui, win, id),
@@ -960,6 +975,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.separator();
             findings_panel(ui, win);
         });
+}
+
+/// The fault current of the site's supply, which breakers and building boards are judged by.
+fn supply_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    let now = win.site.supply.short_circuit_ka;
+    let mut ka = now.value;
+    ui.label(egui::RichText::new(board_feed::SUPPLY_FIELD).strong());
+    ui.horizontal(|ui| {
+        let drag = egui::DragValue::new(&mut ka)
+            .range(0.5..=100.0)
+            .speed(0.1)
+            .suffix(" kA");
+        if ui.add(drag).changed() {
+            win.site.supply.short_circuit_ka = novo_site::model::Quantity::entered(ka);
+            win.changed();
+        }
+        ui.small_button("?").on_hover_text(
+            "The largest short-circuit current the supply can deliver at the main switchboard. \
+             Ask the grid operator for it, or work it out from the supply transformer's rating \
+             and impedance voltage.",
+        );
+    });
+    if now.basis.is_assumed() {
+        ui.colored_label(
+            p.text_tertiary,
+            "Assumed: a typical value, not your site's. Enter the real one.",
+        );
+    }
+    ui.add_space(8.0);
 }
 
 /// The walkthrough of a shipped example: offered when the site is one, read step by step.
@@ -1085,6 +1130,7 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
             changed = false;
         }
     });
+    changed |= board_fields(ui, win, id);
     if let Ok(i) = win.site.instance(id) {
         ui.add_space(4.0);
         ui.colored_label(p.text_tertiary, "Ports");
@@ -1148,6 +1194,67 @@ fn area_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::Ar
     if changed {
         win.changed();
     }
+}
+
+/// The fault current at a selected board, with the feeder it is worked out from. Returns whether
+/// the user changed the feeder.
+fn board_fields(
+    ui: &mut egui::Ui,
+    win: &mut SiteBuilder,
+    id: novo_site::model::InstanceId,
+) -> bool {
+    let fed = board_feed::with_routed(&win.site, &win.plan);
+    let Some(inst) = fed.instances.get(&id).filter(|i| board_feed::is_board(i)) else {
+        return false;
+    };
+    let p = ui_palette();
+    let feed = board_feed::feed(&fed, &inst.wizard);
+    let mut length = feed.length_m;
+    let mut section = feed.section_mm2;
+    ui.label(egui::RichText::new("Fault current at this board").strong());
+    ui.colored_label(
+        if feed.refused() {
+            p.error
+        } else {
+            p.text_secondary
+        },
+        feed.basis(),
+    );
+    let mut set = None;
+    egui::Grid::new("site_board_feed")
+        .num_columns(2)
+        .show(ui, |ui| {
+            ui.label("Feeder length (m)");
+            let drag = egui::DragValue::new(&mut length)
+                .range(1.0..=1000.0)
+                .speed(0.5);
+            if ui.add(drag).changed() {
+                set = Some((board_feed::LENGTH, length));
+            }
+            ui.end_row();
+            ui.label("Feeder section (mm2)");
+            let choices: Vec<(f64, String)> = [2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0]
+                .map(|s: f64| (s, s.to_string()))
+                .to_vec();
+            if novo_theme::kit::dropdown_of_sized(
+                ui,
+                "site_feeder_mm2",
+                &mut section,
+                &choices,
+                64.0,
+            ) {
+                set = Some((board_feed::SECTION, section));
+            }
+            ui.end_row();
+        });
+    let Some((key, value)) = set else {
+        return false;
+    };
+    let Ok(i) = win.site.instance_mut(id) else {
+        return false;
+    };
+    i.wizard.insert(key.to_owned(), value.to_string());
+    true
 }
 
 fn link_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::LinkId) {
@@ -1228,8 +1335,8 @@ mod touch_tests {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
                 .show(ui, |ui| {
-                    let (resp, painter) =
-                        ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
+                    let size = ui.available_size();
+                    let (resp, painter) = plan_area(ui, size);
                     plan(ui, win, &resp, &painter);
                     notice(ui, win, resp.rect);
                 });
@@ -1342,5 +1449,100 @@ mod touch_tests {
             ],
         );
         assert!(matches!(win.sel, Sel::Instance(picked) if picked == id));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui::Event;
+
+    /// One frame of the panel. The centre of the field's number, when it is on screen.
+    fn frame(ctx: &egui::Context, win: &mut SiteBuilder, events: Vec<Event>) -> Option<Pos2> {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| supply_panel(ui, win));
+        });
+        out.textures_delta.clear();
+        out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text().ends_with(" kA") => {
+                Some(t.pos + t.galley.size() / 2.0)
+            }
+            _ => None,
+        })
+    }
+
+    /// Presses on the field and drags to each point in turn; the value after each.
+    fn drag(points: &[f32]) -> Vec<novo_site::model::Quantity> {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        frame(&ctx, &mut win, Vec::new());
+        let at = frame(&ctx, &mut win, Vec::new()).expect("the field is drawn");
+        let to = |x: f32| Event::PointerMoved(at + Vec2::new(x, 0.0));
+        let press = Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&ctx, &mut win, vec![to(0.0), press]);
+        points
+            .iter()
+            .map(|x| {
+                frame(&ctx, &mut win, vec![to(*x)]);
+                win.site.supply.short_circuit_ka
+            })
+            .collect()
+    }
+
+    #[test]
+    fn dragging_the_supply_field_moves_it_a_tenth_of_a_ka_per_point() {
+        let got = drag(&[20.0, 120.0]);
+        assert!(!got[1].basis.is_assumed(), "a dragged value is the user's");
+        let moved = got[1].value - got[0].value;
+        assert!((moved - 10.0).abs() < 0.5, "{got:?}");
+    }
+
+    #[test]
+    fn the_supply_field_runs_from_half_a_ka_to_a_hundred() {
+        assert_eq!(drag(&[20.0, -3000.0])[1].value, 0.5);
+        assert_eq!(drag(&[20.0, 3000.0])[1].value, 100.0);
+    }
+
+    #[test]
+    fn the_supply_field_leaves_a_small_gap_below_it() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let mut gap = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+                ..Default::default()
+            };
+            let mut below = 0.0;
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    supply_panel(ui, &mut win);
+                    below = ui.label("next").rect.top();
+                });
+            });
+            out.textures_delta.clear();
+            let note = out.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().starts_with("Assumed") => {
+                    Some(t.pos.y + t.galley.size().y)
+                }
+                _ => None,
+            });
+            gap = below - note.expect("the note is drawn");
+        }
+        let spacing = ctx.global_style().spacing.item_spacing.y;
+        assert!(
+            (gap - spacing - 8.0).abs() < 4.0,
+            "{gap}, spacing {spacing}"
+        );
     }
 }

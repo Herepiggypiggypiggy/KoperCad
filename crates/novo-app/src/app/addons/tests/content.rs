@@ -1417,6 +1417,150 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
 
+fn drive_with_conveyor_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon"),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+#[test]
+fn the_conveyor_line_plan_is_found_in_ctrl_k_and_shows_its_report() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "conveyor line plan");
+    assert!(
+        found.iter().any(|r| r.label.contains("Conveyor line plan")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert("incline_deg".to_owned(), json!(12));
+    ask.insert("lift_height_m".to_owned(), json!(1.5));
+    d.app
+        .run_generator("generate.conveyor_plan", &ask, "Conveyor line plan");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
+    assert!(report.contains("1. Belt sizing"), "{report}");
+    assert!(report.contains("climbs 12 degrees"), "{report}");
+    assert!(report.contains("6. Lift"), "{report}");
+    assert!(report.contains("estimate"));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor line plan"));
+}
+
+#[test]
+fn the_conveyor_safety_zones_come_from_the_belt_table() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "conveyor safety zones");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.contains("Conveyor safety zones")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert(
+        "belts".to_owned(),
+        json!([
+            {"name": "Infeed", "length_m": 6, "speed_m_s": 0.5, "accessible": true},
+            {"name": "Fast", "length_m": 8, "speed_m_s": 1.5, "accessible": true},
+        ]),
+    );
+    d.app
+        .run_generator("generate.conveyor_zones", &ask, "Conveyor safety zones");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
+    assert!(report.contains("Zone 1: Infeed, Fast"), "{report}");
+    assert!(report.contains("Fast runs on"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor safety zones"));
+}
+
+#[test]
+fn the_conveyor_safety_lesson_starts_from_the_three_belt_example() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    assert!(
+        d.app
+            .learn
+            .catalog
+            .get("conveyor-safety-set-coverage")
+            .is_some(),
+        "{:?}",
+        d.app.learn.notes
+    );
+    d.app.start_lesson_now("conveyor-safety-set-coverage");
+    d.frame();
+    let has_line_relay = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .any(|dev| dev.tag.to_string().ends_with("-K10"));
+    assert!(
+        has_line_relay,
+        "the three-belt line (line relay K10) is open"
+    );
+}
+
+#[test]
+fn the_packaging_cell_plan_comes_from_the_machine_table() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "packaging cell plan");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.contains("Packaging cell plan")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert(
+        "machines".to_owned(),
+        json!([
+            {"name": "Filler", "rate_per_min": 120, "availability_pct": 95, "mttr_min": 3},
+            {"name": "Labeller", "rate_per_min": 130, "availability_pct": 96, "mttr_min": 4},
+        ]),
+    );
+    d.app
+        .run_generator("generate.packaging_cell", &ask, "Packaging cell plan");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
+    assert!(report.contains("limited by Filler"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Packaging cell plan"));
+}
+
 #[test]
 fn a_lineup_project_adds_the_lineup_documents_to_the_handover_package() {
     let (mut d, dir) = drive_with_mcc_kit();

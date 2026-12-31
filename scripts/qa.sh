@@ -40,7 +40,8 @@ if [ -z "${KOPERCAD_BIN_DIR:-}" ]; then
   if [ -x "$bin/kopercad" ] && [ -n "$(find assets/lessons -type f -newer "$bin/kopercad" -print -quit)" ]; then
     touch crates/novo-app/build.rs
   fi
-  cargo build -p novo-app -p novo-cli >&2
+  # ... and record what it was built from, so the run does not call it stale for a later commit.
+  scripts/build-inputs.sh build >&2
 elif [ ! -x "$bin/kopercad" ] || [ ! -x "$bin/kopercad-cli" ]; then
   echo "qa.sh: no kopercad and kopercad-cli in $bin" >&2
   exit 3

@@ -810,7 +810,10 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
         ui.colored_label(color(f.severity), format!("{}: {}", f.tag, f.message));
     }
     if a.loss_w > 0.0 {
-        ui.label(format!("Device losses stated: {} W", a.loss_w));
+        ui.label(format!(
+            "Device losses stated: {} W",
+            novo_util::fmt::trim_decimals(a.loss_w, 1)
+        ));
         if a.loss_unconfirmed > 0 {
             ui.weak(format!(
                 "{} of these figures are not confirmed: no second reader has checked them.",

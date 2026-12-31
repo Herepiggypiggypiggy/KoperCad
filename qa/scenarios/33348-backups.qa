@@ -1,0 +1,70 @@
+@title A save keeps a backup; the Backups window opens a copy of it
+@area Project
+@env KOPERCAD_MENU_NAMES=1
+fresh
+key ctrl+n
+wait 20
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 700 200
+wait 8
+key Escape
+answer_dialog ~/Documents/KoperCAD/kept.kopercad
+key ctrl+s
+wait 20
+key ctrl+k
+wait 4
+text Backups
+wait 6
+key Enter
+wait 10
+expect "UTC"
+shot 01-backups
+check_layout
+# With an unsaved edit "Open a copy" asks first.
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click_sheet 60 80
+wait 8
+key Escape
+wait 6
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text Backups
+wait 6
+key Enter
+wait 10
+click_text "Open a copy" #1
+wait 10
+expect "Save changes?"
+shot 02-save-changes
+check_layout
+click_text "Don't save"
+wait 20
+expect "(backup"
+shot 03-copy-open
+# The same window is a button away from Compare revisions. The open project is now the
+# copy, which has no backups of its own yet.
+key ctrl+k
+wait 4
+text "Compare revisions"
+wait 6
+key Enter
+wait 10
+expect "No revision yet"
+shot 04-compare-without-a-revision
+check_layout
+click_text "Backups…"
+wait 10
+expect "No backups yet"
+shot 05-backups-from-compare
