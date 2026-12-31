@@ -181,3 +181,32 @@ pub(in crate::app) fn sources<'a>(
         context: app.command_context(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::app::gate1_tests::Drive;
+    use novo_workflow::palette::Mode;
+    use eframe::egui;
+
+    /// B7-143: a menu left open beside the command field took its Enter.
+    #[test]
+    fn opening_the_field_closes_an_open_menu_and_only_then() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        let menu = egui::Id::new("some menu");
+        let mut seen = Vec::new();
+        d.app.wb.field.open(Mode::All, None);
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                egui::Popup::open_id(ui.ctx(), menu);
+                let canvas = ui.ctx().content_rect();
+                d.app.command_field(ui.ctx(), canvas);
+                seen.push(egui::Popup::is_id_open(ui.ctx(), menu));
+            });
+            out.textures_delta.clear();
+        }
+        // Closed by the opening; a menu opened while the field stands is left alone.
+        assert_eq!(seen, [false, true]);
+    }
+}
