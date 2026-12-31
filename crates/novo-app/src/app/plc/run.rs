@@ -525,6 +525,7 @@ impl NovoApp {
         // Where the controls a lesson points at were drawn this frame.
         let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
+        let live_on = self.wb.live.on;
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -659,6 +660,9 @@ impl NovoApp {
                         std::slice::from_ref(e),
                     );
                 }
+                if let Some(why) = standing_still_note(plc.running, live_on) {
+                    note_row(ui, Severity::Yellow, false, "The scans stand still", &[why.to_owned()]);
+                }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     cpu::strip(ui, &mut looped.bench, &mut plc.cpu);
                     cpu::forces_note(ui, &looped.bench);
@@ -705,7 +709,10 @@ impl NovoApp {
                             state.store(ui.ctx(), edit_id);
                             editor.request_focus();
                         }
-                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                        // The visible part of the box: the middle of a tall box can lie under the
+                        // panel below, where a click on it never reaches the text.
+                        let seen = editor.rect.intersect(ui.clip_rect());
+                        spots.push(("plc.text", seen, "Program text", editor.clicked()));
                         // A lesson's "write the program" step is done when what was
                         // typed reads as a program, not when the box was clicked.
                         typed = editor.changed() && Program::parse(&plc.text).is_ok();
@@ -724,6 +731,9 @@ impl NovoApp {
                     .filter(|_| plc.running)
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
+                if let Some(at) = plc.hmi.setpoint_at {
+                    spots.push(("plc.setpoint", at, "Setpoint field", false));
+                }
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
                 let panel_writes = plc.hmi.written_variables();
                 if let Some(l) =
@@ -1094,8 +1104,23 @@ fn elements(ui: &mut egui::Ui, runtime: &novo_sim::program::Runtime, list: &[Ele
     }
 }
 
+/// The scans run with the live view: with it off the circuit is not solved, so the CPU waits.
+/// The window says so instead of showing a counter that no longer moves.
+fn standing_still_note(running: bool, live_on: bool) -> Option<&'static str> {
+    (running && !live_on).then_some("The live view is off, so the program is not scanned. Press Shift+L to switch it on and the CPU carries on where it stopped.")
+}
+
 #[cfg(test)]
 mod tests {
+    use super::standing_still_note;
+
+    #[test]
+    fn a_running_program_with_the_live_view_off_says_why_it_stands_still() {
+        assert!(standing_still_note(true, false).is_some());
+        assert!(standing_still_note(true, true).is_none());
+        assert!(standing_still_note(false, false).is_none());
+    }
+
     use super::*;
     use novo_core::{DeviceKind, DeviceTag, Document, Endpoint, Pin, Placement, Point};
     use novo_core::{PotentialKind, SymbolRole};

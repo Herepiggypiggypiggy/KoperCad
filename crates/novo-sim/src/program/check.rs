@@ -333,7 +333,6 @@ pub fn check_with(program: &Program, outside_writes: &[String]) -> Vec<Finding> 
     // A variable declared at an address writes and reads that address, so the program that also
     // names the address inline is one writer set: `q AT %QX0.0` and `%QX0.0 := ...`.
     let mut addr_writes: BTreeMap<Address, Vec<Site>> = u.direct_writes.clone();
-    let mut addr_reads: BTreeSet<Address> = u.direct_reads.clone();
     for (slot, v) in program.vars.iter().enumerate() {
         if v.hidden {
             continue;
@@ -344,9 +343,6 @@ pub fn check_with(program: &Program, outside_writes: &[String]) -> Vec<Finding> 
                 .entry(a)
                 .or_default()
                 .extend(sites.iter().cloned());
-        }
-        if u.reads.contains_key(&slot) {
-            addr_reads.insert(a);
         }
     }
     let mut out = Vec::new();
@@ -510,17 +506,15 @@ pub fn check_with(program: &Program, outside_writes: &[String]) -> Vec<Finding> 
             );
         }
     }
-    let _ = addr_reads;
     let declared: Vec<(Address, &str)> = program
         .vars
         .iter()
         .filter(|v| !v.hidden)
         .filter_map(|v| v.address.map(|a| (a, v.name.as_str())))
         .collect();
-    let mut reported: BTreeSet<(usize, usize)> = BTreeSet::new();
     for (i, (a, n)) in declared.iter().enumerate() {
-        for (j, (b, m)) in declared.iter().enumerate().skip(i + 1) {
-            if !a.overlaps(b) || !reported.insert((i, j)) {
+        for (b, m) in declared.iter().skip(i + 1) {
+            if !a.overlaps(b) {
                 continue;
             }
             let text = if a == b {

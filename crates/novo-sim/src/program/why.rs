@@ -3,10 +3,13 @@
 //! it needs no extra bookkeeping in the scan, and it answers the first question a learner asks of
 //! an output that is off: which of the conditions is holding it.
 //!
-//! Limits: it finds a plain `name := expression;` in Structured Text and a coil `(name)`, `(S name)`,
-//! `(R name)` or `(/name)` in a ladder rung line. A variable written only through a block call
-//! (`t(IN := x)`, then `t.Q`) shows the call's inputs when asked for the instance; a variable
-//! written through an array index is not followed.
+//! Limits: it finds every plain `name := expression;` in Structured Text (also several on one
+//! line, after THEN, ELSE, DO, OF, REPEAT, FOR or a label), a coil `(name)`, `(S name)`, `(R name)`
+//! or `(/name)` in a ladder rung line (also the second coil of a rung, with or without dashes) and
+//! an IL store `ST`, `STN`, `S`, `R` (with a label or tabs in front). A variable written only
+//! through a block call (`t(IN := x)`, then `t.Q`) shows the call's inputs when asked for the
+//! instance; a variable written through an array index is not followed. It reads the program
+//! text, so a statement it cannot read as one of these can be missed.
 
 use super::Runtime;
 
@@ -126,11 +129,13 @@ fn st_assignments(line: &str, target: &str) -> Vec<usize> {
         let opens = before.is_empty()
             || before.ends_with(';')
             || before.ends_with(':')
-            || ["then", "else", "do", "of"].iter().any(|w| {
-                before.ends_with(w)
-                    && !before[..before.len() - w.len()]
-                        .ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
-            });
+            || ["then", "else", "do", "of", "repeat", "for"]
+                .iter()
+                .any(|w| {
+                    before.ends_with(w)
+                        && !before[..before.len() - w.len()]
+                            .ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+                });
         if opens {
             found.push(start);
         }
@@ -139,12 +144,19 @@ fn st_assignments(line: &str, target: &str) -> Vec<usize> {
 }
 
 /// Where in a ladder rung line the coil of `target` starts: `(name)`, `( name )`, `(S name)`,
-/// `(R name)`, `(/name)`. Only after the last `--` of the line, so a function call such as
+/// `(R name)`, `(/name)`. Only after the first contact or `--` of the line, so a function call such as
 /// `y := NOT (x);` in Structured Text is not taken for a coil.
 fn ladder_coil(line: &str, target: &str) -> Option<usize> {
     let lower = line.to_ascii_lowercase();
-    let last_dash = lower.rfind("--")?;
-    let mut from = last_dash;
+    // A rung line has contacts `[..]` or `{..}` or dashes; the coils stand after the first of
+    // them. (Several coils may follow one another, with or without dashes.)
+    let from_contact = lower.find([']', '}']).map(|p| p + 1);
+    let from_dash = lower.find("--").map(|p| p + 2);
+    let mut from = match (from_contact, from_dash) {
+        (Some(a), Some(b)) => a.min(b),
+        (Some(a), None) | (None, Some(a)) => a,
+        (None, None) => return None,
+    };
     while let Some(p) = lower[from..].find('(') {
         let open = from + p;
         let rest = &lower[open + 1..];
@@ -168,9 +180,18 @@ fn ladder_coil(line: &str, target: &str) -> Option<usize> {
 fn il_store(line: &str, target: &str) -> bool {
     let t = line.trim().to_ascii_lowercase();
     let t = t.trim_end_matches(';').trim();
-    ["st ", "stn ", "s ", "r "]
-        .iter()
-        .any(|op| t.strip_prefix(op).is_some_and(|rest| rest.trim() == target))
+    // A label in front (`again: ST x`) is not part of the instruction.
+    let t = match t.split_once(':') {
+        Some((label, rest)) if !rest.starts_with('=') && !label.contains(char::is_whitespace) => {
+            rest.trim()
+        }
+        _ => t,
+    };
+    let mut words = t.split_whitespace();
+    let (Some(op), Some(operand), None) = (words.next(), words.next(), words.next()) else {
+        return false;
+    };
+    ["st", "stn", "s", "r"].contains(&op) && operand == target
 }
 
 /// The statements of `source` that write `name`, with the value of each operand in `rt` now.
@@ -200,21 +221,26 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
             i += 1;
             continue;
         }
-        if let Some(start) = st_assignments(t, &target).first().copied() {
-            let mut text = t[start..].to_owned();
+        let starts = st_assignments(t, &target);
+        if !starts.is_empty() {
             let first = i;
-            while !text.contains(';') && i + 1 < lines.len() {
-                i += 1;
-                text.push(' ');
-                text.push_str(lines[i].trim());
+            let last = starts.len() - 1;
+            for (k, start) in starts.into_iter().enumerate() {
+                let mut text = t[start..].to_owned();
+                // Only the last one on the line may continue on the next lines.
+                while k == last && !text.contains(';') && i + 1 < lines.len() {
+                    i += 1;
+                    text.push(' ');
+                    text.push_str(lines[i].trim());
+                }
+                let stmt = text.split(';').next().unwrap_or("").to_owned();
+                let rhs = stmt.split_once(":=").map_or("", |p| p.1).to_owned();
+                out.push(WhyLine {
+                    line: first as u32 + 1,
+                    operands: operands(rt, &rhs),
+                    text: stmt.trim().to_owned(),
+                });
             }
-            let stmt = text.split(';').next().unwrap_or("").to_owned();
-            let rhs = stmt.split_once(":=").map_or("", |p| p.1).to_owned();
-            out.push(WhyLine {
-                line: first as u32 + 1,
-                operands: operands(rt, &rhs),
-                text: stmt.trim().to_owned(),
-            });
         } else if let Some(coil) = ladder_coil(t, &target) {
             out.push(WhyLine {
                 line: i as u32 + 1,

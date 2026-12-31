@@ -49,6 +49,8 @@ pub(super) struct HmiUi {
     /// The number shown, and whether the operator is typing in the field right now.
     edits: BTreeMap<String, (f64, bool)>,
     pending: Vec<(String, f64)>,
+    /// Where the first setpoint field was drawn this frame (a lesson or scenario clicks it).
+    pub(super) setpoint_at: Option<egui::Rect>,
 }
 
 impl HmiUi {
@@ -137,6 +139,7 @@ fn clock(us: i64) -> String {
 
 /// The "Operator panel and alarms" section.
 pub(super) fn section(ui: &mut egui::Ui, st: &mut HmiUi, ctrl: Option<&Controller>) {
+    st.setpoint_at = None;
     let summary = match (&st.engine, ctrl) {
         (Some(e), Some(_)) if e.active() > 0 => format!("{} active", e.active()),
         _ => String::new(),
@@ -189,7 +192,7 @@ pub(super) fn section(ui: &mut egui::Ui, st: &mut HmiUi, ctrl: Option<&Controlle
                     panel,
                     ctrl,
                     (&mut st.down, &mut st.toggled),
-                    (&mut st.edits, &mut st.pending),
+                    (&mut st.edits, &mut st.pending, &mut st.setpoint_at),
                 );
             }
             if let Some(engine) = st.engine.as_mut() {
@@ -204,7 +207,7 @@ fn panel_view(
     panel: &novo_sim::program::alarms::Panel,
     ctrl: &Controller,
     (down, toggled): (&mut BTreeSet<String>, &mut BTreeSet<String>),
-    (edits, pending): (&mut Edits, &mut Vec<(String, f64)>),
+    (edits, pending, setpoint_at): (&mut Edits, &mut Vec<(String, f64)>, &mut Option<egui::Rect>),
 ) {
     let p = crate::theme::ui_palette();
     ui.add_space(4.0);
@@ -263,11 +266,19 @@ fn panel_view(
                             .range(*lo..=*hi)
                             .width(70.0),
                     );
+                    let first = setpoint_at.is_none();
+                    if first {
+                        *setpoint_at = Some(r.rect);
+                    }
                     if novo_theme::kit::number_committed(ui, &r) {
                         pending.push((target.clone(), entry.0));
                         entry.1 = false;
-                    } else {
-                        entry.1 = r.has_focus() || r.dragged();
+                    } else if r.changed() || r.dragged() {
+                        // Typing marks the field as being edited until it is committed. The
+                        // response here is the frame's, which never has the focus: asking it
+                        // reset the digits to the live value on every frame, so a typed number
+                        // could not be entered.
+                        entry.1 = true;
                     }
                     ui.add_space(8.0);
                 }
@@ -508,5 +519,121 @@ mod tests {
         ui.apply_setpoints(&mut ctrl);
         ctrl.scan(&IoImage::new());
         assert_eq!(ctrl.read(&Signal::parse("seen")), Some(42.0));
+    }
+
+    #[test]
+    fn a_setpoint_reaches_a_member_of_a_structure() {
+        let program = Program::parse(
+            "TYPE Tank : STRUCT level : INT; limit : INT := 50; END_STRUCT END_TYPE\nPROGRAM P\nVAR tank : Tank; END_VAR\ntank.level := tank.level;\nEND_PROGRAM",
+        )
+        .unwrap();
+        let mut ctrl = Controller::running(program, ScanConfig::cyclic_ms(10));
+        let mut ui = HmiUi::default();
+        ui.pending.push(("tank.limit".into(), 20.0));
+        ui.apply_setpoints(&mut ctrl);
+        ctrl.scan(&IoImage::new());
+        assert_eq!(ctrl.read(&Signal::parse("tank.limit")), Some(20.0));
+    }
+
+    /// One frame of the panel section with the given input events.
+    fn frame(
+        ctx: &egui::Context,
+        ui_state: &mut HmiUi,
+        ctrl: &mut Controller,
+        t: f64,
+        events: Vec<egui::Event>,
+    ) {
+        let raw = egui::RawInput {
+            time: Some(t),
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::pos2(0.0, 0.0),
+                egui::vec2(900.0, 700.0),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(raw, |ui| {
+            let id = ui.make_persistent_id("plc_hmi");
+            let mut open = egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                id,
+                true,
+            );
+            open.set_open(true);
+            open.store(ui.ctx());
+            section(ui, ui_state, Some(&*ctrl));
+        });
+        out.textures_delta.clear();
+        ui_state.apply_setpoints(ctrl);
+        ctrl.scan(&IoImage::new());
+    }
+
+    #[test]
+    fn a_number_typed_into_the_setpoint_field_reaches_the_program() {
+        let program = Program::parse(super::super::run::EXAMPLE_LANGUAGE).unwrap();
+        let mut ctrl = Controller::running(program, ScanConfig::cyclic_ms(10));
+        let mut ui = HmiUi {
+            script: EXAMPLE_PANEL_TANK.to_owned(),
+            ..HmiUi::default()
+        };
+        let ctx = egui::Context::default();
+        ctx.set_fonts(novo_theme::fonts::definitions());
+        let mut t = 0.0;
+        for _ in 0..3 {
+            frame(&ctx, &mut ui, &mut ctrl, t, vec![]);
+            t += 0.05;
+        }
+        let at = ui
+            .setpoint_at
+            .expect("the setpoint field is drawn")
+            .center();
+        let click = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(
+            &ctx,
+            &mut ui,
+            &mut ctrl,
+            t,
+            vec![egui::Event::PointerMoved(at)],
+        );
+        t += 0.05;
+        frame(&ctx, &mut ui, &mut ctrl, t, vec![click(true)]);
+        t += 0.05;
+        frame(&ctx, &mut ui, &mut ctrl, t, vec![click(false)]);
+        t += 0.05;
+        frame(
+            &ctx,
+            &mut ui,
+            &mut ctrl,
+            t,
+            vec![egui::Event::Text("20".into())],
+        );
+        t += 0.05;
+        for _ in 0..3 {
+            frame(&ctx, &mut ui, &mut ctrl, t, vec![]);
+            t += 0.05;
+        }
+        frame(
+            &ctx,
+            &mut ui,
+            &mut ctrl,
+            t,
+            vec![egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        for _ in 0..3 {
+            t += 0.05;
+            frame(&ctx, &mut ui, &mut ctrl, t, vec![]);
+        }
+        assert_eq!(ctrl.read(&Signal::parse("tank.limit")), Some(20.0));
     }
 }

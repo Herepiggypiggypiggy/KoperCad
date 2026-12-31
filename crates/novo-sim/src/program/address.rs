@@ -75,13 +75,16 @@ impl Address {
         self.size == Size::Bit
     }
 
-    /// The bytes of the space the address covers, from the first and how many (`%QW1` is bytes 2
-    /// and 3, a bit address its one byte).
+    /// The bytes of the space the address covers, from the first and how many. The number of a
+    /// word or double word IS its first byte, as the I/O list and From drawing write it: `%IW4`
+    /// is bytes 4 and 5, `%QD8` bytes 8 to 11, a bit address `%QX4.1` byte 4. (A system that
+    /// counts words, where `%IW4` is bytes 8 and 9, is not supported; this is the one rule the
+    /// program check, From drawing and the simulated PLC share.)
     fn span(&self) -> (u32, u32) {
         match self.size {
             Size::Bit | Size::Byte => (self.byte, 1),
-            Size::Word => (self.byte * 2, 2),
-            Size::DWord => (self.byte * 4, 4),
+            Size::Word => (self.byte, 2),
+            Size::DWord => (self.byte, 4),
         }
     }
 
@@ -133,11 +136,22 @@ mod tests {
     #[test]
     fn addresses_overlap_by_the_storage_they_cover() {
         let a = |t: &str| Address::parse(t).unwrap();
-        assert!(a("%QW0").overlaps(&a("%QX0.0")));
-        assert!(a("%QW0").overlaps(&a("%QX1.7")));
-        assert!(!a("%QW0").overlaps(&a("%QX2.0")));
+        // The number of a word is its first byte: %IW4 is bytes 4 and 5.
+        assert!(a("%IW4").overlaps(&a("%IX4.0")));
+        assert!(a("%IW4").overlaps(&a("%IX5.7")));
+        assert!(
+            !a("%IW4").overlaps(&a("%IX8.0")),
+            "a card from byte 8 is not %IW4"
+        );
+        assert!(a("%QW4").overlaps(&a("%QX4.0")));
+        assert!(
+            a("%QW64").overlaps(&a("%QW65")),
+            "words one byte apart share a byte"
+        );
+        assert!(!a("%QW64").overlaps(&a("%QW66")));
+        assert!(a("%QD0").overlaps(&a("%QW2")));
+        assert!(!a("%QD0").overlaps(&a("%QW4")));
         assert!(!a("%QX0.0").overlaps(&a("%QX0.1")));
-        assert!(a("%QD0").overlaps(&a("%QW1")));
         assert!(!a("%QW0").overlaps(&a("%IW0")));
     }
 

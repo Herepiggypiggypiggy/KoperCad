@@ -100,3 +100,24 @@ fn instruction_list_stores_are_writers_too() {
     let names: Vec<&str> = w[0].operands.iter().map(|o| o.0.as_str()).collect();
     assert_eq!(names, ["a", "b"], "the instructions in front of the store");
 }
+
+#[test]
+fn the_first_of_two_coils_and_coils_without_dashes_are_found() {
+    let src = "PROGRAM P\nVAR a AT %IX0.0 : BOOL; q AT %QX0.0 : BOOL; lamp AT %QX0.1 : BOOL; END_VAR\nRUNG \"two coils\"\n    [a] -- (q) -- (lamp);\nEND_PROGRAM";
+    let r = rt(src, 1);
+    for name in ["q", "lamp"] {
+        assert_eq!(why(src, &r, name).len(), 1, "{name}");
+    }
+}
+
+#[test]
+fn several_statements_on_one_line_repeat_and_for_and_labelled_il_stores_are_found() {
+    let src = "PROGRAM P\nVAR a : BOOL; x : INT; i : INT; END_VAR\nIF a THEN x := 1; ELSE x := 2; END_IF;\nREPEAT x := x + 1; UNTIL x > 3 END_REPEAT;\nFOR i := 1 TO 3 DO x := x + i; END_FOR;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "x");
+    assert_eq!(w.len(), 4, "{w:?}");
+    assert_eq!(why(src, &r, "i").len(), 1, "the loop variable of FOR");
+    let il = "PROGRAM P\nVAR a : BOOL; q : BOOL; END_VAR\nIL\n\tLD a\nagain:\tST\tq\nEND_IL;\nEND_PROGRAM";
+    let r = rt(il, 1);
+    assert_eq!(why(il, &r, "q").len(), 1);
+}

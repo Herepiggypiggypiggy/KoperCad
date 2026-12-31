@@ -2250,6 +2250,9 @@ impl NovoApp {
                 .rec
                 .sample(project, &solved.netlist, &solved.settled, &currents, dt);
             let program = live.plc.recorded_values();
+            if live.plc.is_running() {
+                live.recorder.rec.forget_unticked_program_rows(&program);
+            }
             live.recorder.rec.sample_program(&program);
         }
         let glows = load_glows(project, page, &solved.netlist, &solved.settled.solution);

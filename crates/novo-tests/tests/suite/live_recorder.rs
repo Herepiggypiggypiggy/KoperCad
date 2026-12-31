@@ -384,3 +384,23 @@ fn only_rows_that_changed_also_filters_the_program_rows() {
     assert!(d.channel("still").is_none(), "a switch that never moved");
     assert!(d.analog.iter().all(|t| t.name != "flat"), "a flat number");
 }
+
+#[test]
+fn a_row_that_is_unticked_while_the_program_runs_is_taken_away_not_dropped_low() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..5 {
+        b.frame();
+        b.recorder.sample_program(&[
+            ("keep".to_owned(), ProgramValue::Bool(true)),
+            ("gone".to_owned(), ProgramValue::Bool(true)),
+        ]);
+    }
+    let still = [("keep".to_owned(), ProgramValue::Bool(true))];
+    b.frame();
+    b.recorder.forget_unticked_program_rows(&still);
+    b.recorder.sample_program(&still);
+    let (d, _) = b.recorder.diagram_with(|_| true, |_| true, |_, _| true);
+    assert!(d.channel("gone").is_none());
+    assert!(d.channel("keep").is_some());
+}

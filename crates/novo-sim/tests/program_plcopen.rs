@@ -297,3 +297,17 @@ fn an_indented_or_crlf_il_body_is_refused_and_an_st_line_starting_with_sfc_is_no
     let st = "PROGRAM P\nVAR sfcReady : BOOL; END_VAR\nsfcReady := TRUE;\nEND_PROGRAM\n";
     plcopen::write(st).unwrap_or_else(|e| panic!("an ST line may start with sfc: {e}"));
 }
+
+#[test]
+fn a_language_word_with_more_behind_it_on_its_line_is_still_refused() {
+    for body in ["IL LD a\n    ST q", "SFC STEP s1", "FBD x"] {
+        let src = format!("PROGRAM P\nVAR a : BOOL; q : BOOL; END_VAR\n{body}\nEND_PROGRAM");
+        let r = plcopen::write(&src);
+        assert!(r.is_err(), "{body} was written");
+    }
+    let ok = "PROGRAM P\nVAR il : INT; END_VAR\nil := 1;\nEND_PROGRAM";
+    assert!(
+        plcopen::write(ok).is_ok(),
+        "an ST statement that starts with those letters"
+    );
+}

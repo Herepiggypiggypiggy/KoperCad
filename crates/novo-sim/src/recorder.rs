@@ -350,6 +350,13 @@ impl Recorder {
     /// program variable that drives it line up on one time axis. Call it right after
     /// [`Recorder::sample`]; it does nothing while paused or before the first sample. A name that
     /// changes between a switch and a number starts a new row.
+    /// While the program runs: a row whose variable is no longer ticked is taken away (its picture
+    /// so far goes with it) instead of being drawn as a fall that never took place.
+    pub fn forget_unticked_program_rows(&mut self, values: &[(String, ProgramValue)]) {
+        self.program
+            .retain(|name, _| values.iter().any(|(n, _)| n == name));
+    }
+
     pub fn sample_program(&mut self, values: &[(String, ProgramValue)]) {
         if self.paused || !self.started {
             return;

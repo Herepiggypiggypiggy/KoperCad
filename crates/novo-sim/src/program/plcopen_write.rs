@@ -456,7 +456,14 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
     // (indented or with CRLF line ends too), never an ST statement that begins with such letters.
     if body_upper.lines().any(|l| {
         let t = l.trim();
-        matches!(t, "IL" | "SFC" | "FBD") || t == "RUNG" || t.starts_with("RUNG ")
+        let mut words = t.split_whitespace();
+        let first = words.next().unwrap_or("");
+        // `IL LD a` has its instruction behind the word; `il := 1` is a statement.
+        let other_language = matches!(first, "IL" | "SFC" | "FBD")
+            && words
+                .next()
+                .is_none_or(|w| !w.starts_with([':', '=', '.', '[', '(']));
+        other_language || t == "RUNG" || t.starts_with("RUNG ")
     }) {
         return Err(xml_err(
             line_of(source, u.start),

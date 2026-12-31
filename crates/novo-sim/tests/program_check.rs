@@ -174,7 +174,7 @@ fn two_writes_of_one_output_on_one_line_are_found() {
 #[test]
 fn a_word_over_a_bit_is_two_variables_on_overlapping_storage() {
     let src = program(
-        "    q AT %QX0.0 : BOOL;\n    w AT %QW0 : INT;\n    a AT %IX0.0 : BOOL;",
+        "    q AT %QX1.0 : BOOL;\n    w AT %QW0 : INT;\n    a AT %IX0.0 : BOOL;",
         "q := a;\nw := 1;",
     );
     let found = check(&Program::parse(&src).unwrap());
@@ -276,4 +276,19 @@ fn a_set_point_the_panel_writes_is_not_read_but_never_written() {
             .iter()
             .any(|f| f.kind == Kind::ReadNeverWritten)
     );
+}
+
+#[test]
+fn drawn_cards_with_words_at_even_bytes_check_clean() {
+    // An analog card at bytes 2 to 5 and a digital card from byte 8: the shape From drawing writes.
+    let src = program(
+        "    ai1 AT %IW2 : INT;\n    ai2 AT %IW4 : INT;\n    di AT %IX8.0 : BOOL;\n    q AT %QX0.0 : BOOL;",
+        "q := di AND (ai1 > ai2);",
+    );
+    assert!(!has(&src, Kind::SharedAddress), "{:?}", kinds(&src));
+    let clash = program(
+        "    ai2 AT %IW4 : INT;\n    di AT %IX4.0 : BOOL;\n    q AT %QX0.0 : BOOL;",
+        "q := di AND (ai2 > 1);",
+    );
+    assert!(has(&clash, Kind::SharedAddress), "{:?}", kinds(&clash));
 }
