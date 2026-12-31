@@ -82,7 +82,10 @@ fn the_wire_in_the_table_is_the_wire_after_use_without_a_hinge_loop() {
     }
     let structure = d.app.cabinet_plate().expect("a plate").0;
     let loops = crate::app::cabinet::hinge_loops::door_loops(d.doc().project(), structure);
-    assert!(!loops.is_empty(), "the starter has a hinge loop to take off");
+    assert!(
+        !loops.is_empty(),
+        "the starter has a hinge loop to take off"
+    );
     assert!(d.app.cabinet_edit("Take the loop off", |tx| {
         for o in &loops {
             tx.set_property(structure, &novo_layout::openings::key(&o.name), None)?;

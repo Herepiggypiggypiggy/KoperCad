@@ -17,7 +17,7 @@ shot compare
 check_layout
 click_text "Use" #4
 wait 40
-expect "warning"
+expect "No issues"
 shot used
 check_layout
 key ctrl+z

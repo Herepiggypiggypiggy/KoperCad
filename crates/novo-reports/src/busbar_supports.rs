@@ -10,7 +10,6 @@ use novo_core::{AnyId, Project, Rail, RailKind, StructureId, Value};
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
 
-/// Project property: prospective short-circuit current of the supply, kA.
 /// Busbar property: `copper` (default) or `aluminium`.
 const MATERIAL: &str = "busbar.material";
 /// Busbar property: number of bars in the set (phases, N), 3 when not given.
