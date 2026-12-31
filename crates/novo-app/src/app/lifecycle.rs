@@ -30,6 +30,11 @@ impl NovoApp {
             }
             other => other,
         };
+        // Quit asks about edited recipes before anything else: asked only when the window
+        // closes, `quitting` stayed set and a later close skipped "Save changes?".
+        if matches!(next, Leaving::Quit) && self.ask_about_recipes_before_closing() {
+            return;
+        }
         if self.leave_later(next.clone()) {
             return;
         }

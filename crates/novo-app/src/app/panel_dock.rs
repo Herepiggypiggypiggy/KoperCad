@@ -243,6 +243,16 @@ pub(super) fn set_folded(ctx: &egui::Context, name: &str, folded: bool) {
     ctx.request_repaint();
 }
 
+/// Unfolds a docked pane that has to be seen, and spares it from the pinned-pane rule.
+pub(super) fn unfold_and_keep(ctx: &egui::Context, name: &str) {
+    // Asked every frame while a question stands: only a folded pane is changed, since a
+    // change asks for a repaint.
+    if is_folded(ctx, name) {
+        set_folded(ctx, name, false);
+    }
+    ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+}
+
 fn changed_id() -> egui::Id {
     egui::Id::new("dock_changed")
 }
@@ -1908,7 +1918,12 @@ pub(super) fn show_docked<R>(
         // handle underneath it for every drag, so the area only hovers.
         .sense(egui::Sense::hover())
         .show(ctx, |ui| {
-            ui.scope_builder(egui::UiBuilder::new().max_rect(sub), |ui| {
+            // The pane takes its slot and no more. The Area is as large as what its ui was
+            // given, and a taller content (a card that scrolls itself in a short slot) made it
+            // reach over the next pane's header and take its clicks (walk row B7-1104).
+            ui.allocate_rect(sub, egui::Sense::hover());
+            {
+                let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(sub));
                 ui.set_clip_rect(clip);
                 ui.painter().rect_filled(sub, 0.0, pal.panel);
                 let header = egui::Rect::from_min_size(sub.min, egui::vec2(sub.width(), HEADER));
@@ -2127,8 +2142,7 @@ pub(super) fn show_docked<R>(
                     }
                 }
                 inner
-            })
-            .inner
+            }
         });
     if fold_clicked {
         if is_fold {
@@ -2447,6 +2461,55 @@ mod tests {
 
     const ONE: &[&str] = &["dock_test_a"];
     const TWO: &[&str] = &["dock_test_a", "dock_test_b"];
+
+    /// Walk row B7-1104: a card that scrolls itself, taller than the slot it was given (the
+    /// Cooling what-if), reached over the header of the pane below and took its clicks.
+    #[test]
+    fn a_pane_taller_than_its_slot_leaves_the_next_header_to_its_pane() {
+        const NAMES: [&str; 2] = ["dock_test_tall", "dock_test_below"];
+        let mut h = Harness::new();
+        for name in NAMES {
+            set(&h.ctx, name, Some(Slot::Right));
+        }
+        let mut out = (Vec::new(), Vec::new());
+        for _ in 0..6 {
+            h.t += 0.05;
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SCREEN)),
+                time: Some(h.t),
+                ..Default::default()
+            };
+            // The tall pane lies on top, as the what-if does when it was opened last.
+            let over = egui::Id::new(("panel", NAMES[0])).with("docked");
+            h.ctx
+                .move_to_top(egui::LayerId::new(egui::Order::Background, over));
+            let mut full = h.ctx.run_ui(input, |ui| {
+                spacers(ui);
+                let canvas = egui::CentralPanel::no_frame()
+                    .show(ui, |_| {})
+                    .response
+                    .rect;
+                let ctx = ui.ctx().clone();
+                out = NAMES
+                    .iter()
+                    .map(|name| {
+                        let panel = Panel::new(name, *name, canvas, Side::Right, 300.0).dockable();
+                        let tall = *name == NAMES[0];
+                        let panel = if tall { panel.own_scroll() } else { panel };
+                        let shown = panel.show(&ctx, |ui| {
+                            ui.allocate_space(egui::vec2(100.0, if tall { 900.0 } else { 20.0 }));
+                        });
+                        let rect = shown.map(|r| r.response.rect);
+                        (rect, egui::Id::new(("panel", *name)).with("docked"))
+                    })
+                    .unzip();
+            });
+            full.textures_delta.clear();
+        }
+        let below = out.0[1].expect("shown");
+        let header = below.left_top() + egui::vec2(16.0, HEADER / 2.0);
+        assert_eq!(h.ctx.layer_id_at(header).map(|l| l.id), Some(out.1[1]));
+    }
 
     #[test]
     fn a_floating_panel_takes_nothing_from_the_canvas() {
