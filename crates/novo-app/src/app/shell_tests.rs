@@ -280,8 +280,14 @@ fn opening_a_backup_copy_asks_about_unsaved_edits_first() {
     assert!(!app.modal_open());
     assert_eq!(files(), 1, "Cancel leaves no file");
     app.open_backup_copy(&backup);
-    app.answer_save_changes(&ctx, Some(false));
-    assert_eq!(files(), 2);
+    // Saving cleans up old backups: the chosen one may be gone by the time of the copy.
+    std::fs::remove_file(&backup.path).unwrap();
+    app.answer_save_changes(&ctx, Some(true));
+    assert_eq!(
+        files(),
+        1,
+        "the copy, made from what was read when it was chosen"
+    );
 }
 
 #[test]

@@ -56,18 +56,27 @@ impl NovoApp {
     /// Opens `backup` as a new file beside the project. With unsaved edits "Save changes?"
     /// comes first, and the copy is made only after the answer.
     pub(super) fn open_backup_copy(&mut self, backup: &Backup) {
-        if self.leave_later(Leaving::OpenBackupCopy(backup.clone())) {
+        let bytes = match std::fs::read(&backup.path) {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                self.message(Level::Warning, format!("The backup could not be read: {e}"));
+                return;
+            }
+        };
+        if self.is_open() && self.is_dirty() {
+            let made = backup.made;
+            self.leave_later(Leaving::OpenBackupCopy { made, bytes });
             return;
         }
-        self.copy_backup_and_open(backup);
+        self.copy_backup_and_open(backup.made, &bytes);
     }
 
-    pub(super) fn copy_backup_and_open(&mut self, backup: &Backup) {
+    pub(super) fn copy_backup_and_open(&mut self, made: u64, bytes: &[u8]) {
         let Some(project) = self.project_path.clone() else {
             return;
         };
-        let copy = copy_name(&project, backup.made);
-        if let Err(e) = novo_storage::copy_whole(&backup.path, &copy) {
+        let copy = copy_name(&project, made);
+        if let Err(e) = novo_storage::write_copy(&copy, bytes) {
             self.message(
                 Level::Warning,
                 format!("The backup could not be copied: {e}"),
@@ -99,7 +108,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.label(
                     "Saving keeps a copy on this computer, at most one every two minutes: the \
-                     newest 30, then one a day. Opening one makes a new file. A moved or \
+                     newest 30, then one a day for 30 days. Opening one makes a new file. A moved or \
                      renamed project starts a new list.",
                 );
                 if let Some(problem) = &problem {

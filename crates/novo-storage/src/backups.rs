@@ -83,6 +83,14 @@ fn write_whole(path: &Path, write: impl FnOnce(&Path) -> Result<()>) -> Result<(
     done
 }
 
+/// Writes `bytes` as the file at `to`, all of it or nothing.
+pub fn write_copy(to: &Path, bytes: &[u8]) -> Result<()> {
+    write_whole(to, |part| {
+        std::fs::write(part, bytes)?;
+        Ok(())
+    })
+}
+
 /// Copies the file at `from` to `to`, all of it or nothing.
 pub fn copy_whole(from: &Path, to: &Path) -> Result<()> {
     write_whole(to, |part| {
@@ -99,10 +107,15 @@ impl Session {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or_default();
-        let kept = list_backups(dir);
+        // Backups dated after now (the clock was wrong once) neither space the new one nor
+        // take up places: they are left alone, and the rules below see only the past.
+        let kept: Vec<Backup> = list_backups(dir)
+            .into_iter()
+            .filter(|b| b.made <= now)
+            .collect();
         if kept
             .first()
-            .is_some_and(|b| b.made <= now && now - b.made < SPACING.as_secs())
+            .is_some_and(|b| now - b.made < SPACING.as_secs())
         {
             return Ok(None);
         }

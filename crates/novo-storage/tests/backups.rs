@@ -189,5 +189,43 @@ fn a_backup_from_the_future_does_not_stop_new_ones_and_older_days_are_kept() {
             .expect("kept");
     }
     let kept = novo_storage::list_backups(&folder);
-    assert_eq!(kept.len(), novo_storage::KEEP_BACKUPS + 4);
+    // The newest 30, one for each of four earlier days, and the future one, which is left alone.
+    assert_eq!(kept.len(), novo_storage::KEEP_BACKUPS + 5);
+}
+
+#[test]
+fn backups_from_the_future_do_not_push_out_the_real_ones_or_stop_the_spacing() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("backups");
+    let mut session = Session::create(
+        dir.path().join("p.novo"),
+        novo_core::Document::default().project(),
+    )
+    .unwrap();
+    let at = |s: u64| UNIX_EPOCH + Duration::from_secs(s);
+    let day = 86_400;
+    for i in 0..35 {
+        session
+            .back_up(&folder, at(900 * day + i * 300))
+            .unwrap()
+            .expect("kept");
+    }
+    let first = session
+        .back_up(&folder, at(100 * day))
+        .unwrap()
+        .expect("kept");
+    assert!(
+        session
+            .back_up(&folder, at(100 * day + 60))
+            .unwrap()
+            .is_none()
+    );
+    session
+        .back_up(&folder, at(100 * day + 300))
+        .unwrap()
+        .expect("kept");
+    assert!(
+        first.exists(),
+        "a real backup is not pushed out by the future ones"
+    );
 }

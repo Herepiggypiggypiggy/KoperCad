@@ -139,3 +139,39 @@ fn a_removed_page_comes_back_with_what_was_drawn_on_it() {
     assert!(doc.project().symbol(coil).is_some());
     assert!(doc.project().device(k1).is_some());
 }
+
+#[test]
+fn a_removed_page_does_not_pull_back_what_was_moved_off_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut doc = Document::default();
+    let first = doc.transact("Page", |tx| tx.add_page("1")).unwrap().0;
+    let page = doc.transact("Page", |tx| tx.add_page("2")).unwrap().0;
+    let (_, moved) = place(&mut doc, page, "-K1", 0.0);
+    let (_, gone) = place(&mut doc, page, "-K2", 40.0);
+    let mut session = Session::create(dir.path().join("p.novo"), doc.project()).unwrap();
+    let a = issue_revision(
+        &mut doc,
+        &mut session,
+        IndexRule::Letters,
+        "2026-10-15",
+        "KV",
+        "First",
+    )
+    .unwrap()
+    .revision;
+    let issued = session.snapshot(a).unwrap().unwrap();
+    // K1 is moved to page 1, which is then locked; page 2 is removed with K2.
+    doc.transact("Move and remove", |tx| {
+        tx.allow_locked_pages();
+        tx.update::<SymbolInstance>(moved, |s| s.page = first)?;
+        tx.remove(gone)?;
+        tx.remove(page)?;
+        tx.update::<Page>(first, |p| p.locked = Some("B".into()))
+    })
+    .unwrap();
+
+    take_back(&mut doc, &issued, page.into()).unwrap();
+    assert!(doc.project().page(page).is_some());
+    assert!(doc.project().symbol(gone).is_some());
+    assert_eq!(doc.project().symbol(moved).unwrap().page, first);
+}

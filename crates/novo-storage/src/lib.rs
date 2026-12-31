@@ -45,6 +45,7 @@ mod session;
 
 pub use backups::{
     Backup, KEEP as KEEP_BACKUPS, SPACING as BACKUP_SPACING, backup_dir, copy_whole, list_backups,
+    write_copy,
 };
 pub use error::{Result, StorageError};
 pub use file::{
