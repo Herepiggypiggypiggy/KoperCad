@@ -98,6 +98,18 @@ pub(super) fn wrap_before(ui: &mut egui::Ui, need: f32) {
     }
 }
 
+/// The note that the SFF of a block is assumed. It belongs to the IEC 62061 route only: a block of
+/// the ISO 13849-1 route has no SFF to assume (walk PC2-309).
+pub(in crate::app) fn sff_note(rating: &Rating, block: usize) -> Option<String> {
+    let r = rating.sil_blocks.get(block)?.as_ref()?;
+    (rating.sil_route && r.sff_assumed).then(|| {
+        format!(
+            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
+            r.sff_percent
+        )
+    })
+}
+
 /// Test interval line of a category 2 block.
 pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
     b.test_interval_s.map(|t| {
@@ -746,18 +758,17 @@ pub(in crate::app) fn section(
                 }
                 if let Some(b) = shown {
                     for text in &b.binding {
-                        crate::app::dialog_ui::wrapped_line(ui, crate::theme::ui_palette().warning, text);
+                        crate::app::dialog_ui::wrapped_line(
+                            ui,
+                            crate::theme::ui_palette().warning,
+                            text,
+                        );
                     }
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
                     }
-                    if let Some(r) = rating.sil_blocks.get(i).and_then(|r| r.as_ref())
-                        && r.sff_assumed
-                    {
-                        ui.weak(format!(
-                            "SFF {:.0} % is an assumption (50 % + 50 % of the diagnostic coverage), not an analysis: IEC 62061 asks for one (6.7.7).",
-                            r.sff_percent
-                        ));
+                    if let Some(note) = sff_note(&rating, i) {
+                        ui.weak(note);
                     }
                 }
             });
