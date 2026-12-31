@@ -1491,7 +1491,7 @@ fn topology_page(s: &mut Draft, plan: &StationPlan) {
         s,
         format!("{} line, {} stations", plan.bus, plan.remotes.len() + 1),
     );
-    line(s, format!("{}-A1  CPU  192.168.0.1", s.cur));
+    line(s, format!("{}-A1  CPU  192.168.0.10", s.cur));
     for (i, r) in plan.remotes.iter().enumerate() {
         let k = i + 1;
         line(
