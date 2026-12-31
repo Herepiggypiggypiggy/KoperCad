@@ -1671,6 +1671,13 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(!d.app.learn.helped);
     for _ in 0..6 {
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         for _ in 0..3 {
             d.frame();
         }

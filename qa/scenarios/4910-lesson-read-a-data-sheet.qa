@@ -76,6 +76,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 07-fix-after
 check_layout
 note step 8 done

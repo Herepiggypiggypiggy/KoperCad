@@ -52,6 +52,8 @@ expect "Give it the numbers it asks for"
 shot 05-inputs-card
 click_anchor standards.inputs
 wait 10
+key Escape
+wait 6
 wait 12
 shot 05-inputs-after
 check_layout
@@ -68,12 +70,6 @@ wait 12
 note step 7 calculations
 expect "Follow a verdict back to its number"
 shot 07-calculations-card
-key ctrl+k
-wait 4
-text "Electrical inputs"
-wait 6
-key Enter
-wait 6
 click_anchor standards.calculations
 wait 10
 wait 12

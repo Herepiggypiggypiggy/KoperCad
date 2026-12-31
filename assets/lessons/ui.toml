@@ -120,6 +120,22 @@ text_nl = "Alle lessen"
 text = "Done"
 text_nl = "Klaar"
 
+[cheer_title]
+text = "Lesson complete"
+text_nl = "Les afgerond"
+
+[cheer_count]
+text = "{done} of {total} lessons done"
+text_nl = "{done} van {total} lessen afgerond"
+
+[cheer_above]
+text = "{n} more above"
+text_nl = "nog {n} hierboven"
+
+[cheer_below]
+text = "{n} more below"
+text_nl = "nog {n} hieronder"
+
 [course_done]
 text = "Course finished: {title}."
 text_nl = "Cursus afgerond: {title}."

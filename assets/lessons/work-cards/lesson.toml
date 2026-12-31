@@ -160,11 +160,11 @@ id = "wire-cards"
 title = "Read a wire cut card"
 title_nl = "Lees een draadafkortkaart"
 text = """
-Wire cards come per circuit group (Power, Control, PE), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (not a build step): a group's wires longest first, to cut out and wrap.
+Wire cards come per circuit group (Power, Control, PE; fewer in a small pack), nine wires to a card: from, to, size and colour, the cut length, and a Cut and a Run box. At the end come **cut strip** cards (not a build step): a group's wires longest first, to cut out and wrap.
 A length with **~** is an estimate, not a routed length. **Per end** is what each end adds for a ferrule or lug, already inside the cut length. The group comes from the wire's colour and size, not from your schematic.
 """
 text_nl = """
-Draadkaarten komen per stroomkringgroep (Power, Control, PE), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (geen bouwstap): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
+Draadkaarten komen per stroomkringgroep (een groter pakket heeft Power, Control en PE; een klein alleen Control, plus een kaart Wires outside the plate), negen draden per kaart: van, naar, maat en kleur, de afkortlengte en een vakje Cut en Run. Aan het eind komen **afkortstrookkaarten** (geen bouwstap): de draden van een groep, langste eerst, om uit te knippen en om te wikkelen.
 Een lengte met **~** is een schatting, geen gerouteerde lengte. **Per end** is wat elk einde toevoegt voor een adereindhuls of kabelschoen, al binnen de afkortlengte. De groep volgt uit kleur en maat van de draad, niet uit je schema.
 """
 

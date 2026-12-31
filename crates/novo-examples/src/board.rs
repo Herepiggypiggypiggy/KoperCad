@@ -358,10 +358,14 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         ));
     }
     if input.short_circuit_ka > PLANNING_ICU_KA {
-        notes.push(format!(
-            "The prospective short-circuit current of {:.1} kA is above the {PLANNING_ICU_KA:.0} kA planning rating of the breakers: choose devices with a higher rating or check the back-up protection with maker data (NEN 1010 434.5.1).",
+        // No modular breaker above the planning class is in the parts library, and a back-up
+        // combination is only valid with the maker's table, which the program does not hold:
+        // the board is refused rather than drawn with breakers that cannot break the current
+        // (NEN 1010 434.5.1). The fault level is never lowered to make it fit.
+        return Err(BoardError(format!(
+            "the prospective short-circuit current at this board is {:.1} kA, above the {PLANNING_ICU_KA:.0} kA breaking capacity of the breakers in the parts library (it holds no modular breaker with more). Use breakers with a higher breaking capacity or a back-up device whose combination the maker documents (their data sheet), or lower the figure only if a calculation from the supply and the feeder cable gives less (NEN 1010 434.5.1)",
             input.short_circuit_ka
-        ));
+        )));
     }
     if input.earthing == Earthing::Tt {
         notes.push(
@@ -370,6 +374,17 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         );
     }
     let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
+    match rules::internal_mm2(main_switch_a) {
+        None => {
+            return Err(BoardError(format!(
+                "no wire in the cabinet table carries the {main_switch_a:.0} A main switch (the table ends at 70 mm2); choose a smaller main fuse or split the board"
+            )));
+        }
+        Some(mm2) if mm2 > 35.0 => notes.push(format!(
+            "The wire from the main switch is {mm2:.0} mm2. Its rating comes from a row that we calculated: our table of IEC 60204-1 goes to 35 mm2 and the rows above it are our own calculation, not values of the standard. The articles of the drawing carry no terminal capacity: check that the terminals of the main switch and of the devices behind it take {mm2:.0} mm2."
+        )),
+        Some(_) => {}
+    }
     if let Some(g) = groups.iter().find(|g| g.in_a + 1e-9 < main_switch_a) {
         notes.push(format!(
             "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). They may need overload and short-circuit protection ahead of them. That is not judged here: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.",

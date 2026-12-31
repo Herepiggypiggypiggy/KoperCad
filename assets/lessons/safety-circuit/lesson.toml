@@ -78,10 +78,10 @@ id = "fault"
 title = "Goal: channel 2 must be closed"
 title_nl = "Doel: kanaal 2 moet gesloten zijn"
 text = """
-**Goal:** repair channel 2. It leaves the relay at **S21**, goes through the second contact of the e-stop (contact 21) and comes back at S22. One of those wires is missing. Draw it.
+**Goal:** repair channel 2. It runs from the relay terminal **S21** through the second contact of the e-stop (contact 21) and back to **S22**. One of those wires is missing. Draw it. Nothing is simulated here: you read the refusal to reset from the circuit.
 """
 text_nl = """
-**Doel:** herstel kanaal 2. Het verlaat het relais bij **S21**, gaat door het tweede contact van de noodstop (contact 21) en komt terug bij S22. Een van die draden ontbreekt. Teken hem.
+**Doel:** herstel kanaal 2. Het loopt van relaisklem **S21** door het tweede contact van de noodstop (contact 21) en terug naar **S22**. Een van die draden ontbreekt. Teken hem. Er wordt hier niets gesimuleerd: je leest de weigering om te resetten uit het schema.
 """
 hints = [
   "Compare the two channels: channel 1 has a wire from S11 to the e-stop and one back to S12. Does channel 2 have both?",

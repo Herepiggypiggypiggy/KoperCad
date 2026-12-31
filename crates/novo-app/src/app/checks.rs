@@ -52,6 +52,8 @@ pub(super) struct CheckJob {
 /// Why the pill says "Checks off" during a lesson that keeps the checks quiet.
 pub(super) const CHECKS_OFF: &str =
     "This lesson keeps the design checks quiet, so nothing has been checked.";
+/// The button that ends the quiet in the Issues list.
+pub(super) const CHECKS_ON: &str = "Turn checks on";
 
 impl NovoApp {
     /// Problems marked where they are (DESIGN.md §5, principle 7): a
@@ -379,6 +381,14 @@ impl NovoApp {
     fn issues_list_rows(&mut self, ui: &mut egui::Ui) -> bool {
         self.recovered_note(ui);
         self.sync_flags();
+        if self.learn.quiet_checks() {
+            // No counts and no "No issues": nothing was looked at (CHW-221).
+            ui.label(CHECKS_OFF);
+            if ui.button(CHECKS_ON).clicked() {
+                self.learn.checks_asked = true;
+            }
+            return false;
+        }
         let mut summary = self.counted_summary();
         // Counting the plate's flags: the chips say what the Cabinet strip said (F30-4).
         if let Some(ids) = &self.wb.issue_ui.plate_only {
@@ -633,6 +643,14 @@ impl NovoApp {
                         {
                             self.fix_pin_names(*i);
                             ui.close();
+                        }
+                        if is_small_block(p) {
+                            let fix = ui.button(LARGER_BLOCKS);
+                            self.learn_row("issues.list", LARGER_BLOCKS, fix.rect);
+                            if fix.clicked() {
+                                self.use_larger_blocks();
+                                ui.close();
+                            }
                         }
                         if p.kind == novo_checks::ProblemKind::PeBlock {
                             let fix = ui.button("Use the PE block 3044092");
@@ -1002,6 +1020,29 @@ impl NovoApp {
         }
     }
 
+    /// "Use larger terminal blocks": every terminal with a block too small for
+    /// its conductor or protective device gets one that holds it, as one undo
+    /// step.
+    pub(super) fn use_larger_blocks(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use larger terminal blocks", novo_checks::use_larger_blocks) {
+            Ok((0, _)) => self.message(
+                Level::Error,
+                "No block in the catalogue holds that: land the conductor on the device",
+            ),
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} terminals now have a larger block: check the rail has room"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the blocks: {e}")),
+        }
+    }
+
     /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
     /// device's contacts become one 3-pole power contact symbol, tag and
     /// wires kept, as one undo step.
@@ -1068,12 +1109,20 @@ impl NovoApp {
         let order = jump_order(self.shown_problems());
         let n = order.len();
         if n == 0 {
-            self.message(Level::Info, "No problems on the drawing");
+            // With the checks off nothing was looked at, so "No problems" would be a claim.
+            self.message(
+                Level::Info,
+                if self.learn.quiet_checks() {
+                    CHECKS_OFF
+                } else {
+                    "No problems on the drawing"
+                },
+            );
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
             self.learn_command_failed(if forward {
                 "check.next_problem"
             } else {
-                "check.prev_problem"
+                "check.previous_problem"
             });
             return;
         }
@@ -1279,6 +1328,15 @@ fn explain_question(p: &Problem) -> String {
          it names if you are allowed to. This is your reading, not the program's verdict.",
         p.severity, p.message
     )
+}
+
+/// The label of the repair for a block that is too small.
+pub(super) const LARGER_BLOCKS: &str = "Use larger terminal blocks";
+
+/// Whether a row says a terminal block of the catalogue is too small for its
+/// conductor or protective device.
+pub(super) fn is_small_block(p: &novo_checks::Problem) -> bool {
+    p.kind == novo_checks::ProblemKind::WireRange && p.message.contains("use a larger block")
 }
 
 #[cfg(test)]

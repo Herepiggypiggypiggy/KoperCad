@@ -126,8 +126,8 @@ options_nl = [
   "De spoel is kortgesloten",
 ]
 answer = 0
-why = "Voltage is present up to the overload contact and absent at the coil, and the coil never moved: the path between them is open. A welded contact would give the opposite symptom, something that will not drop."
-why_nl = "Er staat spanning tot het overstroomcontact en niet op de spoel, en de spoel bewoog nooit: het pad ertussen is open. Een vastgelast contact geeft het omgekeerde verschijnsel, iets dat niet afvalt."
+why = "With start held, the wire runs live right up to the coil's pin A1 and the coil still never moved: the path from that pin into the coil is open. The live view shows the wire, not the pin, so it cannot tell a loose A1 from a break inside the coil; that is for the meter. A welded contact would give the opposite symptom, something that will not drop."
+why_nl = "Met start ingedrukt staat de draad onder spanning tot aan pen A1 van de spoel en de spoel bewoog nooit: het pad van die pen de spoel in is open. De live-weergave toont de draad, niet de pen, en kan dus een losse A1 niet onderscheiden van een breuk in de spoel; dat is werk voor de meter. Een vastgelast contact geeft het omgekeerde verschijnsel, iets dat niet afvalt."
 
 [[step]]
 id = "live-off"
@@ -168,13 +168,13 @@ how = ["Click the device in the drawing to select it."]
 how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
 hints = [
   "Follow the voltage from the control supply towards the coil.",
-  "The overload contact -F2 has voltage and the coil -K1 gets none.",
-  "The break is at the coil -K1, pin A1. Select -K1.",
+  "The wire up to the coil -K1 has voltage, yet the coil does not pull in.",
+  "The break is at the coil -K1, at pin A1 or inside it; the live view cannot tell which. Select -K1.",
 ]
 hints_nl = [
   "Volg de spanning van de stuurspanning naar de spoel.",
-  "Het overstroomcontact -F2 heeft spanning en de spoel -K1 krijgt er niets van.",
-  "De onderbreking zit bij de spoel -K1, pen A1. Selecteer -K1.",
+  "De draad tot aan de spoel -K1 heeft spanning, maar de spoel trekt niet aan.",
+  "De onderbreking zit bij de spoel -K1, op pen A1 of erin; de live-weergave kan dat niet zeggen. Selecteer -K1.",
 ]
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
@@ -213,10 +213,10 @@ id = "numbers"
 title = "Numbers a meter can find"
 title_nl = "Nummers die een meter kan vinden"
 text = """
-Now look back at what helped. Open the wire list. Every wire has one number, printed on the wire in the drawing and listed here with both ends. A technician reads the number off a wire in the cabinet and finds the same wire on the page.
+Now look back at what helped. Open the wire list. Every net has one number, printed on its wires and listed with both ends. A net is everything at one potential, so the pieces of wire either side of a terminal share a number: the same number on two rows is one path, not a mistake. A technician reads the number off a wire in the cabinet and finds it on the page.
 """
 text_nl = """
-Kijk nu terug op wat hielp. Open de draadlijst. Elke draad heeft één nummer, op de draad in de tekening gedrukt en hier met beide uiteinden vermeld. Een monteur leest het nummer van een draad in de kast en vindt dezelfde draad op de pagina.
+Kijk nu terug op wat hielp. Open de draadlijst. Elk net heeft één nummer, op zijn draden in de tekening gedrukt en hier met beide uiteinden vermeld. Een net is alles wat op één potentiaal hangt, dus de stukken draad aan weerszijden van een klem delen een nummer: hetzelfde nummer op twee regels is één geleiderpad, geen fout. Een monteur leest het nummer van een draad in de kast en vindt dezelfde draad op de pagina.
 """
 how = [
   "Press {key:view.command_palette}, type wire list and press Enter.",
@@ -238,10 +238,10 @@ id = "check-numbers"
 title = "Let the program look for gaps"
 title_nl = "Laat het programma naar gaten zoeken"
 text = """
-A wire with no number, or two wires that share one, is a trap in the dark. The numbering check lists such wires before anyone stands in front of the cabinet.
+A net with no number, or two different nets that share one, is a trap in the dark. Pieces of the same net sharing a number, as you saw in the list, are right. The numbering check lists the real problems before anyone stands in front of the cabinet.
 """
 text_nl = """
-Een draad zonder nummer, of twee draden met hetzelfde nummer, is een valkuil in het donker. De nummercontrole noemt zulke draden voordat iemand voor de kast staat.
+Een net zonder nummer, of twee verschillende netten met hetzelfde nummer, is een valkuil in het donker. Stukken van hetzelfde net met één nummer, zoals je in de lijst zag, zijn juist goed. De nummercontrole noemt de echte problemen voordat iemand voor de kast staat.
 """
 how = [
   "Press {key:view.command_palette}, type check wire numbers and press Enter.",
@@ -295,8 +295,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-Judge a design by the search it asks of a stranger: one number per wire, a numbering check that finds gaps, the live view's Why answer, and a terminal where a meter can split the path in two.
+Judge a design by the search it asks of a stranger: one number per net, a numbering check that finds gaps, the live view's Why answer, and a terminal where a meter can split the path in two.
 """
 text_nl = """
-Beoordeel een ontwerp op de zoektocht die het van een vreemde vraagt: één nummer per draad, een nummercontrole die gaten vindt, het Why-antwoord van de live-weergave en een klem waar een meter het pad in tweeën kan delen.
+Beoordeel een ontwerp op de zoektocht die het van een vreemde vraagt: één nummer per net, een nummercontrole die gaten vindt, het Why-antwoord van de live-weergave en een klem waar een meter het pad in tweeën kan delen.
 """

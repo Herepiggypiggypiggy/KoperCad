@@ -143,10 +143,10 @@ title_nl = "Plaats het grotere apparaat"
 text = "Try it. The part on -Q12 stops at 5 A, so a bigger breaker is another part: give -Q12 the 3RV2011-1KA10, which sets from 9 to 12.5 A."
 text_nl = "Probeer het. Het onderdeel op -Q12 gaat tot 5 A, dus een grotere schakelaar is een ander onderdeel: geef -Q12 de 3RV2011-1KA10, instelbaar van 9 tot 12,5 A."
 how = [
-  "Press Esc, click **-Q12**, then in the Inspector under **Part** press {ui:inspector.part}, type **3RV2011-1KA10** and click that row.",
+  "Press Esc, click **-Q12**, then in the Inspector under **Part** press the button (it reads Change..., because a part is already fitted), type **3RV2011-1KA10** and click that row.",
 ]
 how_nl = [
-  "Druk op Esc, klik op **-Q12**, druk in de Inspector onder **Part** op {ui:inspector.part}, typ **3RV2011-1KA10** en klik op die regel.",
+  "Druk op Esc, klik op **-Q12**, druk in de Inspector onder **Part** op de knop (hij heet Change..., want er zit al een onderdeel op), typ **3RV2011-1KA10** en klik op die regel.",
 ]
 hints = ["Part is near the top of the Inspector. The list searches as you type."]
 hints_nl = ["Part staat bovenin de Inspector. De lijst zoekt terwijl je typt."]

@@ -1,0 +1,38 @@
+@title Factory builder: an E-stop chain linked by hand to a jib crane lets it be generated (1920x1080)
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-268: the link was accepted, but Generate stayed greyed with "no emergency stop".
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Design"
+wait 10
+click_text "Generic E-stop chain"
+wait 5
+click 320 330
+wait 5
+click_text "Jib crane"
+wait 5
+click 520 330
+wait 5
+click_text Fit
+wait 10
+expect "2 machines"
+shot placed
+click 294 599
+wait 5
+click 797 833
+wait 10
+expect "1 link,"
+click_text "Generate…"
+wait 10
+expect_not "Cannot generate yet"
+shot linked

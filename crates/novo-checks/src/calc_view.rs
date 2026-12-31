@@ -230,8 +230,7 @@ pub(crate) fn calc_sheet_with(
             tables,
         ));
     }
-    // The motors behind a drive, and the tag of the drive.
-    let mut driven: BTreeMap<DeviceId, String> = BTreeMap::new();
+    let driven = crate::calc_drive::drive_fed_motors(&cx, netlist);
     for symbol in project
         .symbols()
         .filter(|s| crate::calc_checks::is_frequency_converter(s))
@@ -242,7 +241,7 @@ pub(crate) fn calc_sheet_with(
         if !done.insert(device) {
             continue;
         }
-        if let Some(found) = crate::calc_drive::drive_circuit(
+        circuits.extend(crate::calc_drive::drive_circuit(
             &cx,
             netlist,
             network.as_ref(),
@@ -250,13 +249,7 @@ pub(crate) fn calc_sheet_with(
             voltage,
             drop_limit,
             tables,
-        ) {
-            let tag = project.device(device).map(|d| d.tag.to_string());
-            for motor in found.motors {
-                driven.insert(motor, tag.clone().unwrap_or_default());
-            }
-            circuits.push(found.entry);
-        }
+        ));
     }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
     pass_backed_up(project, netlist, &mut circuits);
@@ -792,12 +785,12 @@ fn motor_starters(
                 tag,
                 missing: Vec::new(),
                 notes: vec![format!(
-                    "fed by the drive {drive}: no starter is proposed (the starting methods compare what would apply without it); its cable is judged under Circuits"
+                    "fed by the drive {drive}, which starts it: no starter is proposed (the other starting methods are shown for comparison only); its cable is judged under Circuits"
                 )],
                 result: None,
                 // The comparison of methods stays: it is how one sees what the
                 // drive saves over starting the motor without it.
-                starting: crate::motor_start::motor_start(cx, study, device),
+                starting: crate::motor_start::motor_start(cx, study, device, Some(drive)),
             });
             continue;
         }
@@ -905,7 +898,7 @@ fn motor_starters(
             missing,
             notes,
             result,
-            starting: crate::motor_start::motor_start(cx, study, device),
+            starting: crate::motor_start::motor_start(cx, study, device, None),
         });
     }
     out.sort_by(|a, b| a.tag.cmp(&b.tag));

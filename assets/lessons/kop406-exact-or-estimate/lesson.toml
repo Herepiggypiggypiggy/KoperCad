@@ -26,10 +26,10 @@ id = "intro"
 title = "Every number has a pedigree"
 title_nl = "Elk getal heeft een afkomst"
 text = """
-A number is exact when you could recount it. It is an estimate when a formula with assumptions made it. It is a model result when a program simulated something it cannot measure. Hand over all three as what they are.
+A number is exact when you could recount it. It is an estimate when a formula with assumptions made it. It is a model result when a program simulated something it cannot measure. Hand over all three as what they are. The program's label "model, not exact" covers an estimate from a formula as well as a simulation.
 """
 text_nl = """
-Een getal is exact als je het kunt natellen. Het is een schatting als een formule met aannames het maakte. Het is een modeluitkomst als een programma iets simuleerde dat het niet kan meten. Geef alle drie door voor wat ze zijn.
+Een getal is exact als je het kunt natellen. Het is een schatting als een formule met aannames het maakte. Het is een modeluitkomst als een programma iets simuleerde dat het niet kan meten. Geef alle drie door voor wat ze zijn. Het label "model, not exact" van het programma dekt zowel een schatting uit een formule als een simulatie.
 """
 
 [[step]]

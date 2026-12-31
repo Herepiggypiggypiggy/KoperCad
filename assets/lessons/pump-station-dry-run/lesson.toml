@@ -51,10 +51,10 @@ id = "reset-start"
 title = "Reset, then start pump 1"
 title_nl = "Reset en start dan pomp 1"
 text = """
-After power-on nothing may start by itself. Page 6 holds the reset button **-S1** and the start button of pump 1, **-S10**. Press reset, then start: the line contactor **-K1** pulls in and stays in.
+After power-on nothing may start by itself. Page 6 holds the reset button **-S1** and the start button of pump 1, **-S10**. Press reset, then start: the line contactor **-K1** pulls in and stays in. The motor does not turn yet: it also waits for the selector **-S11**.
 """
 text_nl = """
-Na het inschakelen mag niets vanzelf starten. Op pagina 6 staan de resetknop **-S1** en de startknop van pomp 1, **-S10**. Druk op reset en dan op start: de lijnmagneetschakelaar **-K1** trekt aan en blijft aan.
+Na het inschakelen mag niets vanzelf starten. Op pagina 6 staan de resetknop **-S1** en de startknop van pomp 1, **-S10**. Druk op reset en dan op start: de lijnmagneetschakelaar **-K1** trekt aan en blijft aan. De motor draait nog niet: die wacht ook op de keuzeschakelaar **-S11**.
 """
 how = [
   "Open page 6 with the Pages list at the top.",

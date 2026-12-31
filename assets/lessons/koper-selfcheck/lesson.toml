@@ -25,8 +25,8 @@ show_problems = true
 id = "brief"
 title = "The brief"
 title_nl = "De opdracht"
-text = "Two projects carry six planted defects each: a number, a safety fault, a naming, layout or heat fault, an EMC fault and a missing document. You are told how many and of which kind, never where. Use every tool the program gives you."
-text_nl = "Twee projecten bevatten elk zes verborgen fouten: een getal, een veiligheidsfout, een naam-, indelings- of warmtefout, een EMC-fout en een ontbrekend document. Je hoort hoeveel en welke soort, nooit waar. Gebruik elk gereedschap dat het programma geeft."
+text = "Two projects carry six planted defects each: a wrong number, a safety fault, a naming fault, a layout fault, a documentation fault (something may only be left blank), plus an EMC fault on the ventilation unit or a heat fault on the conveyor. You are told how many and of which kind, never where. Use every tool the program gives you."
+text_nl = "Twee projecten bevatten elk zes verborgen fouten: een fout getal, een veiligheidsfout, een naamfout, een indelingsfout, een documentatiefout (soms alleen iets leeg), plus een EMC-fout bij de ventilatie of een warmtefout bij de band. Je hoort hoeveel en welke soort, nooit waar. Gebruik elk gereedschap dat het programma geeft."
 
 [[step]]
 id = "checks"

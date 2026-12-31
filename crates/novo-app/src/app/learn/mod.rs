@@ -9,8 +9,10 @@
 //! Nothing here edits a lesson file or the person's drawing: a lesson opens
 //! its own sample project as an untitled project and only reads it.
 
+mod celebrate;
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
+pub(in crate::app) mod hand;
 #[cfg(test)]
 mod label_text_tests;
 pub(in crate::app) mod labels;
@@ -535,6 +537,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) run: Option<Run>,
     /// The card was closed with its cross; the run waits for Continue.
     pub(in crate::app) hidden: bool,
+    /// The person turned the checks on in a lesson that keeps them quiet.
+    pub(in crate::app) checks_asked: bool,
     /// The Learn window is open.
     pub(in crate::app) window: bool,
     /// The Learn space shows the All lessons page.
@@ -563,6 +567,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) window_drawn: bool,
     pub(in crate::app) show_drafts: bool,
     pub(in crate::app) confirm_restart: bool,
+    /// The panel that checks off the lesson just finished.
+    cheer: Option<celebrate::Cheer>,
     /// The step whose hints are being shown and how many are open.
     pub(in crate::app) hints_for: String,
     pub(in crate::app) hints_shown: usize,
@@ -646,6 +652,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) stuck_on: Option<(String, String)>,
     /// When "Do it for me" was last pressed and has not yet seen its tick.
     pressed_do_it: Option<Instant>,
+    /// "Do it for me" at work with the pointer.
+    hand: Option<hand::Hand>,
+    /// Where it still has the button down, when it was taken away mid-press.
+    hand_release: Option<egui::Pos2>,
     pub(in crate::app) card_step: Option<(String, String)>,
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
@@ -695,6 +705,7 @@ impl LearnState {
         let mut state = LearnState {
             project_name: None,
             flyout_cleared: None,
+            cheer: None,
             card_rect: egui::Rect::NOTHING,
             rename_open: false,
             where_open: false,
@@ -712,6 +723,7 @@ impl LearnState {
             user_dir: None,
             run: None,
             hidden: false,
+            checks_asked: false,
             window: false,
             all_lessons: false,
             all_level: None,
@@ -764,6 +776,8 @@ impl LearnState {
             card_press: None,
             stuck_on: None,
             pressed_do_it: None,
+            hand: None,
+            hand_release: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
@@ -1163,9 +1177,14 @@ impl LearnState {
         self.run.as_ref().map(|r| r.lesson().id.as_str())
     }
 
-    /// A lesson is running that is not about the design checks.
+    /// A lesson that is not about the design checks is on show, on the project it opened.
+    /// Closing its card, opening another project, or asking for the checks turns them back on:
+    /// a lesson's setting never reaches anything else (CHW-221).
     pub(crate) fn quiet_checks(&self) -> bool {
-        self.run.as_ref().is_some_and(|r| !r.lesson().show_problems)
+        self.card_on()
+            && !self.away
+            && !self.checks_asked
+            && self.run.as_ref().is_some_and(|r| !r.lesson().show_problems)
     }
 
     /// Whether a card should be on show.
@@ -1686,6 +1705,7 @@ impl NovoApp {
             self.learn_plant();
         }
         self.learn_step_entered();
+        self.hand_step(ctx);
         // The step "Do it for me" did ticked a frame after the press: move on, as it does
         // when the tick comes at once. A later tick, by hand, waits for Next as any does.
         if self
@@ -1753,10 +1773,14 @@ impl NovoApp {
             }
             _ => {}
         }
-        if !was_finished && run.phase() == Phase::Finished {
+        let just_finished = !was_finished && run.phase() == Phase::Finished;
+        if just_finished {
             self.learn_leave_tool();
         }
         self.learn.run = Some(run);
+        if just_finished {
+            self.learn_cheer();
+        }
         if changed {
             self.learn.record();
         }
@@ -2601,6 +2625,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.checks_asked = false;
         self.learn.gates = None;
         self.learn.faults_dropped = false;
         self.learn.restore_live = resuming;
@@ -2921,6 +2946,7 @@ impl NovoApp {
             self.wb.live.defects.repair_all();
         }
         self.learn.hidden = false;
+        self.learn.checks_asked = false;
         self.learn.confirm_restart = false;
         self.learn.my_work = None;
         self.learn.revealed = None;
@@ -2954,6 +2980,9 @@ impl NovoApp {
     /// their parts, then moves on. A step that cannot be done for them is
     /// skipped as before.
     pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
+        if self.learn.hand.is_some() {
+            return;
+        }
         let here = self.learn_here();
         // The card offered "Skip step" (no solve, a manual step, or one it could not do).
         let ops = if here.is_some() && self.learn.stuck_on == here {
@@ -2967,6 +2996,13 @@ impl NovoApp {
                 .map(|s| s.solve.clone())
                 .unwrap_or_default()
         };
+        if let Some(hand) = here.clone().and_then(|h| hand::Hand::for_step(&ops, h)) {
+            self.learn.hand = Some(hand);
+            self.learn.stuck_on = here;
+            self.learn.helped = true;
+            ctx.request_repaint();
+            return;
+        }
         let mut applied = false;
         for op in &ops {
             // Escape only closes whatever is open for the next click; the edits here need no click.
@@ -3023,6 +3059,12 @@ impl NovoApp {
             self.learn.stuck_on = here;
             self.learn.pressed_do_it = Some(Instant::now());
         }
+    }
+
+    /// Whether "Do it for me" is still at work with the pointer.
+    #[cfg(test)]
+    pub(in crate::app) fn learn_hand_busy(&self) -> bool {
+        self.learn.hand.is_some()
     }
 
     /// The running lesson and its open step.
@@ -3137,6 +3179,7 @@ impl NovoApp {
                 .is_some_and(|r| r.phase() == Phase::Finished)
             {
                 self.learn_leave_tool();
+                self.learn_cheer();
             }
             self.learn.record();
         }

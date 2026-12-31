@@ -129,8 +129,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can freeze an old machine as revision A with its pages locked, and open up only the page you will change. Next: change something and see exactly what differs.
+You can freeze an old machine as revision A with its pages locked, and open up only the page you will change. Next: choose the way in for old documentation.
 """
 text_nl = """
-Je kunt een oude machine vastleggen als revisie A met vergrendelde pagina's en alleen de pagina openen die je gaat wijzigen. Hierna: wijzig iets en zie precies wat anders is.
+Je kunt een oude machine vastleggen als revisie A met vergrendelde pagina's en alleen de pagina openen die je gaat wijzigen. Hierna: kies de weg naar binnen voor oude documentatie.
 """

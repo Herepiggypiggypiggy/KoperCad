@@ -1,0 +1,34 @@
+@title Motor lineup: its buttons, lamps and emergency stops are on the cabinet door
+@area Cabinet
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Where it lives: Cabinet, a section of the lineup, the Surface picker in the header, door.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: production hall MCC
+wait 8
+key Enter
+wait 40
+click_text "Cabinet"
+wait 20
+shot a-first-section
+click_text "+CAB1" ComboBox
+wait 8
+shot a2-picker
+click_text "CAB2  Conveyors"
+wait 20
+shot b-section-plate
+check_layout
+click_text "plate" ComboBox
+wait 8
+shot b2-surfaces
+click_text "592 x 592 mm"
+wait 30
+shot c-section-door
+expect "24 devices placed"
+check_blank c-section-door
+check_layout

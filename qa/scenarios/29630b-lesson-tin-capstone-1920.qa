@@ -30,7 +30,7 @@ note step 3 safety, a gate
 expect "Reach the level you require"
 # At 1920x1080 the docked Safety functions pane is only about 250 px tall under the Learn card; the enlarge button
 # in its title bar opens it as a large window, as a learner would.
-click 1875 571
+click 1875 649
 wait 8
 click_text "New safety function"
 wait 10
@@ -137,7 +137,7 @@ expect "Every circuit gets its inputs"
 shot 09-calcs-window
 check_layout
 # The docked Calculations pane is short too: enlarge it.
-click 1875 669
+click 1875 709
 wait 8
 shot 09b-calcs-enlarged
 click_text "=DOR+CAB-Q1 ·" Button
@@ -152,26 +152,33 @@ wait 4
 click 1062 688
 wait 6
 shot q1-inspector-unfolded
-click_text "Calculation inputs"
-wait 4
-scroll 1740 900 600 line
-wait 2
-scroll 1740 900 -250 line
-wait 4
+# The Inspector is a sliver under the Learn card: float it, and fold Relations, so that
+# Calculation inputs is on the pane.
+click 1875 1000
+wait 8
+click_text "RELATIONS"
+wait 6
+try click_text "Calculation inputs"
+wait 6
 shot q1-inspector
-click_text "" TextInput #1
+click 1454 399
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 1442 426
 text C
 key Enter
 wait 4
 shot q1-entered
 check_layout
+click 1544 128
+wait 6
 click_text "=DOR+CAB-Q1 ·" Button
 wait 4
 key Escape
+wait 4
+# Click the empty sheet first, so that Ctrl+A selects the drawing and not the page list.
+click 450 600
 wait 4
 key ctrl+a
 wait 5
@@ -179,6 +186,9 @@ scroll 1740 900 -600 line
 wait 4
 shot q1-wires-selected
 # Everything on the page is selected, so the sheet has no Length row: Add a property to all, name length_m, as the card says.
+# The Inspector folds under the Learn card here: unfold it.
+click 1615 1000
+wait 4
 click 1622 965
 text length_m
 click 1720 965
@@ -199,29 +209,29 @@ wait_s 6
 click_text "=DOR+CAB-Q10 ·" Button
 wait 6
 shot q10-row-open
-click_text "Show on the drawing" Button #2
+click_text "Show on the drawing" Button
 wait 8
 scroll 1740 900 600 line
 wait 2
 scroll 1740 900 -250 line
 wait 4
-click_text "Calculation inputs"
-wait 4
-scroll 1740 900 600 line
-wait 2
-scroll 1740 900 -250 line
-wait 4
+# The Inspector is a sliver under the Learn card: float it.
+# Calculation inputs stays open from -Q1.
+click 1875 1000
+wait 8
 shot q10-inspector
-click_text "" TextInput #1
+click 1454 399
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 1442 426
 text C
 key Enter
 wait 4
 shot q10-entered
 check_layout
+click 1544 128
+wait 6
 click_text "=DOR+CAB-Q10 ·" Button
 wait 4
 key Escape
@@ -231,6 +241,9 @@ wait 5
 scroll 1740 900 -600 line
 wait 4
 shot q10-wires-selected
+# The Inspector folds under the Learn card here: unfold it.
+click 1615 1000
+wait 4
 click 1622 998
 text length_m
 click 1720 998

@@ -92,6 +92,16 @@ pub fn complete_tracked(doc: &mut Document) -> Result<ChangeSet, String> {
         changes.merge(&more);
     }
     changes.merge(&size_to_count(doc)?);
+    changes.merge(&fit_blocks(doc)?);
+    Ok(changes)
+}
+
+/// A section raised above can outgrow the block it lands on, so the terminals
+/// are matched to their wires once more.
+fn fit_blocks(doc: &mut Document) -> Result<ChangeSet, String> {
+    let (_, changes) = doc
+        .transact("Use larger terminal blocks", novo_checks::use_larger_blocks)
+        .map_err(|e| e.to_string())?;
     Ok(changes)
 }
 

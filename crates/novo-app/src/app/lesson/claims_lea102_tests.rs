@@ -96,3 +96,27 @@ fn first_standard_choosing_a_set_is_one_undo_step() {
     d.frame();
     assert!(chosen(&d).is_empty());
 }
+
+/// first-standard and first-reading: the starter opens without errors, yet ticking IEC 60204-1 adds
+/// findings: no supply disconnecting device, no emergency stop and wire colours.
+#[test]
+fn first_standard_finds_gaps_in_a_starter_that_opens_without_errors() {
+    let (_dir, mut d) = starter();
+    let before = novo_reports::issues::all(d.app.backend.document().unwrap().project()).len();
+    assert!(d.app.edit_project("Select standards", |tx| {
+        standards::select(tx, &[StandardSet::Iec60204])
+    }));
+    let after: Vec<String> = novo_reports::issues::all(d.app.backend.document().unwrap().project())
+        .into_iter()
+        .map(|p| p.message.to_lowercase())
+        .collect();
+    assert!(after.len() > before, "the standard adds findings");
+    for said in ["disconnect", "emergency stop", "should be black"] {
+        assert!(
+            after.iter().any(|m| m.contains(said)),
+            "no finding about {said}: {after:?}"
+        );
+    }
+    let lesson = include_str!("../../../../../assets/lessons/first-standard/lesson.toml");
+    assert!(lesson.contains("no supply disconnecting device, no emergency stop"));
+}

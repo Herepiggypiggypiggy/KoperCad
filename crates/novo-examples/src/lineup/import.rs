@@ -59,6 +59,10 @@ pub fn feeder_rows_from_table(table: &[Vec<String>]) -> Result<Vec<FeederRow>, L
         }
         let at = i + 1;
         let name = cell(row, name_col);
+        // A caption row under the table ("Feeder schedule") has no feeder, starter or kW.
+        if name.is_empty() && cell(row, starter_col).is_empty() && cell(row, kw_col).is_empty() {
+            continue;
+        }
         if name.is_empty() {
             return Err(LineupError(format!("row {at} has no feeder name")));
         }

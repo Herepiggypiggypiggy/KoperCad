@@ -90,10 +90,10 @@ id = "motor"
 title = "Symptom two: the motor terminals"
 title_nl = "Verschijnsel twee: de motorklemmen"
 text = """
-The Live card already says a phase is missing. Look at the motor **-M1**: with the contactor in, which of its terminals **U1**, **V1** and **W1** carry no voltage?
+The Live card says the motor does not run normally. Look at the motor **-M1**: with the contactor in, which of its terminals **U1**, **V1** and **W1** carry no voltage?
 """
 text_nl = """
-De Live-kaart zegt al dat er een fase ontbreekt. Kijk naar de motor **-M1**: welke van de klemmen **U1**, **V1** en **W1** voert geen spanning als de contactor aan is?
+De Live-kaart zegt dat de motor niet normaal draait. Kijk naar de motor **-M1**: welke van de klemmen **U1**, **V1** en **W1** voert geen spanning als de contactor aan is?
 """
 how = [
   "Open the page Main circuit.",

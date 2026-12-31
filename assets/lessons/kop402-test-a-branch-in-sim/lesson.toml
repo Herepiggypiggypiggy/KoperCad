@@ -185,8 +185,8 @@ options_nl = [
   "Nee: draad 3 staat nog onder spanning, dus het rapport sluit het uit",
 ]
 answer = 1
-why = "A break at U1 only cuts the last stretch to the motor. Wires 2 and 3 stay live up to it. The report found wire 3 dead, so this guess is struck off as well."
-why_nl = "Een onderbreking bij U1 snijdt alleen het laatste stuk naar de motor af. Draad 2 en 3 blijven tot daar onder spanning. Het rapport vond draad 3 dood, dus ook dit vermoeden vervalt."
+why = "A break at U1 only cuts the last stretch to the motor. Wires 2, 3 and 4 stay live up to it. The report found wires 3 and 4 dead, so this guess is struck off as well."
+why_nl = "Een onderbreking bij U1 snijdt alleen het laatste stuk naar de motor af. Draad 2, 3 en 4 blijven tot daar onder spanning. Het rapport vond draad 3 en 4 dood, dus ook dit vermoeden vervalt."
 
 [[step]]
 id = "h3"
@@ -252,8 +252,8 @@ options_nl = [
   "Geen",
 ]
 answer = 0
-why = "Wire 2 stays live, wire 3 and wire 4 go dead, the other phases work and the coil holds. This guess reproduces the whole report. The first two failed on one line each."
-why_nl = "Draad 2 blijft onder spanning, draad 3 en 4 gaan dood, de andere fasen werken en de spoel houdt aan. Dit vermoeden geeft het hele rapport weer. De eerste twee faalden elk op een regel."
+why = "Wire 2 stays live, wire 3 and wire 4 go dead, the other phases work and the coil holds. This guess reproduces the whole report. The first guess failed on one line (wire 2), the second on two (wires 3 and 4 both stay live)."
+why_nl = "Draad 2 blijft onder spanning, draad 3 en 4 gaan dood, de andere fasen werken en de spoel houdt aan. Dit vermoeden geeft het hele rapport weer. Het eerste vermoeden faalde op één regel (draad 2), het tweede op twee (draad 3 en 4 blijven allebei onder spanning)."
 
 [[step]]
 id = "clean-up"

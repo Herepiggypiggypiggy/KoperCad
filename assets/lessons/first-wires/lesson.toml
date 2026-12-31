@@ -61,10 +61,10 @@ id = "place-button"
 title = "Place the first push button"
 title_nl = "Plaats de eerste drukknop"
 text = """
-The first ring is the first push button, the stop or start of a circuit you will draw later.
+The first ring is the first push button, a start button of a circuit you will draw later: pressing it closes its contact (a stop button is the opposite, a contact that opens).
 """
 text_nl = """
-De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
+De eerste ring is de eerste drukknop, een startknop van een circuit dat je later tekent: indrukken sluit zijn contact (een stopknop is het omgekeerde, een contact dat opent).
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
