@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
+use crate::catalog::LearningPath;
 use crate::catalog::{Catalog, Entry, TrackSummary};
 use crate::lesson::{Lang, Status};
 use crate::progress::{Progress, Standing};
@@ -243,7 +244,12 @@ impl Catalog {
             .path
             .as_deref()
             .and_then(|id| self.paths.iter().find(|p| p.id == id))
-            .is_some_and(|p| !p.lessons.is_empty() && p.lessons.iter().all(|id| self.written(id)))
+            .is_some_and(|p| self.path_written(p))
+    }
+
+    /// The same for a learning path, such as the course of an add-on.
+    pub fn path_written(&self, path: &LearningPath) -> bool {
+        !path.lessons.is_empty() && path.lessons.iter().all(|id| self.written(id))
     }
 
     /// Whether all courses, the capstone and the self-checks of a level are written.

@@ -115,6 +115,20 @@ impl ProjectFile {
         })
     }
 
+    /// Like [`ProjectFile::read_only`], but copied into memory, so nothing
+    /// stays open on the file. Changes to it are never written there.
+    pub fn read_to_memory(path: impl AsRef<Path>) -> Result<ProjectFile> {
+        let mut file = Self::read_only(path)?;
+        let mut memory = Connection::open_in_memory()?;
+        rusqlite::backup::Backup::new(&file.conn, &mut memory)?.run_to_completion(
+            i32::MAX,
+            Duration::ZERO,
+            None,
+        )?;
+        file.conn = memory;
+        Ok(file)
+    }
+
     /// The last saved state of a project that **another program** holds open
     /// (the app keeps an exclusive lock on its file), for tools that only
     /// read. The file's bytes are copied without asking SQLite for a lock, the

@@ -7,6 +7,7 @@
 //!
 //! See `docs/design/design-system.md` for the spec and how screens use it.
 
+pub mod addon_art;
 pub mod brand;
 pub mod canvas;
 pub mod data;
@@ -14,6 +15,8 @@ mod density;
 pub mod drawn;
 pub mod emc;
 pub mod fonts;
+#[cfg(test)]
+mod golden_tests;
 pub mod heat;
 pub mod icons;
 pub mod kit;

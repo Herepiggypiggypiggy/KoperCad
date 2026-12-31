@@ -15,7 +15,8 @@ use novo_core::SymbolId;
 pub enum Condition {
     /// One signal changes.
     Edge { signal: SignalKey, edge: Edge },
-    /// A signal stays on (or off) longer than `seconds`, or for less.
+    /// A signal stays on (or off) longer than `seconds`, or for less. On is
+    /// high and off is low: a faulted motor is neither.
     Pulse {
         signal: SignalKey,
         on: bool,
@@ -96,14 +97,15 @@ impl Watch {
         level: impl Fn(SignalKey) -> Option<Level>,
         amps: impl Fn(SymbolId) -> Option<f64>,
     ) -> bool {
-        let on = |key| level(key).map(|l| l != Level::Low);
+        // A motor that hums or stands on a short is faulted: neither on nor off.
+        let is = |key, want| level(key).map(|l| l == if want { Level::High } else { Level::Low });
         let event = match &trigger.condition {
             Condition::Edge { signal, edge } => {
                 // Levels, not on and off: a running motor that loses a phase changes.
                 let now = level(*signal);
                 let event = match (self.level, now) {
                     (Some(a), Some(b)) if a != b => match edge {
-                        Edge::Rise => a == Level::Low,
+                        Edge::Rise => b == Level::High,
                         Edge::Fall => b == Level::Low,
                         Edge::Either => true,
                     },
@@ -118,7 +120,7 @@ impl Watch {
                 longer,
                 seconds,
             } => {
-                let now = on(*signal).map(|b| b == *wanted);
+                let now = is(*signal, *wanted);
                 let mut event = false;
                 match (self.was, now) {
                     (Some(false), Some(true)) => {
@@ -126,8 +128,13 @@ impl Watch {
                         self.reported = false;
                     }
                     (Some(true), Some(false)) => {
-                        if !longer && let Some(since) = self.since {
-                            event = t - since < *seconds - 1e-9;
+                        if let Some(since) = self.since {
+                            // A pulse ending on the first sample past the limit still counts.
+                            event = if *longer {
+                                !self.reported && t - since > *seconds + 1e-9
+                            } else {
+                                t - since < *seconds - 1e-9
+                            };
                         }
                         self.since = None;
                     }
@@ -147,8 +154,11 @@ impl Watch {
                 event
             }
             Condition::State(wanted) => {
-                let now = (!wanted.is_empty())
-                    .then(|| wanted.iter().all(|&(key, want)| on(key) == Some(want)));
+                let now = (!wanted.is_empty()).then(|| {
+                    wanted
+                        .iter()
+                        .all(|&(key, want)| is(key, want) == Some(true))
+                });
                 self.note(now);
                 let event = self.was == Some(false) && now == Some(true);
                 self.was = now;
@@ -348,5 +358,35 @@ mod tests {
             amps: 5.0,
         });
         assert_eq!(run(&t, &WAVE), [1, 3, 8]);
+    }
+
+    #[test]
+    fn a_faulted_motor_is_neither_on_nor_off() {
+        let levels = [Level::Low, Level::Alarm, Level::High];
+        let fired = |condition| {
+            let t = trigger(condition);
+            let mut watch = Watch::default();
+            (0..levels.len())
+                .filter(|&i| watch.step(&t, i as f64, |_| Some(levels[i]), |_| None))
+                .collect::<Vec<_>>()
+        };
+        let rise = Condition::Edge {
+            signal: key(1),
+            edge: Edge::Rise,
+        };
+        assert_eq!(fired(rise), [2]);
+        assert_eq!(fired(Condition::State(vec![(key(1), true)])), [2]);
+    }
+
+    #[test]
+    fn a_long_pulse_that_ends_just_past_the_limit_fires() {
+        let t = trigger(Condition::Pulse {
+            signal: key(1),
+            on: true,
+            longer: true,
+            seconds: 0.5,
+        });
+        // On from 1 to 2: the sample at 1 is 0 s old, the one at 2 is already off.
+        assert_eq!(run(&t, &[(0, 0), (1, 0), (0, 0)]), [2]);
     }
 }
