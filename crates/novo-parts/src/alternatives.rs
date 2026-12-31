@@ -122,6 +122,35 @@ fn differences(original: &CatalogPart, candidate: &CatalogPart) -> (Vec<String>,
     (notes, fits)
 }
 
+/// What a PLC module's channels are, read from its words: the data states how many, not
+/// which way. `(inputs, outputs, analog)`.
+fn io_kind(part: &CatalogPart) -> (bool, bool, bool) {
+    let text = format!("{} {}", part.description, part.type_number).to_lowercase();
+    let has = |word: &str| {
+        text.split(|c: char| !c.is_alphanumeric())
+            .any(|w| w.strip_suffix('s').unwrap_or(w) == word)
+    };
+    (
+        has("input") || has("di") || has("ai"),
+        has("output") || has("do") || has("dq") || has("ao") || has("aq"),
+        has("analog") || has("analogue") || has("ai") || has("ao") || has("aq"),
+    )
+}
+
+/// Whether the data says enough for a part to be offered as equal: a PLC module needs the
+/// same direction and kind of channels, and an overload relay is never matched by data,
+/// because it has to plug onto its contactor.
+fn may_match_by_data(original: &CatalogPart, candidate: &CatalogPart) -> bool {
+    if original.function.contains("overload") {
+        return false;
+    }
+    if original.function == "plc io module" {
+        let kind = io_kind(original);
+        return (kind.0 || kind.1) && kind == io_kind(candidate);
+    }
+    true
+}
+
 /// Whether two parts do the same kind of job.
 fn same_job(a: &CatalogPart, b: &CatalogPart) -> bool {
     a.function == b.function && a.letter_codes.first() == b.letter_codes.first()
@@ -160,6 +189,7 @@ pub fn stand_ins<'c>(
             let by_data = decides > 0
                 && fits
                 && same_job(original, part)
+                && may_match_by_data(original, part)
                 && part.lifecycle != Lifecycle::Discontinued;
             (why != Why::SameData || by_data).then_some(StandIn { part, why, notes })
         })
@@ -243,6 +273,25 @@ mod tests {
         catalog.upsert(old.clone());
         catalog.upsert(part("control", &[("shielded", 1), ("cores", 4)]));
         assert!(stand_ins(&catalog, &old, 10).is_empty());
+    }
+
+    #[test]
+    fn an_input_card_is_not_offered_for_an_output_card() {
+        let catalog = Catalog::starter();
+        let find = |order: &str| {
+            catalog
+                .parts()
+                .iter()
+                .find(|p| p.order_number == order)
+                .unwrap()
+        };
+        for (old, other) in [
+            ("GEN-PLC-DI16", "GEN-PLC-DO16"),
+            ("GEN-PLC-DO16", "GEN-PLC-DI16"),
+        ] {
+            let found = stand_ins(&catalog, find(old), 50);
+            assert!(found.iter().all(|s| s.part.order_number != other), "{old}");
+        }
     }
 
     #[test]

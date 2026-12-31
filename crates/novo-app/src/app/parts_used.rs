@@ -116,7 +116,7 @@ fn matches(part: &PartUse, filter: &str) -> bool {
 fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Option<Ask>) {
     super::window_help::add(
         ui.ctx(),
-        "Every part the project uses, with the devices, cables and terminals that carry it. Choose a tag to go to it on the drawing.",
+        "Every part the project uses, with the devices, cables and terminals that carry it. Choose a device tag to go to it on the drawing.",
     );
     if parts.is_empty() {
         ui.label("No device in this project has a part yet.");

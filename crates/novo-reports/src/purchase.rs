@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use novo_core::Project;
 use novo_util::csv::{field, guard, needs_guard};
 
-use crate::UnitPrice;
-use crate::kitting::{KitPlan, Shop};
+use crate::kitting::KitPlan;
+use crate::{BillOfMaterials, Report, UnitPrice};
 
 /// The list for lines no supplier can be named for.
 pub const NO_SUPPLIER: &str = "No supplier yet";
@@ -42,6 +42,8 @@ impl PurchaseLine {
 pub struct PurchaseList {
     pub supplier: String,
     pub lines: Vec<PurchaseLine>,
+    /// What the project needs that is on no list, in words: the same for every supplier.
+    pub left_out: Vec<String>,
 }
 
 impl PurchaseList {
@@ -88,8 +90,47 @@ impl PurchaseList {
                 cell(&currency),
             ));
         }
+        for (currency, total) in self.totals() {
+            out.push_str(&format!(
+                ",Total at list price,,,,,{},{total:.2}\r\n",
+                cell(&currency)
+            ));
+        }
+        if self.unpriced() > 0 {
+            out.push_str(&format!(
+                ",Lines without a list price (not in the total),,{},,,,\r\n",
+                self.unpriced()
+            ));
+        }
+        for text in &self.left_out {
+            out.push_str(&format!(",{},,,,,,\r\n", cell(text)));
+        }
         out
     }
+}
+
+/// Devices and cables that have no part, and cables that have no length, in words.
+fn left_out(project: &Project) -> Vec<String> {
+    let mut out = Vec::new();
+    let without_part = BillOfMaterials
+        .generate(project)
+        .section("without_parts")
+        .map_or(0, |s| s.rows.len());
+    if without_part > 0 {
+        out.push(format!(
+            "Not listed: {without_part} devices or cables without a part"
+        ));
+    }
+    let without_length = project
+        .cables()
+        .filter(|c| c.part.is_some() && c.length_m.is_none())
+        .count();
+    if without_length > 0 {
+        out.push(format!(
+            "Metres missing: {without_length} cables have no length"
+        ));
+    }
+    out
 }
 
 fn same(a: &str, b: &str) -> bool {
@@ -153,9 +194,14 @@ pub fn purchase_lists(
                 unit: line.unit,
             });
     }
+    let left_out = left_out(project);
     lists
         .into_values()
-        .map(|(supplier, lines)| PurchaseList { supplier, lines })
+        .map(|(supplier, lines)| PurchaseList {
+            supplier,
+            lines,
+            left_out: left_out.clone(),
+        })
         .collect()
 }
 
@@ -163,7 +209,7 @@ pub fn purchase_lists(
 mod tests {
     use super::*;
     use crate::kitting::KitSettings;
-    use crate::kitting::ShopLine;
+    use crate::kitting::{Shop, ShopLine};
     use novo_core::{Command, Document, Part, PartId, Record};
 
     fn line(shop: Shop, item: &str, order: &str, buy: f64) -> ShopLine {
@@ -256,5 +302,12 @@ mod tests {
                 .contains("3RT2015,Siemens 3RT2015,Siemens,2,pcs,10.50,EUR,21.00")
         );
         assert_eq!(lists[0].unpriced(), 1);
+        let csv = rexel.to_csv();
+        assert!(csv.contains(",Total at list price,,,,,EUR,21.00"), "{csv}");
+        assert!(
+            lists[0]
+                .to_csv()
+                .contains(",Lines without a list price (not in the total),,1,"),
+        );
     }
 }
