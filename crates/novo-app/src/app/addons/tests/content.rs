@@ -1130,6 +1130,12 @@ fn the_raised_main_fuse_must_be_a_fuse_size_above_the_present_one() {
         "added".to_owned(),
         json!([room("Workshop", "appliance", 3500.0, 1)]),
     );
+    // 1 A is no fuse size either: it is refused, not read as "keep".
+    added.insert("main_a".to_owned(), json!(1));
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(d.app.messages().iter().any(|m| m.text.contains("1 A is not a fuse size")));
     added.insert("main_a".to_owned(), json!(47));
     let before = d.app.messages().len();
     d.app

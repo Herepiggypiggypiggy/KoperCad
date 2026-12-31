@@ -9,6 +9,12 @@ use super::{
 /// Standard ratings of modular breakers in A (a planning list; the device standard is not held).
 pub const STANDARD_RATINGS_A: &[f64] = &[6.0, 10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0];
 
+/// Main fuse sizes in A that the add-a-circuit form accepts under "Raise the main fuse to": the
+/// standard ratings from 10 A and the three sizes above them up to the 125 A the planner accepts.
+pub const MAIN_FUSE_SIZES_A: &[f64] = &[
+    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
+];
+
 /// The sections a final circuit may get, in mm2.
 pub const CABLE_SECTIONS: &[f64] = &[1.5, 2.5, 4.0, 6.0, 10.0, 16.0];
 

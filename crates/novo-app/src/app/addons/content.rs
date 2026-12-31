@@ -15,12 +15,6 @@ use novo_workflow::palette::AddonEntry;
 use serde_json::{Value, json};
 
 use super::super::state::Leaving;
-
-/// Main fuse sizes the add-a-circuit form accepts under "Raise the main fuse to" (A): the board
-/// planner's standard ratings and the three sizes above them it accepts up to 125 A.
-const MAIN_FUSE_SIZES_A: [f64; 12] = [
-    10.0, 13.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0,
-];
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
@@ -532,12 +526,12 @@ Create the board with the board wizard of the Building kit first.",
         let present_fuse = input.main_a;
         let mut stays: Option<String> = None;
         let raised = match raise_main_a {
-            Some(a) if !MAIN_FUSE_SIZES_A.contains(&a) => {
+            Some(a) if !novo_examples::board::MAIN_FUSE_SIZES_A.contains(&a) => {
                 self.message(
                     Level::Error,
                     format!(
                         "{a} A is not a fuse size. Type one of {} under \"Raise the main fuse to\", or 0 to keep {present_fuse:.0} A.",
-                        MAIN_FUSE_SIZES_A
+                        novo_examples::board::MAIN_FUSE_SIZES_A
                             .iter()
                             .map(|s| format!("{s:.0}"))
                             .collect::<Vec<_>>()

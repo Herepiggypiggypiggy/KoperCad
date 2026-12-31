@@ -27,8 +27,8 @@ mod rules;
 pub use check::{BoardConfig, report as check_report};
 pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
-    CABLE_SECTIONS, Class, STANDARD_RATINGS_A, cable_current, class_of, internal_mm2, kinds,
-    standard_rating,
+    CABLE_SECTIONS, Class, MAIN_FUSE_SIZES_A, STANDARD_RATINGS_A, cable_current, class_of,
+    internal_mm2, kinds, standard_rating,
 };
 
 /// Single or three phase board.
