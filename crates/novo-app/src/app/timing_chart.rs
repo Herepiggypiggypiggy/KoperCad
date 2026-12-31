@@ -184,7 +184,7 @@ pub(super) fn draw(
             if w.t.is_empty() {
                 "no current".to_owned()
             } else {
-                format!("peak {hi_v:.1} {}", tr.unit)
+                format!("peak {:.1} {}", w.max().unwrap_or(0.0), tr.unit)
             },
             font.clone(),
             palette.text_tertiary,

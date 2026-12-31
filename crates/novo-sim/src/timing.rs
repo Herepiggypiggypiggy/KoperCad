@@ -269,17 +269,20 @@ impl TimingDiagram {
             } else {
                 (lo_v, hi_v)
             };
+            // The measured peak, never the widened scale limit.
+            let peak = sub.max().map_or_else(
+                || "no current".to_owned(),
+                |v| format!("{v:.4} {}", xml(&tr.unit)),
+            );
             let _ = write!(
                 s,
                 "<text x=\"{:.1}\" y=\"{:.1}\" fill=\"#d6dbe3\" text-anchor=\"end\">{}</text>\
-                 <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#6b7685\" text-anchor=\"end\">{:.4} {}</text>",
+                 <text x=\"{:.1}\" y=\"{:.1}\" fill=\"#6b7685\" text-anchor=\"end\">{peak}</text>",
                 label_w - 8.0,
                 y + 14.0,
                 xml(&tr.name),
                 label_w - 8.0,
                 y + 28.0,
-                hi_v,
-                xml(&tr.unit)
             );
             let mut d = String::new();
             for (i, (t, v)) in sub.t.iter().zip(&sub.v).enumerate() {
@@ -468,4 +471,20 @@ pub fn record_logic(
         ));
     }
     diagram
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::*;
+
+    #[test]
+    fn the_svg_labels_the_measured_peak_or_says_there_is_no_current() {
+        let mut d = TimingDiagram::new(20.0);
+        let mut t = Trace::new("M1", "A");
+        t.push(0.0, 4.6);
+        t.push(6.0, 4.6);
+        d.analog.push(t);
+        assert!(d.to_svg(1200.0, Some((0.0, 20.0))).contains(">4.6000 A<"));
+        assert!(d.to_svg(1200.0, Some((8.0, 20.0))).contains(">no current<"));
+    }
 }

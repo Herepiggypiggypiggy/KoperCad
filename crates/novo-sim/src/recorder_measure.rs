@@ -44,13 +44,14 @@ pub fn changes(channel: &DigitalChannel, edge: Edge, from: f64, to: f64) -> Vec<
         .edges
         .windows(2)
         .filter(|w| {
-            // On means running, as for the trigger: a faulted motor is not on.
-            let (before, after) = (w[0].1 == Level::High, w[1].1 == Level::High);
-            match edge {
-                Edge::Rise => !before && after,
-                Edge::Fall => before && !after,
-                Edge::Either => before != after,
-            }
+            // As the trigger: on is running, off is stopped, a faulted motor is neither.
+            let (a, b) = (w[0].1, w[1].1);
+            a != b
+                && match edge {
+                    Edge::Rise => b == Level::High,
+                    Edge::Fall => b == Level::Low,
+                    Edge::Either => true,
+                }
         })
         .map(|w| w[1].0)
         .filter(|&t| t >= from && t <= to)
@@ -68,9 +69,16 @@ pub fn stats(channel: &DigitalChannel, from: f64, to: f64) -> Stats {
         .filter(|s| s.2 == Level::High)
         .map(|s| (s.1.min(to) - s.0.max(from)).max(0.0))
         .sum();
+    // An on pulse ends where the signal stops being on, faulted or off.
     let widths: Vec<f64> = rises
         .iter()
-        .filter_map(|&up| falls.iter().find(|&&down| down > up).map(|&down| down - up))
+        .filter_map(|&up| {
+            let down = channel
+                .edges
+                .iter()
+                .find(|e| e.0 > up && e.1 != Level::High)?;
+            (down.0 <= to).then_some(down.0 - up)
+        })
         .collect();
     let period = match rises.as_slice() {
         [first, .., last] => Some((last - first) / (rises.len() - 1) as f64),
@@ -161,6 +169,9 @@ pub struct AnalogStats {
 /// `None` when the trace has no value anywhere in the range.
 pub fn analog_stats(trace: &Trace, from: f64, to: f64) -> Option<AnalogStats> {
     let (from, to) = (from.min(to), from.max(to));
+    // Nothing is measured past the last sample.
+    let last = trace.t.last().copied().filter(|&last| last >= from)?;
+    let to = to.min(last);
     let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
     let (mut area, mut square, mut span) = (0.0, 0.0, 0.0);
     for (i, (&t, &v)) in trace.t.iter().zip(&trace.v).enumerate() {
@@ -252,7 +263,8 @@ mod tests {
         t.push(0.0, 0.0);
         t.push(1.0, 0.0);
         t.push_step(1.0, 4.0);
-        t.push(3.0, 4.0);
+        // The latest sample is where the recording is.
+        t.push(4.0, 4.0);
         let s = analog_stats(&t, 0.0, 4.0).expect("values");
         assert_eq!((s.min, s.max), (0.0, 4.0));
         assert!((s.mean - 3.0).abs() < 1e-9, "{}", s.mean);
@@ -268,6 +280,20 @@ mod tests {
         c.set(3.0, Level::High);
         c.set(4.0, Level::Low);
         let s = stats(&c, 0.0, 5.0);
-        assert_eq!((s.rises, s.on_time), (1, 1.0));
+        assert_eq!((s.rises, s.falls, s.on_time), (1, 1, 1.0));
+        // Running to humming is no "turns off", as for the trigger; the on pulse still ends.
+        c.set(6.0, Level::High);
+        c.set(8.0, Level::Alarm);
+        let s = stats(&c, 5.0, 9.0);
+        assert_eq!((s.falls, s.last_pulse), (0, Some(2.0)));
+    }
+
+    #[test]
+    fn a_current_is_not_measured_past_its_last_sample() {
+        let mut t = Trace::new("M1", "A");
+        t.push(0.0, 4.0);
+        t.push(6.0, 4.0);
+        assert_eq!(analog_stats(&t, 8.0, 10.0), None);
+        assert_eq!(analog_stats(&t, 4.0, 20.0).map(|s| s.mean), Some(4.0));
     }
 }
