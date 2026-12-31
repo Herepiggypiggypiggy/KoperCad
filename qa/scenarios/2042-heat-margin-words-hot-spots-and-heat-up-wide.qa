@@ -23,7 +23,7 @@ click_text Simulate #2
 wait_s 120
 click_text "Hot spots"
 wait 10
-expect "A1  58 °C, 3.0 W, 4 K over its air limit"
+expect "A1  58 °C at the surface, 3.0 W, 4 K over its air limit"
 expect_not "-4 K below"
 shot hot-spots
 check_layout

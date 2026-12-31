@@ -136,6 +136,8 @@ mod shapes;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
+#[cfg(test)]
+mod signals_page_tests;
 mod sim;
 mod single_line_view;
 mod site_builder;
