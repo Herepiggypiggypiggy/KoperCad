@@ -222,7 +222,6 @@ fn end_temperature(m: Material, j_a_mm2: f64, t: f64, start: f64) -> f64 {
     20.0 + (one * ratio - 1.0) / a
 }
 
-/// Checks one bar arrangement.
 /// The largest rms current (kA) whose peak, with the peak factor of that current, is `ip_a` amperes.
 fn mechanical_limit_ka(ip_a: f64) -> f64 {
     let peak = |ka: f64| peak_factor(ka) * ka * 1000.0;
@@ -238,6 +237,7 @@ fn mechanical_limit_ka(ip_a: f64) -> f64 {
     lo
 }
 
+/// Checks one bar arrangement.
 pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
     check_input(i)?;
     let m = i.material;

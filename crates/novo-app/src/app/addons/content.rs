@@ -2163,6 +2163,23 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                         "\nNot checked, data missing (motor power, cable section or length): {}\n",
                         left_out.join(", ")
                     ));
+                    // The bus current with the running motors only holds the checked feeders.
+                    let unknown_kw: f64 = all
+                        .iter()
+                        .filter(|f| left_out.contains(&format!("{} ({})", f.name, f.breaker_tag)))
+                        .filter(|f| f.starter != novo_reports::lineup_docs::Starter::Drive)
+                        .filter_map(|f| f.motor_kw)
+                        .sum();
+                    if unknown_kw > 0.0 {
+                        text.push_str(&format!(
+                            "The motors of these feeders are not in the bus current above; {} kW of them is known (drives excluded).\n",
+                            format!("{unknown_kw:.1}")
+                        ));
+                    } else {
+                        text.push_str(
+                            "Their motors are not in the bus current above (the motor power of some is not known).\n",
+                        );
+                    }
                 }
                 self.wb.addons.sizing_report = Some(text);
             }
