@@ -215,12 +215,15 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 /// never less than the usual size. A running program leaves more room for what it does.
 fn program_height(visible: f32, running: bool) -> f32 {
     let (least, share) = if running {
-        (120.0, 0.25)
+        (76.0, 0.25)
     } else {
         (260.0, 0.45)
     };
     (visible * share).max(least)
 }
+
+/// Said on hover over the scan counter: the window is short at 1366, so it is not a paragraph.
+const LIVE_NOTE: &str = "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.";
 
 impl PlcRun {
     /// The program variables the signal recorder draws with the circuit this frame: none unless the
@@ -642,12 +645,10 @@ impl NovoApp {
                         ui.add(
                             egui::Label::new(egui::RichText::new(count).weak())
                                 .wrap_mode(egui::TextWrapMode::Extend),
-                        );
+                        )
+                        .on_hover_text(LIVE_NOTE);
                     }
                 });
-                ui.weak(
-                    "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.",
-                );
                 if let Some(n) = &plc.change_note {
                     ui.weak(n);
                 }
@@ -1486,7 +1487,7 @@ mod height_tests {
     #[test]
     fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
         assert_eq!(program_height(400.0, false), 260.0);
-        assert_eq!(program_height(400.0, true), 120.0);
+        assert_eq!(program_height(400.0, true), 100.0);
         assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
         assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
     }

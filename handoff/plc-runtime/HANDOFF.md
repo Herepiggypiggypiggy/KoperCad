@@ -27,3 +27,10 @@ Bundle PR 4769 (branch claude/plc-bundle-all, head d69a4fb7, draft) = 4057+4060+
 ## 2026-12-30 10:10 second pause (PR 4769)
 
 Next: after the strict reviewers pass the head of PR 4769 it merges; then close 4057, 4060 and 4073 only once the bundle is in main. Scenarios use `click_text "Close"` to close Live potentials at the start (the PLC window has collapsible sections and a short dock at 1366). `qa-evidence-build.sh` can stop on a tar "file changed" message: use `--repack`. Disk: `scripts/free-disk.sh`, and delete stale `target/debug/build/<crate>/<hash>` folders older than a few hours.
+
+## Open points (2026-12-31, paused for session room)
+- PR 4769 head pushed after the second reviewer round. NOT yet done: the value check (`mutate_fast.py 4769 <head>`, see coordination/review-gate), the evidence folder for this head, the pack request.
+- Closing "Live potentials" stops the PLC scans: the circuit is only solved while the live view is on (`solved_base`). The PLC window now says so ("The scans stand still"). Decision pending: should scans run with the live view off?
+- Recorder at 1366: the recorder lives in Live potentials, which does not fit above the PLC window. A user can close the PLC window first (scenario 3335 does). Scenarios 3323 (1920) and 3335 (1366) are a pair; 3328 stays at 1920 (it needs live scans and room).
+- Setpoint field: typing a number was a fault in `hmi_ui.rs` (fixed, test `a_number_typed_into_the_setpoint_field_reaches_the_program`). Scenario 3324 does not type a limit yet: with Live potentials closed the write is never scanned; a scenario needs the live view on and enough room.
+- 3312, 3313 (1366) and 3310a fail on plain main too: rows asked from the ledger thread.
