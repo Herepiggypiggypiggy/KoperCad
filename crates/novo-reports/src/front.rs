@@ -9,6 +9,7 @@
 //! from template) or Reports > Add generated page adds it.
 
 use novo_core::{DeviceTag, EntityKind, Project, Properties, Value, natural_cmp};
+use novo_symbols::Pack;
 
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
@@ -283,10 +284,11 @@ fn general_sheet(project: &Project) -> Section {
         .pages()
         .filter(|pg| !matches!(pg.kind, novo_core::PageKind::Generated { .. }))
         .count();
-    let standard = if info.rules.standard.is_empty() {
-        "IEC 60617".to_owned()
+    let id = info.rules.standard.as_str();
+    let standard = if id.is_empty() {
+        Pack::Iec.label().to_owned()
     } else {
-        info.rules.standard.to_uppercase()
+        Pack::from_id(id).map_or_else(|| id.to_uppercase(), |p| p.label().to_owned())
     };
     let number = |key: &str, unit: &str| {
         let v = prop(p, key);
@@ -390,5 +392,28 @@ mod tests {
         let title = out.section("title").unwrap().text_rows();
         assert_eq!(title[0], ["Project", "Crane 4"]);
         assert_eq!(title[2], ["Customer", "Acme"]);
+    }
+
+    #[test]
+    fn the_nfpa_set_is_not_printed_as_the_standard() {
+        let drawing_standard = |id: &str| {
+            let mut doc = Document::default();
+            doc.transact("standard", |tx| {
+                tx.set_info(|i| i.rules.standard = id.into())
+            })
+            .unwrap();
+            let out = FrontMatter.generate(doc.project());
+            out.section("general")
+                .unwrap()
+                .text_rows()
+                .into_iter()
+                .find(|r| r[0] == "Drawing standard")
+                .unwrap()[1]
+                .clone()
+        };
+        assert_eq!(drawing_standard(""), "IEC 60617");
+        assert_eq!(drawing_standard("nfpa"), "NFPA-style (not verified)");
+        // A Dutch document translates the warning too.
+        assert!(crate::i18n::FIXED_CELL_TEXTS.contains(&novo_symbols::NFPA_LABEL));
     }
 }
