@@ -1,5 +1,6 @@
 @title Ctrl+K finds a setting by its name and opens Preferences at its section
 @area Search
+@sizes 1366x768 1920x1080
 open_starter_example
 wait 20
 key ctrl+k

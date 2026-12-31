@@ -1,0 +1,18 @@
+@title Problems list: project health counts waived rows and says when nothing is wrong
+@area Problems
+@sizes 1920x1080
+open qa/fixtures/chk-repairs.novo
+wait 30
+click_anchor issue.pill
+wait 15
+click 120 250 right
+wait 10
+click_text "Waive with a reason…"
+wait 10
+text checked on site
+click_text "Waive"
+wait 10
+click_text "Project health"
+wait 10
+shot waived
+expect "waived, with reasons below"

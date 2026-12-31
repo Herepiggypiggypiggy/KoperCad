@@ -1,0 +1,10 @@
+@title Problems list: project health says when nothing is wrong
+@area Problems
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+click_anchor issue.pill
+wait 15
+click_text "Project health"
+wait 10
+shot health-clean

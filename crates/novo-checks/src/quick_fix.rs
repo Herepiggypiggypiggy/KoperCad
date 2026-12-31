@@ -33,23 +33,20 @@ fn remove_empty_wire(project: &Project, at: &[AnyId]) -> Option<PinFix> {
         return None;
     };
     let wire = project.wire(*id)?;
-    let others = || project.wires().filter(|w| w.id != *id);
     let leads_nowhere = |end: Endpoint| {
         matches!(end, Endpoint::Free { .. })
             || (matches!(end, Endpoint::Junction { .. })
-                && !others().any(|w| w.ends().contains(&end)))
+                && !project.wires_at(end).any(|w| w != *id))
     };
     let mut seen = vec![wire.from];
     let mut next = 0;
     while next < seen.len() {
         let here = seen[next];
         next += 1;
-        for w in others() {
-            if w.ends().contains(&here) {
-                for end in w.ends() {
-                    if !seen.contains(&end) {
-                        seen.push(end);
-                    }
+        for w in project.wires_at(here).filter(|w| w != id) {
+            for end in project.wire(w).into_iter().flat_map(|w| w.ends()) {
+                if !seen.contains(&end) {
+                    seen.push(end);
                 }
             }
         }

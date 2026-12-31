@@ -1,5 +1,6 @@
 @title Problems list: copy the rows as shown
 @area Schematic
+@sizes 1366x768 1920x1080
 click_text "New project"
 wait 20
 key q

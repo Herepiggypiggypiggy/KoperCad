@@ -1,0 +1,18 @@
+@title Problems list: Copy all shown, problems not on a page, F8 with nothing listed
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/cooling-tower-shorts.novo
+wait 30
+click_anchor issue.pill
+wait 15
+click_text "By severity"
+wait 6
+click_text "By page"
+wait 10
+shot by-page
+click_anchor issues.search
+text zzzz
+wait 6
+key f8
+wait 10
+shot f8-nothing-listed

@@ -1,0 +1,39 @@
+@title Problems list: tooltips, repair message, Copy all shown and project health links
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/chk-repairs.novo
+wait 30
+click_anchor issue.pill
+wait 15
+move 35 220
+wait 60
+shot this-page-tooltip
+move 130 220
+wait 60
+shot copy-list-tooltip
+click_text "Project health"
+wait 10
+shot health
+move 110 292
+wait 60
+shot health-tooltip
+click_text "Project health"
+wait 10
+click_text "Delete the empty wire"
+wait 15
+shot repaired
+wait 60
+key ctrl+k
+wait 6
+text xref
+wait 8
+shot settings-rows
+key Escape
+wait 6
+key ctrl+k
+wait 6
+text contact table
+wait 8
+key Enter
+wait 10
+shot preferences-cross-references

@@ -625,6 +625,11 @@ impl NovoApp {
                         .document()
                         .and_then(|d| novo_checks::quick_fix(d.project(), p));
                     let rested = self.repairs_rested();
+                    if !rested {
+                        // Nothing else repaints when the rest is over and the pointer is still.
+                        ui.ctx()
+                            .request_repaint_after(std::time::Duration::from_millis(600));
+                    }
                     let outer = ui.horizontal_top(|ui| {
                         if triangle {
                             row_triangle(
