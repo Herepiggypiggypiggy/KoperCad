@@ -45,9 +45,10 @@ fn num(a: f64) -> String {
 /// (`incoming.rated_a`, else `board.main_a`), and for the oldest boards the text of its wizard
 /// answer `board.config.main_a`.
 pub(crate) fn main_fuse_a(props: &Properties) -> Option<f64> {
-    figure(props, INCOMING_RATED_A)
-        .or_else(|| figure(props, "board.main_a"))
-        .or_else(|| figure(props, "board.config.main_a"))
+    // Only a board that keeps a main fuse has one: an MCC lineup also writes `incoming.rated_a`,
+    // but that is the rating of its incoming switch, and no fuse is stated.
+    let kept = figure(props, "board.main_a").or_else(|| figure(props, "board.config.main_a"))?;
+    Some(figure(props, INCOMING_RATED_A).unwrap_or(kept))
 }
 
 /// Whether a device is where the main fuse's current enters the board: the one `incoming.device`
