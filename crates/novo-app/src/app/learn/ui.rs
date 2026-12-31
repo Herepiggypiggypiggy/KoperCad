@@ -35,6 +35,8 @@ enum CardAction {
     BackToMine,
     /// Back to a skipped step, from the Done card (B5-42).
     GoToStep(usize),
+    /// The learner's own note on the open step, as typed.
+    Note(String),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -43,6 +45,9 @@ pub(in crate::app) struct Card {
     /// "2 of 14": kept whole when a long title is cut.
     counter: String,
     step_title: String,
+    step_key: String,
+    /// The learner's own note on this step.
+    note: String,
     text: String,
     /// The author's numbered instructions (`how`), with markup.
     steps: Vec<String>,
@@ -157,6 +162,8 @@ struct Words {
     next_lessons: String,
     skipped_steps: String,
     hint: String,
+    note: String,
+    note_hint: String,
     solved: String,
     predict_right: String,
     predict_wrong: String,
@@ -385,6 +392,7 @@ impl NovoApp {
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
             Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
+            Some(CardAction::Note(text)) => self.learn_set_note(&text),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -446,6 +454,8 @@ impl NovoApp {
             next_lessons: say("next_lessons"),
             skipped_steps: say("skipped_steps"),
             hint: say("hint"),
+            note: say("card_note"),
+            note_hint: say("card_note_hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
             predict_wrong: say("predict_wrong"),
@@ -515,6 +525,13 @@ impl NovoApp {
             counter,
             step_title: step.map(|s| s.title(lang).to_owned()).unwrap_or_default(),
             text: step.map(|s| s.text(lang).to_owned()).unwrap_or_default(),
+            step_key: step
+                .map(|s| format!("{}/{}", lesson.id, s.id))
+                .unwrap_or_default(),
+            note: step
+                .and_then(|s| self.learn.progress().note(&lesson.id, &s.id))
+                .unwrap_or_default()
+                .to_owned(),
             steps: step
                 .map(|s| {
                     s.how(lang)
@@ -872,6 +889,10 @@ impl NovoApp {
                 section_label(ui, &format!("{} {}", card.words.hint, i + 1));
                 self.markup(ui, hint);
             }
+            let note_id = egui::Id::new(("lesson_note", &card.step_key));
+            let mut note_open = ui
+                .data(|d| d.get_temp::<bool>(note_id))
+                .unwrap_or(!card.note.is_empty());
             if card.greyed {
                 crate::app::window_help::mark(ui, &card.words.greyed_note);
             }
@@ -898,7 +919,31 @@ impl NovoApp {
                     {
                         action = Some(CardAction::Restart);
                     }
+                    // Beside Restart, so a closed note takes no height from the panes below.
+                    if !card.step_key.is_empty()
+                        && ui
+                            .add(
+                                egui::Button::new(&card.words.note)
+                                    .small()
+                                    .selected(note_open),
+                            )
+                            .clicked()
+                    {
+                        note_open = !note_open;
+                        ui.data_mut(|d| d.insert_temp(note_id, note_open));
+                    }
                 });
+            }
+            if note_open && !card.step_key.is_empty() {
+                let mut text = card.note.clone();
+                let edit = egui::TextEdit::multiline(&mut text)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .char_limit(2000)
+                    .hint_text(card.words.note_hint.as_str());
+                if ui.add(edit).changed() {
+                    action = Some(CardAction::Note(text));
+                }
             }
         }
         if card.finished {
@@ -931,7 +976,7 @@ impl NovoApp {
     }
 
     /// Step text with its keys, control names and glossary words.
-    fn markup(&self, ui: &mut egui::Ui, text: &str) {
+    pub(in crate::app) fn markup(&self, ui: &mut egui::Ui, text: &str) {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {

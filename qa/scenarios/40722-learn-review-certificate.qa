@@ -1,0 +1,44 @@
+@title Learn: a question comes back for review and a finished course gives a certificate, 1366x768
+@sizes 1366x768
+@area Learn
+# The progress file is seeded: all of Lead and the course TIN-209 finished, one question due.
+learn_progress qa/fixtures/learn-review-certificate.json
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text learning paths
+wait 6
+key Enter
+wait 30
+shot 00-home
+expect "My progress"
+check_layout
+click_text "Review 1 question you got wrong"
+wait 20
+shot 01-review-page
+expect "Review"
+check_layout
+click_text "It stays pulled in"
+wait 20
+shot 02-review-answered
+check_layout
+# The back link at the top left, to the Learn home.
+click 66 83
+wait 30
+click_text "My progress"
+wait 20
+expect "Not part of a level"
+expect "Name on certificate"
+# No layout check from here on: with a finished level the page scrolls, and the check counts
+# what is below the fold as cut off. 40720 checks the layout of this page.
+shot 03-progress-with-certificate
+click_text "Certificate (PDF)"
+wait 30
+shot 04-certificate-saved
+expect "Saved:"
+# The skills and notes lie below the fold.
+scroll 683 500 -3000
+wait 30
+shot 05-skills
+expect "Skills you practised"

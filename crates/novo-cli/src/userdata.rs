@@ -1,8 +1,8 @@
 //! `remove-user-data`: what the uninstaller's "also remove my data" runs.
 //!
 //! It deletes only what KoperCAD itself writes, file by file, by name. Project files, recovery
-//! copies, unsaved projects, signing keys, the person's own fonts, lessons and cogs, the parts
-//! library, the lists only the person writes (`trusted-keys.toml`, `suppliers.json`), and every
+//! copies, unsaved projects, signing keys, everything the person made (parts, macros, custom
+//! devices, report designs and so on), the parts library, the lists only the person writes (`trusted-keys.toml`, `suppliers.json`), and every
 //! file it does not know stay where they are. A folder goes only when it is empty, and a link or
 //! junction is never followed. The old name's local folder (`%LOCALAPPDATA%\NovoElectric`) is not
 //! touched at all: unsaved projects and tools that are not ours to remove live there.
@@ -181,57 +181,26 @@ impl Sweep {
         if !real_dir(root) {
             return;
         }
+        // Only what a new install brings back or starts over: settings, the saved
+        // TraceParts key, and the one file the program writes for a lesson.
         self.named(
             root,
             &[
-                "parts.json",
-                "parts.json.tmp",
                 "traceparts.json",
                 "traceparts.json.tmp",
-                "maker-aliases.json",
-                "maker-aliases.json.tmp",
-                "parts-review.json",
-                "parts-review.json.tmp",
                 "keymap.txt",
-                "place-rules.txt",
-                "pin-templates.toml",
-                "enclosures.csv",
-                "cooling.csv",
-                "learn.json",
                 "app.ron",
             ],
         );
         self.named(&root.join("data"), &["app.ron"]);
         self.prune(&root.join("data"));
-        self.named(&root.join("cogs"), &["trusted.txt"]);
-        self.prune(&root.join("cogs"));
-        // The two ledgers name the starter macros already installed. Left behind, a
-        // reinstall would take each one for deleted and never put it back.
-        self.matching(&root.join("Macros"), true, &|n| {
-            n == ".installed-starters"
-                || n == ".installed-circuits"
-                || ends(n, &[".kcmacro", ".kcmacropack"])
-        });
-        self.matching(&root.join("lesson-drawings"), false, &|n| {
-            ends(n, &[".json"])
-        });
         self.matching(&root.join("lesson-files"), false, &|n| {
             n == "3RT2016-1AP01-practice.stp"
         });
-        self.matching(&root.join("etim"), false, &|n| {
-            n == "etim-model.json" || n == "etim-model.json.tmp"
-        });
-        self.matching(&root.join("templates"), false, &|n| ends(n, &[".kdt.json"]));
-        self.matching(&root.join("symbols"), true, &|n| {
-            ends(n, &[".toml", ".kcdevice"])
-        });
-        self.matching(&root.join("crane-configurations"), false, &|n| {
-            ends(n, &[".json"])
-        });
-        self.matching(&root.join("controllers"), false, &|n| {
-            ends(n, &[".controller.toml", ".bindings.csv"])
-        });
-        // lessons, cogs and fonts hold what the person wrote or put there.
+        // Everything the person made stays: parts, maker aliases and part reviews, macros,
+        // custom devices, report designs, controller profiles, crane configurations,
+        // enclosure and cooling lists, placing rules, pin templates, the ETIM model they
+        // read in, lesson progress and drawings, their lessons, cogs and fonts, and which cogs they trust.
         self.prune(root);
     }
 
@@ -352,9 +321,21 @@ mod tests {
     ];
 
     const OURS_ROAMING: &[&str] = &[
-        "KoperCAD/parts.json",
         "KoperCAD/data/app.ron",
+        "KoperCAD/app.ron",
         "KoperCAD/keymap.txt",
+        "KoperCAD/lesson-files/3RT2016-1AP01-practice.stp",
+        "KoperCAD/traceparts.json",
+        "KoperCAD/traceparts.json.tmp",
+        "NovoElectric/app.ron",
+    ];
+
+    /// What the person made. A new install does not bring any of it back.
+    const MADE_BY_THE_PERSON: &[&str] = &[
+        "KoperCAD/parts.json",
+        "KoperCAD/cogs/trusted.txt",
+        "KoperCAD/maker-aliases.json",
+        "KoperCAD/parts-review.json",
         "KoperCAD/place-rules.txt",
         "KoperCAD/pin-templates.toml",
         "KoperCAD/enclosures.csv",
@@ -364,23 +345,18 @@ mod tests {
         "KoperCAD/Macros/.installed-starters",
         "KoperCAD/Macros/.installed-circuits",
         "KoperCAD/lesson-drawings/first-circuit.json",
-        "KoperCAD/lesson-files/3RT2016-1AP01-practice.stp",
         "KoperCAD/etim/etim-model.json",
         "KoperCAD/templates/bom.kdt.json",
         "KoperCAD/symbols/custom/relay.toml",
         "KoperCAD/crane-configurations/a.json",
         "KoperCAD/controllers/a.controller.toml",
-        "KoperCAD/cogs/trusted.txt",
-        "KoperCAD/maker-aliases.json",
-        "KoperCAD/parts-review.json",
-        "KoperCAD/traceparts.json.tmp",
         "KoperCAD/controllers/a.bindings.csv",
         "NovoElectric/parts.json",
     ];
 
     /// A file of someone else's, and a project of the person's, in every folder we clean.
     fn theirs(local: &Path, roaming: &Path) -> Vec<PathBuf> {
-        let mut kept = Vec::new();
+        let mut kept: Vec<PathBuf> = MADE_BY_THE_PERSON.iter().map(|f| put(roaming, f)).collect();
         let folders = [
             (local, "KoperCAD"),
             (local, "KoperCAD/logs"),
@@ -518,7 +494,7 @@ mod tests {
     fn an_empty_folder_goes_only_when_files_are_really_removed() {
         let dir = tempfile::tempdir().unwrap();
         let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
-        let empty = roaming.join("KoperCAD/templates");
+        let empty = roaming.join("KoperCAD/lesson-files");
         fs::create_dir_all(&empty).unwrap();
         assert_eq!(remove(&local, &roaming, true), 0);
         assert!(empty.is_dir(), "a dry run");
@@ -531,11 +507,62 @@ mod tests {
     fn a_link_to_another_folder_is_not_followed() {
         let dir = tempfile::tempdir().unwrap();
         let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
-        let elsewhere = put(dir.path(), "elsewhere/dol.kcmacro");
+        let elsewhere = put(dir.path(), "elsewhere/3RT2016-1AP01-practice.stp");
         fs::create_dir_all(roaming.join("KoperCAD")).unwrap();
-        std::os::unix::fs::symlink(elsewhere.parent().unwrap(), roaming.join("KoperCAD/Macros"))
-            .unwrap();
+        std::os::unix::fs::symlink(
+            elsewhere.parent().unwrap(),
+            roaming.join("KoperCAD/lesson-files"),
+        )
+        .unwrap();
         assert_eq!(remove(&local, &roaming, false), 0);
         assert!(elsewhere.is_file());
+    }
+
+    /// A junction is what a Windows user can make without admin rights, so it is what a moved
+    /// or shared folder usually is.
+    #[cfg(windows)]
+    #[test]
+    fn a_junction_to_another_folder_is_not_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
+        // Each junction sits where the file behind it has a name that would be removed. Below a
+        // browser profile every name is.
+        let cases = [
+            (
+                &roaming,
+                "KoperCAD/lesson-files",
+                "3RT2016-1AP01-practice.stp",
+            ),
+            (&local, "KoperCAD/logs", "kopercad.log"),
+            (&local, "KoperCAD/cache/traceparts/P1", "P1.step"),
+            (
+                &local,
+                "KoperCAD/browser/profile/maker/linked",
+                "letter.docx",
+            ),
+            (&local, "KoperCAD/browser/profile/other", "letter.docx"),
+        ];
+        let mut behind = Vec::new();
+        for (number, (base, link, name)) in cases.into_iter().enumerate() {
+            let target = dir.path().join(format!("elsewhere{number}"));
+            let file = put(&target, name);
+            let link = link
+                .split('/')
+                .fold(base.clone(), |path, part| path.join(part));
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            let made = std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .arg(&link)
+                .arg(&target)
+                .output()
+                .unwrap();
+            assert!(made.status.success(), "mklink /J: {made:?}");
+            assert!(link.join(name).is_file(), "the junction leads to the file");
+            behind.push(file);
+        }
+        assert_eq!(remove(&local, &roaming, false), 0);
+        for file in &behind {
+            assert!(file.is_file(), "removed: {}", file.display());
+        }
     }
 }
