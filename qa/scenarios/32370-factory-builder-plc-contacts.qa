@@ -33,14 +33,12 @@ click 130 201
 wait 5
 text Controller signals
 wait 10
-click_text "Controller signals"
+click 115 354
 wait 20
-shot signals
-key Ctrl+A
-wait 2
-text line run
-wait 10
-click_text "line run"
+expect "Controller signals"
+shot pump-signals
+click 115 325
 wait 20
-shot line-run
+expect "Controller signals"
+shot belt-signals
 check_layout
