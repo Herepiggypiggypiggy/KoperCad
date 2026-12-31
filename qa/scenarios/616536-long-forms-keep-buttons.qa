@@ -1,0 +1,37 @@
+@title Add PLC card and Export PDF options opened with an item selected keep their buttons in reach (PW-C-059 second pass)
+@area Layout
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# After PW-C-059 first pass a just-opened form got about 350 px; these two forms are longer and their
+# Add card and Export buttons were still below the fold. A form just opened by a command may ask for 480 px.
+open_starter_example
+wait 20
+click_device -K1
+wait 8
+key ctrl+k
+wait 4
+text "Add PLC card"
+wait 6
+key Enter
+wait 15
+shot plc-card
+# The form asks for its content (about 450 px), not the 350 px of the first pass.
+expect_scene "modal:plc_card 4"
+expect "Add card"
+expect "Cancel"
+check_layout
+key Escape
+wait 6
+click_device -K1
+wait 8
+key ctrl+k
+wait 4
+text "Export PDF options"
+wait 6
+key Enter
+wait 15
+shot pdf-opts
+expect_scene "window:Export PDF 4"
+expect "Use the defaults"
+expect "Export"
+check_layout

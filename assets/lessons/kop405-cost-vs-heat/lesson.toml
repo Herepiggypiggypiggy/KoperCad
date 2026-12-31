@@ -1,9 +1,9 @@
 # KOP-405 lesson 1 of 4. Base: the hot cabinet fixture of the cooling lessons (180.5 W in a sealed cabinet, -T1 alone 100 W).
-# The learner reads what the Size enclosure panel gives for one hot cabinet: the smallest box that holds the devices
-# (and how hot it runs), the smallest box that cools without help (nine times the plate) and the fan the small box would
-# need, then the heat at the source. GAP: the program adds up no prices (the Bill of materials has no price column, see
+# The learner reads what the Size enclosure panel gives for one hot cabinet: the box it recommends
+# (the smallest that cools without help), the smaller box that holds the devices but runs too hot (a ninth of the plate)
+# and the fan that small box would need, then the heat at the source. GAP: the program adds up no prices (the Bill of materials has no price column, see
 # handoff/lessons-alu-307-314/COST-LANE.md C1 to C5), so size, fan flow and watts are the cost proxies and the lesson
-# says so. The panel prints a number only for the smallest box; the other box is named by a note. No statement here
+# says so. The panel recommends only a box within the inside limit. No statement here
 # comes from a standard text (rule W37). Claims: crates/novo-app/src/app/lesson/claims_kop405_tests.rs.
 format = 1
 id = "kop405-cost-vs-heat"
@@ -64,7 +64,7 @@ solve = [ { command = "cabinet.size-enclosure" } ]
 id = "list"
 title = "Open your enclosure list"
 title_nl = "Open je kastenlijst"
-text = "Click {ui:sizing.enclosures}. The list holds the boxes the program may choose from. It is yours, kept on your computer for every project."
+text = "Click the {ui:sizing.enclosures}. The list holds the boxes the program may choose from. It is yours, kept on your computer for every project."
 text_nl = "Klik op {ui:sizing.enclosures}. De lijst bevat de kasten waaruit het programma mag kiezen. Hij is van jou en blijft op je computer bewaard voor elk project."
 how = ["Click Enclosures... under the inputs of the panel."]
 how_nl = ["Klik op Enclosures... onder de invoeren van het paneel."]
@@ -87,15 +87,15 @@ Sluit het venster met {key:edit.escape} en druk op Next.
 
 [[step]]
 id = "smallest"
-title = "The smallest box that holds it"
-title_nl = "De kleinste kast die het past"
+title = "The box it recommends, and the small one"
+title_nl = "De kast die het aanraadt, en de kleine"
 text = """
-The result names Polyester 500 x 600 x 250, plate 450 x 550 mm, 59 % full. At the highest ambient it reads 87 C inside against the 40 C limit, and the line "Needs about 163 W of cooling, or a fan of about 101 m3/h" follows.
-Smallest is cheapest to buy and far too hot.
+The result recommends Steel 1200 x 2000 x 500, which stays at about 40 C inside without help. Below it, Polyester 500 x 600 x 250 also holds the devices but reaches 87 C against the 40 C limit, and the line "Needs about 163 W of cooling, or a fan of about 101 m3/h" follows.
+The small box is cheapest to buy and far too hot.
 """
 text_nl = """
-Het resultaat noemt Polyester 500 x 600 x 250, plaat 450 x 550 mm, voor 59 % vol. Bij de hoogste omgeving staat het binnen op 87 C tegen de grens van 40 C, en de regel "Needs about 163 W of cooling, or a fan of about 101 m3/h" volgt.
-De kleinste is het goedkoopst te kopen en veel te warm.
+Het resultaat raadt Steel 1200 x 2000 x 500 aan, die zonder hulp op ongeveer 40 C blijft. Daaronder: Polyester 500 x 600 x 250 past ook, maar komt op 87 C tegen de grens van 40 C, en de regel "Needs about 163 W of cooling, or a fan of about 101 m3/h" volgt.
+De kleine kast is het goedkoopst te kopen en veel te warm.
 """
 
 [[step]]
@@ -103,10 +103,10 @@ id = "guess"
 title = "How much more plate cools it alone?"
 title_nl = "Hoeveel meer plaat koelt hem alleen?"
 text = """
-Under the result a note names a steel box that cools without help. Its plate is 1150 x 1900 mm; the small box has 450 x 550 mm. About how much more plate is that?
+The recommended steel box cools without help. Its plate is 1150 x 1900 mm; the small box has 450 x 550 mm. About how much more plate is that?
 """
 text_nl = """
-Onder het resultaat noemt een opmerking een stalen kast die zonder hulp koelt. Zijn plaat is 1150 x 1900 mm; de kleine kast heeft 450 x 550 mm. Hoeveel meer plaat is dat ongeveer?
+De aanbevolen stalen kast koelt zonder hulp. Zijn plaat is 1150 x 1900 mm; de kleine kast heeft 450 x 550 mm. Hoeveel meer plaat is dat ongeveer?
 """
 expect = { predicted = true }
 pause = true
@@ -117,16 +117,26 @@ options_nl = ["Ongeveer evenveel", "Ongeveer negen keer zoveel", "Ongeveer derti
 answer = 1
 why = "1150 x 1900 mm is 21 850 cm2 of plate and 450 x 550 mm is 2 475 cm2: about 8.8 times. To lose the same heat by the walls alone the box must be that much larger, and a box that size also needs the floor and the room."
 why_nl = "1150 x 1900 mm is 21 850 cm2 plaat en 450 x 550 mm is 2 475 cm2: ongeveer 8,8 keer. Om dezelfde warmte alleen via de wanden kwijt te raken moet de kast zoveel groter zijn, en zo'n kast vraagt ook vloer en ruimte."
+wrong = [
+  "A box of the same plate loses the same heat through its walls, and the small box is far too hot.",
+  "",
+  "Thirty times would be far more than the program recommends: divide the two plate areas.",
+]
+wrong_nl = [
+  "Een kast met dezelfde plaat verliest via de wanden evenveel warmte, en de kleine kast is veel te warm.",
+  "",
+  "Dertig keer is veel meer dan het programma aanraadt: deel de twee plaatoppervlakken.",
+]
 
 [[step]]
 id = "metal"
 title = "The metal answer"
 title_nl = "Het antwoord in metaal"
 text = """
-The note reads "Steel 1200 x 2000 x 500 is the smallest one that also cools without help". That is the metal answer: no moving part, no filter to change, and about nine times the plate to buy, place and carry.
+The recommendation is Steel 1200 x 2000 x 500. That is the metal answer: no moving part, no filter to change, and about nine times the plate to buy, place and carry.
 """
 text_nl = """
-De opmerking luidt "Steel 1200 x 2000 x 500 is the smallest one that also cools without help". Dat is het antwoord in metaal: geen bewegend deel, geen filter om te vervangen, en ongeveer negen keer de plaat om te kopen, te plaatsen en te dragen.
+De aanbeveling is Steel 1200 x 2000 x 500. Dat is het antwoord in metaal: geen bewegend deel, geen filter om te vervangen, en ongeveer negen keer de plaat om te kopen, te plaatsen en te dragen.
 """
 
 [[step]]
@@ -145,7 +155,7 @@ id = "source"
 title = "The source answer"
 title_nl = "Het antwoord bij de bron"
 text = """
--T1 alone loses 100 of the 180 W. Had it lost 50 W, the panel would read Loss: 130 W, 73 C inside the small box and a fan of about 70 m3/h instead of 101. The steel box that cools alone would stay the same size. The lower-loss part costs money too.
+-T1 alone loses 100 of the 180 W. Had it lost 50 W, the panel would read Loss: 130 W, 73 C inside for the small box and a fan of about 70 m3/h instead of 101. The steel box that cools alone would stay the same size. The lower-loss part costs money too.
 """
 text_nl = """
 -T1 alleen verliest 100 van de 180 W. Had hij 50 W verloren, dan las het paneel Loss: 130 W, 73 C binnen in de kleine kast en een ventilator van ongeveer 70 m3/h in plaats van 101. De stalen kast die alleen koelt zou even groot blijven. Het component met lager verlies kost ook geld.

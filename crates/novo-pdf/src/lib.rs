@@ -279,6 +279,10 @@ pub fn print_style() -> ModelStyle {
         // The screen-size dots of junctions and connected ends are canvas handles: none on paper.
         junction_min_px: 0.0,
         pin_joint_min_px: 0.0,
+        // The terminal numbers of breakers and contacts: a drawing cannot be wired without them
+        // (PC2-305). The app turns them off again when Preferences > Drawing says so.
+        pin_numbers: true,
+        pin_number_color: ink,
         ..ModelStyle::default()
     }
 }
@@ -544,7 +548,13 @@ pub fn draw_sheets(
                     None => others.push(points.clone()),
                 }
             }
-            let marks = cable_marks::cable_marks(&cores, &others, options.style.cable_color);
+            let texts: Vec<Aabb> = items
+                .iter()
+                .flat_map(|(_, item)| item.labels.iter().filter(|l| !l.text.is_empty()))
+                .map(novo_canvas::Label::bounds)
+                .collect();
+            let marks =
+                cable_marks::cable_marks(&cores, &others, &texts, options.style.cable_color);
             ops.extend(marks.into_iter().map(DrawOp::Primitive));
         }
         if sheet.generated.is_none()

@@ -78,6 +78,16 @@ options_nl = ["Roosters zonder stroom", "Roosters met een afzuigventilator", "De
 answer = 2
 why = "The bigger enclosure needs the most effort, a different box, and gains the least on this cabinet. You will see it on its card."
 why_nl = "De grotere kast vraagt de meeste inspanning, een andere kast, en wint het minst op deze kast. Je ziet het op zijn kaart."
+wrong = [
+  "Vents with no power need no new box and no energy, so they do not ask the most effort.",
+  "An exhaust fan adds a part and power, but it cools this cabinet more than the bigger box does.",
+  "",
+]
+wrong_nl = [
+  "Roosters zonder voeding vragen geen nieuwe kast en geen energie, dus zij vragen niet de meeste moeite.",
+  "Een afzuigventilator voegt een onderdeel en stroom toe, maar koelt deze kast meer dan de grotere kast.",
+  "",
+]
 
 [[step]]
 id = "go"

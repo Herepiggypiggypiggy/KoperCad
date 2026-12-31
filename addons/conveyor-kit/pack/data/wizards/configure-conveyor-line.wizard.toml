@@ -5,7 +5,7 @@ id = "configure-conveyor-line"
 title = "Conveyor line configurator"
 generator = "generate.conveyor_line"
 submit = "Create line"
-help = "Draws a conveyor line from your belt table: every belt is sized from its length, width, speed, load and incline, and gets a motor feeder, an end-of-belt sensor, an emergency stop and a start sequence from the discharge end. Forces, powers and ratings are planning values (estimate), not a verified design."
+help = "Draws a conveyor line from your belt table: every belt is sized from its length, width, speed, load and incline and gets a motor feeder with a trip contact and an end-of-belt sensor. One emergency stop, stop and start on the door serve the whole line. Ratings are planning values (estimate)."
 
 [[field]]
 id = "short_circuit"

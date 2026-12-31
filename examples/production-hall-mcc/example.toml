@@ -1,9 +1,9 @@
 schema = 1
 id = "production-hall-mcc"
 name = "Production hall MCC (example)"
-description = "Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
+description = "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three feeders, power and control pages for every three feeders, laid-out cabinets with heat and parts list. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration only, not a verified design."
 plant = "=PHM"
-cabinet = "+CAB"
+cabinet = "+CAB1"
 supply_v = 400.0
 short_circuit_ka = 25.0
 default_mm2 = 0.75
@@ -39,82 +39,100 @@ kind = "dc_negative"
 [[page]]
 name = "1"
 title = "Incoming supply and 24 V"
-structure = "=PHM+CAB"
+structure = "=PHM+CAB1"
 
 [[page]]
 name = "2"
-title = "Power: feeders 11 to 13"
-structure = "=PHM+CAB"
+title = "Conveyors: power 1"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "3"
-title = "Power: feeders 14 to 16"
-structure = "=PHM+CAB"
+title = "Conveyors: power 2"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "4"
-title = "Power: feeders 17 to 19"
-structure = "=PHM+CAB"
+title = "Conveyors: power 3"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "5"
-title = "Power: feeders 20 to 22"
-structure = "=PHM+CAB"
+title = "Conveyors: control 1"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "6"
-title = "Power: feeders 23 to 25"
-structure = "=PHM+CAB"
+title = "Conveyors: control 2"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "7"
-title = "Power: feeders 26 to 28"
-structure = "=PHM+CAB"
+title = "Conveyors: control 3"
+structure = "=PHM+CAB2"
 
 [[page]]
 name = "8"
-title = "Power: feeders 29 to 31"
-structure = "=PHM+CAB"
+title = "Fans and blowers: power 1"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "9"
-title = "Control: feeders 11 to 13"
-structure = "=PHM+CAB"
+title = "Fans and blowers: power 2"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "10"
-title = "Control: feeders 14 to 16"
-structure = "=PHM+CAB"
+title = "Fans and blowers: power 3"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "11"
-title = "Control: feeders 17 to 19"
-structure = "=PHM+CAB"
+title = "Fans and blowers: control 1"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "12"
-title = "Control: feeders 20 to 22"
-structure = "=PHM+CAB"
+title = "Fans and blowers: control 2"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "13"
-title = "Control: feeders 23 to 25"
-structure = "=PHM+CAB"
+title = "Fans and blowers: control 3"
+structure = "=PHM+CAB3"
 
 [[page]]
 name = "14"
-title = "Control: feeders 26 to 28"
-structure = "=PHM+CAB"
+title = "Process pumps: power 1"
+structure = "=PHM+CAB4"
 
 [[page]]
 name = "15"
-title = "Control: feeders 29 to 31"
-structure = "=PHM+CAB"
+title = "Process pumps: power 2"
+structure = "=PHM+CAB4"
+
+[[page]]
+name = "16"
+title = "Process pumps: control 1"
+structure = "=PHM+CAB4"
+
+[[page]]
+name = "17"
+title = "Process pumps: control 2"
+structure = "=PHM+CAB4"
 
 [[strip]]
-tag = "=PHM+CAB-X0"
+tag = "=PHM+CAB1-X0"
 blocks = 5
 
 [[strip]]
-tag = "=PHM+CAB-X1"
-blocks = 94
+tag = "=PHM+CAB2-X1"
+blocks = 28
+
+[[strip]]
+tag = "=PHM+CAB3-X1"
+blocks = 36
+
+[[strip]]
+tag = "=PHM+CAB4-X1"
+blocks = 30

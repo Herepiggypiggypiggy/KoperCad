@@ -358,6 +358,7 @@ pub(crate) fn adapter(adapter: &Adapter, text: &str) {
 /// The first frames are drawn: the start worked. An adapter that stopped an
 /// earlier start and works now is taken off the avoid list.
 pub fn first_frames_done() {
+    crate::diag::frames_drawn();
     let Some(t) = tracker().take() else {
         return;
     };

@@ -287,21 +287,12 @@ fn cabinet_node(project: &Project, structure: StructureId, tag: &DeviceTag) -> N
             .filter(|r| r.structure == structure)
             .collect();
         rails.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
-        let (mut n_rail, mut n_duct, mut n_bar) = (0, 0, 0);
+        let names = novo_layout::marks::structure_names(project, structure);
         let rail_nodes: Vec<Node> = rails
             .iter()
             .map(|r| {
                 let duct = r.kind == RailKind::Duct;
-                let label = if duct {
-                    n_duct += 1;
-                    format!("Duct {n_duct}")
-                } else if r.kind == RailKind::Busbar {
-                    n_bar += 1;
-                    format!("Busbar {n_bar}")
-                } else {
-                    n_rail += 1;
-                    format!("Rail {n_rail}")
-                };
+                let label = names[&r.id.raw()].clone();
                 node(
                     rail_key(r.id),
                     NodeKind::Rail {

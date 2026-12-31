@@ -2,3 +2,11 @@
 # two minutes and stopped after twenty, instead of holding the job until its timeout.
 [profile.express]
 slow-timeout = { period = "120s", terminate-after = 10 }
+
+# Two sweeps in novo-tests/tests/suite/hostile_inputs.rs give one input 120 s before they call it a
+# hang. The slowest input (the 8,500-record text-stress-matrix fixture) takes about 25 s on its own
+# in a debug build, so beside a full set of other tests it can pass 120 s without anything being
+# wrong. They run with no other test beside them; the limit and the inputs are unchanged.
+[[profile.default.overrides]]
+filter = 'package(novo-tests) & (test(=hostile_inputs::hostile_values_inside_a_valid_project_file_never_crash_an_output) | test(=hostile_inputs::every_output_runs_over_every_fixture_project))'
+threads-required = "num-cpus"

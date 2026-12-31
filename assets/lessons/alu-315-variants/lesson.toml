@@ -136,7 +136,7 @@ how_nl = [
   "Klik op de knop **-S21** op zijn handgreep, houd dan **Shift** ingedrukt en klik op **-S22** op zijn handgreep en op de lamp **-H2** op zijn cirkel. Klik op het symbool, niet op de draad erdoorheen, anders begint Shift een draad.",
 ]
 point = { at = { device = "-S21" } }
-expect = { selected_count = 3 }
+expect = { all = [ { selected_count = 3 }, { not = { selected_count = 1 } } ] }
 solve = [ { page = "4" }, { select = "-S21" }, { select = "-S22", add = true }, { select = "-H2", add = true } ]
 
 [[step]]
@@ -236,11 +236,11 @@ Een variant-pdf wordt gemaakt van het project met die keuze toegepast. Het werkp
 """
 how = [
   "Press {key:view.command_palette}, type **export variant with fan** and press Enter.",
-  "The message gives the page count and the path of the PDF next to your projects.",
+  "The message gives the path of the PDF next to your projects.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **export variant with fan** en druk op Enter.",
-  "De melding geeft het aantal pagina's en het pad van de pdf naast je projecten.",
+  "De melding geeft het pad van de pdf naast je projecten.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "export.variant_pdf" }

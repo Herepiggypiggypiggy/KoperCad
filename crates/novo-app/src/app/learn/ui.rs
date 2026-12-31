@@ -6,7 +6,7 @@
 //! lesson files and `ui.toml`; nothing a person reads is typed here.
 
 use eframe::egui;
-use novo_learn::{Demo, Phase, Span, Target, parse_markup};
+use novo_learn::{Demo, Phase, Span, Target, glue, parse_markup};
 use novo_theme::icons;
 use novo_theme::widgets::{icon_button, section_label};
 
@@ -35,6 +35,8 @@ enum CardAction {
     BackToMine,
     /// Back to a skipped step, from the Done card (B5-42).
     GoToStep(usize),
+    /// The learner's own note on the open step, as typed.
+    Note(String),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -43,6 +45,9 @@ pub(in crate::app) struct Card {
     /// "2 of 14": kept whole when a long title is cut.
     counter: String,
     step_title: String,
+    step_key: String,
+    /// The learner's own note on this step.
+    note: String,
     text: String,
     /// The author's numbered instructions (`how`), with markup.
     steps: Vec<String>,
@@ -51,6 +56,13 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// The step was already done when it opened: the card says the tick is not for something
+    /// the person just did.
+    held_on_open: bool,
+    /// When this step was ticked, while it is still on screen since and is of the kind the
+    /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
+    /// ask for it click Next for it ([`crate::control::CardTick`]).
+    tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
@@ -69,6 +81,8 @@ pub(in crate::app) struct Card {
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
+    /// "Solved" (or "Shown, not solved") belongs at the end: the lesson set a problem to solve.
+    verdict: bool,
     /// The hints the learner has opened, and how many there are.
     pub(in crate::app) hints_open: Vec<String>,
     pub(in crate::app) hints_total: usize,
@@ -83,6 +97,8 @@ pub(in crate::app) struct Card {
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
+    /// "Do it for me" could not do this step and it is not done yet.
+    stuck: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
     /// The finished version is on the page and the learner's own drawing is kept.
@@ -96,9 +112,27 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// The step waits for the right answer (`predicted_right`): a wrong one is not told `why`.
+    pub(in crate::app) must_be_right: bool,
+    /// What is wrong with the chosen option.
+    pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
+}
+
+impl PredictView {
+    /// Whether the explanation goes under the answer. On a step that waits for the right
+    /// answer it names that answer, so a wrong one gets only its own note and "Choose again".
+    fn shows_why(&self) -> bool {
+        !self.must_be_right || self.chosen == Some(self.answer)
+    }
+
+    /// The answer that stands: the one chosen now, or the first while choosing again. A right
+    /// answer after a wrong one is right (PC2-361).
+    fn looks_wrong(&self) -> bool {
+        self.chosen.or(self.first).is_some_and(|c| c != self.answer)
+    }
 }
 
 #[derive(Default)]
@@ -106,10 +140,12 @@ struct Words {
     back: String,
     show_me: String,
     how_title: String,
+    held_on_open: String,
     replay: String,
     stop: String,
     skip: String,
     do_it: String,
+    stuck: String,
     next: String,
     restart: String,
     restart_confirm: String,
@@ -126,6 +162,8 @@ struct Words {
     next_lessons: String,
     skipped_steps: String,
     hint: String,
+    note: String,
+    note_hint: String,
     solved: String,
     predict_right: String,
     predict_wrong: String,
@@ -137,39 +175,65 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
-/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
-/// and reached for Next needs about this long to see that the step changed (reading steps were
-/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
+/// How long a Next is ignored after the card moved on by itself from behind a window or menu:
+/// a person who watched the tick and reached for Next needs about this long to see that the step
+/// changed (B5-12).
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
-    /// Whether a ring or note of the open step is on a control whose id starts with `prefix`.
-    fn learn_step_points_at(&self, prefix: &str) -> bool {
-        self.learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .is_some_and(|step| {
-                step.point
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
                     .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .any(|u| u.ids().iter().any(|id| id.starts_with(prefix)))
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
             })
+            .map(|row| (step.id.clone(), row))
+    }
+
+    /// The row of `list` that the open step's `solve` picks, so that a long list can bring it
+    /// into view.
+    pub(in crate::app) fn learn_wanted_row(&self, list: &str) -> Option<String> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.solve.iter().find_map(|op| match op {
+            novo_learn::lesson::SolveOp::ListRow(l) if l.list_row.list == list => {
+                Some(l.list_row.row.clone())
+            }
+            _ => None,
+        })
     }
 
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
-        self.learn.card_on() && !self.learn.window && !self.learn_step_points_at("inspector.")
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if let Some(id) = self.learn.refocus.take() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        } else if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
+            self.learn.typing_in = ctx
+                .egui_wants_keyboard_input()
+                .then(|| ctx.memory(|m| m.focused()))
+                .flatten();
+        }
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wants_inputs = self.learn_step_points_at("inspector.");
-        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
+        let wanted = self.learn_inspector_target();
+        let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
+            d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
+        });
+        if self.learn.window {
+            self.learn.cheer = None;
+        }
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -178,6 +242,7 @@ impl NovoApp {
         self.pointer(ctx, canvas);
         self.learn_demo_overlay(ctx, canvas);
         self.lesson_log_pane(ctx, canvas);
+        self.learn_draw_cheer(ctx, canvas);
         let Some(mut card) = self.card() else {
             return;
         };
@@ -248,7 +313,7 @@ impl NovoApp {
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
             action = None;
         }
-        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // "Do it for me" lands where Next was a moment ago:
         // a click aimed at the old Next must not do the new step for the learner. Skipping waits
         // out a short grace after every step change (a deliberate press comes later than that).
         if matches!(action, Some(CardAction::Move(Move::Skip)))
@@ -268,6 +333,10 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        if card_rect.is_positive() {
+            crate::app::panel::note_lesson_card(ctx, card_rect);
+        }
+        crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -295,7 +364,23 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                // The press on the card took the cursor out of the box it was in
+                // (a form the last step opened): give it back.
+                // Next frame: this one still reads the click as one outside the box.
+                let typing_in = self.learn.typing_in;
+                if let Some(id) = typing_in {
+                    self.learn.refocus = Some(id);
+                    ctx.request_repaint();
+                }
+                self.learn_move(how);
+                // F2, Delete and the other drawing keys work straight after Next or Back.
+                if typing_in.is_none()
+                    && let Some(view) = self.canvas.schematic()
+                {
+                    view.take_keyboard();
+                }
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),
@@ -307,6 +392,7 @@ impl NovoApp {
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
             Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
+            Some(CardAction::Note(text)) => self.learn_set_note(&text),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -348,10 +434,12 @@ impl NovoApp {
             back: say("back"),
             show_me: say("show_me"),
             how_title: say("how_title"),
+            held_on_open: say("held_on_open"),
             replay: say("demo_replay"),
             stop: say("demo_stop"),
             skip: say("skip_step"),
             do_it: say("do_it_for_me"),
+            stuck: say("do_it_stuck"),
             next: say("next"),
             restart: say("restart_lesson"),
             restart_confirm: say("restart_confirm"),
@@ -366,6 +454,8 @@ impl NovoApp {
             next_lessons: say("next_lessons"),
             skipped_steps: say("skipped_steps"),
             hint: say("hint"),
+            note: say("card_note"),
+            note_hint: say("card_note_hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
             predict_wrong: say("predict_wrong"),
@@ -390,10 +480,22 @@ impl NovoApp {
         let header = title;
         let finished = run.phase() == Phase::Finished;
         let next_lessons = if finished {
-            lesson
-                .next
+            // The course the lesson is in comes before the lesson's own `next`, which may
+            // jump to another course.
+            self.learn_next_in_course(&lesson.id)
+                .map_or_else(|| lesson.next.clone(), |id| vec![id])
                 .iter()
-                .filter_map(|id| self.learn.catalog.get(id))
+                // Only what the picker lists too: a draft stays out unless drafts are shown.
+                .filter_map(|id| {
+                    self.learn
+                        .catalog
+                        .visible(self.learn.show_drafts)
+                        .find(|e| &e.lesson.id == id)
+                })
+                // A lesson already done is not what comes next.
+                .filter(|e| {
+                    self.learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed
+                })
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
                 .collect()
         } else {
@@ -416,11 +518,20 @@ impl NovoApp {
             Vec::new()
         };
         let step = run.step();
+        let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
+        let stuck = stuck && self.learn.stuck_on.is_some() && self.learn.hand.is_none();
         Some(Card {
             header,
             counter,
             step_title: step.map(|s| s.title(lang).to_owned()).unwrap_or_default(),
             text: step.map(|s| s.text(lang).to_owned()).unwrap_or_default(),
+            step_key: step
+                .map(|s| format!("{}/{}", lesson.id, s.id))
+                .unwrap_or_default(),
+            note: step
+                .and_then(|s| self.learn.progress().note(&lesson.id, &s.id))
+                .unwrap_or_default()
+                .to_owned(),
             steps: step
                 .map(|s| {
                     s.how(lang)
@@ -437,6 +548,8 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            held_on_open: run.held_on_open(),
+            tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
             first: run.index() == 0,
@@ -446,6 +559,7 @@ impl NovoApp {
             how: self.learn_how_lines(),
             demo_on: self.learn.demo.is_some(),
             challenge,
+            verdict: challenge || plants,
             hints_open: step
                 .map(|s| {
                     let shown = if self.learn.hints_for == s.id {
@@ -467,6 +581,14 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                must_be_right: matches!(
+                    step.and_then(|s| s.expect.as_ref()),
+                    Some(novo_learn::Check::PredictedRight(true))
+                ),
+                wrong: self
+                    .learn_predicted()
+                    .and_then(|i| p.wrong_note(i, lang))
+                    .map(str::to_owned),
             }),
             explain: lesson.explain(lang).to_owned(),
             summary: lesson.summary(lang).to_owned(),
@@ -475,7 +597,8 @@ impl NovoApp {
             course_done,
             next_course,
             skipped,
-            skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            skip_does_it: !stuck && step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            stuck,
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
                     .learn
@@ -489,6 +612,7 @@ impl NovoApp {
 
     fn draw_card(&self, ui: &mut egui::Ui, card: &Card, confirm: bool) -> Option<CardAction> {
         let mut action = None;
+        let mut stuck = None;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // The two ways off the card, always in the same place: the
@@ -531,14 +655,16 @@ impl NovoApp {
             if card.explain.is_empty() {
                 ui.add(egui::Label::new(&card.summary).wrap());
             } else {
-                ui.label(
-                    egui::RichText::new(if card.helped {
-                        &card.words.shown
-                    } else {
-                        &card.words.solved
-                    })
-                    .strong(),
-                );
+                if card.verdict {
+                    ui.label(
+                        egui::RichText::new(if card.helped {
+                            &card.words.shown
+                        } else {
+                            &card.words.solved
+                        })
+                        .strong(),
+                    );
+                }
                 self.markup(ui, &card.explain);
             }
             if !card.skipped.is_empty() {
@@ -600,56 +726,21 @@ impl NovoApp {
             // Next sits at the right end of this row on every step, greyed until the step allows
             // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
             // on by itself must never put a button that does the work where Next was.
+            // Once the card has scrolled past this row (a quiz brings its feedback into view),
+            // the row is drawn again at the top of the card, so Next never leaves the screen.
             let nav_top = ui.cursor().min.y;
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled(
-                        !card.first,
-                        egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
-                    )
-                    .clicked()
-                {
-                    action = Some(CardAction::Move(Move::Back));
+            let height_id = egui::Id::new("learn_nav_height");
+            let height = ui.data(|d| d.get_temp::<f32>(height_id));
+            match height.filter(|_| nav_top < ui.clip_rect().top() - 0.5) {
+                Some(height) => {
+                    ui.add_space(height);
+                    stuck = Some(height);
                 }
-                if card.show_me {
-                    let label = if card.demo_on {
-                        &card.words.replay
-                    } else {
-                        &card.words.show_me
-                    };
-                    if ui.button(format!("{} {label}", icons::EYE)).clicked() {
-                        action = Some(CardAction::ShowMe);
-                    }
+                None => {
+                    nav_row(ui, card, &mut action);
+                    let height = ui.cursor().min.y - nav_top;
+                    ui.data_mut(|d| d.insert_temp(height_id, height));
                 }
-                if card.demo_on
-                    && ui
-                        .button(format!("{} {}", icons::STOP, card.words.stop))
-                        .clicked()
-                {
-                    action = Some(CardAction::StopDemo);
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                    ui.add_enabled_ui(card.can_next, |ui| {
-                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
-                            action = Some(CardAction::Move(Move::Next));
-                        }
-                    });
-                });
-            });
-            if !card.can_next {
-                ui.horizontal(|ui| {
-                    if ui
-                        .button(if card.skip_does_it {
-                            format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                        } else {
-                            format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                        })
-                        .clicked()
-                    {
-                        action = Some(CardAction::Move(Move::Skip));
-                    }
-                });
             }
             let nav_rect = egui::Rect::from_min_max(
                 egui::pos2(ui.max_rect().min.x, nav_top),
@@ -658,10 +749,7 @@ impl NovoApp {
             ui.add_space(2.0);
             // A wrong answer ticks the step too (the question is asked once), but it must not
             // look right: no green check over "Not quite".
-            let wrong = card
-                .predict
-                .as_ref()
-                .is_some_and(|p| p.first.is_some_and(|c| c != p.answer));
+            let wrong = card.predict.as_ref().is_some_and(PredictView::looks_wrong);
             let right = card.ticked && !wrong;
             let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -670,6 +758,9 @@ impl NovoApp {
             } else {
                 title
             });
+            if card.held_on_open {
+                ui.label(egui::RichText::new(&card.words.held_on_open).italics());
+            }
             self.markup(ui, &card.text);
             if !card.steps.is_empty() {
                 ui.add_space(4.0);
@@ -731,22 +822,32 @@ impl NovoApp {
                     let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
-                    ui.label(
-                        egui::RichText::new(if right {
-                            &card.words.predict_right
-                        } else {
-                            &card.words.predict_wrong
-                        })
-                        .strong()
-                        .color(if right {
-                            ui_palette.success
-                        } else {
-                            ui_palette.warning
-                        }),
-                    );
-                    self.markup(ui, &predict.why);
-                    if !right && ui.small_button(&card.words.predict_again).clicked() {
-                        action = Some(CardAction::PredictAgain);
+                    // "Choose again" sits beside the verdict: under a long explanation it was
+                    // out of sight on a small screen, and the question looked locked.
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new(if right {
+                                &card.words.predict_right
+                            } else {
+                                &card.words.predict_wrong
+                            })
+                            .strong()
+                            .color(if right {
+                                ui_palette.success
+                            } else {
+                                ui_palette.warning
+                            }),
+                        );
+                        if !right && ui.small_button(&card.words.predict_again).clicked() {
+                            action = Some(CardAction::PredictAgain);
+                        }
+                    });
+                    if let Some(note) = &predict.wrong {
+                        self.markup(ui, note);
+                        ui.add_space(3.0);
+                    }
+                    if predict.shows_why() {
+                        self.markup(ui, &predict.why);
                     }
                     // The answer shows its explanation and "Choose again" below the options: a
                     // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
@@ -759,11 +860,14 @@ impl NovoApp {
                             egui::pos2(ui.max_rect().min.x, feedback_top),
                             egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
                         );
-                        let room = ui.clip_rect().height();
-                        if feedback.max.y - nav_rect.min.y <= room || feedback.height() <= room {
+                        // Back and Next stay pinned on top, so they take their part of the room.
+                        let room = ui.clip_rect().height() - nav_rect.height();
+                        if feedback.height() <= room {
                             ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
                         } else {
-                            ui.scroll_to_rect(feedback, Some(egui::Align::TOP));
+                            let mut from_nav = feedback;
+                            from_nav.min.y -= nav_rect.height();
+                            ui.scroll_to_rect(from_nav, Some(egui::Align::TOP));
                         }
                     }
                 }
@@ -785,6 +889,10 @@ impl NovoApp {
                 section_label(ui, &format!("{} {}", card.words.hint, i + 1));
                 self.markup(ui, hint);
             }
+            let note_id = egui::Id::new(("lesson_note", &card.step_key));
+            let mut note_open = ui
+                .data(|d| d.get_temp::<bool>(note_id))
+                .unwrap_or(!card.note.is_empty());
             if card.greyed {
                 crate::app::window_help::mark(ui, &card.words.greyed_note);
             }
@@ -811,7 +919,31 @@ impl NovoApp {
                     {
                         action = Some(CardAction::Restart);
                     }
+                    // Beside Restart, so a closed note takes no height from the panes below.
+                    if !card.step_key.is_empty()
+                        && ui
+                            .add(
+                                egui::Button::new(&card.words.note)
+                                    .small()
+                                    .selected(note_open),
+                            )
+                            .clicked()
+                    {
+                        note_open = !note_open;
+                        ui.data_mut(|d| d.insert_temp(note_id, note_open));
+                    }
                 });
+            }
+            if note_open && !card.step_key.is_empty() {
+                let mut text = card.note.clone();
+                let edit = egui::TextEdit::multiline(&mut text)
+                    .desired_rows(2)
+                    .desired_width(f32::INFINITY)
+                    .char_limit(2000)
+                    .hint_text(card.words.note_hint.as_str());
+                if ui.add(edit).changed() {
+                    action = Some(CardAction::Note(text));
+                }
             }
         }
         if card.finished {
@@ -827,11 +959,24 @@ impl NovoApp {
                 action = Some(CardAction::OpenFinished);
             }
         }
+        // Drawn last, so it lies on top of the text scrolled under it and gets the click.
+        if let Some(height) = stuck {
+            let clip = ui.clip_rect();
+            let rect = egui::Rect::from_min_size(
+                egui::pos2(ui.max_rect().left(), clip.top()),
+                egui::vec2(ui.max_rect().width(), height),
+            );
+            ui.painter().rect_filled(rect, 0.0, ui.visuals().panel_fill);
+            let layout = egui::UiBuilder::new()
+                .id_salt("learn_nav_pinned")
+                .max_rect(rect);
+            ui.scope_builder(layout, |ui| nav_row(ui, card, &mut action));
+        }
         action
     }
 
     /// Step text with its keys, control names and glossary words.
-    fn markup(&self, ui: &mut egui::Ui, text: &str) {
+    pub(in crate::app) fn markup(&self, ui: &mut egui::Ui, text: &str) {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {
@@ -848,39 +993,32 @@ impl NovoApp {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.horizontal_wrapped(|ui| {
-                for span in &spans {
+                for (span, tail) in &glue(spans) {
                     match span {
                         Span::Text(t) => {
                             ui.label(t);
                         }
                         Span::Bold(t) => {
-                            ui.label(egui::RichText::new(t).strong());
+                            piece(ui, egui::RichText::new(t).strong(), tail, false);
                         }
                         Span::Code(t) => {
-                            ui.label(egui::RichText::new(t).monospace());
+                            piece(ui, egui::RichText::new(t).monospace(), tail, false);
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
                             // the non-breaking spaces keep its box in front of the text.
-                            ui.add(
-                                egui::Label::new(
-                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
-                                        .monospace()
-                                        .color(crate::theme::ui_palette().accent_hover)
-                                        .background_color(crate::theme::ui_palette().accent_wash),
-                                )
-                                .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            let key = egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                .monospace()
+                                .color(crate::theme::ui_palette().accent_hover)
+                                .background_color(crate::theme::ui_palette().accent_wash);
+                            piece(ui, key, tail, true);
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.add(
-                                egui::Label::new(egui::RichText::new(name).strong())
-                                    .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            piece(ui, egui::RichText::new(name).strong(), tail, true);
                         }
                         Span::Tip(term) => {
                             let tip = self
@@ -889,8 +1027,8 @@ impl NovoApp {
                                 .glossary
                                 .get(term)
                                 .map(|t| t.text(self.learn.lang).to_owned());
-                            let label = egui::RichText::new(term).underline();
-                            let response = ui.label(label);
+                            let label = egui::RichText::new(term_words(term)).underline();
+                            let response = piece(ui, label, tail, false);
                             if let Some(tip) = tip {
                                 response.on_hover_text(tip);
                             }
@@ -998,11 +1136,22 @@ impl NovoApp {
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let covers = sheet_covers(ctx);
+        let popups = open_popups(ctx);
+        let step_id = step.id.clone();
+        // A pointed control that is scrolled out of its panel is brought into view, once per
+        // step and control: after that the person's own scrolling stays.
+        let mut hidden_point: Option<(String, egui::Id)> = None;
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
+                if n.is_some() && !self.note_has_its_control(&t) {
+                    return None;
+                }
                 let rect = self.target_rect(&t, canvas)?;
+                if !sheet && self.learn.scrolled_away.contains(&rect) {
+                    return None;
+                }
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
                 let end =
@@ -1013,12 +1162,41 @@ impl NovoApp {
                 if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
                     return None;
                 }
+                // An open list lies over part of a window: a ring round the window would draw
+                // across its entries (AS-4).
+                if !sheet && popups.iter().any(|p| list_over_ring(*p, rect)) {
+                    return None;
+                }
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text, sheet, end))
+                // A ring never leaves the panel its control is in: one that is only partly
+                // there is cut at the panel's edge.
+                let mut panel = None;
+                if let Some(ui) = &t.ui
+                    && let Some((id, visible)) = widget_view(ctx, rect)
+                {
+                    if n.is_none() && !visible.expand(0.5).contains_rect(rect) {
+                        hidden_point = Some((ui.ids().join(" "), id));
+                    }
+                    if !visible.is_positive() {
+                        return None;
+                    }
+                    if !visible.expand(0.5).contains_rect(rect) {
+                        panel = Some(visible);
+                    }
+                }
+                Some((n, rect.expand(4.0), text, sheet, end, panel))
             })
             .collect();
+        if let Some((target, id)) = hidden_point {
+            let key = (step_id, target);
+            if self.learn.scrolled_to.as_ref() != Some(&key) {
+                self.learn.scrolled_to = Some(key);
+                self.learn.scroll_next = Some(id);
+                ctx.request_repaint();
+            }
+        }
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, ..)| *r).collect();
@@ -1026,9 +1204,9 @@ impl NovoApp {
         let drawing = self.symbol_rects(canvas);
         // Then every number, so no note covers one and no number another.
         let mut hides: Vec<egui::Rect> = ink.texts.iter().chain(&ink.marks).copied().collect();
-        hides.extend(shown.iter().filter_map(|(.., end)| *end));
+        hides.extend(shown.iter().filter_map(|(.., end, _)| *end));
         let mut badges: Vec<egui::Rect> = Vec::new();
-        for (number, ring, _, sheet, _) in &shown {
+        for (number, ring, _, sheet, ..) in &shown {
             if number.is_none() {
                 continue;
             }
@@ -1053,12 +1231,14 @@ impl NovoApp {
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
-        for (number, ring, note, sheet, _) in shown {
+        // The part of the canvas the sheet shows in: not under a docked strip.
+        let sheet_view = visible_sheet(ctx, canvas);
+        for (number, ring, note, sheet, _, panel) in shown {
             let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
-                uncovered(screen, &windows)
+                uncovered(sheet_view, &windows)
             } else {
-                vec![screen]
+                vec![panel.unwrap_or(screen)]
             };
             let color = crate::theme::ui_palette()
                 .accent_hover
@@ -1082,6 +1262,8 @@ impl NovoApp {
                     );
                 }
             }
+            // A spot that is off the sheet's view has no note: it would stand on a panel.
+            let note = note.filter(|_| !sheet || sheet_view.contains(ring.center()));
             if let Some(text) = note {
                 // A small pin ring: its note stands further off, past the pin's name.
                 let beside = if ring.width() < 20.0 {
@@ -1093,7 +1275,10 @@ impl NovoApp {
                 if sheet {
                     obstacles.extend_from_slice(&windows);
                 }
-                let bounds = note_bounds(screen, ring);
+                let mut bounds = note_bounds(screen, ring);
+                if sheet {
+                    bounds = bounds.intersect(sheet_view);
+                }
                 let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, bounds);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
@@ -1233,6 +1418,17 @@ impl NovoApp {
         }
     }
 
+    /// A note on a field of the Inspector stands on that field or nowhere. Before the part is
+    /// picked, the pointer shows the part; "Type it here" on the search button sent people to
+    /// type in Search (B7-738).
+    pub(in crate::app) fn note_has_its_control(&self, target: &Target) -> bool {
+        target.ui.as_ref().is_none_or(|ui| {
+            ui.ids()
+                .iter()
+                .all(|id| !id.starts_with("inspector.") || self.learn_drawn(id).is_some())
+        })
+    }
+
     /// the page shown.
     pub(in crate::app) fn target_rect(
         &self,
@@ -1271,6 +1467,74 @@ impl NovoApp {
 
 /// Whether a click the check waits for is on a control that is greyed out now:
 /// it cannot be clicked, so the card says why the step does not move.
+/// Back, Show me how and Next, with Skip below them while the step has not ticked.
+fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(
+                !card.first,
+                egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
+            )
+            .clicked()
+        {
+            *action = Some(CardAction::Move(Move::Back));
+        }
+        if card.show_me {
+            let label = if card.demo_on {
+                &card.words.replay
+            } else {
+                &card.words.show_me
+            };
+            if ui.button(format!("{} {label}", icons::EYE)).clicked() {
+                *action = Some(CardAction::ShowMe);
+            }
+        }
+        if card.demo_on
+            && ui
+                .button(format!("{} {}", icons::STOP, card.words.stop))
+                .clicked()
+        {
+            *action = Some(CardAction::StopDemo);
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
+            ui.add_enabled_ui(card.can_next, |ui| {
+                let button = novo_theme::widgets::primary_button(ui, &next);
+                if button.clicked() {
+                    *action = Some(CardAction::Move(Move::Next));
+                }
+                if let Some(since) = card.tick_since
+                    && card.can_next
+                    && ui.memory(|m| m.top_modal_layer()).is_none()
+                    && !egui::Popup::is_any_open(ui.ctx())
+                    && ui.clip_rect().contains_rect(button.rect)
+                {
+                    crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
+                }
+            });
+        });
+    });
+    // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+    let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+    if !card.can_next && !asking {
+        if card.stuck {
+            ui.label(&card.words.stuck);
+        }
+        ui.horizontal(|ui| {
+            if ui
+                .button(if card.skip_does_it {
+                    format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+                } else {
+                    format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+                })
+                .clicked()
+            {
+                *action = Some(CardAction::Move(Move::Skip));
+            }
+        });
+    }
+}
+
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
@@ -1301,6 +1565,20 @@ pub(in crate::app) fn chip_button(
 
 /// The right-click menu or the search field, while one is open over the sheet.
 fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    // An open menu (the app menu, a menu of the bar) lies over the sheet as well (B7-381).
+    let menus: Vec<egui::Rect> = if egui::Popup::is_any_open(ctx) {
+        ctx.memory(|m| {
+            m.areas()
+                .visible_layer_ids()
+                .into_iter()
+                .filter(|layer| layer.order == egui::Order::Foreground)
+                .filter_map(|layer| m.area_rect(layer.id))
+                .filter(|r| r.width() >= 150.0 && r.height() >= 100.0)
+                .collect()
+        })
+    } else {
+        Vec::new()
+    };
     ["novo-editor-context", "command_field"]
         .into_iter()
         .map(egui::Id::new)
@@ -1314,13 +1592,122 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
                     .flatten()
             })
         })
+        .chain(menus)
         .collect()
+}
+
+/// The lists and menus that are open, as screen rectangles.
+fn open_popups(ctx: &egui::Context) -> Vec<egui::Rect> {
+    if !egui::Popup::is_any_open(ctx) {
+        return Vec::new();
+    }
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .into_iter()
+            .filter(|layer| layer.order == egui::Order::Foreground)
+            .filter_map(|layer| m.area_rect(layer.id))
+            .collect()
+    })
+}
+
+/// Whether `list` sticks out of the ringed control, so the ring would cross it. A list wholly
+/// inside the ring is not crossed, and a ringed entry of a list keeps its ring.
+fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
+    list.intersects(ringed) && !ringed.contains_rect(list) && !list.contains_rect(ringed)
+}
+
+/// One chip of a step's text with what is written against it, as one label, so a full stop or a
+/// comma never starts a line on its own (B7-470). `whole` keeps the chip on one line.
+fn piece(ui: &mut egui::Ui, chip: egui::RichText, tail: &str, whole: bool) -> egui::Response {
+    // A name longer than the card's line wraps, or it is cut off at the edge (walk FW-4).
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let text = format!("{}{tail}", chip.text());
+    let width = ui
+        .painter()
+        .layout_no_wrap(text, font, ui.visuals().text_color())
+        .size()
+        .x;
+    let too_long = width > ui.max_rect().width();
+    let wrap = if !too_long && (whole || !tail.is_empty()) {
+        egui::TextWrapMode::Extend
+    } else {
+        egui::TextWrapMode::Wrap
+    };
+    if tail.is_empty() {
+        return ui.add(egui::Label::new(chip).wrap_mode(wrap));
+    }
+    let mut job = egui::text::LayoutJob::default();
+    for text in [chip, egui::RichText::new(tail)] {
+        text.append_to(
+            &mut job,
+            ui.style(),
+            egui::FontSelection::Default,
+            egui::Align::Center,
+        );
+    }
+    ui.add(egui::Label::new(job).wrap_mode(wrap))
+}
+
+/// The words of a glossary id: `{tip:wiring-duct}` reads "wiring duct" (B7-477).
+fn term_words(id: &str) -> String {
+    id.split('-')
+        .map(|word| match word {
+            "din" => "DIN",
+            "pe" => "PE",
+            word => word,
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
 /// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
 fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
+/// The canvas without the strip docked at the right: what is drawn for a spot on the sheet
+/// stays inside it (PC2-292: a note lay on the lesson card).
+fn visible_sheet(ctx: &egui::Context, canvas: egui::Rect) -> egui::Rect {
+    let mut view = canvas;
+    if let Some(left) = crate::app::panel_dock::right_strip_left(ctx) {
+        view.max.x = view.max.x.min(left.max(view.min.x));
+    }
+    view
+}
+
+/// The widget drawn this frame at `rect`: its id and the part of it that shows (its own rect cut
+/// by the scroll area, pane or window it is in). `None` when no widget has that rect.
+fn widget_view(ctx: &egui::Context, rect: egui::Rect) -> Option<(egui::Id, egui::Rect)> {
+    let same = |r: egui::Rect| r.min.distance(rect.min) < 0.5 && r.max.distance(rect.max) < 0.5;
+    ctx.viewport(|v| {
+        let shows = |r: egui::Rect| r.width().max(0.0) * r.height().max(0.0);
+        // A window drawn after the pointer is only in the frame before.
+        [&v.this_pass, &v.prev_pass].into_iter().find_map(|pass| {
+            pass.widgets
+                .layers()
+                .flat_map(|(_, widgets)| widgets)
+                .filter(|w| same(w.rect))
+                .max_by(|a, b| shows(a.interact_rect).total_cmp(&shows(b.interact_rect)))
+                .map(|w| (w.id, w.interact_rect))
+        })
+    })
+}
+
+/// Queues the request every egui scroll area answers to: the widget `id` comes into view when it
+/// is drawn next, sideways too. Call before the widgets of a frame are drawn.
+pub(in crate::app) fn scroll_into_view(ctx: &egui::Context, id: egui::Id) {
+    use egui::accesskit::{Action, ActionRequest, TreeId};
+    ctx.input_mut(|i| {
+        i.events
+            .push(egui::Event::AccessKitActionRequest(ActionRequest {
+                action: Action::ScrollIntoView,
+                target_tree: TreeId::ROOT,
+                target_node: id.accesskit_id(),
+                data: None,
+            }));
+    });
 }
 
 /// The floating windows on screen. Badges and other small areas are not windows.
@@ -1760,5 +2147,125 @@ mod window_clip_tests {
         }
         let area: f32 = free.iter().map(|r| r.area()).sum();
         assert_eq!(area, 800.0 * 600.0 - (60_000.0 + 60_000.0 - 10_000.0));
+    }
+}
+
+#[cfg(test)]
+mod list_over_ring_tests {
+    use super::list_over_ring;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_window_ring_steps_aside_for_an_open_list_that_crosses_it() {
+        let drawer = Rect::from_min_size(pos2(0.0, 470.0), vec2(1036.0, 236.0));
+        // The shield-end list opens upwards, out of the drawer.
+        let list = Rect::from_min_size(pos2(664.0, 430.0), vec2(150.0, 245.0));
+        assert!(list_over_ring(list, drawer));
+        // A list wholly inside the window, a ringed entry of a list and a menu clear of a
+        // ringed button all keep their ring.
+        let inside = Rect::from_min_size(pos2(664.0, 500.0), vec2(150.0, 100.0));
+        assert!(!list_over_ring(inside, drawer));
+        let entry = Rect::from_min_size(pos2(670.0, 440.0), vec2(130.0, 20.0));
+        assert!(!list_over_ring(list, entry));
+        let button = Rect::from_min_size(pos2(100.0, 10.0), vec2(60.0, 24.0));
+        let menu = Rect::from_min_size(pos2(100.0, 40.0), vec2(200.0, 300.0));
+        assert!(!list_over_ring(menu, button));
+    }
+}
+
+#[cfg(test)]
+mod reveal_tests {
+    use eframe::egui;
+
+    use super::{scroll_into_view, widget_view};
+
+    /// One frame of a short, narrow panel whose button sits below and to the right of the view.
+    fn frame(ctx: &egui::Context, scroll: Option<egui::Id>) -> egui::Rect {
+        let mut button = egui::Rect::NOTHING;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            if let Some(id) = scroll {
+                scroll_into_view(ui.ctx(), id);
+            }
+            ui.set_max_size(egui::vec2(200.0, 100.0));
+            egui::ScrollArea::both().max_height(100.0).show(ui, |ui| {
+                ui.add_space(600.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(600.0);
+                    button = ui.button("Calculate").rect;
+                });
+            });
+        });
+        out.textures_delta.clear();
+        button
+    }
+
+    #[test]
+    fn a_control_outside_its_panel_is_known_to_be_hidden_and_can_be_scrolled_to() {
+        let ctx = egui::Context::default();
+        frame(&ctx, None);
+        let rect = frame(&ctx, None);
+        let (id, visible) = widget_view(&ctx, rect).expect("the button is found by its rect");
+        assert!(!visible.is_positive(), "hidden, yet visible at {visible:?}");
+        frame(&ctx, Some(id));
+        let mut rect = egui::Rect::NOTHING;
+        for _ in 0..3 {
+            rect = frame(&ctx, None);
+        }
+        let (_, visible) = widget_view(&ctx, rect).expect("still drawn");
+        assert!(
+            visible.expand(0.5).contains_rect(rect),
+            "{rect:?} shows {visible:?}"
+        );
+    }
+}
+
+#[cfg(test)]
+mod predict_view_tests {
+    use super::PredictView;
+
+    #[test]
+    fn a_right_answer_after_a_wrong_one_looks_right() {
+        let view = |chosen, first| PredictView {
+            options: Vec::new(),
+            chosen,
+            answer: 1,
+            why: String::new(),
+            must_be_right: false,
+            wrong: None,
+            first,
+            first_line: None,
+        };
+        assert!(view(Some(0), Some(0)).looks_wrong());
+        assert!(view(None, Some(0)).looks_wrong());
+        assert!(!view(Some(1), Some(0)).looks_wrong());
+        assert!(!view(None, None).looks_wrong());
+    }
+
+    #[test]
+    fn a_step_that_waits_for_the_right_answer_does_not_explain_a_wrong_one() {
+        let mut view = PredictView {
+            options: vec!["a".into(), "b".into()],
+            chosen: Some(0),
+            answer: 1,
+            why: "It is b.".into(),
+            must_be_right: true,
+            wrong: None,
+            first: Some(0),
+            first_line: None,
+        };
+        assert!(!view.shows_why());
+        view.chosen = Some(1);
+        assert!(view.shows_why());
+        // A question that lets the learner go on explains every answer.
+        view.must_be_right = false;
+        view.chosen = Some(0);
+        assert!(view.shows_why());
     }
 }

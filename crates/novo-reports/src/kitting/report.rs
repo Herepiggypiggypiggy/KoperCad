@@ -323,6 +323,6 @@ impl Report for Kitting {
 
     fn generate(&self, project: &Project) -> ReportOutput {
         let plan = kit_plan(project, &KitSettings::of(project));
-        Kitting::build(&plan, project.revision())
+        Kitting::build(&plan, project.edit_count())
     }
 }

@@ -1,0 +1,42 @@
+@title Measure: the first readings stay in the list for the report
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+@sizes 1920x1080
+# Ledger PC2-358: only the six newest were listed, so the faulty readings were gone by the report step.
+open_starter_example
+wait 20
+key shift+l
+wait 20
+click_text "Measure"
+wait 10
+click_pin -F2:2
+click_pin -F2:4
+wait 6
+click_pin -F2:2
+click_pin -F2:6
+wait 6
+click_pin -F2:4
+click_pin -F2:6
+wait 6
+click_pin -F1:2
+click_pin -F1:4
+wait 6
+click_pin -F1:2
+click_pin -F1:6
+wait 6
+click_pin -F1:4
+click_pin -F1:6
+wait 6
+click_pin -F1:1
+click_pin -F1:3
+wait 6
+click_pin -F1:1
+click_pin -F1:5
+wait 10
+shot measure-readings
+scroll 1740 300 -900
+wait 6
+tree
+shot measure-readings-old
+expect "F2:2 to =A1+CAB-F2:4"
+check_layout

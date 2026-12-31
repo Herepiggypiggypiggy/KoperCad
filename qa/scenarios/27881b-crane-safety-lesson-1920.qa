@@ -15,13 +15,15 @@ key Enter
 wait 15
 click_text "All lessons"
 wait 15
-text crane
+# Search for this lesson alone, so the second Start is its card (the first is the header button).
+text open safety functions
 wait 8
 expect "Check a crane's emergency stop and the open safety functions"
 shot lessons-listed
 check_layout
-click_text "Start" Button #3
+click_text "Start" Button #2
 wait 50
 shot lesson-open
+expect "Check a crane's emergency stop"
 expect "A crane has more than one safety function"
 check_layout

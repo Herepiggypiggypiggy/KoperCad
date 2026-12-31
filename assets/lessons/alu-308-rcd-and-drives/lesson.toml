@@ -85,7 +85,7 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["Any RCD: direct current is current just like alternating", "None: an RCD only ever sees alternating current", "One whose marking and data sheet say it sees smooth DC"]
-options_nl = ["Elke aardlekschakelaar: gelijkstroom is net zo goed stroom", "Geen: een aardlekschakelaar ziet alleen wisselstroom", "Een waarvan markering en gegevensblad zeggen dat hij gladde gelijkstroom ziet"]
+options_nl = ["Elke aardlekschakelaar: gelijkstroom is net zo goed stroom", "Geen: een aardlekschakelaar ziet alleen wisselstroom", "Een die volgens het blad gladde gelijkstroom ziet"]
 answer = 2
 why = "Many RCDs are built to see alternating and pulsing residual current and are blind to smooth DC, which a three-phase rectifier can produce. The type that detects it, and what the drive maker requires, is in the RCD standard and the drive manual; KoperCAD holds no copy of that standard, so read the device marking and the manual. Single-phase drives differ again. Not every RCD can: 'any RCD' is wrong because many are blind to smooth DC, and 'none' is wrong because types made for it exist."
 why_nl = "Veel aardlekschakelaars zijn gemaakt voor wisselstroom en pulserende reststroom en zijn blind voor gladde gelijkstroom, die een driefasengelijkrichter kan maken. Het type dat die ziet, en wat de aandrijvingsfabrikant eist, staat in de aardlekschakelaarnorm en de handleiding van de aandrijving; KoperCAD heeft geen exemplaar van die norm, dus lees de markering van het apparaat en de handleiding. Eenfasige aandrijvingen verschillen weer. Niet elke aardlekschakelaar kan dat: 'elke' is fout omdat veel apparaten blind zijn voor gladde gelijkstroom, en 'geen' is fout omdat er typen voor bestaan."

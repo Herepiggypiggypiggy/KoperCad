@@ -58,15 +58,31 @@ runners; check the billing page.
   isolate that but needs admin to create. It also only works while he is
   logged in with the PC on.
 
-## 4. Release builds (tag `v*`)
+## 4. Releases (tag `v*`)
 
-Pushing a tag `vX.Y.Z` runs `.github/workflows/package-windows.yml`: it builds
-the per-user installer and a portable zip (`kopercad.exe`, `kopercad-cli.exe`,
-`run.cmd`, a README and `BUILD_INFO.txt`), checks that neither asks for admin
-rights, installs the setup as a standard user, then a separate `release` job
-(tag pushes only, the only write token, checks out no code) attaches
-`KoperCAD-X.Y.Z-setup.exe`, `KoperCAD-X.Y.Z-portable.zip`, `SHA256SUMS` and
-`BUILD_INFO.txt` to a GitHub pre-release. A release candidate tag
-`vX.Y.Z-rcN` builds the same crate version and creates the release as a draft.
-The tag must match the crate version (minus the `-rcN`). Re-running the job on
-the same tag replaces the attached files.
+A release has two steps, both started by hand in Actions. Building never makes anything public.
+
+| Step | Workflow | Result |
+| --- | --- | --- |
+| 1. Build | **Tag a release** (tag and commit on main) | a **draft** release, visible only with write access |
+| 2. Publish | **Publish a release** (tag) | the draft becomes public, with the same files |
+
+| What | Who can download it | Check for updates |
+| --- | --- | --- |
+| `experimental`, `lessons-test` | everyone (unverified test builds) | never offered |
+| draft `vX.Y.Z` or `vX.Y.Z-rcN` | people with write access | never offered |
+| published `vX.Y.Z-rcN` (pre-release) | everyone | never offered |
+| published `vX.Y.Z` (release, "latest" if highest) | everyone | offered to older versions |
+
+**Tag a release** refuses, before the tag exists, a commit that is not on main, a tag that does not match the crate
+version (minus `-rcN`), and a final version on a commit old enough that its build would publish it at once. It removes
+the tag again if the build cannot be started.
+
+The tag runs `.github/workflows/package-windows.yml` (pushing a `v*` tag does the same): it builds the per-user
+installer and a portable zip (`kopercad.exe`, `kopercad-cli.exe`, `run.cmd`, a README and `BUILD_INFO.txt`), checks
+that neither asks for admin rights, installs the setup as a standard user, then a separate `release` job (the only
+write token, checks out no code) attaches the installer, the zip, the Controllers add-on, `SHA256SUMS` and
+`BUILD_INFO.txt` to the draft. Re-running it replaces the files of a draft; it refuses to touch a published release.
+
+**Publish a release** rebuilds nothing. It refuses unless the draft is complete, every file matches `SHA256SUMS` and
+`BUILD_INFO.txt` names the tag's commit. Test the draft's files first: they are exactly what people will get.

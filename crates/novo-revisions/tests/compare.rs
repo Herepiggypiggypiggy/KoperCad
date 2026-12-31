@@ -46,7 +46,7 @@ fn draw(doc: &mut Document) -> Drawn {
 }
 
 fn issue(doc: &mut Document, session: &mut Session, note: &str) -> RevisionId {
-    issue_revision(doc, session, IndexRule::Letters, "2026-10-15", "TV", note)
+    issue_revision(doc, session, IndexRule::Letters, "2026-10-15", "AB", note)
         .unwrap()
         .revision
 }

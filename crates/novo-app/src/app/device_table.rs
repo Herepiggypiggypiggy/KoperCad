@@ -77,6 +77,7 @@ impl NovoApp {
         };
         let mut apply = false;
         let mut reload = false;
+        let mut close = false;
         let modal = super::panel::modal_fill(
             ctx,
             "device_table",
@@ -129,10 +130,13 @@ impl NovoApp {
                     if ui.button("Reload").clicked() {
                         reload = true;
                     }
+                    if ui.button("Close").clicked() {
+                        close = true;
+                    }
                 });
             },
         );
-        if modal.should_close() {
+        if modal.should_close() || close {
             return;
         }
         if apply {

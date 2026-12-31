@@ -133,8 +133,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can match old documentation to the right way in: DXF behind the page, Excel as data, another tool's project as pages and devices, part tables into the catalog. Next: change the drawing and compare.
+You can match old documentation to the right way in: DXF behind the page, Excel as data, another tool's project as pages and devices, part tables into the catalog. Next: give surveyed devices their parts.
 """
 text_nl = """
-Je kunt oude documentatie koppelen aan de juiste weg naar binnen: DXF achter de pagina, Excel als gegevens, het project van een ander programma als pagina's en apparaten, onderdelentabellen in de catalogus. Hierna: wijzig de tekening en vergelijk.
+Je kunt oude documentatie koppelen aan de juiste weg naar binnen: DXF achter de pagina, Excel als gegevens, het project van een ander programma als pagina's en apparaten, onderdelentabellen in de catalogus. Hierna: geef opgenomen apparaten hun onderdelen.
 """

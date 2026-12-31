@@ -4,6 +4,7 @@
 //!
 //! Set `KOPERCAD_PDF_OUT` to a folder to also keep the PDFs (for pdftotext and pdftoppm).
 
+use crate::own_process::in_own_process;
 use novo_core::{Document, Page};
 use novo_pdf::{PdfOptions, ReportPdfOptions, export_pdf, export_report_pdf};
 use novo_reports::{Cell, Column, ReportOutput, Section};
@@ -51,6 +52,12 @@ fn keep(name: &str, bytes: &[u8]) {
 
 #[test]
 fn emoji_print_from_the_font_pack_without_sequence_marks_and_latin_exports_do_not_change() {
+    if !in_own_process(
+        module_path!(),
+        "emoji_print_from_the_font_pack_without_sequence_marks_and_latin_exports_do_not_change",
+    ) {
+        return;
+    }
     let latin = project("Motor starter");
     let emoji = project(SEQUENCES);
     let report = report();

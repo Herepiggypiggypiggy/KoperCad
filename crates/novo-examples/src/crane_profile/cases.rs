@@ -264,8 +264,17 @@ fn each_crane_pairs_its_own_points_before_any_across_cranes() {
     assert!(left.is_empty());
     // The plain pairing runs between the cranes, which is the fault this guards against.
     assert_ne!(pair(&pts).0, pairs);
-    // A point a crane cannot pair itself still pairs across cranes (a tandem pair shares one).
-    let (pairs, left) = pair_scoped(&[pt(1), pt(2)], &[(1, 1), (2, 1)]);
+    // A point a crane cannot pair itself stays an end of that crane: pairing it with the other
+    // crane's would wire one crane's commands into the other's.
+    let two = [(1, 1), (2, 1)];
+    let (pairs, left) = pair_scoped(&[pt(1), pt(2)], &two);
+    assert_eq!((pairs, left), (vec![], vec![0, 1]));
+    // Only the status signals of the tandem link go from crane to crane.
+    let link = |page| Point {
+        name: "TDM_STATUS_FWD_STOP".into(),
+        page,
+    };
+    let (pairs, left) = pair_scoped(&[link(1), link(2)], &two);
     assert_eq!((pairs, left), (vec![[0, 1]], vec![]));
 }
 

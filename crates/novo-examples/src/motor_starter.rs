@@ -507,7 +507,7 @@ fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
         let part = tx.add_part(manufacturer, order_number)?;
         tx.assign_part(device, part)?;
     }
-    for (kind, order_number) in [("feedthrough", "3044076"), ("protective_earth", "3044089")] {
+    for (kind, order_number) in [("feedthrough", "3044076"), ("protective_earth", "3044092")] {
         let part = tx.add_part("Phoenix Contact", order_number)?;
         for strip in std::iter::once(x1).chain(x0_dev) {
             tx.update::<Device>(strip, |d| {

@@ -186,7 +186,10 @@ impl Default for RuleSet {
             drop_limit_percent: 2.5,
             resistivity_ohm_mm2_per_m: 1.0 / 48.0,
             drop_power_factor: 0.8,
-            section_ladder_mm2: vec![1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0],
+            section_ladder_mm2: vec![
+                1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0, 95.0, 120.0, 150.0, 185.0,
+                240.0, 300.0,
+            ],
         }
     }
 }
@@ -1603,7 +1606,7 @@ mod tests {
         assert_eq!(num(&e, "wire_mm2"), 2.5);
         // An absurd length is flagged, not guessed.
         let mut f = supply_design(&[12.0], 0.0, &rules);
-        apply_cable_drop(&mut f, 12.0, 5000.0, &rules);
+        apply_cable_drop(&mut f, 12.0, 100_000.0, &rules);
         assert_eq!(f.get("wire_mm2").unwrap().basis, Basis::ToCheck);
     }
 }

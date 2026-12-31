@@ -8,8 +8,8 @@ version = 2
 status = "early"   # GAPs below: no screen control yet for a cable's part, length and shield
 title = "Cables and Shields"
 title_nl = "Kabels en schermen"
-summary = "Turn the wires that leave the cabinet into cables, read their cores, and learn what the program can and cannot yet store on a cable."
-summary_nl = "Maak van de draden die de kast verlaten kabels, lees de aders en leer wat het programma al wel en nog niet op een kabel kan vastleggen."
+summary = "Turn the wires that leave the cabinet into cables, read their cores, and learn what else a cable can carry."
+summary_nl = "Maak van de draden die de kast verlaten kabels, lees de aders en leer wat een kabel nog meer kan dragen."
 track = "terminals"
 paths = [{ id = "draftsperson", order = 60 }]
 order = 40
@@ -27,11 +27,11 @@ id = "intro"
 title = "Cables for the pump station"
 title_nl = "Kabels voor het pompstation"
 text = """
-The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet.
+The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet. The drawing leaves out the fuse or breaker a real motor circuit needs.
 At the end both have a cable with every {tip:core} assigned, so the cable list, wire list and bill of materials all agree.
 """
 text_nl = """
-De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel.
+De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 Aan het eind hebben beide een kabel met alle {tip:core}-en toegewezen, zodat kabellijst, draadlijst en stuklijst overeenkomen.
 """
 pause = true
@@ -115,10 +115,10 @@ id = "draw-line"
 title = "Draw the line across both wires"
 title_nl = "Trek de lijn over beide draden"
 text = """
-Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1; its third core stays free.
+Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1 (the list shows it as =P1-W1); its third core stays free.
 """
 text_nl = """
-Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1; de derde ader blijft vrij.
+Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1 (de lijst toont hem als =P1-W1); de derde ader blijft vrij.
 """
 how = [
   "Click on empty page at the left of the first transmitter wire, about halfway between terminal 4 and -B1",
@@ -187,7 +187,7 @@ pause = true
 
 [[step]]
 id = "free-core"
-title = "See the free core of the transmitter cable"
+title = "The free core of the transmitter cable"
 title_nl = "Zie de vrije ader van de zenderkabel"
 text = """
 Click -W1 in the cable list on the left. Its Cores column reads 2 of 3: the third core has no wire yet, a free core kept for a later addition.
@@ -197,7 +197,7 @@ Klik links in de kabellijst op -W1. De kolom Cores toont 2 of 3: de derde ader h
 """
 how = [
   "Click **=P1-W1** in the list on the left",
-  "Read **2 of 3** in its Cores column",
+  "Its Cores column says **2 of 3**",
 ]
 how_nl = [
   "Klik links in de lijst op **=P1-W1**",
@@ -207,16 +207,18 @@ how_nl = [
 # Test: read_the_cores clicks the label and checks drawer_cable and the 2 of 3 count.
 # GAP solve: no click operation; a reading step.
 pause = true
+expect = { signal = "cable_picked" }
+solve = [ { list_row = { list = "cable.list", row = "=P1-W1" } } ]
 
 [[step]]
 id = "part-length-shield"
-title = "What a cable can carry that you cannot set yet"
-title_nl = "Wat een kabel kan dragen maar je nog niet kunt instellen"
+title = "What else a cable carries"
+title_nl = "Wat een kabel nog meer draagt"
 text = """
-A cable can hold a part (for example a Lapp ÖLFLEX 4G1,5), a length and a {tip:shield} connected to PE; the wire list and bill of materials would use them. The program has no screen control for the part or the shield yet, so those wait. The length can come in through the Cables sheet of the Excel round trip.
+A cable can hold a part (for example a Lapp ÖLFLEX 4G1,5), a length and a {tip:shield} connected to PE; the wire list and bill of materials use them. In the Cables drawer you set them: Part, Choose; Length (m), or From layout; Shield, Add shield. The length can also come in through the Cables sheet of the Excel round trip.
 """
 text_nl = """
-Een kabel kan een artikel dragen (bijvoorbeeld een Lapp ÖLFLEX 4G1,5), een lengte en een {tip:shield} dat op PE is aangesloten; draadlijst en stuklijst zouden ze gebruiken. Voor artikel en scherm is er nog geen bediening in het programma, dus die wachten. De lengte kan via het blad Cables van de Excel-rondgang binnenkomen.
+Een kabel kan een artikel dragen (bijvoorbeeld een Lapp ÖLFLEX 4G1,5), een lengte en een {tip:shield} dat op PE is aangesloten; draadlijst en stuklijst gebruiken ze. In de lade Cables stel je ze in: Part, Choose; Length (m), of From layout; Shield, Add shield. De lengte kan ook via het blad Cables van de Excel-rondgang binnenkomen.
 """
 # GAP: no screen control sets a cable's part, type or shield. Engine: novo_parts::assign_cable_part,
 #      novo_cables::add_shield / connect_shield (edit.rs). Inspector knows devices only; the drawer is read-only;
@@ -230,9 +232,9 @@ id = "done"
 title = "That is a cable plan"
 title_nl = "Dat is een kabelplan"
 text = """
-The two field wire groups are now cables -W1 (3 cores, one free) and -W2 (4 cores, PE on GNYE). Use **Open finished version** to compare: it also shows a part, a length and a shield, which the engine can store but the screen cannot set yet.
+The two field wire groups are now cables -W1 (3 cores, one free) and -W2 (4 cores, PE on GNYE). Use **Open finished version** to compare: it also shows a part, a length and a shield, which you can set in the Cables drawer.
 """
 text_nl = """
-De twee groepen veldbedrading zijn nu kabels -W1 (3 aders, een vrij) en -W2 (4 aders, PE op GNYE). Gebruik **Open finished version** om te vergelijken: daar staan ook een artikel, een lengte en een scherm bij, die de motor wel kan opslaan maar het scherm nog niet kan instellen.
+De twee groepen veldbedrading zijn nu kabels -W1 (3 aders, een vrij) en -W2 (4 aders, PE op GNYE). Gebruik **Open finished version** om te vergelijken: daar staan ook een artikel, een lengte en een scherm bij, die je in de lade Cables kunt instellen.
 """
 pause = true

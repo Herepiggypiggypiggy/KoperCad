@@ -417,6 +417,9 @@ fn choices(kind: EntityKind, key: &str) -> &'static [&'static str] {
     }
 }
 
+/// Suffix of the note beside a property that says its value was assumed.
+const BASIS_SUFFIX: &str = "_basis";
+
 /// Unit suffixes of property keys (`rated_current_a`), longest first.
 const UNIT_SUFFIXES: &[(&str, &str)] = &[
     ("_mm2", "mm²"),
@@ -812,7 +815,12 @@ impl PropertySheet {
         // as empty, so it shows as mixed.
         let mut keys: BTreeMap<&str, ()> = BTreeMap::new();
         for record in &records {
-            for key in record.properties().keys().filter(|k| !is_internal_key(k)) {
+            // `<key>_basis` says how sure a value is, it is not a field of its own.
+            for key in record
+                .properties()
+                .keys()
+                .filter(|k| !is_internal_key(k) && !k.ends_with(BASIS_SUFFIX))
+            {
                 keys.insert(key, ());
             }
         }
@@ -1363,6 +1371,15 @@ impl PropertySheet {
                     key: name.into(),
                     value: new,
                 });
+                // A typed value is no longer the estimate that was noted.
+                let basis = format!("{name}{BASIS_SUFFIX}");
+                if record.properties().contains_key(&basis) {
+                    commands.push(Command::SetProperty {
+                        target: id,
+                        key: basis,
+                        value: None,
+                    });
+                }
             }
         }
         Ok(commands)

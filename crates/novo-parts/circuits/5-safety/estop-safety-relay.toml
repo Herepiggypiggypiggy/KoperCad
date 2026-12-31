@@ -1,14 +1,14 @@
 # Two-channel emergency stop on a safety relay with reset, feedback loop and two contactors.
 name = "Emergency stop with safety relay and feedback"
 chapter = "safety"
-description = "Two-channel emergency stop on a safety relay with a reset button, a feedback loop through two contactors and two contactor coils"
+description = "Two-channel emergency stop on a safety relay with a reset button and two contactors: coils, main contacts in series, 13-14 contacts for the control supply and a feedback loop"
 tags = ["safety relay", "emergency stop", "e-stop", "two channel", "reset", "feedback", "redundant", "crane", "contactor"]
 notes = """Wiring example: the relay releases its outputs when both channels of the emergency stop are closed and the reset button is pressed, but only if both contactors have fallen (their break contacts in the feedback loop). \
-Connect the coils of the two contactors to the power circuit so that both interrupt the motion. \
+Put the main contacts of both contactors, which are in series, into the motor supply, and their 13-14 contacts into the control supply of the starters so that nothing restarts at reset. The feedback contacts must be mechanically linked to the main contacts. \
 The category and performance level depend on the relay type, the devices and the whole circuit; nothing here is validated as a safety design. \
-You connect: +24 V to relay A1, 13, 23 and feedback loop, 0 V below A2 and the coils. Terminals 33, 34, 41 and 42 are spare."""
+You connect: +24 V to A1, 13, 23 and feedback loop, 0 V to A2 and coils, the main and 13-14 contacts. Terminals 33, 34, 41 and 42 are spare."""
 
-open = ["k1r.A1,A2,13,41,42", "k2f.21", "c1.A2", "c2.A2"]
+open = ["k1r.A1,A2,13,41,42", "k2f.21", "c1.A2", "c2.A2", "k2m.1,3,5", "k3m.2,4,6", "k2a.13", "k3a.14"]
 
 device = [
   { id = "k1", tag = "-K1", description = "Safety relay, 2 channels", mount = { kind = "din", size = [22.5, 100, 120], at = [15, 50], rail = "r1" } },
@@ -26,6 +26,10 @@ symbol = [
   { id = "k3f", key = "iec/contacts/nc", at = [32, 56], device = "k3", main = false },
   { id = "c1", key = "iec/coils/contactor", at = [104, 144], device = "k2", main = true },
   { id = "c2", key = "iec/coils/contactor", at = [136, 144], device = "k3", main = true },
+  { id = "k2m", key = "iec/contactors/main_3p", at = [240, 72], device = "k2", main = false },
+  { id = "k3m", key = "iec/contactors/main_3p", at = [240, 112], device = "k3", main = false },
+  { id = "k2a", key = "iec/contacts/no", at = [296, 72], device = "k2", main = false },
+  { id = "k3a", key = "iec/contacts/no", at = [296, 112], device = "k3", main = false },
 ]
 
 wire = [
@@ -36,6 +40,8 @@ wire = [
   { from = "s0s.22", to = "k1r.S22", via = [[184, 76], [136, 76]] },
   { from = "k1r.14", to = "c1.A1" },
   { from = "k1r.24", to = "c2.A1", via = [[120, 132], [136, 132]] },
+  { from = "k2m.2", to = "k3m.1" }, { from = "k2m.4", to = "k3m.3" }, { from = "k2m.6", to = "k3m.5" },
+  { from = "k2a.14", to = "k3a.13" },
   { from = "k2f.22", to = "k3f.21" },
   { from = "k3f.22", to = "s1s.13", via = [[32, 80], [56, 80], [56, 36], [96, 36]] },
 ]

@@ -90,10 +90,22 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.colored_label(
                 p.warning,
                 format!(
-                    "Bottleneck: {} {} (10 % faster gives the line {gain:+.1} %)",
-                    s.tag, s.name
+                    "Bottleneck: {} {}, the station working or broken the most ({:.0} % of the time). 10 % faster gives the line {gain:+.1} %.",
+                    s.tag,
+                    s.name,
+                    (s.shares.working + s.shares.down) * 100.0
                 ),
             );
+            // Gains are sorted, the largest first.
+            if let Some(best) = t.gains.first()
+                && best.percent > gain + 0.5
+                && let Some(b) = t.stations.iter().find(|s| s.instance == best.instance)
+            {
+                ui.label(format!(
+                    "10 % faster on {} {} would give more: {:+.1} %.",
+                    b.tag, b.name, best.percent
+                ));
+            }
         }
     }
     let mut changed: Vec<(novo_site::model::InstanceId, &str, f64)> = Vec::new();

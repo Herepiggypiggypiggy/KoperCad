@@ -1,0 +1,15 @@
+@title Inspector: another device starts at its tag, not where the last one was scrolled to
+@area Schematic
+# Ledger PC2-349.
+open_starter_example
+wait 20
+click_tag -F1
+wait 20
+scroll_text "Write on the drawing" -900
+wait 10
+shot inspector-scrolled
+click_tag -K1
+wait 20
+shot inspector-next-device
+expect_shots_differ inspector-scrolled inspector-next-device
+check_layout

@@ -110,7 +110,7 @@ pub(crate) fn menu(ui: &mut egui::Ui, probe: &mut ProbeState, snap: &CfdSnapshot
         for (n, at) in probe.pins.iter().enumerate() {
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(pin_text(n, snap, ambient, *at)).small());
-                if ui.small_button("✕").on_hover_text("Remove").clicked() {
+                if ui.small_button("×").on_hover_text("Remove").clicked() {
                     drop = Some(n);
                 }
             });

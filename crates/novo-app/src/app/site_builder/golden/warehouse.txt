@@ -7,14 +7,14 @@ machine -B3 Outfeed belt core.belt in WH
 machine -ML1 Palletiser core.motor-load in WH
 machine -ML2 Crane (stand-in) core.motor-load in CB
 finding SAF-08 Info Site emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SITE-04 Info Crane (stand-in) is a placeholder for core (not installed)
-finding SITE-04 Info Distribution board is a placeholder for core (not installed)
-finding SITE-04 Info E-stop is a placeholder for core (not installed)
-finding SITE-04 Info Infeed belt is a placeholder for core (not installed)
-finding SITE-04 Info Outfeed belt is a placeholder for core (not installed)
-finding SITE-04 Info PLC is a placeholder for core (not installed)
-finding SITE-04 Info Palletiser is a placeholder for core (not installed)
-finding SITE-08 Info Distribution board.supply takes its supply from the site's mains
+finding SITE-04 Info Crane (stand-in) is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Distribution board is a simple stand-in machine, not a maker's product
+finding SITE-04 Info E-stop is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Infeed belt is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Outfeed belt is a simple stand-in machine, not a maker's product
+finding SITE-04 Info PLC is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Palletiser is a simple stand-in machine, not a maker's product
+finding SITE-08 Info Distribution board: Incoming supply takes its supply from the site's mains
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
 link Power Distribution board.out24 -> PLC.supply
 link Power Distribution board.out400 -> Crane (stand-in).supply

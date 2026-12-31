@@ -1,0 +1,25 @@
+@title PLC: two channels on one terminal are warned about and fixed from the Issues list (1366x768)
+@area Schematic
+@sizes 1366x768
+# The fixture has an input card -A1 whose channels DI 0, 1 and 2 are all drawn on terminal 1, as older projects have them. Check warns; right-click offers "Put each channel on its own terminal"; after it the warning is gone and one undo brings it back.
+open qa/fixtures/plc-shared-terminal.kopercad
+wait 30
+shot opened
+click_text "4 warnings"
+wait 20
+expect "on terminal 1 of -A1"
+shot issues-listed
+click 144 242 right
+wait 10
+shot row-menu
+expect "Put each channel on its own terminal"
+click_text "Put each channel on its own terminal"
+wait 20
+shot fixed
+expect_not "on terminal 1 of -A1"
+expect "Each channel is on its own terminal"
+key ctrl+z
+wait 20
+shot after-undo
+expect "on terminal 1 of -A1"
+check_layout

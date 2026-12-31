@@ -404,3 +404,30 @@ fn the_bench_window_floats_during_a_lesson_and_docks_otherwise() {
         "without a lesson Bench output docks"
     );
 }
+
+/// R2B36-2: the cut table says what to strip at each end; the lesson says the printed list has a
+/// tick box for each wire.
+#[test]
+fn the_cut_table_gives_both_strip_lengths_and_the_printed_list_ticks_each_wire() {
+    let (_dir, d) = app_with_wires();
+    let project = d.doc().project();
+    let jobs = novo_reports::wire_cut_jobs_with(project, &FerruleStandard::default());
+    assert!(!jobs.is_empty());
+
+    let mut job = jobs[0].clone();
+    job.end_a.strip_mm = Some(8.0);
+    job.end_b.strip_mm = Some(12.5);
+    assert_eq!(crate::app::bench::strip_text(&job), "8 / 12.5");
+    job.end_b.strip_mm = None;
+    assert_eq!(crate::app::bench::strip_text(&job), "8 / -");
+
+    let report = novo_reports::BenchCut::build(project, &jobs);
+    let tick = novo_reports::Cell::text(novo_reports::TICK_BOX);
+    let ticked = report
+        .sections
+        .iter()
+        .flat_map(|s| &s.rows)
+        .filter(|r| !r.sources.is_empty() && r.cells.first() == Some(&tick))
+        .count();
+    assert_eq!(ticked, jobs.len(), "one tick box per wire to cut");
+}

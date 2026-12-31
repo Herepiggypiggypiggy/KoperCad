@@ -200,6 +200,33 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_1speed"
+title = "Crab travel, power, one speed: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '1speed'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_1speed.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "pwr_2speed_travel"
 title = "Crab travel, power, two speeds"
 function = "V{unit}CRB"
@@ -303,6 +330,33 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_2speed_travel"
+title = "Crab travel, power, two speeds: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == '2speed'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_2speed_travel.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "pwr_vfd"
 title = "Crab travel, frequency drive, power"
 function = "V{unit}CRB"
@@ -391,6 +445,26 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_vfd"
+title = "Crab travel, frequency drive, power: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qdt", tag = "Q", symbol = "breaker_trip_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_vfd.Qd"},
+]
+wires = [
+ ["rail:CO", "Qdt.97", ""],
+ ["Qdt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "motor"
 title = "Crab travel, motor {n}, brake and temperature"
 function = "V{unit}CRB"
@@ -469,6 +543,26 @@ terminals = []
 cables = []
 
 [[module.page]]
+id = "sense_ptc_relay"
+title = "Crab travel, temperature monitoring: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind != 'vfd'"]
+repeat = "per_unit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "ptc_relay_vfd"
 title = "Crab travel, temperature monitoring"
 function = "V{unit}CRB"
@@ -492,6 +586,26 @@ wires = [
 ips = []
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ptc_relay_vfd"
+title = "Crab travel, temperature monitoring: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay_vfd.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 
 [[module.page]]
 id = "ctl_1speed"
@@ -700,6 +814,29 @@ ips = [
 ]
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ctl_vfd"
+title = "Crab travel, frequency drive, control: motion and trip contacts"
+function = "V{unit}CRB"
+location = "+A{crane}{upanel}"
+kind = "circuit"
+when = ["drive.crab.kind == 'vfd'"]
+repeat = "per_unit,per_drive:crab"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kd1m", tag = "K", symbol = "relay_contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd1"},
+ {id = "Kd2m", tag = "K", symbol = "relay_contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd2"},
+]
+wires = [
+ ["rail:CO", "Kd1m.1", ""],
+ ["Kd1m.2", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kd2m.1", ""],
+ ["Kd2m.2", "ip:BUS_MOVING", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+]
 
 [[module.page]]
 id = "limits"

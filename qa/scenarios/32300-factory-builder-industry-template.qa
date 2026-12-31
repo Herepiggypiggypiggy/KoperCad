@@ -1,0 +1,38 @@
+@title Factory builder: an industry template is a working site
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+shot menu
+scroll 270 450 -4000
+wait 10
+shot lower
+click_text "Recycling plant"
+wait 30
+click_text "Use this"
+wait 30
+expect "4 areas"
+shot site
+click_text "Network"
+wait 10
+shot network
+click_text "Power"
+wait 10
+shot power
+click_text "Everything"
+wait 10
+click_text "Site report"
+wait 10
+expect "Site demand"
+click_text "Throughput"
+wait 20
+expect "Delivered in"
+shot throughput
+check_layout

@@ -1,6 +1,7 @@
 @title Lesson walk: your-project-file, keeping the lesson through a read-only open
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
+@auto_next
 fresh
 wait 30
 key ctrl+k

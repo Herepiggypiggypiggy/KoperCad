@@ -569,11 +569,12 @@ pub struct BeltIds {
     pub feedback_address: Option<String>,
 }
 
-/// One beam sensor: sensor `n` (counted from 1) is `FLD-B{n}`.
+/// One beam sensor: sensor `n` (counted from 1) is `FLD-B{n}` and its relay is `-K{50+n}`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SensorIds {
     pub number: usize,
     pub tag: String,
+    pub relay: String,
     pub address: String,
     pub x_m: f64,
 }
@@ -606,6 +607,7 @@ impl FlowEl {
             .map(|(i, (x, address, _))| SensorIds {
                 number: i + 1,
                 tag: format!("FLD-B{}", i + 1),
+                relay: format!("-K{}", 51 + i),
                 address: address.clone(),
                 x_m: *x,
             })
@@ -1054,5 +1056,6 @@ mod tests {
             ("FLD-B1", "FLD-B2")
         );
         assert_eq!(sensors[1].address, "%IX0.1");
+        assert_eq!(sensors[1].relay, "-K52");
     }
 }

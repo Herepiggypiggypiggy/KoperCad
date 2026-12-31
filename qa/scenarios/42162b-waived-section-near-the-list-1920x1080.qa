@@ -1,0 +1,20 @@
+@title Issues panel: after a waive the Waived section sits under the list and its reason wraps (1920x1080)
+@area Issues
+@sizes 1920x1080
+# Guard for walk RW-122: "Waived (1)" sat about 600 px below an empty list and the reason was cut to "Quote still o...".
+open_starter_example
+wait 20
+click_anchor issue.pill
+wait 12
+click 120 240 right
+wait 8
+click_text "Waive with a reason…"
+wait 8
+click_anchor_type issues.waive_reason "Quote still open with the supplier, this is a long reason that has to wrap under the Restore button"
+wait 8
+click_anchor issues.waive
+wait 25
+click_text "Waived (1)"
+wait 8
+shot waived-open
+expect "Quote still open"

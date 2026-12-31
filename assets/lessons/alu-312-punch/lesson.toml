@@ -113,8 +113,8 @@ When the work is done the person who did it presses Fixed. Fixed is not closed: 
 text_nl = """
 Als het werk klaar is drukt degene die het deed op Fixed. Fixed is niet gesloten: het punt wacht tot iemand kijkt. Kwam het punt van een afgekeurde controle, dan wordt die controle weer open en moet ze opnieuw goedgekeurd worden.
 """
-how = ["Click {ui:commissioning.resolve} on your item."]
-how_nl = ["Klik op {ui:commissioning.resolve} bij je punt."]
+how = ["On your item click the {ui:commissioning.resolve}. It says Fixed now."]
+how_nl = ["Klik bij je punt op de {ui:commissioning.resolve}. Daar staat nu Fixed."]
 point = { ui = "commissioning.resolve" }
 expect = { clicked = "commissioning.resolve" }
 solve = [ { ui_click = "commissioning.resolve" } ]
@@ -129,8 +129,8 @@ A second pair of eyes presses Verified. Verifying is signed, so a pad opens unde
 text_nl = """
 Een tweede paar ogen drukt op Verified. Controleren wordt ondertekend, dus onder het punt opent een vlak in plaats van dat het meteen sluit.
 """
-how = ["Click {ui:commissioning.resolve} again, now on Verified."]
-how_nl = ["Klik nogmaals op {ui:commissioning.resolve}, nu bij Verified."]
+how = ["On the same item click the {ui:commissioning.resolve} again. It now says Verified."]
+how_nl = ["Klik bij hetzelfde punt nogmaals op de {ui:commissioning.resolve}. Daar staat nu Verified."]
 point = { ui = "commissioning.resolve" }
 expect = { clicked = "commissioning.resolve" }
 solve = [ { ui_click = "commissioning.resolve" } ]
@@ -168,10 +168,10 @@ id = "photos"
 title = "Photos and a list for the cabinet"
 title_nl = "Foto's en een lijst voor bij de kast"
 text = """
-Add photo under an item attaches pictures of the issue; they travel inside the field results file. In the By menu, Write punch list PDF writes only the open items, to carry round the cabinet with a pen.
+Add photo under an item attaches pictures of the issue; they travel inside the field results file. In the By menu (its button reads Your name until you type a name), Write punch list PDF writes only the open items, to carry round the cabinet with a pen.
 """
 text_nl = """
-Add photo onder een punt voegt foto's van het probleem toe; ze reizen mee in het veldresultatenbestand. In het menu By schrijft Write punch list PDF alleen de open punten, om met een pen rond de kast te dragen.
+Add photo onder een punt voegt foto's van het probleem toe; ze reizen mee in het veldresultatenbestand. In het menu By (de knop heet Your name tot je een naam typt) schrijft Write punch list PDF alleen de open punten, om met een pen rond de kast te dragen.
 """
 point = { ui = "commissioning.photo" }
 

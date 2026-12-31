@@ -54,3 +54,9 @@ B16 on 2.5 mm² with Ze = 0.35 ohm (`novo-checks/tests/earth_fault.rs`): 20 m gi
   nearer the supply trips no faster than the far one.
 - RDC-DD (EV charging) has no device data yet.
 - Lighting is recognised from lamp symbols; installation symbols (C6) are not drawn yet.
+
+## Circuits drawn over several sheets
+The walk from a device carries on wherever a line potential it defines is drawn again (potential feed symbols), so
+a group RCD on the supply sheet covers the breakers on the circuit sheets. It never returns to the potentials the
+device itself is fed from. Neutral, earth, DC and potentials of 50 V or less are not followed, and a breaker whose
+protective symbol sits on such a potential is not judged.

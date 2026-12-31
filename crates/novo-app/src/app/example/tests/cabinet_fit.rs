@@ -31,8 +31,8 @@ fn builders() -> Vec<(&'static str, Build)> {
 
 #[test]
 fn every_example_cabinet_fits_its_contents() {
-    let mut bad = Vec::new();
-    for (name, build) in builders() {
+    let bad = std::sync::Mutex::new(Vec::new());
+    crate::app::test_support::for_each_side_by_side(&builders(), |&(name, build)| {
         let mut doc = Document::default();
         build(&mut doc).unwrap();
         let p = doc.project();
@@ -64,10 +64,12 @@ fn every_example_cabinet_fits_its_contents() {
             let too_empty =
                 !small_on_purpose && (r.device_fill < MIN_DEVICE_FILL || r.occupied < MIN_OCCUPIED);
             if r.defects() > 0 || r.overlong_rails > 0 || too_empty || r.occupied > MAX_OCCUPIED {
-                bad.push(line);
+                bad.lock().unwrap().push(line);
             }
         }
-    }
+    });
+    let mut bad = bad.into_inner().unwrap();
+    bad.sort();
     assert!(
         bad.is_empty(),
         "cabinets that do not fit:\n{}",

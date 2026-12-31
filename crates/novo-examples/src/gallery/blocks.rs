@@ -48,7 +48,8 @@ pub fn supply_page(
     plant: &str,
     x0: novo_core::DeviceId,
     mm2: f64,
-) -> ModelResult<()> {
+    protection_a: Option<f64>,
+) -> ModelResult<Vec<(String, String)>> {
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -127,7 +128,23 @@ pub fn supply_page(
         12.0,
         "Incoming supply cable",
     )?;
-    Ok(())
+    // With the switch rating known, the terminals are the block that holds the cable and the
+    // current; a cable no block holds lands on the switch (the strip is marked `direct`).
+    let mut blocks = Vec::new();
+    if let Some(size) = protection_a.and_then(|a| novo_parts::pick_terminal(mm2, Some(a))) {
+        for (name, kind) in [
+            ("L1", novo_core::TerminalKind::Feedthrough),
+            ("L2", novo_core::TerminalKind::Feedthrough),
+            ("L3", novo_core::TerminalKind::Feedthrough),
+            ("N", novo_core::TerminalKind::Neutral),
+            ("PE", novo_core::TerminalKind::ProtectiveEarth),
+        ] {
+            if let Some(order) = size.order_number(kind) {
+                blocks.push((name.to_owned(), order.to_owned()));
+            }
+        }
+    }
+    Ok(blocks)
 }
 
 /// What a direct-on-line feeder needs to know.
@@ -142,6 +159,9 @@ pub struct Dol<'a> {
     pub cable_m: f64,
     /// Cross-section of the power wires and the motor cable cores, mm2.
     pub mm2: f64,
+    /// The page and left edge of the start release rung; without it the feeder has no start
+    /// button of its own and the selector alone runs it.
+    pub release: Option<(novo_core::PageId, f64)>,
 }
 
 /// A direct-on-line feeder in a column: motor protection breaker `Q{n}`,
@@ -210,15 +230,45 @@ pub fn dol_feeder(
         f.cable_m,
         &format!("{} motor cable 4G{}", f.what, f.mm2),
     )?;
-    // The control rung beside the column: the run selector in series with the contactor coil.
+    let breaker = format!("{cab}-Q{n_}");
+    let selector = format!("{cab}-S{n_}");
+    let contactor = format!("{cab}-K{n_}");
+    let start = format!("{cab}-S{}", 100 + n_);
+    let ready = format!("{cab}-K{n_}8");
+    // The start release relay, on its own page: fed through the protection breaker's make contact,
+    // it comes in only while the start button is up (its break contact) and then holds itself. A
+    // trip or a lost supply drops it, so a button kept pressed or stuck starts nothing.
+    if let Some((page, at)) = f.release {
+        let home = kit.page;
+        kit.on(page);
+        let mut col = kit.rung(p.p24, at);
+        kit.series(&mut col, "iec/contacts/no", &breaker);
+        kit.either(
+            &mut col,
+            "iec/contacts/nc",
+            &start,
+            "iec/contacts/no",
+            &ready,
+        );
+        kit.series(&mut col, "iec/coils/relay", &ready);
+        kit.describe(&ready, &format!("{} start button released", f.what));
+        kit.close(&col, p.p0);
+        kit.on(home);
+    }
+    // The control rung beside the column: the run selector, the start button (held by the
+    // contactor) and the coil. After a trip or a lost supply the contactor is out and waits for a
+    // new start.
     let mut col = kit.rung(p.p24, x + 40.0);
-    kit.series(
-        &mut col,
-        "iec/operators/selector_no",
-        &format!("{cab}-S{n_}"),
-    );
-    kit.describe(&format!("{cab}-S{n_}"), &format!("{} run", f.what));
-    kit.series(&mut col, "iec/coils/contactor", &format!("{cab}-K{n_}"));
+    if f.release.is_some() {
+        kit.series(&mut col, "iec/contacts/no", &ready);
+    } else {
+        kit.series(&mut col, "iec/contacts/no", &breaker);
+    }
+    kit.series(&mut col, "iec/operators/selector_no", &selector);
+    kit.describe(&selector, &format!("{} run", f.what));
+    kit.hold(&mut col, "iec/operators/pushbutton_no", &start, &contactor);
+    kit.describe(&start, &format!("{} start", f.what));
+    kit.series(&mut col, "iec/coils/contactor", &contactor);
     kit.close(&col, p.p0);
     Ok(())
 }
@@ -239,7 +289,7 @@ pub const SWITCH_63: Article = Article {
 };
 pub const MCB2: Article = Article {
     order: "MCB-2P-C6",
-    description: "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+    description: "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
     size: (36.0, 90.0, 70.0),
     loss_w: 3.0,
     props: &[("rated_current_a", 6.0), ("poles", 2.0)],
@@ -271,6 +321,7 @@ pub const CONTACTOR_9: Article = Article {
     size: (45.0, 85.0, 93.0),
     loss_w: 2.5,
     props: &[
+        ("coil_voltage_v", 24.0),
         ("ac3_current_a", 9.0),
         ("rated_power_kw", 4.0),
         ("poles", 3.0),
@@ -295,14 +346,14 @@ pub const RELAY: Article = Article {
     description: "Interface relay 1 changeover, 24 V DC coil",
     size: (15.0, 78.0, 70.0),
     loss_w: 0.5,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const TIMER: Article = Article {
     order: "TIMER-ON-24VDC",
     description: "Timing relay, on-delay 0.1 to 30 s, 24 V DC",
     size: (22.0, 78.0, 70.0),
     loss_w: 1.0,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const ESTOP: Article = Article {
     order: "ESTOP-22MM-2NC",
@@ -478,7 +529,7 @@ pub const SAFETY_RELAY: Article = Article {
     description: "Emergency stop relay, 24 V DC, 3 safety contacts, manual reset",
     size: (22.5, 100.0, 120.0),
     loss_w: 1.5,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const KEYSWITCH: Article = Article {
     order: "KEYSWITCH-22MM-2POS",
@@ -513,5 +564,27 @@ pub const VALVE: Article = Article {
     description: "Solenoid valve 2/2 way, 24 V DC",
     size: (40.0, 60.0, 70.0),
     loss_w: 0.0,
-    props: &[],
+    props: &[("voltage_v", 24.0)],
 };
+
+#[cfg(test)]
+mod coil_tests {
+    use super::*;
+
+    /// A meter across a coil reads V²/P from the rated voltage. An article that names 24 V only
+    /// in its text was read at 230 V where a PLC output feeds it: 17.6 kΩ for a small contactor
+    /// (walk PC2-197).
+    #[test]
+    fn every_24_v_coil_article_states_its_voltage_as_data() {
+        for a in [CONTACTOR_9, RELAY, TIMER, SAFETY_RELAY, VALVE] {
+            assert!(a.description.contains("24 V DC"), "{}", a.order);
+            assert!(
+                a.props
+                    .iter()
+                    .any(|(k, v)| (*k == "coil_voltage_v" || *k == "voltage_v") && *v == 24.0),
+                "{}",
+                a.order
+            );
+        }
+    }
+}

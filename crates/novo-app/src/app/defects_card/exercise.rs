@@ -13,7 +13,7 @@ use super::DefectsLive;
 
 /// The extension of an exercise file.
 pub(in crate::app) const EXTENSION: &str = "kcfaults";
-const VERSION: u32 = 1;
+pub(super) const VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(in crate::app) struct Exercise {
@@ -33,6 +33,10 @@ pub(super) struct Running {
     pub brief: String,
     /// Names typed that were not faulty.
     pub wrong: u32,
+    /// A practice fault, which is scored on how it was searched: how many faults it planted.
+    pub practice: Option<usize>,
+    /// Meter readings taken while it was unsolved.
+    pub readings: usize,
 }
 
 impl DefectsLive {
@@ -81,6 +85,8 @@ impl DefectsLive {
             name: exercise.name,
             brief: exercise.brief,
             wrong: 0,
+            practice: None,
+            readings: 0,
         });
         self.bump();
         Ok(())

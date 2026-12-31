@@ -15,6 +15,9 @@ use novo_parts::{MacroLibrary, ParamDraft, ParamKind, param_drafts, validate_par
 
 use crate::app::{Level, NovoApp};
 
+/// The narrowest the editor can be and still show a parameter on one line.
+const WIDE_GRID: f32 = 560.0;
+
 /// State of the macro editor window.
 #[derive(Default)]
 pub(crate) struct MacroEditor {
@@ -172,7 +175,7 @@ impl NovoApp {
         let mut remove: Option<usize> = None;
         let mut add = false;
         let mut revert = false;
-        let window = crate::app::panel::dialog(ctx, "Edit macro parameters", [560.0, 0.0])
+        let window = crate::app::panel::dialog(ctx, "Edit macro parameters", [640.0, 0.0])
             .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_editor")))
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -210,21 +213,38 @@ impl NovoApp {
                     ui.weak("This macro has no parameters.");
                 }
                 let read_only = ed.read_only;
+                // Five columns need more room than a docked pane has, and a squeezed name box
+                // cut "power" to "powe": a narrow pane lists each parameter's fields down.
+                let narrow = ui.available_width() < WIDE_GRID;
+                let columns = if narrow { 2 } else { 5 };
                 egui::Grid::new("macro_editor_grid")
-                    .num_columns(5)
+                    .num_columns(columns)
                     .spacing([8.0, 6.0])
                     .show(ui, |ui| {
-                        if !ed.drafts.is_empty() {
+                        if !narrow && !ed.drafts.is_empty() {
                             for h in ["Name", "Type", "Default", "Description", ""] {
                                 ui.weak(h);
                             }
                             ui.end_row();
                         }
                         for (i, d) in ed.drafts.iter_mut().enumerate() {
+                            let field = |ui: &mut egui::Ui, label: &str| {
+                                if narrow {
+                                    ui.weak(label);
+                                }
+                            };
+                            let end = |ui: &mut egui::Ui| {
+                                if narrow {
+                                    ui.end_row();
+                                }
+                            };
+                            field(ui, "Name");
                             ui.add_enabled(
                                 !read_only,
                                 egui::TextEdit::singleline(&mut d.name).desired_width(110.0),
                             );
+                            end(ui);
+                            field(ui, "Type");
                             let mut kind = d.kind;
                             ui.add_enabled_ui(!read_only, |ui| {
                                 let kinds: Vec<(ParamKind, &str)> =
@@ -234,6 +254,8 @@ impl NovoApp {
                             if kind != d.kind {
                                 d.set_kind(kind);
                             }
+                            end(ui);
+                            field(ui, "Default");
                             if d.kind == ParamKind::Switch {
                                 let mut on = d.default == "yes";
                                 if ui.add_enabled(!read_only, egui::Checkbox::new(&mut on, "")).changed() {
@@ -245,10 +267,14 @@ impl NovoApp {
                                     egui::TextEdit::singleline(&mut d.default).desired_width(80.0),
                                 );
                             }
+                            end(ui);
+                            field(ui, "Description");
                             ui.add_enabled(
                                 !read_only,
                                 egui::TextEdit::singleline(&mut d.description).desired_width(160.0),
                             );
+                            end(ui);
+                            field(ui, "");
                             if ui
                                 .add_enabled(!read_only, egui::Button::new("Remove"))
                                 .clicked()

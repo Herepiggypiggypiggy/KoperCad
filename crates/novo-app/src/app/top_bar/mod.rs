@@ -125,18 +125,16 @@ impl NovoApp {
             let response = tile(ui, icon, Some(name), enabled);
             response
                 .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, name));
-            let keys = action
-                .shortcut()
-                .map(|s| ui.ctx().format_shortcut(&s))
-                .unwrap_or_default();
-            let response = if enabled {
-                response.on_hover_text(format!("{name} ({keys})"))
+            let command = if matches!(action, Action::Undo) {
+                "edit.undo"
             } else {
-                response.on_hover_text(format!(
-                    "{name} ({keys}): nothing to {} yet",
-                    name.to_lowercase()
-                ))
+                "edit.redo"
             };
+            let mut tip = crate::app::tips::rich(&self.wb.keymap, name, command);
+            if !enabled {
+                tip = tip.note(format!("Nothing to {} yet", name.to_lowercase()));
+            }
+            let response = tip.show(response);
             // Lessons point at Undo and Redo by the ids the rail used to carry.
             let anchor = if matches!(action, Action::Undo) {
                 "dock.undo"

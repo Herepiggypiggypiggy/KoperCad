@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Preview an EMC fix (emc-fix-it)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa emc-fix-it`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -75,6 +76,9 @@ wait 10
 wait 12
 shot 08-after-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 9 back
 expect "Back to the drawing"
 shot 09-back-card

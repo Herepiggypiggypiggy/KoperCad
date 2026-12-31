@@ -71,7 +71,7 @@ pub(crate) fn query_command(
     let report = novo_reports::ReportOutput {
         report: "query".into(),
         title,
-        revision: project.revision(),
+        revision: project.edit_count(),
         sections: vec![section],
     };
     if let Some(path) = &args.output {

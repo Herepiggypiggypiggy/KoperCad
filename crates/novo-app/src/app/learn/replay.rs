@@ -21,6 +21,8 @@ thread_local! {
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
+    static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -32,6 +34,11 @@ thread_local! {
 fn is_click_only(why: &str) -> bool {
     why.contains("no script clicks panel buttons")
         || why.contains("opens a window; no script clicks")
+}
+
+thread_local! {
+    static DO_IT_FOR_ME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DIFM_STOPS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 fn id_of_run(app: &crate::app::NovoApp) -> String {
@@ -445,6 +452,10 @@ impl Drive {
                 })
                 .unwrap_or_default();
             for skipped in passed {
+                // Ticked and moved on before anything was done on it.
+                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                    HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
+                }
                 let outcome = if skipped.expect.is_some() {
                     Outcome::Unverified
                 } else {
@@ -473,8 +484,72 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // A gate step asks whether something still holds, so it may open ticked. Any other
+            // step that does has nothing for the learner to do.
+            if !matches!(step.expect, Some(Check::Gate(_)))
+                && self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.held_on_open())
+            {
+                HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
+            // "Do it for me" instead of playing the step, where the card offers it.
+            if DO_IT_FOR_ME.with(std::cell::Cell::get)
+                && step.expect.is_some()
+                && !step.solve.is_empty()
+                && step.manual.is_none()
+                && let Some(run) = self.app.learn.run.as_ref()
+                && run.step().is_some_and(|s| s.id == step.id)
+                && run.phase() != Phase::Ticked
+            {
+                let ctx = self.ctx.clone();
+                self.app.learn_skip(&ctx);
+                self.frame();
+                self.frame();
+                // The pointer's steps take a while.
+                for _ in 0..600 {
+                    if !self.app.learn_hand_busy() {
+                        break;
+                    }
+                    self.frame();
+                }
+                self.frame();
+                self.frame();
+                let done = self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.is_done(&step.id));
+                if done {
+                    // Ticked a frame later: move on as the card does.
+                    if let Some(run) = self.app.learn.run.as_mut()
+                        && run.step().is_some_and(|s| s.id == step.id)
+                    {
+                        run.advance();
+                    }
+                    out.push((step.id.clone(), Outcome::Reading));
+                    continue;
+                }
+                assert!(
+                    self.app
+                        .learn
+                        .run
+                        .as_ref()
+                        .and_then(|r| r.step())
+                        .is_some_and(|s| s.id == step.id),
+                    "{id}/{}: \"Do it for me\" moved on without doing the step",
+                    step.id
+                );
+                // Stopped at the step: play it the other way, so the steps after it are judged.
+                DIFM_STOPS.with(|m| m.borrow_mut().push(format!("{id}/{}", step.id)));
+                self.app.learn.stuck_on = None;
+            }
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
@@ -940,6 +1015,13 @@ fn replay_alone_shard(shard: usize) {
          add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
         misses.join("\n")
     );
+    let held = HELD_ON_OPEN.with(|h| h.borrow().clone());
+    assert!(
+        held.is_empty(),
+        "steps already done as they open (make the check ask for the change, or turn the step \
+         into a reading step):\n{}",
+        held.join("\n")
+    );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
         wrong.is_empty(),
@@ -953,6 +1035,155 @@ fn replay_alone_shard(shard: usize) {
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
 const SHARDS: usize = 8;
+
+/// The steps "Do it for me" is known to stop at, unable to do them. The list may only get shorter:
+/// a new one fails, and so does a line whose step is now done.
+const KNOWN_STOPS: &str = include_str!("../../../../../assets/lessons/do-it-for-me-stops.txt");
+
+/// Presses "Do it for me" on every step that offers it, each lesson on a fresh app.
+fn do_it_for_me_shard(shard: usize) {
+    DO_IT_FOR_ME.with(|f| f.set(true));
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let entries = &d.app.learn.catalog.entries;
+    let all: Vec<String> = entries.iter().map(|e| e.lesson.id.clone()).collect();
+    let ids = shard_of(&all, shard);
+    for line in KNOWN_STOPS.lines() {
+        let id = line.split_once('/').map_or(line, |(id, _)| id);
+        assert!(all.iter().any(|i| i == id), "`{line}` names no lesson");
+    }
+    let mut skipped = std::collections::BTreeSet::new();
+    for id in &ids {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        d.replay_lesson(id);
+        skipped.extend(DIFM_STOPS.with(|m| m.take()));
+    }
+    let known: std::collections::BTreeSet<String> = KNOWN_STOPS
+        .lines()
+        .filter(|l| {
+            l.split_once('/')
+                .is_some_and(|(id, _)| ids.iter().any(|i| i == id))
+        })
+        .map(str::to_owned)
+        .collect();
+    let new: Vec<_> = skipped.difference(&known).cloned().collect();
+    let done: Vec<_> = known.difference(&skipped).cloned().collect();
+    assert!(
+        new.is_empty() && done.is_empty(),
+        "\"Do it for me\" now stops at these steps (make the button do them):\n{}\n\
+         and now does these (take them out of assets/lessons/do-it-for-me-stops.txt):\n{}",
+        new.join("\n"),
+        done.join("\n")
+    );
+}
+
+macro_rules! do_it_for_me_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                do_it_for_me_shard($n);
+            }
+        )+
+    };
+}
+
+do_it_for_me_shards! {
+    do_it_for_me_does_every_step_it_is_offered_on_shard_0 = 0,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_1 = 1,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_2 = 2,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_3 = 3,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_4 = 4,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_5 = 5,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_6 = 6,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_7 = 7,
+}
+
+/// A lesson must not leave a protective device set to a current its part cannot be set to: the
+/// learner would be taught a setting that does not exist. Every lesson that states a rated current
+/// or changes a part is played to its end and the project is checked.
+#[test]
+fn no_lesson_leaves_a_setting_outside_the_part_range() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let mut ids: Vec<String> = std::fs::read_dir(root)
+        .unwrap()
+        .filter_map(|entry| {
+            let dir = entry.unwrap().path();
+            let text = std::fs::read_to_string(dir.join("lesson.toml")).ok()?;
+            (text.contains("rated_current_a") || text.contains("assign_part"))
+                .then(|| dir.file_name().unwrap().to_string_lossy().into_owned())
+        })
+        .collect();
+    ids.sort();
+    assert!(!ids.is_empty());
+    let mut outside = Vec::new();
+    for id in ids {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        // The values the learner is told to type and the replay does not: set them on a copy of
+        // the finished project, the way the Inspector would.
+        let typed: Vec<(String, f64)> = d
+            .app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .find(|e| e.lesson.id == id)
+            .into_iter()
+            .flat_map(|e| &e.lesson.steps)
+            .filter(|s| s.solve.is_empty())
+            .filter_map(|s| match &s.expect {
+                Some(novo_learn::Check::Field(f)) if f.name == "rated_current_a" => {
+                    Some((f.device.clone(), f.equals.as_ref()?.parse().ok()?))
+                }
+                _ => None,
+            })
+            .collect();
+        d.replay_lesson(&id);
+        let mut project = d.doc().project().clone();
+        let mut judge = |project: &novo_core::Project| {
+            outside.extend(
+                novo_checks::check(project)
+                    .into_iter()
+                    .filter(|p| p.kind == novo_checks::ProblemKind::SettingOutsideRange)
+                    .map(|p| format!("{id}: {}", p.message)),
+            );
+        };
+        judge(&project);
+        for (tag, value) in typed {
+            let Some(device) = project
+                .devices()
+                .find(|d| d.tag.to_string().ends_with(&tag))
+                .map(|d| d.id)
+            else {
+                continue;
+            };
+            project
+                .transact("typed", |tx| {
+                    tx.set_property(
+                        device,
+                        "rated_current_a",
+                        Some(novo_core::Value::Float(value)),
+                    )
+                })
+                .unwrap();
+            judge(&project);
+        }
+    }
+    assert!(
+        outside.is_empty(),
+        "settings outside the part's range:\n{}",
+        outside.join("\n")
+    );
+}
 
 /// The macro folders of two drives, and of two replays by one drive, are different folders that
 /// go away afterwards: a macro an earlier run left behind could make a lesson's save fail.
@@ -1341,4 +1572,47 @@ fn set_wire_is_all_or_nothing_and_both_ops_refuse_what_is_not_there() {
         dev.properties.get("rated_current_a"),
         Some(&novo_core::Value::Float(10.0))
     );
+}
+
+/// "Do it for me" in the window has no frame between two ops: an op that selects a wire an
+/// earlier op of the same step made must still find it, or its delete does nothing.
+#[test]
+fn do_it_for_me_can_delete_a_wire_it_made_in_the_same_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut files = novo_learn::Files::new();
+    files.insert(
+        "tracks.toml".into(),
+        "[[track]]\nid = \"basics\"\ntitle = \"Basics\"\norder = 1\n".into(),
+    );
+    files.insert(
+        "joined/lesson.toml".into(),
+        r#"
+format = 1
+id = "joined"
+version = 1
+title = "Joined"
+summary = "The gate itself."
+track = "basics"
+project = "@blank"
+
+[[step]]
+id = "unjoin"
+title = "Join two facing pins and take the wire away"
+text = "x"
+expect = { count = { kind = "wire", at_least = 9 } }
+solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 80 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 80, y = 64 } }, { set_potential = { feed_at = [80.0, 64.0], page = "1", chip = "L2" } }, { select = "-F1:1~feed:L2" }, { command = "edit.delete" } ]
+"#
+        .into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("joined");
+    d.frame();
+    d.app.learn.settle = None;
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    assert_eq!(project.symbols().count(), 2);
+    assert_eq!(project.wires().count(), 0);
 }

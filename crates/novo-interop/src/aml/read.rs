@@ -82,6 +82,10 @@ pub struct PlantCore {
     pub name: String,
     pub cross_section_mm2: Option<f64>,
     pub shield: bool,
+    /// The number of the wire this core carries.
+    pub wire_number: Option<String>,
+    /// The connection points of that wire.
+    pub ends: Option<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -89,6 +93,9 @@ pub struct PlantCable {
     pub tag: DeviceTag,
     pub description: String,
     pub length_m: Option<f64>,
+    pub manufacturer: String,
+    pub order_number: String,
+    pub properties: BTreeMap<String, Value>,
     pub cores: Vec<PlantCore>,
 }
 
@@ -415,7 +422,7 @@ pub fn read_aml(text: &str) -> Result<Plant, AmlError> {
             r.element(el, &Context::default());
         }
     }
-    let resolved = r.resolve_nets();
+    let carried = r.resolve_nets();
     let mut report = std::mem::take(&mut r.plant.report);
     report.moved("locations and sections", r.plant.structures.len());
     report.moved("devices", r.plant.devices.len());
@@ -429,7 +436,7 @@ pub fn read_aml(text: &str) -> Result<Plant, AmlError> {
     report.moved("nets", r.plant.nets.len());
     report.lost(
         "connection links",
-        r.links.saturating_sub(resolved),
+        r.links.saturating_sub(carried),
         "the file has no drawn symbols for them, so there is nothing to wire on a page",
     );
     report.lost(
@@ -890,25 +897,32 @@ impl Reader {
     }
 
     /// Joins the net points to the symbol pins through the links; returns
-    /// how many links ended on a drawn pin.
+    /// how many links belong to points that reach a drawn pin.
     fn resolve_nets(&mut self) -> usize {
         let mut partner: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
         for (a, b) in &self.link_ends {
             partner.entry(a.as_str()).or_default().push(b.as_str());
             partner.entry(b.as_str()).or_default().push(a.as_str());
         }
-        let mut resolved = 0usize;
+        let mut carried = 0usize;
         let mut nets = Vec::new();
         for (name, points, drawn) in &self.net_points {
             let mut pins: Vec<(usize, usize)> = Vec::new();
             for p in points {
-                for other in partner.get(p.as_str()).into_iter().flatten() {
+                let others = partner.get(p.as_str()).map_or(&[][..], Vec::as_slice);
+                let mut drawn_pin = false;
+                for other in others {
                     if let Some(&pin) = self.pin_ids.get(*other) {
-                        resolved += 1;
+                        drawn_pin = true;
                         if !pins.contains(&pin) {
                             pins.push(pin);
                         }
                     }
+                }
+                // A point is linked to its device pin and to the drawn pin of
+                // it: only one with no drawn pin at all carries nothing over.
+                if drawn_pin {
+                    carried += others.len();
                 }
             }
             if pins.len() >= 2 {
@@ -920,7 +934,7 @@ impl Reader {
             }
         }
         self.plant.nets = nets;
-        resolved
+        carried
     }
 
     fn children(&mut self, node: &Node, ctx: &Context) {
@@ -963,6 +977,10 @@ impl Reader {
                         n
                     }),
                     shield: first(&a, &["Shield"]).is_some_and(|v| v == "true"),
+                    wire_number: first(&a, &["WireNumber"]).map(str::to_string),
+                    ends: first(&a, &["From"])
+                        .zip(first(&a, &["To"]))
+                        .map(|(a, b)| (a.to_string(), b.to_string())),
                 }
             })
             .collect();
@@ -976,6 +994,19 @@ impl Reader {
                 self.bad_numbers += usize::from(n.is_none());
                 n
             }),
+            manufacturer: first(attrs, &["Manufacturer"])
+                .unwrap_or_default()
+                .to_string(),
+            order_number: first(attrs, &["OrderNumber"])
+                .unwrap_or_default()
+                .to_string(),
+            properties: attrs
+                .iter()
+                .filter_map(|(k, (v, ty))| {
+                    let key = k.strip_prefix("Properties.")?;
+                    Some((key.to_string(), value_of(v, ty)))
+                })
+                .collect(),
             cores,
         });
     }

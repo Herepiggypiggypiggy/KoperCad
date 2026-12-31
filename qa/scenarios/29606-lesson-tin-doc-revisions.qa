@@ -22,6 +22,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 02-issue-a-after
 check_layout
 note step 3 issue-a-fill
@@ -30,7 +31,6 @@ shot 03-issue-a-fill-card
 wait 12
 shot 03-issue-a-fill-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 line
@@ -53,6 +53,8 @@ wait 6
 wait 12
 shot 05-unlock-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 change
 expect "Add a pilot lamp"
 shot 06-change-card
@@ -69,6 +71,8 @@ wait 6
 wait 12
 shot 06-change-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 changes
 expect "Show the changes on the drawing"
 shot 07-changes-card
@@ -81,6 +85,8 @@ wait 6
 wait 12
 shot 07-changes-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 compare
 expect "Compare two states"
 shot 08-compare-card
@@ -93,6 +99,8 @@ wait 6
 wait 12
 shot 08-compare-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 issue-b
 expect "Issue revision B"
 shot 09-issue-b-card
@@ -100,6 +108,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 09-issue-b-after
 check_layout
 note step 10 issue-b-fill
@@ -108,7 +117,6 @@ shot 10-issue-b-fill-card
 wait 12
 shot 10-issue-b-fill-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 11 done

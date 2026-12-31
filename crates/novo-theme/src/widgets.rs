@@ -499,7 +499,8 @@ pub fn tabs_with_rects(ui: &mut Ui, current: &mut usize, labels: &[&str]) -> (bo
     let count = labels.len() as f32;
     let spare = ui.available_width() - text_width - 2.0 * count - space::XS * (count - 1.0);
     let pad = (spare / (2.0 * count)).clamp(2.0, space::M);
-    ui.horizontal(|ui| {
+    // Tabs that still do not fit go on a next row rather than past the edge.
+    ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = space::XS;
         for (i, label) in labels.iter().enumerate() {
             let is_current = *current == i;
@@ -547,7 +548,11 @@ pub fn tabs_with_rects(ui: &mut Ui, current: &mut usize, labels: &[&str]) -> (bo
             }
         }
     });
-    let y = start.y + height - 0.5;
+    let bottom = rects
+        .iter()
+        .map(|r| r.bottom())
+        .fold(start.y + height, f32::max);
+    let y = bottom - 0.5;
     ui.painter().hline(
         ui.max_rect().x_range(),
         y,
@@ -1298,5 +1303,45 @@ mod tests {
         });
         output.textures_delta.clear();
         assert_eq!(current, 1);
+    }
+}
+
+#[cfg(test)]
+mod tab_wrap_tests {
+    use super::tabs_with_rects;
+
+    #[test]
+    fn tabs_wider_than_the_panel_go_on_a_second_row() {
+        let ctx = egui::Context::default();
+        crate::style::apply(&ctx);
+        let labels = [
+            "Circuits",
+            "Motor starters",
+            "Panel SCCR",
+            "Busbar impedance",
+            "Mechanical",
+            "Busbar heat",
+            "Assembly heat",
+            "Energy",
+        ];
+        let mut rects = Vec::new();
+        let mut width = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(360.0, 400.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                width = ui.max_rect().right();
+                rects = tabs_with_rects(ui, &mut 0, &labels).1;
+            });
+            out.textures_delta.clear();
+        }
+        assert_eq!(rects.len(), labels.len());
+        assert!(rects.iter().all(|r| r.right() <= width + 0.5), "{rects:?}");
+        assert!(rects.last().unwrap().top() > rects[0].top(), "{rects:?}");
     }
 }

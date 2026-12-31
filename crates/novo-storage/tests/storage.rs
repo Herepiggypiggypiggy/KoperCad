@@ -801,7 +801,7 @@ fn issue(doc: &mut Document, index: &str) -> (RevisionId, ChangeSet) {
         .execute(Command::IssueRevision {
             index: index.into(),
             date: "2026-10-15".into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: String::new(),
             note: String::new(),
         })
@@ -963,4 +963,29 @@ fn save_as_onto_a_damaged_project_or_another_database_does_not_replace_it() {
     let empty = dir.path().join("empty.novo");
     std::fs::write(&empty, "").unwrap();
     ProjectFile::create(&empty, doc.project()).unwrap();
+}
+
+#[test]
+fn a_held_file_is_read_as_last_saved() {
+    let (_dir, path) = temp();
+    let mut doc = Document::new(Project::default());
+    build_starter(&mut doc);
+    let mut held = ProjectFile::create(&path, &Project::default()).unwrap();
+    held.save(doc.project()).unwrap();
+    assert!(matches!(
+        ProjectFile::read(&path),
+        Err(StorageError::Locked(_))
+    ));
+    let read = ProjectFile::read_held(&path).unwrap();
+    assert_eq!(read.path(), path);
+    assert_same(&read.load().unwrap(), doc.project());
+
+    // A save under way: the journal's header says the file is being changed.
+    let journal = path.with_file_name("motor starter.novo-journal");
+    held.close().unwrap();
+    std::fs::write(&journal, [0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7]).unwrap();
+    assert!(matches!(
+        ProjectFile::read_held(&path),
+        Err(StorageError::Locked(_))
+    ));
 }

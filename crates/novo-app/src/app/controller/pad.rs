@@ -934,7 +934,7 @@ pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
                         }
                         ui.label("→");
                         combo(ui, "control", &mut a.control, &axis_controls);
-                        if ui.small_button("✕").on_hover_text("Remove").clicked() {
+                        if ui.small_button("×").on_hover_text("Remove").clicked() {
                             remove = Some(i);
                         }
                     });
@@ -1059,7 +1059,7 @@ pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
                             },
                             if down { "●" } else { "○" },
                         );
-                        if ui.small_button("✕").on_hover_text("Remove").clicked() {
+                        if ui.small_button("×").on_hover_text("Remove").clicked() {
                             remove = Some(i);
                         }
                     });

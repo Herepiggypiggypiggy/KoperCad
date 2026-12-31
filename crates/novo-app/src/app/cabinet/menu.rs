@@ -46,7 +46,7 @@ impl PlateMenu {
     }
 }
 
-/// `(label with key, command id)` rows for a target, `None` for a separator.
+/// `(label, command id)` rows for a target, `None` for a separator.
 pub(in crate::app) fn rows(
     face: Face,
     target: Target,
@@ -54,30 +54,30 @@ pub(in crate::app) fn rows(
     if face == Face::View3d {
         return match target {
             Target::Device(_) => vec![
-                Some(("Rotate   R", "edit.rotate")),
-                Some(("Duplicate   Ctrl+D", "view.3d_duplicate")),
-                Some(("Take off the plate   Del", "edit.delete")),
+                Some(("Rotate", "edit.rotate")),
+                Some(("Duplicate", "view.3d_duplicate")),
+                Some(("Take off the plate", "edit.delete")),
                 None,
                 Some(("Measure distance", "view.3d_measure")),
-                Some(("Hide   Ctrl+H", "view.3d_hide")),
-                Some(("Isolate   Ctrl+I", "view.3d_isolate")),
-                Some(("Zoom to selection   F", "view.fit")),
+                Some(("Hide", "view.3d_hide")),
+                Some(("Isolate", "view.3d_isolate")),
+                Some(("Zoom to selection", "view.fit")),
                 None,
                 Some(("Show in Cabinet", "nav.show_cabinet")),
                 Some(("Show in schematic", "nav.show_schematic")),
             ],
             Target::Rail(_) => vec![
-                Some(("Delete   Del", "edit.delete")),
+                Some(("Delete", "edit.delete")),
                 None,
-                Some(("Hide   Ctrl+H", "view.3d_hide")),
-                Some(("Isolate   Ctrl+I", "view.3d_isolate")),
+                Some(("Hide", "view.3d_hide")),
+                Some(("Isolate", "view.3d_isolate")),
                 None,
-                Some(("Rails and ducts…   Ctrl+Shift+R", "cabinet.rails")),
+                Some(("Rails and ducts…", "cabinet.rails")),
             ],
             Target::Plate => vec![
                 Some(("Place a device…", "view.3d_place")),
                 None,
-                Some(("Zoom to fit   F", "view.fit")),
+                Some(("Zoom to fit", "view.fit")),
                 Some(("Isometric", "view.iso")),
                 Some(("Front", "view.front")),
                 Some(("Top", "view.top")),
@@ -87,7 +87,7 @@ pub(in crate::app) fn rows(
                 Some(("Select all devices", "view.3d_select_devices")),
                 Some(("Select all rails", "view.3d_select_rails")),
                 Some(("Select all ducts", "view.3d_select_ducts")),
-                Some(("Show all hidden   Ctrl+Shift+H", "view.3d_show_all")),
+                Some(("Show all hidden", "view.3d_show_all")),
                 None,
                 Some(("Door open or closed", "view.3d_door")),
                 Some(("Enclosure on or off", "view.3d_shell")),
@@ -106,16 +106,16 @@ pub(in crate::app) fn rows(
     }
     match target {
         Target::Device(_) => vec![
-            Some(("Rotate   R", "edit.rotate")),
-            Some(("Take off the plate   Del", "edit.delete")),
+            Some(("Rotate", "edit.rotate")),
+            Some(("Take off the plate", "edit.delete")),
             None,
             Some(("Show in 3D", "nav.show_3d")),
             Some(("Show in schematic", "nav.show_schematic")),
         ],
         Target::Rail(_) => vec![
-            Some(("Delete   Del", "edit.delete")),
+            Some(("Delete", "edit.delete")),
             None,
-            Some(("Rails and ducts…   Ctrl+Shift+R", "cabinet.rails")),
+            Some(("Rails and ducts…", "cabinet.rails")),
         ],
         Target::Plate => vec![
             Some(("Place all", "cabinet.place-all")),
@@ -127,7 +127,7 @@ pub(in crate::app) fn rows(
             Some(("Autogroup by wiring and heat", "cabinet.arrange_group_both")),
             Some(("Close up gaps", "cabinet.arrange_tight")),
             Some(("Even gaps", "cabinet.arrange_even")),
-            Some(("Rails and ducts…   Ctrl+Shift+R", "cabinet.rails")),
+            Some(("Rails and ducts…", "cabinet.rails")),
             Some(("Auto rails", "cabinet.arrange_rails")),
             Some(("Auto ducts", "cabinet.arrange_ducts")),
             Some(("Route all wires", "cabinet.routes")),
@@ -137,11 +137,25 @@ pub(in crate::app) fn rows(
             Some(("Cooling advice…", "heat.cooling_advice")),
             Some(("Cooling what-if…", "heat.cooling_whatif")),
             Some(("Suggest a cooler layout", "heat.cooler_layout")),
-            Some(("Table   Ctrl+T", "view.cabinet_table")),
+            Some(("Table", "view.cabinet_table")),
             Some(("Show in 3D", "view.3d")),
             Some(("Zoom to fit", "view.fit")),
         ],
     }
+}
+
+/// The key shown beside a row: the keymap's first chord, else the action's
+/// own shortcut.
+fn key_of(
+    ctx: &egui::Context,
+    keymap: &novo_workflow::keymap::Keymap,
+    command: &str,
+) -> Option<String> {
+    keymap.shortcut_text(command).or_else(|| {
+        crate::actions::Action::from_id(command)
+            .and_then(crate::actions::Action::shortcut)
+            .map(|s| ctx.format_shortcut(&s))
+    })
 }
 
 /// Draws the menu; returns the command picked, if any. Closes `menu` on a
@@ -149,6 +163,7 @@ pub(in crate::app) fn rows(
 pub(in crate::app) fn show(
     ctx: &egui::Context,
     menu: &mut Option<PlateMenu>,
+    keymap: &novo_workflow::keymap::Keymap,
 ) -> Option<&'static str> {
     let open = (*menu)?;
     let mut picked = None;
@@ -161,7 +176,11 @@ pub(in crate::app) fn show(
                 for row in rows(open.face, open.target) {
                     match row {
                         Some((label, command)) => {
-                            if ui.button(label).clicked() {
+                            let mut button = egui::Button::new(label);
+                            if let Some(keys) = key_of(ui.ctx(), keymap, command) {
+                                button = button.shortcut_text(keys);
+                            }
+                            if ui.add(button).clicked() {
                                 picked = Some(command);
                             }
                         }
@@ -186,6 +205,23 @@ pub(in crate::app) fn show(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn row_keys_come_from_the_keymap_not_the_label() {
+        let ctx = egui::Context::default();
+        let keymap = novo_workflow::keymap::Keymap::default();
+        for face in [Face::Plate, Face::View3d] {
+            for target in [Target::Device(1), Target::Rail(1), Target::Plate] {
+                for (label, _) in rows(face, target).into_iter().flatten() {
+                    assert!(!label.contains("   "), "{label} has a typed key");
+                }
+            }
+        }
+        for command in ["edit.rotate", "edit.delete", "cabinet.rails", "view.fit"] {
+            assert!(key_of(&ctx, &keymap, command).is_some(), "{command}");
+        }
+        assert_eq!(key_of(&ctx, &keymap, "cabinet.arrange_tight"), None);
+    }
 
     #[test]
     fn every_row_runs_a_registered_command() {

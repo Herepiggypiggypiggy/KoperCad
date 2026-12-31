@@ -43,6 +43,13 @@ fn open_at(d: &mut Drive, lesson: &str, until: &str) {
         d.app.learn_skip(&ctx);
         d.frame();
         d.frame();
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
     }
     assert_eq!(step(d), until, "{lesson} never reached `{until}`");
 }
@@ -401,6 +408,51 @@ fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
     assert_eq!(step(&d), "first");
 }
 
+/// PC2-62: in the self-check a welded contactor pole is drawn like its siblings, not marked.
+#[test]
+fn a_self_check_does_not_mark_the_welded_pole() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    let k3 = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .find(|s| {
+            let project = d.app.backend.document().unwrap().project();
+            s.pass_through.len() == 3
+                && s.device()
+                    .and_then(|id| project.device(id))
+                    .is_some_and(|dev| dev.tag.to_string().ends_with("-K3"))
+        })
+        .expect("the main poles of K3")
+        .clone();
+    let project = d.app.backend.document().unwrap().project().clone();
+    let solved = d.app.wb.live.solved(&project, 0.0);
+    let mut badges = crate::app::live::pole_badges(&project, k3.page, &solved.settled.poles);
+    let of_k3 = |badges: &[crate::app::live::PoleBadge]| -> Vec<(bool, bool)> {
+        badges
+            .iter()
+            .filter(|b| b.symbol == k3.id)
+            .map(|b| (b.closed, b.mixed))
+            .collect()
+    };
+    assert!(
+        of_k3(&badges).iter().any(|b| b.1),
+        "the weld splits the poles"
+    );
+    crate::app::live::hide_split_poles(
+        &project,
+        &mut badges,
+        &solved.settled.driven,
+        &solved.settled.energized,
+    );
+    let badges = of_k3(&badges);
+    assert_eq!(badges, [(false, false); 3]);
+}
+
 /// Another project dropping the faults is not a repair: the step stays open.
 #[test]
 fn faults_dropped_for_another_project_tick_no_repair_step() {
@@ -536,4 +588,212 @@ fn closing_the_live_view_repairs_no_lesson_fault() {
         assert_eq!(d.app.wb.live.defects.count(), faults, "{id}");
         assert_eq!(step(&d), at, "{id}: a step ticked by itself");
     }
+}
+
+fn pulled_in(d: &mut Drive, tag: &str) -> bool {
+    d.app
+        .learn_facts()
+        .live_coils
+        .iter()
+        .any(|t| t.ends_with(tag))
+}
+
+/// Skips forward (from wherever the lesson is) until `until` is the open step.
+fn skip_to(d: &mut Drive, until: &str) {
+    let ctx = d.ctx.clone();
+    for _ in 0..12 {
+        if step(d) == until {
+            return;
+        }
+        d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
+        d.frame();
+        d.frame();
+    }
+    assert_eq!(step(d), until);
+}
+
+/// A repair rests the lines the proof depends on: a line still sealed in from the try before
+/// the repair pulled the proof's coil in by itself, and "Prove the repair" ticked without a
+/// press.
+#[test]
+fn a_proof_after_repair_waits_for_the_learner_to_start_the_line() {
+    for (lesson, button, prove, proof) in [
+        ("alu-323-belt-two-waits", "-S2", "prove", "-K2"),
+        ("alu-323-belt-one-held", "-S2", "prove", "-K1"),
+        ("tin-fault-wont-stop", "-S1", "verify", "-K1"),
+    ] {
+        let (_dir, mut d) = drive();
+        open_at(&mut d, lesson, "try");
+        // Start, and let go: what seals in stays in.
+        press(&mut d, button);
+        press(&mut d, button);
+        skip_to(&mut d, "repair");
+        let ctx = d.ctx.clone();
+        d.app
+            .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+            .unwrap()
+            .unwrap();
+        for _ in 0..6 {
+            d.frame();
+        }
+        // Time passes: a line left sealed in would run its timers out and pull the proof in.
+        for _ in 0..4 {
+            let project = d.app.backend.document().unwrap().project();
+            d.app.wb.live.solved(project, 120.0);
+        }
+        assert_eq!(step(&d), prove, "{lesson}");
+        assert!(
+            !pulled_in(&mut d, proof),
+            "{lesson}: {proof} came in by itself"
+        );
+    }
+}
+
+/// PC2-182: a fault lesson continued after a restart has its live view and the fault the
+/// learner made back, not only its drawing.
+#[test]
+fn continuing_after_a_restart_brings_back_live_and_the_learners_fault() {
+    const LESSON: &str = "alu-323-wrong-phase-order";
+    let (dir, mut d) = drive();
+    open_at(&mut d, LESSON, "meter");
+    for _ in 0..4 {
+        d.frame();
+    }
+    let mut again = Drive::new(&dir.path().join("untitled2"));
+    again.app.learn.reload();
+    again
+        .app
+        .learn
+        .use_progress_file(dir.path().join("learn.json"));
+    again.app.start_lesson(LESSON);
+    for _ in 0..4 {
+        again.frame();
+    }
+    assert_eq!(step(&again), "meter");
+    assert!(again.app.wb.live.on, "live view");
+    assert_eq!(again.app.wb.live.defects.count(), 1, "the swapped phases");
+}
+
+/// PC2-260: a lesson with a page of its own does not open in the workspace the lesson before
+/// left, such as Commissioning.
+#[test]
+fn a_lesson_with_its_own_page_opens_on_the_schematic() {
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("alu-323-wrong-phase-order");
+    d.frame();
+    d.app.switch_workspace(Workspace::Commissioning);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Commissioning);
+    d.app.start_lesson("alu-313-reuse-parts");
+    d.frame();
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+}
+
+/// A single click on a fuse's badge only picks it, so the button has to double-click to pull it.
+#[test]
+fn do_it_for_me_pulls_a_fuse() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "measure-dead", "off");
+    // One press only: a second press of a button that could not do the step moves on anyway.
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    for _ in 0..600 {
+        d.frame();
+        if step(&d) != "off" {
+            break;
+        }
+    }
+    assert_eq!(step(&d), "test-tester", "the fuses of -F1 are still in");
+}
+
+/// LS-TRIP: the lesson plants the trip on `-Q1`, the device is `=MCC+CAB-Q1`, and "Switch on"
+/// did nothing and said nothing.
+#[test]
+fn switch_on_says_why_a_breaker_tripped_by_a_lesson_stays_off() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "mcc-one-trips", "guess");
+    let project = d.app.backend.document().unwrap().project();
+    let pole = |tag: &str| {
+        project
+            .symbols()
+            .find(|s| {
+                s.pass_through.len() == 3
+                    && s.device()
+                        .and_then(|id| project.device(id))
+                        .is_some_and(|x| x.tag.to_string().ends_with(tag))
+            })
+            .expect("a pole of the breaker")
+            .id
+    };
+    let (breaker, other) = (pole("-Q1"), pole("-Q2"));
+    // -Q1's trip is not -Q2's: the healthy breaker goes off and on again and is not refused.
+    for _ in 0..2 {
+        d.app.live_pole_clicked(other, 0, true);
+        assert_eq!(d.app.wb.live.refused_text(), None);
+    }
+    d.app.live_pole_clicked(breaker, 0, true);
+    let said = d.app.wb.live.refused_text();
+    assert!(
+        said.is_some_and(|t| t.contains("does not stay on")),
+        "{said:?}"
+    );
+}
+
+/// B7-609: in a step that takes a reading, clicking two pins with no meter out drew a wire in
+/// the lesson's drawing.
+#[test]
+fn clicked_pins_draw_no_wire_while_a_step_asks_for_a_reading() {
+    use eframe::egui;
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "tin-fault-plc-sensor-wire", "contact");
+    for _ in 0..30 {
+        d.frame();
+    }
+    let wires = |d: &Drive| d.app.backend.document().unwrap().project().wires().count();
+    let before = wires(&d);
+    for pin in [0, 1] {
+        let project = d.app.backend.document().unwrap().project();
+        let switch = project
+            .symbols()
+            .find(|s| {
+                Some(s.page) == d.app.current_page
+                    && s.device()
+                        .and_then(|id| project.device(id))
+                        .is_some_and(|x| x.tag.to_string().ends_with("-B3"))
+            })
+            .expect("-B3 is on the page shown")
+            .id;
+        let at = project
+            .endpoint_position(novo_core::Endpoint::pin(switch, pin))
+            .unwrap();
+        let (_, canvas) = d.app.wb.pointer.canvas_area.expect("the canvas was shown");
+        let view = d.app.canvas.schematic().unwrap();
+        let p = view
+            .canvas
+            .viewport
+            .world_to_screen(novo_canvas::Vec2::new(at.x as f32, at.y as f32));
+        let p = canvas.min + egui::vec2(p.x, p.y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: p,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        d.frame_with(vec![egui::Event::PointerMoved(p)]);
+        d.frame_with(vec![button(true)]);
+        d.frame_with(vec![button(false)]);
+        d.frame();
+        let view = d.app.canvas.schematic().unwrap();
+        assert!(!view.editor.tool_active(), "pin {pin} started a wire");
+    }
+    assert_eq!(wires(&d), before);
 }

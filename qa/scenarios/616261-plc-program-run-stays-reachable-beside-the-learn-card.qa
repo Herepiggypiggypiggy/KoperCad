@@ -10,7 +10,14 @@ click_text "The motor will not hold in"
 wait 40
 key shift+l
 wait 40
-click_text "PLC program…"
+# The done step waits for Next (clean lesson start).
+try click_text "Next"
+wait 24
+key ctrl+k
+wait 4
+text "PLC program"
+wait 6
+key Enter
 wait 30
 shot 01-plc
 expect_scene "pinned ok"

@@ -1,0 +1,29 @@
+@title Wire numbering docked: Start, Step and Digits stay inside the window (PC2-113)
+@area Schematic
+# Ctrl+K "wire numbering" docks the window at the right; its Scheme and mode part shows the number boxes.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+key ctrl+k
+text "wire numbering"
+wait 5
+key Enter
+wait 10
+expect "Numbers ("
+shot numbers-docked
+check_layout
+click_text "Scheme and mode"
+wait 5
+shot digits-docked
+check_layout
+expect "Digits"

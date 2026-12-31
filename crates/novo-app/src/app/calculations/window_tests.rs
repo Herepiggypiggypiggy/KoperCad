@@ -747,7 +747,7 @@ fn safety_validation_records_edited_in_the_window_are_stored_and_survive_closing
             records: vec![Record {
                 id: "trigger".into(),
                 outcome: Outcome::Pass,
-                by: "TV".into(),
+                by: "AB".into(),
                 ..Record::default()
             }],
         }];
@@ -836,7 +836,7 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
         records: vec![Record {
             id: "trigger".into(),
             outcome: Outcome::Pass,
-            by: "TV".into(),
+            by: "AB".into(),
             date: "2026-12-10".into(),
             measured: "38 ms".into(),
             note: String::new(),
@@ -847,7 +847,7 @@ fn the_validation_record_reads_the_stored_records_and_exports_a_pdf() {
     let input = crate::app::safety::validation_ui::report_input(project, "T", None);
     let tests = &input.functions[0].tests;
     assert_eq!(tests[0].status, "Passed");
-    assert_eq!(tests[0].by, "TV");
+    assert_eq!(tests[0].by, "AB");
     assert!(tests[1..].iter().all(|t| t.status == "Open"));
     let path = d.app.export_safety_validation().expect("written");
     assert!(std::fs::metadata(path).unwrap().len() > 500);
@@ -1207,4 +1207,109 @@ fn text_arriving_with_the_whole_click_in_one_frame_is_kept() {
         .records[0]
         .clone();
     assert_eq!(record.measured, "480 ms");
+}
+
+/// Walk PC2-63: a B10d typed digit by digit into an empty "enter a value" field kept only the
+/// first digits (1300000 became 13), because the result line that appears above the field once
+/// the rating is complete moved the field and ended the edit.
+#[test]
+fn a_reliability_value_typed_digit_by_digit_is_kept_whole() {
+    use novo_checks::safety::SafetyFunction;
+    let (_dir, mut d, _) = open();
+    let mut f = SafetyFunction::new("Guard");
+    for block in &mut f.blocks {
+        for part in block.channel1.iter_mut().chain(block.channel2.iter_mut()) {
+            part.value = Some(1_000_000.0);
+        }
+    }
+    // The sensor part has an own value that is not typed yet; the others complete the rating.
+    f.blocks[0].channel1[0].value = Some(0.0);
+    assert!(d.app.store_safety_functions(&[f]));
+    d.app.wb.queued.push("check.safety");
+    for _ in 0..4 {
+        d.frame();
+    }
+    click_anchor(&mut d, "safety.sensor.value");
+    for ch in "1300000".chars() {
+        d.frame_with(vec![eframe::egui::Event::Text(ch.to_string())]);
+        let v = d
+            .app
+            .wb
+            .engineering
+            .safety
+            .as_ref()
+            .map(|w| w.bound.list[0].blocks[0].channel1[0].value);
+        eprintln!(
+            "after {ch}: focused {:?} value {v:?}",
+            d.ctx.memory(|m| m.focused())
+        );
+    }
+    for _ in 0..5 {
+        d.frame();
+    }
+    let got = d
+        .app
+        .wb
+        .engineering
+        .safety
+        .as_ref()
+        .map(|w| w.bound.list[0].blocks[0].channel1[0].value);
+    assert_eq!(got, Some(Some(1_300_000.0)));
+}
+
+/// The other number fields of the window, typed digit by digit, keep every digit too
+/// (walk PC2-63 asked to check them all).
+#[test]
+fn the_other_safety_number_fields_typed_digit_by_digit_are_kept_whole() {
+    use novo_checks::safety::SafetyFunction;
+    let (_dir, mut d, _) = open();
+    let mut f = SafetyFunction::new("Guard");
+    for block in &mut f.blocks {
+        for part in block.channel1.iter_mut().chain(block.channel2.iter_mut()) {
+            part.value = Some(1_000_000.0);
+        }
+    }
+    assert!(d.app.store_safety_functions(&[f]));
+    d.app.wb.queued.push("check.safety");
+    for _ in 0..4 {
+        d.frame();
+    }
+    let read = |d: &Drive| {
+        let w = d.app.wb.engineering.safety.as_ref().expect("window");
+        let f = &w.bound.list[0];
+        (f.cycle_s, f.blocks[0].dc_percent, f.blocks[0].ccf)
+    };
+    for (anchor, text) in [
+        ("safety.duty.cycle", "1234"),
+        ("safety.sensor.dc", "75"),
+        ("safety.sensor.ccf", "80"),
+    ] {
+        click_anchor(&mut d, anchor);
+        // Select what is there, the way a person does, then type.
+        d.frame_with(vec![eframe::egui::Event::Key {
+            key: eframe::egui::Key::A,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: eframe::egui::Modifiers::COMMAND,
+        }]);
+        type_into_window(&mut d, text);
+        d.frame_with(vec![eframe::egui::Event::Key {
+            key: eframe::egui::Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: eframe::egui::Modifiers::NONE,
+        }]);
+        for _ in 0..3 {
+            d.frame();
+        }
+        let (cycle, dc, ccf) = read(&d);
+        eprintln!("{anchor}: cycle {cycle} dc {dc} ccf {ccf}");
+        match anchor {
+            "safety.duty.cycle" => assert_eq!(cycle, 1234.0, "{anchor}"),
+            "safety.sensor.dc" => assert_eq!(dc, 75.0, "{anchor}"),
+            _ => assert_eq!(ccf, 80, "{anchor}"),
+        }
+    }
 }

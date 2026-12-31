@@ -202,8 +202,12 @@ pub(in crate::app) fn toolbar(
         && !values.get(ViewOption::Section)
         && !controls.reduced;
     let seen = egui::Id::new("view3d_toolbar_start_fold_done");
-    if only_views && ctx.data_mut(|d| d.get_persisted::<bool>(seen)).is_none() {
-        crate::app::panel_dock::set_folded(ctx, "view3d_toolbar", true);
+    // Decided when the pane first appears: a later change (the door layer
+    // switched off) must not fold a pane the person is using.
+    if ctx.data_mut(|d| d.get_persisted::<bool>(seen)).is_none() {
+        if only_views {
+            crate::app::panel_dock::set_folded(ctx, "view3d_toolbar", true);
+        }
         ctx.data_mut(|d| d.insert_persisted(seen, true));
     }
     let panel = crate::app::panel::Panel::new(

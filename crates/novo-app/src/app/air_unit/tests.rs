@@ -65,6 +65,7 @@ fn seconds(d: &mut Drive, seconds: f64) {
 
 /// Both fans in service, reset the release and switch the unit on.
 fn start(d: &mut Drive) {
+    d.reset_and_start();
     hand(d, "S111", "selector");
     hand(d, "S121", "selector");
     seconds(d, 5.0);

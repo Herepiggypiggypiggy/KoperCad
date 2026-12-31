@@ -231,6 +231,9 @@ mod tests {
         let mut d = Drive::new(&dir.path().join("untitled"));
         d.app.learn.reload();
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        // The test wants the healthy starter. The lesson's next step plants a broken coil
+        // wire, and half a second of wall clock moves it there (a loaded machine did).
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
         d.app.start_lesson("fault-start-dead");
         for _ in 0..3 {
             d.frame();

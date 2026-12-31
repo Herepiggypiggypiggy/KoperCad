@@ -39,11 +39,10 @@ fn sccr_rules(e: &Env<'_>, s: &mut Sink) {
                 UL_SCCR_COMPONENTS,
                 at(&c.symbols),
                 format!(
-                    "{} has no short-circuit rating: state `{}` on the device or its part{}, or enter the unmarked value for type \"{}\" under `standards.ul508a.default_sccr_ka.{}`",
+                    "{} has no short-circuit rating: enter SCCR on the device (Inspector), or add the property “SCCR kA” to its part{}, or enter the unmarked value for type \"{}\" as the project's default for that type ({})",
                     c.tag,
-                    keys::SCCR_KA,
                     if matches!(c.kind, "breaker" | "fuse" | "disconnect" | "motor_protector") {
-                        format!(" (a protective device may state `{}`)", keys::BREAKING_CAPACITY_KA)
+                        " (for a protective device, Breaking capacity on the device or “Breaking capacity kA” on the part counts too)".to_owned()
                     } else {
                         String::new()
                     },

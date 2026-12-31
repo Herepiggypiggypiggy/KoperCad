@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::{addons, audit, eplan, macros, parts, qa, testuser};
+use crate::{addons, audit, eplan, macros, parts, qa, testuser, userdata};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -43,6 +43,10 @@ pub(crate) enum Cmd {
     /// export.
     #[command(subcommand)]
     Eplan(eplan::Eplan),
+    /// Remove KoperCAD's own settings, caches, logs and add-ons for this user, as the
+    /// uninstaller does when asked. Project files, recovery copies, unsaved projects, signing
+    /// keys and every file KoperCAD did not make are kept.
+    RemoveUserData(userdata::Options),
     /// An MCP server that lets an AI assistant use the real KoperCAD window
     /// (screenshots, mouse, keyboard) as a first-time user. See
     /// docs/testing/visual-test-user.md.
@@ -600,7 +604,7 @@ pub(crate) enum Export {
     },
     /// The mounting plate drawing of an enclosure as a PDF, or as DXF for a
     /// CNC or the panel builder's CAD: plate, door sheet when devices need
-    /// one, and the drill table (PDF only). A DXF output writes one file per
+    /// one, and the drill table. A DXF output writes one file per
     /// sheet: `<name>.dxf`, then `<name> 2.dxf` for the door.
     Plate {
         file: PathBuf,

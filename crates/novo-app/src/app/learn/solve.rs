@@ -30,6 +30,17 @@ impl NovoApp {
                 self.run_command(ctx, &c.command, c.arg.as_deref());
                 Ok(())
             }
+            // Enter in an open command field picks its top row, so "Do it for me" leaves the
+            // part on the pointer as the learner's own Enter would. Other keys need the screen.
+            SolveOp::Key(k) if k.key == "Enter" && k.hold.is_none() && self.wb.field.is_open() => {
+                match self.with_field(|field, sources| field.enter(sources)) {
+                    Some(target) => {
+                        self.run_target(ctx, target);
+                        Ok(())
+                    }
+                    None => Err("nothing to pick".to_string()),
+                }
+            }
             SolveOp::Page(p) => {
                 // A jump to a page puts where we were in the back history.
                 let from = self.here();
@@ -149,6 +160,9 @@ impl NovoApp {
             plant::ZONE,
             plant::IP_MIN,
             "machine.phase_sequence_risk",
+            // Typed boxes of the Plant section: stored as the text typed, like the box does.
+            novo_checks::protection::earth_fault::EARTH_ELECTRODE_OHM,
+            novo_checks::protection::earth_fault::IT_FIRST_FAULT_MA,
         ]
         .into_iter()
         .find(|k| *k == a.name)
@@ -312,8 +326,8 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn solve_pin(&self, text: &str) -> Result<(PageId, Point), String> {
+        let found = self.solve_pins_named(text)?;
         let project = self.solve_doc()?.project();
-        let found = novo_learn::check::pins_named(project, text);
         let pin = found
             .first()
             .ok_or_else(|| format!("no pin `{text}` in the project"))?;
@@ -322,6 +336,18 @@ impl NovoApp {
             .pin_position(pin.pin)
             .ok_or_else(|| format!("pin `{text}` has no position"))?;
         Ok((symbol.page, at))
+    }
+
+    /// The pins a lesson's `tag:pin` names. A `feed:NAME` is on several pages:
+    /// the one on the page being shown comes first.
+    fn solve_pins_named(&self, text: &str) -> Result<Vec<novo_core::PinRef>, String> {
+        let shown = self.current_page();
+        let project = self.solve_doc()?.project();
+        let mut found = novo_learn::check::pins_named(project, text);
+        if text.starts_with("feed:") {
+            found.sort_by_key(|p| project.symbol(p.symbol).map(|s| s.page) != shown);
+        }
+        Ok(found)
     }
 
     pub(in crate::app) fn solve_click(&mut self, page: PageId, at: Point) -> Result<(), String> {
@@ -426,13 +452,22 @@ impl NovoApp {
             .find(|d| novo_learn::check::tag_matches(&d.tag, &a.device))
             .ok_or_else(|| format!("nothing named `{}`", a.device))?
             .id;
+        // As the picker does it: a catalog part comes with its figures and replaces what the
+        // device had. A part the built-in catalog does not have is added by name only.
+        let command = novo_parts::Catalog::starter()
+            .find(&a.manufacturer, &a.order_number)
+            .and_then(|part| {
+                novo_parts::assign_part(project, &[device], part, novo_parts::AssignMode::Replace)
+            });
         let doc = self.backend.document_mut().ok_or("no project")?;
-        let (_, changes) = doc
-            .transact("Assign part", |tx| {
+        let (_, changes) = match command {
+            Some(command) => doc.execute(command).map(|done| ((), done.changes)),
+            None => doc.transact("Assign part", |tx| {
                 let part = tx.add_part(&a.manufacturer, &a.order_number)?;
                 tx.assign_part(device, part)
-            })
-            .map_err(|e| e.to_string())?;
+            }),
+        }
+        .map_err(|e| e.to_string())?;
         self.changed_outside_canvas(&changes);
         self.settle();
         Ok(())
@@ -613,14 +648,15 @@ impl NovoApp {
         if let Some((a, b)) = text.split_once('~') {
             return self.solve_select_wire(a.trim(), b.trim(), add).map(|_| ());
         }
+        let named = if text.contains(':') {
+            self.solve_pins_named(text)?
+        } else {
+            Vec::new()
+        };
         let project = self.solve_doc()?.project();
         let mut found: Vec<SymbolId> = Vec::new();
         if text.contains(':') {
-            found.extend(
-                novo_learn::check::pins_named(project, text)
-                    .first()
-                    .map(|p| p.symbol),
-            );
+            found.extend(named.first().map(|p| p.symbol));
         } else {
             for symbol in project.symbols() {
                 let tag = novo_editor::edit::device_of(project, AnyId::Symbol(symbol.id))
@@ -633,6 +669,21 @@ impl NovoApp {
         }
         if found.is_empty() && !text.contains(':') {
             return self.solve_select_on_plate(text, add);
+        }
+        // A click picks one symbol: a breaker's auxiliary contact drawn elsewhere is not picked
+        // along with the breaker.
+        let is_contact = |s: &SymbolId| {
+            project
+                .symbol(*s)
+                .is_some_and(|s| s.symbol.0.starts_with("iec/contacts/"))
+        };
+        let is_breaker = |s: &SymbolId| {
+            project
+                .symbol(*s)
+                .is_some_and(|s| s.symbol.0.starts_with("iec/protection/"))
+        };
+        if !text.contains(':') && found.iter().any(is_breaker) {
+            found.retain(|s| !is_contact(s));
         }
         let first = *found
             .first()
@@ -787,9 +838,11 @@ impl NovoApp {
             &[AnyId::Symbol(feed)],
         )
         .ok_or("that symbol is not a potential feed")?;
+        // A project potential sits under Other…, beside the chips.
         let chip = menu
             .chips
             .iter()
+            .chain(&menu.others)
             .find(|c| c.name == args.chip)
             .cloned()
             .ok_or_else(|| format!("the menu has no chip `{}`", args.chip))?;

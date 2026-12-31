@@ -40,7 +40,7 @@ fn strip_card_prints_length_ferrule_and_a_marker_twice_per_wire() {
     let card = p.cards.iter().find(|c| c.kind == CardKind::Strips).unwrap();
     let m = card_marks(card, &p.cabinet, CARD_Y[0]);
     let words: Vec<&str> = m.texts.iter().map(|t| t.text.as_str()).collect();
-    assert!(words.contains(&"NOT A STEP"), "{words:?}");
+    assert!(words.contains(&"EXTRA CARD"), "{words:?}");
     let n = card.wires.len();
     assert_eq!(
         words
@@ -68,7 +68,7 @@ fn strip_card_prints_length_ferrule_and_a_marker_twice_per_wire() {
         })
         .count();
     assert_eq!(boxes, 3 * n);
-    assert!(strip_note(1).contains("NOT A STEP"));
+    assert!(strip_note(1).contains("not build steps"));
 }
 
 #[test]

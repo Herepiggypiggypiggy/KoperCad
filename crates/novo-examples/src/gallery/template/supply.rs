@@ -95,6 +95,21 @@ impl Page<'_, '_, '_> {
         self.kit.wire(from, (to.0, &to.1));
     }
 
+    /// The full tag of the page's motor protection breaker.
+    pub(super) fn breaker_tag(&self) -> ModelResult<String> {
+        let found = self.pin("", "motor_protection_breaker", "1")?;
+        let project = self.kit.tx().project();
+        project
+            .symbol(found.0)
+            .and_then(|s| s.device())
+            .and_then(|d| project.device(d))
+            .map(|d| d.tag.to_string())
+            .ok_or_else(|| ModelError::Refused {
+                what: "Template supply".into(),
+                reason: "the motor protection breaker has no device".into(),
+            })
+    }
+
     /// Feeds L1, L2 or L3 (`phase` 0 to 2) into a pin from above.
     pub(super) fn phase(
         &mut self,
@@ -138,8 +153,21 @@ impl Page<'_, '_, '_> {
         symbol: &str,
         name: &str,
     ) -> ModelResult<()> {
+        self.bring_down_from(node, device, symbol, name, 12.0)
+    }
+
+    /// [`Self::bring_down`] from `rise` mm above the pin: phases side by side start at
+    /// different heights, so their names do not print over each other.
+    pub(super) fn bring_down_from(
+        &mut self,
+        node: &str,
+        device: &str,
+        symbol: &str,
+        name: &str,
+        rise: f64,
+    ) -> ModelResult<()> {
         let to = self.pin(device, symbol, name)?;
-        let ip = self.kit.ip(node, (to.2.x, to.2.y - 12.0), true);
+        let ip = self.kit.ip(node, (to.2.x, to.2.y - rise), true);
         self.join((ip, "1"), &to);
         Ok(())
     }
@@ -168,8 +196,20 @@ impl Page<'_, '_, '_> {
         symbol: &str,
         name: &str,
     ) -> ModelResult<()> {
+        self.take_down_to(node, device, symbol, name, 12.0)
+    }
+
+    /// [`Self::take_down`] to `drop` mm under the pin.
+    pub(super) fn take_down_to(
+        &mut self,
+        node: &str,
+        device: &str,
+        symbol: &str,
+        name: &str,
+        drop: f64,
+    ) -> ModelResult<()> {
         let to = self.pin(device, symbol, name)?;
-        let ip = self.kit.ip(node, (to.2.x, to.2.y + 12.0), false);
+        let ip = self.kit.ip(node, (to.2.x, to.2.y + drop), false);
         self.join((ip, "1"), &to);
         Ok(())
     }

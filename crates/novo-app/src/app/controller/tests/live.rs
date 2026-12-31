@@ -265,6 +265,27 @@ fn every_kind_of_target_resolves_to_what_it_drives() {
 }
 
 #[test]
+fn a_signal_with_two_targets_keeps_one_when_the_other_changes() {
+    let (_dir, mut d) = open_fixture();
+    let ctl = &mut d.app.wb.live.ctl;
+    let key = SignalKey::new(ID, "SPARE");
+    let plc = |a: &str| Target::PlcAddress(a.into());
+    ctl.rebind(&key, None, Some((plc("%IX0.0"), false)));
+    ctl.rebind(&key, None, Some((plc("%IX0.1"), true)));
+    assert_eq!(
+        ctl.bound_to(&key),
+        [(plc("%IX0.0"), false), (plc("%IX0.1"), true)]
+    );
+    ctl.rebind(&key, Some(&plc("%IX0.0")), Some((plc("%IX0.2"), false)));
+    assert_eq!(
+        ctl.bound_to(&key),
+        [(plc("%IX0.2"), false), (plc("%IX0.1"), true)]
+    );
+    ctl.rebind(&key, Some(&plc("%IX0.2")), None);
+    assert_eq!(ctl.bound_to(&key), [(plc("%IX0.1"), true)]);
+}
+
+#[test]
 fn the_card_draws_for_the_fixture_in_the_live_view() {
     use crate::app::gate1_tests::Drive;
     let dir = tempfile::tempdir().unwrap();

@@ -34,6 +34,8 @@ pub(crate) enum Model {
     Structural,
     /// Bar and cable impedance, skin and proximity effect, current sharing.
     Busbar,
+    /// Drive harmonics, current transformer burden and capacitor banks.
+    PowerQuality,
     /// Energy per year, standby, reactive power and drive savings.
     Energy,
 }
@@ -52,7 +54,7 @@ pub(crate) struct Row {
 }
 
 /// Every number the product labels, in the order of the page.
-pub(crate) const ROWS: [Row; 11] = [
+pub(crate) const ROWS: [Row; 12] = [
     Row {
         model: Model::Ampacity,
         number: "Cable and wire ampacity, voltage drop tables",
@@ -64,7 +66,7 @@ pub(crate) const ROWS: [Row; 11] = [
         model: Model::Pfhd,
         number: "PFHd, performance level",
         label: "model, not exact",
-        text: "PFHd for categories 2 to 4 is a closed-form estimate; the ISO 13849-1 Table K.1 values are not used. Check functions that matter with SISTEMA or the standard.",
+        text: "PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1, except where the inputs are a Table K.1 row held here (47 or 100 years, DCavg 60, 90 or 99 percent). Check functions that matter with SISTEMA or the standard.",
         shown: "Safety calculation, Safety functions, safety report PDF",
     },
     Row {
@@ -122,6 +124,13 @@ pub(crate) const ROWS: [Row; 11] = [
         label: "model, quasi-static",
         text: "Partial-element filament model of straight parallel conductors; exact against the textbook closed forms it is tested on (inductance of bars, DC resistance, skin effect of a round wire, two-branch sharing). Not modelled: steel plate or enclosure near the bars, bends, taps, bolted joints and contact resistance, stranding, capacitance. A planning number, never a measurement.",
         shown: "Check > Calculations > Busbar impedance",
+    },
+    Row {
+        model: Model::PowerQuality,
+        number: "Drive harmonics, current transformer burden, capacitor bank resonance",
+        label: "estimate, typical values",
+        text: "Cable burden, bank current, resonance order and detuning order are plain physics. Drive distortion and breaker factors are typical values from makers' application guides, at full load, and drive currents are added as they are. Voltage distortion, harmonic limits, accuracy classes and capacitor standards are not checked. A measurement and the maker's data decide.",
+        shown: "Check > Calculations > Power quality",
     },
     Row {
         model: Model::Energy,
@@ -253,6 +262,7 @@ mod tests {
             Model::Structural,
             Model::Busbar,
             Model::Energy,
+            Model::PowerQuality,
         ] {
             assert_eq!(ROWS.iter().filter(|r| r.model == m).count(), 1, "{m:?}");
             assert!(!m.label().is_empty() && !m.text().is_empty());

@@ -7,26 +7,52 @@
     {
       "t": 0.0,
       "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.1,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.3,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
       "device": "=PS+CAB-S112",
       "operated": true,
       "note": "selector 1 on automatic"
     },
     {
-      "t": 0.0,
+      "t": 1.0,
       "do": "operate",
       "device": "=PS+CAB-S122",
       "operated": true,
       "note": "selector 2 on automatic"
     },
     {
-      "t": 0.0,
+      "t": 1.0,
       "do": "operate",
       "device": "=PS+CAB-S132",
       "operated": true,
       "note": "selector 3 on automatic"
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -36,14 +62,14 @@
       "note": "no inlet pressure: nothing runs"
     },
     {
-      "t": 0.4,
+      "t": 1.4,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": true,
       "note": "inlet pressure is there"
     },
     {
-      "t": 0.8,
+      "t": 1.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -53,7 +79,7 @@
       "note": "an empty system: two pumps fill it"
     },
     {
-      "t": 0.8,
+      "t": 1.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -63,7 +89,7 @@
       "note": "an empty system: two pumps fill it"
     },
     {
-      "t": 0.8,
+      "t": 1.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -73,21 +99,21 @@
       "note": "the standby waits"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "operate",
       "device": "=PS+FLD-B4",
       "operated": true,
       "note": "pressure above the lag pump's set point"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true,
       "note": "pressure above cut-in"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -97,7 +123,7 @@
       "note": "the lead latch holds"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -107,14 +133,14 @@
       "note": "the lag latch holds: both run up to cut-out"
     },
     {
-      "t": 1.6,
+      "t": 2.6,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true,
       "note": "cut-out pressure reached"
     },
     {
-      "t": 2.0,
+      "t": 3.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -124,14 +150,14 @@
       "note": "cut-out: off"
     },
     {
-      "t": 2.2,
+      "t": 3.2,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": false,
       "note": "pressure falls below cut-out"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -141,14 +167,14 @@
       "note": "between cut-out and cut-in: still off"
     },
     {
-      "t": 2.8,
+      "t": 3.8,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": false,
       "note": "pressure falls below cut-in"
     },
     {
-      "t": 3.2,
+      "t": 4.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -158,7 +184,7 @@
       "note": "next start: pump 2 leads"
     },
     {
-      "t": 3.2,
+      "t": 4.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -168,14 +194,14 @@
       "note": "pump 1 rests"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "operate",
       "device": "=PS+FLD-B4",
       "operated": false,
       "note": "demand is high: pressure keeps falling"
     },
     {
-      "t": 3.8,
+      "t": 4.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -185,14 +211,14 @@
       "note": "a second pump joins"
     },
     {
-      "t": 4.0,
+      "t": 5.0,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": false,
       "note": "inlet pressure lost"
     },
     {
-      "t": 4.4,
+      "t": 5.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -202,7 +228,7 @@
       "note": "the set stops"
     },
     {
-      "t": 4.4,
+      "t": 5.4,
       "do": "expect",
       "check": {
         "what": "coil",

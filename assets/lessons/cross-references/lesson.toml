@@ -1,6 +1,6 @@
 format = 1
 id = "cross-references"
-version = 1
+version = 2
 status = "early"
 title = "Cross references"
 title_nl = "Kruisverwijzingen"
@@ -126,21 +126,21 @@ id = "lamp-contact"
 title = "Add a contact for the lamp"
 title_nl = "Voeg een contact toe voor de lamp"
 text = """
-The lamp **-P1** at the right of the page should light when the contactor is on. It needs a contact of -K1 between its supply and the lamp. A contact placed with the device's name becomes the next contact of -K1 automatically, so nothing needs renaming.
+The lamp **-P1** at the right of the page should light when the contactor is on. Its wire comes from behind breaker **-F1**, so for now it is lit all the time. It needs a contact of -K1 in that wire. A contact placed with the device's name becomes the next contact of -K1 automatically, so nothing needs renaming.
 """
 text_nl = """
-De lamp **-P1** rechts op de pagina moet branden als de contactor aan is. Hij heeft een contact van -K1 nodig tussen zijn voeding en de lamp. Een contact dat je met de naam van het apparaat plaatst, wordt automatisch het volgende contact van -K1, dus er hoeft niets hernoemd te worden.
+De lamp **-P1** rechts op de pagina moet branden als de contactor aan is. Zijn draad komt van achter automaat **-F1**, dus nu brandt hij altijd. Er moet een contact van -K1 in die draad. Een contact dat je met de naam van het apparaat plaatst, wordt automatisch het volgende contact van -K1, dus er hoeft niets hernoemd te worden.
 """
 how = [
   "If you jumped to another page in the last step, press {key:nav.next_page} (from page 1) or {key:nav.previous_page} (from a later page) until you are back on the page **Control circuit**.",
   "Tap {key:tool.place}, type **no K1** and press Enter.",
-  "Click between the L1 feed and the lamp on the right of the page. The contact gets the numbers 23-24 and is wired to the feed and to the lamp.",
+  "Click on the lamp's wire on the right of the page, halfway up from the lamp. The wire opens, the contact sits in it and gets the numbers 23-24.",
   "Press {key:edit.escape} to put the part down.",
 ]
 how_nl = [
   "Sprong je in de vorige stap naar een andere pagina, druk dan op {key:nav.next_page} (vanaf pagina 1) of {key:nav.previous_page} (vanaf een latere pagina) tot je weer op de pagina **Control circuit** staat.",
   "Tik op {key:tool.place}, typ **no K1** en druk op Enter.",
-  "Klik tussen de L1-feed en de lamp rechts op de pagina. Het contact krijgt de nummers 23-24 en wordt met de feed en met de lamp verbonden.",
+  "Klik op de draad van de lamp rechts op de pagina, halverwege boven de lamp. De draad gaat open, het contact komt ertussen en krijgt de nummers 23-24.",
   "Druk op {key:edit.escape} om het onderdeel los te laten.",
 ]
 demo = [
@@ -150,7 +150,7 @@ demo = [
   { ghost = { symbol = "iec/contacts/no", page = "Control circuit", x = 120, y = 104 } },
   { move = { at = { page = "Control circuit", x = 120, y = 104 } } },
   { click = true },
-  { say = "It is numbered 23-24 and is wired to the feed and to the lamp.", say_nl = "Het krijgt de nummers 23-24 en wordt met de feed en met de lamp verbonden." },
+  { say = "It is numbered 23-24 and sits in the lamp's wire, behind -F1.", say_nl = "Het krijgt de nummers 23-24 en zit in de draad van de lamp, achter -F1." },
   { press = "edit.escape" },
 ]
 point = { at = { page = "Control circuit", x = 120, y = 104 } }

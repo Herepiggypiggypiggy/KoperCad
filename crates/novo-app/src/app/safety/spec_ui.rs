@@ -31,7 +31,7 @@ fn text_list(ui: &mut egui::Ui, label: &str, list: &mut Vec<String>) -> bool {
     let mut remove = None;
     ui.label(label);
     for (i, e) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             changed |= ui
                 .add(egui::TextEdit::singleline(e).desired_width(160.0))
                 .changed();
@@ -53,7 +53,7 @@ fn text_list(ui: &mut egui::Ui, label: &str, list: &mut Vec<String>) -> bool {
 
 fn text_row(ui: &mut egui::Ui, label: &str, value: &mut String) -> bool {
     let mut changed = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(label);
         changed = ui
             .add(egui::TextEdit::singleline(value).desired_width(360.0))
@@ -143,7 +143,7 @@ pub(super) fn spec_section(
             changed |= text_list(ui, "Output", &mut spec.outputs);
             changed |= text_row(ui, "Reaction", &mut spec.reaction);
             changed |= text_row(ui, "Reaction to a fault", &mut spec.fault_reaction);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if sil {
                     let mut at = spec.required_sil.map_or(0, usize::from);
                     if novo_theme::kit::dropdown_sized(
@@ -180,10 +180,10 @@ pub(super) fn spec_section(
                     .checkbox(&mut spec.restart_on_reset, "Restarts on reset")
                     .changed();
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(&sum_text);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 changed |= optional_number(ui, "Response ms", &mut spec.response_ms, 1.0e6);
                 changed |= optional_number(ui, "To standstill s", &mut spec.stop_time_s, 86_400.0);
                 changed |= optional_number(
@@ -194,7 +194,7 @@ pub(super) fn spec_section(
                 );
                 changed |= optional_number(ui, "Mission years", &mut spec.mission_years, 100.0);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Modes");
                 for m in MODES {
                     let mut on = spec.has_mode(m);
@@ -228,7 +228,7 @@ pub(super) fn spec_section(
                     );
                 }
             }
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.button("Remove specification").clicked() {
                     remove = true;
                 }

@@ -1,0 +1,24 @@
+@title The roller door motor can be simulated at variable frequency
+@area Simulate
+@sizes 1366x768 1920x1080
+# PC2-179: the door motor's current did not fit the typical efficiency and power factor, so it was "not simulated".
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Roller door"
+wait 6
+key Enter
+wait 60
+shot 01-door
+key ctrl+k
+wait 4
+text "Motor at variable frequency"
+wait 6
+key Enter
+wait 30
+expect "Setup"
+expect_not "does not fit a motor model"
+expect_not "not simulated"
+shot 02-motor-window
+check_layout

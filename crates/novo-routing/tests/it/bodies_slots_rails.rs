@@ -395,3 +395,19 @@ fn the_device_pressed_against_a_terminal_is_named() {
     let devices = devices.expect("the wire is shut in");
     assert!(devices.contains(&2) && !devices.contains(&1), "{devices:?}");
 }
+
+#[test]
+fn a_wire_from_beyond_a_duct_end_goes_in_through_the_end() {
+    let net = Network::new(&[duct(7, (0.0, 100.0), (200.0, 100.0))])
+        .with_bodies(vec![body(1, 236.0, 20.0, 280.0, 60.0)]);
+    let j = job(
+        anchor(236.0, 40.0, Facing::Left),
+        anchor(50.0, 40.0, Facing::Down),
+    );
+    let r = net.route(&j, &Rules::default());
+    assert_eq!(r.kind, Kind::Ducted);
+    // It turns down before the end and runs in along the centre line, not at the duct's corner.
+    let turn = &r.points[1];
+    assert!(turn.x > 200.0 && turn.x < 236.0, "{:?}", r.points);
+    assert!((r.points[2].x - turn.x).abs() < 1e-9 && (r.points[2].y - 100.0).abs() < 1e-9);
+}

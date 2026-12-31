@@ -26,6 +26,10 @@ pub(in crate::app) enum Page {
     Level(String),
     Course(String),
     All,
+    /// The missed questions that are due.
+    Review,
+    /// What the person has done: levels, topics and the skills practised.
+    Progress,
 }
 
 /// Distance between nodes on the path.
@@ -218,7 +222,11 @@ fn header_probe(ui: &egui::Ui, name: &str, r: &egui::Response, m: &Metal) {
 impl NovoApp {
     /// The page the Learn fields say is open.
     pub(in crate::app) fn space_page(&self) -> Page {
-        if let Some(p) = &self.learn.only_path {
+        if self.learn.progress_open {
+            Page::Progress
+        } else if self.learn.review_open {
+            Page::Review
+        } else if let Some(p) = &self.learn.only_path {
             Page::Course(p.clone())
         } else if self.learn.all_lessons || self.learn.only_track.is_some() {
             Page::All
@@ -258,6 +266,8 @@ impl NovoApp {
         self.learn.only_path = None;
         self.learn.programme = None;
         self.learn.all_lessons = false;
+        self.learn.review_open = false;
+        self.learn.progress_open = false;
         self.learn.level = None;
         self.learn.filter.clear();
     }
@@ -270,7 +280,7 @@ impl NovoApp {
                 Some(id) => self.go(Section::Programme(id)),
                 None => self.go(Section::Home),
             },
-            Page::Level(_) | Page::All => self.go(Section::Home),
+            Page::Level(_) | Page::All | Page::Review | Page::Progress => self.go(Section::Home),
             Page::Home => self.close_learn_space(),
         }
     }
@@ -300,6 +310,8 @@ impl NovoApp {
                     ui.add_space(8.0);
                     match &page {
                         Page::Home => self.space_home(ui, &mut start),
+                        Page::Review => self.space_review(ui, &metal),
+                        Page::Progress => self.space_progress(ui, &metal),
                         Page::Level(id) => self.space_level(ui, id, &metal, &mut start),
                         Page::Course(id) => self.space_course(ui, id, &metal, &mut start),
                         Page::All => {
@@ -369,7 +381,9 @@ impl NovoApp {
         ui.horizontal(|ui| {
             let back = match page {
                 Page::Home => None,
-                Page::Level(_) | Page::All => Some(self.learn.say("space_back_home")),
+                Page::Level(_) | Page::All | Page::Review | Page::Progress => {
+                    Some(self.learn.say("space_back_home"))
+                }
                 Page::Course(path) => Some(match self.programme_of_path(path) {
                     Some(id) => self.programme_title(&id),
                     None => self.learn.say("space_back_home"),
@@ -400,8 +414,16 @@ impl NovoApp {
                 }
                 let offer = self.learn.level_offer();
                 let offered = offer.is_some();
-                let word =
-                    offer.map_or_else(|| self.learn.say("continue"), |e| self.learn.offer_word(&e));
+                let word = offer.map_or_else(
+                    || self.learn.say("continue"),
+                    |e| {
+                        if self.learn.offer_begun(&e) {
+                            self.learn.continue_word(&e.lesson)
+                        } else {
+                            self.learn.offer_word(&e)
+                        }
+                    },
+                );
                 let label = format!("{} {word}", icons::PLAY);
                 let r = ui.add_enabled(
                     offered,
@@ -431,6 +453,21 @@ impl NovoApp {
                 if r.clicked() && !on {
                     *to_all = true;
                 }
+                if matches!(page, Page::Home)
+                    && ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new(self.learn.say("space_progress"))
+                                    .color(metal.accent_light),
+                            )
+                            .stroke(egui::Stroke::new(1.0, metal.edge))
+                            .fill(egui::Color32::TRANSPARENT)
+                            .min_size(egui::vec2(100.0, 30.0)),
+                        )
+                        .clicked()
+                {
+                    self.learn.progress_open = true;
+                }
             });
         });
         if matches!(page, Page::Home) {
@@ -450,6 +487,7 @@ impl NovoApp {
 
     fn space_home(&mut self, ui: &mut egui::Ui, start: &mut Start) {
         let lang = self.learn.lang;
+        self.review_offer(ui);
         if let Some(entry) = self.learn.level_offer() {
             ui.label(
                 egui::RichText::new(self.learn.offer_line(&entry))

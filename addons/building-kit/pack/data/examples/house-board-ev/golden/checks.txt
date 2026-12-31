@@ -1,0 +1,15 @@
+Info check.incoming_supply: Short-circuit rating not stated: the 6 kA supply is not compared with the incoming switch or main fuse, because no rating is stated for it (the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)). Enter the withstand current (Icw) or the conditional rating with its back-up fuse or breaker from the data sheet.
+Info check.not_checked: 13 devices not checked for cable rating: no installation method on the wires
+Info check.unplaced_device: =HSE+FLD-E1 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E10 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E11 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E12 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E13 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E2 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E3 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E4 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E5 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E6 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E7 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E8 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E9 is not placed on a mounting plate

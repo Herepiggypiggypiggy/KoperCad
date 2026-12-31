@@ -240,7 +240,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::LOCK_SIMPLE),
         "Open read-only",
     ),
-    row("file.recover", p(icons::FIRST_AID_KIT), "Recover project"),
+    row(
+        "file.recover",
+        p(icons::FIRST_AID_KIT),
+        "Recover damaged project",
+    ),
     row("file.example", p(icons::LIGHTBULB), "Open example"),
     row(
         "file.example_starter",
@@ -501,6 +505,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.mirror", p(icons::FLIP_HORIZONTAL), "Mirror"),
     row("plc.add_card", d(&drawn::PLC), "Add PLC card"),
     row("plc.overview", d(&drawn::PLC), "PLC overview"),
+    row("plc.workbench", d(&drawn::PLC), "PLC workbench"),
     row("plc.to_plc", d(&drawn::PLC), "Send signal to PLC"),
     row("proposal.accept", p(icons::CHECK), "Accept proposal"),
     row(
@@ -854,8 +859,38 @@ pub const TABLE: &[Presentation] = &[
     row("view.cables_drawer", d(&drawn::CABLE), "Cables"),
     row("view.devices_drawer", p(icons::PACKAGE), "Devices"),
     row("view.focus", p(icons::ARROWS_IN), "Focus mode"),
+    row("view.theme_toggle", p(icons::SUN), "Light or dark"),
+    row(
+        "view.reduce_motion",
+        p(icons::PAUSE_CIRCLE),
+        "Reduce motion",
+    ),
+    row("view.density_next", p(icons::ROWS), "Control density"),
+    row("view.frame_time", p(icons::TIMER), "Frame time"),
+    row(
+        "view.drawing_text_next",
+        p(icons::TEXT_AA),
+        "Drawing text size",
+    ),
+    row("view.high_contrast", p(icons::CIRCLE_HALF), "High contrast"),
+    row(
+        "view.interface_larger",
+        p(icons::MAGNIFYING_GLASS_PLUS),
+        "Larger interface",
+    ),
+    row(
+        "view.interface_smaller",
+        p(icons::MAGNIFYING_GLASS_MINUS),
+        "Smaller interface",
+    ),
+    row(
+        "view.interface_reset",
+        p(icons::ARROW_COUNTER_CLOCKWISE),
+        "Interface 100%",
+    ),
     row("view.pin_outline", p(icons::PUSH_PIN), "Pin outline"),
     row("view.full_screen", p(icons::ARROWS_OUT), "Full screen"),
+    row("view.touch_layout", p(icons::DEVICE_TABLET), "Touch layout"),
     row("cabinet.place-all", p(icons::SQUARES_FOUR), "Place all"),
     row(
         "cabinet.size-enclosure",
@@ -943,6 +978,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.training_plant", d(&drawn::PLC), "Training plants"),
     row("sim.factory", p(icons::FACTORY), "Factory builder"),
     row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row(

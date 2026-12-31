@@ -103,7 +103,14 @@ impl Default for UreqTransport {
 
 impl UreqTransport {
     pub fn new() -> Self {
+        Self::with_tls(ureq::tls::TlsConfig::default())
+    }
+
+    /// [`new`](Self::new) with the caller's certificate settings: the app adds the
+    /// computer's own authorities, for networks that inspect HTTPS.
+    pub fn with_tls(tls: ureq::tls::TlsConfig) -> Self {
         let agent: ureq::Agent = ureq::Agent::config_builder()
+            .tls_config(tls)
             .http_status_as_error(false)
             .timeout_connect(Some(Duration::from_secs(15)))
             // A long answer with thinking can take minutes.

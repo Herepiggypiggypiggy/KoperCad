@@ -38,7 +38,7 @@ id = "tree"
 title = "Pages sit in groups and cabinets"
 title_nl = "Pagina's staan in groepen en kasten"
 text = """
-The pages list is a tree: a **cabinet** (+CAB, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
+The pages list is a tree: a location (**+CAB**, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
 A group or cabinet with no page yet still shows as a row, so a new one is never invisible.
 """
 text_nl = """
@@ -46,11 +46,11 @@ De paginalijst is een boom: een **kast** (+CAB, een plaats) met daarin een **gro
 Een groep of kast zonder pagina toont toch als rij, zodat een nieuwe nooit onzichtbaar is.
 """
 how = [
-  "Look at the {ui:outline.pages}. If it is closed, open it with the {ui:outline.toggle}.",
+  "Look at the {ui:outline.pages}. {ui:outline.toggle} opens it if it is closed.",
   "Find the cabinet +CAB, the group =A1 inside it, and the report pages under Contents and reports.",
 ]
 how_nl = [
-  "Bekijk de {ui:outline.pages}. Is hij dicht, open hem dan met de {ui:outline.toggle}.",
+  "Bekijk de {ui:outline.pages}. {ui:outline.toggle} opent hem als hij dicht is.",
   "Zoek de kast +CAB, de groep =A1 daarin, en de rapportpagina's onder Contents and reports.",
 ]
 point = { ui = "outline.pages" }
@@ -70,15 +70,39 @@ text = "Duplicating a page copies its devices, and the copies get **new tags** s
 text_nl = "Een pagina dupliceren kopieert de apparaten en de kopieën krijgen **nieuwe tags**, zodat geen twee apparaten er een delen. Dat is het doel van een tag: een kopie wordt nooit met het origineel verward. De gekopieerde apparaten staan nog niet op de montageplaat, dus de indeling toont ze onder **Not on the plate**: dat is normaal."
 how = [
   "Right-click the page in the {ui:outline.pages} and choose {ui:cmd.page.duplicate}.",
-  "Open the copy (it carries the name of the original, for example Control circuit) and read the tags of its devices.",
+  "The copy opens by itself, with the name of the original.",
 ]
 how_nl = [
   "Klik met rechts op de pagina in de {ui:outline.pages} en kies {ui:cmd.page.duplicate}.",
-  "Open de kopie (ze draagt de naam van het origineel, bijvoorbeeld Control circuit) en lees de tags van de apparaten.",
+  "De kopie opent vanzelf, met de naam van het origineel.",
 ]
 point = { ui = "cmd.page.duplicate" }
 expect = { command = "page.duplicate" }
 solve = [ { command = "page.duplicate" } ]
+
+[[step]]
+id = "copy-tags"
+title = "Read the copy's tags"
+title_nl = "Lees de tags van de kopie"
+text = """
+Look at the contactor on the copy. The original contactor is -K1.
+"""
+text_nl = """
+Kijk naar de contactor op de kopie. De oorspronkelijke contactor is -K1.
+"""
+how = ["Read the tag beside the contactor on the copy, then pick it."]
+how_nl = ["Lees de tag naast de contactor op de kopie en kies hem."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+hints = ["The contactor is the symbol with three slanted contacts."]
+hints_nl = ["De contactor is het symbool met drie schuine contacten."]
+[step.predict]
+options = ["-K1, the same as the original", "-K2, the next free tag", "It has no tag"]
+options_nl = ["-K1, gelijk aan het origineel", "-K2, de eerstvolgende vrije tag", "Hij heeft geen tag"]
+answer = 1
+why = "A tag names one device, so the copy takes the next free number. The fuses, relay and motor got new tags too."
+why_nl = "Een tag noemt één apparaat, dus de kopie krijgt het eerstvolgende vrije nummer. De zekeringen, het relais en de motor ook."
 
 [[step]]
 id = "undo"
@@ -125,5 +149,5 @@ solve = [ { command = "edit.renumber" } ]
 id = "done"
 title = "Names you can trust"
 title_nl = "Namen die je kunt vertrouwen"
-text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it. The next lesson, **IEC or NFPA-style symbols: the symbol set of a project**, shows how a project picks its symbol set."
-text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht. De volgende les, **IEC- of NFPA-stijl symbolen: de symboolset van een project**, laat zien hoe een project zijn symboolset kiest."
+text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it. The lesson **IEC or NFPA-style symbols: the symbol set of a project**, shows how a project picks its symbol set."
+text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht. De les **IEC- of NFPA-stijl symbolen: de symboolset van een project**, laat zien hoe een project zijn symboolset kiest."

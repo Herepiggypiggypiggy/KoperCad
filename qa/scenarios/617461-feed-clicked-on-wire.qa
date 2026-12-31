@@ -1,0 +1,25 @@
+@title A supply feed clicked on a wire sits its pin on the wire and is connected
+@area Schematic
+@sizes 1366x768 1920x1080
+# PW-A-036: the feed hung 8 mm past the wire, looking connected while it was not.
+click_text "New project"
+wait 20
+double_click 500 420
+wait 5
+move 900 420
+wait 5
+double_click 900 420
+wait 10
+key Escape
+wait 4
+shot wire
+key q
+text "potential feed"
+key Return
+wait 4
+click 700 420
+wait 10
+key Escape
+wait 6
+shot feed-on-wire
+check_layout

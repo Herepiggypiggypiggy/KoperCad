@@ -122,6 +122,41 @@ fn parse_paragraph(text: &str, out: &mut Vec<Span>) -> Result<(), MarkupError> {
     Ok(())
 }
 
+/// A chip (a key, a control's name, a bold word) is drawn as a piece of its own, so what is
+/// written against it could wrap alone onto the next line: a full stop, a comma, the "s" of a
+/// plural. Gives every span the text that stays on its line: the rest of that word and the spaces
+/// after it, taken from the text that follows (B7-470, B7-544, B7-605, B7-759).
+#[must_use]
+pub fn glue(spans: Vec<Span>) -> Vec<(Span, String)> {
+    let mut out: Vec<(Span, String)> = Vec::with_capacity(spans.len());
+    for span in spans {
+        if let Span::Text(text) = &span
+            && let Some((chip, tail)) = out.last_mut()
+            && holds_tail(chip)
+        {
+            let word = text.find(char::is_whitespace).unwrap_or(text.len());
+            let after = text[word..].trim_start();
+            tail.push_str(&text[..text.len() - after.len()]);
+            if !after.is_empty() {
+                out.push((Span::Text(after.to_owned()), String::new()));
+            }
+            continue;
+        }
+        out.push((span, String::new()));
+    }
+    out
+}
+
+/// Whether a span is short enough to stay whole with what follows it. A long bold sentence keeps
+/// wrapping as before.
+fn holds_tail(span: &Span) -> bool {
+    match span {
+        Span::Key(_) | Span::Ui(_) | Span::Tip(_) => true,
+        Span::Bold(t) | Span::Code(t) => t.chars().count() <= 30,
+        Span::Text(_) | Span::Break => false,
+    }
+}
+
 /// The commands, anchors and glossary terms a text refers to, for the lint.
 pub fn references(spans: &[Span]) -> impl Iterator<Item = (&'static str, &str)> {
     spans.iter().filter_map(|s| match s {
@@ -192,5 +227,15 @@ mod tests {
             ]
         );
         assert_eq!(parse_markup("a ` b").unwrap(), [Span::Text("a ` b".into())]);
+    }
+
+    #[test]
+    fn punctuation_and_endings_stay_with_their_chip() {
+        let spans = parse_markup("Hold {key:tool.place}. Do not, then {tip:din-rail}s.").unwrap();
+        let glued = glue(spans);
+        assert_eq!(glued[1], (Span::Key("tool.place".into()), ". ".into()));
+        assert_eq!(glued[2].0, Span::Text("Do not, then ".into()));
+        assert_eq!(glued[3], (Span::Tip("din-rail".into()), "s.".into()));
+        assert_eq!(glued.len(), 4);
     }
 }

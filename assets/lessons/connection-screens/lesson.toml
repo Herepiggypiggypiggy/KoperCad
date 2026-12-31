@@ -177,7 +177,7 @@ how_nl = ["Druk op {key:view.terminals_drawer}, of klik onderin op het tabblad *
 demo = [
   { press = "view.terminals_drawer" },
 ]
-expect = { command = "view.terminals_drawer" }
+expect = { opened = "drawer.terminals" }
 solve = [ { command = "view.terminals_drawer" } ]
 # verified: toggle_drawer sets the tab when another one is open; the strip shown is the only one,
 #   +CAB-X1 (terminals.rs `drawer_strip`).
@@ -193,9 +193,9 @@ Clicking a terminal's name in the table takes you to it on the schematic, select
 text_nl = """
 Een klik op de naam van een klem in de tabel brengt je naar die klem op het schema, geselecteerd, zodat je hem daar kunt aanpassen.
 """
-how = ["In the Terminals drawer click the number **4** in the first column (**Terminal**)"]
-how_nl = ["Klik in de lade Terminals op het nummer **4** in de eerste kolom (**Terminal**)"]
-point = { area = { page = "Terminal diagram", x = 156, y = 38, w = 22, h = 8 } }
+how = ["In the Terminals drawer click the number **4** in the first column (**Terminal**). If row 4 is below the fold, scroll the drawer down first."]
+how_nl = ["Klik in de lade Terminals op het nummer **4** in de eerste kolom (**Terminal**). Staat rij 4 onder de rand, scrol de lade dan eerst omlaag."]
+point = { ui = "drawer.terminals" }
 expect = { page = "Pump and valve feeder" }
 solve = [ { page = "Pump and valve feeder" } ]
 # verified: terminals.rs `strip_table`: the name cell is a selectable label with hover "Show on

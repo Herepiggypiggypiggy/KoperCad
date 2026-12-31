@@ -203,6 +203,8 @@ pub enum LineKind {
     Cable,
     /// A wall of the floor plan.
     Wall,
+    /// The outline of a room.
+    Room,
     /// Two clicks: a corner of a route or wall, and where it goes.
     MoveCorner,
 }

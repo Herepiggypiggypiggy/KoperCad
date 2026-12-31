@@ -55,6 +55,7 @@ fn spec(id: u64, tag: &str, loss: Option<f64>, limit: Option<f64>) -> Spec {
         loss_w: loss,
         limit_c: limit,
         surface: None,
+        rack: false,
     }
 }
 

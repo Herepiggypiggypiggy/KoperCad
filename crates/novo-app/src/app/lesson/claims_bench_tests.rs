@@ -65,6 +65,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Template, scale 1:2, NOT true size",
         // Device card of a device on a rail.
         "Nothing to drill: the rail holds it",
+        // Device card of a device screwed to the plate (-S0).
+        "Top left corner of the device: 10 mm from the left edge, 10 mm from the top edge",
         // Duct card: the planning rule for the fixings.
         "Top left corner: 20 mm from the left edge, 10 mm from the top edge",
         "Fixing (a planning rule, not a datasheet",
@@ -73,7 +75,7 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         // Wire cards and cut strips.
         "Wires Control",
         "Per end",
-        "NOT A STEP",
+        "EXTRA CARD",
         "cut strip",
         "Wires outside the plate",
         "Duct fitted",
@@ -155,7 +157,10 @@ fn the_kitting_list_of_the_lesson_cabinet_reads_as_the_kitting_lesson_says() {
     let prepare: Vec<_> = plan.picks_in(Phase::Prepare).collect();
     assert_eq!(prepare.len(), 2, "a bar of rail and a bar of duct");
     assert!(prepare.iter().all(|p| p.from == "New bar, to buy"));
-    assert!(prepare[0].for_.contains("+CAB1 R1"));
+    assert!(prepare[0].for_.contains("+CAB1 Rail 1"));
+    // No wires: the lesson says there is no Wire or Label pick list.
+    assert_eq!(plan.picks_in(Phase::Wire).count(), 0);
+    assert_eq!(plan.picks_in(Phase::Label).count(), 0);
     // Two saw plans, three bars each, 6 bars to buy and offcuts to keep.
     assert_eq!(plan.saw.len(), 2);
     assert_eq!(plan.bars_to_buy(), 6);

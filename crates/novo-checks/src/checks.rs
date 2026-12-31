@@ -538,10 +538,25 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     for device in project.devices() {
         if device.kind == DeviceKind::TerminalStrip {
+            // A strip whose cable lands on a device directly has no blocks to name; say so
+            // once, so a parts list without those terminals is not a surprise (PW-B-280).
+            let direct = device
+                .properties
+                .contains_key(novo_terminals::DIRECT_CONNECTION);
+            if direct {
+                out.push(Problem::new(
+                    ProblemKind::MissingPart,
+                    vec![device_mark(cx, device.id)],
+                    format!(
+                        "{}: the cable lands directly on its device, so no terminals are ordered; our planning terminal ladder ends at 35 mm2, a high-current block (for example the Phoenix Contact UKH 150) would hold it",
+                        device.tag
+                    ),
+                ));
+            }
             let bare: Vec<String> = project
                 .terminals_of_strip(device.id)
                 .iter()
-                .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+                .filter(|t| !direct && novo_terminals::terminal_part(project, t.id).is_none())
                 .map(|t| t.name.clone())
                 .collect();
             if !bare.is_empty() {
@@ -570,12 +585,22 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// The first row of [`AMPACITY_B2`] that is our own calculation and not a value of IEC 60204-1.
+const FIRST_OWN_ROW_MM2: f64 = 50.0;
+
 /// Current-carrying capacity of copper conductors with PVC insulation, in
 /// amperes, by cross-section in mm²: IEC 60204-1 (Table 6), installation
 /// method B2 (cable in conduit or a wiring duct, the usual case in a
 /// cabinet), 40 °C ambient. Smaller sections than listed scale down from
-/// the smallest; larger ones are not checked.
-const AMPACITY_B2: [(f64, f64); 10] = [
+/// the smallest; larger ones are not judged (the check says so).
+///
+/// The rows above 35 mm² are not IEC 60204-1 values: they are calculated by us. The base is the
+/// NEN 1010 annex 52.D formula I = a * S^m for PVC, three loaded conductors, method B2, 30 °C
+/// (a = 11.65, m = 0.6005, S = 47.5 for the nominal 50 mm² cable), brought to 40 °C with
+/// sqrt((70 - 40) / (70 - 30)) = 0.866 (the losses go with I², PVC limit 70 °C), and then scaled
+/// by 83 / (the same calculation at 35 mm²) = 0.973, so that the new rows keep the caution of the
+/// IEC 60204-1 rows below them. Rounded down: 50 mm² 99 A, 70 mm² 125 A.
+const AMPACITY_B2: [(f64, f64); 12] = [
     (0.75, 7.6),
     (1.0, 9.6),
     (1.5, 12.2),
@@ -586,6 +611,8 @@ const AMPACITY_B2: [(f64, f64); 10] = [
     (16.0, 53.0),
     (25.0, 67.0),
     (35.0, 83.0),
+    (50.0, 99.0),
+    (70.0, 125.0),
 ];
 
 /// What a conductor of `mm2` carries (see [`AMPACITY_B2`]): the value for
@@ -639,7 +666,8 @@ fn is_adjustable(symbol: &SymbolInstance) -> bool {
     name.starts_with("overload_relay") || name.starts_with("motor_protection_breaker")
 }
 
-/// Wires an overcurrent protective device protects that are thinner than
+/// Wires an overcurrent protective device protects (and, on a building kit board, the wires on its
+/// main switch and main residual current device, which hang on the main fuse the board keeps) that are thinner than
 /// its rated current needs ([`Project::rated_current_a`]: the device's own
 /// `rated_current_a`, else its part's): the wires ending on it, and on its
 /// load side (even-numbered connection points, IEC 60445: `2`, `4`, `6`)
@@ -663,13 +691,35 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         bool,
     );
     let mut by_device: BTreeMap<DeviceId, Found> = BTreeMap::new();
-    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+    // Devices with a wire thicker than the table goes: (symbols, wires, thickest mm²).
+    let mut beyond: BTreeMap<DeviceId, (BTreeSet<SymbolId>, BTreeSet<novo_core::WireId>, f64)> =
+        BTreeMap::new();
+    // A board from the building kit keeps its main fuse (the figure the incoming check reads):
+    // the wires on its main switch-disconnector, and on the selective main residual current
+    // device of a TT board, hang on that fuse, which is not drawn. The message names it.
+    let main_fuse_a = crate::incoming_supply::main_fuse_a(&project.info().properties);
+    let props = &project.info().properties;
+    let mut main_fuse_of: BTreeMap<DeviceId, f64> = BTreeMap::new();
+    for symbol in project.symbols() {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
         };
-        let Some(rated) = project.rated_current_a(device).filter(|a| *a > 0.0) else {
-            continue;
+        let rated = if protects_against_overload(symbol) {
+            crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0)
+        } else if (symbol.symbol.0.contains("/switch_disconnector")
+            || symbol.symbol.0.contains("/protection/rcd"))
+            && project
+                .device(device)
+                .is_some_and(|d| crate::incoming_supply::is_main_device(props, d))
+        {
+            if let Some(fuse) = main_fuse_a {
+                main_fuse_of.insert(device, fuse);
+            }
+            main_fuse_a
+        } else {
+            None
         };
+        let Some(rated) = rated else { continue };
         for (index, pin) in symbol.pins.iter().enumerate() {
             let Ok(index) = u16::try_from(index) else {
                 break;
@@ -685,7 +735,19 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
                     continue;
                 };
                 let Some(mm2) = section(wire) else { continue };
-                let Some(amps) = ampacity(mm2) else { continue };
+                let Some(amps) = ampacity(mm2) else {
+                    // Above the last row of the table: not judged, and said so, but only when the
+                    // rating is above what the last row carries (a thicker wire than needed is
+                    // fine behind a device the last row already carries).
+                    if rated <= AMPACITY_B2[AMPACITY_B2.len() - 1].1 + EPS {
+                        continue;
+                    }
+                    let entry = beyond.entry(device).or_default();
+                    entry.0.insert(symbol.id);
+                    entry.1.insert(wire.id);
+                    entry.2 = entry.2.max(mm2);
+                    continue;
+                };
                 if amps + EPS < rated {
                     let entry = by_device.entry(device).or_default();
                     entry.0.insert(symbol.id);
@@ -696,11 +758,49 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
             }
         }
     }
+    let flagged: BTreeSet<novo_core::WireId> = by_device
+        .values()
+        .flat_map(|f| f.1.iter().copied())
+        .collect();
+    undersized_for_load(project, netlist, &flagged, out);
+    for (device, (symbols, wires, thickest)) in beyond {
+        let Some(d) = project.device(device) else {
+            continue;
+        };
+        let rated = main_fuse_of
+            .get(&device)
+            .copied()
+            .or_else(|| crate::calc_checks::rating_a(project, device))
+            .unwrap_or_default();
+        let how = if main_fuse_of.contains_key(&device) {
+            "is behind the main fuse of"
+        } else {
+            "is rated"
+        };
+        let mut at: Vec<AnyId> = symbols.into_iter().map(AnyId::from).collect();
+        at.extend(wires.into_iter().map(AnyId::from));
+        let mut problem = Problem::new(
+            ProblemKind::UndersizedWire,
+            at,
+            format!(
+                "{} {how} {} A, and a wire of {} mm² on it is thicker than the basic table goes ({} mm²): the wire is not judged against the rating",
+                d.tag,
+                number(rated),
+                number(thickest),
+                number(AMPACITY_B2[AMPACITY_B2.len() - 1].0)
+            ),
+        );
+        problem.severity = Severity::Info;
+        out.push(problem);
+    }
     for (device, (symbols, wires, thinnest, adjustable)) in by_device {
         let Some(d) = project.device(device) else {
             continue;
         };
-        let rated = project.rated_current_a(device).unwrap_or_default();
+        let main_fuse = main_fuse_of.get(&device).copied();
+        let rated = main_fuse
+            .or_else(|| crate::calc_checks::rating_a(project, device))
+            .unwrap_or_default();
         let thinnest = thinnest.unwrap_or_default();
         let carries = ampacity(thinnest).unwrap_or_default();
         let count = wires.len();
@@ -710,27 +810,141 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         // range: its rating is the top of it.
         let rated = format!(
             "{} {} A",
-            if adjustable { "rated up to" } else { "rated" },
+            if main_fuse.is_some() {
+                "behind the main fuse of"
+            } else if adjustable {
+                "rated up to"
+            } else {
+                "rated"
+            },
             number(rated)
         );
         // A supply net (L+, L1) can hold many wires: count them rather
         // than leave the reader to guess from the marks.
+        // The row that judged the wire: the largest listed section not above it.
+        let ours = if thinnest >= FIRST_OWN_ROW_MM2 - EPS {
+            "; the rows above 35 mm² are calculated by us, not IEC 60204-1 values"
+        } else {
+            ""
+        };
         let message = if count == 1 {
             format!(
-                "{} is {rated}, but a {} mm² wire on it carries about {} A in the basic table (planning value)",
+                "{} is {rated}, but a {} mm² wire on it carries about {} A in the basic table (planning value{ours})",
                 d.tag,
                 number(thinnest),
                 number(carries)
             )
         } else {
             format!(
-                "{} is {rated}, but {count} wires on it are too thin; the thinnest, {} mm², carries about {} A in the basic table (planning value)",
+                "{} is {rated}, but {count} wires on it are too thin; the thinnest, {} mm², carries about {} A in the basic table (planning value{ours})",
                 d.tag,
                 number(thinnest),
                 number(carries)
             )
         };
         out.push(Problem::new(ProblemKind::UndersizedWire, at, message));
+    }
+}
+
+/// Drawn wires that cannot carry their load where the device in front is set
+/// low enough to hide it (a 10 A overload on a 37 kW motor). One problem per
+/// load.
+fn undersized_for_load(
+    project: &novo_core::Project,
+    netlist: &Netlist,
+    flagged: &BTreeSet<novo_core::WireId>,
+    out: &mut Vec<Problem>,
+) {
+    let tables = crate::calc::tables::TableSet::builtin();
+    let sizes = crate::wire_size::size_wires(project, netlist, &tables);
+    // Load and the section it needs, in hundredths, to the wires and the
+    // thinnest drawn section.
+    let mut by_load: BTreeMap<(u64, u64), (BTreeSet<novo_core::WireId>, f64)> = BTreeMap::new();
+    for size in sizes.undersized() {
+        let (Some(stated), Some(required)) = (size.stated_mm2, size.required_mm2) else {
+            continue;
+        };
+        let above_device = size
+            .protector
+            .as_ref()
+            .is_none_or(|(_, n)| size.load_a > *n);
+        // With an installation method stated the cable rating check judges
+        // the run. Without one, only a load above what the drawn section
+        // carries even alone and at the reference temperature is reported,
+        // not a shortfall that rests on grouping or ambient assumptions.
+        let gross = size.assumed.contains(&"installation method C")
+            && tables
+                .ampacity(stated, size.insulation, size.method, size.loaded)
+                .is_some_and(|bare| size.load_a > bare);
+        if !above_device || !gross || flagged.contains(&size.wire) {
+            continue;
+        }
+        let key = (
+            (size.load_a * 100.0).round() as u64,
+            (required * 100.0).round() as u64,
+        );
+        let entry = by_load
+            .entry(key)
+            .or_insert_with(|| (BTreeSet::new(), stated));
+        entry.0.insert(size.wire);
+        entry.1 = entry.1.min(stated);
+    }
+    for ((load, required), (wires, thinnest)) in by_load {
+        let at: Vec<AnyId> = wires.iter().map(|w| (*w).into()).collect();
+        let message = format!(
+            "{} wire(s) carry {} A but the thinnest is {} mm²; they need {} mm² (planning value)",
+            wires.len(),
+            number(load as f64 / 100.0),
+            number(thinnest),
+            number(required as f64 / 100.0)
+        );
+        out.push(Problem::new(ProblemKind::UndersizedWire, at, message));
+    }
+}
+
+/// The stated rated current of an adjustable device and the range its part
+/// can be set to, when the one does not fit the other. KoperCAD's own
+/// planning values are not judged, only stated ones.
+pub(crate) fn outside_setting_range(
+    project: &novo_core::Project,
+    device: DeviceId,
+) -> Option<(f64, f64, f64)> {
+    let estimate = format!("rated_current_a{}", crate::calc_plan::BASIS_SUFFIX);
+    let stored = project.device(device)?;
+    if !stored.properties.contains_key("rated_current_a")
+        || stored.properties.contains_key(estimate.as_str())
+    {
+        return None;
+    }
+    let stated = project.rated_current_a(device)?;
+    let range = |key| crate::calc_checks::device_number(project, device, key);
+    let min = range(crate::calc_checks::SETTING_MIN_A)?;
+    let max = range(crate::calc_checks::SETTING_MAX_A)?;
+    (min <= max && !(min - EPS..=max + EPS).contains(&stated)).then_some((stated, min, max))
+}
+
+/// A rated current stated on a device itself that lies outside the range its
+/// part can be set to. Only devices whose part (or own fields) give both
+/// ends of the range are judged.
+pub(crate) fn settings_outside_range(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for device in project.devices() {
+        let Some((stated, min, max)) = outside_setting_range(project, device.id) else {
+            continue;
+        };
+        let at: Vec<AnyId> = project
+            .symbols_of_device(device.id)
+            .iter()
+            .map(|s| AnyId::from(s.id))
+            .collect();
+        let message = format!(
+            "{}: rated current {} A is outside its setting range of {} to {} A; correct the value or pick a part whose range holds it",
+            device.tag,
+            number(stated),
+            number(min),
+            number(max)
+        );
+        out.push(Problem::new(ProblemKind::SettingOutsideRange, at, message));
     }
 }
 

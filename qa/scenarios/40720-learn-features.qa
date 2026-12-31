@@ -1,0 +1,61 @@
+@title Learn: a note on a step, a wrong answer and My progress, a search by goal, 1366x768
+@sizes 1366x768
+@area Learn
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Predict the starter, then see"
+wait 6
+key Enter
+wait 40
+expect "Predict the starter, then see"
+try click_text "Do it for me"
+wait 60
+try click_text "Next"
+wait 30
+click_text "It never pulls in"
+wait 20
+click_text "My note"
+wait 10
+click 1199 524
+wait 4
+text "Start holds itself in"
+wait 10
+shot 01-note-on-the-card
+expect "Start holds itself in"
+check_layout
+key ctrl+k
+wait 4
+text learning paths
+wait 6
+key Enter
+wait 30
+click_text "My progress"
+wait 20
+shot 02-my-progress
+expect "Your notes"
+expect "Start holds itself in"
+expect "Certificates"
+check_layout
+key ctrl+k
+wait 4
+text learning paths
+wait 6
+key Enter
+wait 30
+click_text "All lessons"
+wait 15
+text "how do i wire"
+wait 15
+shot 03-search-by-goal
+expect_not "Try fewer words"
+check_layout
+# A word only the steps use.
+key ctrl+a
+wait 4
+text "winding"
+wait 15
+shot 04-found-in-steps
+expect "No lesson is named that"
+check_layout

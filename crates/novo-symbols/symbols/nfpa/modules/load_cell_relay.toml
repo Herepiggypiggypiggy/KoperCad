@@ -29,4 +29,5 @@ graphics = [
 ]
 
 [behavior]
-kind = "none"
+kind = "coil"
+poles = [["A1", "A2"]]

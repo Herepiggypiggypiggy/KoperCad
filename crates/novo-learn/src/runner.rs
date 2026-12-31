@@ -3,9 +3,8 @@
 //!
 //! The runner never touches the screen or the clock. The application calls
 //! [`Run::event`] and [`Run::update`], draws the card from the getters, and
-//! calls [`Run::advance`] when the person presses Next or, for a step that
-//! [`auto_advances`](crate::Step::auto_advances), after its check mark has
-//! been on show for a moment.
+//! calls [`Run::advance`] when the person presses Next. A tick never moves the
+//! card by itself.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -34,6 +33,8 @@ pub struct Run {
     phase: Phase,
     done: Vec<String>,
     skipped: Vec<String>,
+    /// "Do it for me" did something in this run.
+    helped: bool,
     events: BTreeSet<Event>,
     /// A step whose check holds only by something being absent (`not coil_on`) ticks only after
     /// the thing was seen present since the step opened: the person made the change.
@@ -41,6 +42,10 @@ pub struct Run {
     /// The open step was already done when it was opened (Back, or Next after Back): it shows
     /// its tick and waits for Next, since a command or click it heard is not asked for twice.
     revisit: bool,
+    /// The open step has been looked at once since it opened.
+    looked: bool,
+    /// The first look already found the step done: nothing the person did on this step ticked it.
+    held_on_open: bool,
     netlist: Option<std::sync::Arc<Netlist>>,
 }
 
@@ -53,9 +58,12 @@ impl Run {
             phase: Phase::Active,
             done: Vec::new(),
             skipped: Vec::new(),
+            helped: false,
             events: BTreeSet::new(),
             armed: false,
             revisit: false,
+            looked: false,
+            held_on_open: false,
             netlist: None,
         }
     }
@@ -89,6 +97,7 @@ impl Run {
                     .position(|s| !done.contains(&s.id) && !skipped.contains(&s.id))
             })
             .unwrap_or(lesson.steps.len());
+        let (done, skipped, index) = rewind_live(&lesson, done, skipped, index);
         let phase = if index >= lesson.steps.len() {
             Phase::Finished
         } else {
@@ -100,9 +109,12 @@ impl Run {
             phase,
             done,
             skipped,
+            helped: false,
             events: BTreeSet::new(),
             armed: false,
             revisit: false,
+            looked: false,
+            held_on_open: false,
             netlist: None,
         }
     }
@@ -132,6 +144,15 @@ impl Run {
 
     pub fn skipped(&self) -> &[String] {
         &self.skipped
+    }
+
+    /// Whether "Do it for me" did part of this run.
+    pub fn helped(&self) -> bool {
+        self.helped
+    }
+
+    pub fn mark_helped(&mut self) {
+        self.helped = true;
     }
 
     /// Whether this step ticked or was skipped, for the card's list.
@@ -203,6 +224,7 @@ impl Run {
             events: &self.events,
         });
         let id = step.id.clone();
+        let first = !std::mem::replace(&mut self.looked, true);
         // A check made of a negation is true when nothing has happened yet; it needs to have
         // been false once since the step opened before it counts (walk 2 SO-28).
         if !holds {
@@ -212,13 +234,14 @@ impl Run {
         match (self.phase, holds) {
             (Phase::Active, true) => {
                 self.phase = Phase::Ticked;
+                self.held_on_open = first && !check.reads_events();
                 if !self.is_done(&id) {
                     self.done.push(id.clone());
                 }
                 self.skipped.retain(|s| *s != id);
                 Some(id)
             }
-            (Phase::Ticked, false) if !check.reads_events() => {
+            (Phase::Ticked, false) if !check.reads_events() && !check.is_momentary() => {
                 self.phase = Phase::Active;
                 self.done.retain(|d| *d != id);
                 None
@@ -261,6 +284,12 @@ impl Run {
         self.revisit
     }
 
+    /// Whether the open step was already done when it opened, so its tick is not for something
+    /// the person just did. The card says so.
+    pub fn held_on_open(&self) -> bool {
+        self.phase == Phase::Ticked && self.held_on_open
+    }
+
     /// Opens the previous step. The drawing is not undone.
     pub fn back(&mut self) -> bool {
         if self.index == 0 {
@@ -274,6 +303,7 @@ impl Run {
     pub fn restart(&mut self) {
         self.done.clear();
         self.skipped.clear();
+        self.helped = false;
         self.open(0);
     }
 
@@ -286,6 +316,8 @@ impl Run {
         };
         self.events.clear();
         self.armed = false;
+        self.looked = false;
+        self.held_on_open = false;
         self.revisit = self
             .lesson
             .steps
@@ -295,6 +327,33 @@ impl Run {
             self.phase = Phase::Ticked;
         }
     }
+}
+
+/// The live view and its faults are gone when a lesson is opened again, so a step that reads
+/// them goes back to the first step that set them up, to be done again (PC2-182).
+fn rewind_live(
+    lesson: &Lesson,
+    mut done: Vec<String>,
+    mut skipped: Vec<String>,
+    index: usize,
+) -> (Vec<String>, Vec<String>, usize) {
+    let live = |i: usize| {
+        lesson
+            .steps
+            .get(i)
+            .and_then(|s| s.expect.as_ref())
+            .is_some_and(|c| c.reads_live_state())
+    };
+    let Some(first) = (0..index).find(|&i| live(i)).filter(|_| live(index)) else {
+        return (done, skipped, index);
+    };
+    let again: Vec<&str> = lesson.steps[first..]
+        .iter()
+        .map(|s| s.id.as_str())
+        .collect();
+    done.retain(|id| !again.contains(&id.as_str()));
+    skipped.retain(|id| !again.contains(&id.as_str()));
+    (done, skipped, first)
 }
 
 #[cfg(test)]
@@ -366,6 +425,27 @@ text = "t"
         assert!(run.advance());
         assert_eq!(run.step().unwrap().id, "key");
         assert_eq!(run.done(), ["tool"]);
+    }
+
+    #[test]
+    fn a_step_that_is_done_as_it_opens_says_so() {
+        let doc = starter();
+        let mut run = run();
+        // The wire tool is already in the hand when the first step opens.
+        assert!(run.update(doc.project(), &facts("wire")).is_some());
+        assert!(run.held_on_open());
+
+        // Picked up after the step opened: the person did it.
+        run.restart();
+        assert!(run.update(doc.project(), &facts("select")).is_none());
+        assert!(run.update(doc.project(), &facts("wire")).is_some());
+        assert!(!run.held_on_open());
+
+        // A command heard in the first frame is something the person did.
+        run.advance();
+        run.event(Event::Command("edit.duplicate".into()));
+        assert!(run.update(doc.project(), &facts("select")).is_some());
+        assert!(!run.held_on_open());
     }
 
     #[test]
@@ -523,6 +603,50 @@ expect = { not = { tool = "wire" } }
         assert_eq!(run.progress(), (0, 4));
     }
 
+    /// PC2-182: after a restart the live view and the planted fault are gone.
+    #[test]
+    fn resume_goes_back_to_where_the_live_view_was_switched_on() {
+        let toml = r#"
+format = 1
+id = "live-resume"
+version = 1
+title = "T"
+summary = "S"
+track = "x"
+
+[[step]]
+id = "on"
+title = "On"
+text = "t"
+expect = { live = true }
+
+[[step]]
+id = "read"
+title = "Read"
+text = "t"
+
+[[step]]
+id = "fault"
+title = "Fault"
+text = "t"
+expect = { all = [ { fault = "-M1" }, { coil_on = "-K1" } ] }
+
+[[step]]
+id = "name"
+title = "Name"
+text = "t"
+"#;
+        let lesson = Arc::new(Lesson::parse(toml).unwrap());
+        let done: Vec<String> = vec!["on".into(), "read".into()];
+        let run = Run::resume(lesson.clone(), &done, &[], Some("fault"));
+        assert_eq!(run.step().unwrap().id, "on");
+        assert!(run.done().is_empty());
+        // A step that does not read the live view stays where it was.
+        let run = Run::resume(lesson, &done, &[], Some("name"));
+        assert_eq!(run.step().unwrap().id, "name");
+        assert_eq!(run.done(), ["on", "read"]);
+    }
+
     #[test]
     fn resume_drops_unknown_ids_and_opens_the_first_open_step() {
         let lesson = Arc::new(Lesson::parse(LESSON).unwrap());
@@ -560,6 +684,20 @@ expect = { not = { tool = "wire" } }
         assert_eq!(run.update(doc.project(), &facts("select")), None);
         assert_eq!(run.phase(), Phase::Active);
         assert!(!run.is_done("wire"));
+    }
+
+    #[test]
+    fn a_momentary_state_stays_ticked_until_next() {
+        let doc = starter();
+        let mut run = run();
+        assert_eq!(
+            run.update(doc.project(), &facts("wire")),
+            Some("tool".into())
+        );
+        // The tool is put away again before the person presses Next.
+        assert_eq!(run.update(doc.project(), &facts("select")), None);
+        assert_eq!(run.phase(), Phase::Ticked);
+        assert!(run.advance());
     }
 
     #[test]

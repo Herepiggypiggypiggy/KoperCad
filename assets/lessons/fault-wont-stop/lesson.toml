@@ -9,8 +9,8 @@ kind = "challenge"
 title = "Fault: stop does not stop"
 title_nl = "Fout: stop stopt niet"
 
-explain = "The stop button **-S0** had stuck closed: its break contact (pins 11 and 12) no longer opened, so pressing stop cut nothing off. A stuck stop button is a dangerous fault, because the machine looks healthy until the day it must stop. This is the live-circuit version of the older challenge “The motor will not stop”."
-explain_nl = "De stopknop **-S0** zat vast in gesloten stand: zijn verbreekcontact (pennen 11 en 12) opende niet meer, dus een druk op stop sneed niets af. Een vastzittende stopknop is een gevaarlijke fout, want de machine lijkt gezond tot de dag dat hij moet stoppen. Dit is de live-versie van de oudere opdracht “De motor gaat niet uit”."
+explain = "The stop button **-S0** had stuck closed: its break contact (pins 11 and 12) no longer opened, so pressing stop cut nothing off. A stuck stop button is a dangerous fault, because the machine looks healthy until the day it must stop."
+explain_nl = "De stopknop **-S0** zat vast in gesloten stand: zijn verbreekcontact (pennen 11 en 12) opende niet meer, dus een druk op stop sneed niets af. Een vastzittende stopknop is een gevaarlijke fout, want de machine lijkt gezond tot de dag dat hij moet stoppen."
 
 summary = "The pump keeps running when stop is pressed. A stuck button is somewhere in the circuit. Find it, name it and repair it."
 summary_nl = "De pomp blijft draaien als je op stop drukt. Ergens zit een vastzittende knop. Zoek hem, benoem hem en herstel hem."
@@ -131,7 +131,7 @@ hints_nl = [
 ]
 how = ["Pick the device from the list."]
 how_nl = ["Kies het apparaat uit de lijst."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]

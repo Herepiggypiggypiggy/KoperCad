@@ -267,6 +267,14 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
 }
 
 impl View3dMode {
+    /// Sets the selection from outside the view (split view), so the view does
+    /// not report it back as a click of its own. `cabinet` is the Cabinet's selection
+    /// revision the items already take account of, so the next frame keeps them.
+    pub(in crate::app) fn select_without_telling(&mut self, items: BTreeSet<ItemId>, cabinet: u64) {
+        self.view.state.selection = items;
+        self.synced = (cabinet, self.view.state.selection.clone());
+    }
+
     #[cfg(test)]
     /// Whether a scene build is running on the worker thread.
     pub(in crate::app) fn building_in_background(&self) -> bool {
@@ -369,7 +377,7 @@ pub(in crate::app) fn enclosure(
     project
         .structures()
         .filter(has_plate)
-        .find(|s| Some(&s.tag) == preferred)
+        .find(|s| preferred.is_some_and(|p| s.tag.location == p.location))
         .or_else(|| project.structures().find(has_plate))
         .map(|s| s.id)
 }
@@ -410,6 +418,7 @@ impl NovoApp {
     /// selection goes out of the picture, or alone stays in it, or everything
     /// comes back. The project is untouched.
     pub(super) fn view3d_visibility(&mut self, id: &str) {
+        const NOTHING_TO_HIDE: &str = "Select something in the 3D view first";
         let mode = &mut self.view3d;
         match id {
             "view.3d_show_all" => {
@@ -426,6 +435,10 @@ impl NovoApp {
                     .copied()
                     .filter(|i| novo_view3d::hide::is_part(i.kind))
                     .collect();
+                if parts.is_empty() {
+                    self.message(super::Level::Info, NOTHING_TO_HIDE.to_owned());
+                    return;
+                }
                 mode.controls.hidden.extend(parts);
                 mode.view.state.selection.clear();
             }
@@ -440,6 +453,8 @@ impl NovoApp {
                     let out = novo_view3d::hide::all_but(scene, &keep);
                     mode.controls.hidden.extend(out);
                     mode.pending = Some(Pending::Fit);
+                } else {
+                    self.message(super::Level::Info, NOTHING_TO_HIDE.to_owned());
                 }
             }
         }
@@ -493,7 +508,7 @@ impl NovoApp {
                 d.project()
                     .structures()
                     .find(|s| s.enclosure && *s.tag.to_string() == *tag)
-                    .map(|s| s.tag.clone())
+                    .map(|s| novo_layout::model::panel_of(&s.tag))
             })
         {
             self.cabinet.location = Some(found);
@@ -772,6 +787,16 @@ impl NovoApp {
         // The Cabinet's selection reaches the 3D view when it changed there.
         let cabinet_rev = self.cabinet.view.selection.revision();
         if cabinet_rev != mode.synced.0 {
+            // In a split a followed wire stays picked: the Cabinet knows devices only.
+            let split = self.split.active();
+            let wires: Vec<ItemId> = mode
+                .view
+                .state
+                .selection
+                .iter()
+                .filter(|i| split && i.kind == ItemKind::Wire)
+                .copied()
+                .collect();
             mode.view.state.selection = self
                 .cabinet
                 .view
@@ -780,6 +805,7 @@ impl NovoApp {
                 .iter()
                 .filter_map(|i| novo_canvas::cabinet::box_of(*i))
                 .map(|d| ItemId::new(ItemKind::Device, d))
+                .chain(wires)
                 .collect();
             mode.synced = (cabinet_rev, mode.view.state.selection.clone());
             // A selection that came from another workspace is flown to, not
@@ -1484,7 +1510,8 @@ impl NovoApp {
             if tracing || (moving_on && mode.move_controls.playing) {
                 ui.ctx().request_repaint();
             } else {
-                ui.ctx().request_repaint_after(super::motion::FRAME);
+                ui.ctx()
+                    .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
             }
         }
         mode.view.drag_items =
@@ -1711,6 +1738,27 @@ impl NovoApp {
                 let at = heat_view::whatif_pos(view_rect);
                 let room = heat_view::whatif_room(view_rect);
                 heat.whatif.left_out = any_left_out;
+                // Not while a run is going on or its result is out of date: the
+                // same guard as the cooling advice comparison.
+                let current = crate::app::heat::sweep::three_d_rows(heat).is_some();
+                let stopped = heat
+                    .notice
+                    .as_deref()
+                    .is_some_and(|n| n.starts_with("Stopped"));
+                heat.whatif.run_over = heat.solution().filter(|_| current).map(|sol| {
+                    let devices = sol.snapshot.devices.iter();
+                    // By the margin, as the labels word it: an unfinished run
+                    // marks a device over its limit as only marginal.
+                    let over = devices
+                        .filter(|d| d.loss_w > 0.0 && d.margin_k.is_some_and(|m| m < 0.0))
+                        .count();
+                    crate::app::heat::whatif::ThreeD {
+                        over,
+                        ambient_c: ambient,
+                        finished: sol.snapshot.progress.converged,
+                        stopped,
+                    }
+                });
                 heat.whatif.show(ui.ctx(), 2, now_key, ambient, at, room);
             }
         }
@@ -1900,7 +1948,7 @@ impl NovoApp {
             mode.save_view = false;
             mode.notice = Some(
                 if views::save(&mut self.settings.camera_views, &mode.view.camera) {
-                    "View saved: Views menu in the 3D toolbar"
+                    "View saved: Views menu in the 3D view pane"
                 } else {
                     "The Views menu holds twelve views: forget one first"
                 },
@@ -2389,7 +2437,8 @@ impl NovoApp {
             };
             mode.menu = Some(PlateMenu::new(Face::View3d, target, pos));
         }
-        if let Some(command) = super::cabinet::menu::show(ui.ctx(), &mut mode.menu) {
+        if let Some(command) = super::cabinet::menu::show(ui.ctx(), &mut mode.menu, &self.wb.keymap)
+        {
             self.wb.queued.push(command);
         }
         if let Some(items) = &out.marquee {
@@ -2805,6 +2854,12 @@ fn heat_strip_placeholder(ui: &mut egui::Ui) {
                     );
                     ui.add_space(14.0);
                 }
+                // Empty bars alone read as a broken legend (PW-C-085).
+                ui.label(
+                    egui::RichText::new("The scales fill when a run finishes")
+                        .small()
+                        .color(pal.text_secondary),
+                );
             });
         });
 }

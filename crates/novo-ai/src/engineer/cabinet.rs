@@ -222,10 +222,16 @@ pub(super) fn enclosure_arg(p: &Project, args: &Value) -> Result<StructureId, St
     };
     if let Some(t) = text_of(&args["enclosure"]) {
         let want = DeviceTag::parse(&t).ok();
+        // The tag as written, else the cabinet at that location (`+CAB1`
+        // for `=A1+CAB1`).
         return list
             .iter()
-            .find(|s| Some(&s.tag) == want.as_ref() || s.tag.to_string().eq_ignore_ascii_case(&t))
+            .find(|s| s.tag.to_string().eq_ignore_ascii_case(&t))
             .map(|s| s.id)
+            .or_else(|| {
+                let want = want.as_ref().filter(|w| w.function.is_empty())?;
+                novo_layout::model::panel_enclosure(p, want).map(|s| s.id)
+            })
             .ok_or_else(|| format!("there is no enclosure {t}. Enclosures: {}", names()));
     }
     match list.as_slice() {
@@ -251,7 +257,7 @@ pub fn add_cabinet(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {
     if tag.location.is_empty() || !tag.function.is_empty() || !tag.product.is_empty() {
         return Err("an enclosure tag is a location only, such as +CAB1".into());
     }
-    if tx.project().structure_by_tag(&tag).is_some() {
+    if novo_layout::model::panel_structure(tx.project(), &tag).is_some() {
         return Err(format!("{tag} already exists"));
     }
     let description = text_of(&args["description"]).unwrap_or_default();

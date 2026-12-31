@@ -113,13 +113,34 @@ pub fn coil(t: f64, device: &str, on: bool, note: &str) -> Step {
     }
 }
 
+/// Runs `steps` one second after the emergency stop relay was reset and Start pressed. The Start
+/// also latches hand running, which needs the release of the plant: see [`start`].
 pub fn walk(doc: &Document, steps: Vec<Step>) {
+    let cab = |button: &str| {
+        let plant = doc
+            .project()
+            .devices()
+            .map(|d| d.tag.to_string())
+            .find(|t| t.ends_with("-S60"))
+            .expect("a reset button");
+        plant.replace("-S60", button)
+    };
+    let mut all = vec![
+        op(0.0, &cab("-S60"), true),
+        op(0.1, &cab("-S60"), false),
+        op(0.2, &cab("-S61"), true),
+        op(0.3, &cab("-S61"), false),
+    ];
+    all.extend(steps.into_iter().map(|mut s| {
+        s.t += 1.0;
+        s
+    }));
     let w = Walkthrough {
         format: 1,
         name: "process".into(),
         description: String::new(),
         tail: 0.5,
-        steps,
+        steps: all,
     };
     let report = run(doc.project(), &w);
     let failed: Vec<String> = report

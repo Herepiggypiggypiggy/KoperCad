@@ -186,18 +186,18 @@ id = "place"
 title = "Place it with another value"
 title_nl = "Plaats hem met een andere waarde"
 text = """
-Open the Place window, pick **feeder** and type **Fan** in the load box. The line under the list shows the tags the new devices take. Press Place: a second feeder lands on the page and its relay reads Overload relay for Fan.
+Open the Place window, pick **feeder** and type **Fan** in the load box. The line under the list shows the tags the new devices take. Press Place and click on the drawing: a second feeder lands on the page and its relay reads Overload relay for Fan.
 """
 text_nl = """
-Open het venster Place, kies **feeder** en typ **Fan** in het vak load. De regel onder de lijst toont de tags die de nieuwe apparaten krijgen. Druk op Place: een tweede afgang komt op de pagina en zijn relais leest Overload relay for Fan.
+Open het venster Place, kies **feeder** en typ **Fan** in het vak load. De regel onder de lijst toont de tags die de nieuwe apparaten krijgen. Druk op Place en klik op de tekening: een tweede afgang komt op de pagina en zijn relais leest Overload relay for Fan.
 """
 how = [
   "Press {key:view.command_palette}, type place macro and press Enter.",
-  "Click feeder, type Fan in the load box and press Place.",
+  "Click feeder, type Fan in the load box, press Place and click on an empty part of the drawing.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ place macro en druk op Enter.",
-  "Klik op feeder, typ Fan in het vak load en druk op Place.",
+  "Klik op feeder, typ Fan in het vak load, druk op Place en klik op een leeg deel van de tekening.",
 ]
 hints = [
   "If load is not offered, the parameter was not saved: go back one step.",

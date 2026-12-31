@@ -442,6 +442,42 @@ impl Catalog {
         self.entries.iter().find(|e| e.lesson.id == id)
     }
 
+    /// The topics of the lessons the person completed, with how many of each,
+    /// the most practised first (then by name). Spelling differences in case
+    /// count as one topic, shown as it was first met.
+    pub fn practised_topics(&self, progress: &Progress, show_drafts: bool) -> Vec<(String, usize)> {
+        let mut seen: BTreeMap<String, (String, usize)> = BTreeMap::new();
+        for e in self
+            .visible(show_drafts)
+            .filter(|e| progress.standing(&e.lesson) == Standing::Completed)
+        {
+            // Level names and course codes are how lessons are filed, not skills.
+            for topic in e.lesson.topics.iter().filter(|t| !self.is_filing(t)) {
+                seen.entry(topic.to_lowercase())
+                    .or_insert_with(|| (topic.clone(), 0))
+                    .1 += 1;
+            }
+        }
+        let mut out: Vec<(String, usize)> = seen.into_values().collect();
+        out.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
+        });
+        out
+    }
+
+    /// Whether a topic only says where a lesson is filed: a level or a course code.
+    fn is_filing(&self, topic: &str) -> bool {
+        let t = topic.to_lowercase();
+        let code = ["lea", "tin", "alu", "kop"].iter().any(|level| {
+            t.strip_prefix(level).is_some_and(|rest| {
+                let n = rest.strip_prefix('-').unwrap_or(rest);
+                !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())
+            })
+        });
+        code || self.programmes.iter().any(|p| p.id == t)
+    }
+
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
     pub fn visible(&self, show_drafts: bool) -> impl Iterator<Item = &Entry> {
         self.entries.iter().filter(move |e| {
@@ -749,6 +785,8 @@ mod tests {
                     version: 1,
                     done: vec!["a".into()],
                     completed: Some("2026-10-16".into()),
+                    unskipped: None,
+                    helped: false,
                     ..Default::default()
                 },
             );
@@ -807,6 +845,8 @@ mod tests {
             LessonProgress {
                 version: 1,
                 completed: Some("2026-10-19".into()),
+                unskipped: None,
+                helped: false,
                 ..Default::default()
             },
         );
@@ -831,5 +871,40 @@ mod tests {
             "{:?}",
             catalog.notes
         );
+    }
+
+    #[test]
+    fn practised_topics_count_completed_lessons_only() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+        let (files, _) = read_dir(&root).expect("lessons");
+        let catalog = Catalog::from_files(&files);
+        let mut progress = Progress::default();
+        assert!(catalog.practised_topics(&progress, false).is_empty());
+        let e = catalog
+            .visible(false)
+            .find(|e| !e.lesson.topics.is_empty())
+            .expect("a lesson with topics");
+        progress.lessons.insert(
+            e.lesson.id.clone(),
+            crate::progress::LessonProgress {
+                version: e.lesson.version,
+                done: e.lesson.steps.iter().map(|s| s.id.clone()).collect(),
+                completed: Some("2026-12-25".into()),
+                unskipped: None,
+                helped: false,
+                ..Default::default()
+            },
+        );
+        let topics = catalog.practised_topics(&progress, false);
+        // Level names and course codes are not skills.
+        let skills = e.lesson.topics.iter().filter(|t| !catalog.is_filing(t));
+        assert_eq!(topics.len(), skills.count());
+        assert!(topics.iter().all(|(_, n)| *n == 1));
+        for filing in ["lead", "Tin", "lea-105", "alu305"] {
+            assert!(catalog.is_filing(filing), "{filing}");
+        }
+        for skill in ["live", "cables", "fault-finding", "tin plating", "kop-x"] {
+            assert!(!catalog.is_filing(skill), "{skill}");
+        }
     }
 }

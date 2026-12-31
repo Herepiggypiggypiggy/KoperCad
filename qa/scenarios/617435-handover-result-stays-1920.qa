@@ -1,0 +1,32 @@
+@title Handover: the message with the folder stays until it is clicked away (1920)
+@area Reports
+@sizes 1920x1080
+# PC2-97: the message faded before the learner read it and nothing said where the folder went.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 5
+click 500 300
+wait 20
+key ctrl+k
+wait 6
+text handover
+wait 8
+key Enter
+wait 20
+click_text "Hand over anyway"
+wait 30
+wait_s 40
+expect "Handover package"
+expect "Open folder"
+shot handover-said
+check_layout

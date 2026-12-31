@@ -276,6 +276,30 @@ terminals = [
 cables = [{class = "R", cores = "5G or 3G, size by breaker", from = "-T10", to = "cable reel", note = "cable class R for reel and device cables"}]
 
 [[module.page]]
+id = "sense_feed"
+title = "External device {n}, cabinet feed: motion and trip contacts"
+function = "V{unit}EXT"
+location = "+A{crane}{xpanel}"
+kind = "circuit"
+when = ["ext.{n}.on_unit.{unit}", "ext.{n}.kind == 'grab'"]
+repeat = "per_unit,per_input:ext.count"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "KGm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "feed.KG", when = ["ext.{n}.kind == 'grab'"]},
+ {id = "QGt", tag = "Q", symbol = "breaker_trip_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "feed.QG", when = ["ext.{n}.kind == 'grab'"]},
+]
+wires = [
+ ["rail:CO", "KGm.13", ""],
+ ["KGm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "QGt.97", ""],
+ ["QGt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "socket_box"
 title = "External device {n}, cable reel and socket box"
 function = "V{unit}EXT"

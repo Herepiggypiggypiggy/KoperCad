@@ -119,29 +119,9 @@ pub(in crate::app) fn piece_name(
     structure: StructureId,
     id: u64,
 ) -> String {
-    let mut all: Vec<&Rail> = project
-        .all::<Rail>()
-        .filter(|r| r.structure == structure)
-        .collect();
-    all.sort_by(|a, b| {
-        a.y.total_cmp(&b.y)
-            .then(a.x.total_cmp(&b.x))
-            .then(a.id.raw().cmp(&b.id.raw()))
-    });
-    let Some(kind) = all.iter().find(|r| r.id.raw() == id).map(|r| r.kind) else {
-        return "Rail".to_owned();
-    };
-    let n = all
-        .iter()
-        .filter(|r| r.kind == kind)
-        .position(|r| r.id.raw() == id)
-        .map_or(0, |i| i + 1);
-    let word = match kind {
-        RailKind::DinRail => "Rail",
-        RailKind::Duct => "Duct",
-        RailKind::Busbar => "Busbar",
-    };
-    format!("{word} {n}")
+    novo_layout::marks::structure_names(project, structure)
+        .remove(&id)
+        .unwrap_or_else(|| "Rail".to_owned())
 }
 
 /// The duct or rail under a point of the plate (mm), ducts first as they
@@ -771,8 +751,14 @@ pub(in crate::app) fn show_window(
                 .id_salt("cabinet_rails_table")
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
+                    // Tight cells: a docked pane shows Left to Across without
+                    // scrolling (PW-C-087).
+                    ui.spacing_mut().button_padding.x = 1.0;
+                    ui.spacing_mut().interact_size.x = 32.0;
+                    let gap = ui.spacing().item_spacing.y;
                     egui::Grid::new("cabinet_rails_grid")
                         .striped(true)
+                        .spacing([3.0, gap])
                         .num_columns(10)
                         .show(ui, |ui| {
                             for h in [
@@ -782,7 +768,7 @@ pub(in crate::app) fn show_window(
                                 ui.weak(h);
                             }
                             ui.end_row();
-                            for r in rails {
+                            for (n, r) in rails.into_iter().enumerate() {
                                 let id = r.id.raw();
                                 let duct = r.kind == RailKind::Duct;
                                 let busbar = r.kind == RailKind::Busbar;
@@ -791,10 +777,18 @@ pub(in crate::app) fn show_window(
                                     piece_name(project, structure, id),
                                     if r.vertical { " |" } else { "" }
                                 );
-                                if ui
-                                    .selectable_label(state.selected == Some(id), label)
-                                    .clicked()
-                                {
+                                let row = ui.selectable_label(state.selected == Some(id), label);
+                                // A lesson rings the first row; a click on any row counts.
+                                if n == 0 || row.clicked() {
+                                    crate::app::cabinet::bar::note_rect_in(
+                                        ui,
+                                        "cabinet.rails.row",
+                                        "Rail or duct row",
+                                        row.rect,
+                                        row.clicked(),
+                                    );
+                                }
+                                if row.clicked() {
                                     state.selected = (state.selected != Some(id)).then_some(id);
                                 }
                                 let mut edit = RailEdit {

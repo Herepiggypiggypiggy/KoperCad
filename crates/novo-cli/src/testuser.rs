@@ -64,6 +64,9 @@ pub(crate) struct TestUser {
     /// starts with in the user's macro library (a QA scenario's `macro_library` step).
     #[arg(skip)]
     macro_seed: Option<PathBuf>,
+    /// A learning progress file (`learn.json`) every launch starts with.
+    #[arg(skip)]
+    learn_seed: Option<PathBuf>,
 }
 
 impl TestUser {
@@ -87,6 +90,7 @@ impl TestUser {
             catalog_seed: None,
             supplier_seed: None,
             macro_seed: None,
+            learn_seed: None,
         }
     }
 }
@@ -520,6 +524,10 @@ impl Server {
         self.opts.macro_seed = dir;
     }
 
+    pub(crate) fn set_learn_seed(&mut self, file: Option<PathBuf>) {
+        self.opts.learn_seed = file;
+    }
+
     /// Whether the next launch keeps the profile of the last one.
     pub(crate) fn keep_profile(&mut self, keep: bool) {
         self.keep_profile = keep;
@@ -744,6 +752,24 @@ impl Server {
                 )
             })?;
         }
+        if let (Some(seed), false) = (&self.opts.learn_seed, self.opts.real_profile) {
+            // Where the app looks (`%APPDATA%\KoperCAD\learn.json`).
+            let home = work.join("home");
+            let to = if cfg!(windows) {
+                home.join("profile/roaming/KoperCAD/learn.json")
+            } else {
+                home.join("config/KoperCAD/learn.json")
+            };
+            if let Some(dir) = to.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            std::fs::copy(seed, &to).map_err(|e| {
+                format!(
+                    "cannot copy the progress file {} to the profile: {e}",
+                    seed.display()
+                )
+            })?;
+        }
         if let (Some(seed), false) = (&self.opts.macro_seed, self.opts.real_profile) {
             // Where the app looks (`novo_parts::user_macros_dir`).
             let home = work.join("home");
@@ -811,8 +837,6 @@ impl Server {
     /// software Vulkan when no GPU driver is present.
     #[cfg(target_os = "linux")]
     fn virtual_screen(&mut self, cmd: &mut Command, work: &Path) -> Result<(), String> {
-        let n = 90 + (std::process::id() % 100);
-        let display = format!(":{n}");
         let (w, h) = self
             .opts
             .size
@@ -821,14 +845,8 @@ impl Server {
             .unwrap_or((1366, 768));
         // Room for a title bar and the window manager's border.
         let (w, h) = (w + 40, h + 80);
-        let xvfb = Command::new("Xvfb")
-            .args([&display, "-screen", "0", &format!("{w}x{h}x24")])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("no display and cannot start Xvfb: {e}"))?;
+        let (xvfb, display) = start_xvfb(&format!("{w}x{h}x24"))?;
         self.children.push(xvfb);
-        std::thread::sleep(Duration::from_millis(1200));
         if let Ok(wm) = Command::new("openbox")
             .env("DISPLAY", &display)
             .stdout(Stdio::null())
@@ -845,6 +863,31 @@ impl Server {
         let _ = work;
         Ok(())
     }
+}
+
+/// Starts a virtual screen of its own and says which display it is.
+#[cfg(target_os = "linux")]
+fn start_xvfb(screen: &str) -> Result<(Child, String), String> {
+    // Xvfb picks a free display itself and prints its number. A number worked out from the
+    // process id was shared by two runs at once: the second app drew on the first run's screen
+    // and died when that run closed it.
+    let mut xvfb = Command::new("Xvfb")
+        .args(["-displayfd", "1", "-screen", "0", screen])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("no display and cannot start Xvfb: {e}"))?;
+    let mut number = String::new();
+    if let Some(out) = xvfb.stdout.take() {
+        // Ends with an empty line when Xvfb exits without a display.
+        let _ = BufReader::new(out).read_line(&mut number);
+    }
+    let Ok(n) = number.trim().parse::<u32>() else {
+        let _ = xvfb.kill();
+        let _ = xvfb.wait();
+        return Err("no display and Xvfb did not open one".to_owned());
+    };
+    Ok((xvfb, format!(":{n}")))
 }
 
 /// Ends the children newest first: the app was started after the virtual
@@ -1247,5 +1290,30 @@ mod tests {
         assert_eq!(base64(b"fo"), "Zm8=");
         assert_eq!(base64(b"foo"), "Zm9v");
         assert_eq!(base64(b"foobar"), "Zm9vYmFy");
+    }
+
+    /// Two runs on one machine must never share a screen: closing one would take the other's
+    /// app down with it.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn two_virtual_screens_are_never_the_same_display() {
+        // A machine without Xvfb cannot make a virtual screen at all.
+        let Ok((mut first, one)) = super::start_xvfb("640x480x24") else {
+            return;
+        };
+        let second = super::start_xvfb("640x480x24");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let first_alive = first.try_wait().expect("state").is_none();
+        let outcome = second.map(|(mut c, two)| {
+            let alive = c.try_wait().expect("state").is_none();
+            let _ = c.kill();
+            let _ = c.wait();
+            (two, alive)
+        });
+        let _ = first.kill();
+        let _ = first.wait();
+        let (two, second_alive) = outcome.expect("a second screen");
+        assert_ne!(one, two);
+        assert!(first_alive && second_alive);
     }
 }

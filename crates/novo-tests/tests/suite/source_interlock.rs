@@ -188,6 +188,6 @@ fn alu309_bypass_interlock_quotes_the_macro_devices_and_the_message() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(
         found[0],
-        "-K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing: the coil circuit of -K2 holds no break contact of -K3; if both close, the supplies are joined through them (a mechanical interlock or one in a program is not seen: set mechanical_interlock on the device)"
+        "-K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing: the coil circuit of -K2 holds no break contact of -K3; if both close, the supplies are joined through them (a mechanical interlock or one in a program is not seen: if there is one, tick Mechanical interlock in the Inspector of either contactor)"
     );
 }

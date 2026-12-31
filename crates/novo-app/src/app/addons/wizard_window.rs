@@ -29,6 +29,10 @@ pub(in crate::app) struct WizardWindow {
     pub(super) preset: Option<usize>,
     /// Set after a press of Next or Create that found problems: the page names them.
     pub(super) tried: bool,
+    /// Tells this opening of the wizard from the last one, so its page starts at the top.
+    serial: u64,
+    /// Why the last Create was refused; cleared by the next edit.
+    pub(super) refused: Option<String>,
     /// What the form changed by itself after the last edit (a choice that no longer fits).
     pub(super) notes: Vec<String>,
     /// The parts of the running add-ons, for `pick` fields.
@@ -63,6 +67,11 @@ impl WizardWindow {
             flow: Flow::new(),
             preset: None,
             tried: false,
+            serial: {
+                static OPENED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                OPENED.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            },
+            refused: None,
             notes: Vec::new(),
             parts,
             profiles,
@@ -164,6 +173,7 @@ impl WizardWindow {
     /// To call after any change to `answers` made by the form (`edited` is the field the person
     /// touched, which is never reported as reset).
     pub(super) fn after_edit(&mut self, edited: &str) {
+        self.refused = None;
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
@@ -360,6 +370,16 @@ pub(super) fn draw(
     } else {
         [novo_theme::dialog_width::MEDIUM, 0.0]
     };
+    let refused = window.refused.clone();
+    ctx.data_mut(|d| {
+        let id = super::content::refusal_id();
+        match refused {
+            Some(why) => {
+                d.insert_temp(id, why);
+            }
+            None => d.remove::<String>(id),
+        }
+    });
     let mut done = None;
     let mut run = |ui: &mut egui::Ui| draw_body(ctx, ui, window, &mut done);
     let modal = if stepped {
@@ -367,7 +387,7 @@ pub(super) fn draw(
     } else {
         super::super::panel::modal(ctx, "addon_wizard", title, size, &mut run)
     };
-    (!modal.should_close(), done)
+    (!modal.should_close_keeping_clicks_outside(), done)
 }
 
 fn draw_body(
@@ -397,6 +417,22 @@ fn draw_body(
         .show_separator_line(false)
         .show(ui, |ui| {
             ui.add_space(8.0);
+            if let Some(why) = &window.refused {
+                ui.label(egui::RichText::new(why).color(pal.error));
+            } else if window.tried
+                && let Place::Page(i) = place
+                && let Some(page) = pages.get(i)
+                && let problems = window.page_problems(page)
+                && let Some(first) = problems.first()
+            {
+                // Beside the button, so a mark that is scrolled out of sight is not the only
+                // answer to a press (PW-B-012).
+                let more = match problems.len() - 1 {
+                    0 => String::new(),
+                    n => format!(" (and {n} more)"),
+                };
+                ui.label(egui::RichText::new(format!("{}{more}", first.why)).color(pal.error));
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if on_review || !stepped {
                     create = widgets::primary_button(ui, &window.wizard.submit).clicked();
@@ -482,6 +518,7 @@ fn field_page(ctx: &egui::Context, ui: &mut egui::Ui, window: &mut WizardWindow,
     };
     let notes = window.notes.clone();
     egui::ScrollArea::vertical()
+        .id_salt(("wizard_page", window.serial, &page.title))
         .auto_shrink([false, false])
         .show(ui, |ui| {
             for note in &notes {

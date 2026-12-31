@@ -1,4 +1,5 @@
 @title Lesson walk by real clicks: Will the door close? (Apply, already applied, ring inside the Inspector)
+@auto_next
 @area Learn
 # Every step is done as a learner does it, with clicks. The ring around Inside and door must stay inside the Inspector, and Apply must never leave the learner stuck: going Back to the Apply step after applying ticks it from the state.
 key ctrl+k

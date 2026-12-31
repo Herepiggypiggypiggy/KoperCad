@@ -250,3 +250,23 @@ fn turning_a_generated_page_back_on_keeps_the_earlier_undo_steps() {
         "the earlier edit undoes"
     );
 }
+
+/// A command that has nothing to do says so instead of staying silent.
+#[test]
+fn commands_with_nothing_to_do_answer() {
+    for (id, said) in [
+        ("tool.repeat", "No tool to repeat yet"),
+        ("file.remove_background", "This page has no DXF background"),
+        ("view.background", "This page has no DXF background"),
+        ("view.override_marks", "Override marks hidden"),
+        ("view.left_out", "Left-out parts are no longer ghosted"),
+    ] {
+        let (_dir, mut d) = open();
+        d.app.run_command(&d.ctx.clone(), id, None);
+        d.frame();
+        assert!(
+            d.app.messages().iter().any(|m| m.text.contains(said)),
+            "{id} must say: {said}"
+        );
+    }
+}

@@ -254,6 +254,34 @@ fn a_line_over_another_wire_is_refused_and_changes_nothing() {
     );
 }
 
+/// F15-4: the last click in Lines bends along the longer axis; when that bend lies over a wire
+/// the other bend is taken instead of refusing the click.
+#[test]
+fn a_last_line_takes_the_other_bend_when_the_usual_one_lies_over_a_wire() {
+    let (mut doc, page, mut editor, [a, b, c]) = three_contacts();
+    editor.set_wire_mode(WiringMode::Lines);
+    editor.begin_wire();
+    click_pin(&mut editor, &mut doc, page, a, "14");
+    editor.click(&mut doc, page, p(40.0, 80.0), TOL);
+    editor.click(&mut doc, page, p(80.0, 80.0), TOL);
+    click_pin(&mut editor, &mut doc, page, b, "14");
+    assert_eq!(doc.project().wires().count(), 1);
+    let from = pin_pos(&doc, c, "13");
+    assert_eq!(from, p(120.0, 80.0), "level with the wire's lower run");
+    // From -c's upper pin to the wire's left leg: along the row first would run over the wire.
+    click_pin(&mut editor, &mut doc, page, c, "13");
+    assert_eq!(
+        editor.click(&mut doc, page, p(40.0, 60.0), TOL),
+        Clicked::Edited
+    );
+    assert_eq!(
+        doc.project().wires().count(),
+        2 + 1,
+        "the wire it meets is split"
+    );
+    assert!(page_has_no_overlaps(&doc, page));
+}
+
 #[test]
 fn a_refusal_comes_back_as_data_naming_the_other_wire_and_the_stretch() {
     let (mut doc, page, [a, b, c, d]) = two_rows();

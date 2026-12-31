@@ -1,4 +1,4 @@
-//! G-cabinet over every shipped example, and on injected faults.
+//! G-cabinet on injected faults and single examples (every shipped example: `example_drawings.rs`).
 
 use novo_core::{DeviceTag, Document, StructureId};
 use novo_examples::gates::cabinet::{Rules, run};
@@ -33,34 +33,6 @@ fn text(r: &Report) -> String {
 
 fn codes(r: &Report) -> Vec<&'static str> {
     r.findings.iter().map(|f| f.code).collect()
-}
-
-#[test]
-fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings() {
-    for spec in
-        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-    {
-        let Some(cab) = spec.cabinet else { continue };
-        let mut doc = Document::default();
-        (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
-        let tag = DeviceTag::parse(cab).unwrap();
-        let id = doc
-            .project()
-            .structures()
-            .find(|s| s.tag == tag)
-            .unwrap()
-            .id;
-        let r = run(doc.project(), id, &Rules::default());
-        println!("== {}\n{}", spec.id, text(&r));
-        let failed: Vec<_> = r
-            .findings
-            .iter()
-            .filter(|f| f.level == Level::Fail)
-            .collect();
-        assert!(failed.is_empty(), "{}: {failed:#?}", spec.id);
-        let fit = novo_layout::fit::report(doc.project(), id).unwrap();
-        assert_eq!(fit.defects(), 0, "{}: {fit:?}", spec.id);
-    }
 }
 
 #[test]
@@ -165,8 +137,67 @@ fn a_box_with_a_smaller_one_that_works_is_still_too_empty() {
     assert!(low.message.contains("takes them too"), "{}", low.message);
 }
 
+/// The starter on a box two sizes up from the smallest, with `watts` of loss on each device
+/// that has a loss.
+fn starter_in_a_roomy_box(watts: f64) -> String {
+    let (mut doc, cab) = example("motor-starter");
+    let rules = Rules::default();
+    let template = novo_layout::model::enclosure_of(doc.project(), cab).unwrap();
+    let candidates = novo_layout::fit::candidates(
+        doc.project(),
+        cab,
+        &rules.catalog,
+        &rules.request,
+        &novo_layout::rules::RuleSet::default(),
+        &template,
+    );
+    let smallest = candidates[0].size.plate_area();
+    let roomy = candidates
+        .iter()
+        .find(|c| c.size.plate_area() > 1.3 * smallest)
+        .unwrap();
+    // Set here, so the cases do not move with the loss figures of the catalogue.
+    let hot: Vec<_> = doc
+        .project()
+        .devices()
+        .flat_map(|d| d.parts.clone())
+        .filter(|p| {
+            doc.project()
+                .part(*p)
+                .is_some_and(|p| p.properties.contains_key("power_loss_w"))
+        })
+        .collect();
+    assert!(!hot.is_empty());
+    doc.transact("hotter parts", |tx| {
+        for p in &hot {
+            tx.set_property(*p, "power_loss_w", Some(watts.into()))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    doc.transact("roomy", |tx| {
+        novo_examples::build::clear_plan(tx, cab)?;
+        novo_layout::fit::apply(tx, cab, roomy, &template)
+    })
+    .unwrap();
+    text(&run(doc.project(), cab, &rules))
+}
+
 #[test]
-fn the_smallest_box_that_works_says_why_the_next_size_down_does_not() {
+fn a_box_taken_to_stay_cool_is_not_oversized() {
+    let report = starter_in_a_roomy_box(9.0);
+    assert!(!report.contains("oversized"), "{report}");
+    assert!(report.contains("runs hotter"), "{report}");
+}
+
+#[test]
+fn a_box_too_big_without_a_heat_reason_is_still_oversized() {
+    let report = starter_in_a_roomy_box(0.1);
+    assert!(report.contains("oversized"), "{report}");
+}
+
+#[test]
+fn a_cabinet_in_the_smallest_stock_box_is_told_so() {
     let (doc, cab) = example("estop-machine");
     let r = run(doc.project(), cab, &Rules::default());
     assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
@@ -174,7 +205,7 @@ fn the_smallest_box_that_works_says_why_the_next_size_down_does_not() {
     let note = note.unwrap_or_else(|| panic!("{}", text(&r)));
     assert_eq!(note.level, Level::Info);
     assert!(
-        note.message.contains("smallest stock box that does") && note.message.contains("no room"),
+        note.message.contains("no smaller stock box"),
         "{}",
         note.message
     );
@@ -189,4 +220,14 @@ fn a_caller_that_cannot_wait_keeps_the_plain_finding() {
     };
     let r = run(doc.project(), cab, &rules);
     assert!(codes(&r).contains(&"fill-low"), "{}", text(&r));
+}
+
+#[test]
+fn the_hoist_with_its_buttons_on_the_door_is_not_too_empty() {
+    let (doc, cab) = example("hoist-basic");
+    let r = run(doc.project(), cab, &Rules::default());
+    // With the release relay on the plate the box is above the 20 % fill rule, so there is
+    // nothing to say about a smaller one.
+    assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
+    assert!(!codes(&r).contains(&"fill-low-smallest"), "{}", text(&r));
 }

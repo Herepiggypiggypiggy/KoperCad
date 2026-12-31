@@ -21,7 +21,7 @@ click 1351 72
 wait 6
 key ctrl+k
 wait 6
-text Crane check
+text Crane check: Duty class
 wait 8
 expect "Crane check: Duty class and motor check"
 shot ctrl-k-row

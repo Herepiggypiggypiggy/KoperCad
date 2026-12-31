@@ -97,6 +97,11 @@ const FILL_LIMIT: f64 = 0.5;
 /// Spare room kept in the trunk beyond the estimate, so the router's fill penalty (from 80 percent)
 /// does not push wires out of it.
 const HEADROOM: f64 = 1.2;
+/// The spare room in a trunk that is already wide: with hundreds of wires the estimate falls short
+/// by more, and a 0.5 % overfull trunk is a warning on the finished cabinet.
+const WIDE_HEADROOM: f64 = 1.3;
+/// The trunk width from which [`WIDE_HEADROOM`] applies, mm.
+const WIDE_TRUNK_MM: f64 = 80.0;
 /// The share of a wire's room that a wire to a potential feed takes in the trunk.
 const FEED_LINK_SHARE: f64 = 0.35;
 /// Diameter of a wire without a size, mm (the router's default).
@@ -191,7 +196,11 @@ pub fn plan(
     let sized;
     let rules = if need > own {
         let mut r = rules.clone();
-        let trunk = trunk_section(need, (rules.duct_width, rules.duct_height));
+        let least = (rules.duct_width, rules.duct_height);
+        let mut trunk = trunk_section(need, least);
+        if trunk.0 >= WIDE_TRUNK_MM {
+            trunk = trunk_section(need * WIDE_HEADROOM / HEADROOM, least);
+        }
         r.trunk = Some(trunk);
         // The row ducts take the wires of the rows and of the entries: they get the depth of the
         // trunk (deeper costs no plate area, wider would).

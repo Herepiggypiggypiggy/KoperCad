@@ -60,6 +60,8 @@ pub(crate) struct MeasureLive {
     pub(super) reading: Option<Reading>,
     /// What a phase rotation meter shows at a turning three-phase motor under a lead.
     pub(super) rotation: Option<String>,
+    /// The warning when a resistance lead stands on a live point.
+    pub(super) live_warning: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
     key: Option<Key>,
@@ -105,6 +107,7 @@ impl MeasureLive {
     pub(super) fn idle(&mut self) {
         self.reading = None;
         self.rotation = None;
+        self.live_warning = None;
     }
 
     pub(super) fn clear_probes(&mut self) {
@@ -207,6 +210,10 @@ impl MeasureLive {
             .iter()
             .flatten()
             .find_map(|p| rotation_at(bench, p.at));
+        self.live_warning = match self.quantity {
+            Quantity::Resistance => live_warning(bench, &self.probes),
+            _ => None,
+        };
         if !self.ready() {
             self.reading = None;
             return;
@@ -269,6 +276,36 @@ impl MeasureLive {
         }
         self.reading = Some(reading);
     }
+}
+
+/// What to say when an ohms lead stands on a live point: a meter must never be used there.
+fn live_warning(bench: &Bench<'_>, probes: &[Option<Probe>; 2]) -> Option<String> {
+    let live: Vec<&str> = probes
+        .iter()
+        .flatten()
+        .filter(
+            |probe| match bench.settled.solution.of(bench.netlist, probe.at) {
+                novo_sim::Live::Dead => false,
+                novo_sim::Live::Shorted(_) => true,
+                novo_sim::Live::Carries(p) => bench.project.potential(*p).is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        novo_core::PotentialKind::Line | novo_core::PotentialKind::DcPositive
+                    )
+                }),
+            },
+        )
+        .map(|probe| probe.name.as_str())
+        .collect();
+    if live.is_empty() {
+        return None;
+    }
+    let verb = if live.len() == 1 { "is" } else { "are" };
+    Some(format!(
+        "Danger: {} {verb} live. Never measure resistance on a live circuit: isolate the supply \
+         and prove it dead first.",
+        live.join(" and ")
+    ))
 }
 
 /// The turning direction a phase rotation meter reads at the three-phase motor this pin is on.

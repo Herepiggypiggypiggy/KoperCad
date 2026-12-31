@@ -356,6 +356,7 @@ impl NovoApp {
             self.export_every_plot_set(state);
         }
         if wants.workshop {
+            self.learn_command("export.workshop");
             self.export_workshop();
         }
     }
@@ -618,10 +619,13 @@ fn controls(
 ) {
     novo_theme::widgets::section_label(ui, "Plot set");
     let mut labels = vec!["Not saved".to_owned()];
-    labels.extend(
-        sets.iter()
-            .map(|s| format!("{} ({} pages)", s.name, s.pages.len())),
-    );
+    labels.extend(sets.iter().map(|s| {
+        format!(
+            "{} ({})",
+            s.name,
+            novo_reports::count_text(s.pages.len(), "pages")
+        )
+    }));
     let names: Vec<&str> = labels.iter().map(String::as_str).collect();
     let mut chosen = state.set.map_or(0, |i| (i + 1).min(sets.len()));
     if novo_theme::kit::dropdown(ui, "plot_set", &mut chosen, &names) {

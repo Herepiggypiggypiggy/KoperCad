@@ -9,6 +9,8 @@ key Enter
 wait 40
 key ctrl+2
 wait 60
+try click_text "Next"
+wait 20
 shot callouts
 check_layout
 expect "What is where"

@@ -19,6 +19,8 @@ fn built(entry: &Entry) -> Document {
                     scope.spawn(move || {
                         let mut doc = Document::default();
                         (entry.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", entry.name));
+                        // As the app opens it.
+                        novo_examples::calc_inputs::complete(&mut doc).unwrap();
                         doc.project().clone()
                     })
                 })

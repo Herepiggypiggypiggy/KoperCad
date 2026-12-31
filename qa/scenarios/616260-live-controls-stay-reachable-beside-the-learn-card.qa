@@ -20,5 +20,5 @@ expect_scene_not "pinned SHORT"
 expect_scene "content fits"
 expect_scene_not "content CUT"
 expect "Hold to press" #2
-expect "Controller…"
+expect "Protection…"
 expect "Details"

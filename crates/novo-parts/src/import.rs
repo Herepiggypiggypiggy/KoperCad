@@ -856,7 +856,7 @@ impl Fetcher for ScriptedFetcher {
 /// The folder a browser saves downloads to: `Downloads` in the user's
 /// profile. `None` if unknown.
 pub fn default_downloads_dir() -> Option<PathBuf> {
-    dirs::download_dir()
+    novo_storage::profile::download_dir()
 }
 
 /// How far before the click a file's time may be and still count as new.

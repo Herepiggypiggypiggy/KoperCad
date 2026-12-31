@@ -1803,7 +1803,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_from_room_list",
         makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "phases",
@@ -1833,6 +1833,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 25.0,
                     default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "ze_ohm",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 5.0,
+                    default: 0.35,
+                },
+            },
+            ParamSpec {
+                name: "electrode_ohm",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
                 },
             },
             ParamSpec {
@@ -2223,6 +2239,35 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.board_add_circuit",
+        makes: "Circuits added to the open board (a board from the board wizard) in place, as one undo step: a new sheet, the least loaded phase, an own residual current device or a group device with room, a place in the cabinet; everything that is drawn stays where it is",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "added",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("power_w", ColumnKind::Number),
+                        ("count", ColumnKind::Number),
+                        ("length_m", ColumnKind::Number),
+                        ("spare", ColumnKind::Bool),
+                    ],
+                    max_rows: 20,
+                },
+            },
+            ParamSpec {
+                name: "join",
+                kind: ParamKind::Choice {
+                    values: &["own", "group"],
+                    default: "own",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.board_check",
         makes: "A check report of the open distribution board: demand against the main fuse, phase balance, short circuit against the breaker rating and the 30 mA rules (estimate, no new project)",
         opens_project: false,
@@ -2324,6 +2369,268 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.conveyor_plan",
+        makes: "A line planning report of one conveyor belt: sizing with its reasons, why a drive or not, energy per day by idle strategy, a sorter layout check and zero-pressure accumulation (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 200.0,
+                    max: 1600.0,
+                    default: 600.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 0.8,
+                },
+            },
+            ParamSpec {
+                name: "load_kg_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 400.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "incline_deg",
+                kind: ParamKind::Number {
+                    min: -15.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "support",
+                kind: ParamKind::Choice {
+                    values: &["rollers", "slider"],
+                    default: "rollers",
+                },
+            },
+            ParamSpec {
+                name: "item_mm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "gap_mm",
+                kind: ParamKind::Number {
+                    min: 20.0,
+                    max: 3000.0,
+                    default: 600.0,
+                },
+            },
+            ParamSpec {
+                name: "loaded_h",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 24.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "empty_h",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 24.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "diverters",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 12.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "diverter_kind",
+                kind: ParamKind::Choice {
+                    values: &["pusher", "paddle", "popup"],
+                    default: "pusher",
+                },
+            },
+            ParamSpec {
+                name: "first_diverter_m",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 20.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "diverter_pitch_m",
+                kind: ParamKind::Number {
+                    min: 0.3,
+                    max: 10.0,
+                    default: 1.5,
+                },
+            },
+            ParamSpec {
+                name: "scan_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+            ParamSpec {
+                name: "plc_s",
+                kind: ParamKind::Number {
+                    min: 0.005,
+                    max: 0.5,
+                    default: 0.05,
+                },
+            },
+            ParamSpec {
+                name: "zones",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "item_kg",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 2000.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "lift_height_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "turntable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.conveyor_zones",
+        makes: "A safety zone plan of a conveyor line: which belts a stop in each zone stops, pull cords per zone and the run-on distance of every belt (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "belts",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("speed_m_s", ColumnKind::Number),
+                        ("accessible", ColumnKind::Bool),
+                    ],
+                    max_rows: 12,
+                },
+            },
+            ParamSpec {
+                name: "cord_span_m",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "max_belts_per_zone",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 12.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "react_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+            ParamSpec {
+                name: "stop_decel_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.2,
+                    max: 10.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "max_run_on_m",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 2.0,
+                    default: 0.3,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.packaging_cell",
+        makes: "A packaging cell plan: the row rate and the machine that limits it, efficiency with and without buffer belts, and the buffer each belt needs (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "machines",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("rate_per_min", ColumnKind::Number),
+                        ("availability_pct", ColumnKind::Number),
+                        ("mttr_min", ColumnKind::Number),
+                    ],
+                    max_rows: 12,
+                },
+            },
+            ParamSpec {
+                name: "target_per_min",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 2000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "pitch_mm",
+                kind: ParamKind::Number {
+                    min: 20.0,
+                    max: 3000.0,
+                    default: 100.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,
@@ -2403,6 +2710,82 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
         ],
+    },
+    GeneratorSpec {
+        id: "generate.board_charging_points",
+        makes: "Vehicle charging points added to the open board in place, sharing what the main fuse leaves after the other circuits (static load balancing; the charger limit to set is named; estimate)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "points",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 12.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "kw",
+                kind: ParamKind::Number {
+                    min: 1.4,
+                    max: 22.0,
+                    default: 11.0,
+                },
+            },
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 200.0,
+                    default: 15.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_inspection",
+        makes: "The inspection report of the open board as one Excel workbook: measured insulation, loop impedance and residual current trip per way next to the values the program calculated; limits only where you enter them (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "measured",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("way", ColumnKind::Number),
+                        ("insulation_mohm", ColumnKind::Number),
+                        ("zs_ohm", ColumnKind::Number),
+                        ("rcd_trip_ma", ColumnKind::Number),
+                        ("rcd_trip_ms", ColumnKind::Number),
+                    ],
+                    max_rows: 60,
+                },
+            },
+            ParamSpec {
+                name: "insulation_min_mohm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "rcd_max_ms",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.board_documents",
+        makes: "The documents of the open distribution board as one Excel workbook: circuit schedule, schedule per room, group devices and the user card for the board door (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
     },
     GeneratorSpec {
         id: "generate.mcc_lineup_documents",

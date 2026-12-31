@@ -1,0 +1,45 @@
+@title (1920) A rated current outside the part's setting range is named under the field and in Issues
+@area Checks
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The pump station's -Q1 is a 3.5 to 5 A motor protection breaker; typing 10 A used to say nothing
+# at the field.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Design review
+wait 6
+key Enter
+wait 10
+click 1696 104
+wait 4
+click_text "Pump station (example)"
+wait 4
+click_text "Open flawed project"
+wait 60
+click_text "3 warnings"
+wait 6
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "-Q1"
+wait 6
+key Enter
+wait 30
+scroll 1750 500 -350
+wait 8
+scroll 1750 500 80
+wait 8
+click_anchor inspector.rated_current
+key ctrl+a
+text "10"
+key Enter
+wait 15
+expect "Outside the setting range of 3.5 to 5 A"
+shot field
+check_layout
+click_text "1 error"
+wait 8
+shot issues

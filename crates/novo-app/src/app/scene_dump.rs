@@ -77,6 +77,23 @@ impl NovoApp {
         }))
     }
 
+    /// How far the open lesson is, so a QA walk can fail when it stops short of the Done card.
+    fn lesson_json(&self) -> Option<Value> {
+        let run = self.learn.run.as_ref()?;
+        let id = &run.lesson().id;
+        let total = run.lesson().steps.len();
+        let done = run.phase() == novo_learn::Phase::Finished;
+        let summary = if done {
+            format!(
+                "lesson {id} finished: {total} steps, {} skipped",
+                run.skipped().len()
+            )
+        } else {
+            format!("lesson {id} stopped at step {} of {total}", run.index() + 1)
+        };
+        Some(json!({"finished": done, "summary": summary}))
+    }
+
     pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
             let mut d = json!({"project": null, "workspace": format!("{:?}", self.workspace)});
@@ -384,6 +401,19 @@ impl NovoApp {
                 })
                 .collect()
         });
+        // Each wire on the page that runs from pin to pin, with its drawn route, for `click_wire`.
+        let page_wires: Vec<Value> = page.map_or_else(Vec::new, |id| {
+            p.wires()
+                .filter(|w| w.page == id)
+                .filter_map(|w| {
+                    let points = novo_editor::geometry::wire_points(p, w.id)?;
+                    Some(json!({
+                        "pins": [wire_end_name(p, &w.from)?, wire_end_name(p, &w.to)?],
+                        "points_mm": points.iter().map(|q| [q.x, q.y]).collect::<Vec<_>>(),
+                    }))
+                })
+                .collect()
+        });
         let wire_potentials: Vec<String> = page.map_or_else(Vec::new, |id| {
             let netlist = p.netlist();
             p.wires()
@@ -498,6 +528,7 @@ impl NovoApp {
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
+            "page_wires": page_wires,
             "live_coils": self.wb.live.energized_tags(p),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
@@ -607,6 +638,7 @@ impl NovoApp {
             dump["recorder"] = json!({
                 "seconds": recorder.rec.now(),
                 "paused": recorder.rec.paused(),
+                "view": format!("recorder view {:?}", recorder.view),
                 "rows": recorder
                     .shown
                     .iter()
@@ -672,6 +704,9 @@ impl NovoApp {
         }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
+        }
+        if let Some(v) = self.lesson_json() {
+            dump["lesson"] = v;
         }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
@@ -789,4 +824,44 @@ fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
         })
         .max_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, c)| c)
+}
+
+/// The name `click_wire` knows a wire's end by: `-K1:1` for a device pin,
+/// `feed:+24V` for a potential arrow, which has no tag. Junction ends have none.
+fn wire_end_name(p: &novo_core::Project, end: &novo_core::Endpoint) -> Option<String> {
+    let novo_core::Endpoint::Pin { symbol, pin } = end else {
+        return None;
+    };
+    match &p.symbol(*symbol)?.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => {
+            Some(format!("feed:{}", p.potential(*potential)?.name))
+        }
+        _ => p.pin_designation(novo_core::PinRef::new(*symbol, *pin)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wire_end_name;
+    use novo_core::{Endpoint, SymbolRole};
+
+    #[test]
+    fn a_wire_that_ends_on_a_potential_arrow_can_be_named() {
+        let mut doc = crate::backend::new_document("Example").unwrap();
+        crate::app::example::build_example(&mut doc).unwrap();
+        let p = doc.project();
+        let mut arrow_ends = 0;
+        for end in p.wires().flat_map(|w| [w.from, w.to]) {
+            let Endpoint::Pin { symbol, .. } = end else {
+                continue;
+            };
+            let SymbolRole::PotentialFeed { potential } = &p.symbol(symbol).unwrap().role else {
+                continue;
+            };
+            let name = &p.potential(*potential).unwrap().name;
+            assert_eq!(wire_end_name(p, &end), Some(format!("feed:{name}")));
+            arrow_ends += 1;
+        }
+        assert!(arrow_ends > 0, "the example has wires on potential arrows");
+    }
 }

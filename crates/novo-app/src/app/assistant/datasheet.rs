@@ -219,7 +219,7 @@ impl NovoApp {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Choose a datasheet")
             .add_filter("PDF", &["pdf"]);
-        if let Some(dir) = dirs::document_dir() {
+        if let Some(dir) = novo_storage::profile::document_dir() {
             dialog = dialog.set_directory(dir);
         }
         let Some(path) = dialog.pick_file() else {

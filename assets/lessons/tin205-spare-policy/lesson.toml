@@ -111,10 +111,10 @@ id = "add-card"
 title = "Add an input card"
 title_nl = "Voeg een ingangskaart toe"
 text = """
-Add a card with 16 digital inputs and nothing else. The command takes the layout as words and gives the card the next free tag, **-A5**.
+Add a card with 16 digital inputs and nothing else. The command takes the layout as words and gives the card the next free tag, **-A5**. Its 16 rows land further down the list than the screen shows.
 """
 text_nl = """
-Voeg een kaart met 16 digitale ingangen en verder niets toe. De opdracht neemt de indeling als woorden en geeft de kaart de volgende vrije tag, **-A5**.
+Voeg een kaart met 16 digitale ingangen en verder niets toe. De opdracht neemt de indeling als woorden en geeft de kaart de volgende vrije tag, **-A5**. De 16 rijen komen verder naar onderen in de lijst dan het scherm toont.
 """
 how = [
   "Press {key:view.command_palette}, type **add card DI16** and press Enter.",
@@ -137,10 +137,12 @@ text_nl = """
 De kaart -A2 gebruikt invoerbytes 0 en 1 en de analoge kaart **-A4** gebruikt byte 2 tot en met 9. Welk adres krijgt kanaal 0 van de nieuwe kaart?
 """
 how = [
-  "Pick the answer you think is right. The card says why afterwards.",
+  "The I/O list may still be open and it shows the answer: close it first.",
+  "Work the address out, then pick the answer. The card says why afterwards.",
 ]
 how_nl = [
-  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+  "De I/O-lijst staat misschien nog open en toont het antwoord: sluit hem eerst.",
+  "Reken het adres uit en kies dan het antwoord. De kaart zegt daarna waarom.",
 ]
 expect = { predicted = true }
 pause = true
@@ -157,16 +159,16 @@ id = "see-list"
 title = "Open the I/O list again"
 title_nl = "Open de I/O-lijst opnieuw"
 text = """
-Open the list. The new card has 16 rows of Spare, from %IX10.0 up, with **-A5** as their card. The list is sorted by address, so they stand after the other inputs and before the outputs. Three of them will take the missing inputs; the other 13 are room to grow.
+Open the list and scroll down. The new card has 16 rows of Spare, from %IX10.0 up, with **-A5** as their card. The list is sorted by address, so they stand after the other inputs and before the outputs. Three of them will take the missing inputs; the other 13 are room to grow.
 """
 text_nl = """
-Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, met **-A5** als kaart. De lijst is op adres gesorteerd, dus ze staan na de andere ingangen en vóór de uitgangen. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
+Open de lijst en scrol omlaag. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, met **-A5** als kaart. De lijst is op adres gesorteerd, dus ze staan na de andere ingangen en vóór de uitgangen. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
 """
 how = [
-  "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "Press {key:view.command_palette}, type **io list** and press Enter, even if the list is still on screen.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter, ook als de lijst nog op het scherm staat.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "report.io" }

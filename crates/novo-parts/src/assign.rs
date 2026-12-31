@@ -14,7 +14,7 @@ use novo_core::{
 use crate::catalog::{Catalog, CatalogPart, PartKey};
 use crate::fit::{DeviceNeed, Fit, PartFacts, Role, fit};
 use crate::rating::Sizing;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// How a part is assigned to a device that may already have parts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -454,6 +454,12 @@ pub fn missing_parts(project: &Project) -> Vec<AnyId> {
     let mut terminals: Vec<(String, TerminalId)> = project
         .terminals()
         .filter(|t| terminal_part(project, t.id).is_none())
+        // A strip whose cable lands on a device directly (no block holds it) needs no block.
+        .filter(|t| {
+            !project
+                .device(t.strip)
+                .is_some_and(|d| d.properties.contains_key(novo_terminals::DIRECT_CONNECTION))
+        })
         .map(|t| {
             let name = project
                 .terminal_designation(t.id)
@@ -495,6 +501,21 @@ pub fn suggest_for_device<'c>(
         .collect()
 }
 
+/// [`suggest_for_device`] knowing the loads, see [`suggestions_for_device_loaded`].
+pub fn suggest_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<&'c CatalogPart> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, loads)
+        .into_iter()
+        .map(|s| s.part)
+        .collect()
+}
+
 /// [`suggest_for_device`] with the match of each part. Without a query the
 /// parts rank by [`Fit`] (kind of device, coil voltage, rating); a part of a
 /// different kind (a fuse holder for a breaker) stays in the list, last,
@@ -508,16 +529,44 @@ pub fn suggestions_for_device<'c>(
     query: &str,
     limit: usize,
 ) -> Vec<Suggestion<'c>> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, &BTreeMap::new())
+}
+
+/// [`suggestions_for_device`] knowing the current each device has to carry
+/// (`novo_checks::motor_loads`): a device that states no rating itself is
+/// sized for the motor behind it, so a protector whose setting range misses
+/// that current ranks below the ones that cover it.
+pub fn suggestions_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<Suggestion<'c>> {
     let Some(device) = project.device(device) else {
         return Vec::new();
     };
+    let need = DeviceNeed::of(project, device);
+    // A device that states no current of its own is sized for the motor behind it.
+    let sized = loads
+        .get(&device.id)
+        .filter(|_| {
+            crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+        })
+        .map(|&amps| {
+            let mut copy = device.clone();
+            copy.properties
+                .insert("current_a".into(), novo_core::Value::Float(amps));
+            copy
+        });
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
     };
-    let need = DeviceNeed::of(project, device);
     let rate = |part: &'c CatalogPart| Suggestion {
-        fit: fit(part, &need, device),
+        // Against the motor current too, so that a search still marks a part that is too small.
+        fit: fit(part, &need, sized.as_ref().unwrap_or(device)),
         part,
     };
     let searching = !query.trim().is_empty();
@@ -534,8 +583,37 @@ pub fn suggestions_for_device<'c>(
             .collect();
     }
     if !searching {
+        // An autotransformer is not an isolation or control transformer.
+        if is_autotransformer(project, device.id) {
+            hits.retain(|h| names_autotransformer(&h.part.description));
+        }
+        // A part too small for the motor is not a suggestion (a search still finds it), and
+        // neither is a part of another kind standing in for it: an overload relay that is too
+        // small does not turn into a fuse.
+        if let Some(sized) = &sized {
+            let right_kind = |h: &Suggestion<'_>| h.fit.reasons.iter().any(|r| r == "kind: right");
+            let kinds_differ = hits.iter().any(right_kind);
+            // A part with nothing to tell its kind by (an own import with no function and no
+            // search words) is not known to be of another kind: it stays, ranked by its lower
+            // match.
+            let unsaid = |h: &Suggestion<'_>| {
+                h.part.function.is_empty()
+                    && h.part.keywords.is_empty()
+                    && h.fit
+                        .reasons
+                        .iter()
+                        .any(|r| r == "kind: the part does not say what it is")
+            };
+            hits.retain(|h| {
+                (!kinds_differ || right_kind(h) || unsaid(h))
+                    && !matches!(
+                        crate::rating::sizing(h.part, sized, need.role),
+                        Sizing::TooSmall(_)
+                    )
+            });
+        }
         // Stable: equal matches keep the catalog's order.
-        hits.sort_by_key(|h| std::cmp::Reverse(h.fit.percent));
+        hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
     }
     hits.truncate(limit);
     hits
@@ -560,9 +638,15 @@ pub fn suggest_for_terminal<'c>(
         .filter(|p| is_terminal_block(p))
         .collect();
     // A stable sort keeps the catalog's ranking within each group.
-    blocks.sort_by_key(|p| terminal_kind_of(p) != terminal.kind);
+    blocks.sort_by_key(|p| (terminal_kind_of(p) != terminal.kind, is_high_current(p)));
     blocks.truncate(limit);
     blocks
+}
+
+/// A high-current terminal block: the rare one, so it is offered after the
+/// usual blocks however its type sorts.
+fn is_high_current(part: &CatalogPart) -> bool {
+    part.keywords.iter().any(|k| k == "high current")
 }
 
 /// The project part's catalog entry (by manufacturer and order number).
@@ -741,6 +825,23 @@ pub(crate) fn sized_for(part: &CatalogPart, device: &Device) -> bool {
     })
 }
 
+/// Whether a device is drawn as an autotransformer.
+fn is_autotransformer(project: &Project, device: DeviceId) -> bool {
+    project
+        .symbols_of_device(device)
+        .iter()
+        .any(|s| s.symbol.0.contains("/transformers/autotransformer"))
+}
+
+/// Whether a part's description says it is an autotransformer, in the languages the
+/// interchange table knows.
+fn names_autotransformer(description: &str) -> bool {
+    let text = description.to_lowercase();
+    ["autotransformer", "spaartransformator", "spartransformator"]
+        .iter()
+        .any(|word| text.contains(word))
+}
+
 /// Part proposals for devices that have no part yet (all of them when
 /// `devices` is `None`), in tag order. A device for which no catalog part
 /// fits gets no proposal. Terminal strips get none: a terminal block is the
@@ -749,6 +850,18 @@ pub fn propose_parts<'c>(
     catalog: &'c Catalog,
     project: &Project,
     devices: Option<&[DeviceId]>,
+) -> Vec<PartProposal<'c>> {
+    propose_parts_for(catalog, project, devices, &BTreeMap::new())
+}
+
+/// [`propose_parts`] with the current each device has to carry as the drawing
+/// shows it (`novo_checks::motor_loads`): a contactor or overload relay that
+/// states nothing itself is still sized for the motor behind it.
+pub fn propose_parts_for<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    devices: Option<&[DeviceId]>,
+    loads: &BTreeMap<DeviceId, f64>,
 ) -> Vec<PartProposal<'c>> {
     let mut list: Vec<&Device> = match devices {
         Some(ids) => ids.iter().filter_map(|&id| project.device(id)).collect(),
@@ -764,10 +877,24 @@ pub fn propose_parts<'c>(
                 return None;
             }
             let need = DeviceNeed::of(project, device);
+            let loaded = loads.get(&device.id).filter(|_| {
+                crate::rating::is_rated(need.role)
+                    && crate::rating::demand(device, need.role).is_none()
+            });
+            let with_load = loaded.map(|&amps| {
+                let mut copy = device.clone();
+                copy.properties
+                    .insert("current_a".into(), novo_core::Value::Float(amps));
+                copy
+            });
+            let to_size = with_load.as_ref().unwrap_or(device);
+            // An autotransformer is not an isolation or control transformer.
+            let tapped = is_autotransformer(project, device.id);
             let mut candidates: Vec<PartCandidate> = catalog
                 .suggest(code, "", usize::MAX)
                 .into_iter()
                 .filter(|p| sized_for(p, device))
+                .filter(|p| !tapped || names_autotransformer(&p.description))
                 .filter_map(|part| {
                     // Read once per part for the whole batch: a catalog of
                     // tens of thousands of parts meets hundreds of devices.
@@ -776,7 +903,7 @@ pub fn propose_parts<'c>(
                         .or_insert_with(|| PartFacts::of(part));
                     let (mut confidence, mut reason) = judge(facts, &need)?;
                     let mut size_unchecked = false;
-                    match crate::rating::sizing(part, device, need.role) {
+                    match crate::rating::sizing(part, to_size, need.role) {
                         // Too small, or a range that misses: not a worse
                         // choice, a wrong one.
                         Sizing::TooSmall(_) => return None,
@@ -790,6 +917,12 @@ pub fn propose_parts<'c>(
                             reason = format!("{reason}; {why}");
                         }
                         Sizing::Unchecked(_) => {}
+                    }
+                    // Behind a motor, a part of a related kind that states no
+                    // rating (an auxiliary relay for a power contactor) is
+                    // not an answer.
+                    if loaded.is_some() && size_unchecked && confidence == Confidence::Unsure {
+                        return None;
                     }
                     Some(PartCandidate {
                         part,
@@ -872,4 +1005,21 @@ pub fn missing_parts_summary(project: &Project) -> Option<String> {
         [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
     };
     Some(format!("{what} without a part"))
+}
+
+#[cfg(test)]
+mod autotransformer_tests {
+    use super::names_autotransformer;
+
+    #[test]
+    fn an_autotransformer_is_recognised_in_english_dutch_and_german() {
+        for yes in [
+            "Starting autotransformer 37 kW",
+            "Driefasen spaartransformator",
+            "Drehstrom-Spartransformator",
+        ] {
+            assert!(names_autotransformer(yes), "{yes}");
+        }
+        assert!(!names_autotransformer("Isolation transformer 230/230 V"));
+    }
 }

@@ -489,7 +489,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         let letter = tag.letter_code();
         if matches!(letter, "M" | "E" | "R")
             && device_distance_m(project, device.id).is_some()
-            && project.rated_current_a(device.id).is_none()
+            && crate::calc_checks::rating_a(project, device.id).is_none()
             && ["flc_a", "load_current_a", "power_w", "power_kw"]
                 .iter()
                 .all(|k| device_number(project, device.id, k).is_none())
@@ -577,9 +577,7 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
                 device_number(project, device.id, "flc_a").map(|a| (a, "full-load current"))
             })
             .or_else(|| {
-                project
-                    .rated_current_a(device.id)
-                    .map(|a| (a, "rated current"))
+                crate::calc_checks::rating_a(project, device.id).map(|a| (a, "rated current"))
             })
             .or_else(|| {
                 device_number(project, device.id, "power_w").map(|w| {

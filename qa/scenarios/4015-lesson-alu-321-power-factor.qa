@@ -37,13 +37,14 @@ wait 6
 wait 12
 shot 03-open-single-line-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 compare
 expect "Compare -M1 with your sum"
 shot 04-compare-card
 wait 12
 shot 04-compare-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 better
@@ -67,7 +68,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 7 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 07-open-calc-card
 key ctrl+k
 wait 4
@@ -78,6 +79,8 @@ wait 6
 wait 12
 shot 07-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 energy-tab
 expect "Open the Energy tab"
 shot 08-energy-tab-card
@@ -86,13 +89,14 @@ wait 10
 wait 12
 shot 08-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 read-kvar
 expect "Read the reactive power"
 shot 09-read-kvar-card
 wait 12
 shot 09-read-kvar-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 10 done

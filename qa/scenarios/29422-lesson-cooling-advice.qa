@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Where a vent and fan should go: cooling advice (cooling-advice)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Where a vent and fan should go: cooling advice"

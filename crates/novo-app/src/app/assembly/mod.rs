@@ -143,7 +143,7 @@ pub fn order_sections(project: &Project, checklist: &ReportOutput) -> Vec<Sectio
                                         "Run {} to {}, cut {} mm",
                                         at(row, "from"),
                                         at(row, "to"),
-                                        at(row, "length_mm")
+                                        at(row, "cut_mm")
                                     ),
                                 },
                             },

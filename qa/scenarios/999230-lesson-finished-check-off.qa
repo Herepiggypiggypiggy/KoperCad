@@ -1,0 +1,28 @@
+@title Finishing a lesson: a panel checks it off in the course tree, and Esc closes it
+@area Learn
+@auto_next
+key ctrl+k
+wait 4
+text hold in
+wait 6
+click_text "The motor will not hold in"
+wait 40
+key shift+l
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Do it for me"
+wait 40
+wait_s 2
+click_text "Next"
+wait 30
+expect "Lesson complete"
+shot 01-check-off
+check_layout
+key Escape
+wait 10
+expect_not "Lesson complete"
+expect "All lessons"
+shot 02-finished-card

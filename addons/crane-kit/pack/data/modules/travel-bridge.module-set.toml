@@ -199,6 +199,32 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_1speed"
+title = "Bridge travel, power, one speed: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == '1speed'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_1speed.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "pwr_2speed_travel"
 title = "Bridge travel, power, two speeds"
 function = "WTRV"
@@ -215,7 +241,7 @@ devices = [
  {id = "Qh", tag = "Q", symbol = "contactor_3p", col = 8, guide = "switching", slot = "contactor.ac3", note = "fast winding, mechanical interlock with the slow contactor"},
  {id = "Qy", tag = "Q", symbol = "contactor_3p", col = 9, guide = "switching", slot = "contactor.ac3", note = "star-point contactor, three poles, shorts winding end 1 at fast speed", when = ["motor.bridge.winding == 'single'"]},
  {id = "Xm", tag = "X", symbol = "terminal_strip", col = 11, guide = "terminals", slot = "terminal.std", note = "strip -T2 block per motor, seven terminals and the brake pair", repeat = "per_motor:bridge"},
- {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed from the direction bus", when = ["motor.bridge.brake == 'cabinet'"], repeat = "per_motor:bridge"},
+ {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 11, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed from the direction bus", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [1, 2]"], repeat = "per_motor:bridge"},
  {id = "Xj", tag = "X", symbol = "junction_column", col = 10, guide = "terminals", slot = "distribution.block", note = "junction block: shared feeds in, one conductor per motor out", when = ["motors.bridge.count >= 2"]},
 ]
 wires = [
@@ -236,8 +262,10 @@ wires = [
  ["Xs.W_h", "Qh.5", ""],
  {from = "Qy.2", to = "Qy.4&Qy.6", note = "common star point", when = ["motor.bridge.winding == 'single'"]},
  ["PE", "Xm.PE", ""],
- {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["motor.bridge.brake == 'cabinet'"]},
- {from = "Rk.DC2", to = "Xm.BRK 2", when = ["motor.bridge.brake == 'cabinet'"]},
+ {from = "Rk.DC1", to = "Xm.BRK 1", note = "DC pair to the brake", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [1, 2]"]},
+ {from = "Rk.DC2", to = "Xm.BRK 2", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [1, 2]"]},
+ {from = "rail:BRK_TRV{nn}_1", to = "Xm.BRK 1", note = "DC pair to the brake, from the rectifier on the brake page", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 3"]},
+ {from = "rail:BRK_TRV{nn}_2", to = "Xm.BRK 2", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 3"]},
  {from = "Xm.BRK 1:f", to = "rail:BRK_TRV{nn}_1", when = ["motor.bridge.brake in ['mains', 'cabinet']"], cable = "M:Xm"},
  {from = "Xm.BRK 2:f", to = "rail:BRK_TRV{nn}_2", when = ["motor.bridge.brake in ['mains', 'cabinet']"], cable = "M:Xm"},
  {from = "Xm.U1:f", to = "rail:M_TRV{nn}_U1", note = "motor lead rail", cable = "M:Xm"},
@@ -279,10 +307,12 @@ wires = [
  {from = "Xj.XmBRK2_{nn}", to = "Xm.BRK 2", note = "own conductor to this motor", when = ["motor.bridge.brake == 'mains'", "motors.bridge.count >= 2"]},
  {from = "Qf.2&Qb.6", to = "Xj.RkAC1", note = "brake feed from the direction bus to the rectifier in the cabinet", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 2"]},
  {from = "Qf.2&Qb.6", to = "Rk.AC1", note = "brake feed from the direction bus to the rectifier in the cabinet", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [1]"]},
- {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 2"]},
+ {from = "Xj.RkAC1_{nn}", to = "Rk.AC1", note = "own conductor to this motor", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [2]"]},
+ {from = "Xj.RkAC1_{nn}", to = "rail:TRVBRKAC1_{nn}", note = "own conductor to the rectifier of this motor, on the brake page", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 3"]},
  {from = "Qf.4&Qb.4", to = "Xj.RkAC2", note = "shared feed into the junction block, one conductor per motor leaves it", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 2"]},
  {from = "Qf.4&Qb.4", to = "Rk.AC2", note = "", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [1]"]},
- {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 2"]},
+ {from = "Xj.RkAC2_{nn}", to = "Rk.AC2", note = "own conductor to this motor", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count in [2]"]},
+ {from = "Xj.RkAC2_{nn}", to = "rail:TRVBRKAC2_{nn}", note = "own conductor to the rectifier of this motor, on the brake page", when = ["motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 3"]},
 ]
 ips = []
 terminals = [
@@ -298,6 +328,53 @@ terminals = [
 ]
 cables = [
  {class = "M", cores = "7G, or 9G with the brake feed", from = "Xm", to = "motor", note = "cable index = motor number, screening not required without a drive", repeat = "per_motor:bridge"},
+]
+
+[[module.page]]
+id = "brake_2speed_travel"
+title = "Bridge travel, brake rectifiers, two speeds"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == '2speed'", "motor.bridge.brake == 'cabinet'", "motors.bridge.count >= 3"]
+explain = "With three or more motors the brake rectifiers stand on a page of their own: each is fed from the direction bus of the power page and gives the DC pair to the brake terminals of its motor, both on the power page."
+devices = [
+ {id = "Rk", tag = "U", symbol = "brake_rect_combined", col = 4, guide = "switching", slot = "brake.rect.combined", note = "brake rectifier in the cabinet with DC-side fast switch-off, fed from the direction bus", repeat = "per_motor:bridge"},
+]
+wires = [
+ ["rail:TRVBRKAC1_{nn}", "Rk.AC1", "feed from the direction bus, power page"],
+ ["rail:TRVBRKAC2_{nn}", "Rk.AC2", ""],
+ ["Rk.DC1", "rail:BRK_TRV{nn}_1", "DC pair to the brake terminals, power page"],
+ ["Rk.DC2", "rail:BRK_TRV{nn}_2", ""],
+]
+ips = []
+terminals = []
+cables = []
+
+[[module.page]]
+id = "sense_pwr_2speed_travel"
+title = "Bridge travel, power, two speeds: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == '2speed'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_2speed_travel.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
 ]
 
 [[module.page]]
@@ -389,6 +466,26 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_vfd"
+title = "Bridge travel, frequency drive, power: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qdt", tag = "Q", symbol = "breaker_trip_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_vfd.Qd"},
+]
+wires = [
+ ["rail:CO", "Qdt.97", ""],
+ ["Qdt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "motor"
 title = "Bridge travel, motor {n}, brake and temperature"
 function = "WTRV"
@@ -466,6 +563,25 @@ terminals = []
 cables = []
 
 [[module.page]]
+id = "sense_ptc_relay"
+title = "Bridge travel, temperature monitoring: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind != 'vfd'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "ptc_relay_vfd"
 title = "Bridge travel, temperature monitoring"
 function = "WTRV"
@@ -489,6 +605,26 @@ wires = [
 ips = []
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ptc_relay_vfd"
+title = "Bridge travel, temperature monitoring: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay_vfd.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 
 [[module.page]]
 id = "ctl_1speed"
@@ -695,6 +831,29 @@ ips = [
 ]
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ctl_vfd"
+title = "Bridge travel, frequency drive, control: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kd1m", tag = "K", symbol = "relay_contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd1"},
+ {id = "Kd2m", tag = "K", symbol = "relay_contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd2"},
+]
+wires = [
+ ["rail:CO", "Kd1m.1", ""],
+ ["Kd1m.2", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kd2m.1", ""],
+ ["Kd2m.2", "ip:BUS_MOVING", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+]
 
 [[module.page]]
 id = "limits"

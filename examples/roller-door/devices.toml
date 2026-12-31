@@ -1,6 +1,24 @@
 # Generic planning articles: the example has no maker data (illustration only).
 
 [[article]]
+id = "PB-22-1NO1NC"
+description = "Push button 22 mm, black, 1 make and 1 break contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
+
+[[article]]
+id = "PB-22-4NC"
+description = "Push button 22 mm, red, 4 break contacts"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
+
+[[article]]
 id = "SD-3P-32A"
 description = "Switch-disconnector 3 pole, 32 A, lockable handle"
 size = [54.0, 90.0, 70.0]
@@ -28,7 +46,7 @@ reason = "illustrative planning article, no maker part chosen"
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 props = { "rated_current_a" = 6.0, "poles" = 2.0 }
@@ -120,18 +138,28 @@ article = "RELAY-1CO-24VDC"
 description = "Safety edge relay"
 
 [[device]]
+tag = "=DOR+CAB-K4"
+catalog = ["Siemens", "3RH2122-1BB40"]
+description = "Up start button released"
+
+[[device]]
+tag = "=DOR+CAB-K5"
+catalog = ["Siemens", "3RH2122-1BB40"]
+description = "Down start button released"
+
+[[device]]
 tag = "=DOR+CAB-S1"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+article = "PB-22-1NO1NC"
 description = "Door up"
 
 [[device]]
 tag = "=DOR+CAB-S2"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+article = "PB-22-1NO1NC"
 description = "Door down"
 
 [[device]]
 tag = "=DOR+CAB-S3"
-catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+article = "PB-22-4NC"
 description = "Door stop"
 
 [[device]]

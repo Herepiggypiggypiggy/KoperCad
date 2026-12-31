@@ -226,3 +226,29 @@ fn the_committed_busbar_fixture_has_a_bar_and_eight_devices_and_place_all_clears
     );
     assert!(plan.unplaced.is_empty());
 }
+
+/// Rewrites the fixture: `cargo test -p novo-app write_operator_inside_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/operator-inside.novo"]
+fn write_operator_inside_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Button inside (QA)").unwrap();
+    let doc = backend.document_mut().unwrap();
+    build_sites_fixture(doc);
+    let button = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-S1")
+        .unwrap()
+        .id;
+    let cab = doc.project().structures().find(|s| s.enclosure).unwrap().id;
+    doc.transact("Button on the plate", |tx| {
+        tx.place_device(button, cab, novo_core::Point::new(100.0, 30.0), false, None)?;
+        Ok(())
+    })
+    .unwrap();
+    let path = sites_fixture_path().with_file_name("operator-inside.novo");
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}

@@ -8,7 +8,7 @@ use novo_theme::icons;
 use novo_theme::metals::Metal;
 
 use super::space::{layout, rows};
-use super::{Section, Start, level_key};
+use super::{Section, Start, level_key, search_words};
 use crate::app::NovoApp;
 
 const PATH_W: f32 = 560.0;
@@ -42,11 +42,11 @@ pub(in crate::app) fn map_drawn_line() -> String {
 fn map_count(slot: usize, by: usize) {
     MAP_DRAWN[slot].fetch_add(by, std::sync::atomic::Ordering::Relaxed);
 }
-const NODE_R: f32 = 15.0;
+pub(in crate::app::learn) const NODE_R: f32 = 15.0;
 
 /// A circle of the path in one of its states.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Dot {
+pub(in crate::app::learn) enum Dot {
     Done,
     Current,
     Todo,
@@ -83,7 +83,13 @@ fn clipped(
     painter.galley(rect.min, galley, color);
 }
 
-fn paint_dot(painter: &egui::Painter, c: egui::Pos2, m: &Metal, dot: Dot, selected: bool) {
+pub(in crate::app::learn) fn paint_dot(
+    painter: &egui::Painter,
+    c: egui::Pos2,
+    m: &Metal,
+    dot: Dot,
+    selected: bool,
+) {
     match dot {
         Dot::Done => {
             painter.circle_filled(c, NODE_R, m.accent);
@@ -827,8 +833,9 @@ impl NovoApp {
                                 }
                             });
                             ui.add_space(24.0);
+                            let part_way = self.learn.progress().part_way(&entry.lesson);
                             let label = match status {
-                                Standing::InProgress { .. } => self.learn.say("continue"),
+                                _ if part_way => self.learn.say("continue"),
                                 Standing::Completed => self.learn.say("space_again"),
                                 _ => self.learn.say("start"),
                             };
@@ -845,7 +852,7 @@ impl NovoApp {
                                 // Do again starts afresh even while the finished card is still open.
                                 let running = self.learn.running()
                                     == Some(entry.lesson.id.as_str())
-                                    && status != Standing::Completed;
+                                    && (status != Standing::Completed || part_way);
                                 *start = Some((entry.lesson.id.clone(), running));
                             }
                         });
@@ -1130,13 +1137,7 @@ impl NovoApp {
             }
         });
         ui.add_space(8.0);
-        let words: Vec<String> = self
-            .learn
-            .filter
-            .to_lowercase()
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect();
+        let words = search_words(&self.learn.filter);
         let rows: Vec<Entry> = self
             .suite_matches(&Section::Home, &words)
             .into_iter()
@@ -1177,12 +1178,34 @@ impl NovoApp {
                         }
                         return;
                     }
+                    // Drafts are hidden, so their words found nothing (walk B7-69).
+                    let drafts = if words.is_empty() || self.learn.show_drafts {
+                        0
+                    } else {
+                        self.learn.show_drafts = true;
+                        let n = self.suite_matches(&Section::Home, &words).len();
+                        self.learn.show_drafts = false;
+                        n
+                    };
+                    if drafts > 0 {
+                        let line = self
+                            .learn
+                            .say_with("no_match_drafts", &[("n", &drafts.to_string())]);
+                        ui.weak(line);
+                        if ui.button(self.learn.say("show_drafts")).clicked() {
+                            self.learn.show_drafts = true;
+                        }
+                        return;
+                    }
                     ui.weak(self.learn.say(if words.is_empty() {
                         "no_level"
                     } else {
                         "no_match"
                     }));
                     return;
+                }
+                if self.found_in_steps(&rows, &words) {
+                    ui.weak(self.learn.say("found_in_steps"));
                 }
                 let tracks = self.learn.catalog.tracks.clone();
                 for track in &tracks {
@@ -1226,7 +1249,7 @@ impl NovoApp {
         let coming = self.learn.is_coming_soon(&lesson.id) || entry.project.is_none();
         let standing = self.learn.progress().standing(&lesson);
         let running = self.learn.running() == Some(lesson.id.as_str());
-        egui::Frame::new()
+        let row = egui::Frame::new()
             .fill(m.panel)
             .stroke(egui::Stroke::new(
                 1.0,
@@ -1285,12 +1308,12 @@ impl NovoApp {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // A lesson that is finished stays the running one while its Done card is
                         // open; its row still offers Do again, not Continue (walk P2-6, R2-5).
-                        let finished = standing == Standing::Completed;
-                        let resume = !finished
-                            && (running || matches!(standing, Standing::InProgress { .. }));
+                        let part_way = self.learn.progress().part_way(&lesson);
+                        let finished = standing == Standing::Completed && !part_way;
+                        let resume = !finished && (running || part_way);
                         let label = if resume {
-                            format!("{} {}", icons::PLAY, self.learn.say("continue"))
-                        } else if standing == Standing::Completed {
+                            format!("{} {}", icons::PLAY, self.learn.continue_word(&lesson))
+                        } else if finished {
                             format!(
                                 "{} {}",
                                 icons::ARROW_COUNTER_CLOCKWISE,
@@ -1312,6 +1335,14 @@ impl NovoApp {
                     });
                 });
             });
+        if ui.rect_contains_pointer(row.response.rect) {
+            ui.painter().rect_stroke(
+                row.response.rect,
+                egui::CornerRadius::same(6),
+                egui::Stroke::new(1.5, m.accent_light),
+                egui::StrokeKind::Inside,
+            );
+        }
     }
 }
 

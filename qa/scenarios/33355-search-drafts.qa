@@ -1,0 +1,16 @@
+@title Lesson search says when only draft lessons match, and shows them
+@area Learn
+@sizes 1366x768 1920x1080
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 20
+text profinet
+wait 15
+expect "Only draft lessons match"
+shot 01-only-drafts
+click_text "Show draft lessons" Button
+wait 15
+expect "PROFINET: line, ring"
+shot 02-drafts-shown
+check_layout

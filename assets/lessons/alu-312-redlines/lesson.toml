@@ -89,8 +89,8 @@ A note only records a remark. A new number is a change the drawing can take over
 text_nl = """
 Een notitie legt alleen een opmerking vast. Een nieuw nummer is een wijziging die de tekening kan overnemen, dus kies dat voor deze draad.
 """
-how = ["Click {ui:commissioning.redline_change}."]
-how_nl = ["Klik op {ui:commissioning.redline_change}."]
+how = ["Click New number."]
+how_nl = ["Klik op New number."]
 point = { ui = "commissioning.redline_change" }
 expect = { clicked = "commissioning.redline_change" }
 solve = [ { ui_click = "commissioning.redline_change" } ]
@@ -105,8 +105,8 @@ Type the number the wire has on the machine and press Add redline. It stays Open
 text_nl = """
 Typ het nummer dat de draad op de machine heeft en druk op Add redline. Het blijft Open en verschijnt in de lijst eronder met een gele driehoek: de machine wijkt af van de tekening.
 """
-how = ["Click {ui:commissioning.redline_text} and type a number.", "Click {ui:commissioning.redline_add}."]
-how_nl = ["Klik op {ui:commissioning.redline_text} en typ een nummer.", "Klik op {ui:commissioning.redline_add}."]
+how = ["Click the Number on the machine box and type a number.", "Click {ui:commissioning.redline_add}."]
+how_nl = ["Klik op het vak Number on the machine en typ een nummer.", "Klik op {ui:commissioning.redline_add}."]
 point = { ui = "commissioning.redline_add" }
 expect = { clicked = "commissioning.redline_add" }
 solve = [ { ui_click = "commissioning.redline_text" }, { type_text = "9001" }, { ui_click = "commissioning.redline_add" } ]

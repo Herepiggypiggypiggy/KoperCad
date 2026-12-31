@@ -8,6 +8,7 @@ pub(super) struct Inputs<'a> {
     pub(super) tables: &'a TableSet,
     pub(super) proposed: &'a BTreeMap<WireId, f64>,
     pub(super) voltage: f64,
+    pub(super) grouping: &'a BTreeMap<WireId, u32>,
 }
 
 pub(super) struct RunFacts {
@@ -104,6 +105,7 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
     let mut sum_drop = 0.0;
     let mut sum_length = 0.0;
     let mut any_length = false;
+    let mut guessed_length = false;
     let mut any_drop = false;
     let mut weakest_label = String::new();
     for id in &run.route.wires {
@@ -132,6 +134,8 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             complete = false;
         }
         if let Some(l) = length.value {
+            guessed_length |=
+                crate::calc_checks::is_estimate(&wire.properties, crate::calc_checks::LENGTH_M);
             sum_length += l;
             any_length = true;
         }
@@ -157,7 +161,9 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             let parsed = m_text.as_deref().and_then(Method::parse);
             let m = parsed.unwrap_or(Method::C);
             let ambient = wire_number(project, wire, AMBIENT_C);
-            let grouping = wire_number(project, wire, GROUPED_CIRCUITS).filter(|n| *n >= 1.0);
+            let grouping = wire_number(project, wire, GROUPED_CIRCUITS)
+                .filter(|n| *n >= 1.0)
+                .or_else(|| inputs.grouping.get(id).map(|n| f64::from(*n)));
             let circuit = Circuit {
                 design_current: run.current.value.unwrap_or(0.0),
                 device_rating: run.protector.as_ref().map_or(0.0, |p| p.1),
@@ -280,7 +286,13 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
         voltage_v: run.facts.voltage,
         three_phase: run.facts.three_phase,
         length_m: if any_length {
-            Figure::stated(sum_length)
+            // One guessed wire makes the sum a guess (PW-C-081).
+            let origin = if guessed_length {
+                Origin::Assumed
+            } else {
+                Origin::Stated
+            };
+            Figure::new(sum_length, origin)
         } else {
             Figure::MISSING
         },

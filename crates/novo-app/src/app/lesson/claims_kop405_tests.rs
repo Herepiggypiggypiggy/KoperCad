@@ -8,7 +8,7 @@ use novo_layout::sizing::{
     EnclosureCatalog, SizingDevice, SizingRequest, recommend, starter_sizes, thermal,
 };
 
-use crate::app::sizing::{SizingState, note_text, result_lines};
+use crate::app::sizing::{SizingState, note_text, result_lines, said_above};
 
 const COOLING: &str = include_str!("../../../../../assets/lessons/cooling-what-if/project.json");
 
@@ -36,8 +36,13 @@ fn panel(ambient: f64) -> (Vec<SizingDevice>, EnclosureCatalog, SizingRequest) {
 fn lines_at(ambient: f64) -> (String, String) {
     let (devices, catalog, request) = panel(ambient);
     let rec = recommend(&devices, &catalog, &request);
-    let notes: Vec<String> = rec.notes.iter().map(note_text).collect();
-    (result_lines(&rec).join("\n"), notes.join("\n"))
+    let notes: Vec<String> = rec
+        .notes
+        .iter()
+        .filter(|n| !said_above(n))
+        .map(note_text)
+        .collect();
+    (result_lines(&rec, &request).join("\n"), notes.join("\n"))
 }
 
 /// kop405-cost-vs-heat: what the panel says about the smallest box, the box that cools alone and the fan, and what -T1 is of it.
@@ -47,18 +52,17 @@ fn the_cost_lesson_quotes_the_size_panel() {
     assert_eq!(devices.len(), 22, "22 devices on the plate");
     let (lines, notes) = lines_at(35.0);
     for quoted in [
-        "Enclosure: Polyester 500 x 600 x 250 (500 x 600 x 250 mm), plate 450 x 550 mm",
-        "Plate fill: 59%",
+        "Enclosure: Steel 1200 x 2000 x 500 (1200 x 2000 x 500 mm), plate 1150 x 1900 mm",
         "Loss: 180 W",
-        "Inside at the highest ambient: 87 C",
+        "Inside at the highest ambient: 40 C",
+        "Natural cooling is enough.",
+        "Polyester 500 x 600 x 250 also holds the devices, but reaches 87 C inside, over the 40 C limit, without cooling.",
         "Needs about 163 W of cooling, or a fan of about 101 m3/h.",
     ] {
         assert!(lines.contains(quoted), "{quoted} not in:\n{lines}");
     }
-    assert_eq!(
-        notes,
-        "Steel 1200 x 2000 x 500 is the smallest one that also cools without help."
-    );
+    // The panel's lines say it, so the note is not repeated under them.
+    assert_eq!(notes, "");
     let rec = recommend(&devices, &catalog, &request);
     let small = rec.enclosure.as_ref().unwrap();
     let big = rec.natural.as_ref().unwrap();
@@ -78,10 +82,10 @@ fn the_cost_lesson_quotes_the_size_panel() {
         .unwrap();
     hottest.power_loss = 50.0;
     let rec = recommend(&halved, &catalog, &request);
-    let lines = result_lines(&rec).join("\n");
+    let lines = result_lines(&rec, &request).join("\n");
     for quoted in [
         "Loss: 130 W",
-        "Inside at the highest ambient: 73 C",
+        "reaches 73 C inside",
         "or a fan of about 70 m3/h.",
     ] {
         assert!(lines.contains(quoted), "{quoted} not in:\n{lines}");
@@ -97,35 +101,35 @@ fn the_cost_lesson_quotes_the_size_panel() {
 #[test]
 fn the_margin_lesson_quotes_each_hotter_day() {
     let steps = [
-        (35.0, "Steel 1200 x 2000 x 500 is the smallest one", "101"),
+        (35.0, "Enclosure: Steel 1200 x 2000 x 500 (", "101"),
         (
             36.0,
-            "Steel line-up 2 x 800 x 2000 x 500 is the smallest one",
+            "Enclosure: Steel line-up 2 x 800 x 2000 x 500 (",
             "129",
         ),
         (
             37.0,
-            "Steel line-up 3 x 800 x 2000 x 500 is the smallest one",
+            "Enclosure: Steel line-up 3 x 800 x 2000 x 500 (",
             "176",
         ),
         (
             38.0,
-            "Steel line-up 6 x 800 x 2000 x 500 is the smallest one",
+            "Enclosure: Steel line-up 6 x 800 x 2000 x 500 (",
             "269",
         ),
     ];
-    for (ambient, note, fan) in steps {
-        let (lines, notes) = lines_at(ambient);
-        assert!(notes.contains(note), "{ambient}: {notes}");
+    for (ambient, named, fan) in steps {
+        let (lines, _) = lines_at(ambient);
+        assert!(lines.contains(named), "{ambient}: {lines}");
         assert!(
             lines.contains(&format!("or a fan of about {fan} m3/h.")),
             "{ambient}: {lines}"
         );
     }
-    let (lines, notes) = lines_at(39.0);
-    assert_eq!(
-        notes,
-        "No enclosure in your list cools naturally at this loss."
+    let (lines, _) = lines_at(39.0);
+    assert!(
+        lines.contains("No size in your list stays within 40 C inside at 39 C outside."),
+        "{lines}"
     );
     assert!(lines.contains("or a fan of about 549 m3/h."), "{lines}");
     // "about 39.7 C inside, 0.3 K under the 40 C limit" and "about 40.7 C on a 36 C day".

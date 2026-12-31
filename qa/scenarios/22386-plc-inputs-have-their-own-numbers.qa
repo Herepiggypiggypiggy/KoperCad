@@ -1,0 +1,18 @@
+@title PLC cabinet example: every input of the card shows its own terminal number (PC2-194)
+@area Schematic
+@sizes 1366x768 1920x1080
+fresh
+click_text "Open example"
+wait 10
+click_text "Open PLC cabinet example"
+click_text "Open" Button
+wait 40
+expect_scene "text conflicts 0 end"
+key ctrl+k
+wait 4
+text "Digital inputs: machine"
+wait 6
+key Enter
+wait 40
+shot 01-digital-inputs
+expect_scene "text conflicts 0 end"

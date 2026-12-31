@@ -131,10 +131,10 @@ id = "category"
 title = "Which stop needs no power?"
 title_nl = "Welke stop heeft geen spanning nodig?"
 text = """
-The supply fails during a stop. Which stop category still does what it promised?
+The supply fails during a stop. Which stop category still does what it promised? (The orange line "no stop category is stated" stays on the function until you pick one in its Stop category list; this lesson does not need it.)
 """
 text_nl = """
-De voeding valt weg tijdens een stop. Welke stopcategorie doet nog wat hij beloofde?
+De voeding valt weg tijdens een stop. Welke stopcategorie doet nog wat hij beloofde? (De oranje regel "no stop category is stated" blijft op de functie staan tot je er een kiest in zijn lijst Stop category; deze les heeft dat niet nodig.)
 """
 expect = { predicted = true }
 pause = true

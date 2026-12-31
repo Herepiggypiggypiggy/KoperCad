@@ -14,6 +14,8 @@ pub(super) mod layout;
 mod linked;
 mod sync;
 #[cfg(test)]
+mod table_tests;
+#[cfg(test)]
 mod tests;
 
 use eframe::egui;
@@ -105,6 +107,16 @@ impl SplitState {
         })
     }
 
+    pub(super) fn set_text_floor(&mut self, px: f32) {
+        for pane in &mut self.panes {
+            match &mut pane.own {
+                Some(ViewState::Schematic { canvas, .. }) => canvas.set_text_floor(px),
+                Some(ViewState::Cabinet(c)) => c.set_text_floor(px),
+                _ => {}
+            }
+        }
+    }
+
     pub(super) fn restyle(&mut self) {
         for pane in &mut self.panes {
             match &mut pane.own {
@@ -114,6 +126,18 @@ impl SplitState {
             }
         }
     }
+}
+
+/// Where a divider can be taken hold of: its bar, or 32 points across it for a finger.
+fn grab_rect(bar: egui::Rect, axis: Axis, touch: bool) -> egui::Rect {
+    if !touch {
+        return bar;
+    }
+    let more = (32.0 - layout::DIVIDER) / 2.0;
+    bar.expand2(match axis {
+        Axis::Columns => egui::vec2(more, 0.0),
+        Axis::Rows => egui::vec2(0.0, more),
+    })
 }
 
 impl NovoApp {
@@ -528,7 +552,7 @@ impl NovoApp {
         for divider in dividers {
             self.divider(ui, &divider);
         }
-        self.sync_split_selection();
+        self.sync_split(ui.ctx());
         self.split.linked.turn(ui.ctx());
         focused_body
     }
@@ -680,7 +704,13 @@ impl NovoApp {
 
     fn divider(&mut self, ui: &mut egui::Ui, divider: &layout::Divider) {
         let id = ui.id().with(("split_divider", &divider.path));
-        let response = ui.interact(divider.bar, id, egui::Sense::click_and_drag());
+        // The bar stays thin; at touch density a finger may miss it by a bit.
+        let grab = grab_rect(
+            divider.bar,
+            divider.axis,
+            ui.spacing().interact_size.y >= novo_canvas::widget::TOUCH_ROW_HEIGHT,
+        );
+        let response = ui.interact(grab, id, egui::Sense::click_and_drag());
         let cursor = match divider.axis {
             Axis::Columns => egui::CursorIcon::ResizeHorizontal,
             Axis::Rows => egui::CursorIcon::ResizeVertical,
@@ -724,7 +754,13 @@ impl NovoApp {
             self.split.dragging = None;
             return;
         }
-        let (at, down) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.primary_down()));
+        // A lifting finger takes `latest_pos` away in the release frame.
+        let (at, down) = ctx.input(|i| {
+            (
+                i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()),
+                i.pointer.primary_down(),
+            )
+        });
         let target = at.filter(|p| area.contains(*p)).map(|p| {
             let (pane, rect) = if self.split.active() {
                 self.split
@@ -785,5 +821,20 @@ impl NovoApp {
                 self.open_in_split(kind, pane, zone);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod grab_tests {
+    use super::*;
+
+    #[test]
+    fn a_finger_gets_a_wider_divider() {
+        let bar =
+            egui::Rect::from_min_size(egui::pos2(400.0, 0.0), egui::vec2(layout::DIVIDER, 600.0));
+        assert_eq!(grab_rect(bar, Axis::Columns, false), bar);
+        let wide = grab_rect(bar, Axis::Columns, true);
+        assert_eq!((wide.width(), wide.height()), (32.0, 600.0));
+        assert_eq!(wide.center(), bar.center());
     }
 }

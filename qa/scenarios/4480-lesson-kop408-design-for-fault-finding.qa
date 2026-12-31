@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Design it so the next person can find the fault (kop408-design-for-fault-finding)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Design it so the next person can find the fault"

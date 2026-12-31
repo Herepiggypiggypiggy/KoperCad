@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_motor_tests.rs::the_upstream_lesson_reads_the_lost_phase_back_to_the_supply_terminal",
+]

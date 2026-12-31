@@ -90,6 +90,17 @@ fn the_spares_lesson_quotes_the_stop_signal_as_a_break_contact() {
     says(SPARES, "pin 14, a make contact");
 }
 
+/// An input the sensor pulls to 0 V sources current: it is a sourcing input, for NPN sensors. A sinking
+/// input takes the PNP sensor (PC2-235).
+#[test]
+fn the_spares_lesson_names_the_input_polarity_the_right_way_round() {
+    says(
+        SPARES,
+        "pulled to 0 V (sourcing inputs, made for NPN sensors)",
+    );
+    assert!(!shown(SPARES).contains("sinking, NPN"));
+}
+
 #[test]
 fn the_io_list_names_the_signals_the_spares_lesson_counts() {
     let project = plc_cabinet();

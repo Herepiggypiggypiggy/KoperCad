@@ -1,0 +1,26 @@
+@title Terminal drawer More menu, whole select-all labels, rail table Across column
+@sizes 1366x768 1920x1080
+@area Walk
+# PW-C-057, PW-C-053, PW-C-087.
+open_starter_example
+wait 20
+key ctrl+a
+wait 10
+expect "Rated current"
+shot select-all
+check_layout
+key Escape
+key ctrl+k
+text Terminals drawer
+key Return
+wait 20
+expect "Add spare terminals"
+shot drawer
+check_layout
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 20
+expect "Across"
+shot rails
+check_layout

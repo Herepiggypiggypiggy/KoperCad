@@ -1,0 +1,12 @@
+@title The whole plate stays in view beside the Routes panel (R2B31-7)
+@area Cabinet
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+2
+wait 30
+shot plate
+click_text "Route all"
+wait 90
+shot plate-beside-routes
+check_layout

@@ -60,12 +60,21 @@ pub struct UnderlayImport {
     /// Entity types not imported, with counts.
     pub skipped: BTreeMap<String, usize>,
     pub warnings: Vec<String>,
+    /// For a DXF KoperCAD wrote from a page: the drawing's left edge and top (y up), in
+    /// millimetres, so it can go back where it was drawn. `None` for any other file.
+    pub own_edges: Option<(f64, f64)>,
+}
+
+/// "1 shape", "2 shapes".
+pub fn shape_count(n: usize) -> String {
+    let word = if n == 1 { "shape" } else { "shapes" };
+    format!("{n} {word}")
 }
 
 impl UnderlayImport {
     /// One line for the message bar.
     pub fn summary(&self, name: &str) -> String {
-        let mut s = format!("Imported {} shapes from {name}", self.entities);
+        let mut s = format!("Imported {} from {name}", shape_count(self.entities));
         let skipped: usize = self.skipped.values().sum();
         if skipped > 0 {
             let list: Vec<String> = self
@@ -113,6 +122,7 @@ pub fn import_underlay(bytes: &[u8], name: &str) -> Result<UnderlayImport, Under
         entities: drawing.entities.len(),
         skipped: read.skipped,
         warnings: read.warnings,
+        own_edges: crate::dxf::is_written_by_us(bytes).then_some((min.x, max.y)),
     })
 }
 
@@ -258,4 +268,34 @@ pub fn underlay_of(props: &Properties) -> Option<Underlay> {
         }
     }
     Some(out)
+}
+
+#[cfg(test)]
+mod own_place_tests {
+    use super::*;
+    use crate::dxf::{Drawing, Entity, EntityKind, Point};
+
+    #[test]
+    fn a_page_koper_wrote_goes_back_where_it_was() {
+        // A line at y = 30 mm from the top of a 297 mm page, from x = 20 to 100.
+        let mut drawing = Drawing::default();
+        drawing.entities.push(Entity {
+            layer: "0".into(),
+            color: Default::default(),
+            kind: EntityKind::Line {
+                a: Point { x: 20.0, y: 267.0 },
+                b: Point { x: 100.0, y: 267.0 },
+            },
+        });
+        let text = write_dxf(&drawing);
+        let import = import_underlay(text.as_bytes(), "p.dxf").expect("imports");
+        let (left, top) = import.own_edges.expect("written by us");
+        assert!(
+            (left - 20.0).abs() < 1e-6 && (top - 267.0).abs() < 1e-6,
+            "{left} {top}"
+        );
+        let foreign = text.replace("KoperCAD", "Other");
+        let other = import_underlay(foreign.as_bytes(), "q.dxf").expect("imports");
+        assert_eq!(other.own_edges, None);
+    }
 }

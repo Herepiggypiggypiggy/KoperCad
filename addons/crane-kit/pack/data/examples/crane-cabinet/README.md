@@ -13,7 +13,7 @@ Built from this spec folder (`kopercad-cli example build examples/crane-cabinet 
 builds the same spec from the copy embedded in the program. Find it in the app under Start centre,
 example gallery, "Overhead crane cabinet (example)". The walk-through `walkthroughs/radio-drive.json`
 runs in Simulate (radio on, hoist up, bridge forward, emergency stop) and is checked by the example
-gate. The same cabinet with the machine model is the crane simulation example.
+gate. The radio controller ships bound to the receiver pins (Controller card, Simulate), all 14 signals, so a press on "Bind by pin names" is not needed. The same cabinet with the machine model is the crane simulation example.
 
 Parts: the 48 V AC contactors, the pole-changing hoist motor, the brake rectifier, the control
 transformer, the radio blocks and the limit switches are generic planning articles with a reason in

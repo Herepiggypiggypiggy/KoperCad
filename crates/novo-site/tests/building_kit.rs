@@ -74,6 +74,12 @@ fn estimates_say_where_they_come_from_and_nothing_is_called_exact_without_a_stan
 
 #[test]
 fn the_add_on_header_has_id_version_and_domain_like_the_host_reads_it() {
+    // The inspector shows the module's kit version, so it is the version of the package.
+    let manifest: toml::Table = std::fs::read_to_string(pack().join("manifest.toml"))
+        .unwrap()
+        .parse()
+        .unwrap();
+    let version = manifest["addon"]["version"].as_str();
     let dir = pack().join("data/modules");
     for e in std::fs::read_dir(dir).unwrap() {
         let path = e.unwrap().path();
@@ -88,8 +94,8 @@ fn the_add_on_header_has_id_version_and_domain_like_the_host_reads_it() {
                 .unwrap()
                 .ends_with(".module.toml")
         );
-        assert_eq!(h["version"].as_str(), Some("0.1.0"));
-        assert_eq!(h["kit_version"].as_str(), Some("0.1.0"));
+        assert_eq!(h["version"].as_str(), version);
+        assert_eq!(h["kit_version"].as_str(), version);
         assert_eq!(h["domain"].as_str(), Some("building"));
     }
 }

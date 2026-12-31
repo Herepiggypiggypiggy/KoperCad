@@ -9,8 +9,8 @@ reason = "exported from a built project: replace with a catalogue part"
 [article.props]
 
 [[article]]
-id = "CABLE-4G0.75-SCREENED"
-description = "Signal cable 4x0.75 mm², screened"
+id = "CABLE-4X0.75"
+description = "Signal cable 4x0.75 mm²"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -37,6 +37,7 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+coil_voltage_v = 24.0
 ac3_current_a = 9.0
 poles = 3.0
 
@@ -104,7 +105,7 @@ rated_current_a = 2.0
 
 [[article]]
 id = "MCB-2P-B10"
-description = "Miniature circuit breaker 2 pole, B 10 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, B 10 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -184,6 +185,7 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+coil_voltage_v = 24.0
 
 [[article]]
 id = "SELECTOR-22MM-2POS"
@@ -224,11 +226,15 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+voltage_v = 24.0
 
 [[device]]
 tag = "=PLC+CAB-Q1"
 description = "Incoming breaker"
 article = "MCB-2P-B10"
+
+[device.text_props]
+trip_curve = "B"
 
 
 [[device]]
@@ -397,7 +403,7 @@ article = "CABLE-8X0.75"
 
 [[cable_part]]
 tag = "=PLC-W4"
-article = "CABLE-4G0.75-SCREENED"
+article = "CABLE-4X0.75"
 
 [[card]]
 tag = "=PLC+CAB-A2"

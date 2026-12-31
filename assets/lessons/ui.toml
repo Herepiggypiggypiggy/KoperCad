@@ -68,6 +68,10 @@ text_nl = "Repareer het"
 text = "Do it for me"
 text_nl = "Doe het voor mij"
 
+[do_it_stuck]
+text = "I can't do this step for you. Do it by hand as written above, or press Skip step."
+text_nl = "Ik kan deze stap niet voor je doen. Doe hem met de hand zoals hierboven staat, of druk op Stap overslaan."
+
 [skip_step]
 text = "Skip step"
 text_nl = "Stap overslaan"
@@ -81,8 +85,8 @@ text = "Restart lesson"
 text_nl = "Les opnieuw"
 
 [restart_confirm]
-text = "Open a fresh copy and clear this lesson's progress?"
-text_nl = "Een nieuwe kopie openen en de voortgang van deze les wissen?"
+text = "Open a fresh copy and start this lesson over? A finished lesson stays finished."
+text_nl = "Een nieuwe kopie openen en deze les opnieuw beginnen? Een voltooide les blijft voltooid."
 
 [yes_restart]
 text = "Restart"
@@ -115,6 +119,22 @@ text_nl = "Alle lessen"
 [done]
 text = "Done"
 text_nl = "Klaar"
+
+[cheer_title]
+text = "Lesson complete"
+text_nl = "Les afgerond"
+
+[cheer_count]
+text = "{done} of {total} lessons done"
+text_nl = "{done} van {total} lessen afgerond"
+
+[cheer_above]
+text = "{n} more above"
+text_nl = "nog {n} hierboven"
+
+[cheer_below]
+text = "{n} more below"
+text_nl = "nog {n} hieronder"
 
 [course_done]
 text = "Course finished: {title}."
@@ -208,9 +228,17 @@ text_nl = "Terug naar mijn werk"
 text = "Finished: {title}"
 text_nl = "Af: {title}"
 
+[continue_named]
+text = "Continue: {lesson}"
+text_nl = "Doorgaan: {lesson}"
+
 [continue_line]
 text = "Continue: {lesson} (step {n} of {total})"
 text_nl = "Doorgaan: {lesson} (stap {n} van {total})"
+
+[held_on_open]
+text = "This was already so when the step opened. Read it, then press Next."
+text_nl = "Dit was al zo toen de stap openging. Lees het en druk dan op Volgende."
 
 [lesson_resumed]
 text = "Your drawing from last time is open. Restart lesson on the card starts again from a fresh example."
@@ -223,6 +251,10 @@ text_nl = "Les: {title}"
 [no_match]
 text = "No lesson matches. Try fewer words."
 text_nl = "Geen les gevonden. Probeer minder woorden."
+
+[no_match_drafts]
+text = "Only draft lessons match ({n}). They are not finished yet."
+text_nl = "Alleen conceptlessen gevonden ({n}). Die zijn nog niet af."
 
 [early_access]
 text = "Early access"
@@ -609,3 +641,151 @@ text_nl = "Klik op een regel om hem te markeren."
 [log_close]
 text = "Close"
 text_nl = "Sluiten"
+
+[review_due]
+text = "Review {n} questions you got wrong"
+text_nl = "Herhaal {n} vragen die je fout had"
+
+[review_due_one]
+text = "Review {n} question you got wrong"
+text_nl = "Herhaal {n} vraag die je fout had"
+
+[review_left]
+text = "{n} left"
+text_nl = "nog {n}"
+
+[review_open_lesson]
+text = "Open this lesson to see its drawing"
+text_nl = "Open deze les om de tekening te zien"
+
+[review_title]
+text = "Review"
+text_nl = "Herhalen"
+
+[review_done]
+text = "Nothing to review. A question you get wrong comes back after a few days."
+text_nl = "Niets te herhalen. Een vraag die je fout hebt, komt na een paar dagen terug."
+
+[review_next]
+text = "Next question"
+text_nl = "Volgende vraag"
+
+[space_progress]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_title]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_totals]
+text = "{done} of {total} lessons completed"
+text_nl = "{done} van {total} lessen afgerond"
+
+[progress_levels]
+text = "Levels"
+text_nl = "Niveaus"
+
+[progress_level_done]
+text = "completed on {date}"
+text_nl = "afgerond op {date}"
+
+[progress_outside_levels]
+text = "Not part of a level"
+text_nl = "Niet bij een niveau"
+
+[progress_topics]
+text = "Topics"
+text_nl = "Onderwerpen"
+
+[progress_skills]
+text = "Skills you practised"
+text_nl = "Vaardigheden die je oefende"
+
+[progress_no_skills]
+text = "Complete a lesson and its skills show up here."
+text_nl = "Rond een les af en de vaardigheden verschijnen hier."
+
+[progress_waiting]
+text = "Questions waiting to come back: {n}, the next on {date}"
+text_nl = "Vragen die nog terugkomen: {n}, de volgende op {date}"
+
+[card_note]
+text = "My note"
+text_nl = "Mijn notitie"
+
+[card_note_hint]
+text = "What you want to remember about this step"
+text_nl = "Wat je over deze stap wilt onthouden"
+
+[progress_notes]
+text = "Your notes"
+text_nl = "Je notities"
+
+[progress_certificates]
+text = "Certificates"
+text_nl = "Certificaten"
+
+[certificate_unwritten]
+text = "Some courses still have lessons to be written. They, and their level, give no certificate yet."
+text_nl = "Aan sommige cursussen ontbreken nog lessen. Die, en hun niveau, geven nog geen certificaat."
+
+[certificate_none]
+text = "Complete every lesson of a course yourself, without skipping a step or using Do it for me, to get its certificate."
+text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan of Doe het voor mij te gebruiken, om het certificaat te krijgen."
+
+[certificate_redo]
+text = "{course}: for its certificate, do these again yourself: {lessons}"
+text_nl = "{course}: doe voor het certificaat deze lessen zelf opnieuw: {lessons}"
+
+[certificate_redo_above]
+text = "{level}: for its certificate, do the lessons above again yourself."
+text_nl = "{level}: doe voor het certificaat de lessen hierboven zelf opnieuw."
+
+[certificate_name]
+text = "Name on certificate"
+text_nl = "Naam op certificaat"
+
+[certificate_button]
+text = "Certificate (PDF)"
+text_nl = "Certificaat (PDF)"
+
+[certificate_saved]
+text = "Saved: {path}"
+text_nl = "Opgeslagen: {path}"
+
+[certificate_failed]
+text = "Certificate not written: {why}"
+text_nl = "Certificaat niet opgeslagen: {why}"
+
+[certificate_heading]
+text = "Certificate of completion"
+text_nl = "Certificaat van afronding"
+
+[certificate_certifies]
+text = "This certifies that"
+text_nl = "Hierbij wordt verklaard dat"
+
+[certificate_completed]
+text = "completed all {n} lessons of"
+text_nl = "alle {n} lessen heeft afgerond van"
+
+[certificate_completed_one]
+text = "completed the lesson of"
+text_nl = "de les heeft afgerond van"
+
+[certificate_more]
+text = "and {n} more"
+text_nl = "en nog {n}"
+
+[certificate_issued]
+text = "Issued {date}"
+text_nl = "Uitgegeven op {date}"
+
+[certificate_note]
+text = "A record of completed lessons in KoperCAD. It is not an accredited qualification."
+text_nl = "Een verslag van afgeronde lessen in KoperCAD. Het is geen erkend diploma of certificaat."
+
+[found_in_steps]
+text = "No lesson is named that. These teach it in their steps."
+text_nl = "Geen les heet zo. Deze behandelen het in hun stappen."
