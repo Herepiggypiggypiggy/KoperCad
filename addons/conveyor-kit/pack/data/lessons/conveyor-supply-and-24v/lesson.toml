@@ -41,19 +41,19 @@ solve = [ { select = "-Q0" } ]
 
 [[step]]
 id = "size"
-title = "Predict: which size?"
-title_nl = "Voorspel: welke maat?"
-text = "Three motors of 1.0 A and 1.5 A for the control make 4.5 A. The switches to choose from are 16, 32, 63 and 125 A. Which one is drawn?"
-text_nl = "Drie motoren van 1,0 A en 1,5 A voor de besturing geven samen 4,5 A. Er is keuze uit 16, 32, 63 en 125 A. Welke is getekend?"
+title = "Predict: a heavier line"
+title_nl = "Voorspel: een zwaardere lijn"
+text = "This line draws about 4.5 A: three motors of 1.0 A and 1.5 A for the control. Its switch is the smallest of 16, 32, 63 and 125 A that carries it. A line with bigger motors draws 21.5 A in all. Which switch would it get?"
+text_nl = "Deze lijn trekt ongeveer 4,5 A: drie motoren van 1,0 A en 1,5 A voor de besturing. Zijn schakelaar is de kleinste van 16, 32, 63 en 125 A die dat aankan. Een lijn met grotere motoren trekt samen 21,5 A. Welke schakelaar krijgt die?"
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 pause = true
 [step.predict]
 options = ["16 A", "32 A", "63 A"]
 options_nl = ["16 A", "32 A", "63 A"]
-answer = 0
-why = "The smallest switch that carries the current is taken: 16 A."
-why_nl = "De kleinste schakelaar die de stroom aankan: 16 A."
+answer = 1
+why = "16 A is too small for 21.5 A, so the next size up is taken: 32 A."
+why_nl = "16 A is te klein voor 21,5 A, dus de volgende maat: 32 A."
 
 [[step]]
 id = "control"

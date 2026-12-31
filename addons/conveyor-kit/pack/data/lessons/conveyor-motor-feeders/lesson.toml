@@ -73,8 +73,8 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 pause = true
 [step.predict]
-options = ["The contactor **-K13**, which switches", "The breaker **-Q13**", "The terminal strip of the motor cable"]
-options_nl = ["De contactor **-K13**, die schakelt", "De beveiliging **-Q13**", "De klemmenstrook van de motorkabel"]
+options = ["The contactor -K13, which switches", "The breaker -Q13", "The terminal strip of the motor cable"]
+options_nl = ["De contactor -K13, die schakelt", "De beveiliging -Q13", "De klemmenstrook van de motorkabel"]
 answer = 1
 why = "The protection breaker trips on a motor current that stays too high. The contactor only switches."
 why_nl = "De motorbeveiliging schakelt af bij een motorstroom die te hoog blijft. De contactor schakelt alleen."
@@ -85,8 +85,8 @@ title = "Open the terminals"
 title_nl = "Open de klemmen"
 text = "The motor cable starts at terminals, not at the contactor. Look at the strip that carries 13U, 13V, 13W and 13PE."
 text_nl = "De motorkabel begint bij klemmen, niet bij de contactor. Bekijk de strook met 13U, 13V, 13W en 13PE."
-how = ["Press {key:view.terminals_drawer} to open the terminals."]
-how_nl = ["Druk op {key:view.terminals_drawer} om de klemmen te openen."]
+how = ["Press {key:view.terminals_drawer} to open the terminals.", "The drawer shows one strip at a time. Choose **=CNV+CAB-X1** in the list at its top. The rows of belt 3 start with 13: scroll down to them."]
+how_nl = ["Druk op {key:view.terminals_drawer} om de klemmen te openen.", "De lade toont een strook tegelijk. Kies **=CNV+CAB-X1** in de lijst bovenaan. De rijen van band 3 beginnen met 13: scrol ernaartoe."]
 point = { ui = "cmd.view.terminals_drawer" }
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
@@ -97,8 +97,8 @@ title = "Now alone: the infeed protection"
 title_nl = "Nu zelf: de beveiliging van de aanvoerband"
 text = "Select the protection breaker of the infeed belt."
 text_nl = "Selecteer de motorbeveiliging van de aanvoerband."
-how = ["Click the protection breaker of the infeed belt on the drawing."]
-how_nl = ["Klik in de tekening op de motorbeveiliging van de aanvoerband."]
+how = ["Close the terminals with **Close** and press {key:view.fit} to see the whole page.", "Click the protection breaker of the infeed belt on the drawing."]
+how_nl = ["Sluit de klemmen met **Close** en druk op {key:view.fit} om de hele pagina te zien.", "Klik in de tekening op de motorbeveiliging van de aanvoerband."]
 hints = ["The infeed belt is number 11."]
 hints_nl = ["De aanvoerband is nummer 11."]
 expect = { selected = "-Q11" }

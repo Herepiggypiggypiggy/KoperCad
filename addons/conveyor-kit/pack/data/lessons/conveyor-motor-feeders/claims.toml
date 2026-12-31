@@ -1,0 +1,4 @@
+# Tests that back the numbers this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-examples/tests/claims_conveyor_course.rs::the_discharge_motor_and_its_breaker_are_what_the_lesson_says",
+]

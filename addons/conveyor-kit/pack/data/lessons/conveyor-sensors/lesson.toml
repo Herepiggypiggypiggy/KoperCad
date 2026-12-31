@@ -15,7 +15,7 @@ minutes = 12
 topics = ["conveyor", "sensor", "relay"]
 needs = ["conveyor-read-a-line"]
 next = ["conveyor-supply-and-24v"]
-project = "@example:conveyor-line-long-six"
+project = "@example:conveyor-long-line-six"
 page = "Photoelectric sensors 1"
 drawing = false
 
@@ -73,8 +73,8 @@ title = "Follow the relay to its contact"
 title_nl = "Volg het relais naar zijn contact"
 text = "Jump from the coil to where its contact is used."
 text_nl = "Spring van de spoel naar de plek waar het contact gebruikt wordt."
-how = ["Click the coil of **-K53** on the drawing once, then press {key:nav.partner}."]
-how_nl = ["Klik in de tekening een keer op de spoel van **-K53** en druk dan op {key:nav.partner}."]
+how = ["Keep **-K53** selected and press {key:nav.partner}.", "Still on the same page? Press {key:nav.partner} again: from a contact it goes to the coil first."]
+how_nl = ["Laat **-K53** geselecteerd en druk op {key:nav.partner}.", "Nog op dezelfde pagina? Druk nog eens op {key:nav.partner}: vanaf een contact gaat hij eerst naar de spoel."]
 point = { at = { device = "-K53" } }
 expect = { page = "Control: belts 1 to 3" }
 solve = [ { select = "-K53" }, { command = "nav.partner" } ]
@@ -101,8 +101,8 @@ title = "Now alone: the relay of the fifth sensor"
 title_nl = "Nu zelf: het relais van de vijfde sensor"
 text = "Find the relay that belongs to sensor **-B5** and select its coil or contact."
 text_nl = "Zoek het relais bij sensor **-B5** en selecteer de spoel of het contact."
-how = ["Click the relay of the fifth sensor on the drawing."]
-how_nl = ["Klik in de tekening op het relais van de vijfde sensor."]
+how = ["You are on a control page now. Go back to **Photoelectric sensors 1** with the {ui:page.switcher} in the top bar.", "Click the relay of the fifth sensor on the drawing."]
+how_nl = ["Je staat nu op een stuurpagina. Ga terug naar **Photoelectric sensors 1** met de {ui:page.switcher} in de bovenbalk.", "Klik in de tekening op het relais van de vijfde sensor."]
 hints = ["Add fifty to the sensor number."]
 hints_nl = ["Tel vijftig op bij het sensornummer."]
 expect = { selected = "-K55" }

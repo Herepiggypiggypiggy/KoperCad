@@ -95,10 +95,10 @@ solve = [ { page = "Control: belts 1 to 3" } ]
 id = "contactor"
 title = "Select the discharge contactor"
 title_nl = "Selecteer de contactor van de afvoerband"
-text = "**-K13** is the contactor coil of the discharge belt."
-text_nl = "**-K13** is de spoel van de contactor van de afvoerband."
-how = ["Click the coil of **-K13** on the drawing."]
-how_nl = ["Klik in de tekening op de spoel van **-K13**."]
+text = "**-K13** is the contactor of the discharge belt. This page draws it twice: its 13-14 contact in column 4 and its coil further right."
+text_nl = "**-K13** is de contactor van de afvoerband. Hij staat twee keer op deze pagina: het 13-14-contact in kolom 4 en de spoel verder naar rechts."
+how = ["Click the 13-14 contact of **-K13** in column 4 on the drawing."]
+how_nl = ["Klik in de tekening op het 13-14-contact van **-K13** in kolom 4."]
 point = { at = { device = "-K13" } }
 expect = { selected = "-K13" }
 solve = [ { select = "-K13" } ]
@@ -109,8 +109,8 @@ title = "Follow it to the power page"
 title_nl = "Volg hem naar de vermogenspagina"
 text = "A coil and its contacts share one tag. Jump from the coil to its main contacts."
 text_nl = "Een spoel en zijn contacten dragen dezelfde naam. Spring van de spoel naar de hoofdcontacten."
-how = ["Click the coil of **-K13** on the drawing once, then press {key:nav.partner}."]
-how_nl = ["Klik in de tekening een keer op de spoel van **-K13** en druk dan op {key:nav.partner}."]
+how = ["Keep **-K13** selected and press {key:nav.partner}.", "Still on the same page? Press {key:nav.partner} again: from a contact it goes to the coil first."]
+how_nl = ["Laat **-K13** geselecteerd en druk op {key:nav.partner}.", "Nog op dezelfde pagina? Druk nog eens op {key:nav.partner}: vanaf een contact gaat hij eerst naar de spoel."]
 point = { at = { device = "-K13" } }
 expect = { page = "Belt motor feeders 1 to 3" }
 solve = [ { select = "-K13" }, { command = "nav.partner" } ]
