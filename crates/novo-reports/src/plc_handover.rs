@@ -31,7 +31,7 @@ pub fn test_step(kind: ChannelType, safe: bool) -> (&'static str, &'static str) 
             "Both ends of the range read right",
         ),
         ChannelType::AnalogOutput => (
-            "Write 0 and 100 %",
+            "Write 0 and 100 %, machine made safe first",
             "The measured signal at the terminals matches",
         ),
     }

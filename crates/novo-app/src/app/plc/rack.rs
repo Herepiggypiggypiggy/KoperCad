@@ -3,7 +3,7 @@
 //! channels, their signals and where they are drawn, slot, station and start addresses.
 //! Every change is one undo step.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use eframe::egui;
 use novo_core::{AnyId, DeviceId, Project, SymbolId, Value};
@@ -167,13 +167,13 @@ pub(super) fn modules(project: &Project, index: &PlcIndex) -> Vec<Module> {
 }
 
 /// The new slots that move `device` one place left or right on its station: the two cards
-/// swap places and every card of the station gets its place as its slot, counted from 1.
-/// Empty when the card is already at that end.
+/// swap slots and no other card moves, because a slot can be part of an address. Only a card
+/// without a slot of its own is given one. Empty when the card is already at that end.
 pub(super) fn move_plan(modules: &[Module], device: DeviceId, right: bool) -> Vec<(DeviceId, u16)> {
     let Some(station) = modules.iter().find(|m| m.device == device) else {
         return Vec::new();
     };
-    let mut order: Vec<&Module> = modules
+    let order: Vec<&Module> = modules
         .iter()
         .filter(|m| m.station == station.station)
         .collect();
@@ -188,11 +188,25 @@ pub(super) fn move_plan(modules: &[Module], device: DeviceId, right: bool) -> Ve
     let Some(j) = j else {
         return Vec::new();
     };
-    order.swap(i, j);
+    let mut taken: BTreeSet<u16> = BTreeSet::new();
+    let mut slots: Vec<u16> = Vec::new();
+    for m in &order {
+        let slot = m.slot.filter(|s| !taken.contains(s)).unwrap_or_else(|| {
+            let mut free = slots.last().map_or(1, |&s| s.saturating_add(1));
+            while taken.contains(&free) && free < u16::MAX {
+                free += 1;
+            }
+            free
+        });
+        taken.insert(slot);
+        slots.push(slot);
+    }
+    slots.swap(i, j);
     order
         .iter()
-        .enumerate()
-        .map(|(n, m)| (m.device, u16::try_from(n + 1).unwrap_or(u16::MAX)))
+        .zip(slots)
+        .filter(|(m, slot)| m.slot != Some(*slot))
+        .map(|(m, slot)| (m.device, slot))
         .collect()
 }
 
@@ -260,9 +274,23 @@ pub(crate) struct RackState {
     start: [String; 2],
     signal: Option<(SymbolId, String)>,
     problem: Option<String>,
+    /// What the card stored when the boxes were filled.
+    stored: Option<Stored>,
+}
+
+/// A card's station, slot and start bytes as the project holds them.
+type Stored = (String, Option<u16>, [Option<u32>; 2]);
+
+fn stored(m: &Module) -> Stored {
+    (m.station.clone(), m.slot, m.start)
 }
 
 impl RackState {
+    #[cfg(test)]
+    pub(super) fn is_empty(&self) -> bool {
+        self.picked.is_none()
+    }
+
     fn open(&mut self, m: &Module) {
         self.picked = Some(m.device);
         self.station = m.station.clone();
@@ -272,6 +300,14 @@ impl RackState {
             .map(|s| s.map(|s| s.to_string()).unwrap_or_default());
         self.signal = None;
         self.problem = None;
+        self.stored = Some(stored(m));
+    }
+
+    /// Refills the boxes when the open card changed under them (undo, renumbering, a move).
+    fn follow(&mut self, m: &Module) {
+        if self.picked == Some(m.device) && self.stored != Some(stored(m)) {
+            self.open(m);
+        }
     }
 }
 
@@ -379,6 +415,7 @@ fn draw(
     if let Some(m) = modules.iter().find(|m| Some(m.device) == state.picked) {
         ui.add_space(space::M);
         ui.separator();
+        state.follow(m);
         card_detail(ui, project, index, &modules, m, state, &mut edit);
     }
     edit
@@ -526,10 +563,6 @@ impl NovoApp {
             Edit::AddCard => self.open_plc_card_dialog(),
             Edit::Renumber => self.plc_renumber_io(),
             Edit::Slots(plan) => {
-                // The open card's slot box follows the card.
-                if let Some((_, slot)) = plan.iter().find(|(d, _)| state.picked == Some(*d)) {
-                    state.slot = slot.to_string();
-                }
                 self.plc_transact("Move PLC card", |tx| {
                     for (device, slot) in &plan {
                         tx.set_property(*device, SLOT, Some(Value::Int(i64::from(*slot))))?;

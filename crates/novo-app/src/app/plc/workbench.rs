@@ -196,6 +196,21 @@ pub(crate) struct Workbench {
 }
 
 impl Workbench {
+    /// Another project: what was typed on a card of the old one goes.
+    pub(in crate::app) fn forget_project(&mut self) {
+        self.rack = RackState::default();
+    }
+
+    #[cfg(test)]
+    pub(super) fn fill_rack(&mut self, state: RackState) {
+        self.rack = state;
+    }
+
+    #[cfg(test)]
+    pub(super) fn rack_is_empty(&self) -> bool {
+        self.rack.is_empty()
+    }
+
     /// Opens on the start cards, or on the documents and next steps of a project that already has
     /// cards.
     pub(in crate::app) fn open_for(&mut self, has_cards: bool) {

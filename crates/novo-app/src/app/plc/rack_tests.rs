@@ -36,12 +36,40 @@ fn moving_a_card_swaps_it_and_stops_at_the_ends() {
     let first = before[0].device;
     assert!(move_plan(&before, first, false).is_empty());
     let plan = move_plan(&before, first, true);
-    assert_eq!(plan.len(), before.len());
+    assert_eq!(plan.len(), 2);
     let mut state = RackState::default();
     app.plc_rack_edit(Edit::Slots(plan), &mut state);
     let after = list(&app);
     assert_eq!(after[1].device, first);
     assert_eq!(after[1].slot, Some(2));
+}
+
+/// A rack with slots 2, 3 and 5: only the two cards that trade places change.
+#[test]
+fn moving_a_card_leaves_the_other_slots_alone() {
+    let (_, mut list) = built();
+    list.truncate(3);
+    for (m, slot) in list.iter_mut().zip([2, 3, 5]) {
+        m.slot = Some(slot);
+    }
+    let plan = move_plan(&list, list[1].device, true);
+    assert_eq!(plan, [(list[1].device, 5), (list[2].device, 3)]);
+}
+
+#[test]
+fn the_open_cards_boxes_follow_what_the_project_holds() {
+    let (mut app, before) = built();
+    let mut state = RackState::default();
+    state.open(&before[0]);
+    app.plc_rack_edit(
+        Edit::Slots(move_plan(&before, before[0].device, true)),
+        &mut state,
+    );
+    state.follow(&list(&app)[1]);
+    assert_eq!(state.slot, "2");
+    app.wb.plc.workbench.fill_rack(state);
+    app.document_replaced();
+    assert!(app.wb.plc.workbench.rack_is_empty());
 }
 
 #[test]
