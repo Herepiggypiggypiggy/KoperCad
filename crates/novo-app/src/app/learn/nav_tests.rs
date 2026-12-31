@@ -21,7 +21,7 @@ fn names(lv: &mut Lv) -> Vec<String> {
 }
 
 /// The text drawn in one frame.
-fn painted(lv: &mut Lv) -> String {
+pub(super) fn painted(lv: &mut Lv) -> String {
     fn collect(shape: &egui::Shape, out: &mut String) {
         match shape {
             egui::Shape::Text(t) => {
@@ -609,6 +609,49 @@ fn a_finished_course_gives_a_certificate_pdf() {
         .collect();
     assert_eq!(files.len(), 1, "{files:?}");
     assert!(std::fs::read(&files[0]).unwrap().starts_with(b"%PDF"));
+}
+
+#[test]
+fn a_finished_add_on_course_gives_a_certificate_too() {
+    let mut lv = Lv::start("placing-parts");
+    let learn = &mut lv.d.app.learn;
+    // A course that stands in no level, as an add-on's pack brings it.
+    let id = learn
+        .catalog
+        .paths
+        .iter()
+        .find_map(|p| p.lessons.first().cloned())
+        .expect("a path with lessons");
+    let mut path = learn.catalog.paths[0].clone();
+    path.id = "test-kit".to_owned();
+    path.title = "Test kit course".to_owned();
+    path.lessons = vec![id.clone()];
+    learn.catalog.paths.push(path);
+    learn.pack_reports.push(novo_learn::PackReport {
+        addon_id: "test-kit".to_owned(),
+        course: Some("test-kit".to_owned()),
+        ..Default::default()
+    });
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    lv.d.app.learn.skip_through_for_test(&id);
+    lv.frames(2);
+    // Skipped steps earn nothing, but the page names what to do again.
+    let shown = painted(&mut lv);
+    assert_eq!(count(&names(&mut lv), "certificate (pdf)"), 0);
+    let lesson = lv.d.app.learn.catalog.get(&id).expect("lesson");
+    let lesson = lesson.lesson.title(lv.d.app.learn.lang).to_owned();
+    assert!(
+        shown.contains("Test kit course") && shown.contains("do these again yourself"),
+        "{shown}"
+    );
+    assert!(shown.contains(&lesson), "{lesson}: {shown}");
+    lv.d.app.learn.complete_for_test(&id);
+    lv.frames(2);
+    let shown = painted(&mut lv);
+    assert!(shown.contains("Test kit course"), "{shown}");
+    assert!(!shown.contains("do these again yourself"), "{shown}");
+    assert_eq!(count(&names(&mut lv), "certificate (pdf)"), 1);
 }
 
 #[test]
