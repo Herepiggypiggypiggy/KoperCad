@@ -964,11 +964,17 @@ fn solve(
             b.circuit.switch(b.node(na), b.node(nb), true);
         }
     }
+    for (a, c) in crate::lost_conductors(netlist, outlets, &extra.lost) {
+        let (a, c) = (b.node(netlist.nets()[a].id), b.node(netlist.nets()[c].id));
+        b.circuit.resistor(a, c, 1.0e-3);
+    }
+    // A short to a lost supply lands on its conductor in front of the switches, as in the live
+    // view.
     let source_of = |p: PotentialId| {
-        netlist
-            .nets()
-            .iter()
-            .find(|n| n.defined.contains(&p))
+        let named = || netlist.nets().iter().filter(|n| n.defined.contains(&p));
+        named()
+            .find(|n| extra.lost.contains(&p) && outlets.open_to(n.id.0 as usize, p))
+            .or_else(|| named().next())
             .map(|n| n.id)
     };
     for &(pin, p) in &extra.leaks {

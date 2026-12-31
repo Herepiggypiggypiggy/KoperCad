@@ -5,7 +5,7 @@
 use novo_core::{
     Document, Endpoint, Pin, Placement, Point, PotentialId, PotentialKind, SymbolRole,
 };
-use novo_sim::{Defects, Live, PoleState, solve_with};
+use novo_sim::{Defects, Live, PoleState, network, solve_with};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -147,10 +147,29 @@ fn run(drawing: Drawing) -> usize {
             })
             .collect::<Vec<_>>()
     };
+    // The voltmeter agrees with the colour on every conductor.
+    let measured = |defects: &Defects| {
+        let extra = network::Extra {
+            lost: defects.lost.clone(),
+            leaks: defects.leaks.clone(),
+            ..Default::default()
+        };
+        let analysis = network::analyse_with(doc.project(), &netlist, &state, &extra);
+        nodes
+            .iter()
+            .map(|node| analysis.net(netlist.net_of(node.pin).unwrap()).magnitude() > 100.0)
+            .collect::<Vec<_>>()
+    };
+    let live = |shown: &[BTreeSet<usize>]| shown.iter().map(|s| !s.is_empty()).collect::<Vec<_>>();
     assert_eq!(
         shown(&Defects::default()),
         expected(None, None),
         "{drawing:?} healthy"
+    );
+    assert_eq!(
+        measured(&Defects::default()),
+        live(&expected(None, None)),
+        "{drawing:?} healthy voltage"
     );
 
     let mut cases = 0;
@@ -182,6 +201,13 @@ fn run(drawing: Drawing) -> usize {
                     shown(&defects),
                     expected(Some(lost), Some(short)),
                     "{drawing:?}: L{} lost, node {node} shorted to L{}",
+                    lost + 1,
+                    potential + 1
+                );
+                assert_eq!(
+                    measured(&defects),
+                    live(&expected(Some(lost), Some(short))),
+                    "{drawing:?}: L{} lost, node {node} shorted to L{}, voltage",
                     lost + 1,
                     potential + 1
                 );

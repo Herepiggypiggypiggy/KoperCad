@@ -502,6 +502,28 @@ pub(crate) fn motors_waiting(
     [ids(waiting), ids(assumed), idle]
 }
 
+/// The pairs of nets that stay one conductor when their supply is lost. The live view and the
+/// calculated voltage both join them.
+pub(crate) fn lost_conductors(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    lost: &std::collections::BTreeSet<PotentialId>,
+) -> Vec<(usize, usize)> {
+    let mut pairs = Vec::new();
+    for &potential in lost {
+        let open: Vec<usize> = netlist
+            .nets()
+            .iter()
+            .enumerate()
+            .filter(|(i, net)| net.defined.contains(&potential) && outlets.open_to(*i, potential))
+            .map(|(i, _)| i)
+            .collect();
+        pairs.extend(open.windows(2).map(|w| (w[0], w[1])));
+        pairs.extend(outlets.named(potential));
+    }
+    pairs
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_pass(
     project: &Project,
@@ -590,22 +612,9 @@ fn solve_pass(
         .collect();
     // A lost supply's conductors are still wires: what one is joined to by its name, or shorted
     // to, feeds it. A part behind a switch is reached through its own closed pole only.
-    for &potential in &defects.lost {
-        let open: Vec<usize> = netlist
-            .nets()
-            .iter()
-            .enumerate()
-            .filter(|(i, net)| net.defined.contains(&potential) && outlets.open_to(*i, potential))
-            .map(|(i, _)| i)
-            .collect();
-        for (a, b) in open
-            .windows(2)
-            .map(|w| (w[0], w[1]))
-            .chain(outlets.named(potential))
-        {
-            edges[a].push(b);
-            edges[b].push(a);
-        }
+    for (a, b) in lost_conductors(netlist, outlets, &defects.lost) {
+        edges[a].push(b);
+        edges[b].push(a);
     }
     for &(pin, potential) in &defects.leaks {
         let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
