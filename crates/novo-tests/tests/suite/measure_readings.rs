@@ -380,4 +380,21 @@ fn a_live_pin_shorted_to_a_lost_potential_feeds_the_conductor() {
         "{:?}",
         b.live(coil)
     );
+
+    // The same on a line: the incoming side of the lost L1 carries what the motor lead brings.
+    let mut b = Bench::new();
+    b.press("-S1", true);
+    b.defects.inject(Defect::PhaseLost {
+        potential: "L1".into(),
+    });
+    let incoming = b.pin("-K1:1");
+    b.defects.inject(Defect::ShortTo {
+        at: "-M1:V1".into(),
+        potential: "L1".into(),
+    });
+    assert!(
+        !matches!(b.live(incoming), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(incoming)
+    );
 }

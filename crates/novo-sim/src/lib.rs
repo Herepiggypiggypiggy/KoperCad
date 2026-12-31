@@ -568,20 +568,21 @@ fn solve_pass(
                 .collect()
         })
         .collect();
-    let mut defines: Vec<bool> = netlist
+    // A net whose potentials are all lost holds none of them: a walk may enter it, so what is
+    // joined to it (a short, a closed contact) feeds it.
+    let defines: Vec<bool> = netlist
         .nets()
         .iter()
         .zip(&live)
         .map(|(net, d)| {
-            !d.is_empty()
+            d.iter().any(|p| !defects.lost.contains(p))
                 || net
                     .defined
                     .iter()
-                    .any(|&p| outlets.takes(net.id.0 as usize, p))
+                    .any(|&p| outlets.takes(net.id.0 as usize, p) && !defects.lost.contains(&p))
         })
         .collect();
-    // A live pin shorted to a lost potential feeds that conductor: the two are joined, and the
-    // conductor no longer holds its own potential.
+    // A short to a lost potential joins the pin to that conductor.
     for &(pin, potential) in &defects.leaks {
         let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
             continue;
@@ -590,11 +591,7 @@ fn solve_pass(
             continue;
         }
         for (i, net) in netlist.nets().iter().enumerate() {
-            if i != pin_net
-                && net.defined.contains(&potential)
-                && live[i].iter().all(|p| defects.lost.contains(p))
-            {
-                defines[i] = false;
+            if i != pin_net && net.defined.contains(&potential) {
                 edges[pin_net].push(i);
                 edges[i].push(pin_net);
             }
