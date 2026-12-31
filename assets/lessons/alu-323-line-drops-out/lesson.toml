@@ -56,6 +56,8 @@ text = "**Goal:** see it with your own eyes. Hold Line start, watch the run rela
 text_nl = "**Doel:** zie het zelf. Houd Line start ingedrukt, kijk naar het looprelais **-K10** en laat dan los."
 how = ["The lesson opens on page 4. If you left it, press Go to page 4 in the Live potentials card.", "In the drawing press the start button -S2 at its contacts 13-14 (second column), keep the mouse button down for a moment, then let go."]
 how_nl = ["De les opent op pagina 4. Ging je eraf, druk dan op Go to page 4 in de kaart Live potentials.", "Druk in de tekening op de startknop -S2 bij de contacten 13-14 (tweede kolom), houd de muisknop even ingedrukt en laat los."]
+hints = ["A pushbutton works only while you hold it, so keep the mouse button down on -S2 for a moment."]
+hints_nl = ["Een drukknop werkt alleen zolang je hem vasthoudt, dus houd de muisknop even ingedrukt op -S2."]
 expect = { coil_on = "-K10" }
 solve = [ { live_pole = { device = "-S2" } } ]
 
@@ -110,6 +112,8 @@ text = "Press and release Line start once. **-K10** must stay in after you let g
 text_nl = "Druk Line start een keer in en laat los. **-K10** moet aangetrokken blijven."
 how = ["Hold the start button -S2 for a moment, let go, and watch -K10 stay pulled in."]
 how_nl = ["Houd de startknop -S2 even ingedrukt, laat los en zie dat -K10 aangetrokken blijft."]
+hints = ["Give the start button a real press: hold it a moment, then let go and wait."]
+hints_nl = ["Druk de startknop echt in: houd hem even vast, laat los en wacht."]
 expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2:13" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 

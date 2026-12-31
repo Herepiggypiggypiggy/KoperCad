@@ -56,6 +56,8 @@ text = "**Goal:** start the line and wait for the whole sequence."
 text_nl = "**Doel:** start de lijn en wacht op de hele volgorde."
 how = ["Go to page 4, if it is not open already.", "Click the start button -S2 and hold it a moment, then wait about fifteen seconds."]
 how_nl = ["Ga naar pagina 4, als die nog niet open is.", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer vijftien seconden."]
+hints = ["A pushbutton works only while you hold it, so keep the mouse button down on -S2 for a moment."]
+hints_nl = ["Een drukknop werkt alleen zolang je hem vasthoudt, dus houd de muisknop even ingedrukt op -S2."]
 expect = { coil_on = "-K2" }
 manual = "needs real time: the belt pulls in after its timer delay and the replay does not wait"
 

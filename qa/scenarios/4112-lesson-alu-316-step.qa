@@ -32,7 +32,7 @@ wait 12
 note step 3 predict-wires
 expect "Predict: which of the two files holds the wires?"
 shot 03-predict-wires-card
-click_text "GLB: it carries the wires; the STEP holds housing, plate, rails, ducts, devices and door" Button
+click_text "GLB: it adds the wires as the 3D view shows them" Button
 wait 8
 wait 12
 shot 03-predict-wires-after
