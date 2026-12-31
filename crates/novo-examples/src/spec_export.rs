@@ -612,6 +612,14 @@ pub fn export(project: &Project, id: &str) -> Exported {
             .unwrap_or(10.0),
         default_mm2: None,
         potentials,
+        continues: novo_sim::same::statements(project)
+            .into_iter()
+            .filter(|s| s.holds.is_ok())
+            .filter_map(|s| {
+                let (name, earlier) = (project.potential(s.name)?, project.potential(s.earlier)?);
+                Some((name.name.clone(), earlier.name.clone()))
+            })
+            .collect(),
         pages,
         strips,
         safety_functions: novo_checks::safety::functions(project),

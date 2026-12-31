@@ -190,6 +190,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("inspector.part_change", "Change..."),
     ("inspector.power_factor", "Power factor field"),
     ("inspector.rated_current", "Rated current field"),
+    ("inspector.same_conductor", "Same conductor as field"),
     ("inspector.standby_w", "Standby power field"),
     ("inspector.start_method", "Starting method field"),
     ("inspector.zone", "Hazardous zone field"),

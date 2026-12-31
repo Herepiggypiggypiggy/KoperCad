@@ -1,0 +1,52 @@
+@title A feed states which conductor it is a second name of (1920)
+@area Schematic
+@sizes 1920x1080
+# PW-B-318: two names that meet are a short circuit unless a feed says it is the same conductor.
+click_text "New project"
+wait 20
+key q
+text "potential feed"
+key Return
+click 500 200
+wait 10
+click 640 200
+wait 10
+key Escape
+wait 5
+click 500 205
+wait 10
+shot first-feed
+click 640 205
+wait 10
+shot second-feed
+expect "Same conductor as"
+check_layout
+# A name that no potential has is refused.
+click_anchor inspector.same_conductor
+text "L9"
+key Return
+wait 10
+expect "there is no other potential called L9"
+shot refused
+# The name of the other feed is taken; the picture after selecting the feed again shows it.
+click_anchor inspector.same_conductor
+key ctrl+a
+text "L1"
+key Return
+wait 10
+click 500 205
+wait 10
+click 640 205
+wait 10
+shot stated
+check_layout
+# The feed is given another name: the statement is shown as not followed.
+click 1726 127
+wait 5
+key ctrl+a
+text "L7"
+key Return
+wait 15
+expect "Not followed any more"
+shot not-followed
+check_layout

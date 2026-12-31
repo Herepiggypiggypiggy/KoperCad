@@ -159,6 +159,20 @@ impl Clip {
             .filter_map(|&t| project.terminal(t).cloned())
             .collect();
         potentials.extend(terminals.iter().filter_map(|t| t.feed));
+        // A name that states what it continues brings that potential along.
+        let holding: BTreeMap<PotentialId, PotentialId> = novo_sim::same::statements(project)
+            .into_iter()
+            .filter(|s| s.holds.is_ok())
+            .map(|s| (s.name, s.earlier))
+            .collect();
+        let mut stating: Vec<PotentialId> = potentials.iter().copied().collect();
+        while let Some(id) = stating.pop() {
+            if let Some(&earlier) = holding.get(&id)
+                && potentials.insert(earlier)
+            {
+                stating.push(earlier);
+            }
+        }
         let mut strips: BTreeMap<DeviceId, Device> = BTreeMap::new();
         for t in &terminals {
             if let Some(d) = project.device(t.strip) {
@@ -215,7 +229,15 @@ impl Clip {
                 .collect(),
             potentials: potentials
                 .iter()
-                .filter_map(|&p| project.potential(p).cloned())
+                .filter_map(|&p| project.potential(p))
+                // A statement travels only if it holds where it is copied from.
+                .map(|p| {
+                    if holding.contains_key(&p.id) {
+                        p.clone()
+                    } else {
+                        novo_sim::same::unstated(p)
+                    }
+                })
                 .collect(),
             symbols,
             junctions,
@@ -488,21 +510,25 @@ pub(crate) fn paste_on(
 
     // Potentials and parts the target may lack.
     let mut potentials: BTreeMap<PotentialId, PotentialId> = BTreeMap::new();
+    let mut brought = Vec::new();
     for p in &clip.potentials {
         let found = tx
             .project()
             .potentials()
             .find(|q| q.name == p.name && q.kind == p.kind)
             .map(|q| q.id);
+        let added = found.is_none();
         let id = match found {
             Some(id) => id,
             None => {
-                let p = p.clone();
+                let p = novo_sim::same::unstated(p);
                 tx.insert(|id| Potential { id, ..p })?
             }
         };
         potentials.insert(p.id, id);
+        brought.push((p, id, added));
     }
+
     let mut parts: BTreeMap<PartId, PartId> = BTreeMap::new();
     for p in &clip.parts {
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
@@ -718,6 +744,7 @@ pub(crate) fn paste_on(
             }
         }
     }
+    novo_sim::same::bring_continues(tx, &brought)?;
     Ok(out)
 }
 

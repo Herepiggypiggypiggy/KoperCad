@@ -108,6 +108,11 @@ impl Outlets {
             .map(|((from, _), _)| *from)
     }
 
+    /// Whether `net` supplies none of `defined` itself.
+    pub(crate) fn takes_all(&self, net: usize, defined: &[PotentialId]) -> bool {
+        defined.iter().all(|&p| self.takes(net, p))
+    }
+
     /// The nets an outlet net feeds by name.
     pub(crate) fn joined(&self, net: usize, potential: PotentialId) -> &[usize] {
         self.joins.get(&(net, potential)).map_or(&[], Vec::as_slice)

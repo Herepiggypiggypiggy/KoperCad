@@ -315,11 +315,14 @@ pub fn explain_net(
     avoid: Option<PotentialId>,
 ) -> Explanation {
     let target = net.0 as usize;
+    // One conductor can go by several stated names: any of them is its supply.
+    let continues = crate::continues(project, netlist);
+    let first = |p: PotentialId| continues.get(&p).copied().unwrap_or(p);
     let verdict = match settled.solution.net(net) {
         Live::Shorted(ps) => Verdict::Shorted(ps.clone()),
         Live::Carries(p) => {
             let p = *p;
-            match route_to(project, netlist, settled, target, |q| q == p, false) {
+            match route_to(project, netlist, settled, target, |q| first(q) == p, false) {
                 Some(route) => Verdict::Carries(route),
                 None => Verdict::Driven(p),
             }
@@ -329,7 +332,7 @@ pub fn explain_net(
             netlist,
             settled,
             target,
-            |q| Some(q) != avoid,
+            |q| Some(first(q)) != avoid.map(first),
             true,
         ) {
             Some(route) => match off_output(project, netlist, route.source) {

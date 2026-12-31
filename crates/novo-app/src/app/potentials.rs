@@ -5,9 +5,31 @@
 use eframe::egui;
 use novo_canvas::model::item_id;
 use novo_canvas::{Mark, MarkKind};
-use novo_core::{AnyId, PageId, SymbolId, SymbolRole};
+use novo_core::{AnyId, PageId, PotentialId, Project, SymbolId, SymbolRole};
 
 use super::{Level, NovoApp};
+
+/// The id to state for the name typed in "Same conductor as"; `None` for an emptied field.
+fn target_of(
+    project: &Project,
+    potential: PotentialId,
+    earlier: &str,
+) -> Result<Option<PotentialId>, String> {
+    if earlier.is_empty() {
+        return Ok(None);
+    }
+    let mut named = project
+        .potentials()
+        .filter(|p| p.id != potential && p.name == earlier);
+    match (named.next(), named.next()) {
+        (Some(target), None) => {
+            novo_sim::can_continue(project, potential, target.id)?;
+            Ok(Some(target.id))
+        }
+        (Some(_), Some(_)) => Err(format!("more than one potential is called {earlier}")),
+        _ => Err(format!("there is no other potential called {earlier}")),
+    }
+}
 
 impl NovoApp {
     /// The Inspector of one selected potential feed (B5-86): which potential it names, with a
@@ -35,6 +57,25 @@ impl NovoApp {
             .filter(|(of, _)| typing && *of == symbol)
             .map_or_else(|| potential.name.clone(), |(_, text)| text);
         let mut commit = false;
+        let said = self.backend.document().and_then(|doc| {
+            let said = novo_sim::same::shown(doc.project(), potential.id)?;
+            // The other potential may be gone: the field is then empty, and Enter clears.
+            let name = doc
+                .project()
+                .potential(said.earlier)
+                .map(|p| p.name.clone());
+            Some((name.unwrap_or_default(), said.holds.is_ok()))
+        });
+        let dead = said.as_ref().is_some_and(|(_, holds)| !holds);
+        let stated = said.map(|(name, _)| name).unwrap_or_default();
+        let same_id = egui::Id::new("feed_same_conductor");
+        let typing_same = crate::app::inspector::still_typing(ctx, same_id);
+        let mut same = ctx
+            .data_mut(|d| d.get_temp::<(SymbolId, String)>(same_id))
+            .filter(|(of, _)| typing_same && *of == symbol)
+            .map_or_else(|| stated.clone(), |(_, text)| text);
+        let mut commit_same = false;
+        let mut entered_same = false;
         crate::app::panel::Panel::new(
             "inspector",
             "Inspector",
@@ -60,8 +101,35 @@ impl NovoApp {
                 commit = field.lost_focus() && ui.input(|i| !i.key_pressed(egui::Key::Escape));
             });
             ui.weak("Enter renames what this feed supplies, like F2 on the drawing.");
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                let label = ui.label("Same conductor as");
+                let field = ui
+                    .add(
+                        egui::TextEdit::singleline(&mut same)
+                            .id(same_id)
+                            .desired_width(120.0),
+                    )
+                    .labelled_by(label.id);
+                crate::app::field_anchors::note(ui.ctx(), "inspector.same_conductor", field.rect);
+                commit_same = field.lost_focus() && ui.input(|i| !i.key_pressed(egui::Key::Escape));
+                entered_same = commit_same && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            });
+            if dead {
+                ui.colored_label(
+                    ui.visuals().warn_fg_color,
+                    "Not followed any more: the drawing changed. Press Enter in the field to state \
+                     it again, or empty it.",
+                );
+            }
+            ui.weak(
+                "Only for a second name of one wire, such as a rail behind a contactor or a \
+                 breaker, not for a motor wire that swaps phases. Other names that meet are a \
+                 short circuit in the simulation.",
+            );
         });
         ctx.data_mut(|d| d.insert_temp(id, (symbol, name.clone())));
+        ctx.data_mut(|d| d.insert_temp(same_id, (symbol, same.clone())));
         // The close button puts the card away with its selection, as on a device (batch 33).
         if crate::app::panel::take_closed(ctx, "inspector")
             && let Some(view) = self.canvas.schematic()
@@ -82,7 +150,38 @@ impl NovoApp {
                 None => {}
             }
         }
+        // A statement that is not followed is made again by Enter on the same name.
+        if commit_same && (same.trim() != stated || dead && entered_same) {
+            self.set_same_conductor(potential.id, &same);
+        }
         true
+    }
+
+    /// States that `potential` is a further name of the potential called `earlier`
+    /// ([`novo_sim::same`]); an empty name takes the statement away. One undo step.
+    pub(super) fn set_same_conductor(&mut self, potential: PotentialId, earlier: &str) {
+        let earlier = earlier.trim().to_owned();
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        match target_of(doc.project(), potential, &earlier) {
+            Ok(target) => self.write_same_conductor(potential, target),
+            Err(why) => self.refuse(Level::Error, format!("Same conductor: {why}")),
+        }
+    }
+
+    fn write_same_conductor(&mut self, potential: PotentialId, target: Option<PotentialId>) {
+        let done = self.backend.document_mut().map(|doc| {
+            doc.transact("Same conductor", |tx| {
+                novo_sim::same::state(tx, potential, target)
+            })
+            .map_err(|e| e.to_string())
+        });
+        match done {
+            Some(Ok((_, changes))) => self.changed_outside_canvas(&changes),
+            Some(Err(e)) => self.refuse(Level::Error, format!("Same conductor: {e}")),
+            None => {}
+        }
     }
 
     /// Interruption points among the selected symbols.

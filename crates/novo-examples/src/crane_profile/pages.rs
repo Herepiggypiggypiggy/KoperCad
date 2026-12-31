@@ -52,6 +52,8 @@ pub struct Page {
     pub guide_text: String,
     pub devices: Vec<Device>,
     pub wires: Vec<Wire>,
+    /// Rails of the page that are one conductor with an earlier name (module set `continues`).
+    pub continues: Vec<(String, String)>,
     pub terminals: Vec<TerminalRow>,
     pub cables: Vec<CableRow>,
     /// Full names of the interruption points on the page.
@@ -688,6 +690,11 @@ pub fn build_pages(
                         guide_text: f(&t.guide_text),
                         devices: Vec::new(),
                         wires,
+                        continues: t
+                            .continues
+                            .iter()
+                            .map(|(rail, earlier)| (f(rail), f(earlier)))
+                            .collect(),
                         terminals,
                         cables,
                         points,

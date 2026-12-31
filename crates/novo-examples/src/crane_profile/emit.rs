@@ -1159,6 +1159,7 @@ pub fn emit(
         }
     };
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
+    let mut continues: BTreeMap<String, String> = BTreeMap::new();
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
@@ -1703,6 +1704,22 @@ pub fn emit(
             sheet_right - 8.0,
         );
         stagger_feeds(&mut below);
+        for (rail, earlier) in &page.continues {
+            // An earlier rail, or an output of a converter on this page (named as the editor
+            // names it: the device tag and the output).
+            let earlier = match earlier.split_once(':') {
+                Some(("rail", name)) => Some(potential_name(page.crane, name)),
+                Some((id, output)) => page
+                    .devices
+                    .iter()
+                    .find(|d| d.id == id)
+                    .map(|d| format!("{}:{output}", full_tag(page, &d.tag))),
+                None => None,
+            };
+            if let Some(earlier) = earlier {
+                continues.insert(potential_name(page.crane, rail), earlier);
+            }
+        }
         for (i, r) in rails.iter().copied().enumerate() {
             let potential = potential_name(page.crane, r);
             all_rails.insert(potential.clone());
@@ -1833,6 +1850,14 @@ pub fn emit(
             q(name),
             q(kind)
         );
+    }
+    continues.retain(|rail, _| all_rails.contains(rail));
+    if !continues.is_empty() {
+        let _ = writeln!(example, "[continues]");
+        for (rail, earlier) in &continues {
+            let _ = writeln!(example, "{} = {}", q(rail), q(earlier));
+        }
+        let _ = writeln!(example);
     }
     for (tag, blocks) in &strip_blocks {
         let _ = writeln!(example, "[[strip]]\ntag = {}\nblocks = {blocks}\n", q(tag));

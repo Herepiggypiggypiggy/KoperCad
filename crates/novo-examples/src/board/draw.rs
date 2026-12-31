@@ -486,6 +486,7 @@ Illustration only, not a verified design.",
     );
     let free = (inp.spare_share.max(0.2) * 100.0).round() / 100.0;
     let example = ExampleFile {
+        continues: Default::default(),
         schema: 1,
         id: inp.id.clone(),
         name: inp.name.clone(),
@@ -1013,6 +1014,7 @@ pub fn spec_addition(
         x += width;
     }
     let example = ExampleFile {
+        continues: Default::default(),
         schema: 1,
         id: inp.id.clone(),
         name: inp.name.clone(),

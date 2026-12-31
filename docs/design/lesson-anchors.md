@@ -183,6 +183,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `inspector.part_change`: {ui:inspector.part_change} shows **Change...**
 - `inspector.power_factor`: {ui:inspector.power_factor} shows **Power factor field**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.same_conductor`: {ui:inspector.same_conductor} shows **Same conductor as field**
 - `inspector.standby_w`: {ui:inspector.standby_w} shows **Standby power field**
 - `inspector.start_method`: {ui:inspector.start_method} shows **Starting method field**
 - `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**

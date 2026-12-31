@@ -84,6 +84,7 @@
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`DeadSafetyOutput`](ProblemKind::DeadSafetyOutput) | warning | A contactor or relay driven by a safety relay with no contact connected in any circuit: the stop switches nothing through it (`safety_dead_output`) |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
+//! | [`SameConductor`](ProblemKind::SameConductor) | warning | A "Same conductor as" statement that is no longer followed, because the drawing changed since it was made (`same_conductor`) |
 //! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
@@ -163,6 +164,7 @@ pub mod plan;
 pub mod plant;
 pub mod potential_look;
 mod safety_dead_output;
+mod same_conductor;
 pub mod sizing_mismatch;
 mod source_interlock;
 mod starter_coordination;
@@ -440,6 +442,8 @@ pub enum ProblemKind {
     /// A contactor or relay that a safety relay drives but none of whose contacts is connected
     /// in any circuit: the stop switches nothing through it (`safety_dead_output`).
     DeadSafetyOutput,
+    /// A "Same conductor as" statement that is no longer followed (`same_conductor`).
+    SameConductor,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -527,7 +531,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 99] = [
+    pub const ALL: [ProblemKind; 100] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -627,6 +631,7 @@ impl ProblemKind {
         ProblemKind::SourceInterlock,
         ProblemKind::DeadSafetyOutput,
         ProblemKind::IncomingSupply,
+        ProblemKind::SameConductor,
     ];
 
     pub fn severity(self) -> Severity {
@@ -718,6 +723,7 @@ impl ProblemKind {
             | ProblemKind::SourceInterlock
             | ProblemKind::DeadSafetyOutput
             | ProblemKind::IncomingSupply
+            | ProblemKind::SameConductor
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -769,6 +775,7 @@ impl ProblemKind {
             ProblemKind::SourceInterlock => "Source interlock",
             ProblemKind::DeadSafetyOutput => "Safety output does nothing",
             ProblemKind::IncomingSupply => "Incoming supply",
+            ProblemKind::SameConductor => "Same conductor",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -874,6 +881,7 @@ impl ProblemKind {
             ProblemKind::SourceInterlock => "check.source_interlock",
             ProblemKind::DeadSafetyOutput => "check.dead_safety_output",
             ProblemKind::IncomingSupply => "check.incoming_supply",
+            ProblemKind::SameConductor => "check.same_conductor",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
@@ -1092,6 +1100,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
     source_interlock::run(&cx, netlist, &mut problems);
+    same_conductor::run(&cx, &mut problems);
     safety_dead_output::run(&cx, netlist, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);

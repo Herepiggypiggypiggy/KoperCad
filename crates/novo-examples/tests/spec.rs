@@ -176,3 +176,20 @@ fn a_symbol_element_can_name_pins_that_pass_a_potential() {
     // A motor ends a potential, so the named group is the only one it gains.
     assert_eq!(count(&door), before + 1);
 }
+
+/// A converter output in `[continues]` can only be checked against the built drawing: a name
+/// that no drawing gives is an error there, not a statement silently left out.
+#[test]
+fn a_continues_entry_for_an_output_that_does_not_exist_stops_the_build() {
+    let mut s = skeleton_spec("x");
+    s.example
+        .continues
+        .insert("-T9:L+".to_owned(), "L1".to_owned());
+    assert_eq!(validate(&s), vec![]);
+    let mut doc = novo_core::Document::default();
+    let err = novo_examples::build::build_spec(&mut doc, &s).unwrap_err();
+    assert!(
+        err.to_string().contains("names no potential: -T9:L+"),
+        "{err}"
+    );
+}

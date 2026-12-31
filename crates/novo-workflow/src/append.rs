@@ -204,7 +204,24 @@ pub fn append_project(
 
     carry_supply(tx, source)?;
 
-    for p in source.potentials() {
+    // A statement is taken over only if it holds in the source.
+    let holding: std::collections::BTreeSet<_> = novo_sim::same::statements(source)
+        .into_iter()
+        .filter(|s| s.holds.is_ok())
+        .map(|s| s.name)
+        .collect();
+    let stating: Vec<Potential> = source
+        .potentials()
+        .map(|p| {
+            if holding.contains(&p.id) {
+                p.clone()
+            } else {
+                novo_sim::same::unstated(p)
+            }
+        })
+        .collect();
+    let mut brought = Vec::new();
+    for p in &stating {
         let found = tx
             .project()
             .potentials()
@@ -212,10 +229,15 @@ pub fn append_project(
         match found.map(|q| q.id) {
             Some(id) => {
                 out.map.insert(p.id.into(), id.into());
+                brought.push((p, id, false));
             }
             None => {
-                let id = tx.insert(|id| Potential { id, ..p.clone() })?;
+                let id = tx.insert(|id| Potential {
+                    id,
+                    ..novo_sim::same::unstated(p)
+                })?;
                 out.note(p.id, id);
+                brought.push((p, id, true));
             }
         }
     }
@@ -503,5 +525,7 @@ pub fn append_project(
         out.note(t.id, id);
     }
 
+    // Last, so that what gives each name is in place to be recorded.
+    novo_sim::same::bring_continues(tx, &brought)?;
     Ok(out)
 }

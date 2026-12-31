@@ -41,6 +41,7 @@ mod pull_in;
 pub mod recorder;
 pub mod recorder_measure;
 pub mod recorder_trigger;
+pub mod same;
 pub mod scenario;
 pub mod study;
 pub mod timing;
@@ -49,6 +50,8 @@ pub mod transformer;
 pub mod walkthrough;
 pub mod winch_build;
 pub mod winch_check;
+
+pub use same::{CONTINUES_KEY, can_continue, kinds_can_be_one, stated_continues};
 
 pub use coupling::{
     Clock, DEFAULT_DELAY, Faults, Settled, TimerMode, delay_seconds, is_coil, is_timer_contact,
@@ -63,7 +66,7 @@ pub use plc::{inputs_seen, is_plc_input, is_plc_output, output_drives};
 pub use coupling::rest_state;
 pub use loads::{is_load, loads_on};
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
 use novo_core::{Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
 
@@ -193,13 +196,134 @@ pub fn solve_with(
 pub(crate) struct Wiring {
     gates: Vec<Gate>,
     outlets: outlet::Outlets,
+    continues: Continues,
+    /// See [`stated_behind`].
+    behind: std::collections::BTreeSet<usize>,
+}
+
+/// For each name that states one, the potential it is a further name of, followed to the first.
+type Continues = BTreeMap<PotentialId, PotentialId>;
+
+/// The names on the outputs of converters and transformers.
+fn converter_names(project: &Project, netlist: &Netlist) -> BTreeSet<PotentialId> {
+    converters(project, netlist)
+        .iter()
+        .flat_map(|c| &c.outputs)
+        .flat_map(|&n| netlist.nets()[n].defined.iter().copied())
+        .collect()
+}
+
+/// The statements that hold, each name followed to the first of its conductor.
+fn continues(project: &Project, netlist: &Netlist) -> Continues {
+    let links: Continues = same::statements_with(project, netlist)
+        .into_iter()
+        .filter(|s| s.holds.is_ok())
+        .map(|s| (s.name, s.earlier))
+        .collect();
+    links
+        .keys()
+        .map(|&name| {
+            // Statements that hold never form a circle.
+            let mut at = name;
+            while let Some(&next) = links.get(&at) {
+                at = next;
+            }
+            (name, at)
+        })
+        .collect()
+}
+
+/// Each name stated as "Same conductor as" (and followed), and the first name of its conductor.
+pub fn stated_names(project: &Project, netlist: &Netlist) -> BTreeMap<PotentialId, PotentialId> {
+    continues(project, netlist)
+}
+
+/// The nets that only carry a stated name and are wired, through contacts and other poles, to
+/// its first name. They are no supply of their own: live over closed contacts, dead behind open ones.
+fn stated_behind(
+    project: &Project,
+    netlist: &Netlist,
+    continues: &Continues,
+) -> std::collections::BTreeSet<usize> {
+    let mut behind = std::collections::BTreeSet::new();
+    if continues.is_empty() {
+        return behind;
+    }
+    let mut walked: BTreeMap<PotentialId, std::collections::BTreeSet<usize>> = BTreeMap::new();
+    for net in netlist.nets() {
+        let stated_only = !net.defined.is_empty()
+            && net.defined.iter().all(|p| {
+                continues.get(p).is_some_and(|first| {
+                    let reached = walked.entry(*first).or_insert_with(|| {
+                        let mut reached = netlist
+                            .nets()
+                            .iter()
+                            .filter(|n| n.defined.contains(first))
+                            .map(|n| n.id.0 as usize)
+                            .collect();
+                        through_poles(project, netlist, &mut reached);
+                        reached
+                    });
+                    reached.contains(&(net.id.0 as usize))
+                })
+            });
+        if stated_only {
+            behind.insert(net.id.0 as usize);
+        }
+    }
+    behind
+}
+
+/// Grows `reached` over every pole that touches it, open or closed.
+fn through_poles(
+    project: &Project,
+    netlist: &Netlist,
+    reached: &mut std::collections::BTreeSet<usize>,
+) {
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for group in &symbol.pass_through {
+                let nets: Vec<usize> = group
+                    .iter()
+                    .filter_map(|&p| netlist.net_of(Endpoint::pin(symbol.id, p)))
+                    .map(|n| n.0 as usize)
+                    .collect();
+                if nets.iter().any(|n| reached.contains(n)) {
+                    reached.extend(nets);
+                }
+            }
+        }
+        if reached.len() == before {
+            break;
+        }
+    }
+}
+
+/// Calls every name met by the first name of its conductor, so that all that reads the result
+/// (motors, coils, lamps, the meter) sees one conductor as one.
+fn one_conductor(met: &mut Vec<PotentialId>, continues: &Continues) {
+    for p in met.iter_mut() {
+        if let Some(&first) = continues.get(p) {
+            *p = first;
+        }
+    }
+    met.sort();
+    met.dedup();
 }
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
-        Self { gates, outlets }
+        let continues = continues(project, netlist);
+        let behind = stated_behind(project, netlist, &continues);
+        Self {
+            gates,
+            outlets,
+            continues,
+            behind,
+        }
     }
 }
 
@@ -228,11 +352,16 @@ fn settle_supplies(
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
     // converter can feed the input of the next one). Without either this is one pass.
-    let Wiring { gates, outlets } = wiring;
+    let Wiring {
+        gates,
+        outlets,
+        continues,
+        ..
+    } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -251,7 +380,7 @@ fn settle_supplies(
         }
         (active, fed) = (next, next_fed);
         solution = solve_pass(
-            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+            project, netlist, state, drives, defects, gates, &active, outlets, &fed, continues,
         );
     }
     (solution, fed)
@@ -361,6 +490,33 @@ fn run_command_nets(
 /// The converters and transformers with a wired input. A device whose input pins are not wired
 /// to anything stays a plain source (an example may draw only the output side of a supply).
 fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
+    converters(project, netlist)
+        .into_iter()
+        .filter(|c| !c.inputs.is_empty())
+        .map(|c| Gate {
+            command: if c.drive {
+                run_command_nets(project, netlist, c.symbol)
+            } else {
+                Vec::new()
+            },
+            drive: c.drive,
+            symbol: c.symbol,
+            inputs: c.inputs,
+            outputs: c.outputs,
+        })
+        .collect()
+}
+
+/// A device that makes a supply of its own on its output nets.
+struct Converter {
+    symbol: SymbolId,
+    drive: bool,
+    inputs: Vec<usize>,
+    outputs: Vec<usize>,
+}
+
+/// Every converter and transformer drawn, fed or not.
+fn converters(project: &Project, netlist: &Netlist) -> Vec<Converter> {
     use novo_symbols::{Library, Pack};
     let mut out = Vec::new();
     for symbol in project.symbols() {
@@ -406,20 +562,12 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
                 })
             })
             .collect();
-        if !inputs.is_empty() {
-            let drive = def.function.as_str() == "converter.vfd";
-            out.push(Gate {
-                command: if drive {
-                    run_command_nets(project, netlist, symbol.id)
-                } else {
-                    Vec::new()
-                },
-                drive,
-                symbol: symbol.id,
-                inputs,
-                outputs,
-            });
-        }
+        out.push(Converter {
+            symbol: symbol.id,
+            drive: def.function.as_str() == "converter.vfd",
+            inputs,
+            outputs,
+        });
     }
     out
 }
@@ -508,6 +656,7 @@ fn solve_pass(
     active: &std::collections::BTreeSet<novo_core::SymbolId>,
     outlets: &outlet::Outlets,
     fed: &[bool],
+    continues: &Continues,
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -640,8 +789,7 @@ fn solve_pass(
     let nets = found
         .into_iter()
         .map(|mut p| {
-            p.sort();
-            p.dedup();
+            one_conductor(&mut p, continues);
             match p.len() {
                 0 => Live::Dead,
                 1 => Live::Carries(p[0]),

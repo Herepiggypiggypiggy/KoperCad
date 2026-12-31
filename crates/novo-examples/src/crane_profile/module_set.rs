@@ -171,6 +171,9 @@ pub struct PageTemplate {
     pub explain: String,
     pub devices: Vec<DeviceRow>,
     pub wires: Vec<Wire>,
+    /// Rails the page makes that are one conductor with an earlier name: `(rail, "rail:NAME")`
+    /// or `(rail, "<device id>:<output>")` for a converter output of the page.
+    pub continues: Vec<(String, String)>,
     pub ips: Vec<IpRow>,
     pub terminals: Vec<TerminalRow>,
     pub cables: Vec<CableRow>,
@@ -475,6 +478,20 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
             _ => return Err(bad()),
         }
     }
+    let mut continues = Vec::new();
+    for row in p
+        .get("continues")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        match row.as_array().map(Vec::as_slice) {
+            Some([Value::String(rail), Value::String(earlier)]) => {
+                continues.push((rail.clone(), earlier.clone()));
+            }
+            _ => return Err(ModuleSetError::Bad(format!("{ctx}.continues"))),
+        }
+    }
     let ips = rows(p, "ips")
         .into_iter()
         .map(|r| {
@@ -524,6 +541,7 @@ fn parse_page(p: &Value, module: &str) -> Result<PageTemplate, ModuleSetError> {
         explain: s(p, "explain"),
         devices,
         wires,
+        continues,
         ips,
         terminals,
         cables,

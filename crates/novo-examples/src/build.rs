@@ -184,6 +184,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 fill_sections(tx, mm2)?;
             }
             chosen = Some(finish_derived(tx, spec));
+            state_continues(tx, spec)?;
             Ok(())
         })
         .map_err(BuildError::Model)?;
@@ -202,6 +203,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
 pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     draw(tx, spec, true)?;
     settle(tx)?;
+    state_continues(tx, spec)?;
     if let Some(mm2) = spec.example.default_mm2 {
         fill_sections(tx, mm2)?;
     }
@@ -1733,6 +1735,29 @@ pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<(
         .collect();
     for id in rails {
         tx.remove(id)?;
+    }
+    Ok(())
+}
+
+/// States the spec's `[continues]` table: after the sources are declared, because a converter's
+/// output name exists only from then on and what gives each name is recorded with it.
+fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ids: BTreeMap<String, PotentialId> = tx
+        .project()
+        .potentials()
+        .map(|p| (p.name.clone(), p.id))
+        .collect();
+    for (name, earlier) in &spec.example.continues {
+        let id_of = |wanted: &str| {
+            ids.get(wanted)
+                .copied()
+                .ok_or_else(|| novo_core::ModelError::Refused {
+                    what: "example".into(),
+                    reason: format!("[continues] names no potential: {wanted}"),
+                })
+        };
+        let (id, earlier) = (id_of(name)?, id_of(earlier)?);
+        novo_sim::same::state(tx, id, Some(earlier))?;
     }
     Ok(())
 }
