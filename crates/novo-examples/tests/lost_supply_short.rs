@@ -92,3 +92,60 @@ fn no_conductor_of_a_lost_supply_reads_dead_under_a_short_to_it() {
         &dead[..dead.len().min(10)]
     );
 }
+
+/// The pump station feeds the drive's run input `U1:DI1` from +24V through -K11. With +24V lost
+/// and every contact closed, the name `U1:DI1` puts nothing on the 24 V wires. (Here the name
+/// stands behind -K11 and is that contact's output, so it was never a source of its own.)
+#[test]
+fn a_signal_name_does_not_feed_the_pump_stations_lost_24_v() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let shipped = novo_examples::all_examples(&root);
+    let spec = shipped.iter().find(|s| s.id == "pump-station").unwrap();
+    let mut doc = Document::default();
+    (spec.build)(&mut doc).unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let named = |name: &str| project.potentials().find(|p| p.name == name).unwrap().id;
+    let (p24, di1) = (named("+24V"), named("U1:DI1"));
+    let mut faults = DefectSet::new().prepare(project).faults().clone();
+    // Every contact closed, so that -K11 and whatever stands before it conduct.
+    for s in project.symbols() {
+        faults
+            .welded
+            .extend((0..s.pass_through.len()).map(|g| (s.id, g)));
+    }
+    let run = |faults: &novo_sim::Faults| {
+        let none = BTreeSet::new();
+        settle_faulted(
+            project,
+            &netlist,
+            &rest_state(project),
+            &none,
+            &BTreeSet::new(),
+            &mut Clock::default(),
+            faults,
+        )
+    };
+    let healthy = run(&faults);
+    faults.defects.lost.insert(p24);
+    let lost = run(&faults);
+    let on_24v = |live: &Live| match live {
+        Live::Dead => false,
+        Live::Carries(p) => *p == p24,
+        Live::Shorted(all) => all.contains(&p24),
+    };
+    let mut wires = 0;
+    for net in netlist.nets() {
+        if on_24v(healthy.solution.net(net.id)) && !net.defined.contains(&di1) {
+            wires += 1;
+            let after = lost.solution.net(net.id);
+            let has_di1 = match after {
+                Live::Dead => false,
+                Live::Carries(p) => *p == di1,
+                Live::Shorted(all) => all.contains(&di1),
+            };
+            assert!(!has_di1, "{:?}: {after:?}", net.endpoints);
+        }
+    }
+    assert!(wires > 2, "only {wires} 24 V wires");
+}

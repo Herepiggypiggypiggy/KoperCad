@@ -436,3 +436,181 @@ fn a_drive_takes_no_run_command_from_a_lost_supply() {
         assert!(runs(true, Some(second), on));
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Touch {
+    /// The two names on one wire.
+    Wire,
+    Contact,
+    /// Two contacts with a wire of no name between them.
+    Chain,
+    /// An output switched on from the other name's wire.
+    Output,
+    SecondPage,
+}
+
+/// Every kind of name against every way it can touch a wire of a lost 24 V: a real supply
+/// feeds that wire and holds a relay coil on it, a signal name (a PLC channel's too) does not.
+#[test]
+fn only_a_real_supply_feeds_a_lost_conductor() {
+    use PotentialKind::{
+        DcNegative, DcPositive, Line, Neutral, Pen, ProtectiveEarth, Signal as Sig,
+    };
+    let names = [
+        ("24V2", DcPositive, "test/block"),
+        ("0V2", DcNegative, "test/block"),
+        ("L1", Line, "test/block"),
+        ("N", Neutral, "test/block"),
+        ("PE", ProtectiveEarth, "test/block"),
+        ("PEN", Pen, "test/block"),
+        ("U1:DI1", Sig, "test/block"),
+        ("%IX0.0", Sig, "iec/plc/digital_input"),
+        ("%QX0.0", Sig, "iec/plc/digital_output"),
+    ];
+    let ways = [
+        Touch::Wire,
+        Touch::Contact,
+        Touch::Chain,
+        Touch::Output,
+        Touch::SecondPage,
+    ];
+    for (name, kind, symbol) in names {
+        // A signal name is tried on both sides of the contact. A second supply stands in front of
+        // it: a name behind a contact is that contact's output, not a supply of its own.
+        let sides: &[bool] = if kind == Sig { &[false, true] } else { &[true] };
+        for (way, &in_front) in ways
+            .iter()
+            .flat_map(|&way| sides.iter().map(move |side| (way, side)))
+        {
+            let mut doc = Document::default();
+            let ((wires, coil, p24, other, drive), _) = doc
+                .transact("d", |tx| {
+                    let p24 = tx.add_potential("24V", DcPositive)?;
+                    let zero = tx.add_potential("0V", DcNegative)?;
+                    let other = tx.add_potential(name, kind)?;
+                    let page = tx.add_page("1")?;
+                    let two = tx.add_page("2")?;
+                    let y = std::cell::Cell::new(0.0);
+                    let block = |tx: &mut novo_core::Tx<'_>, page, symbol: &str, role| {
+                        y.set(y.get() + 20.0);
+                        let pins = vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)];
+                        tx.place_symbol(
+                            page,
+                            symbol,
+                            Placement::at(Point::new(0.0, y.get())),
+                            pins,
+                            role,
+                        )
+                    };
+                    let feed = |potential| SymbolRole::PotentialFeed { potential };
+                    let supply = block(tx, page, "test/block", feed(p24))?;
+                    let load = block(tx, page, "test/block", SymbolRole::Unassigned)?;
+                    tx.connect(Endpoint::pin(supply, 1), Endpoint::pin(load, 0))?;
+                    let device = tx.add_device(DeviceTag::parse("=A1+C-K1")?, "")?;
+                    let coil = block(
+                        tx,
+                        page,
+                        "iec/relays/coil",
+                        SymbolRole::Device { device, main: true },
+                    )?;
+                    let back = block(tx, page, "test/block", feed(zero))?;
+                    tx.connect(Endpoint::pin(load, 0), Endpoint::pin(coil, 0))?;
+                    tx.connect(Endpoint::pin(coil, 1), Endpoint::pin(back, 0))?;
+                    let touch_page = if way == Touch::SecondPage { two } else { page };
+                    // The wire of the lost supply that is touched: on page 2, its name again.
+                    let mut from = Endpoint::pin(load, 0);
+                    let mut wires = vec![from];
+                    if way == Touch::SecondPage {
+                        let again = block(tx, two, "test/block", feed(p24))?;
+                        let end = block(tx, two, "test/block", SymbolRole::Unassigned)?;
+                        from = Endpoint::pin(end, 0);
+                        tx.connect(Endpoint::pin(again, 1), from)?;
+                        wires.push(from);
+                    }
+                    let named = block(tx, touch_page, symbol, feed(other))?;
+                    let named = Endpoint::pin(named, 1);
+                    let tail = block(tx, touch_page, "test/block", SymbolRole::Unassigned)?;
+                    tx.connect(named, Endpoint::pin(tail, 0))?;
+                    let contact = |tx: &mut novo_core::Tx<'_>, a, b| {
+                        let (a, b) = if in_front { (b, a) } else { (a, b) };
+                        let id = block(
+                            tx,
+                            touch_page,
+                            "iec/switches/main_switch_1p",
+                            SymbolRole::Unassigned,
+                        )?;
+                        tx.update::<novo_core::SymbolInstance>(id, |s| {
+                            s.pass_through = vec![vec![0, 1]]
+                        })?;
+                        tx.connect(a, Endpoint::pin(id, 0))?;
+                        tx.connect(Endpoint::pin(id, 1), b)?;
+                        Ok::<_, novo_core::ModelError>(id)
+                    };
+                    let mut drive = None;
+                    match way {
+                        Touch::Wire => {
+                            tx.connect(from, Endpoint::pin(tail, 0))?;
+                        }
+                        Touch::Contact | Touch::SecondPage => {
+                            contact(tx, from, Endpoint::pin(tail, 0))?;
+                        }
+                        Touch::Chain => {
+                            let mid = block(tx, page, "test/block", SymbolRole::Unassigned)?;
+                            contact(tx, from, Endpoint::pin(mid, 0))?;
+                            contact(tx, Endpoint::pin(mid, 0), Endpoint::pin(tail, 0))?;
+                            wires.push(Endpoint::pin(mid, 0));
+                        }
+                        Touch::Output => drive = Some((Endpoint::pin(tail, 0), p24)),
+                    }
+                    Ok((wires, coil, p24, other, drive))
+                })
+                .unwrap();
+            let project = doc.project();
+            let netlist = project.netlist();
+            let mut manual = PoleState::all_open();
+            for s in project.symbols() {
+                for g in 0..s.pass_through.len() {
+                    manual.set(s.id, g, true);
+                }
+            }
+            for lost in [false, true] {
+                let what = format!("{name} {way:?}, in front: {in_front}, 24V lost: {lost}");
+                let mut faults = novo_sim::Faults::default();
+                if lost {
+                    faults.defects.lost.insert(p24);
+                }
+                faults.drives.extend(drive);
+                let settled = novo_sim::settle_faulted(
+                    project,
+                    &netlist,
+                    &manual,
+                    &Default::default(),
+                    &Default::default(),
+                    &mut Default::default(),
+                    &faults,
+                );
+                for &wire in &wires {
+                    let carries = match settled.solution.of(&netlist, wire) {
+                        Live::Dead => vec![],
+                        Live::Carries(p) => vec![*p],
+                        Live::Shorted(all) => all.clone(),
+                    };
+                    if lost {
+                        let want = if kind == Sig { vec![] } else { vec![other] };
+                        assert_eq!(carries, want, "{what}");
+                    } else {
+                        assert!(carries.contains(&p24), "{what}");
+                    }
+                }
+                // A supply that is positive against 0V holds the coil; a signal name never.
+                if lost && (kind == Sig || kind == DcPositive || kind == Line) {
+                    assert_eq!(
+                        settled.energized.contains(&coil),
+                        kind != Sig,
+                        "{what}, coil"
+                    );
+                }
+            }
+        }
+    }
+}

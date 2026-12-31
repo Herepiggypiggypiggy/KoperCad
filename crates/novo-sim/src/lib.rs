@@ -547,6 +547,38 @@ pub(crate) fn lost_conductors(
     pairs
 }
 
+/// The nets that are wires of a lost supply: those carrying its name and what stays joined to
+/// them, up to a net where another supply stands.
+fn lost_wires(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    lost: &std::collections::BTreeSet<PotentialId>,
+    edges: &[Vec<usize>],
+    live: &[Vec<PotentialId>],
+    signal: &dyn Fn(PotentialId) -> bool,
+) -> Vec<bool> {
+    let mut wires: Vec<bool> = netlist
+        .nets()
+        .iter()
+        .map(|net| net.defined.iter().any(|p| lost.contains(p)))
+        .collect();
+    let real = |net: usize| live[net].iter().any(|&p| !lost.contains(&p) && !signal(p));
+    for (i, wire) in wires.iter_mut().enumerate() {
+        *wire &= !real(i);
+    }
+    let mut queue: VecDeque<usize> = (0..wires.len()).filter(|&i| wires[i]).collect();
+    while let Some(net) = queue.pop_front() {
+        let named = lost.iter().flat_map(|&p| outlets.joined(net, p));
+        for &next in edges[net].iter().chain(named) {
+            if !wires[next] && !real(next) {
+                wires[next] = true;
+                queue.push_back(next);
+            }
+        }
+    }
+    wires
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_pass(
     project: &Project,
@@ -691,20 +723,44 @@ fn solve_pass(
             sources.push((potential, net));
         }
     }
+    // A signal name is no supply: it never feeds the conductors of a lost one.
+    let signal = |p: PotentialId| {
+        project
+            .potential(p)
+            .is_some_and(|p| p.kind == novo_core::PotentialKind::Signal)
+    };
+    let orphaned = lost_wires(netlist, outlets, &defects.lost, &edges, &live, &signal);
+    // Whether a signal name stays off `net`: any lost wire but the signal's own, and its own
+    // too when the lost supply's name stands on it.
+    let barred = |net: usize, p: PotentialId| {
+        signal(p)
+            && orphaned[net]
+            && (!live[net].contains(&p)
+                || netlist.nets()[net]
+                    .defined
+                    .iter()
+                    .any(|d| defects.lost.contains(d)))
+    };
+    for (i, names) in found.iter_mut().enumerate() {
+        names.retain(|&p| !barred(i, p));
+    }
     for (potential, start) in sources {
+        if barred(start, potential) {
+            continue;
+        }
         let mut seen = vec![false; count];
         seen[start] = true;
         let mut queue = VecDeque::from([start]);
         while let Some(net) = queue.pop_front() {
             for &next in outlets.joined(net, potential) {
-                if !seen[next] {
+                if !seen[next] && !barred(next, potential) {
                     seen[next] = true;
                     found[next].push(potential);
                     queue.push_back(next);
                 }
             }
             for &next in &edges[net] {
-                if seen[next] || defines[next] {
+                if seen[next] || defines[next] || barred(next, potential) {
                     continue;
                 }
                 seen[next] = true;
