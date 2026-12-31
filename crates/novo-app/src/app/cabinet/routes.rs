@@ -125,6 +125,10 @@ fn end_name(project: &Project, wire: &novo_core::Wire, end: novo_core::Endpoint)
     while at < seen.len() {
         let here = seen[at];
         at += 1;
+        // A loose end is only a point, with no page: the same point elsewhere is not joined.
+        if matches!(here, Endpoint::Free { .. }) {
+            continue;
+        }
         let jump = interruption(here);
         for other in project.wires() {
             let ends = other.ends();
@@ -509,6 +513,11 @@ fn rows(
         }
         novo_routing::entry::outside_mm(project, *plate)
     };
+    // The pins each routed link joins: at a junction not those of the wire it is numbered by.
+    let links: std::collections::HashMap<u64, _> = novo_routing::model::wire_connections(project)
+        .into_iter()
+        .map(|c| (c.id, (c.from, c.to)))
+        .collect();
     let mut rows: Vec<RouteRow> = plan
         .routes
         .iter()
@@ -519,10 +528,13 @@ fn rows(
                 .unwrap_or_else(|| format!("#{}", r.job));
             let ends = wire
                 .map(|w| {
+                    let (from, to) = links
+                        .get(&r.job)
+                        .map_or((w.from, w.to), |&(a, b)| (a.into(), b.into()));
                     format!(
                         "{} > {}",
-                        end_name(project, w, w.from),
-                        end_name(project, w, w.to)
+                        end_name(project, w, from),
+                        end_name(project, w, to)
                     )
                 })
                 .unwrap_or_default();
@@ -1648,6 +1660,82 @@ mod tests {
             p.pin_designation(a.as_pin().unwrap()).unwrap()
         );
         assert_eq!(names(w.to), p.pin_designation(b.as_pin().unwrap()).unwrap());
+    }
+
+    /// Three pins at one junction are joined pin to pin: a row names the two pins its link
+    /// runs between, not the first pin the drawn wires lead to.
+    #[test]
+    fn a_row_at_a_junction_names_the_pins_of_its_link() {
+        let (mut p, cab) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        p.transact("junction", |tx| {
+            tx.remove(first.id)?;
+            let d = tx.add_device(DeviceTag::parse("=A1+CAB1-K3")?, "")?;
+            let part = tx.add_part("ACME", "C3")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Float(90.0)))?;
+            tx.assign_part(d, part)?;
+            tx.place_device(d, cab, Point::new(50.0, 370.0), false, None)?;
+            let symbol = tx.place_symbol(
+                first.page,
+                "iec/contacts/no",
+                Placement::at(Point::new(60.0, 0.0)),
+                vec![Pin::new("1", 0.0, 0.0).with_direction(Direction::Up)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            let junction = tx.add_junction(first.page, Point::new(30.0, 20.0))?;
+            for pin in [a, b, PinRef::new(symbol, 0).into()] {
+                tx.connect(pin, junction)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let name = |pin| p.pin_designation(pin).unwrap();
+        let links = novo_routing::model::wire_connections(&p);
+        assert_eq!(links.len(), 2);
+        let rows = overlay(&p, cab).rows;
+        assert_eq!(rows.len(), 2);
+        for row in rows {
+            let link = links.iter().find(|c| c.id == row.wire).expect("its link");
+            assert_eq!(row.ends, format!("{} > {}", name(link.from), name(link.to)));
+        }
+    }
+
+    /// Loose ends hold a point and no page: the walk must not step from one to another.
+    #[test]
+    fn a_route_end_is_not_named_through_a_loose_end() {
+        let (mut p, _) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        let loose = novo_core::Endpoint::Free {
+            at: Point::new(5.0, 5.0),
+        };
+        let (stub, _) = p
+            .transact("two loose ends", |tx| {
+                tx.remove(first.id)?;
+                let mut points = Vec::new();
+                for _ in 0..2 {
+                    let symbol = tx.place_symbol(
+                        first.page,
+                        "iec/connectors/interruption",
+                        Placement::at(Point::new(0.0, 0.0)),
+                        vec![Pin::new("1", 0.0, 0.0)],
+                        SymbolRole::Interruption { name: "X".into() },
+                    )?;
+                    points.push(PinRef::new(symbol, 0));
+                }
+                let stub = tx.connect(a.as_pin().unwrap(), points[0])?;
+                tx.connect(points[1], loose)?;
+                tx.connect(loose, b)?;
+                Ok(stub)
+            })
+            .unwrap();
+        let w = p.wires().find(|w| w.id == stub).unwrap().clone();
+        assert_eq!(end_name(&p, &w, w.to), "open end");
     }
 
     #[test]
