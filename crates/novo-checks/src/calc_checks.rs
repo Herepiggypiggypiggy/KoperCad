@@ -21,7 +21,7 @@
 //! | `insulation` | wire or cable | `PVC` (default) or `XLPE` |
 //! | `install_method` | wire or cable | reference method `B1`, `B2` or `C` for the cable rating (silent without it) |
 //! | `ambient_c` | wire or cable | ambient air temperature, °C (30) |
-//! | `grouped_circuits` | wire or cable | circuits bunched together, this one included (1) |
+//! | `grouped_circuits` | wire or cable | circuits bunched together, this one included (1); on a run of cables in parallel each cable counts, so a typed n means n - 1 + the cables |
 //! | `supply.short_circuit_ka` | project | prospective short-circuit current, kA |
 //! | `supply.min_short_circuit_ka` | project | smallest short-circuit current the supply can deliver, kA |
 //! | `supply.transformer_kva`, `supply.uk_percent` | project | feeding transformer; replaces `supply.short_circuit_ka` |
@@ -70,12 +70,13 @@ pub const INSTALL_METHOD: &str = "install_method";
 pub const AMBIENT_C: &str = "ambient_c";
 pub const GROUPED_CIRCUITS: &str = "grouped_circuits";
 
-/// How many circuits lie together with a wire: a count typed on the wire is of circuits and each
-/// cable of a run in parallel adds one; the count read from the ducts already holds every cable of
-/// the run, so it is not multiplied again; with neither, the cables of the run are the bunch.
+/// How many cables lie together with a wire. A count typed on the wire is of circuits, this one
+/// included (the field says so): the other circuits count once each and the run itself counts as
+/// its cables, so `n - 1 + cables`. The count read from the ducts already holds every cable of the
+/// run, so it is not multiplied again; with neither, the cables of the run are the bunch.
 pub(crate) fn bunch(stated: Option<f64>, from_ducts: Option<u32>, pieces: u32) -> u32 {
     match (stated.filter(|n| *n >= 1.0), from_ducts) {
-        (Some(n), _) => (n as u32).saturating_mul(pieces),
+        (Some(n), _) => (n as u32).saturating_sub(1).saturating_add(pieces),
         (None, Some(n)) => n.max(pieces),
         (None, None) => pieces,
     }
@@ -2038,10 +2039,13 @@ mod bunch_tests {
     }
 
     #[test]
-    fn a_typed_count_is_of_circuits_and_each_cable_adds_one() {
-        // Two circuits typed on a run of three cables: 2 x 3 cables lie together.
-        assert_eq!(bunch(Some(2.0), Some(9), 3), 6);
+    fn a_typed_count_is_of_circuits_and_the_run_counts_as_its_cables() {
+        // Two circuits typed on a run of three cables: the other circuit and the three cables
+        // lie together, 1 + 3 = 4 (what the ducts count for the same layout).
+        assert_eq!(bunch(Some(2.0), Some(9), 3), 4);
         assert_eq!(bunch(Some(2.0), None, 1), 2);
+        // One circuit typed is the run alone: its cables.
+        assert_eq!(bunch(Some(1.0), None, 3), 3);
         // A typed value below one is no count.
         assert_eq!(bunch(Some(0.0), None, 3), 3);
     }
