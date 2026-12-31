@@ -464,9 +464,12 @@ impl NovoApp {
             _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
         };
         let price = |maker: &str, order: &str| {
-            let part = catalog.get(&PartKey::new(maker, order))?;
-            let price = part.price.as_ref()?;
-            Some((price.each(), price.currency.clone()))
+            let price = catalog.get(&PartKey::new(maker, order))?.price.as_ref()?;
+            Some(novo_reports::UnitPrice {
+                each: price.each(),
+                currency: price.currency.clone(),
+                per_metre: price.unit == "m",
+            })
         };
         let lists = purchase_lists(&kit_plan(&project, &settings), &project, &price);
         if lists.is_empty() {
@@ -475,6 +478,7 @@ impl NovoApp {
         }
         let unpriced: usize = lists.iter().map(|l| l.unpriced()).sum();
         let mut written = Vec::new();
+        let mut names = std::collections::BTreeSet::new();
         for list in &lists {
             let supplier: String = list
                 .supplier
@@ -487,8 +491,14 @@ impl NovoApp {
                     }
                 })
                 .collect();
-            let Some(path) = self.bench_path(&format!("purchase list {}", supplier.trim()), "csv")
-            else {
+            // "A/B" and "A:B" both become "A_B": the second must not replace the first.
+            let mut name = supplier.trim().to_owned();
+            let mut n = 2;
+            while !names.insert(name.to_lowercase()) {
+                name = format!("{} {n}", supplier.trim());
+                n += 1;
+            }
+            let Some(path) = self.bench_path(&format!("purchase list {name}"), "csv") else {
                 break;
             };
             let what = format!("purchase list for {}", list.supplier);

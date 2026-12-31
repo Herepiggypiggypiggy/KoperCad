@@ -21,6 +21,17 @@ pub struct UnitPrice {
     pub per_metre: bool,
 }
 
+/// A unit price with two decimals, or up to four when it needs them (a ferrule at 0.0035).
+pub(crate) fn price_text(each: f64) -> String {
+    let mut text = format!("{each:.4}");
+    for _ in 0..2 {
+        if text.ends_with('0') {
+            text.pop();
+        }
+    }
+    text
+}
+
 /// One article of the estimate.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CostLine {
@@ -43,6 +54,8 @@ pub struct CostEstimate {
     pub lines: Vec<CostLine>,
     /// Devices and cables that have no part at all.
     pub without_part: usize,
+    /// Cables of a part priced per metre that have no length, so are in no total.
+    pub without_length: usize,
 }
 
 impl CostEstimate {
@@ -85,7 +98,45 @@ impl CostEstimate {
                 });
             }
         }
+        // The cabinet itself and what goes through its walls are lines of the bill too.
+        for id in ["enclosure", "entries"] {
+            let Some(section) = bom.section(id) else {
+                continue;
+            };
+            for row in &section.rows {
+                let cell = |key: &str| {
+                    section
+                        .column(key)
+                        .and_then(|i| row.cells.get(i))
+                        .cloned()
+                        .unwrap_or(Cell::Empty)
+                };
+                let quantity = match cell("quantity") {
+                    Cell::Int(n) => n as f64,
+                    Cell::Number(n) => n,
+                    _ => 1.0,
+                };
+                let order_number = cell("order_number").to_string();
+                lines.push(CostLine {
+                    price: price("", &order_number).filter(|p| !p.per_metre),
+                    maker: String::new(),
+                    order_number,
+                    description: format!("{} {}", cell("tag"), cell("description")),
+                    quantity,
+                    unit: "pcs",
+                });
+            }
+        }
+        let without_length = project
+            .cables()
+            .filter(|c| c.length_m.is_none())
+            .filter_map(|c| project.part(c.part?))
+            .filter(|p| {
+                price(&p.manufacturer, &p.order_number).is_some_and(|price| price.per_metre)
+            })
+            .count();
         CostEstimate {
+            without_length,
             lines,
             without_part: bom.section("without_parts").map_or(0, |s| s.rows.len()),
         }
@@ -120,7 +171,7 @@ impl CostEstimate {
         );
         for l in &self.lines {
             let (each, currency) = match &l.price {
-                Some(p) => (format!("{:.2}", p.each), p.currency.clone()),
+                Some(p) => (price_text(p.each), p.currency.clone()),
                 None => (String::new(), String::new()),
             };
             let total = l.total().map(|t| format!("{t:.2}")).unwrap_or_default();
@@ -152,6 +203,13 @@ impl CostEstimate {
                 self.without_part
             ));
         }
+        if self.without_length > 0 {
+            out.push_str(&format!(
+                ",,Cables without a length (not in the total),{},,,,\r\n",
+                self.without_length
+            ));
+        }
+        out.push_str(",,Not included: mounting rail; cable duct and wire,,,,,\r\n");
         out
     }
 }
@@ -186,6 +244,39 @@ mod tests {
         })
         .unwrap();
         doc
+    }
+
+    #[test]
+    fn a_cable_without_a_length_is_counted_and_a_small_price_keeps_its_digits() {
+        assert_eq!(price_text(0.0035), "0.0035");
+        assert_eq!(price_text(12.5), "12.50");
+        let mut doc = project();
+        doc.transact("cables", |tx| {
+            for (tag, length) in [("-W1", Some(10.0)), ("-W2", None)] {
+                let id = tx.add_cable(tag.parse().unwrap(), "")?;
+                tx.update::<novo_core::Cable>(id, |c| {
+                    c.part = Some(PartId::from(900_u64));
+                    c.length_m = length;
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let price = |_: &str, _: &str| {
+            Some(UnitPrice {
+                each: 2.0,
+                currency: "EUR".to_owned(),
+                per_metre: true,
+            })
+        };
+        let estimate = CostEstimate::of(doc.project(), &price);
+        assert_eq!(estimate.without_length, 1);
+        let csv = estimate.to_csv();
+        assert!(
+            csv.contains("Cables without a length (not in the total),1"),
+            "{csv}"
+        );
+        assert!(csv.contains("Not included: mounting rail"), "{csv}");
     }
 
     #[test]

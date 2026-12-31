@@ -94,6 +94,18 @@ fn differences(original: &CatalogPart, candidate: &CatalogPart) -> (Vec<String>,
         notes.push(format!("{}: {} instead of {}", label(key), other, value));
         fits &= information || more;
     }
+    // A value only the candidate states is unknown on the old part, never equal: a bus cable
+    // that states no cores is not matched by a control cable that does.
+    for (key, value) in &candidate.data {
+        if original.data.contains_key(key) || INFORMATION.contains(&key.as_str()) {
+            continue;
+        }
+        notes.push(format!(
+            "The old part does not state {}; this one: {value}",
+            label(key)
+        ));
+        fits &= AT_LEAST.contains(&key.as_str());
+    }
     match (original.dimensions, candidate.dimensions) {
         (Some(a), Some(b)) if a != b => notes.push(format!(
             "Size {} x {} x {} mm instead of {} x {} x {} mm",
@@ -222,6 +234,15 @@ mod tests {
             found[0].notes
         );
         assert!(found[1].notes.is_empty());
+    }
+
+    #[test]
+    fn a_value_only_the_candidate_states_is_not_counted_as_equal() {
+        let old = part("bus", &[("shielded", 1)]);
+        let mut catalog = Catalog::new();
+        catalog.upsert(old.clone());
+        catalog.upsert(part("control", &[("shielded", 1), ("cores", 4)]));
+        assert!(stand_ins(&catalog, &old, 10).is_empty());
     }
 
     #[test]

@@ -182,6 +182,8 @@ impl Shop {
 pub struct ShopLine {
     pub shop: Shop,
     pub item: String,
+    /// The maker, known for lines from the bill of materials; empty for build stock.
+    pub maker: String,
     pub order_number: String,
     pub need: f64,
     pub unit: &'static str,
@@ -639,6 +641,7 @@ fn prepare_picks(saw: &[SawPlan], picks: &mut Vec<PickLine>, shopping: &mut Vec<
             let need = count(&s.unstocked, len).max(buy);
             shopping.push(ShopLine {
                 shop: Shop::Stock,
+                maker: String::new(),
                 item: format!("{} {} mm bar", s.name, num(len)),
                 order_number: String::new(),
                 need: need as f64,
@@ -808,6 +811,7 @@ fn reel_picks(
             });
             shopping.push(ShopLine {
                 shop: Shop::Stock,
+                maker: String::new(),
                 item: format!("Wire {}, reel of {} m", g.label, num(g.reel_m)),
                 order_number: String::new(),
                 need: g.new_reels as f64,
@@ -972,6 +976,7 @@ fn label_picks(
         let have = f64::from(held.item(&[&item]));
         shopping.push(ShopLine {
             shop: Shop::Stock,
+            maker: String::new(),
             item,
             order_number: String::new(),
             need: qty,
@@ -1029,6 +1034,7 @@ fn merge_shopping(
             merged.push(ShopLine {
                 shop: Shop::Bom,
                 item: format!("{manufacturer} {what}").trim().to_owned(),
+                maker: manufacturer.clone(),
                 order_number: order,
                 need,
                 unit,
@@ -1086,6 +1092,7 @@ fn pack_line(
     let buy = (missing / pack_f - 1e-9).ceil().max(0.0) * pack_f;
     ShopLine {
         shop: Shop::Stock,
+        maker: String::new(),
         item: item.to_owned(),
         order_number: settings.article_of(item).unwrap_or_default(),
         need,

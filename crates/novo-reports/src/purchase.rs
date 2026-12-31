@@ -10,13 +10,14 @@ use std::collections::BTreeMap;
 use novo_core::Project;
 use novo_util::csv::{field, guard, needs_guard};
 
+use crate::UnitPrice;
 use crate::kitting::{KitPlan, Shop};
 
 /// The list for lines no supplier can be named for.
 pub const NO_SUPPLIER: &str = "No supplier yet";
 
-/// The list price of one, by maker and order number, with its currency.
-pub type ListPrice<'a> = dyn Fn(&str, &str) -> Option<(f64, String)> + 'a;
+/// The list price of one, by maker and order number.
+pub type ListPrice<'a> = dyn Fn(&str, &str) -> Option<UnitPrice> + 'a;
 
 /// One line to order.
 #[derive(Debug, Clone, PartialEq)]
@@ -73,7 +74,7 @@ impl PurchaseList {
             String::from("Order number,Item,Maker,Quantity,Unit,Price each,Currency,Total\r\n");
         for l in &self.lines {
             let (price, currency) = match &l.price_each {
-                Some((p, c)) => (format!("{p:.2}"), c.clone()),
+                Some((p, c)) => (crate::cost::price_text(*p), c.clone()),
                 None => (String::new(), String::new()),
             };
             let total = l.total().map(|t| format!("{t:.2}")).unwrap_or_default();
@@ -113,34 +114,47 @@ pub fn purchase_lists(
     project: &Project,
     price: &ListPrice<'_>,
 ) -> Vec<PurchaseList> {
-    let mut lists: BTreeMap<String, Vec<PurchaseLine>> = BTreeMap::new();
+    // Keyed without case: "Siemens" and "SIEMENS" are one list, under the first spelling.
+    let mut lists: BTreeMap<String, (String, Vec<PurchaseLine>)> = BTreeMap::new();
     for line in plan.shopping.iter().filter(|l| l.buy > 0.0) {
-        let maker = (line.shop == Shop::Bom || !line.order_number.is_empty())
-            .then(|| {
-                project
-                    .parts()
-                    .find(|p| same(&p.order_number, &line.order_number))
-                    .map(|p| p.manufacturer.trim().to_owned())
-            })
-            .flatten()
-            .unwrap_or_default();
+        let mut maker = line.maker.trim().to_owned();
+        if maker.is_empty() && !line.order_number.is_empty() {
+            // A stock line with an article number: its maker, if only one has that number.
+            let mut makers = project
+                .parts()
+                .filter(|p| same(&p.order_number, &line.order_number))
+                .map(|p| p.manufacturer.trim());
+            if let Some(first) = makers.next()
+                && makers.all(|m| same(m, first))
+            {
+                maker = first.to_owned();
+            }
+        }
         let supplier = supplier_of(
             &plan.settings.suppliers,
             &[&line.order_number, &line.item, &maker],
         )
         .or_else(|| (!maker.is_empty()).then(|| maker.clone()))
         .unwrap_or_else(|| NO_SUPPLIER.to_owned());
-        lists.entry(supplier).or_default().push(PurchaseLine {
-            order_number: line.order_number.clone(),
-            item: line.item.clone(),
-            price_each: price(&maker, &line.order_number),
-            maker,
-            quantity: line.buy,
-            unit: line.unit,
-        });
+        // A price per metre is no price for a piece or a reel, and the other way round.
+        let price_each = price(&maker, &line.order_number)
+            .filter(|p| p.per_metre == (line.unit == "m"))
+            .map(|p| (p.each, p.currency));
+        lists
+            .entry(supplier.to_lowercase())
+            .or_insert_with(|| (supplier, Vec::new()))
+            .1
+            .push(PurchaseLine {
+                order_number: line.order_number.clone(),
+                item: line.item.clone(),
+                price_each,
+                maker,
+                quantity: line.buy,
+                unit: line.unit,
+            });
     }
     lists
-        .into_iter()
+        .into_values()
         .map(|(supplier, lines)| PurchaseList { supplier, lines })
         .collect()
 }
@@ -156,6 +170,11 @@ mod tests {
         ShopLine {
             shop,
             item: item.to_owned(),
+            maker: if shop == Shop::Bom {
+                "Siemens".to_owned()
+            } else {
+                String::new()
+            },
             order_number: order.to_owned(),
             need: buy,
             unit: "pcs",
@@ -163,6 +182,34 @@ mod tests {
             buy,
             note: String::new(),
         }
+    }
+
+    fn euro(each: f64, per_metre: bool) -> UnitPrice {
+        UnitPrice {
+            each,
+            currency: "EUR".to_owned(),
+            per_metre,
+        }
+    }
+
+    #[test]
+    fn a_price_per_metre_is_not_multiplied_by_pieces_and_one_maker_is_one_list() {
+        let doc = Document::new(Project::new("p"));
+        let mut second = line(Shop::Bom, "SIEMENS B", "B", 2.0);
+        second.maker = "SIEMENS".to_owned();
+        let plan = KitPlan {
+            settings: KitSettings::default(),
+            saw: Vec::new(),
+            reels: Vec::new(),
+            picks: Vec::new(),
+            shopping: vec![line(Shop::Bom, "Siemens A", "A", 2.0), second],
+            problems: Vec::new(),
+        };
+        let price = |_: &str, _: &str| Some(euro(2.0, true));
+        let lists = purchase_lists(&plan, doc.project(), &price);
+        assert_eq!(lists.len(), 1);
+        assert_eq!(lists[0].unpriced(), 2);
+        assert!(lists[0].totals().is_empty());
     }
 
     #[test]
@@ -196,7 +243,7 @@ mod tests {
             ],
             problems: Vec::new(),
         };
-        let price = |_: &str, order: &str| (order == "3RT2015").then(|| (10.5, "EUR".to_owned()));
+        let price = |_: &str, order: &str| (order == "3RT2015").then(|| euro(10.5, false));
         let lists = purchase_lists(&plan, doc.project(), &price);
         let names: Vec<_> = lists.iter().map(|l| l.supplier.as_str()).collect();
         assert_eq!(names, [NO_SUPPLIER, "Rail shop", "Rexel"]);

@@ -119,9 +119,7 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                 }
                 SolveOp::Tee(t) => {
                     add("tee", Kind::Pin, &t.tee.from);
-                    if let Some(onto) = &t.tee.onto {
-                        add("tee", Kind::Pin, onto);
-                    }
+                    add("tee", Kind::Pin, &t.tee.onto);
                 }
                 SolveOp::Cable(c) => {
                     for pair in &c.cable.wires {

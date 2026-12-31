@@ -26,8 +26,14 @@ pub struct SpareLine {
 /// The rule for a part, from the letter code of a device that carries it and the part's text.
 fn rule(letter: char, description: &str, used: usize) -> Option<(usize, &'static str)> {
     let tenth = used.div_ceil(10);
-    let fuse = description.to_lowercase().contains("fuse");
+    let text = description.to_lowercase();
+    let holder = text.contains("holder") || text.contains("fuse base");
+    let fuse = text.contains("fuse") && !holder;
     Some(match letter.to_ascii_uppercase() {
+        'F' if holder => (
+            tenth.max(1),
+            "Holders and bases: 1 in 10, at least 1. Their fuse links are not in the project",
+        ),
         'F' if fuse => (used.max(3), "Fuses are used up: one each, at least 3"),
         'F' | 'Q' | 'K' => (tenth.max(1), "Switching parts wear: 1 in 10, at least 1"),
         'P' => (tenth.max(2), "Lamps and indicators: 1 in 10, at least 2"),
@@ -108,6 +114,9 @@ mod tests {
     fn the_rule_follows_the_letter_code() {
         assert_eq!(rule('F', "Fuse 10 A gG", 6).map(|r| r.0), Some(6));
         assert_eq!(rule('F', "Fuse 2 A", 1).map(|r| r.0), Some(3));
+        let holder = rule('F', "Cylindrical fuse holder 10 x 38 mm, 3 pole", 1).unwrap();
+        assert_eq!(holder.0, 1);
+        assert!(holder.1.contains("fuse links are not"), "{}", holder.1);
         assert_eq!(rule('K', "Contactor", 25).map(|r| r.0), Some(3));
         assert_eq!(rule('P', "Lamp", 4).map(|r| r.0), Some(2));
         assert_eq!(rule('T', "Power supply", 2).map(|r| r.0), Some(1));

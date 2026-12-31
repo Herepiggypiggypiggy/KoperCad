@@ -37,6 +37,15 @@ pub fn find_project_part(project: &Project, key: &PartKey) -> Option<PartId> {
         .map(|p| p.id)
 }
 
+/// Every project part record of the article with this key: a project can hold several.
+fn project_parts(project: &Project, key: &PartKey) -> Vec<PartId> {
+    project
+        .parts()
+        .filter(|p| &PartKey::of_model(p) == key)
+        .map(|p| p.id)
+        .collect()
+}
+
 /// Allocates project parts for a batch of commands. Ids handed out by
 /// `Insert` must be unused, so a batch that inserts several parts counts
 /// them up from the project's next id.
@@ -178,17 +187,29 @@ impl Users {
 
 /// What carries the part with this key.
 pub fn users_of(project: &Project, key: &PartKey) -> Users {
-    let Some(id) = find_project_part(project, key) else {
+    let ids = project_parts(project, key);
+    if ids.is_empty() {
         return Users::default();
-    };
+    }
     Users {
-        devices: project.devices().filter(|d| d.parts.contains(&id)).count(),
-        cables: project.cables().filter(|c| c.part == Some(id)).count(),
+        devices: project
+            .devices()
+            .filter(|d| d.parts.iter().any(|p| ids.contains(p)))
+            .count(),
+        cables: project
+            .cables()
+            .filter(|c| c.part.is_some_and(|p| ids.contains(&p)))
+            .count(),
         terminals: project
             .terminals()
-            .filter(|t| novo_terminals::terminal_part(project, t.id) == Some(id))
+            .filter(|t| {
+                novo_terminals::terminal_part(project, t.id).is_some_and(|p| ids.contains(&p))
+            })
             .count(),
-        styles: strip_styles(project).iter().filter(|s| s.2 == id).count(),
+        styles: strip_styles(project)
+            .iter()
+            .filter(|s| ids.contains(&s.2))
+            .count(),
     }
 }
 
@@ -196,10 +217,13 @@ pub fn users_of(project: &Project, key: &PartKey) -> Users {
 /// terminal that has it and in every strip style that names it. Devices keep their other
 /// parts. `None` when nothing has `old`.
 pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option<Command> {
-    let old_id = find_project_part(project, old)?;
+    let old_ids = project_parts(project, old);
+    if old_ids.is_empty() {
+        return None;
+    }
     let mut commands = Vec::new();
     let new_id = PartAllocator::new(project).part_id(part, &mut commands);
-    if new_id == old_id {
+    if old_ids.contains(&new_id) {
         return None;
     }
     let added = commands.len();
@@ -208,11 +232,14 @@ pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option
     for device in project.devices() {
         let mut next = device.clone();
         for id in &mut next.parts {
-            if *id == old_id {
+            if old_ids.contains(id) {
                 *id = new_id;
             }
         }
-        for (_, kind, _) in styles.iter().filter(|s| s.0 == device.id && s.2 == old_id) {
+        for (_, kind, _) in styles
+            .iter()
+            .filter(|s| s.0 == device.id && old_ids.contains(&s.2))
+        {
             next.properties
                 .insert(novo_terminals::strip_part_key(*kind), Value::Int(as_value));
         }
@@ -222,14 +249,20 @@ pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option
             });
         }
     }
-    for cable in project.cables().filter(|c| c.part == Some(old_id)) {
+    for cable in project
+        .cables()
+        .filter(|c| c.part.is_some_and(|p| old_ids.contains(&p)))
+    {
         let mut next = cable.clone();
         next.part = Some(new_id);
         commands.push(Command::Replace {
             record: Record::Cable(next),
         });
     }
-    for terminal in project.terminals().filter(|t| t.part == Some(old_id)) {
+    for terminal in project
+        .terminals()
+        .filter(|t| t.part.is_some_and(|p| old_ids.contains(&p)))
+    {
         let mut next = terminal.clone();
         next.part = Some(new_id);
         commands.push(Command::Replace {
