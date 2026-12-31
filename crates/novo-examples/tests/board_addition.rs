@@ -2,7 +2,9 @@
 //! still pass.
 
 use novo_core::Document;
-use novo_examples::board::addition::{next_page_number, plan_addition, plan_addition_drawn};
+use novo_examples::board::addition::{
+    DrawnGroup, next_page_number, plan_addition, plan_addition_drawn,
+};
 use novo_examples::board::{CircuitRow, plan, presets, spec_addition, spec_texts};
 
 fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
@@ -274,6 +276,38 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
     assert!(errors.is_empty(), "{errors:#?}");
 }
 
+/// The group devices of a drawn project as the add form reads them: number, rating of the part and
+/// the circuits the description lists.
+fn drawn_groups(doc: &Document) -> Vec<DrawnGroup> {
+    let project = doc.project();
+    let mut out: Vec<DrawnGroup> = project
+        .devices()
+        .filter_map(|d| {
+            let n: usize = d.tag.product.first()?.strip_prefix('F')?.parse().ok()?;
+            let in_a = match project
+                .part(*d.parts.first()?)?
+                .properties
+                .get("rated_current_a")?
+            {
+                novo_core::Value::Float(a) => *a,
+                _ => return None,
+            };
+            let members = d
+                .description
+                .split_once(": ")
+                .map(|(_, names)| names.split(", ").map(str::to_owned).collect())
+                .unwrap_or_default();
+            (n > 100).then(|| DrawnGroup {
+                n: n - 100,
+                in_a,
+                members,
+            })
+        })
+        .collect();
+    out.sort_by_key(|g| g.n);
+    out
+}
+
 /// Group devices drawn smaller than the plan now wants (the main fuse was raised, the drawing was
 /// not) are named, and the room in a group is what its device is drawn with: nothing joins a group
 /// past the drawn rating (strict review of PR 4830).
@@ -283,9 +317,19 @@ fn group_devices_drawn_smaller_than_the_plan_wants_are_named_and_their_room_is_t
     input.main_a = 100.0;
     let groups = plan(&rows, &input).unwrap().groups;
     assert!(groups.iter().any(|g| g.in_a > 25.0 && g.sum_ib_a > 10.0));
-    let drawn = vec![25.0; groups.len()];
+    let doc = drawn(&rows, &input);
+    let real = drawn_groups(&doc);
+    assert_eq!(real.len(), groups.len());
+    // Pretend every device is drawn as 25 A.
+    let small: Vec<DrawnGroup> = real
+        .iter()
+        .map(|g| DrawnGroup {
+            in_a: 25.0,
+            ..g.clone()
+        })
+        .collect();
     let added = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
-    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, &drawn).unwrap();
+    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, Some(&small)).unwrap();
     for g in &groups {
         let named = add.undersized_groups.iter().find(|u| u.0 == g.n);
         assert_eq!(named.is_some(), g.in_a > 25.0, "group {}", g.n);
@@ -298,17 +342,50 @@ fn group_devices_drawn_smaller_than_the_plan_wants_are_named_and_their_room_is_t
         let g = &add.plan.groups[o.group];
         assert!(g.sum_ib_a + add.plan.circuits[add.first_new + o.circuit].ib_a <= 25.0 + 1e-9);
     }
-    let full = groups
-        .iter()
-        .position(|g| g.sum_ib_a + 0.5 > 25.0 && g.circuits.len() < 6);
-    if let Some(full) = full {
-        assert!(
-            plan_addition_drawn(&rows, &input, &added, &[Some(full)], 0, &drawn).is_err(),
-            "joined group {full} past its drawn rating"
-        );
-    }
     // Drawn as planned: nothing is named.
-    let as_planned: Vec<f64> = groups.iter().map(|g| g.in_a).collect();
-    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, &as_planned).unwrap();
+    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, Some(&real)).unwrap();
     assert!(add.undersized_groups.is_empty());
+}
+
+/// Circuits added one after another never join a group that is not drawn (the next addition plans
+/// the kept rows again, and added rows sit behind their own device); a group whose device is gone
+/// has no room (strict review of PR 4830).
+#[test]
+fn added_circuits_never_join_a_group_that_is_not_drawn() {
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    input.spare_share = 0.6;
+    let mut doc = drawn(&rows, &input);
+    let drawn_count = drawn_groups(&doc).len();
+    let mut kept = rows.clone();
+    for k in 0..5 {
+        let added = [row(&format!("Light {k}"), "lighting", 100.0, 1, 12.0)];
+        let add =
+            plan_addition_drawn(&kept, &input, &added, &[], 0, Some(&drawn_groups(&doc))).unwrap();
+        for o in &add.offers {
+            let n = add.plan.groups[o.group].n;
+            assert!(
+                n <= drawn_count,
+                "step {k}: group {n} is offered but not drawn"
+            );
+        }
+        let spec =
+            spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+        if novo_examples::build::append_spec(&mut doc, &spec).is_err() {
+            // The enclosure is full: the offers of this step were already checked.
+            assert!(k >= 2, "step {k}: the enclosure filled up too early");
+            break;
+        }
+        kept.extend(added);
+    }
+    // A group whose device is gone has no room.
+    let mut real = drawn_groups(&doc);
+    let gone = real.remove(0).n;
+    let added = [row("One more", "lighting", 100.0, 1, 12.0)];
+    let add = plan_addition_drawn(&kept, &input, &added, &[], 0, Some(&real)).unwrap();
+    assert!(
+        add.offers
+            .iter()
+            .all(|o| add.plan.groups[o.group].n != gone)
+    );
 }

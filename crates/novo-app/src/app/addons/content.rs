@@ -501,7 +501,9 @@ Create the board with the board wizard of the Building kit first.",
         intro: &[String],
         raise_main_a: Option<f64>,
     ) {
-        use novo_examples::board::addition::{plan_addition_drawn, used_circuit_number};
+        use novo_examples::board::addition::{
+            DrawnGroup, plan_addition_drawn, used_circuit_number,
+        };
         use novo_examples::board::kept;
         let Some(doc) = self.backend.document() else {
             self.message(
@@ -558,11 +560,12 @@ Create the board with the board wizard of the Building kit first.",
             input.main_a = a;
         }
         let used = used_circuit_number(doc.project());
-        // The rating each group device is drawn with (-F101 first): a raised main fuse changes
-        // what the plan would draw, not what is drawn.
-        let drawn_groups: Vec<f64> = {
+        // The group devices that are drawn, with the rating of their part and the circuits their
+        // description lists: a raised main fuse changes what the plan would draw, not what is
+        // drawn, and rows added earlier may sit behind their own device.
+        let drawn_groups: Vec<DrawnGroup> = {
             let project = doc.project();
-            let mut found: Vec<(u32, f64)> = project
+            let mut found: Vec<DrawnGroup> = project
                 .devices()
                 .filter_map(|d| {
                     let n = d
@@ -570,9 +573,9 @@ Create the board with the board wizard of the Building kit first.",
                         .product
                         .first()?
                         .strip_prefix('F')?
-                        .parse::<u32>()
+                        .parse::<usize>()
                         .ok()?;
-                    let a = match project
+                    let in_a = match project
                         .part(*d.parts.first()?)?
                         .properties
                         .get("rated_current_a")?
@@ -581,13 +584,23 @@ Create the board with the board wizard of the Building kit first.",
                         novo_core::Value::Int(a) => *a as f64,
                         _ => return None,
                     };
-                    (n > 100).then_some((n, a))
+                    let members = d
+                        .description
+                        .split_once(": ")
+                        .map(|(_, names)| names.split(", ").map(str::to_owned).collect())
+                        .unwrap_or_default();
+                    (n > 100).then(|| DrawnGroup {
+                        n: n - 100,
+                        in_a,
+                        members,
+                    })
                 })
                 .collect();
-            found.sort_by_key(|(n, _)| *n);
-            found.into_iter().map(|(_, a)| a).collect()
+            found.sort_by_key(|g| g.n);
+            found
         };
-        let first = match plan_addition_drawn(&rows, &input, &added, &[], used, &drawn_groups) {
+        let first = match plan_addition_drawn(&rows, &input, &added, &[], used, Some(&drawn_groups))
+        {
             Ok(add) => add,
             Err(e) => {
                 self.message(Level::Error, format!("The circuit could not be added: {e}"));
@@ -607,7 +620,7 @@ Create the board with the board wizard of the Building kit first.",
                 }
             }
             if let Ok(joined) =
-                plan_addition_drawn(&rows, &input, &added, &join, used, &drawn_groups)
+                plan_addition_drawn(&rows, &input, &added, &join, used, Some(&drawn_groups))
             {
                 add = joined;
             }

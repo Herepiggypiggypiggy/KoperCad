@@ -37,6 +37,17 @@ pub struct Addition {
     pub undersized_groups: Vec<(usize, f64, f64)>,
 }
 
+/// A group residual current device as it is drawn in the open project.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DrawnGroup {
+    /// Group number (`-F101` is 1).
+    pub n: usize,
+    /// The rating it is drawn with, in A.
+    pub in_a: f64,
+    /// The circuits behind it by name (the device's description lists them).
+    pub members: Vec<String>,
+}
+
 /// The circuits the added rows make (a row with a count makes several), without placing them.
 fn circuits_of(
     added: &[CircuitRow],
@@ -91,20 +102,22 @@ pub fn plan_addition(
     join: &[Option<usize>],
     used_max: usize,
 ) -> Result<Addition, BoardError> {
-    plan_addition_drawn(old_rows, input, added, join, used_max, &[])
+    plan_addition_drawn(old_rows, input, added, join, used_max, None)
 }
 
-/// [`plan_addition`] for a board whose group devices are drawn: `drawn_group_a` holds the rating
-/// each group device is drawn with (group 1 first). The room in a group is the drawn rating, not
-/// the one the plan would pick now (a raised main fuse changes the plan, not the drawing), and a
-/// group device drawn smaller than the plan wants is listed in `undersized_groups`.
+/// [`plan_addition`] for a board whose group devices are drawn: `drawn` lists the group devices
+/// that exist in the project with their rating and members. Only these groups have room, and the
+/// room is the drawn rating and the drawn members, not what the plan makes of the room list now
+/// (a raised main fuse changes the plan, not the drawing, and rows added earlier may sit behind
+/// their own device); a group device drawn smaller than the plan wants is listed in
+/// `undersized_groups`. Without `drawn` the plan's groups are taken as they are.
 pub fn plan_addition_drawn(
     old_rows: &[CircuitRow],
     input: &BoardInput,
     added: &[CircuitRow],
     join: &[Option<usize>],
     used_max: usize,
-    drawn_group_a: &[f64],
+    drawn: Option<&[DrawnGroup]>,
 ) -> Result<Addition, BoardError> {
     let mut plan = super::plan(old_rows, input)?;
     let first_new = plan.circuits.len();
@@ -118,19 +131,32 @@ pub fn plan_addition_drawn(
         )));
     }
     let mut offers = Vec::new();
-    let undersized_groups: Vec<(usize, f64, f64)> = plan
-        .groups
-        .iter()
-        .enumerate()
-        .filter_map(|(gi, g)| {
-            let drawn = *drawn_group_a.get(gi)?;
-            (drawn + 1e-9 < g.in_a).then_some((g.n, drawn, g.in_a))
-        })
-        .collect();
-    // What each group device is drawn with is its room; the plan's own rating where none is known.
-    for (gi, g) in plan.groups.iter_mut().enumerate() {
-        if let Some(drawn) = drawn_group_a.get(gi) {
-            g.in_a = *drawn;
+    let mut undersized_groups = Vec::new();
+    if let Some(drawn) = drawn {
+        for gi in 0..plan.groups.len() {
+            let n = plan.groups[gi].n;
+            let Some(d) = drawn.iter().find(|d| d.n == n) else {
+                // Not drawn: nothing can join it.
+                let g = &mut plan.groups[gi];
+                g.in_a = 0.0;
+                g.sum_ib_a = 0.0;
+                g.circuits.clear();
+                continue;
+            };
+            if d.in_a + 1e-9 < plan.groups[gi].in_a {
+                undersized_groups.push((n, d.in_a, plan.groups[gi].in_a));
+            }
+            let members: Vec<usize> = plan
+                .circuits
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| d.members.iter().any(|m| *m == c.name))
+                .map(|(i, _)| i)
+                .collect();
+            let g = &mut plan.groups[gi];
+            g.in_a = d.in_a;
+            g.sum_ib_a = members.iter().map(|&i| plan.circuits[i].ib_a).sum();
+            g.circuits = members;
         }
     }
     for (i, c) in fresh.iter_mut().enumerate() {
