@@ -96,6 +96,22 @@ fn nothing_is_missing_for_the_standard_reports() {
             output.report
         );
     }
+    // The PLC lists' headings, for a project with a CPU, a card in a station and a loose
+    // channel symbol.
+    for output in plc_reports() {
+        let dutch = translate_output(&output, &tr);
+        for (a, b) in output.sections.iter().zip(&dutch.sections) {
+            if a.title != "PLC" {
+                assert_ne!(a.title, b.title, "{} heading", output.report);
+            }
+        }
+        assert_eq!(
+            missing(&tr, &strings_of_output(&output)),
+            Vec::<String>::new(),
+            "{}",
+            output.report
+        );
+    }
     // "My reports" is only generated for a project that has saved reports, the design report and
     // commissioning checklist for one a generator made, and the PLC hardware list for one with
     // PLC cards.
@@ -774,4 +790,52 @@ fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
         ),
         "{sc:?}"
     );
+}
+
+/// The I/O list and the PLC hardware list of a project with every kind of section.
+fn plc_reports() -> Vec<novo_reports::ReportOutput> {
+    let mut doc = novo_core::Document::default();
+    doc.transact("plc", |tx| {
+        let page = tx.add_page("1")?;
+        let cpu = tx.add_device(novo_core::DeviceTag::parse("-A1")?, "")?;
+        tx.place_symbol(
+            page,
+            "iec/plc/cpu",
+            novo_core::Placement::at(novo_core::Point::new(40.0, 50.0)),
+            vec![novo_core::Pin::new("L+", 0.0, 0.0)],
+            novo_core::SymbolRole::Device {
+                device: cpu,
+                main: true,
+            },
+        )?;
+        let card = tx.add_device_of_kind(
+            novo_core::DeviceTag::parse("-A2")?,
+            "",
+            novo_core::DeviceKind::Plc,
+        )?;
+        tx.set_property(
+            card,
+            novo_plc::card::CHANNELS,
+            Some(novo_core::Value::from("DI8")),
+        )?;
+        tx.set_property(
+            card,
+            novo_plc::card::STATION,
+            Some(novo_core::Value::from("ET1")),
+        )?;
+        tx.place_symbol(
+            page,
+            "iec/plc/digital_input",
+            novo_core::Placement::at(novo_core::Point::new(80.0, 50.0)),
+            vec![novo_core::Pin::new("I1", 0.0, 0.0)],
+            novo_core::SymbolRole::Unassigned,
+        )?;
+        Ok(())
+    })
+    .expect("plc");
+    let ids = ["io", novo_reports::PlcHardware::ID];
+    novo_reports::generate_all(doc.project())
+        .into_iter()
+        .filter(|r| ids.contains(&r.report.as_str()))
+        .collect()
 }

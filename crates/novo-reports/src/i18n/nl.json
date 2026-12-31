@@ -117,6 +117,8 @@
     "Order number": "Bestelnummer",
     "PLC hardware": "PLC-hardware",
     "CPU and interface modules": "CPU en interfacemodules",
+  "Channel symbols without a PLC card (no address yet)": "Kanaalsymbolen zonder PLC-kaart (nog geen adres)",
+  "PLC station {station}": "PLC-station {station}",
   "slot shared": "positie dubbel",
   "Slot": "Positie",
     "Channels": "Kanalen",

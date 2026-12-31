@@ -1,7 +1,8 @@
 //! PLC hardware list: every card by station and slot, with its article and address ranges. It is
 //! what the hardware configuration in the programming tool is typed from.
 
-use novo_core::{AnyId, DeviceId, Project};
+use novo_core::{AnyId, DeviceId, Project, Value};
+use novo_plc::card::{SLOT, STATION};
 use novo_plc::{Address, AddressStyle, ChannelType, LayoutSource, PlcIndex, Space, cards};
 
 use crate::report::{Dependencies, Report};
@@ -91,14 +92,44 @@ impl Report for PlcHardware {
         };
         let mut sections: Vec<Section> = Vec::new();
         if !heads.is_empty() {
+            // an interface module can carry its station and slot: show them
+            let at = |d: DeviceId| {
+                project
+                    .device(d)
+                    .map(|d| {
+                        let station = match d.properties.get(STATION) {
+                            Some(Value::Text(s)) => s.clone(),
+                            _ => String::new(),
+                        };
+                        let slot = match d.properties.get(SLOT) {
+                            Some(Value::Int(n)) => Some(*n),
+                            _ => None,
+                        };
+                        (station, slot)
+                    })
+                    .unwrap_or_default()
+            };
+            let named = heads.iter().any(|&d| !at(d).0.is_empty());
+            let mut heads_columns = columns();
+            if named {
+                heads_columns.push(Column::new("station", "Station", 12.0));
+            }
+            let width = heads_columns.len();
             let mut section = // "~" keeps the key apart from a station that is really named heads
-            Section::new("~heads", "CPU and interface modules", columns());
+            Section::new("~heads", "CPU and interface modules", heads_columns);
             for device in heads {
                 let part = project
                     .device(device)
                     .and_then(|d| d.parts.first().copied())
                     .and_then(|id| project.part(id));
-                let mut cells = vec![Cell::text(""); columns().len()];
+                let (station, slot) = at(device);
+                let mut cells = vec![Cell::text(""); width];
+                if let Some(n) = slot {
+                    cells[0] = Cell::Int(n);
+                }
+                if named {
+                    cells[width - 1] = Cell::text(station);
+                }
                 cells[1] = Cell::text(tag(project, device));
                 cells[2] = Cell::text(part.map(|p| p.manufacturer.clone()).unwrap_or_default());
                 cells[3] = Cell::text(part.map(|p| p.order_number.clone()).unwrap_or_default());
