@@ -176,11 +176,11 @@ fn a_press_on_a_card_goes_where_the_card_says() {
     let (mut lv, _dir) = start();
     press(&mut lv, "Cranes: Not installed yet");
     assert!(lv.d.app.wb.addons.manager.is_some());
+    lv.frames(2);
+    let shown = crate::app::learn::nav_tests::painted(&mut lv);
     assert!(
-        labels(&mut lv)
-            .iter()
-            .any(|(l, _)| l == "Install from file..."),
-        "the pane says the add-on is not installed"
+        shown.contains("The add-on \"Crane kit\" is not installed"),
+        "the pane says the add-on is not installed: {shown}"
     );
     // Escape closes the Add-ons window first, not Learn.
     for pressed in [true, false] {

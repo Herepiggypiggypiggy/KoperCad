@@ -36,8 +36,8 @@ const TILE_MIN: f32 = 320.0;
 /// Cards in one row, in the four columns of the level tiles above.
 const PER_ROW: usize = 4;
 const HEADING_H: f32 = 24.0;
-/// Room under the last row, where the arrow floats.
-const ARROW_H: f32 = 30.0;
+/// The strip under the scrolled page, where the arrow stands.
+pub(super) const ARROW_H: f32 = 30.0;
 const ROW_GAP: f32 = 16.0;
 
 /// One row of cards, from the height of the window.
@@ -45,10 +45,10 @@ pub(super) fn card_height(area_h: f32) -> f32 {
     (area_h * 0.26).clamp(146.0, 230.0)
 }
 
-/// What the add-on courses take of the first screen under the level tiles: the heading, one
-/// row and the arrow.
+/// What the add-on courses take of the first screen under the level tiles: the heading and
+/// one row. The arrow has a strip of its own below the scrolled page, so it covers nothing.
 pub(super) fn band_height(card_h: f32) -> f32 {
-    HEADING_H + card_h + ARROW_H + 8.0
+    HEADING_H + card_h + 8.0
 }
 
 /// The first screen of the home page and the height of its tallest level tile. A window too
@@ -201,8 +201,7 @@ impl NovoApp {
                 egui::vec2(tile_w, card_h),
             );
             if n % PER_ROW == 0 && jump == Some(n / PER_ROW + 1) {
-                let row =
-                    egui::Rect::from_min_size(r.min, egui::vec2(width, card_h + ARROW_H + 8.0));
+                let row = egui::Rect::from_min_size(r.min, egui::vec2(width, card_h + 8.0));
                 ui.scroll_to_rect(row, Some(egui::Align::BOTTOM));
             }
             let line = self.addon_line(&card.state);
@@ -325,7 +324,9 @@ impl NovoApp {
             }
             State::Preparing(Some(_)) => self.learn.say("addon_see_lessons"),
             State::Preparing(None) => return None,
-            State::Course { done, .. } if *done > 0 => self.learn.say("continue"),
+            State::Course { done, total, .. } if *done > 0 && done < total => {
+                self.learn.say("continue")
+            }
             State::Course { .. } => self.learn.say("space_open"),
         })
     }
@@ -390,8 +391,11 @@ fn card_words(
     };
     let beside_art = width - 16.0 - (art_h * 0.5).min(width * 0.3).clamp(52.0, 104.0) - 28.0;
     let narrow = width < NARROW || widest(17.0) > beside_art;
+    // Narrow, a long word may still not fit at 17: the name is then as small as it must be.
     let name_size = if !narrow && widest(20.0) <= beside_art {
         20.0
+    } else if narrow && widest(17.0) > width - 30.0 {
+        (17.0 * (width - 30.0) / widest(17.0) - 0.5).floor()
     } else {
         17.0
     };
@@ -576,7 +580,7 @@ mod tests {
         for _ in 0..2 {
             let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
                 for name in names {
-                    for width in (184..=330).step_by(4) {
+                    for width in (150..=330).step_by(2) {
                         let card = Card {
                             id: "mcc-kit".to_owned(),
                             name: name.to_owned(),

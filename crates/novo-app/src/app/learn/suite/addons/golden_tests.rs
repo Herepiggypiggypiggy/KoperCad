@@ -82,9 +82,9 @@ fn heights_and_rows_follow_the_window() {
     assert_eq!(card_height(300.0), 146.0);
     assert_eq!(card_height(700.0), 182.0);
     assert_eq!(card_height(2000.0), 230.0);
-    assert_eq!(band_height(150.0), 212.0);
-    assert_eq!(first_screen(340.0, 146.0), (564.0, 320.0));
-    assert_eq!(first_screen(700.0, 182.0), (700.0, 420.0));
+    assert_eq!(band_height(150.0), 182.0);
+    assert_eq!(first_screen(340.0, 146.0), (534.0, 320.0));
+    assert_eq!(first_screen(700.0, 182.0), (700.0, 450.0));
     assert_eq!(first_screen(1200.0, 230.0), (1200.0, 560.0));
     assert_eq!(extra_height(0, 100.0), 0.0);
     assert_eq!(extra_height(4, 100.0), 0.0);

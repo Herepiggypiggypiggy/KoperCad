@@ -193,7 +193,8 @@ impl NovoApp {
                     })
                 {
                     if catalog.path_written(path) {
-                        let lessons = catalog.path_lessons(path, false).collect();
+                        let lessons: Vec<&Entry> = catalog.path_lessons(path, false).collect();
+                        note_redo(path.title(lang), &lessons, false);
                         earned.extend(certificate(path.title(lang).to_owned(), lessons));
                     } else {
                         unwritten = true;
