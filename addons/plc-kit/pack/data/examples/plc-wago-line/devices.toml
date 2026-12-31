@@ -62,6 +62,19 @@ poles = 1.0
 rated_current_a = 2.0
 
 [[article]]
+id = "MCB-1P-C4-DC"
+description = "Miniature circuit breaker 1 pole, C 4 A, 24 V DC"
+size = [18.0, 90.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 1.0
+rated_current_a = 4.0
+
+[[article]]
 id = "CABLE-2X0.75"
 description = "Control cable 2x0.75 mm²"
 size = [0.0, 0.0, 0.0]
@@ -166,6 +179,30 @@ description = "24 V branch: outputs"
 article = "MCB-1P-C2-DC"
 
 [[device]]
+tag = "=PLC+CAB-A5"
+description = "Field supply of =PLC+CAB-A2, =PLC+CAB-A4"
+catalog = ["WAGO", "750-602"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
+tag = "=PLC+CAB-A6"
+description = "Field supply of =PLC+CAB-A3"
+catalog = ["WAGO", "750-602"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
+tag = "=PLC+CAB-A7"
+description = "End module"
+catalog = ["WAGO", "750-600"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
 tag = "=PLC+CAB-A1"
 description = "PLC CPU"
 catalog = ["WAGO", "750-881"]
@@ -220,7 +257,7 @@ article = "TRANSMITTER-420MA"
 [[device]]
 tag = "=PLC+CAB-Q21"
 description = "24 V supply of remote node Line"
-article = "MCB-1P-C2-DC"
+article = "MCB-1P-C4-DC"
 
 [[device]]
 tag = "=PLC+RIO1-A1"
@@ -243,6 +280,30 @@ article = "MCB-1P-C2-DC"
 tag = "=PLC+RIO1-Q103"
 description = "24 V branch: outputs"
 article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO1-A4"
+description = "Field supply of =PLC+RIO1-A2"
+catalog = ["WAGO", "750-602"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
+tag = "=PLC+RIO1-A5"
+description = "Field supply of =PLC+RIO1-A3"
+catalog = ["WAGO", "750-602"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
+
+[[device]]
+tag = "=PLC+RIO1-A6"
+description = "End module"
+catalog = ["WAGO", "750-600"]
+[device.text_props]
+"rail.keep_order" = "yes"
+"reserved" = "yes"
 
 [[device]]
 tag = "=PLC+FLD-B6"

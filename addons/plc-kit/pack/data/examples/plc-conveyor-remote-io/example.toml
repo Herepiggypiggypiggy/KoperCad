@@ -175,3 +175,6 @@ conductor_mm2 = 1.5
 [[strip]]
 tag = "=PLC+RIO1-X1"
 blocks = 16
+
+[properties]
+"plc.one_cpu" = '''yes'''

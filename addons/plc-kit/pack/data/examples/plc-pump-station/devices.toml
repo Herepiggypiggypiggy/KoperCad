@@ -166,11 +166,6 @@ description = "24 V branch: outputs of card 2"
 article = "MCB-1P-C2-DC"
 
 [[device]]
-tag = "=PLC+CAB-Q105"
-description = "24 V branch: outputs of card 3"
-article = "MCB-1P-C2-DC"
-
-[[device]]
 tag = "=PLC+CAB-A1"
 description = "PLC CPU"
 article = "PLC-CPU-24VDC"
@@ -225,26 +220,6 @@ article = "RELAY-COIL-24V"
 [[device]]
 tag = "=PLC+CAB-K2"
 description = "Pump relay 2"
-article = "RELAY-COIL-24V"
-
-[[device]]
-tag = "=PLC+CAB-K3"
-description = "Pump relay 3"
-article = "RELAY-COIL-24V"
-
-[[device]]
-tag = "=PLC+CAB-K4"
-description = "Pump relay 4"
-article = "RELAY-COIL-24V"
-
-[[device]]
-tag = "=PLC+CAB-K5"
-description = "Pump relay 5"
-article = "RELAY-COIL-24V"
-
-[[device]]
-tag = "=PLC+CAB-K6"
-description = "Pump relay 6"
 article = "RELAY-COIL-24V"
 
 [[device]]
@@ -337,23 +312,13 @@ slot = 3
 
 [[card]]
 tag = "=PLC+CAB-A5"
-description = "Digital outputs card 4"
-channels = "DQ8"
-order = "PLC-DQ8-24VDC"
-part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
-loss_w = 3.0
-station = ""
-slot = 4
-
-[[card]]
-tag = "=PLC+CAB-A6"
-description = "Analog inputs card 5"
+description = "Analog inputs card 4"
 channels = "AI4"
 order = "PLC-AI4-420MA"
 part_description = "Analog input card, 4 channels, 4 to 20 mA"
 loss_w = 2.0
 station = ""
-slot = 5
+slot = 4
 
 [[cable_part]]
 tag = "=PLC-W0"

@@ -536,7 +536,7 @@ impl NovoApp {
             }
         };
         let name = station.name.clone();
-        self.open_built(
+        let opened = self.open_built(
             &name,
             |doc| {
                 novo_examples::build::build_spec(doc, &spec)
@@ -553,7 +553,7 @@ impl NovoApp {
             },
             false,
         );
-        if let Some(topology) = plan.topology() {
+        if let Some(topology) = plan.topology().filter(|_| opened) {
             self.keep_topology(&topology);
         }
         for note in plan.notes {

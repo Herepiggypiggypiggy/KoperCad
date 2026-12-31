@@ -47,82 +47,82 @@ to = "f12:1"
 mm2 = 1.5
 
 [[wire]]
-page = "2"
+page = "3"
 from = "f13:1"
-to = "s14:1"
-mm2 = 1.5
-
-[[wire]]
-page = "2"
-from = "s14:2"
-to = "f15:1"
+to = "s16:L+"
 mm2 = 1.5
 
 [[wire]]
 page = "3"
-from = "f16:1"
-to = "s19:L+"
+from = "f14:1"
+to = "s16:M"
 mm2 = 1.5
 
 [[wire]]
 page = "3"
-from = "f17:1"
-to = "s19:M"
+from = "f15:1"
+to = "s16:PE"
 mm2 = 1.5
 
 [[wire]]
 page = "3"
-from = "f18:1"
-to = "s19:PE"
-mm2 = 1.5
-
-[[wire]]
-page = "3"
-from = "s19:A"
-to = "t20:1"
+from = "s16:A"
+to = "t17:1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "t20:2"
-to = "f21:1"
+from = "t17:2"
+to = "f18:1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s19:B"
-to = "t22:1"
+from = "s16:B"
+to = "t19:1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "t22:2"
+from = "t19:2"
+to = "f20:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:SH"
+to = "t21:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t21:2"
+to = "f22:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s16:P1"
 to = "f23:1"
 mm2 = 0.75
 
 [[wire]]
 page = "3"
-from = "s19:SH"
-to = "t24:1"
+from = "s16:P2"
+to = "f24:1"
 mm2 = 0.75
 
 [[wire]]
-page = "3"
-from = "t24:2"
-to = "f25:1"
-mm2 = 0.75
+page = "4"
+from = "f25:1"
+to = "s27:L+"
+mm2 = 1.0
 
 [[wire]]
-page = "3"
-from = "s19:P1"
-to = "f26:1"
-mm2 = 0.75
-
-[[wire]]
-page = "3"
-from = "s19:P2"
-to = "f27:1"
-mm2 = 0.75
+page = "4"
+from = "f26:1"
+to = "s27:M"
+mm2 = 1.0
 
 [[wire]]
 page = "4"
@@ -161,513 +161,441 @@ to = "s36:M"
 mm2 = 1.0
 
 [[wire]]
-page = "4"
+page = "5"
 from = "f37:1"
-to = "s39:L+"
-mm2 = 1.0
-
-[[wire]]
-page = "4"
-from = "f38:1"
-to = "s39:M"
-mm2 = 1.0
-
-[[wire]]
-page = "4"
-from = "f40:1"
-to = "s42:L+"
-mm2 = 1.0
-
-[[wire]]
-page = "4"
-from = "f41:1"
-to = "s42:M"
-mm2 = 1.0
-
-[[wire]]
-page = "5"
-from = "f43:1"
-to = "t44:1"
+to = "t38:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t44:2"
-to = "s45:21"
+from = "t38:2"
+to = "s39:21"
 mm2 = 0.75
 cable = "=PLC-W301"
 
 [[wire]]
 page = "5"
-from = "s45:22"
-to = "t46:1"
+from = "s39:22"
+to = "t40:1"
 mm2 = 0.75
 cable = "=PLC-W301"
 
 [[wire]]
 page = "5"
-from = "t46:2"
-to = "s47:1"
+from = "t40:2"
+to = "s41:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f48:1"
-to = "t49:1"
+from = "f42:1"
+to = "t43:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t49:2"
-to = "s50:21"
+from = "t43:2"
+to = "s44:21"
 mm2 = 0.75
 cable = "=PLC-W302"
 
 [[wire]]
 page = "5"
-from = "s50:22"
-to = "t51:1"
+from = "s44:22"
+to = "t45:1"
 mm2 = 0.75
 cable = "=PLC-W302"
 
 [[wire]]
 page = "5"
-from = "t51:2"
-to = "s52:1"
+from = "t45:2"
+to = "s46:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f53:1"
-to = "t54:1"
+from = "f47:1"
+to = "t48:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t54:2"
-to = "s55:21"
+from = "t48:2"
+to = "s49:21"
 mm2 = 0.75
 cable = "=PLC-W303"
 
 [[wire]]
 page = "5"
-from = "s55:22"
-to = "t56:1"
+from = "s49:22"
+to = "t50:1"
 mm2 = 0.75
 cable = "=PLC-W303"
 
 [[wire]]
 page = "5"
-from = "t56:2"
-to = "s57:1"
+from = "t50:2"
+to = "s51:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f58:1"
-to = "t59:1"
+from = "f52:1"
+to = "t53:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t59:2"
-to = "s60:21"
+from = "t53:2"
+to = "s54:21"
 mm2 = 0.75
 cable = "=PLC-W304"
 
 [[wire]]
 page = "5"
-from = "s60:22"
-to = "t61:1"
+from = "s54:22"
+to = "t55:1"
 mm2 = 0.75
 cable = "=PLC-W304"
 
 [[wire]]
 page = "5"
-from = "t61:2"
-to = "s62:1"
+from = "t55:2"
+to = "s56:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f63:1"
-to = "t64:1"
+from = "f57:1"
+to = "t58:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t64:2"
-to = "s65:13"
+from = "t58:2"
+to = "s59:13"
 mm2 = 0.75
 cable = "=PLC-W305"
 
 [[wire]]
 page = "5"
-from = "s65:14"
-to = "t66:1"
+from = "s59:14"
+to = "t60:1"
 mm2 = 0.75
 cable = "=PLC-W305"
 
 [[wire]]
 page = "5"
-from = "t66:2"
-to = "s67:1"
+from = "t60:2"
+to = "s61:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f68:1"
-to = "t69:1"
+from = "f62:1"
+to = "t63:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t69:2"
-to = "s70:13"
+from = "t63:2"
+to = "s64:13"
 mm2 = 0.75
 cable = "=PLC-W306"
 
 [[wire]]
 page = "5"
-from = "s70:14"
-to = "t71:1"
+from = "s64:14"
+to = "t65:1"
 mm2 = 0.75
 cable = "=PLC-W306"
 
 [[wire]]
 page = "5"
-from = "t71:2"
-to = "s72:1"
+from = "t65:2"
+to = "s66:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f73:1"
-to = "t74:1"
+from = "f67:1"
+to = "t68:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t74:2"
-to = "s75:21"
+from = "t68:2"
+to = "s69:21"
 mm2 = 0.75
 cable = "=PLC-W307"
 
 [[wire]]
 page = "5"
-from = "s75:22"
-to = "t76:1"
+from = "s69:22"
+to = "t70:1"
 mm2 = 0.75
 cable = "=PLC-W307"
 
 [[wire]]
 page = "5"
-from = "t76:2"
-to = "s77:1"
+from = "t70:2"
+to = "s71:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f78:1"
-to = "t79:1"
+from = "f72:1"
+to = "t73:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "t79:2"
-to = "s80:21"
+from = "t73:2"
+to = "s74:21"
 mm2 = 0.75
 cable = "=PLC-W308"
 
 [[wire]]
 page = "5"
-from = "s80:22"
-to = "t81:1"
+from = "s74:22"
+to = "t75:1"
 mm2 = 0.75
 cable = "=PLC-W308"
 
 [[wire]]
 page = "5"
-from = "t81:2"
-to = "s82:1"
+from = "t75:2"
+to = "s76:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s92:A1"
-to = "s91:1"
+from = "s86:A1"
+to = "s85:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s92:A2"
-to = "f93:1"
+from = "s86:A2"
+to = "f87:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s95:A1"
-to = "s94:1"
+from = "s89:A1"
+to = "s88:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s95:A2"
-to = "f96:1"
+from = "s89:A2"
+to = "f90:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s98:A1"
-to = "s97:1"
+from = "s91:1"
+to = "t92:1"
 mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t92:2"
+to = "s93:A1"
+mm2 = 0.75
+cable = "=PLC-W309"
+
+[[wire]]
+page = "7"
+from = "s93:A2"
+to = "t94:1"
+mm2 = 0.75
+cable = "=PLC-W309"
+
+[[wire]]
+page = "7"
+from = "t94:2"
+to = "f95:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s96:1"
+to = "t97:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t97:2"
+to = "s98:A1"
+mm2 = 0.75
+cable = "=PLC-W310"
 
 [[wire]]
 page = "7"
 from = "s98:A2"
-to = "f99:1"
+to = "t99:1"
+mm2 = 0.75
+cable = "=PLC-W310"
+
+[[wire]]
+page = "7"
+from = "t99:2"
+to = "f100:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s101:A1"
-to = "s100:1"
+from = "s101:1"
+to = "t102:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s101:A2"
-to = "f102:1"
+from = "t102:2"
+to = "s103:A1"
 mm2 = 0.75
+cable = "=PLC-W311"
 
 [[wire]]
 page = "7"
-from = "s104:A1"
-to = "s103:1"
+from = "s103:A2"
+to = "t104:1"
 mm2 = 0.75
+cable = "=PLC-W311"
 
 [[wire]]
 page = "7"
-from = "s104:A2"
+from = "t104:2"
 to = "f105:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s107:A1"
-to = "s106:1"
+from = "s106:1"
+to = "t107:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s107:A2"
-to = "f108:1"
+from = "t107:2"
+to = "s108:A1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "7"
+from = "s108:A2"
+to = "t109:1"
+mm2 = 0.75
+cable = "=PLC-W312"
+
+[[wire]]
+page = "7"
+from = "t109:2"
+to = "f110:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s109:1"
-to = "t110:1"
+from = "s112:X1"
+to = "s111:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "t110:2"
-to = "s111:A1"
-mm2 = 0.75
-cable = "=PLC-W309"
-
-[[wire]]
-page = "7"
-from = "s111:A2"
-to = "t112:1"
-mm2 = 0.75
-cable = "=PLC-W309"
-
-[[wire]]
-page = "7"
-from = "t112:2"
+from = "s112:X2"
 to = "f113:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "s114:1"
-to = "t115:1"
+from = "s115:X1"
+to = "s114:1"
 mm2 = 0.75
 
 [[wire]]
 page = "7"
-from = "t115:2"
-to = "s116:A1"
-mm2 = 0.75
-cable = "=PLC-W310"
-
-[[wire]]
-page = "7"
-from = "s116:A2"
-to = "t117:1"
-mm2 = 0.75
-cable = "=PLC-W310"
-
-[[wire]]
-page = "7"
-from = "t117:2"
-to = "f118:1"
+from = "s115:X2"
+to = "f116:1"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "s119:1"
-to = "t120:1"
+from = "s118:X1"
+to = "s117:1"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "t120:2"
-to = "s121:A1"
-mm2 = 0.75
-cable = "=PLC-W311"
-
-[[wire]]
-page = "8"
-from = "s121:A2"
-to = "t122:1"
-mm2 = 0.75
-cable = "=PLC-W311"
-
-[[wire]]
-page = "8"
-from = "t122:2"
-to = "f123:1"
+from = "s118:X2"
+to = "f119:1"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "s124:1"
-to = "t125:1"
+from = "s121:X1"
+to = "s120:1"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "t125:2"
-to = "s126:A1"
-mm2 = 0.75
-cable = "=PLC-W312"
-
-[[wire]]
-page = "8"
-from = "s126:A2"
-to = "t127:1"
-mm2 = 0.75
-cable = "=PLC-W312"
-
-[[wire]]
-page = "8"
-from = "t127:2"
-to = "f128:1"
+from = "s121:X2"
+to = "f122:1"
 mm2 = 0.75
 
 [[wire]]
-page = "8"
-from = "s130:X1"
-to = "s129:1"
+page = "9"
+from = "f129:1"
+to = "t130:1"
 mm2 = 0.75
 
 [[wire]]
-page = "8"
-from = "s130:X2"
-to = "f131:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s133:X1"
-to = "s132:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s133:X2"
-to = "f134:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s136:X1"
-to = "s135:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s136:X2"
-to = "f137:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s139:X1"
-to = "s138:1"
-mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "s139:X2"
-to = "f140:1"
-mm2 = 0.75
-
-[[wire]]
-page = "10"
-from = "f151:1"
-to = "t152:1"
-mm2 = 0.75
-
-[[wire]]
-page = "10"
-from = "t152:2"
-to = "s153:+"
+page = "9"
+from = "t130:2"
+to = "s131:+"
 mm2 = 0.75
 cable = "=PLC-W313"
 
 [[wire]]
-page = "10"
-from = "s153:-"
-to = "t154:1"
+page = "9"
+from = "s131:-"
+to = "t132:1"
 mm2 = 0.75
 via = [[68.0, 68.0], [84.0, 68.0]]
 cable = "=PLC-W313"
 
 [[wire]]
-page = "10"
-from = "t154:2"
-to = "s155:1"
+page = "9"
+from = "t132:2"
+to = "s133:1"
 mm2 = 0.75
 
 [[wire]]
-page = "10"
-from = "f156:1"
-to = "t157:1"
+page = "9"
+from = "f134:1"
+to = "t135:1"
 mm2 = 0.75
 
 [[wire]]
-page = "10"
-from = "t157:2"
-to = "s158:+"
+page = "9"
+from = "t135:2"
+to = "s136:+"
 mm2 = 0.75
 cable = "=PLC-W314"
 
 [[wire]]
-page = "10"
-from = "s158:-"
-to = "t159:1"
+page = "9"
+from = "s136:-"
+to = "t137:1"
 mm2 = 0.75
 via = [[148.0, 68.0], [164.0, 68.0]]
 cable = "=PLC-W314"
 
 [[wire]]
-page = "10"
-from = "t159:2"
-to = "s160:1"
+page = "9"
+from = "t137:2"
+to = "s138:1"
 mm2 = 0.75
 
 [[cable]]

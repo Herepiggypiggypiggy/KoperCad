@@ -251,7 +251,7 @@ at = [40.0, 44.0]
 kind = "symbol"
 page = "5"
 id = "s33"
-symbol = "iec/sensors/proximity_no"
+symbol = "iec/operators/pushbutton_no"
 tag = "=PLC+FLD-B1"
 at = [40.0, 72.0]
 
@@ -294,7 +294,7 @@ at = [76.0, 44.0]
 kind = "symbol"
 page = "5"
 id = "s38"
-symbol = "iec/sensors/proximity_no"
+symbol = "iec/operators/pushbutton_no"
 tag = "=PLC+FLD-B2"
 at = [76.0, 72.0]
 
@@ -337,7 +337,7 @@ at = [112.0, 44.0]
 kind = "symbol"
 page = "5"
 id = "s43"
-symbol = "iec/sensors/proximity_no"
+symbol = "iec/operators/pushbutton_no"
 tag = "=PLC+FLD-B3"
 at = [112.0, 72.0]
 
@@ -380,7 +380,7 @@ at = [148.0, 44.0]
 kind = "symbol"
 page = "5"
 id = "s48"
-symbol = "iec/sensors/proximity_no"
+symbol = "iec/operators/pushbutton_no"
 tag = "=PLC+FLD-B4"
 at = [148.0, 72.0]
 

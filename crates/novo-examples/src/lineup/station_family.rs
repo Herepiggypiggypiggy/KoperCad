@@ -14,6 +14,8 @@ pub struct StationModule {
     /// `DI16`, or the onboard channels of a CPU (`DI14 DQ10 AI2`), or empty.
     pub channels: String,
     pub loss_w: f64,
+    /// Whether the row states no heat loss, so `loss_w` is 0.
+    pub loss_unknown: bool,
     /// 24 V draw in A, where the maker states one.
     pub supply_a: Option<f64>,
     /// What a card draws from the internal bus, A.
@@ -60,6 +62,7 @@ fn module(order: &str, parts: &[CatalogPart]) -> Result<StationModule, String> {
             _ => String::new(),
         },
         loss_w: number("power_loss_w").unwrap_or(0.0),
+        loss_unknown: number("power_loss_w").is_none(),
         supply_a: number("supply_current_a"),
         backplane_a: number("backplane_current_a"),
         currents_estimated: [

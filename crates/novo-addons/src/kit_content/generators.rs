@@ -2571,13 +2571,6 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
-        id: "generate.plc_io_check_sheet",
-        makes: "The commissioning I/O check sheet of the open project's PLC cards as an Excel workbook: every used channel with its test and result boxes, and the spare channels per card (no new project)",
-        opens_project: false,
-        into_site: false,
-        params: &[],
-    },
-    GeneratorSpec {
         id: "generate.plc_address_rules",
         makes: "Readdresses the open project's PLC cards by your rules: where digital and analog addresses start and the boundary each card starts on, undone with Undo (no new project)",
         opens_project: false,

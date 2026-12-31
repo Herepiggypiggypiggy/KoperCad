@@ -161,7 +161,7 @@ conductor_mm2 = 10.0
 
 [[strip]]
 tag = "=PLC+CAB-X2"
-blocks = 3
+blocks = 0
 
 [[strip]]
 tag = "=PLC+CAB-X1"
@@ -180,3 +180,6 @@ conductor_mm2 = 1.5
 [[strip]]
 tag = "=PLC+RIO1-X1"
 blocks = 12
+
+[properties]
+"plc.one_cpu" = '''yes'''

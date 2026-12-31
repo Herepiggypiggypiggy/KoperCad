@@ -16,12 +16,32 @@ fn says(item: &IoItem, words: &[&str]) -> bool {
         .any(|w| words.contains(&w))
 }
 
+/// Whether the row says its contact opens, in English or Dutch.
+fn says_opens(item: &IoItem) -> bool {
+    let text = format!("{} {}", item.description, item.plc_tag).to_lowercase();
+    text.contains("normally closed")
+        || text.contains("normaal gesloten")
+        || says(
+            item,
+            &["nc", "opens", "break", "verbreek", "verbreekcontact"],
+        )
+}
+
 /// Words that mark a contact which has to be noticed when its wire breaks.
 fn safety_word(item: &IoItem) -> bool {
     !says(item, &["no", "makes"])
         && says(
             item,
-            &["stop", "emergency", "estop", "guard", "noodstop", "nood"],
+            &[
+                "stop",
+                "emergency",
+                "estop",
+                "guard",
+                "noodstop",
+                "nood",
+                "stopknop",
+                "noodstopknop",
+            ],
         )
 }
 
@@ -29,7 +49,7 @@ fn kind(item: &IoItem) -> SignalKind {
     match item.kind {
         ChannelType::DigitalInput => {
             // A stop or guard contact is drawn opening, so that a broken wire is noticed.
-            if says(item, &["nc", "opens", "break"]) || safety_word(item) {
+            if says_opens(item) || safety_word(item) {
                 SignalKind::DiNc
             } else {
                 SignalKind::DiNo
@@ -52,7 +72,15 @@ fn kind(item: &IoItem) -> SignalKind {
 /// What of the list the drawing does not keep as written, one line each, for the person to
 /// check.
 pub fn import_notes(list: &IoList) -> Vec<String> {
-    let mut out = Vec::new();
+    // rows the reader left out, and columns it ignored
+    let mut out: Vec<String> = list
+        .notes
+        .iter()
+        .map(|n| match n.line {
+            Some(l) => format!("Line {l}: {}", n.text),
+            None => n.text.clone(),
+        })
+        .collect();
     for item in &list.items {
         let name = if item.tag.is_empty() {
             &item.description
@@ -73,10 +101,7 @@ pub fn import_notes(list: &IoList) -> Vec<String> {
                 kept_not.join(" and ")
             ));
         }
-        if item.kind == ChannelType::DigitalInput
-            && !says(item, &["nc", "opens", "break"])
-            && safety_word(item)
-        {
+        if item.kind == ChannelType::DigitalInput && !says_opens(item) && safety_word(item) {
             out.push(format!(
                 "Line {}, {name}: drawn as a normally closed contact; write NO in its text if \
                  it makes.",

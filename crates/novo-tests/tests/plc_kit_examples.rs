@@ -143,7 +143,7 @@ fn examples() -> Vec<PlcStation> {
             group("Pump running", DiNo, 2, ""),
             group("Pump fault", DiNc, 2, ""),
             group("Tank level", AiTransmitter, 2, ""),
-            group("Pump relay", DqRelay, 6, ""),
+            group("Pump relay", DqRelay, 2, ""),
             group("Valve", DqValve, 4, ""),
             group("Alarm lamp", DqLamp, 4, ""),
         ],

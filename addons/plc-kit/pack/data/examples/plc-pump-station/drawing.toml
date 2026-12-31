@@ -98,45 +98,22 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "2"
-id = "f13"
-potential = "+24V"
-at = [136.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "2"
-id = "s14"
-symbol = "iec/protection/mcb_1p"
-tag = "=PLC+CAB-Q105"
-at = [136.0, 52.0]
-
-[[element]]
-kind = "feed"
-page = "2"
-id = "f15"
-potential = "+24V.OUT3"
-at = [136.0, 92.0]
-down = true
-
-[[element]]
-kind = "feed"
 page = "3"
-id = "f16"
+id = "f13"
 potential = "+24V.PLC"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "3"
-id = "f17"
+id = "f14"
 potential = "0V"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "3"
-id = "f18"
+id = "f15"
 potential = "PE"
 at = [56.0, 24.0]
 pe = true
@@ -144,7 +121,7 @@ pe = true
 [[element]]
 kind = "symbol"
 page = "3"
-id = "s19"
+id = "s16"
 symbol = "iec/plc/cpu"
 tag = "=PLC+CAB-A1"
 at = [40.0, 60.0]
@@ -152,7 +129,7 @@ at = [40.0, 60.0]
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t20"
+id = "t17"
 strip = "=PLC+CAB-X2"
 name = "A"
 at = [40.0, 112.0]
@@ -160,7 +137,7 @@ at = [40.0, 112.0]
 [[element]]
 kind = "feed"
 page = "3"
-id = "f21"
+id = "f18"
 potential = "BUS.A"
 at = [40.0, 140.0]
 down = true
@@ -168,7 +145,7 @@ down = true
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t22"
+id = "t19"
 strip = "=PLC+CAB-X2"
 name = "B"
 at = [48.0, 112.0]
@@ -176,7 +153,7 @@ at = [48.0, 112.0]
 [[element]]
 kind = "feed"
 page = "3"
-id = "f23"
+id = "f20"
 potential = "BUS.B"
 at = [48.0, 140.0]
 down = true
@@ -184,7 +161,7 @@ down = true
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t24"
+id = "t21"
 strip = "=PLC+CAB-X2"
 name = "SH"
 at = [56.0, 112.0]
@@ -192,7 +169,7 @@ at = [56.0, 112.0]
 [[element]]
 kind = "feed"
 page = "3"
-id = "f25"
+id = "f22"
 potential = "BUS.SH"
 at = [56.0, 140.0]
 down = true
@@ -200,14 +177,14 @@ down = true
 [[element]]
 kind = "feed"
 page = "3"
-id = "f26"
+id = "f23"
 potential = "ETH1"
 at = [96.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "3"
-id = "f27"
+id = "f24"
 potential = "ETH2"
 at = [96.0, 80.0]
 down = true
@@ -215,21 +192,21 @@ down = true
 [[element]]
 kind = "feed"
 page = "4"
-id = "f28"
+id = "f25"
 potential = "+24V.IN"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "4"
-id = "f29"
+id = "f26"
 potential = "0V"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s30"
+id = "s27"
 symbol = "iec/plc/power_supply"
 tag = "=PLC+CAB-A2"
 at = [40.0, 56.0]
@@ -237,21 +214,21 @@ at = [40.0, 56.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f31"
+id = "f28"
 potential = "+24V.OUT1"
 at = [80.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "4"
-id = "f32"
+id = "f29"
 potential = "0V"
 at = [88.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s33"
+id = "s30"
 symbol = "iec/plc/power_supply"
 tag = "=PLC+CAB-A3"
 at = [80.0, 56.0]
@@ -259,21 +236,21 @@ at = [80.0, 56.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f34"
+id = "f31"
 potential = "+24V.OUT2"
 at = [120.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "4"
-id = "f35"
+id = "f32"
 potential = "0V"
 at = [128.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s36"
+id = "s33"
 symbol = "iec/plc/power_supply"
 tag = "=PLC+CAB-A4"
 at = [120.0, 56.0]
@@ -281,58 +258,36 @@ at = [120.0, 56.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "f37"
-potential = "+24V.OUT3"
+id = "f34"
+potential = "+24V.IN"
 at = [160.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "4"
-id = "f38"
+id = "f35"
 potential = "0V"
 at = [168.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "4"
-id = "s39"
+id = "s36"
 symbol = "iec/plc/power_supply"
 tag = "=PLC+CAB-A5"
 at = [160.0, 56.0]
 
 [[element]]
 kind = "feed"
-page = "4"
-id = "f40"
-potential = "+24V.IN"
-at = [200.0, 24.0]
-
-[[element]]
-kind = "feed"
-page = "4"
-id = "f41"
-potential = "0V"
-at = [208.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s42"
-symbol = "iec/plc/power_supply"
-tag = "=PLC+CAB-A6"
-at = [200.0, 56.0]
-
-[[element]]
-kind = "feed"
 page = "5"
-id = "f43"
+id = "f37"
 potential = "+24V.IN"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t44"
+id = "t38"
 strip = "=PLC+CAB-X1"
 name = "B1.1"
 at = [40.0, 44.0]
@@ -340,7 +295,7 @@ at = [40.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s45"
+id = "s39"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B1"
 at = [40.0, 72.0]
@@ -348,7 +303,7 @@ at = [40.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t46"
+id = "t40"
 strip = "=PLC+CAB-X1"
 name = "B1.2"
 at = [40.0, 108.0]
@@ -356,7 +311,7 @@ at = [40.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s47"
+id = "s41"
 card = "=PLC+CAB-A2"
 channel = "DI 0"
 signal = "Level switch 1"
@@ -368,14 +323,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f48"
+id = "f42"
 potential = "+24V.IN"
 at = [76.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t49"
+id = "t43"
 strip = "=PLC+CAB-X1"
 name = "B2.1"
 at = [76.0, 44.0]
@@ -383,7 +338,7 @@ at = [76.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s50"
+id = "s44"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B2"
 at = [76.0, 72.0]
@@ -391,7 +346,7 @@ at = [76.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t51"
+id = "t45"
 strip = "=PLC+CAB-X1"
 name = "B2.2"
 at = [76.0, 108.0]
@@ -399,7 +354,7 @@ at = [76.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s52"
+id = "s46"
 card = "=PLC+CAB-A2"
 channel = "DI 1"
 signal = "Level switch 2"
@@ -411,14 +366,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f53"
+id = "f47"
 potential = "+24V.IN"
 at = [112.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t54"
+id = "t48"
 strip = "=PLC+CAB-X1"
 name = "B3.1"
 at = [112.0, 44.0]
@@ -426,7 +381,7 @@ at = [112.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s55"
+id = "s49"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B3"
 at = [112.0, 72.0]
@@ -434,7 +389,7 @@ at = [112.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t56"
+id = "t50"
 strip = "=PLC+CAB-X1"
 name = "B3.2"
 at = [112.0, 108.0]
@@ -442,7 +397,7 @@ at = [112.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s57"
+id = "s51"
 card = "=PLC+CAB-A2"
 channel = "DI 2"
 signal = "Level switch 3"
@@ -454,14 +409,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f58"
+id = "f52"
 potential = "+24V.IN"
 at = [148.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t59"
+id = "t53"
 strip = "=PLC+CAB-X1"
 name = "B4.1"
 at = [148.0, 44.0]
@@ -469,7 +424,7 @@ at = [148.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s60"
+id = "s54"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B4"
 at = [148.0, 72.0]
@@ -477,7 +432,7 @@ at = [148.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t61"
+id = "t55"
 strip = "=PLC+CAB-X1"
 name = "B4.2"
 at = [148.0, 108.0]
@@ -485,7 +440,7 @@ at = [148.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s62"
+id = "s56"
 card = "=PLC+CAB-A2"
 channel = "DI 3"
 signal = "Level switch 4"
@@ -497,14 +452,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f63"
+id = "f57"
 potential = "+24V.IN"
 at = [184.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t64"
+id = "t58"
 strip = "=PLC+CAB-X1"
 name = "B5.1"
 at = [184.0, 44.0]
@@ -512,7 +467,7 @@ at = [184.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s65"
+id = "s59"
 symbol = "iec/sensors/proximity_no"
 tag = "=PLC+FLD-B5"
 at = [184.0, 72.0]
@@ -520,7 +475,7 @@ at = [184.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t66"
+id = "t60"
 strip = "=PLC+CAB-X1"
 name = "B5.2"
 at = [184.0, 108.0]
@@ -528,7 +483,7 @@ at = [184.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s67"
+id = "s61"
 card = "=PLC+CAB-A2"
 channel = "DI 4"
 signal = "Pump running 1"
@@ -540,14 +495,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f68"
+id = "f62"
 potential = "+24V.IN"
 at = [220.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t69"
+id = "t63"
 strip = "=PLC+CAB-X1"
 name = "B6.1"
 at = [220.0, 44.0]
@@ -555,7 +510,7 @@ at = [220.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s70"
+id = "s64"
 symbol = "iec/sensors/proximity_no"
 tag = "=PLC+FLD-B6"
 at = [220.0, 72.0]
@@ -563,7 +518,7 @@ at = [220.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t71"
+id = "t65"
 strip = "=PLC+CAB-X1"
 name = "B6.2"
 at = [220.0, 108.0]
@@ -571,7 +526,7 @@ at = [220.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s72"
+id = "s66"
 card = "=PLC+CAB-A2"
 channel = "DI 5"
 signal = "Pump running 2"
@@ -583,14 +538,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f73"
+id = "f67"
 potential = "+24V.IN"
 at = [256.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t74"
+id = "t68"
 strip = "=PLC+CAB-X1"
 name = "B7.1"
 at = [256.0, 44.0]
@@ -598,7 +553,7 @@ at = [256.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s75"
+id = "s69"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B7"
 at = [256.0, 72.0]
@@ -606,7 +561,7 @@ at = [256.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t76"
+id = "t70"
 strip = "=PLC+CAB-X1"
 name = "B7.2"
 at = [256.0, 108.0]
@@ -614,7 +569,7 @@ at = [256.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s77"
+id = "s71"
 card = "=PLC+CAB-A2"
 channel = "DI 6"
 signal = "Pump fault 1"
@@ -626,14 +581,14 @@ rotation = 0
 [[element]]
 kind = "feed"
 page = "5"
-id = "f78"
+id = "f72"
 potential = "+24V.IN"
 at = [292.0, 24.0]
 
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t79"
+id = "t73"
 strip = "=PLC+CAB-X1"
 name = "B8.1"
 at = [292.0, 44.0]
@@ -641,7 +596,7 @@ at = [292.0, 44.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s80"
+id = "s74"
 symbol = "iec/sensors/proximity_nc"
 tag = "=PLC+FLD-B8"
 at = [292.0, 72.0]
@@ -649,7 +604,7 @@ at = [292.0, 72.0]
 [[element]]
 kind = "terminal"
 page = "5"
-id = "t81"
+id = "t75"
 strip = "=PLC+CAB-X1"
 name = "B8.2"
 at = [292.0, 108.0]
@@ -657,7 +612,7 @@ at = [292.0, 108.0]
 [[element]]
 kind = "channel"
 page = "5"
-id = "s82"
+id = "s76"
 card = "=PLC+CAB-A2"
 channel = "DI 7"
 signal = "Pump fault 2"
@@ -669,7 +624,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s83"
+id = "s77"
 card = "=PLC+CAB-A2"
 channel = "DI 8"
 spare = true
@@ -680,7 +635,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s84"
+id = "s78"
 card = "=PLC+CAB-A2"
 channel = "DI 9"
 spare = true
@@ -691,7 +646,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s85"
+id = "s79"
 card = "=PLC+CAB-A2"
 channel = "DI 10"
 spare = true
@@ -702,7 +657,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s86"
+id = "s80"
 card = "=PLC+CAB-A2"
 channel = "DI 11"
 spare = true
@@ -713,7 +668,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s87"
+id = "s81"
 card = "=PLC+CAB-A2"
 channel = "DI 12"
 spare = true
@@ -724,7 +679,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s88"
+id = "s82"
 card = "=PLC+CAB-A2"
 channel = "DI 13"
 spare = true
@@ -735,7 +690,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s89"
+id = "s83"
 card = "=PLC+CAB-A2"
 channel = "DI 14"
 spare = true
@@ -746,7 +701,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "6"
-id = "s90"
+id = "s84"
 card = "=PLC+CAB-A2"
 channel = "DI 15"
 spare = true
@@ -757,7 +712,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "7"
-id = "s91"
+id = "s85"
 card = "=PLC+CAB-A3"
 channel = "DQ 0"
 signal = "Pump relay 1"
@@ -769,7 +724,7 @@ rotation = 0
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s92"
+id = "s86"
 symbol = "iec/coils/relay"
 tag = "=PLC+CAB-K1"
 at = [40.0, 64.0]
@@ -777,7 +732,7 @@ at = [40.0, 64.0]
 [[element]]
 kind = "feed"
 page = "7"
-id = "f93"
+id = "f87"
 potential = "0V"
 at = [40.0, 100.0]
 down = true
@@ -785,7 +740,7 @@ down = true
 [[element]]
 kind = "channel"
 page = "7"
-id = "s94"
+id = "s88"
 card = "=PLC+CAB-A3"
 channel = "DQ 1"
 signal = "Pump relay 2"
@@ -797,7 +752,7 @@ rotation = 0
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s95"
+id = "s89"
 symbol = "iec/coils/relay"
 tag = "=PLC+CAB-K2"
 at = [76.0, 64.0]
@@ -805,7 +760,7 @@ at = [76.0, 64.0]
 [[element]]
 kind = "feed"
 page = "7"
-id = "f96"
+id = "f90"
 potential = "0V"
 at = [76.0, 100.0]
 down = true
@@ -813,85 +768,133 @@ down = true
 [[element]]
 kind = "channel"
 page = "7"
-id = "s97"
+id = "s91"
 card = "=PLC+CAB-A3"
 channel = "DQ 2"
-signal = "Pump relay 3"
+signal = "Valve 1"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [112.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "7"
+id = "t92"
+strip = "=PLC+CAB-X1"
+name = "Y1.1"
+at = [112.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "7"
-id = "s98"
-symbol = "iec/coils/relay"
-tag = "=PLC+CAB-K3"
-at = [112.0, 64.0]
+id = "s93"
+symbol = "iec/coils/solenoid_valve"
+tag = "=PLC+FLD-Y1"
+at = [112.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t94"
+strip = "=PLC+CAB-X1"
+name = "Y1.2"
+at = [112.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "7"
-id = "f99"
+id = "f95"
 potential = "0V"
-at = [112.0, 100.0]
+at = [112.0, 124.0]
 down = true
 
 [[element]]
 kind = "channel"
 page = "7"
-id = "s100"
+id = "s96"
 card = "=PLC+CAB-A3"
 channel = "DQ 3"
-signal = "Pump relay 4"
+signal = "Valve 2"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [148.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "7"
+id = "t97"
+strip = "=PLC+CAB-X1"
+name = "Y2.1"
+at = [148.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "7"
-id = "s101"
-symbol = "iec/coils/relay"
-tag = "=PLC+CAB-K4"
-at = [148.0, 64.0]
+id = "s98"
+symbol = "iec/coils/solenoid_valve"
+tag = "=PLC+FLD-Y2"
+at = [148.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t99"
+strip = "=PLC+CAB-X1"
+name = "Y2.2"
+at = [148.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "7"
-id = "f102"
+id = "f100"
 potential = "0V"
-at = [148.0, 100.0]
+at = [148.0, 124.0]
 down = true
 
 [[element]]
 kind = "channel"
 page = "7"
-id = "s103"
+id = "s101"
 card = "=PLC+CAB-A3"
 channel = "DQ 4"
-signal = "Pump relay 5"
+signal = "Valve 3"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [184.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "7"
+id = "t102"
+strip = "=PLC+CAB-X1"
+name = "Y3.1"
+at = [184.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "7"
-id = "s104"
-symbol = "iec/coils/relay"
-tag = "=PLC+CAB-K5"
-at = [184.0, 64.0]
+id = "s103"
+symbol = "iec/coils/solenoid_valve"
+tag = "=PLC+FLD-Y3"
+at = [184.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t104"
+strip = "=PLC+CAB-X1"
+name = "Y3.2"
+at = [184.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f105"
 potential = "0V"
-at = [184.0, 100.0]
+at = [184.0, 124.0]
 down = true
 
 [[element]]
@@ -900,70 +903,70 @@ page = "7"
 id = "s106"
 card = "=PLC+CAB-A3"
 channel = "DQ 5"
-signal = "Pump relay 6"
+signal = "Valve 4"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [220.0, 40.0]
 rotation = 0
 
 [[element]]
+kind = "terminal"
+page = "7"
+id = "t107"
+strip = "=PLC+CAB-X1"
+name = "Y4.1"
+at = [220.0, 56.0]
+
+[[element]]
 kind = "symbol"
 page = "7"
-id = "s107"
-symbol = "iec/coils/relay"
-tag = "=PLC+CAB-K6"
-at = [220.0, 64.0]
+id = "s108"
+symbol = "iec/coils/solenoid_valve"
+tag = "=PLC+FLD-Y4"
+at = [220.0, 80.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "t109"
+strip = "=PLC+CAB-X1"
+name = "Y4.2"
+at = [220.0, 104.0]
 
 [[element]]
 kind = "feed"
 page = "7"
-id = "f108"
+id = "f110"
 potential = "0V"
-at = [220.0, 100.0]
+at = [220.0, 124.0]
 down = true
 
 [[element]]
 kind = "channel"
 page = "7"
-id = "s109"
+id = "s111"
 card = "=PLC+CAB-A3"
 channel = "DQ 6"
-signal = "Valve 1"
+signal = "Alarm lamp 1"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [256.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "terminal"
-page = "7"
-id = "t110"
-strip = "=PLC+CAB-X1"
-name = "Y1.1"
-at = [256.0, 56.0]
-
-[[element]]
 kind = "symbol"
 page = "7"
-id = "s111"
-symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+FLD-Y1"
-at = [256.0, 80.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "t112"
-strip = "=PLC+CAB-X1"
-name = "Y1.2"
-at = [256.0, 104.0]
+id = "s112"
+symbol = "iec/signalling/lamp_red"
+tag = "=PLC+CAB-H1"
+at = [256.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f113"
 potential = "0V"
-at = [256.0, 124.0]
+at = [256.0, 100.0]
 down = true
 
 [[element]]
@@ -972,248 +975,132 @@ page = "7"
 id = "s114"
 card = "=PLC+CAB-A3"
 channel = "DQ 7"
-signal = "Valve 2"
+signal = "Alarm lamp 2"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [292.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "terminal"
-page = "7"
-id = "t115"
-strip = "=PLC+CAB-X1"
-name = "Y2.1"
-at = [292.0, 56.0]
-
-[[element]]
 kind = "symbol"
 page = "7"
-id = "s116"
-symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+FLD-Y2"
-at = [292.0, 80.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "t117"
-strip = "=PLC+CAB-X1"
-name = "Y2.2"
-at = [292.0, 104.0]
+id = "s115"
+symbol = "iec/signalling/lamp_red"
+tag = "=PLC+CAB-H2"
+at = [292.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "7"
-id = "f118"
+id = "f116"
 potential = "0V"
-at = [292.0, 124.0]
+at = [292.0, 100.0]
 down = true
 
 [[element]]
 kind = "channel"
 page = "8"
-id = "s119"
+id = "s117"
 card = "=PLC+CAB-A4"
 channel = "DQ 0"
-signal = "Valve 3"
+signal = "Alarm lamp 3"
 labelled = true
 symbol = "iec/plc/digital_output"
 at = [40.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "terminal"
+kind = "symbol"
 page = "8"
-id = "t120"
-strip = "=PLC+CAB-X1"
-name = "Y3.1"
-at = [40.0, 56.0]
+id = "s118"
+symbol = "iec/signalling/lamp_red"
+tag = "=PLC+CAB-H3"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f119"
+potential = "0V"
+at = [40.0, 100.0]
+down = true
+
+[[element]]
+kind = "channel"
+page = "8"
+id = "s120"
+card = "=PLC+CAB-A4"
+channel = "DQ 1"
+signal = "Alarm lamp 4"
+labelled = true
+symbol = "iec/plc/digital_output"
+at = [76.0, 40.0]
+rotation = 0
 
 [[element]]
 kind = "symbol"
 page = "8"
 id = "s121"
-symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+FLD-Y3"
-at = [40.0, 80.0]
-
-[[element]]
-kind = "terminal"
-page = "8"
-id = "t122"
-strip = "=PLC+CAB-X1"
-name = "Y3.2"
-at = [40.0, 104.0]
+symbol = "iec/signalling/lamp_red"
+tag = "=PLC+CAB-H4"
+at = [76.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f123"
+id = "f122"
 potential = "0V"
-at = [40.0, 124.0]
+at = [76.0, 100.0]
 down = true
+
+[[element]]
+kind = "channel"
+page = "8"
+id = "s123"
+card = "=PLC+CAB-A4"
+channel = "DQ 2"
+spare = true
+symbol = "iec/plc/digital_output"
+at = [112.0, 40.0]
+rotation = 0
 
 [[element]]
 kind = "channel"
 page = "8"
 id = "s124"
 card = "=PLC+CAB-A4"
-channel = "DQ 1"
-signal = "Valve 4"
-labelled = true
+channel = "DQ 3"
+spare = true
 symbol = "iec/plc/digital_output"
-at = [76.0, 40.0]
+at = [148.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "terminal"
+kind = "channel"
 page = "8"
-id = "t125"
-strip = "=PLC+CAB-X1"
-name = "Y4.1"
-at = [76.0, 56.0]
+id = "s125"
+card = "=PLC+CAB-A4"
+channel = "DQ 4"
+spare = true
+symbol = "iec/plc/digital_output"
+at = [184.0, 40.0]
+rotation = 0
 
 [[element]]
-kind = "symbol"
+kind = "channel"
 page = "8"
 id = "s126"
-symbol = "iec/coils/solenoid_valve"
-tag = "=PLC+FLD-Y4"
-at = [76.0, 80.0]
-
-[[element]]
-kind = "terminal"
-page = "8"
-id = "t127"
-strip = "=PLC+CAB-X1"
-name = "Y4.2"
-at = [76.0, 104.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "f128"
-potential = "0V"
-at = [76.0, 124.0]
-down = true
-
-[[element]]
-kind = "channel"
-page = "8"
-id = "s129"
-card = "=PLC+CAB-A4"
-channel = "DQ 2"
-signal = "Alarm lamp 1"
-labelled = true
-symbol = "iec/plc/digital_output"
-at = [112.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "s130"
-symbol = "iec/signalling/lamp_red"
-tag = "=PLC+CAB-H1"
-at = [112.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "f131"
-potential = "0V"
-at = [112.0, 100.0]
-down = true
-
-[[element]]
-kind = "channel"
-page = "8"
-id = "s132"
-card = "=PLC+CAB-A4"
-channel = "DQ 3"
-signal = "Alarm lamp 2"
-labelled = true
-symbol = "iec/plc/digital_output"
-at = [148.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "s133"
-symbol = "iec/signalling/lamp_red"
-tag = "=PLC+CAB-H2"
-at = [148.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "f134"
-potential = "0V"
-at = [148.0, 100.0]
-down = true
-
-[[element]]
-kind = "channel"
-page = "8"
-id = "s135"
-card = "=PLC+CAB-A4"
-channel = "DQ 4"
-signal = "Alarm lamp 3"
-labelled = true
-symbol = "iec/plc/digital_output"
-at = [184.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "s136"
-symbol = "iec/signalling/lamp_red"
-tag = "=PLC+CAB-H3"
-at = [184.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "f137"
-potential = "0V"
-at = [184.0, 100.0]
-down = true
-
-[[element]]
-kind = "channel"
-page = "8"
-id = "s138"
 card = "=PLC+CAB-A4"
 channel = "DQ 5"
-signal = "Alarm lamp 4"
-labelled = true
+spare = true
 symbol = "iec/plc/digital_output"
 at = [220.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "symbol"
-page = "8"
-id = "s139"
-symbol = "iec/signalling/lamp_red"
-tag = "=PLC+CAB-H4"
-at = [220.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "f140"
-potential = "0V"
-at = [220.0, 100.0]
-down = true
-
-[[element]]
 kind = "channel"
 page = "8"
-id = "s141"
+id = "s127"
 card = "=PLC+CAB-A4"
 channel = "DQ 6"
 spare = true
@@ -1224,7 +1111,7 @@ rotation = 0
 [[element]]
 kind = "channel"
 page = "8"
-id = "s142"
+id = "s128"
 card = "=PLC+CAB-A4"
 channel = "DQ 7"
 spare = true
@@ -1233,129 +1120,41 @@ at = [292.0, 40.0]
 rotation = 0
 
 [[element]]
-kind = "channel"
-page = "9"
-id = "s143"
-card = "=PLC+CAB-A5"
-channel = "DQ 0"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [40.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s144"
-card = "=PLC+CAB-A5"
-channel = "DQ 1"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [76.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s145"
-card = "=PLC+CAB-A5"
-channel = "DQ 2"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [112.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s146"
-card = "=PLC+CAB-A5"
-channel = "DQ 3"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [148.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s147"
-card = "=PLC+CAB-A5"
-channel = "DQ 4"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [184.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s148"
-card = "=PLC+CAB-A5"
-channel = "DQ 5"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [220.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s149"
-card = "=PLC+CAB-A5"
-channel = "DQ 6"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [256.0, 40.0]
-rotation = 0
-
-[[element]]
-kind = "channel"
-page = "9"
-id = "s150"
-card = "=PLC+CAB-A5"
-channel = "DQ 7"
-spare = true
-symbol = "iec/plc/digital_output"
-at = [292.0, 40.0]
-rotation = 0
-
-[[element]]
 kind = "feed"
-page = "10"
-id = "f151"
+page = "9"
+id = "f129"
 potential = "+24V.IN"
 at = [60.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "10"
-id = "t152"
+page = "9"
+id = "t130"
 strip = "=PLC+CAB-X1"
 name = "B9+"
 at = [60.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "s153"
+page = "9"
+id = "s131"
 symbol = "iec/sensors/transmitter"
 tag = "=PLC+FLD-B9"
 at = [60.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "10"
-id = "t154"
+page = "9"
+id = "t132"
 strip = "=PLC+CAB-X1"
 name = "B9-"
 at = [84.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "10"
-id = "s155"
-card = "=PLC+CAB-A6"
+page = "9"
+id = "s133"
+card = "=PLC+CAB-A5"
 channel = "AI 0"
 signal = "Tank level 1"
 labelled = true
@@ -1365,40 +1164,40 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "10"
-id = "f156"
+page = "9"
+id = "f134"
 potential = "+24V.IN"
 at = [140.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "10"
-id = "t157"
+page = "9"
+id = "t135"
 strip = "=PLC+CAB-X1"
 name = "B10+"
 at = [140.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "s158"
+page = "9"
+id = "s136"
 symbol = "iec/sensors/transmitter"
 tag = "=PLC+FLD-B10"
 at = [140.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "10"
-id = "t159"
+page = "9"
+id = "t137"
 strip = "=PLC+CAB-X1"
 name = "B10-"
 at = [164.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "10"
-id = "s160"
-card = "=PLC+CAB-A6"
+page = "9"
+id = "s138"
+card = "=PLC+CAB-A5"
 channel = "AI 1"
 signal = "Tank level 2"
 labelled = true
@@ -1408,9 +1207,9 @@ rotation = 0
 
 [[element]]
 kind = "channel"
-page = "10"
-id = "s161"
-card = "=PLC+CAB-A6"
+page = "9"
+id = "s139"
+card = "=PLC+CAB-A5"
 channel = "AI 2"
 spare = true
 symbol = "iec/plc/analog_input"
@@ -1419,9 +1218,9 @@ rotation = 0
 
 [[element]]
 kind = "channel"
-page = "10"
-id = "s162"
-card = "=PLC+CAB-A6"
+page = "9"
+id = "s140"
+card = "=PLC+CAB-A5"
 channel = "AI 3"
 spare = true
 symbol = "iec/plc/analog_input"

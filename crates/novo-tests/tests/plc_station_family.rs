@@ -227,13 +227,8 @@ fn remote_nodes_get_a_topology_page() {
     );
 
     st.groups.retain(|g| g.node.is_empty());
-    let spec = st.build_spec().unwrap();
-    assert!(
-        spec.drawing
-            .elements
-            .iter()
-            .all(|e| { !matches!(e, novo_examples::spec::Element::Text { .. }) })
-    );
+    let spec = format!("{:?}", st.build_spec().unwrap());
+    assert!(!spec.contains(" line, "), "a topology page without a node");
     set_addon_parts(Vec::new());
 }
 
@@ -354,4 +349,87 @@ fn a_drawn_spare_channel_is_not_an_open_end() {
         .filter(|p| p.kind == novo_checks::ProblemKind::UnconnectedPin)
         .collect();
     assert!(open.is_empty(), "{open:?}");
+}
+
+/// A WAGO rack ends in a 750-600, its modules are fed through 750-602 supply modules, one per
+/// 24 V branch, and no module gets supply terminals of its own.
+#[test]
+fn a_wago_rack_has_its_end_and_supply_modules() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let st = station("wago-750", &all);
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("family"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let devices = |order: &str| {
+        let part = project
+            .all::<novo_core::Part>()
+            .find(|p| p.order_number == order)
+            .unwrap_or_else(|| panic!("no part {order}"));
+        project
+            .all::<novo_core::Device>()
+            .filter(|d| d.parts.contains(&part.id))
+            .count()
+    };
+    // the CPU rack and one node; inputs and outputs of each
+    assert_eq!(devices("750-600"), 2);
+    assert_eq!(devices("750-602"), 4);
+    set_addon_parts(Vec::new());
+}
+
+/// A module whose row states no heat loss is named, not counted as 0 W in silence.
+#[test]
+fn an_unknown_heat_loss_is_named() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let mut st = station("wago-750", &all);
+    let order = st.family.as_ref().unwrap().cards[0].order.clone();
+    let mut without = all.clone();
+    for p in &mut without {
+        if p.order_number == order {
+            p.data.remove("power_loss_w");
+        }
+    }
+    st.family = Some(family("wago-750", &without));
+    let notes = st.plan().unwrap().notes;
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.starts_with("No heat loss stated") && n.contains(&order)),
+        "{notes:?}"
+    );
+    set_addon_parts(Vec::new());
+}
+
+/// EtherCAT nodes are numbered by their place in the line, as the topology window does.
+#[test]
+fn the_topology_page_numbers_ethercat_by_position() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let mut st = station("wago-750", &all);
+    st.family.as_mut().unwrap().bus = "EtherCAT";
+    let spec = format!("{:?}", st.build_spec().unwrap());
+    assert!(spec.contains("1001") && !spec.contains("192.168.0.11"));
+    set_addon_parts(Vec::new());
+}
+
+/// Every family the import wizard offers has a module list to build from.
+#[test]
+fn the_import_wizard_offers_only_families_it_can_build() {
+    // one I/O check sheet, the handover one: this wizard's second sheet is gone
+    assert!(!kit("wizards/plc-io-check-sheet.wizard.toml").exists());
+    let text = std::fs::read_to_string(kit("wizards/plc-io-import.wizard.toml")).unwrap();
+    let ids = text
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("{ value = \"")?.split('"').next())
+        .filter(|id| !["generic", "by_type", "by_card", "one", "per_card"].contains(id));
+    let all = parts();
+    for id in ids {
+        let text = std::fs::read_to_string(kit(&format!("families/{id}.family.toml"))).unwrap();
+        assert!(
+            StationFamily::from_profile(&parse_family(&text).unwrap(), &all).is_ok(),
+            "{id}"
+        );
+    }
 }

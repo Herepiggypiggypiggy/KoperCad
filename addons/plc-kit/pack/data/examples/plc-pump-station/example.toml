@@ -57,10 +57,6 @@ name = "+24V.OUT2"
 kind = "dc_positive"
 
 [[potential]]
-name = "+24V.OUT3"
-kind = "dc_positive"
-
-[[potential]]
 name = "BUS.A"
 kind = "signal"
 
@@ -122,12 +118,7 @@ structure = "=PLC+CAB"
 
 [[page]]
 name = "9"
-title = "Digital outputs on =PLC+CAB-A5"
-structure = "=PLC+CAB"
-
-[[page]]
-name = "10"
-title = "Analog inputs on =PLC+CAB-A6"
+title = "Analog inputs on =PLC+CAB-A5"
 structure = "=PLC+CAB"
 
 [[strip]]
