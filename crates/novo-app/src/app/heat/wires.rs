@@ -112,11 +112,13 @@ struct Carry {
     temperature_c: f64,
     conductors: u32,
     insulation: novo_checks::calc::Insulation,
+    /// Equal cables side by side: each carries `current_a`, all of them give off heat.
+    pieces: u32,
 }
 
 /// Current, cross-section and temperature of every wire the single-line
 /// diagram lists on a run. A wire on two runs keeps the larger current.
-fn carried(diagram: &SingleLine) -> BTreeMap<WireId, Carry> {
+fn carried(project: &Project, diagram: &SingleLine) -> BTreeMap<WireId, Carry> {
     let mut out: BTreeMap<WireId, Carry> = BTreeMap::new();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
@@ -124,8 +126,12 @@ fn carried(diagram: &SingleLine) -> BTreeMap<WireId, Carry> {
             continue;
         };
         for seg in &link.segments {
+            let pieces = project
+                .wire(seg.wire)
+                .map_or(1, |w| novo_core::parallel_count(&w.properties));
             let c = Carry {
-                current_a: current,
+                current_a: current / f64::from(pieces),
+                pieces,
                 origin: link.current_a.origin,
                 section_mm2: seg.section_mm2.value,
                 temperature_c: seg.insulation.max_temperature(),
@@ -153,7 +159,7 @@ pub(in crate::app) fn wire_heat(project: &Project, structure: StructureId) -> Wi
     }
     let netlist = project.netlist();
     let diagram = single_line(project, &netlist, &TableSet::builtin(), &BTreeMap::new());
-    let carry = carried(&diagram);
+    let carry = carried(project, &diagram);
     let routed = novo_routing::model::route_project(project);
     let (factor, factor_stated) = current_factor(project);
     let listed: Vec<u64> = ducts.iter().map(|d| d.id).collect();
@@ -177,7 +183,7 @@ pub(in crate::app) fn wire_heat(project: &Project, structure: StructureId) -> Wi
         for (duct, mm) in length_in_ducts(&route.points, &ducts, &route.ducts) {
             entries.push(DuctWire {
                 duct,
-                length_m: mm / 1000.0,
+                length_m: mm / 1000.0 * f64::from(c.pieces),
                 section_mm2: section,
                 current_a: c.current_a * factor,
                 temperature_c: c.temperature_c,
@@ -258,7 +264,7 @@ pub(in crate::app) fn cabinet_wire_runs(
     }
     let netlist = project.netlist();
     let diagram = single_line(project, &netlist, &TableSet::builtin(), &BTreeMap::new());
-    let carry = carried(&diagram);
+    let carry = carried(project, &diagram);
     let routed = novo_routing::model::route_project(project);
     let listed: Vec<u64> = ducts.iter().map(|d| d.id).collect();
     let (factor, _) = current_factor(project);
@@ -280,7 +286,7 @@ pub(in crate::app) fn cabinet_wire_runs(
         runs.push(novo_thermal::assembly::ConductorRun {
             label: format!("Wire {wire_id}"),
             section_mm2: section,
-            length_m: mm / 1000.0,
+            length_m: mm / 1000.0 * f64::from(c.pieces),
             current_a: c.current_a * factor,
             conductors: c.conductors,
             // The 30 C current of the size in trunking (method B1) from the

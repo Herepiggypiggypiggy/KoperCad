@@ -128,3 +128,31 @@ fn a_cable_is_sized_on_a_usable_breaker_setting() {
     assert_eq!(tops[0].0, 10.0);
     assert!(tops[0].1 >= set.1, "{set:?} then {:?}", tops[0]);
 }
+
+/// Equal cables side by side in one run each count in the bunch of a duct: in a project in which every
+/// run is two cables, the fullest cross-section of a duct holds more circuits than with single cables.
+/// (A single wire may group fewer: each of its cables carries less of the rating, so it can turn light.)
+#[test]
+fn cables_in_parallel_crowd_a_duct_with_each_of_their_bodies() {
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = novo_examples::registry::all_examples(&repo)
+        .into_iter()
+        .find(|s| s.id == "production-hall-mcc")
+        .expect("the production hall example");
+    let mut doc = novo_core::Document::default();
+    (spec.build)(&mut doc).unwrap();
+    let tables = TableSet::builtin();
+    let before = duct_grouping(doc.project(), &doc.project().netlist(), &tables);
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Parallel", |tx| {
+        for id in &wires {
+            tx.set_property(*id, "parallel", Some(novo_core::Value::Int(2)))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let after = duct_grouping(doc.project(), &doc.project().netlist(), &tables);
+    let most_before = before.values().copied().max().expect("wires share ducts");
+    let most_after = after.values().copied().max().expect("wires share ducts");
+    assert!(most_after > most_before, "{most_before} then {most_after}");
+}

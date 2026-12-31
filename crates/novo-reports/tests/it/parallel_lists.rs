@@ -174,3 +174,55 @@ fn a_single_run_reads_the_property_like_the_shared_reader() {
     .expect("parallel");
     assert_eq!(wire_pieces(&wire_cut_jobs(doc.project())), before);
 }
+
+/// The "Used mm²" of the duct in the Duct fill sheet, summed over its rows.
+fn duct_used_mm2(doc: &Document) -> f64 {
+    let out = novo_reports::WireCut.generate(doc.project());
+    let fill = out
+        .sections
+        .iter()
+        .find(|s| s.key == "ducts")
+        .expect("sheet");
+    fill.text_rows()
+        .iter()
+        .filter_map(|r| r.get(2)?.replace(',', "").trim().parse::<f64>().ok())
+        .sum()
+}
+
+#[test]
+fn cables_in_parallel_fill_the_duct_with_all_of_their_bodies() {
+    let mut doc = cabinet();
+    let one = duct_used_mm2(&doc);
+    assert!(one > 0.0, "the fixture routes wires through the duct");
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Parallel", |tx| {
+        for id in &wires {
+            tx.set_property(*id, "parallel", Some(Value::Int(3)))?;
+        }
+        Ok(())
+    })
+    .expect("parallel");
+    // Three bodies of the same wire: three times the area (the diameter grows by the root of three).
+    let three = duct_used_mm2(&doc);
+    assert!(
+        (three / one - 3.0).abs() < 0.02,
+        "{one} mm2 became {three} mm2"
+    );
+}
+
+#[test]
+fn a_trunking_flag_that_says_no_leaves_the_wire_in_the_lists() {
+    let mut doc = cabinet();
+    let first = wire_cut_jobs(doc.project())[0].wires[0];
+    let before = wire_pieces(&wire_cut_jobs(doc.project()));
+    doc.transact("Trunking", |tx| {
+        tx.set_property(first, "trunking", Some(Value::Bool(false)))
+    })
+    .expect("flag");
+    assert_eq!(wire_pieces(&wire_cut_jobs(doc.project())), before);
+    doc.transact("Trunking", |tx| {
+        tx.set_property(first, "trunking", Some(Value::Bool(true)))
+    })
+    .expect("flag");
+    assert_eq!(wire_pieces(&wire_cut_jobs(doc.project())), before - 1);
+}

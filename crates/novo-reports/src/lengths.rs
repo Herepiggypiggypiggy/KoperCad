@@ -114,6 +114,17 @@ pub(crate) struct Connection {
     /// The stated length of the cable the wire lies in, mm (`Cable.length_m`,
     /// the whole cable as bought).
     pub cable_mm: Option<f64>,
+    /// How many equal cables run side by side as this connection (1 for a single wire).
+    pub pieces: u32,
+}
+
+/// The number of equal wires a connection stands for: the largest `parallel` of its wires.
+pub(crate) fn pieces_of(wires: &[&novo_core::Wire]) -> u32 {
+    wires
+        .iter()
+        .map(|w| novo_core::parallel_count(&w.properties))
+        .max()
+        .unwrap_or(1)
 }
 
 /// Shortest and longest cable length, in metres, the reports take as stated.
@@ -191,7 +202,9 @@ pub(crate) fn measure(project: &Project, connections: &[Connection]) -> Measurem
             id: i as u64,
             from: c.from,
             to: c.to,
-            diameter_mm: novo_routing::model::wire_diameter_mm(c.cross_section_mm2),
+            // Equal wires side by side take the room of one wire of the summed area.
+            diameter_mm: novo_routing::model::wire_diameter_mm(c.cross_section_mm2)
+                .map(|d| d * f64::from(c.pieces.max(1)).sqrt()),
         })
         .collect();
     let rules = WireRules::of(project);

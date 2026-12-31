@@ -121,9 +121,13 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             pf = Figure::stated(f);
             pf_stated = true;
         }
+        // Equal cables side by side share the current: each carries its part, and the run's rating
+        // is that of one cable derated for the bundle, times their number.
+        let pieces = novo_core::parallel_count(&wire.properties);
+        let each = f64::from(pieces);
         let drop = match (length.value, section.value, run.current.value) {
             (Some(l), Some(s), Some(i)) => {
-                let mut r = Run::new(l, s, i, supply, voltage);
+                let mut r = Run::new(l, s, i / each, supply, voltage);
                 r.power_factor = power_factor.unwrap_or(1.0);
                 r.temperature_c = ins.max_temperature();
                 r.drop_percent().map_or(Figure::MISSING, Figure::calculated)
@@ -165,8 +169,8 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
                 .filter(|n| *n >= 1.0)
                 .or_else(|| inputs.grouping.get(id).map(|n| f64::from(*n)));
             let circuit = Circuit {
-                design_current: run.current.value.unwrap_or(0.0),
-                device_rating: run.protector.as_ref().map_or(0.0, |p| p.1),
+                design_current: run.current.value.unwrap_or(0.0) / each,
+                device_rating: run.protector.as_ref().map_or(0.0, |p| p.1) / each,
                 section_mm2: s,
                 insulation: ins,
                 method: m,
@@ -176,9 +180,9 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
                     Loaded::Two
                 },
                 ambient_c: ambient.unwrap_or(30.0),
-                grouped_circuits: grouping.map_or(1, |n| n as u32),
+                grouped_circuits: grouping.map_or(1, |n| n as u32) * pieces,
             };
-            if let Some(z) = circuit.rating_with(inputs.tables)
+            if let Some(z) = circuit.rating_with(inputs.tables).map(|z| z * each)
                 && iz.is_none_or(|old| z < old)
             {
                 iz = Some(z);

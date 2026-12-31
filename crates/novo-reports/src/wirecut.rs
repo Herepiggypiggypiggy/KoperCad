@@ -494,6 +494,7 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
             to: i.to,
             cross_section_mm2: sections(project, &i.wires).last().copied(),
             cable_mm: crate::lengths::cable_mm(project, &i.wires),
+            pieces: crate::lengths::pieces_of(&i.wires),
         })
         .collect();
     let lengths::Measurement {

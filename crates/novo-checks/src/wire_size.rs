@@ -243,6 +243,8 @@ pub fn grouping_from_ducts(
     let mut wire_spans: BTreeMap<WireId, BTreeMap<u64, Vec<(f64, f64)>>> = BTreeMap::new();
     let mut runs_of: BTreeMap<WireId, BTreeSet<usize>> = BTreeMap::new();
     let mut loads: BTreeMap<usize, (Option<f64>, Option<f64>)> = BTreeMap::new();
+    // Cables side by side in one run each count as a circuit of their own in the bunch.
+    let mut pieces_of: BTreeMap<usize, usize> = BTreeMap::new();
     let tables = TableSet::builtin();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
@@ -251,6 +253,14 @@ pub fn grouping_from_ducts(
             .value
             .filter(|_| !matches!(link.current_a.origin, Origin::Assumed | Origin::Proposed));
         loads.insert(node.id, (stated_load, link.iz_a.value));
+        let pieces = link
+            .segments
+            .iter()
+            .filter_map(|seg| project.wire(seg.wire))
+            .map(|w| novo_core::parallel_count(&w.properties) as usize)
+            .max()
+            .unwrap_or(1);
+        pieces_of.insert(node.id, pieces);
         for seg in &link.segments {
             let Some(route) = routed.routes.get(&seg.wire.raw()) else {
                 continue;
@@ -290,7 +300,11 @@ pub fn grouping_from_ducts(
                         .map(|(id, _)| *id)
                         .collect();
                     // `iz_a` rates the run alone, so scale it to the bunch.
-                    let k = tables.grouping_factor(u32::try_from(here.len()).unwrap_or(u32::MAX));
+                    let cables: usize = here
+                        .iter()
+                        .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                        .sum();
+                    let k = tables.grouping_factor(u32::try_from(cables).unwrap_or(u32::MAX));
                     let light = |id: &usize| {
                         matches!(loads.get(id), Some((Some(load), Some(iz)))
                             if *load <= 0.3 * iz * k)
@@ -299,7 +313,23 @@ pub fn grouping_from_ducts(
                         .get(&wire)
                         .is_some_and(|r| r.iter().any(|id| here.contains(id) && light(id)));
                     // The wire's own circuit is always one of them.
-                    let n = here.iter().filter(|id| !light(id)).count() + usize::from(own_light);
+                    let n: usize = here
+                        .iter()
+                        .filter(|id| !light(id))
+                        .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                        .sum::<usize>()
+                        + if own_light {
+                            runs_of
+                                .get(&wire)
+                                .into_iter()
+                                .flatten()
+                                .filter(|id| here.contains(id) && light(id))
+                                .map(|id| pieces_of.get(id).copied().unwrap_or(1))
+                                .max()
+                                .unwrap_or(1)
+                        } else {
+                            0
+                        };
                     most = most.max(n);
                 }
             }

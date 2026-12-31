@@ -167,6 +167,7 @@ impl WireList {
                 to: c.to,
                 cross_section_mm2: cross_sections(&c.wires).last().copied(),
                 cable_mm: lengths::cable_mm(project, &c.wires),
+                pieces: lengths::pieces_of(&c.wires),
             })
             .collect();
         let lengths = lengths::cut_lengths(project, &measured);
@@ -388,7 +389,12 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
     // A wire of a busbar trunking run is no wire to cut, list or order.
     let mut wires: Vec<&Wire> = project
         .wires()
-        .filter(|w| !w.properties.contains_key("trunking"))
+        .filter(|w| {
+            !matches!(
+                w.properties.get("trunking"),
+                Some(novo_core::Value::Bool(true))
+            )
+        })
         .collect();
     wires.sort_by_key(|w| w.id);
 

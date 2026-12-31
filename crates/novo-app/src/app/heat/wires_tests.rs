@@ -204,3 +204,29 @@ fn a_busbar_object_becomes_a_bar_run_with_its_size_material_and_table_values() {
         novo_thermal::assembly::busbar_loss_w(r) > novo_thermal::assembly::busbar_loss_w(&copper)
     );
 }
+
+#[test]
+fn cables_in_parallel_share_the_current_and_all_give_off_heat() {
+    let (p, cab) = example(2.5);
+    let single = wire_heat(&p, cab).total_w();
+    let mut doc = crate::backend::new_document("Example").unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
+    let ids: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Sizes", |tx| {
+        for id in ids {
+            tx.update::<novo_core::Wire>(id, |w| w.cross_section_mm2 = Some(2.5))?;
+            tx.set_property(id, "parallel", Some(novo_core::Value::Int(2)))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let project = doc.into_project();
+    let cab = project
+        .all::<novo_core::Structure>()
+        .find(|s| s.enclosure)
+        .map(|s| s.id)
+        .unwrap();
+    // Two cables carrying half the current each: 2 x (I/2)^2 R L = I^2 R L / 2.
+    let two = wire_heat(&project, cab).total_w();
+    assert!((two / single - 0.5).abs() < 1e-9, "{single} W then {two} W");
+}
