@@ -291,6 +291,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .to_owned(),
                         at: [o.x, o.y],
                         part: None,
+                        turned: s.placement.rotation == novo_core::Rotation::R180,
                     });
                 }
                 SymbolRole::Interruption { name } => {

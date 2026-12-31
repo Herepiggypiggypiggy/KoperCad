@@ -377,6 +377,9 @@ fn x_of(col: u32, profile: &StandardProfile) -> f64 {
 /// Where the `k`-th terminal of a row that starts at `x0` stands, as x and a y shift: 8 mm
 /// apart. Those that would leave the sheet stand in the 4 mm gaps of the row, and a row with no
 /// gap left goes on below from the left.
+/// Room for a strip tag such as `=CRN+A1P1-T3` left of a terminal.
+const STRIP_TAG_MM: f64 = 24.0;
+
 fn term_slot(x0: f64, k: u32, profile: &StandardProfile) -> (f64, f64) {
     let right = profile.frame.origin_mm
         + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
@@ -392,6 +395,8 @@ fn term_slot(x0: f64, k: u32, profile: &StandardProfile) -> (f64, f64) {
     if gap < gaps {
         return (x0 + 4.0 + 8.0 * f64::from(gap), 0.0);
     }
+    // The strip's tag hangs left of the first terminal of the row and must stay in the frame.
+    let left = left + STRIP_TAG_MM;
     let per_row = ((right - left) / 8.0).floor() as u32 + 1;
     let rest = gap - gaps;
     (
@@ -562,7 +567,7 @@ fn is_power_pin(pin: &str) -> bool {
 }
 
 /// What one page has drawn so far besides its devices.
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct PageState {
     rails: BTreeSet<String>,
     ips: BTreeSet<String>,
@@ -581,6 +586,10 @@ struct PageState {
     term_fed: BTreeSet<String>,
     /// Where each device drawing on the page stands, by drawing id.
     device_x: BTreeMap<String, f64>,
+    /// How high each device drawing on the page stands, by drawing id.
+    device_y: BTreeMap<String, f64>,
+    /// Terminals drawn with pin 2 on top, because their field wires come from above.
+    turned: BTreeSet<String>,
     /// Where the pins wired to a rail or interruption point stand (`rail:R`, `ip:N` -> their x),
     /// so the feeds are lined up in the order of what they feed and their wires do not cross.
     partners: BTreeMap<String, Vec<f64>>,
@@ -607,6 +616,43 @@ struct PageState {
 /// Deals the places of a row of terminals out again in the order of the device pins they are wired
 /// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
 /// those with no device pin, stay where they are.
+impl PageState {
+    /// The pin of a drawn terminal that faces down.
+    fn lower_pin(&self, id: &str) -> &'static str {
+        if self.turned.contains(id) { "1" } else { "2" }
+    }
+}
+
+/// The terminals to draw with pin 2 on top: the field wires come down from a device above, so
+/// into a lower pin they would pass the terminal and loop under it. A terminal whose inner side
+/// is also wired from above (a device up there, or an interruption point) stays as it is.
+fn turned_terminals(wires: &[(Vec<End>, Vec<End>)], st: &PageState) -> BTreeSet<String> {
+    let mut field_above = BTreeSet::new();
+    let mut inner_above = BTreeSet::new();
+    for (from, to) in wires {
+        for (end, other) in from
+            .iter()
+            .flat_map(|a| to.iter().flat_map(move |b| [(a, b), (b, a)]))
+        {
+            let End::Pin { id, pin } = end else { continue };
+            let Some((.., y)) = st.term_elems.get(id) else {
+                continue;
+            };
+            let above = match other {
+                End::Pin { id, .. } => st.device_y.get(id).is_some_and(|d| d < y),
+                End::Interruption(_) => true,
+                _ => false,
+            };
+            if above && pin == "2" {
+                field_above.insert(id.clone());
+            } else if above {
+                inner_above.insert(id.clone());
+            }
+        }
+    }
+    field_above.difference(&inner_above).cloned().collect()
+}
+
 fn line_up_terminals(st: &mut PageState, right: f64) {
     let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
     for (id, at) in &st.term_partners {
@@ -879,6 +925,7 @@ fn ends(
             };
             st.device_x
                 .insert(id.clone(), copy_x(d.col, k, copies, profile));
+            st.device_y.insert(id.clone(), y_of(&d.guide, profile));
             let faces = entry.and_then(|e| {
                 if e.pool {
                     e.pool_faces.get(st.box_size.get(&id)?)?.get(pin)
@@ -906,7 +953,9 @@ fn ends(
 /// Where a column of interruption points stands, from the sheet's origin: their names end there.
 const IP_COLUMN_MM: f64 = 112.0;
 /// The room a long potential name needs under its terminal.
-const FEED_PITCH_MM: f64 = 24.0;
+/// No wider than the run gap of a strip (20 mm): the strip is then named once beside the row,
+/// not before every terminal, where the tag would print over the terminal to the left.
+const FEED_PITCH_MM: f64 = 20.0;
 /// Where a spread row stands: below the boxes of the terminal row, above the explanation.
 const FEED_ROW_MM: f64 = 212.0;
 
@@ -936,21 +985,30 @@ fn spread_feed_terminals(
             .collect()
     };
     for row in crowded {
+        // The terminals that did not fit this row and stand below it come back into it.
         let mut ids: Vec<(f64, String)> = terms
             .iter()
-            .filter(|(_, t)| row_of(t.3) == row)
+            .filter(|(_, t)| row_of(t.3) >= row)
             .map(|(id, t)| (t.2, id.clone()))
             .collect();
+        let base = terms
+            .values()
+            .filter(|t| row_of(t.3) == row)
+            .map(|t| (t.2, t.3))
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((first, y)) = base else {
+            continue;
+        };
         ids.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
         let span = FEED_PITCH_MM * (ids.len() as f64 - 1.0);
         if span > right - left {
             continue;
         }
-        let start = ids[0].0.min(right - span).max(left);
+        let start = first.min(right - span).max(left + STRIP_TAG_MM);
         for (i, (_, id)) in ids.iter().enumerate() {
             if let Some(t) = terms.get_mut(id) {
                 t.2 = start + FEED_PITCH_MM * i as f64;
-                t.3 = t.3.max(FEED_ROW_MM);
+                t.3 = y.max(FEED_ROW_MM);
             }
         }
     }
@@ -1368,7 +1426,31 @@ pub fn emit(
         }
         let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
         let mut not_below: BTreeSet<String> = BTreeSet::new();
-        // The terminals whose field side each rail stands under.
+        // Which terminals to turn is known only once every wire has its ends: try them out on a
+        // copy of the page first, so the real pass gives out the same rows and pins.
+        {
+            let mut trial = st.clone();
+            let pairs: Vec<(Vec<End>, Vec<End>)> = page
+                .wires
+                .iter()
+                .map(|w| {
+                    let mut end = |text| {
+                        ends(
+                            text,
+                            w.cable_n,
+                            page,
+                            map,
+                            &mut trial,
+                            &unmapped_devices,
+                            profile,
+                        )
+                    };
+                    (end(&w.from), end(&w.to))
+                })
+                .collect();
+            st.turned = turned_terminals(&pairs, &trial);
+        }
+        // The terminals whose lower side each rail stands under.
         let mut feed_terms: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for w in &page.wires {
             // The cable this wire is a core of: the n-th cable of its class on the page.
@@ -1465,7 +1547,7 @@ pub fn emit(
                         let End::Rail(name) = r else { continue };
                         let spot = match other {
                             End::Pin { id, pin }
-                                if pin == "2" && st.term_elems.contains_key(id) =>
+                                if st.term_elems.contains_key(id) && pin == st.lower_pin(id) =>
                             {
                                 let (_, _, x, y) = &st.term_elems[id];
                                 Some((*x, *y + 16.0))
@@ -1477,8 +1559,8 @@ pub fn emit(
                             _ => None,
                         };
                         if let End::Pin { id, pin } = other
-                            && pin == "2"
                             && st.term_elems.contains_key(id)
+                            && pin == st.lower_pin(id)
                         {
                             feed_terms
                                 .entry(name.clone())
@@ -1754,9 +1836,15 @@ pub fn emit(
             *strip_blocks.entry(tag.clone()).or_insert(0usize) += 1;
             panels.insert(location_of(&tag).to_owned());
             term_keys.insert(id.clone(), format!("{tag}:{name}"));
+            // A turned terminal is placed from its lower pin, so both pins stay where they were.
+            let (y, turned) = if st.turned.contains(id) {
+                (*y + 8.0, "turned = true\n")
+            } else {
+                (*y, "")
+            };
             let _ = writeln!(
                 drawing,
-                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n",
+                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n{turned}",
                 q(&pg),
                 q(id),
                 q(&tag),
@@ -2144,8 +2232,9 @@ mod tests {
         }
         super::spread_feed_terminals(&mut terms, &feeds, &mut below, 24.0, 400.0);
         let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
-        assert_eq!(xs, [352.0, 376.0, 400.0]);
-        assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
+        // 20 mm apart: wide enough for the names, close enough for one strip tag.
+        assert_eq!(xs, [360.0, 380.0, 400.0]);
+        assert_eq!(below["M_CRB01_V1"], (380.0, 228.0));
     }
 
     use super::*;

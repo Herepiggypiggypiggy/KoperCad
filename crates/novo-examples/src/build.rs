@@ -633,15 +633,19 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                     symbol,
                     at,
                     part,
+                    turned,
                     ..
                 } => {
                     if let Some(order) = part {
                         own_blocks.push((strips[strip.as_str()], name.clone(), order.clone()));
                     }
-                    Ref::Symbol(kit.term(
+                    let key = format!("iec/terminals/{symbol}");
+                    let place = if *turned { Kit::term_turned } else { Kit::term };
+                    Ref::Symbol(place(
+                        &mut kit,
                         strips[strip.as_str()],
                         name,
-                        &format!("iec/terminals/{symbol}"),
+                        &key,
                         (at[0], at[1]),
                     ))
                 }

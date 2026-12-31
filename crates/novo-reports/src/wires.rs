@@ -166,7 +166,9 @@ impl WireList {
                 from: c.from,
                 to: c.to,
                 cross_section_mm2: cross_sections(&c.wires).last().copied(),
-                cable_mm: lengths::cable_mm(project, &c.wires),
+                cable_mm: (!c.link)
+                    .then(|| lengths::cable_mm(project, &c.wires))
+                    .flatten(),
             })
             .collect();
         let lengths = lengths::cut_lengths(project, &measured);
@@ -178,7 +180,7 @@ impl WireList {
                 members.iter().filter_map(|w| w.number.as_deref()).collect();
             numbers.sort_by(|a, b| natural_cmp(a, b));
             let mut cores = Vec::new();
-            for wire in &members {
+            for wire in members.iter().filter(|_| !connection.link) {
                 let core = project.core_of_wire(wire.id).and_then(|(cable, core)| {
                     let cable = project.cable(cable)?;
                     Some((cable, cable.cores.get(core)?))
@@ -358,6 +360,8 @@ pub(crate) struct Item<'a> {
     pub from: PinRef,
     pub to: PinRef,
     pub wires: Vec<&'a Wire>,
+    /// A jumper between two devices in a chain that also lands on a terminal.
+    pub link: bool,
 }
 
 /// The connections in reading order: page, left to right, top to bottom.
@@ -498,10 +502,19 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
         let (page, first) = pin_key(pins[0]);
         let mut pairs: Vec<(PinRef, PinRef)> = pins.windows(2).map(|p| (p[0], p[1])).collect();
         pairs.extend(feeds);
+        // Where the chain lands on a terminal, a pair with no terminal end is a jumper between
+        // two devices and not a core of the cable that comes to the terminal.
+        let terminal = |pin: PinRef| {
+            project
+                .symbol(pin.symbol)
+                .is_some_and(|s| matches!(s.role, SymbolRole::Terminal { .. }))
+        };
+        let landed = pins.iter().any(|&p| terminal(p));
         for (from, to) in pairs {
             connections.push(Reading {
                 reading: (page, first.x, first.y),
                 item: Item {
+                    link: landed && !terminal(from) && !terminal(to),
                     from,
                     to,
                     wires: members.iter().map(|&i| wires[i]).collect(),

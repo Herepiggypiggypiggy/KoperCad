@@ -55,3 +55,20 @@ impl Kit {
         }
     }
 }
+
+/// The default crane as it ships in the kit.
+#[allow(dead_code)]
+pub fn default_crane_project() -> novo_core::Project {
+    let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let example =
+        novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+            .unwrap_or_else(|e| panic!("default crane: {e:?}"));
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &example.spec).expect("builds");
+    doc.project().clone()
+}
