@@ -376,9 +376,9 @@ fn no_wire_of_the_autotransformer_starter_crosses_a_symbol() {
         points.extend(wire.route.iter().copied());
         points.push(project.endpoint_position(wire.to).unwrap());
         for symbol in project.symbols() {
-            let connected = [wire.from, wire.to].into_iter().any(|end| {
-                matches!(end, novo_core::Endpoint::Pin { symbol: s, .. } if s == symbol.id)
-            });
+            let connected = [wire.from, wire.to].into_iter().any(
+                |end| matches!(end, novo_core::Endpoint::Pin { symbol: s, .. } if s == symbol.id),
+            );
             if connected {
                 continue;
             }
