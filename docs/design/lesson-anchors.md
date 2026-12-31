@@ -335,7 +335,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.test.trigger`: {ui:safety.test.trigger} shows **Trigger test**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.wear`: {ui:safety.wear} shows **Wear %**
-- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA 79 / ANSI Y32.2**
+- `settings.standard.nfpa`: {ui:settings.standard.nfpa} shows **NFPA-style (not verified)**
 - `settings.standard.switch`: {ui:settings.standard.switch} shows **Switch placed symbols**
 - `sizing.ambient_max`: {ui:sizing.ambient_max} shows **Ambient max input**
 - `sizing.ducts`: {ui:sizing.ducts} shows **Ducts input**

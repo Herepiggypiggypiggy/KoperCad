@@ -27,7 +27,7 @@ pub const INCOMING_RATING_BASIS: &str = "incoming.rating_basis";
 pub const INCOMING_DEVICE: &str = "incoming.device";
 
 /// A number kept as a number or as text.
-fn figure(props: &Properties, key: &str) -> Option<f64> {
+pub(crate) fn figure(props: &Properties, key: &str) -> Option<f64> {
     match props.get(key)? {
         Value::Int(i) => Some(*i as f64),
         Value::Float(f) => Some(*f),
@@ -39,6 +39,26 @@ fn figure(props: &Properties, key: &str) -> Option<f64> {
 
 fn num(a: f64) -> String {
     crate::calc::num(a)
+}
+
+/// The main fuse of a board that keeps one: the figure the incoming check reads
+/// (`incoming.rated_a`, else `board.main_a`), and for the oldest boards the text of its wizard
+/// answer `board.config.main_a`.
+pub(crate) fn main_fuse_a(props: &Properties) -> Option<f64> {
+    // Only a board that keeps a main fuse has one: an MCC lineup also writes `incoming.rated_a`,
+    // but that is the rating of its incoming switch, and no fuse is stated.
+    let kept = figure(props, "board.main_a").or_else(|| figure(props, "board.config.main_a"))?;
+    Some(figure(props, INCOMING_RATED_A).unwrap_or(kept))
+}
+
+/// Whether a device is where the main fuse's current enters the board: the one `incoming.device`
+/// names (the main switch-disconnector), the one described as the main switch, or the selective
+/// main residual current device behind it (TT).
+pub(crate) fn is_main_device(props: &Properties, d: &novo_core::Device) -> bool {
+    crate::calc_checks::text(props, INCOMING_DEVICE)
+        .is_some_and(|code| d.tag.product.last().is_some_and(|p| p == code))
+        || d.description == "Main switch"
+        || d.description.starts_with("Main residual current device")
 }
 
 pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
@@ -76,8 +96,19 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
         ),
     }
     // The stated current as typed; a transformer and network give the derived maximum.
-    let fault = crate::calc_checks::supply_ik_ka(project)
-        .or_else(|| crate::calc_checks::supply_max_ka(project));
+    // The larger of the two: a typed figure that is a minimum fault current must not hide the
+    // maximum derived from transformer and network (RR-4329-2).
+    let typed = crate::calc_checks::supply_ik_ka(project);
+    let from_transformer = figure(props, crate::calc_checks::SUPPLY_TRANSFORMER_KVA).is_some()
+        && figure(props, crate::calc_checks::SUPPLY_UK_PERCENT).is_some();
+    let fault = if from_transformer {
+        match (typed, crate::calc_checks::supply_max_ka(project)) {
+            (Some(a), Some(b)) => Some(a.max(b)),
+            (a, b) => a.or(b),
+        }
+    } else {
+        typed.or_else(|| crate::calc_checks::supply_max_ka(project))
+    };
     let rating = figure(props, INCOMING_RATING_KA);
     match (fault, rating) {
         (Some(fault), Some(rating)) if fault > rating => {
@@ -102,15 +133,21 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
              incoming switch or main fuse is not compared with it."
                 .to_owned(),
         ),
-        (Some(fault), None) => say(
-            Severity::Info,
-            format!(
-                "Short-circuit rating not known: the {} kA supply is not compared with the \
-                 incoming switch or main fuse, because the project states no rating for it. Enter \
-                 the value of its data sheet.",
-                num(fault)
-            ),
-        ),
+        (Some(fault), None) => {
+            let why = crate::calc_checks::text(props, INCOMING_RATING_BASIS)
+                .map(|b| format!(" ({b})"))
+                .unwrap_or_default();
+            say(
+                Severity::Info,
+                format!(
+                    "Short-circuit rating not stated: the {} kA supply is not compared with the \
+                     incoming switch or main fuse, because no rating is stated for it{why}. Enter \
+                     the withstand current (Icw) or the conditional rating with its back-up fuse \
+                     or breaker from the data sheet.",
+                    num(fault)
+                ),
+            )
+        }
     }
 }
 

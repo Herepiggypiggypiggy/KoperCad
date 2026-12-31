@@ -311,6 +311,10 @@ const ROW_COST: f64 = 150.0;
 const TRAVEL_COST_PER_MM: f64 = 0.02;
 /// Slides tried for a device, mm.
 const SLIDES: [f64; 4] = [120.0, 300.0, 600.0, 1000.0];
+/// From this width on, the space between two neighbours of a run reads as a hole.
+const HOLE_MM: f64 = 12.0;
+/// From this many -Q devices on, their run reads as one block.
+const ROW_MIN: usize = 6;
 
 struct Search<'a> {
     plate: &'a Plate,
@@ -690,11 +694,14 @@ fn best_move(
     moves.truncate(search.budget.saturating_sub(search.tried));
     search.tried += moves.len();
     let mut best: Option<Move> = None;
+    // Breakers and motor protectors (-Q) are read as one run in the order of their numbers, so
+    // no move may leave one more hole in it (PW-A-087).
+    let holes = run_holes(plan, specs);
     for ((tweaks, touched), found) in moves.iter().zip(try_all(search, &moves)) {
         let Some((c, score, plan, why)) = found else {
             continue;
         };
-        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) {
+        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) && run_holes(&plan, specs) <= holes {
             best = Some(Move {
                 cost: c,
                 score,
@@ -706,6 +713,28 @@ fn best_move(
         }
     }
     best
+}
+
+/// Holes in the -Q run: neighbours by number that sit on one rail with room left between them.
+fn run_holes(plan: &Plan, specs: &[Spec]) -> usize {
+    let mut run: Vec<&Spec> = specs.iter().filter(|s| s.kind == "Q").collect();
+    run.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
+    let at: HashMap<u64, (u64, f64)> = plan
+        .placements
+        .iter()
+        .map(|p| (p.id, (p.rail, p.x)))
+        .collect();
+    // The whole run, not by width: the first of a row may be narrower than the rest (-Q10 before
+    // -Q11), and the space between those two is a hole like any other.
+    if run.len() < ROW_MIN {
+        return 0;
+    }
+    run.windows(2)
+        .filter(|w| match (at.get(&w[0].id), at.get(&w[1].id)) {
+            (Some(a), Some(b)) => a.0 == b.0 && b.1 - a.1 - w[0].size.width >= HOLE_MM,
+            _ => false,
+        })
+        .count()
 }
 
 type Tried = Option<(f64, f64, Plan, Explanation)>;

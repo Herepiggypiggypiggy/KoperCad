@@ -342,7 +342,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("safety.test.trigger", "Trigger test"),
     ("safety.validation_plan", "Validation plan"),
     ("safety.wear", "Wear %"),
-    ("settings.standard.nfpa", "NFPA 79 / ANSI Y32.2"),
+    ("settings.standard.nfpa", "NFPA-style (not verified)"),
     ("settings.standard.switch", "Switch placed symbols"),
     ("sizing.ambient_max", "Ambient max input"),
     ("sizing.ducts", "Ducts input"),
@@ -546,7 +546,8 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         // F8 to a problem in another workspace leaves the list; the pill
         // brings it back.
         "issues.list" => Some("issue.pill".to_owned()),
-        "macros.editor_list" => Some("cmd.macro.edit".to_owned()),
+        // Closed, the window is opened by Ctrl+K: ring its button.
+        "macros.editor_list" => Some("palette.button".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         // Inside a window: not there until its tab is open and it is scrolled or unfolded to.

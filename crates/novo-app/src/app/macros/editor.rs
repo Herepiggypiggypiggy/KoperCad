@@ -186,7 +186,7 @@ impl NovoApp {
                     "A parameter is asked for when the macro is placed. Use {name} in the macro's texts and device properties where its value goes.",
                 );
                 let row = ui.horizontal(|ui| {
-                    ui.label("Macro");
+                    ui.label("Macro list");
                     let mut names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
                     let mut at = entries
                         .iter()

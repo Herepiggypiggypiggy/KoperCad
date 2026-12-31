@@ -26,3 +26,9 @@
 ## 2026-12-26 PW-B-135-conveyor: no restart by itself with a held or stuck Start
 - The start rung let a held Start restart the line after an emergency stop reset, a breaker switched back on or the supply returning. Now relay K8 ("start release": emergency stop, stop, K9 healthy, then Start's break contact or K8's own make contact) must be in before the run relay K10 can start; K10's start rung is K8 make, then Start make or K10's own contact. Start is a 1 make + 1 break button (S2). Same circuit as the pump station's release relay (drawing thread). One K8 per line.
 - Test: Start held through an emergency stop and through a trip, then reset: nothing restarts.
+
+## 2026-12-30 pause (conveyor thread)
+- 4746 and 4785 merged. 4803 (zone report names, PW-B-317) READY at 41fb9621, evidence qa/pr4803-41fb9621; do not push to it.
+- 4793 (PW-B-278 incline drive, PW-A-058 two-channel e-stop) head 6f71a8eb, not READY: needs local CI row (my batch run with 4803 was stopped by the pause; rerun `short-ci.py 4793 6f71a8eb`), evidence folder for 6f71a8eb (scripts/qa-evidence-build.sh 4793), then heads to the queue thread (4793 odd, second odd paused: strict reviewers via queue).
+- Branch claude/conveyor-cell-names (pushed, no PR, UNTESTED): cell report shows unnamed machines as "Machine N"; run `cargo test -p novo-examples --lib cell`, add a scenario line if wanted, open PR from main.
+- Open: walker re-walk of PW-B-148; ledger rows PW-B-278/PW-A-058 to "fixed" when 4793 merges; PW-B-317 row is in FINDINGS-B.md (fix = 4803).
