@@ -7,5 +7,6 @@ open qa/fixtures/old-heater-no-pe.novo
 wait 25
 click_text Problems
 wait 20
+expect "no PE pin"
 shot issues-heater-without-pe-pin
 check_layout
