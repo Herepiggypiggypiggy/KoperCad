@@ -175,6 +175,7 @@ impl NovoApp {
         let mut remove: Option<usize> = None;
         let mut add = false;
         let mut revert = false;
+        let mut list_at: Option<egui::Rect> = None;
         let window = crate::app::panel::dialog(ctx, "Edit macro parameters", [640.0, 0.0])
             .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_editor")))
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -184,7 +185,7 @@ impl NovoApp {
                     ui.ctx(),
                     "A parameter is asked for when the macro is placed. Use {name} in the macro's texts and device properties where its value goes.",
                 );
-                ui.horizontal(|ui| {
+                let row = ui.horizontal(|ui| {
                     ui.label("Macro");
                     let mut names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
                     let mut at = entries
@@ -200,6 +201,7 @@ impl NovoApp {
                         pick = Some(e.path.clone());
                     }
                 });
+                list_at = Some(row.response.rect);
                 if ed.read_only {
                     ui.colored_label(
                         ui.visuals().warn_fg_color,
@@ -328,6 +330,9 @@ impl NovoApp {
                 }
             });
         let _ = window;
+        if let Some(rect) = list_at {
+            self.anchor("macros.editor_list", rect, "Macro list");
+        }
         let read_only = self.wb.macro_windows.browser.company;
         let ed = &mut self.wb.macro_windows.editor;
         if let Some(path) = pick {

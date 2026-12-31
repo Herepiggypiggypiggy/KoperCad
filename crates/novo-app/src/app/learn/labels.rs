@@ -227,6 +227,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("macro.place", "Place macro"),
     ("macro.place_button", "Place button"),
     ("macro.save_confirm", "Save button"),
+    ("macros.editor_list", "Macro list"),
     ("macros.export", "Export..."),
     ("macros.place_search", "Search macros"),
     ("macros.window", "Macros"),
@@ -545,6 +546,7 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         // F8 to a problem in another workspace leaves the list; the pill
         // brings it back.
         "issues.list" => Some("issue.pill".to_owned()),
+        "macros.editor_list" => Some("cmd.macro.edit".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         // Inside a window: not there until its tab is open and it is scrolled or unfolded to.
