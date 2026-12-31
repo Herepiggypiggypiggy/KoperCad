@@ -164,7 +164,7 @@ pub use label_sheet::{
     stock_presets,
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
-pub use layout_options::{LayoutOption, apply_layout_option, layout_options};
+pub use layout_options::{LayoutOption, apply_layout_option, layout_options, layout_options_then};
 pub use mounting::{MountingHardware, fixing_screws};
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
@@ -176,7 +176,7 @@ pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};
 pub use single_line::SingleLineDiagram;
 pub use spare::SpareSpace;
-pub use stock_bars::{StockBars, cut_plan};
+pub use stock_bars::StockBars;
 pub use strip_diagram::{
     sheet_count as strip_sheet_count, strip_diagram, strip_sheet, terminals_per_sheet,
 };

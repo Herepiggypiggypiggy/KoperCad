@@ -1,10 +1,10 @@
 //! Busbar supports: how far apart the supports of every busbar in every cabinet may stand at the
 //! supply's short-circuit current, how many that makes and what they have to hold. A model
-//! (`novo_checks::calc::mechanical`, three-phase fault), not a type test. The longest spacing is
+//! (`novo_checks::calc::mechanical`, three-phase fault; two bars: two conductors), not a type test. The longest spacing is
 //! that of a simple beam, which is on the safe side; the forces are those of one straight bar on
 //! equally spaced rigid supports, where an inner support takes far more than an end support.
 
-use novo_checks::calc::mechanical::{ALUMINIUM, BusbarInput, COPPER, check_busbar};
+use novo_checks::calc::mechanical::{ALUMINIUM, BusFault, BusbarInput, COPPER, check_busbar};
 use novo_core::{AnyId, Project, Rail, RailKind, StructureId, Value};
 
 use crate::report::{Dependencies, Report};
@@ -122,6 +122,10 @@ pub fn support_plan(bar: &Rail, ik_ka: f64, spacing_mm: f64) -> Option<SupportPl
         material: if aluminium { ALUMINIUM } else { COPPER },
         ..BusbarInput::typical()
     };
+    // A set of two bars is single phase or DC: the whole force, not the three-phase share.
+    if positive(bar, BARS).is_some_and(|n| n.round() == 2.0) {
+        input.fault = BusFault::TwoConductor;
+    }
     let longest = check_busbar(&input).ok()?.max_span_mm;
     // Spans between supports; the same figure the table prints, so no rounding up hides.
     let spans = (bar.length / longest).ceil().max(1.0);
@@ -186,11 +190,11 @@ impl Report for BusbarSupports {
                     Column::new("span", "Support spacing mm", 13.0).right(),
                     Column::new("end_force", "End support force N", 13.0).right(),
                     Column::new("inner_force", "Inner support force N", 13.0).right(),
+                    Column::new("note", "Note", 30.0),
                     Column::new("size", "Size mm", 8.0),
                     Column::new("length", "Length mm", 9.0).right(),
                     Column::new("spacing", "Phase spacing mm", 12.0).right(),
                     Column::new("peak", "Peak current kA", 11.0).right(),
-                    Column::new("note", "Note", 30.0),
                 ],
             );
             for (n, bar) in bars.iter().enumerate() {
@@ -220,11 +224,11 @@ impl Report for BusbarSupports {
                             p.inner_force_n
                                 .map_or_else(|| "-".to_owned(), |f| format!("{f:.0}"))
                         })),
+                        Cell::text(note),
                         Cell::text(format!("{:.0} x {:.0}", bar.width, bar.height)),
                         Cell::number_or_text(format!("{:.0}", bar.length)),
                         Cell::number_or_text(spacing.map_or_else(unknown, |s| format!("{s:.0}"))),
                         Cell::number_or_text(of(|p| format!("{:.1}", p.peak_ka))),
-                        Cell::text(note),
                     ],
                     vec![AnyId::Rail(bar.id)],
                 );

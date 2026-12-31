@@ -882,7 +882,6 @@ fn the_cabinet_reports_leave_no_english_behind() {
         "End stop",
         "Rail fixing screw",
         "Duct fixing screw",
-        "longer than a bar",
         "give the phase spacing on the busbar card",
         "the phase spacing is not larger than the bar is thick",
     ] {

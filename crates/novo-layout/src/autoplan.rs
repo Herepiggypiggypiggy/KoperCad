@@ -36,7 +36,7 @@ pub fn surface_split(
             problems.push(format!(
                 "{n} pilot {} (push buttons, lamps, meters) {} on the door and {} unplaced: \
                  the enclosure has no inside size and door yet (Cabinet, Door). \
-                 Set Mounted to plate to put one on the plate anyway",
+                 Set Mounted to In the cabinet to put one on the plate anyway",
                 if n == 1 { "device" } else { "devices" },
                 if n == 1 { "belongs" } else { "belong" },
                 if n == 1 { "stays" } else { "stay" },
@@ -226,6 +226,13 @@ pub fn plan(
                 .map(|b| b.planning_block(&layout.plate)),
         )
         .chain(on_plate.iter().map(|p| p.footprint()))
+        .chain(
+            layout
+                .openings
+                .iter()
+                .filter(|o| o.surface == crate::surfaces::MAIN_PLATE)
+                .map(crate::openings::Opening::keep_out),
+        )
         .collect();
     let (mut plan, mut why) = place_all_around(
         &layout.plate,

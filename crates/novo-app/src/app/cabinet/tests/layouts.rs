@@ -68,3 +68,41 @@ fn asked_from_the_schematic_it_opens_on_the_cabinet() {
         "no window for the starter's plate"
     );
 }
+
+/// The table measures what "Use" gives, the hinge loop it adds included.
+#[test]
+fn the_wire_in_the_table_is_the_wire_after_use_without_a_hinge_loop() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.switch_workspace(Workspace::Cabinet);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let structure = d.app.cabinet_plate().expect("a plate").0;
+    let loops = crate::app::cabinet::hinge_loops::door_loops(d.doc().project(), structure);
+    assert!(!loops.is_empty(), "the starter has a hinge loop to take off");
+    assert!(d.app.cabinet_edit("Take the loop off", |tx| {
+        for o in &loops {
+            tx.set_property(structure, &novo_layout::openings::key(&o.name), None)?;
+        }
+        Ok(())
+    }));
+    d.app.run_command(&ctx, "cabinet.layouts", None);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let said = d.app.cabinet.layouts.as_ref().expect("the window").rows[0].wire_mm;
+    d.app.use_cabinet_layout("standard");
+    d.frame();
+    let routed = novo_routing::model::route_project(d.doc().project());
+    let wire: f64 = routed
+        .plans
+        .iter()
+        .filter(|(id, _)| *id == structure)
+        .flat_map(|(_, plan)| plan.routes.iter())
+        .map(|r| r.length_mm)
+        .sum();
+    assert!((said - wire).abs() < 1.0, "table {said}, after use {wire}");
+}

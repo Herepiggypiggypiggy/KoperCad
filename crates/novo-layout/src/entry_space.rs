@@ -119,11 +119,10 @@ pub fn bend_problems(
         let Some(e) = layout.entries.iter().find(|e| e.name == a.entry) else {
             continue;
         };
-        let Some(od) = needs
-            .iter()
-            .find(|n| n.tag == a.cable)
-            .and_then(|n| n.od_mm)
-        else {
+        let Some(cable) = needs.iter().find(|n| n.tag == a.cable) else {
+            continue;
+        };
+        let Some(od) = cable.od_mm else {
             continue;
         };
         let half = od / 2.0;
@@ -154,12 +153,17 @@ pub fn bend_problems(
         if room < need {
             out.push(format!(
                 "Cable {} at entry {}: {:.0} mm to bend in, {:.0} mm needed (planning radius \
-                 {factor} x {od:.1} mm plus the cable's own {od:.1} mm; check the cable's data \
+                 {factor} x {od:.1} mm plus the cable's own {od:.1} mm{}; check the cable's data \
                  sheet).",
                 a.cable,
                 e.name,
                 room.floor(),
-                need.ceil()
+                need.ceil(),
+                if cable.od_estimated {
+                    ", estimated diameter"
+                } else {
+                    ""
+                }
             ));
         }
     }

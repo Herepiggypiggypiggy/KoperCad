@@ -427,7 +427,10 @@ pub(in crate::app) struct CutLists {
 
 pub(in crate::app) fn cut_lists(project: &Project, structure: StructureId) -> Option<CutLists> {
     let layout = load(project, structure)?;
-    let stock = Stock::default();
+    let stock = Stock {
+        kerf: novo_reports::KitSettings::of(project).kerf_mm,
+        ..Stock::default()
+    };
     let rails = (!layout.rails.is_empty()).then(|| {
         let pieces = rail_pieces(&layout.rails, &layout.placements);
         (optimise(&pieces, stock), pieces)

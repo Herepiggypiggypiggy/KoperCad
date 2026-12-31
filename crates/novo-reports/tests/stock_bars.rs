@@ -1,26 +1,39 @@
 //! The saw plan for rails and ducts.
 
-use novo_reports::cut_plan;
-
+/// Two rails of 999 mm share one 2000 mm bar: the Cut list's plan and its 2 mm saw cut.
 #[test]
-fn pieces_share_bars_and_the_saw_takes_its_cut() {
-    let (bars, long) = cut_plan(&[900.0, 1200.0, 750.0, 500.0], 2000.0, 3.0);
-    assert!(long.is_empty());
-    // 1200 + 750, then 900 + 500.
-    assert_eq!(bars, vec![vec![1, 2], vec![0, 3]]);
-}
-
-#[test]
-fn two_halves_do_not_fit_one_bar_because_of_the_cut() {
-    assert_eq!(cut_plan(&[1000.0, 1000.0], 2000.0, 3.0).0.len(), 2);
-    assert_eq!(cut_plan(&[2000.0], 2000.0, 3.0).0.len(), 1);
-    assert_eq!(cut_plan(&[997.0, 1000.0], 2000.0, 3.0).0.len(), 1);
-}
-
-#[test]
-fn a_piece_longer_than_a_bar_is_said() {
-    let (bars, long) = cut_plan(&[2400.0, 300.0], 2000.0, 3.0);
-    assert_eq!((bars, long), (vec![vec![1]], vec![0]));
+fn the_report_cuts_as_the_cut_list_does() {
+    use novo_core::{Command, DeviceTag, Project, RailKind};
+    use novo_reports::{Report, StockBars};
+    let mut p = Project::new("t");
+    p.transact("rails", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(novo_core::MountingPlate {
+                width: 1200.0,
+                height: 800.0,
+                margin: 0.0,
+            }),
+        )?;
+        for y in [100.0, 300.0] {
+            tx.execute(Command::AddRail {
+                structure: cab,
+                x: 0.0,
+                y,
+                length: 999.0,
+                kind: RailKind::DinRail,
+                vertical: false,
+                width: 0.0,
+                height: 0.0,
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let rows = StockBars.generate(&p).sections[0].text_rows();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert_eq!(rows[0][3..], ["1998", "0"]);
 }
 
 /// A rail as long as the stock bar leaves nothing, not a negative length for the saw cut.

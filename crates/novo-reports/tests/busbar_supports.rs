@@ -56,9 +56,9 @@ fn without_a_fault_current_nothing_is_guessed() {
     let (p, _) = cabinet();
     let rows = cells(&p);
     assert_eq!(rows.len(), 3);
-    assert_eq!(rows[0][7], "unknown", "a set of bars has its own spacing");
+    assert_eq!(rows[0][8], "unknown", "a set of bars has its own spacing");
     assert_eq!(rows[0][1], "unknown");
-    assert!(rows[0][9].contains("no short-circuit current"));
+    assert!(rows[0][5].contains("no short-circuit current"));
 }
 
 #[test]
@@ -117,14 +117,14 @@ fn without_a_phase_spacing_a_set_of_bars_is_not_judged() {
     let p = at_fifty_ka();
     let row = &cells(&p)[0];
     assert_eq!(row[1], "unknown");
-    assert!(row[9].contains("phase spacing"), "{row:?}");
+    assert!(row[5].contains("phase spacing"), "{row:?}");
 }
 
 #[test]
 fn a_single_bar_takes_the_distance_to_the_bar_beside_it() {
     let mut p = at_fifty_ka();
     on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
-    assert_eq!(cells(&p)[0][7], "80");
+    assert_eq!(cells(&p)[0][8], "80");
 }
 
 #[test]
@@ -149,7 +149,7 @@ fn a_phase_spacing_that_makes_the_bars_touch_is_refused() {
         assert_eq!(row[1], "unknown", "{row:?}");
         assert_eq!(row[4], "unknown", "{row:?}");
         assert!(
-            row[9].contains("not larger than the bar is thick"),
+            row[5].contains("not larger than the bar is thick"),
             "{row:?}"
         );
     }
@@ -164,7 +164,7 @@ fn the_worked_case_gives_the_hand_figures() {
     with_spacing(&mut p, 80.0);
     let row = &cells(&p)[0];
     assert_eq!(row[1..5], ["5", "150", "1945", "5657"], "{row:?}");
-    assert_eq!(row[8], "123.5", "{row:?}");
+    assert_eq!(row[9], "123.5", "{row:?}");
 }
 
 #[test]
@@ -172,7 +172,7 @@ fn zero_bars_counts_as_not_given() {
     let mut p = at_fifty_ka();
     on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(0));
     let row = &cells(&p)[0];
-    assert_eq!(row[7], "unknown", "{row:?}");
+    assert_eq!(row[8], "unknown", "{row:?}");
 }
 
 #[test]
@@ -208,8 +208,8 @@ fn only_busbars_are_listed_and_a_bar_in_line_is_not_beside_it() {
     on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
     let rows = cells(&p);
     assert_eq!(rows.len(), 5, "{rows:?}");
-    assert_eq!(rows[3][7], "unknown", "{rows:?}");
-    assert_eq!(rows[4][7], "unknown", "{rows:?}");
+    assert_eq!(rows[3][8], "unknown", "{rows:?}");
+    assert_eq!(rows[4][8], "unknown", "{rows:?}");
 }
 
 #[test]
@@ -223,7 +223,7 @@ fn a_whole_number_of_kiloamperes_is_a_current_too() {
         })
     })
     .expect("set");
-    assert_eq!(cells(&p)[0][8], "2.5");
+    assert_eq!(cells(&p)[0][9], "2.5");
 }
 
 #[test]
@@ -239,5 +239,30 @@ fn a_current_under_one_kiloampere_is_a_current_too() {
         })
     })
     .expect("set");
-    assert_ne!(cells(&p)[0][8], "unknown");
+    assert_ne!(cells(&p)[0][9], "unknown");
+}
+
+/// Two bars are single phase or DC: the whole force, 1 / 0.866 of the three-phase one.
+#[test]
+fn a_pair_of_bars_carries_the_whole_force() {
+    let (p, _) = cabinet();
+    let bar = p.all::<novo_core::Rail>().next().unwrap().clone();
+    let three = novo_reports::support_plan(&bar, 25.0, 80.0).unwrap();
+    let mut pair = bar;
+    pair.properties
+        .insert("busbar.bars".into(), novo_core::Value::Int(2));
+    let two = novo_reports::support_plan(&pair, 25.0, 80.0).unwrap();
+    assert!(two.span_mm <= three.span_mm, "{two:?} {three:?}");
+    let per_mm = |s: &novo_reports::SupportPlan| {
+        s.end_force_n
+            / s.span_mm
+            / match s.count {
+                2 => 0.5,
+                3 => 3.0 / 8.0,
+                4 => 2.0 / 5.0,
+                _ => 11.0 / 28.0,
+            }
+    };
+    let ratio = per_mm(&two) / per_mm(&three);
+    assert!((ratio - 2.0 / 3f64.sqrt()).abs() < 1e-6, "{ratio}");
 }

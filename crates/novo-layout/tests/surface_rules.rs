@@ -77,10 +77,10 @@ fn devices_are_split_by_rule_and_unknown_surfaces_are_reported_once() {
 }
 
 #[test]
-fn without_a_door_the_door_devices_stay_on_the_plate_with_a_sentence() {
+fn without_a_door_the_door_devices_stay_unplaced_with_a_sentence() {
     let (rules, _) = SurfaceRules::parse("door: H\n");
     let s = split(&[spec(2, "H", 22.0, 22.0)], &rules, &surfaces(false));
-    assert_eq!(s.plate.len(), 1);
+    assert!(s.plate.is_empty());
     assert!(s.others.is_empty());
     assert_eq!(s.problems.len(), 1);
 }

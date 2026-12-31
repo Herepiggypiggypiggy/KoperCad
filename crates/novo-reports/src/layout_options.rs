@@ -89,7 +89,8 @@ fn rules_of(key: &str, base: &RuleSet) -> Option<RuleSet> {
 fn rebuild(tx: &mut Tx<'_>, cab: StructureId, rules: &RuleSet) -> Result<bool> {
     let layout = load(tx.project(), cab)
         .ok_or_else(|| ModelError::Format("that enclosure has no mounting plate".into()))?;
-    for p in &layout.placements {
+    // What stands on the door or a wall stays there: only the plate is laid out again.
+    for p in &layout.on_plate() {
         unplace_device(tx, p.id)?;
     }
     let rails = layout
@@ -125,13 +126,28 @@ pub fn apply_layout_option(
 
 /// Every layout of the cabinet, standard first. Empty when the enclosure has no plate.
 pub fn layout_options(project: &Project, cab: StructureId, base: &RuleSet) -> Vec<LayoutOption> {
+    layout_options_then(project, cab, base, &|_, _| {})
+}
+
+/// [`layout_options`], with `then` run on every copy before it is measured: what "Use" adds
+/// after applying a layout (a hinge loop), so the table shows what the person gets.
+pub fn layout_options_then(
+    project: &Project,
+    cab: StructureId,
+    base: &RuleSet,
+    then: &dyn Fn(&mut Tx<'_>, StructureId),
+) -> Vec<LayoutOption> {
     VARIANTS
         .iter()
         .filter_map(|&(key, name, what, _)| {
             let rules = rules_of(key, base)?;
             let mut copy = project.clone();
             let (separation_relaxed, _) = copy
-                .transact("Compare layouts", |tx| rebuild(tx, cab, &rules))
+                .transact("Compare layouts", |tx| {
+                    let relaxed = rebuild(tx, cab, &rules)?;
+                    then(tx, cab);
+                    Ok(relaxed)
+                })
                 .ok()?;
             Some(measure(
                 &copy,

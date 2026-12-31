@@ -91,6 +91,14 @@ fn a_device_close_behind_the_gland_leaves_too_little_room_to_bend() {
 }
 
 #[test]
+fn an_estimated_diameter_is_said_in_the_bend_warning() {
+    let (layout, mut needs, assignment) = layout_with_device(560.0);
+    needs[0].od_estimated = true;
+    let found = bend_problems(&layout, &needs, &assignment, 7.5);
+    assert!(found[0].contains("estimated diameter"), "{found:?}");
+}
+
+#[test]
 fn a_nut_on_the_very_edge_of_the_plate_is_still_judged() {
     // The plate starts at x 100, y 700 and is 200 x 100.
     for at in [

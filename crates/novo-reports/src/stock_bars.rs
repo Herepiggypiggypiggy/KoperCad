@@ -4,7 +4,9 @@
 use std::collections::BTreeMap;
 
 use novo_core::{AnyId, Project, Rail, RailId, RailKind, StructureId, Value};
+use novo_layout::stock::Stock;
 
+use crate::kitting::KitSettings;
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
 
@@ -12,40 +14,13 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 pub const STOCK_LENGTH_KEY: &str = "cabinet.stock_length_mm";
 /// The usual bar length, used when the project states none.
 pub const STOCK_LENGTH_MM: f64 = 2000.0;
-/// Material the saw takes per cut, mm.
-pub const KERF_MM: f64 = 3.0;
-
-/// One table for DIN rail and one for wiring duct; a bar holds pieces of one profile only. The longest piece is placed first,
-/// in the first bar it still fits; that is a good plan, not a proven best one.
+/// One table for DIN rail and one for wiring duct; a bar holds pieces of one profile only. The plan and the saw cut are the
+/// Cabinet's Cut list's (`novo_layout::stock`, the kitting saw cut).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct StockBars;
 
 impl StockBars {
     pub const ID: &'static str = "stock_bars";
-}
-
-/// First fit, longest first. Returns the bars as lists of piece indexes; pieces longer than
-/// `stock` are returned separately.
-pub fn cut_plan(pieces: &[f64], stock: f64, kerf: f64) -> (Vec<Vec<usize>>, Vec<usize>) {
-    let mut order: Vec<usize> = (0..pieces.len()).collect();
-    order.sort_by(|a, b| pieces[*b].total_cmp(&pieces[*a]).then(a.cmp(b)));
-    let (mut bars, mut too_long): (Vec<(f64, Vec<usize>)>, Vec<usize>) = Default::default();
-    for i in order {
-        let len = pieces[i];
-        if len > stock + 1e-6 {
-            too_long.push(i);
-            continue;
-        }
-        // A bar's room counts a cut after every piece; the last one may end at the bar's end.
-        match bars.iter_mut().find(|(left, _)| *left + 1e-6 >= len) {
-            Some((left, list)) => {
-                *left -= len + kerf;
-                list.push(i);
-            }
-            None => bars.push((stock - len - kerf, vec![i])),
-        }
-    }
-    (bars.into_iter().map(|b| b.1).collect(), too_long)
 }
 
 struct Piece {
@@ -124,45 +99,54 @@ impl Report for StockBars {
             );
             let mut bar = 0;
             for ((_, name), pieces) in profiles.iter().filter(|((k, _), _)| *k == kind) {
-                let lengths: Vec<f64> = pieces.iter().map(|p| p.length).collect();
-                let (bars, too_long) = cut_plan(&lengths, stock, KERF_MM);
-                let ids = |list: &[usize]| {
-                    list.iter()
-                        .map(|i| AnyId::Rail(RailId::from(pieces[*i].id)))
-                        .collect()
-                };
-                let text = |list: &[usize]| {
-                    list.iter()
-                        .map(|i| pieces[*i].label.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ")
+                let cuts: Vec<novo_layout::stock::Piece> = pieces
+                    .iter()
+                    .map(|p| novo_layout::stock::Piece {
+                        id: p.id,
+                        min: p.length,
+                        max: p.length,
+                    })
+                    .collect();
+                let settings = KitSettings::of(project);
+                let plan = novo_layout::stock::optimise(
+                    &cuts,
+                    Stock {
+                        length: stock,
+                        kerf: settings.kerf_mm,
+                        min_offcut: settings.min_offcut_mm,
+                    },
+                );
+                let label = |id: u64| {
+                    pieces
+                        .iter()
+                        .find(|p| p.id == id)
+                        .map_or("", |p| p.label.as_str())
                 };
                 let profile = if kind == 0 { "TH35" } else { name.as_str() };
-                for list in &bars {
+                for b in &plan.bars {
                     bar += 1;
-                    let used: f64 = list.iter().map(|i| lengths[*i]).sum();
-                    let left = (stock - used - KERF_MM * list.len() as f64).max(0.0);
+                    let used: f64 = b.cuts.iter().map(|c| c.length).sum();
+                    let text = b
+                        .cuts
+                        .iter()
+                        .map(|c| match c.part {
+                            Some((n, of)) => format!("{} ({n}/{of})", label(c.id)),
+                            None => label(c.id).to_owned(),
+                        })
+                        .collect::<Vec<_>>()
+                        .join(", ");
                     section.push(
                         vec![
                             Cell::text(format!("{bar}")),
                             Cell::text(profile),
-                            Cell::text(text(list)),
+                            Cell::text(text),
                             Cell::number_or_text(format!("{used:.0}")),
-                            Cell::number_or_text(format!("{left:.0}")),
+                            Cell::number_or_text(format!("{:.0}", b.left)),
                         ],
-                        ids(list),
-                    );
-                }
-                for i in too_long {
-                    section.push(
-                        vec![
-                            Cell::text("longer than a bar"),
-                            Cell::text(profile),
-                            Cell::text(pieces[i].label.clone()),
-                            Cell::number_or_text(format!("{:.0}", lengths[i])),
-                            Cell::Empty,
-                        ],
-                        ids(&[i]),
+                        b.cuts
+                            .iter()
+                            .map(|c| AnyId::Rail(RailId::from(c.id)))
+                            .collect(),
                     );
                 }
             }

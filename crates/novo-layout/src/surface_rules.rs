@@ -117,6 +117,7 @@ pub fn split(specs: &[Spec], rules: &SurfaceRules, surfaces: &Surfaces) -> Split
     // Surface name, devices that wanted it, and whether the wish was the
     // device's own or the standard rules' (not a rule the person wrote).
     let mut missing: Vec<(String, usize, bool)> = Vec::new();
+    let mut no_door = 0;
     for spec in specs {
         let own = spec.surface.is_some();
         let wanted = spec
@@ -128,6 +129,11 @@ pub fn split(specs: &[Spec], rules: &SurfaceRules, surfaces: &Surfaces) -> Split
             Some(name) if name == MAIN_PLATE => out.plate.push(spec.clone()),
             Some(name) => {
                 if surfaces.find(Some(name)).is_none() {
+                    // A button or lamp does not go on the plate because there is no door.
+                    if name == "door" {
+                        no_door += 1;
+                        continue;
+                    }
                     let plain = own || rules.standard;
                     match missing
                         .iter_mut()
@@ -145,6 +151,13 @@ pub fn split(specs: &[Spec], rules: &SurfaceRules, surfaces: &Surfaces) -> Split
                 }
             }
         }
+    }
+    if no_door > 0 {
+        out.problems.push(format!(
+            "{no_door} {} on the door, but this enclosure has no door yet (Cabinet, Door); {} unplaced. Set Mounted to In the cabinet to put one on the plate anyway.",
+            if no_door == 1 { "device belongs" } else { "devices belong" },
+            if no_door == 1 { "it stays" } else { "they stay" },
+        ));
     }
     for (name, count, plain) in missing {
         out.problems.push(if plain {

@@ -4,7 +4,7 @@
 use eframe::egui;
 use novo_core::StructureId;
 use novo_layout::rules::RuleSet;
-use novo_reports::{LayoutOption, apply_layout_option, layout_options};
+use novo_reports::{LayoutOption, apply_layout_option, layout_options_then};
 
 use crate::app::{Level, NovoApp};
 
@@ -96,7 +96,9 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let rows = layout_options(project, structure, &rules);
+        let rows = layout_options_then(project, structure, &rules, &|tx, cab| {
+            super::hinge_loops::add_loop_if_needed(tx, cab);
+        });
         self.cabinet.layouts = Some(Comparison {
             structure,
             revision: project.revision(),

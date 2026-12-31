@@ -73,9 +73,27 @@ pub fn sizing_device(project: &Project, device: &Device) -> SizingDevice {
 /// field are not in the enclosure at all.
 pub fn sizing_devices(project: &Project, id: StructureId) -> Vec<SizingDevice> {
     let off = crate::model::off_plate_devices(project, id);
+    // What belongs on a door is not on the plate either while there is no door.
+    let (rules, _) = crate::rules::model::surface_rules(project, id);
+    let placed: std::collections::HashSet<u64> = project
+        .all::<novo_core::CabinetPlacement>()
+        .filter(|p| p.structure == id)
+        .map(|p| p.device.raw())
+        .collect();
+    let waiting: std::collections::HashSet<u64> = crate::rules::model::specs(project, id)
+        .into_iter()
+        .filter(|s| !placed.contains(&s.id))
+        .filter(|s| {
+            s.surface
+                .as_deref()
+                .or_else(|| rules.surface_for(&s.kind))
+                .is_some_and(|name| name.trim().eq_ignore_ascii_case("door"))
+        })
+        .map(|s| s.id)
+        .collect();
     crate::model::belonging(project, id)
         .into_iter()
-        .filter(|d| !off.contains(&d.id.raw()))
+        .filter(|d| !off.contains(&d.id.raw()) && !waiting.contains(&d.id.raw()))
         .map(|d| sizing_device(project, d))
         .collect()
 }

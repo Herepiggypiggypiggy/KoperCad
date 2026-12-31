@@ -97,7 +97,6 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "End stop",
     "Rail fixing screw",
     "Duct fixing screw",
-    "longer than a bar",
     "door",
     "the phase spacing is not larger than the bar is thick",
     "the bar size is not set",
