@@ -123,6 +123,23 @@ fn two_potentials_meeting_through_closed_poles_are_shorted() {
     assert_eq!(meet, want);
 }
 
+#[test]
+fn a_fault_from_a_supply_that_is_off_makes_nothing_live() {
+    let mut doc = Document::default();
+    let (_, to_load, l1) = circuit(&mut doc);
+    let netlist = doc.project().netlist();
+    let wire = doc.project().wire(to_load).unwrap();
+    let net = netlist.net_of_wire(wire).unwrap();
+    let mut defects = novo_sim::Defects::default();
+    defects.leaks.push((wire.to, l1));
+    let poles = PoleState::all_open();
+    let shorted = novo_sim::solve_with(doc.project(), &netlist, &poles, &[], &defects);
+    assert_eq!(shorted.net(net).potential(), Some(l1));
+    defects.lost.insert(l1);
+    let off = novo_sim::solve_with(doc.project(), &netlist, &poles, &[], &defects);
+    assert_eq!(off.net(net), &Live::Dead);
+}
+
 /// Terminal -> first device -> breaker -> the name `L1`, and `L1` used again on a load elsewhere:
 /// no name stands before the switch. Returns (switch, breaker, both named nets' wires).
 fn unnamed_incoming(doc: &mut Document, first: &str) -> (SymbolId, SymbolId, [WireId; 2]) {
