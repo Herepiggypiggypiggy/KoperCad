@@ -1,0 +1,41 @@
+@title Learn home at interface scale 150%: add-on cards keep their words apart
+@area Learn
+@sizes 1366x768 1920x1080
+# Guard: at this scale a card is under 200 wide and the level tiles used to start above the page.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Larger interface
+wait 6
+key Enter
+wait 8
+key ctrl+k
+wait 4
+text Larger interface
+wait 6
+key Enter
+wait 8
+click_text Learn
+wait 20
+shot home-150
+check_layout
+click_text "More add-ons"
+wait 10
+shot second-row-150
+check_layout
+click_text "Conveyor and packaging: Not installed yet"
+wait 10
+expect "is not installed"
+answer_dialog qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+click_text "Install from file..."
+wait 10
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+key Escape
+wait 10
+expect "Conveyor and packaging: Course in preparation"
+shot preparing-150
+check_layout

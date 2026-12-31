@@ -163,18 +163,7 @@ pub(super) fn draw(
         }
     }
     for tr in &d.analog {
-        let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
-        if let Some(v) = tr.value_at(t0) {
-            w.push(t0, v);
-        }
-        for (&t, &v) in tr.t.iter().zip(&tr.v) {
-            if t > t0 && t < t1 {
-                w.push(t, v);
-            }
-        }
-        if let Some(v) = tr.value_at(t1) {
-            w.push(t1, v);
-        }
+        let w = tr.window(t0, t1);
         let w = w.decimate((plot_w as usize).max(16) * 2);
         let (mut lo_v, mut hi_v) = (w.min().unwrap_or(0.0), w.max().unwrap_or(1.0));
         // A trace that starts from nothing is read from zero.
@@ -192,7 +181,11 @@ pub(super) fn draw(
         painter.text(
             egui::pos2(plot_left - 8.0, y + 16.0),
             egui::Align2::RIGHT_TOP,
-            format!("peak {hi_v:.1} {}", tr.unit),
+            if w.t.is_empty() {
+                "no current".to_owned()
+            } else {
+                format!("peak {:.1} {}", w.max().unwrap_or(0.0), tr.unit)
+            },
             font.clone(),
             palette.text_tertiary,
         );

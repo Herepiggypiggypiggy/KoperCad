@@ -378,7 +378,13 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
                 state.tab = tab;
             }
         }
-        ui.add_space(16.0);
+        // The room left in this row after the tabs: a wrapped row reports its whole width.
+        if ui.available_size_before_wrap().x < 300.0 {
+            // Narrow pane: the box gets its own line, not one word beside the tabs.
+            ui.end_row();
+        } else {
+            ui.add_space(16.0);
+        }
         ui.label("Fault current at the supply");
         let mut k = state.supply_override.or(study.supply_ka).unwrap_or(0.0);
         let before = k;
@@ -467,74 +473,113 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
     // Taken out so the lists can change `state` while the data is read.
     let results = state.results.take();
     let data = results.as_ref().map(|r| &r.plot);
-    ui.horizontal_top(|ui| {
-        ui.vertical(|ui| {
-            ui.set_width(230.0);
-            novo_theme::widgets::section_label(ui, "DEVICES");
-            egui::ScrollArea::vertical()
-                .id_salt("protection_devices")
-                .max_height(ui.available_height() - 4.0)
-                .show(ui, |ui| {
-                    for (i, d) in study.devices.iter().enumerate() {
-                        let mut on = state.shown.contains(&d.id);
-                        ui.horizontal(|ui| {
-                            let swatch = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover()).0;
-                            ui.painter().rect_filled(swatch, 2.0, color_of(i));
-                            if ui.checkbox(&mut on, "").changed() {
-                                if on {
-                                    state.shown.insert(d.id);
-                                } else {
-                                    state.shown.remove(&d.id);
-                                }
-                            }
-                            let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
-                            if !d.assumed.is_empty() {
-                                r.on_hover_text(d.assumed.join("\n"));
-                                ui.weak("(estimate)");
-                            }
-                            if let Some(status) = data.and_then(|p| p.status_of(i)) {
-                                ui.colored_label(status_color(status), status_word(status));
-                            }
-                        });
+    // Beside the chart the list takes 230 px. In a docked pane that leaves the
+    // chart a strip about 100 px wide, so there the list goes under it.
+    let narrow = ui.available_width() < 560.0;
+    // For the QA scene dump: the worst verdict among the devices that are drawn.
+    let worst = data.map(|d| {
+        study
+            .devices
+            .iter()
+            .enumerate()
+            .filter(|(_, dev)| state.shown.contains(&dev.id))
+            .filter_map(|(i, _)| d.status_of(i))
+            .max_by_key(|s| match s {
+                plot::Status::Pass => 0,
+                plot::Status::Warning => 1,
+                plot::Status::Fail => 2,
+            })
+    });
+    if let Some(w) = worst {
+        let word = w.map_or("none", status_word);
+        ui.data_mut(|d| {
+            d.insert_temp(
+                egui::Id::new("protection_verdict"),
+                format!("protection verdict {word}"),
+            );
+        });
+    }
+    let rows = |ui: &mut egui::Ui, state: &mut ProtectionState| {
+        for (i, d) in study.devices.iter().enumerate() {
+            let mut on = state.shown.contains(&d.id);
+            ui.horizontal(|ui| {
+                let swatch = ui
+                    .allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover())
+                    .0;
+                ui.painter().rect_filled(swatch, 2.0, color_of(i));
+                if ui.checkbox(&mut on, "").changed() {
+                    if on {
+                        state.shown.insert(d.id);
+                    } else {
+                        state.shown.remove(&d.id);
                     }
-                    if let Some(data) = data
-                        && (!data.cables.is_empty() || !data.motors.is_empty())
-                    {
-                        ui.add_space(8.0);
-                        ui.horizontal(|ui| {
-                            novo_theme::widgets::section_label(ui, "ALSO DRAW");
-                            novo_theme::widgets::help_mark(ui, &CoordinationPlot::basis().join("\n\n"));
-                        });
-                        ui.checkbox(&mut state.show_cables, "Cable damage curves");
-                        ui.checkbox(&mut state.show_motors, "Motor starts");
-                        ui.add_space(8.0);
-                        ui.horizontal(|ui| {
+                }
+                let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
+                if !d.assumed.is_empty() {
+                    r.on_hover_text(d.assumed.join("\n"));
+                    ui.weak("(estimate)");
+                }
+                if let Some(status) = data.and_then(|p| p.status_of(i)) {
+                    ui.colored_label(status_color(status), status_word(status));
+                }
+            });
+        }
+        if let Some(data) = data
+            && (!data.cables.is_empty() || !data.motors.is_empty())
+        {
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                novo_theme::widgets::section_label(ui, "ALSO DRAW");
+                novo_theme::widgets::help_mark(ui, &CoordinationPlot::basis().join("\n\n"));
+            });
+            ui.checkbox(&mut state.show_cables, "Cable damage curves");
+            ui.checkbox(&mut state.show_motors, "Motor starts");
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
                             novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR");
                             novo_theme::widgets::help_mark(
                                 ui,
                                 "Band limits, not maker curves. Not a protection design or a safety function. Cable time: heating formula on the section in the diagram.",
                             );
                         });
-                        ui.weak("Estimate from typical values");
-                        for c in &data.checks {
-                            let Some(d) = study.devices.get(c.device) else {
-                                continue;
-                            };
-                            if !state.shown.contains(&d.id) {
-                                continue;
-                            }
-                            ui.horizontal_wrapped(|ui| {
-                                ui.colored_label(status_color(c.status), status_word(c.status));
-                                ui.label(format!("{} \u{2192} {}", d.tag, c.subject))
-                                    .on_hover_text(&c.text);
-                            });
-                        }
-                    }
-                    ui.add_space(6.0);
-                    ui.weak("* assumed, hover");
+            ui.weak("Estimate from typical values");
+            for c in &data.checks {
+                let Some(d) = study.devices.get(c.device) else {
+                    continue;
+                };
+                if !state.shown.contains(&d.id) {
+                    continue;
+                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(status_color(c.status), status_word(c.status));
+                    ui.label(format!("{} \u{2192} {}", d.tag, c.subject))
+                        .on_hover_text(&c.text);
                 });
-        });
-        ui.separator();
+            }
+        }
+        ui.add_space(6.0);
+        ui.weak("* assumed, hover");
+    };
+    // `Some(height)`: the list scrolls inside that height (wide windows). `None`: it is drawn
+    // whole and the pane scrolls (the narrow stack), so the verdict lines are never hidden in a
+    // second scroll area.
+    let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: Option<f32>| {
+        novo_theme::widgets::section_label(ui, "DEVICES");
+        let shown = match list_height {
+            Some(h) => {
+                egui::ScrollArea::vertical()
+                    .id_salt("protection_devices")
+                    .max_height(h)
+                    .show(ui, |ui| rows(ui, state))
+                    .inner_rect
+            }
+            None => ui.scope(|ui| rows(ui, state)).response.rect,
+        };
+        #[cfg(test)]
+        ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_list_rect"), shown));
+        let _ = shown;
+    };
+    let chart = |ui: &mut egui::Ui, state: &mut ProtectionState, label: &'static str| {
         let ik_a = study.supply_ka.map(|k| k * 1000.0);
         let series: Vec<(&ProjectDevice, Color32)> = study
             .devices
@@ -577,8 +622,30 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                 },
             },
         );
-        plot(ui, &series, &overlay, ik_a);
-    });
+        plot(ui, &series, &overlay, ik_a, label);
+    };
+    if narrow {
+        // The chart first and its full height: in a short pane (under a lesson card) the list
+        // below it is what scrolls out of view, not the curves. The list has no scroll area of
+        // its own here: the pane scrolls, so the verdict lines under it can be reached.
+        let chart_height = (ui.available_height() - 190.0).max(190.0);
+        let width = ui.available_width();
+        ui.allocate_ui(egui::vec2(width, chart_height), |ui| {
+            chart(ui, state, "Trip curve chart, above the device list");
+        });
+        ui.separator();
+        list(ui, state, None);
+    } else {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(230.0);
+                let h = ui.available_height() - 4.0;
+                list(ui, state, Some(h));
+            });
+            ui.separator();
+            chart(ui, state, "Trip curve chart, beside the device list");
+        });
+    }
     state.results = results;
 }
 
@@ -638,6 +705,7 @@ fn plot(
     series: &[(&ProjectDevice, Color32)],
     overlay: &Overlay<'_>,
     ik_a: Option<f64>,
+    layout: &'static str,
 ) {
     let size = Vec2::new(
         ui.available_width().max(200.0),
@@ -645,11 +713,22 @@ fn plot(
         ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    // For the QA scene dump: is the whole chart inside the part of the pane that is in view?
+    let place = if ui.clip_rect().contains_rect(outer) {
+        "protection chart inside pane"
+    } else {
+        "protection chart cut by pane"
+    };
+    ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_chart_place"), place.to_owned()));
+    // Says which layout drew the chart: a screen reader hears it, and the scenarios tell the
+    // narrow layout from the wide one by it.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Other, true, layout));
     let painter = ui.painter_at(outer);
     painter.rect_filled(outer, 4.0, crate::theme::ui_palette().sunken);
     let area = Rect::from_min_max(
         Pos2::new(outer.left() + 58.0, outer.top() + 12.0),
-        Pos2::new(outer.right() - 14.0, outer.bottom() - 26.0),
+        // Room for half of the last current label ("10.0 kA") beside the plot's edge.
+        Pos2::new(outer.right() - 30.0, outer.bottom() - 26.0),
     );
     // Axis ranges in decades.
     let lowest = series
@@ -735,6 +814,24 @@ fn plot(
         );
     }
     let plot_painter = painter.with_clip_rect(area);
+    // Labels written inside the plot stay inside it, and one that would land on another
+    // moves down a line: the cable and motor labels met in the same spot and were cut.
+    let placed: std::cell::RefCell<Vec<Rect>> = std::cell::RefCell::new(Vec::new());
+    let label_in_plot = |pos: Pos2, anchor: egui::Align2, text: String, color: Color32| {
+        let galley = painter.layout_no_wrap(text, font.clone(), color);
+        let size = galley.size();
+        let mut rect = anchor.anchor_size(pos, size);
+        rect = rect.translate(Vec2::new((area.right() - 2.0 - rect.right()).min(0.0), 0.0));
+        for _ in 0..8 {
+            if placed.borrow().iter().any(|r| r.intersects(rect)) {
+                rect = rect.translate(Vec2::new(0.0, size.y + 1.0));
+            } else {
+                break;
+            }
+        }
+        placed.borrow_mut().push(rect);
+        plot_painter.galley(rect.min, galley, color);
+    };
     let (lo_a, hi_a) = (10f64.powi(x0), 10f64.powi(x1));
     let n = 360;
     for (d, color) in series {
@@ -786,7 +883,8 @@ fn plot(
         }
     }
     // Cable damage: dashed, in the colour of the device that protects it.
-    for (n, (cable, color)) in overlay.cables.iter().enumerate() {
+    // Last first: the first device's line lies on top where two cables are the same.
+    for (n, (cable, color)) in overlay.cables.iter().enumerate().rev() {
         let (from, to) = cable.range_a();
         let (from, to) = (from.max(lo_a), to.min(hi_a));
         if to <= from {
@@ -801,14 +899,13 @@ fn plot(
         for shape in egui::Shape::dashed_line(&points, Stroke::new(1.8, *color), 7.0, 4.0) {
             plot_painter.add(shape);
         }
-        plot_painter.text(
+        label_in_plot(
             Pos2::new(points[0].x + 4.0, points[0].y - 3.0 - 13.0 * n as f32),
             egui::Align2::LEFT_BOTTOM,
             format!(
                 "cable {} mm\u{b2}, heating formula",
                 trim(cable.section_mm2)
             ),
-            font.clone(),
             *color,
         );
     }
@@ -823,7 +920,7 @@ fn plot(
         for p in &points {
             plot_painter.circle_filled(*p, 2.5, *color);
         }
-        plot_painter.text(
+        label_in_plot(
             Pos2::new(points[1].x + 5.0, points[1].y),
             egui::Align2::LEFT_CENTER,
             format!(
@@ -835,7 +932,6 @@ fn plot(
                     ""
                 }
             ),
-            font.clone(),
             *color,
         );
     }
