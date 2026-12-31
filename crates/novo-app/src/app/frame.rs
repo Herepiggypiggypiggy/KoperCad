@@ -24,6 +24,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         self.keep_typed_values(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
+        self.learn_shortcut(&ctx);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
         self.fix_current_page();
@@ -497,6 +498,8 @@ impl NovoApp {
         self.issue_revision_dialog(&ctx);
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);
+        self.revision_history_window(&ctx);
+        self.backups_window(&ctx);
         self.compare_window(&ctx);
         self.aml_import_dialog(&ctx);
         self.eplan_import_dialog(&ctx);
@@ -785,7 +788,14 @@ impl NovoApp {
                 } else {
                     ""
                 };
-                format!("{name}{ro}{} - {APP_NAME}", self.standard_suffix())
+                // A copy carries the project's name, so say which file this is.
+                let copy = self
+                    .project_path
+                    .as_deref()
+                    .and_then(|p| p.file_stem()?.to_str())
+                    .filter(|s| s.contains(" (backup "))
+                    .map_or("", |_| " (backup copy)");
+                format!("{name}{copy}{ro}{} - {APP_NAME}", self.standard_suffix())
             }
             None => APP_NAME.to_owned(),
         };
@@ -1010,6 +1020,12 @@ impl NovoApp {
             return;
         }
         if self.quitting || !ctx.input(|i| i.viewport().close_requested()) {
+            return;
+        }
+        // Edited recipes are asked about first; the project's own question waits for the next
+        // press, so that two windows never ask at once.
+        if self.ask_about_recipes_before_closing() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             return;
         }
         if let Some(id) = box_typed_in(ctx) {

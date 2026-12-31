@@ -121,19 +121,23 @@ begin
   Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
 end;
 
-{ True when the installed file cannot be renamed, which is what a running copy looks like to
-  Windows. The rename is undone at once. }
+{ True when the installed file cannot be opened for writing with no one else holding it, which is
+  what a running copy looks like to Windows. (A running exe can still be renamed, so a rename says
+  nothing about it.) Nothing is written. }
 function FileIsLocked(Name: String): Boolean;
 var
   Path: String;
+  Stream: TFileStream;
 begin
   Path := ExpandConstant('{app}\') + Name;
   Result := False;
   if FileExists(Path) then
-    if RenameFile(Path, Path + '.lockcheck') then
-      RenameFile(Path + '.lockcheck', Path)
-    else
+    try
+      Stream := TFileStream.Create(Path, fmOpenReadWrite or fmShareExclusive);
+      Stream.Free;
+    except
       Result := True;
+    end;
 end;
 
 { KoperCAD or the command-line tool (kopercad-cli.exe, started from a terminal or a script) is
@@ -141,6 +145,20 @@ end;
 function AppIsLocked: Boolean;
 begin
   Result := FileIsLocked('{#AppExe}') or FileIsLocked('kopercad-cli.exe');
+end;
+
+{ Windows can hold the exe a moment after its process has gone (seen in 1 of 90 updates on a hosted
+  runner), so give it up to ten seconds before calling it locked. }
+procedure WaitForRelease;
+var
+  Tries: Integer;
+begin
+  Tries := 0;
+  while AppIsLocked and (Tries < 20) do
+  begin
+    Sleep(500);
+    Tries := Tries + 1;
+  end;
 end;
 
 { Called after the automatic close step, always: that step can exit fine and still miss the
@@ -152,13 +170,16 @@ var
   Text, Why: String;
 begin
   Result := '';
+  WaitForRelease;
   if CloseWorked then
     Why := 'the installer could not close it'
   else
     Why := 'PowerShell is blocked by company policy, so the installer cannot close it';
   Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' + #13#10 + #13#10 +
     'Save your work and close KoperCAD yourself (File > Exit), and end kopercad-cli if you started it ' +
-    'in a terminal, then choose Retry. Cancel stops without changing anything.';
+    'in a terminal, then choose Retry. Cancel stops without changing anything.' + #13#10 + #13#10 +
+    'If neither is running, look whether kopercad.exe or kopercad-cli.exe in the program folder is ' +
+    'set to read-only.';
   while AppIsLocked do
   begin
     if Silent then
@@ -171,6 +192,8 @@ begin
       Result := 'Installation stopped: KoperCAD is still running. Close it and run the installer again.';
       Exit;
     end;
+    { Retry pressed straight after closing: wait for the exe again. }
+    WaitForRelease;
   end;
 end;
 
@@ -210,13 +233,14 @@ begin
   { usUninstall: the tool is still installed. }
   if (CurUninstallStep = usUninstall) and (not UninstallSilent) and HasUserData then
     if MsgBox('Also remove KoperCAD data from this PC?' + #13#10 + #13#10 +
-              'Removed: your settings and key bindings, parts catalog, ETIM model, macros, report designs, ' +
-              'custom devices, controller profiles, crane configurations, enclosure and cooling ' +
-              'lists, placing rules, pin templates, lesson progress, installed add-ons, the saved ' +
-              'AI key, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +
-              'Kept: your project files, recovery copies and unsaved projects, signing keys, your ' +
-              'parts library of 3D models and drawings, your own fonts, lessons and cogs, your ' +
-              'list of trusted publishers and suppliers, and every file KoperCAD did not make.' + #13#10 + #13#10 +
+              'Removed: your settings and key bindings, installed add-ons, the saved AI and TraceParts ' +
+              'keys, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +
+              'Kept: your project files, recovery copies and unsaved projects, and what you made: ' +
+              'your parts, macros, custom devices, report designs, controller profiles, crane ' +
+              'configurations, lists, placing rules, pin templates, ETIM model, lesson progress, fonts, ' +
+              'lessons and cogs. Also your signing keys, 3D models and drawings, the publishers, ' +
+              'suppliers and cogs you trust, and every file KoperCAD did not make.' + #13#10 + #13#10 +
+              'To delete what is kept, open %APPDATA%\KoperCAD and %LOCALAPPDATA%\KoperCAD.' + #13#10 + #13#10 +
               'The preselected button keeps everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
     begin
       Ran := Exec(ExpandConstant('{app}\kopercad-cli.exe'),

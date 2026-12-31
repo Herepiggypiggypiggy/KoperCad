@@ -1,8 +1,8 @@
-@title 3D Heat panel (2536): Run and the whole opened opening form are on screen together
+@title 3D Heat panel (2536): after Add, Run and the whole opened opening form are on screen together
 @area 3D
 @sizes 1366x768 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# Guard for the one heat panel (the added opening is selected, so its form opens under the verdict): Setup is a section of the Heat panel (on main the openings sit in a separate Vents and fans window with its own Undo), and the Run button, the verdict and the opened form of an opening all show at once.
+# Guard for the one heat panel (the added opening is selected, so its form opens at the top of the column, above the verdict): Setup is a section of the Heat panel (on main the openings sit in a separate Vents and fans window with its own Undo), and the Run button and the opened form of the new opening show at once (the verdict stays above and is not in view).
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
 click_text 3D #1

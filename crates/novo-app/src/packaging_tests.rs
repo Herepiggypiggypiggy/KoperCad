@@ -254,6 +254,10 @@ fn the_old_file_type_is_removed_only_with_the_new_one_and_the_lock_check_always_
     let text = script();
     assert!(text.contains("while AppIsLocked do"));
     assert!(text.contains("FileIsLocked('kopercad-cli.exe')"));
+    // A file still held just after the close is waited for, and a running exe, which Windows
+    // lets anyone rename, is still found.
+    assert!(text.contains("while AppIsLocked and (Tries < 20) do"));
+    assert!(text.contains("fmOpenReadWrite or fmShareExclusive"));
     assert!(!text.contains("if CloseWorked then\n    Exit;"));
 }
 

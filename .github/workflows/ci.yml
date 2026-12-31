@@ -5,17 +5,17 @@ name: CI
 #   and only the Rust tests the pull request itself adds or changes (scripts/ci/own-tests.py), plus the lesson
 #   lint when a lesson changed.
 # - A MERGE to main runs nothing.
-# - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: lint, the whole workspace on
-#   Linux, Windows clippy and tests, the novo-cfd shards, the add-on jobs. A red nightly opens an issue (job
-#   "tracker row"). Performance is perf.yml, also nightly.
+# - The NIGHTLY run (started by hand at 21:05 UTC, scripts/ci/nightly.sh; also "Run workflow" on any branch) runs
+#   everything: lint, the whole workspace on Linux, Windows clippy and tests, the novo-cfd shards, the add-on jobs.
+#   A red nightly opens an issue (job "tracker row"). Performance is perf.yml, also nightly.
 # - Label `full-ci` on a pull request runs the nightly set on its branch (full-ci.yml starts this workflow by hand).
-# The nightly run is skipped when main has not moved since the last green NIGHTLY run.
+# The schedule at 22:00 UTC is the fallback: it skips itself when the night's run was started, or main has not moved.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
   schedule:
-    - cron: "17 2 * * *"
+    - cron: "0 22 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -43,6 +43,8 @@ jobs:
   # trivial mistake does not wait for the test shards.
   lint:
     name: lint
+    needs: gate
+    if: "!cancelled() && (needs.gate.result == 'skipped' || needs.gate.outputs.run == 'true')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -105,8 +107,8 @@ jobs:
         shell: bash
         run: python3 -I scripts/ci/own-tests.py HEAD^1 HEAD | tee -a "$GITHUB_OUTPUT"
       - if: steps.own.outputs.pkgs != ''
-        name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+        name: Free disk space (in the background)
+        run: nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost > /dev/null 2>&1 &
       - if: steps.own.outputs.pkgs != '' || steps.own.outputs.lessons == 'true'
         uses: dtolnay/rust-toolchain@stable
       - if: steps.own.outputs.pkgs != '' || steps.own.outputs.lessons == 'true'
@@ -129,6 +131,7 @@ jobs:
           FEATURES: ${{ steps.own.outputs.features }}
           NOTRUN: ${{ steps.own.outputs.notrun }}
         run: |
+          while pgrep -x rm > /dev/null; do sleep 2; done
           [ -z "$NOTRUN" ] || echo "::warning::changed but not run here (ignored, another system or the Python bindings): $NOTRUN"
           cargo nextest run --no-tests=pass $PKGS $FEATURES --no-fail-fast --color never -E "$FILTER" 2>&1 | tee "$RUNNER_TEMP/own-tests.log"
           python3 -I scripts/ci/own-tests.py --check "$RUNNER_TEMP/own-tests.log" "$WANTED"
@@ -182,7 +185,7 @@ jobs:
   # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
   # 1 to 5 minutes each) and the last shard runs every other test, so a new test binary is
   # always in exactly one shard. (A round-robin cut by test put four of them in one shard.)
-  # Skipped on pull requests that cannot affect novo-cfd.
+  # Nightly and manual runs.
   test-cfd:
     name: test (cfd ${{ matrix.name }})
     needs: gate
@@ -387,18 +390,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read
     outputs:
       run: ${{ steps.gate.outputs.run }}
     steps:
+      - uses: actions/checkout@v4
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           run=true
           if [ "${{ github.event_name }}" = schedule ]; then
-            last=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" \
-              --jq '.workflow_runs[0].head_sha // ""')
+            # the schedule is the fallback: skip when tonight's run was started by hand, or nothing has moved
+            if [ "$(scripts/ci/nightly.sh tonight ci.yml)" = run=false ]; then run=false; fi
+            last=$(scripts/ci/nightly.sh previous ci.yml success) || last=""
             if [ "$last" = "${{ github.sha }}" ]; then
               run=false
               echo "main has not moved since the last green CI run (${last:0:7})." >> "$GITHUB_STEP_SUMMARY"

@@ -11,6 +11,8 @@ use super::translator::Translator;
 /// and counted as missing.
 pub const FIXED_SECTION_TITLES: &[&str] = &[
     "My reports",
+    "CPU and interface modules",
+    "Channel symbols without a PLC card (no address yet)",
     "Title page",
     "Revisions",
     "Structure overview",
@@ -67,6 +69,7 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "{tag}  Cable entry schedule",
     "{tag}  Spare capacity",
     "{tag}  Enclosure order sheet",
+    "PLC station {station}",
 ];
 
 fn matches_pattern(pattern: &str, text: &str) -> bool {
@@ -144,6 +147,8 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Minor",
     "Major",
     "Blocking",
+    "safety",
+    "slot shared",
     "Open",
     "Fixed",
     "Verified",
