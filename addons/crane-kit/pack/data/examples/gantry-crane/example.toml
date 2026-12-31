@@ -461,13 +461,13 @@ title = "Rail clamps and cable reel"
 structure = "=GNT+CAB"
 
 [[page]]
-name = "10"
-title = "Control on: nothing starts again by itself"
+name = "9"
+title = "Drive safe torque off"
 structure = "=GNT+CAB"
 
 [[page]]
-name = "9"
-title = "Drive safe torque off"
+name = "10"
+title = "Control on: nothing starts again by itself"
 structure = "=GNT+CAB"
 
 [[strip]]

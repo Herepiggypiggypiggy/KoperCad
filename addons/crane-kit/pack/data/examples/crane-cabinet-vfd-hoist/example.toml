@@ -155,13 +155,13 @@ title = "Drive commands: hoist and travel"
 structure = "=CRN+CAB"
 
 [[page]]
-name = "8"
-title = "Control on: nothing starts again by itself"
+name = "7"
+title = "Drive safe torque off"
 structure = "=CRN+CAB"
 
 [[page]]
-name = "7"
-title = "Drive safe torque off"
+name = "8"
+title = "Control on: nothing starts again by itself"
 structure = "=CRN+CAB"
 
 [[strip]]

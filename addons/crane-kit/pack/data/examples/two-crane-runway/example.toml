@@ -460,16 +460,6 @@ title = "Crane 2: Anti-collision, backward stops"
 structure = "=CRN+CAB2"
 
 [[page]]
-name = "17"
-title = "Crane 1: Control on: nothing starts again by itself"
-structure = "=CRN+CAB1"
-
-[[page]]
-name = "18"
-title = "Crane 2: Control on: nothing starts again by itself"
-structure = "=CRN+CAB2"
-
-[[page]]
 name = "15"
 title = "Crane 1: Drive safe torque off"
 structure = "=CRN+CAB1"
@@ -477,6 +467,16 @@ structure = "=CRN+CAB1"
 [[page]]
 name = "16"
 title = "Crane 2: Drive safe torque off"
+structure = "=CRN+CAB2"
+
+[[page]]
+name = "17"
+title = "Crane 1: Control on: nothing starts again by itself"
+structure = "=CRN+CAB1"
+
+[[page]]
+name = "18"
+title = "Crane 2: Control on: nothing starts again by itself"
 structure = "=CRN+CAB2"
 
 [[strip]]

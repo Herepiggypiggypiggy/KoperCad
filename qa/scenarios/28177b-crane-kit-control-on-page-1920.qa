@@ -1,0 +1,30 @@
+@title Crane kit: the Control on page of the jib crane, with the breakers' make contacts in the chain
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Page 7 of the jib crane example: -Q11, -Q12, -Q21, -Q23 and the phase monitor stand as make contacts in
+# front of the Control on relay.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 4
+text Open example: jib crane
+wait 6
+key Enter
+wait 60
+key PageDown
+wait 8
+key PageDown
+wait 8
+key PageDown
+wait 8
+key PageDown
+wait 8
+key PageDown
+wait 8
+key PageDown
+wait 8
+expect "Control on"
+shot control-on-page
+check_layout
