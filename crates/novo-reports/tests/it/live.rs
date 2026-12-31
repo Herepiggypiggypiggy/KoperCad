@@ -41,6 +41,7 @@ fn edits_regenerate_only_affected_reports() {
             "cableschedule",
             "cutlist",
             "distribution",
+            "enclosure",
             "entries",
             "io",
             "labels",
@@ -85,6 +86,8 @@ fn edits_regenerate_only_affected_reports() {
             "cutlist",
             "devices",
             "distribution",
+            "enclosure",
+            "entries",
             "front",
             "io",
             "labels",
@@ -92,10 +95,12 @@ fn edits_regenerate_only_affected_reports() {
             "progress",
             "queries",
             "singleline",
+            "spare",
             "terminals",
             "toc",
+            "weight",
             "wirecut",
-            "wires"
+            "wires",
         ]
     );
     assert!(reports.is_current(doc.project(), "bom"));

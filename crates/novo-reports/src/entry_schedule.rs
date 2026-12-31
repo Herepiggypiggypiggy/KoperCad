@@ -40,17 +40,7 @@ impl Report for EntrySchedule {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use novo_core::EntityKind::*;
-        Dependencies::on(&[
-            Device,
-            Part,
-            Structure,
-            Wire,
-            Terminal,
-            Cable,
-            Potential,
-            CabinetPlacement,
-        ])
+        Dependencies::wire_list_inputs()
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {

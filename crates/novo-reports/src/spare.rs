@@ -36,19 +36,7 @@ impl Report for SpareCapacity {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use novo_core::EntityKind::*;
-        Dependencies::on(&[
-            Device,
-            Part,
-            Structure,
-            Rail,
-            Wire,
-            Terminal,
-            Cable,
-            Potential,
-            Symbol,
-            CabinetPlacement,
-        ])
+        Dependencies::wire_list_inputs()
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {

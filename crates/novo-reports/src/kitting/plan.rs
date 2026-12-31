@@ -108,7 +108,8 @@ impl PickLine {
     /// What names this line in the project's picked list. The quantity is part of it, so a line
     /// whose quantity changes has to be picked again.
     pub fn key(&self) -> String {
-        format!(
+        // Ticks are stored one to a line, so a line end in a name would break its key.
+        let key = format!(
             "{}|{}|{} {}|{}|{}",
             self.phase.key(),
             self.item,
@@ -116,7 +117,8 @@ impl PickLine {
             self.unit,
             self.from,
             self.for_
-        )
+        );
+        key.replace(['\r', '\n'], " ")
     }
 }
 

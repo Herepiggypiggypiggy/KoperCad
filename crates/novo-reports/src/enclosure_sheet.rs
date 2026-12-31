@@ -46,8 +46,7 @@ impl Report for EnclosureSheet {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use novo_core::EntityKind::*;
-        Dependencies::on(&[Device, Structure, Rail])
+        Dependencies::wire_list_inputs()
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
@@ -181,7 +180,15 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         let size = size_line(e);
         match &e.plate {
             Some(name) => *on_plates.entry((name.clone(), size)).or_default() += 1,
-            None => *holes.entry((e.side.key(), size)).or_default() += 1,
+            None => {
+                // "floor" and "bottom" are one wall, and so are "roof" and "top": one row.
+                let wall = match e.side.key() {
+                    "floor" => "bottom",
+                    "top" => "roof",
+                    other => other,
+                };
+                *holes.entry((wall, size)).or_default() += 1;
+            }
         }
     }
     for ((wall, size), n) in holes {
