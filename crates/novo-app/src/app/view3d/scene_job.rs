@@ -39,6 +39,7 @@ pub(super) struct Key {
     pub(super) revision: u64,
     pub(super) layers: Layers,
     pub(super) assembly: Option<usize>,
+    pub(super) explode: bool,
     pub(super) wire_it: Option<usize>,
     pub(super) hidden: BTreeSet<ItemId>,
     pub(super) duct_fill: bool,

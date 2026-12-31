@@ -89,6 +89,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["bouwvolgorde", "montagevolgorde", "stappen"],
     ),
     nl(
+        "view.3d_explode",
+        &["kast uit elkaar halen in 3d"],
+        &["uit elkaar", "explosietekening", "exploded"],
+    ),
+    nl(
         "view.3d_wire_it",
         &["bedrading stap voor stap in 3d"],
         &["bedrading", "draden trekken", "draadvolgorde"],

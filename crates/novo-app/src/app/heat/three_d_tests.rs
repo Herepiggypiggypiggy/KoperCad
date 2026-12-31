@@ -10,7 +10,7 @@ use novo_view3d::{Item, ItemId, ItemKind, Overlay, OverlayMesh, PlateFrame, Pose
 
 use crate::app::heat::three_d::{
     Flow, Heat3d, Place, flow, overlays, range_for, shell_mesh, slice_mesh, stream_lines,
-    surface_meshes, tint_devices, tracers,
+    surface_meshes, tint_devices, tint_shown, tracers,
 };
 
 /// 100 x 80 x 60 mm; `T = 20 + x / 10` (20 to 30 C); a wind of 1 m/s along
@@ -357,6 +357,15 @@ fn devices_are_coloured_by_the_air_in_front_of_them() {
     assert!(a.is_some() && b.is_some() && a != b, "{a:?} {b:?}");
     // The original is untouched.
     assert!(scene.items.iter().all(|i| i.tint.is_none()));
+
+    // Drawn pulled apart, every device keeps the colour of the place it sits at.
+    let mut apart = scene.clone();
+    for item in &mut apart.items {
+        item.pose.translation.z += 200.0;
+    }
+    let shown = tint_shown(Some(&scene), &apart, &snapshot(), 20.0, place, None, 7);
+    assert_eq!((shown.items[0].tint, shown.items[1].tint), (a, b));
+    assert_eq!(shown.items[0].pose, apart.items[0].pose);
 }
 
 #[test]

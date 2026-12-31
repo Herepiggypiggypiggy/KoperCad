@@ -529,6 +529,7 @@ impl NovoApp {
         self.wb.live = Default::default();
         // The build order belongs to the cabinet it was opened on.
         self.view3d.controls.assembly = None;
+        self.view3d.controls.explode = None;
         self.view3d.controls.wire_it = None;
         self.view3d.wire_it = Default::default();
         // Turns of maker models belong to the project they were made in.

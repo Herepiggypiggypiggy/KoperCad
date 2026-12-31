@@ -196,6 +196,10 @@ pub(crate) struct View3dMode {
     built_layers: Layers,
     /// The build order position the scene was built with, and its steps.
     built_assembly: Option<usize>,
+    built_explode: Option<f32>,
+    /// The scene put together, kept while the shown one is pulled apart: heat colours and
+    /// the PDF pictures are of the cabinet as it is built.
+    pub(in crate::app) home: Option<Arc<Scene>>,
     /// The Wire-it position the scene was built with.
     built_wire_it: Option<usize>,
     /// Wire-it: the plan, the ticks waiting to be applied and the lit path.
@@ -342,6 +346,8 @@ impl Default for View3dMode {
             heat_scene: None,
             built_layers: Layers::default(),
             built_assembly: None,
+            built_explode: None,
+            home: None,
             built_wire_it: None,
             wire_it: Default::default(),
             strip_fitted: false,
@@ -579,11 +585,23 @@ impl NovoApp {
                 (*at).min(plan.steps.len().saturating_sub(1))
             };
         }
+        // Measuring and placing work on the cabinet as built: switching Pulled apart on
+        // ends them, and starting one of them puts the cabinet together.
+        if mode.controls.explode.is_some() {
+            if mode.built_explode.is_none() {
+                mode.measure.clear();
+                mode.measure.on = false;
+                mode.place.armed = None;
+            } else if mode.measure.on || mode.place.armed.is_some() {
+                mode.controls.explode = None;
+            }
+        }
         mode.models.collect(&mut mode.library);
         let stale = mode.built_models != mode.models.revision
             || !matches!(&mode.built, Some((s, r, _)) if *s == id && *r == revision)
             || mode.built_layers != layers
             || mode.built_assembly != mode.controls.assembly
+            || mode.built_explode != mode.controls.explode
             || mode.built_wire_it != mode.controls.wire_it
             || mode.built_hidden != mode.controls.hidden
             || mode.built_duct_fill != mode.controls.duct_fill
@@ -593,6 +611,7 @@ impl NovoApp {
             revision,
             layers,
             assembly: mode.controls.assembly,
+            explode: mode.controls.explode.is_some(),
             wire_it: mode.controls.wire_it,
             hidden: mode.controls.hidden.clone(),
             duct_fill: mode.controls.duct_fill,
@@ -644,7 +663,8 @@ impl NovoApp {
                 layers_wires: layers.wires,
                 want_fill: mode.controls.duct_fill && !want_lineup,
                 lineup: want_lineup,
-                with_steps: mode.controls.assembly.is_some(),
+                // Pulled apart staggers the parts in build order too.
+                with_steps: mode.controls.assembly.is_some() || mode.controls.explode.is_some(),
                 cached_wires,
                 cached_fills,
                 wire_it_wires,
@@ -742,6 +762,12 @@ impl NovoApp {
                     let at = at.min(mode.assembly_steps.len());
                     shown = novo_view3d::assembly::at(&mode.assembly_steps, at, shown);
                 }
+                // Pulled apart: the layers stand out in build order (picture only).
+                mode.home = None;
+                if let Some(spread) = mode.controls.explode {
+                    mode.home = Some(Arc::new(shown.clone()));
+                    shown = novo_view3d::explode::exploded(&mode.assembly_steps, shown, spread);
+                }
                 if let Some((_, _, old)) = &mode.built {
                     let mut current = Scene::clone(old);
                     novo_view3d::build::refresh(&mut current, shown);
@@ -752,6 +778,11 @@ impl NovoApp {
                 mode.built = Some((id, revision, Arc::new(shown)));
                 mode.built_layers = layers;
                 mode.built_assembly = mode.controls.assembly;
+                // Pulled apart reaches further out than what was framed.
+                if mode.built_explode.is_none() && mode.controls.explode.is_some() {
+                    mode.pending = Some(Pending::FitScene);
+                }
+                mode.built_explode = mode.controls.explode;
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
                 mode.built_duct_fill = mode.controls.duct_fill;
@@ -1024,7 +1055,9 @@ impl NovoApp {
         }
         let mut pins_note = false;
         let pins_on = mode.controls.pins && !lineup;
-        let pins_key = (id, revision, scene.pose_revision, pins_on);
+        // Marks built on the scene are built again when its items or its hinges change.
+        let drawn = scene.revision << 32 | scene.pose_revision;
+        let pins_key = (id, revision, drawn, pins_on);
         if mode.pins_shown != Some(pins_key) {
             mode.pin_marks = if pins_on {
                 pins::overlays(project, scene)
@@ -1158,7 +1191,7 @@ impl NovoApp {
         let runs_key = (
             id,
             revision,
-            scene.pose_revision,
+            drawn,
             if want_runs {
                 mode.view.state.selection.clone()
             } else {
@@ -1167,12 +1200,20 @@ impl NovoApp {
         );
         if mode.runs_shown.as_ref() != Some(&runs_key) {
             mode.run_marks = match &mode.wire_facts {
-                Some((s, r, facts)) if want_runs && *s == id && *r == revision => runs::overlays(
-                    scene,
-                    facts,
-                    &mode.view.state.selection,
-                    runs::entry_draw(project, id),
-                ),
+                // A run is drawn where the wire is built, so not on a pulled-apart one.
+                Some((s, r, facts))
+                    if want_runs
+                        && mode.controls.explode.is_none()
+                        && *s == id
+                        && *r == revision =>
+                {
+                    runs::overlays(
+                        scene,
+                        facts,
+                        &mode.view.state.selection,
+                        runs::entry_draw(project, id),
+                    )
+                }
                 _ => Vec::new(),
             };
             // The glands stay drawn whatever the layers show: they are part of the cabinet.
@@ -1186,7 +1227,8 @@ impl NovoApp {
             .wire_it
             .zip(wire_plan.as_deref())
             .and_then(|(at, plan)| plan.steps.get(at).map(|s| (at, s)));
-        let lit_key = (id, revision, scene.pose_revision, lit.map(|(at, _)| at));
+        let lit = lit.filter(|_| mode.controls.explode.is_none());
+        let lit_key = (id, revision, drawn, lit.map(|(at, _)| at));
         if mode.wire_it.shown() != Some(&lit_key) {
             mode.wire_it.marks = match (lit, wire_plan.as_deref()) {
                 (Some((at, step)), Some(plan)) => {
@@ -1414,7 +1456,13 @@ impl NovoApp {
             .as_ref()
             .map(|sol| probe_marks(sol, &mode.probe))
             .unwrap_or_default();
-        if !animating && (heat_changed || ghost_changed || probe_changed) {
+        // The EMC marks stand at the built places, so they are away while pulled apart.
+        let apart = mode.controls.explode.is_some();
+        let was_apart = egui::Id::new("view3d_emc_apart");
+        let apart_changed = ui.data(|d| d.get_temp::<bool>(was_apart)) != Some(apart);
+        ui.data_mut(|d| d.insert_temp(was_apart, apart));
+        let emc_marks: &[novo_view3d::Overlay] = if apart { &[] } else { mode.emc.overlays() };
+        if !animating && (heat_changed || ghost_changed || probe_changed || apart_changed) {
             let mut all = mode.heat_base.clone();
             all.extend(mode.ground_marks.iter().cloned());
             all.extend(mode.surface_panes.iter().cloned());
@@ -1423,7 +1471,7 @@ impl NovoApp {
             all.extend(mode.run_marks.iter().cloned());
             all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
-            all.extend(mode.emc.overlays().iter().cloned());
+            all.extend(emc_marks.iter().cloned());
             all.extend(ghost.iter().cloned());
             all.extend(marker.clone());
             mode.view.set_overlays(all);
@@ -1437,7 +1485,7 @@ impl NovoApp {
             all.extend(mode.run_marks.iter().cloned());
             all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
-            all.extend(mode.emc.overlays().iter().cloned());
+            all.extend(emc_marks.iter().cloned());
             all.extend(ghost.iter().cloned());
             all.extend(marker);
             let [r, g, b, _] = crate::theme::ui_palette().info.to_srgba_unmultiplied();
@@ -1514,8 +1562,12 @@ impl NovoApp {
                     .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
             }
         }
-        mode.view.drag_items =
-            mode.controls.move_items && !lineup && !mode.measure.on && mode.place.armed.is_none();
+        // A dragged part would land beside the rail it is drawn in front of.
+        mode.view.drag_items = mode.controls.move_items
+            && mode.controls.explode.is_none()
+            && !lineup
+            && !mode.measure.on
+            && mode.place.armed.is_none();
         mode.view.state.display.shadows = mode.controls.shadows;
         // What the build order step adds is drawn in the soft "related" blue.
         mode.view.state.related = match (mode.controls.assembly, &mode.built) {
@@ -1893,7 +1945,8 @@ impl NovoApp {
                         plate_y: sol.plate[1],
                         frame: scene.frame,
                     };
-                    let tinted = crate::app::heat::three_d::tint_devices(
+                    let tinted = crate::app::heat::three_d::tint_shown(
+                        mode.home.as_deref(),
                         scene,
                         &sol.snapshot,
                         sol.ambient,
@@ -2023,6 +2076,7 @@ impl NovoApp {
             && let Some(pic) = mode.emc.picture().cloned()
         {
             if mode.emc.layers.spots
+                && mode.controls.explode.is_none()
                 && let Some(h) = super::emc::view::paint_badges(
                     ui,
                     &mode.view,
