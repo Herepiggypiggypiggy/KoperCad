@@ -38,6 +38,8 @@ pub(super) enum From {
     Routed,
     /// Nobody entered it and the plan has no route: not known.
     Unknown,
+    /// The site's mains comes in at this board: it has no feeder.
+    Mains,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -56,6 +58,12 @@ impl Feed {
         let length = match self.length_from {
             From::User => "entered",
             From::Routed => "routed on the site plan",
+            From::Mains => {
+                return format!(
+                    "{} kA at the main switchboard: the site's mains comes in here, so there is no feeder",
+                    self.supply_ka
+                );
+            }
             From::Unknown => {
                 return format!(
                     "{} kA at the main switchboard, feeder length not entered: judged as if the board stood next to it, {:.1} kA",
@@ -104,9 +112,13 @@ fn proposed_section(answers: &BTreeMap<String, String>) -> f64 {
 /// The feed of a board from the site's supply and the machine's answers. Cold conductor and the
 /// highest voltage factor: the largest current that can be expected. A single-phase board is
 /// judged by the same figure, which is on the safe side.
-pub(super) fn feed(site: &Site, answers: &BTreeMap<String, String>) -> Feed {
+pub(super) fn feed(site: &Site, inst: &Instance) -> Feed {
+    let answers = &inst.wizard;
     let supply_ka = site.supply.short_circuit_ka.value;
     let (length_m, length_from) = match (number(answers, LENGTH), number(answers, ROUTED)) {
+        // A length typed or routed here would count the supplier's cable twice: the site's
+        // figure is already the current at the main switchboard.
+        _ if inst.fed_by_mains => (0.0, From::Mains),
         (Some(m), _) => (m, From::User),
         (None, Some(m)) => (m, From::Routed),
         // For breaking capacity the unfavourable side of an unknown length is no length.
@@ -116,7 +128,7 @@ pub(super) fn feed(site: &Site, answers: &BTreeMap<String, String>) -> Feed {
     let section_mm2 = entered.unwrap_or_else(|| proposed_section(answers));
     let ik_ka = Source::from_ik(supply_ka, site.supply.voltage_v.value)
         .zip(cable_impedance(section_mm2, length_m, 20.0))
-        .filter(|_| length_from != From::Unknown)
+        .filter(|_| !matches!(length_from, From::Unknown | From::Mains))
         .map_or(supply_ka, |(source, cable)| {
             ik3_max(&source, &[cable]) / 1000.0
         });
@@ -161,8 +173,8 @@ pub(super) fn undrawn(site: &Site, inst: &Instance) -> bool {
     if !is_board(inst) {
         return false;
     }
-    let f = feed(site, &inst.wizard);
-    f.length_from == From::Unknown && f.refused() && !drawn_before(site, inst)
+    let f = feed(site, inst);
+    matches!(f.length_from, From::Unknown | From::Mains) && f.refused() && !drawn_before(site, inst)
 }
 
 /// A drawing of this machine is in the project, as far as the site's marks say. It is never
@@ -180,13 +192,16 @@ pub(super) fn page_lines(site: &Site, inst: &Instance) -> Vec<String> {
     if !is_board(inst) {
         return Vec::new();
     }
-    let mut lines = vec![format!(
-        "Fault current: {}.",
-        feed(site, &inst.wizard).basis()
-    )];
+    let f = feed(site, inst);
+    let mut lines = vec![format!("Fault current: {}.", f.basis())];
     if undrawn(site, inst) {
+        let to_do = if f.length_from == From::Unknown {
+            "enter the feeder length. "
+        } else {
+            ""
+        };
         lines.push(format!(
-            "Circuits not drawn: enter the feeder length. Its breakers break {PLANNING_ICU_KA:.0} kA."
+            "Circuits not drawn: {to_do}Its breakers break {PLANNING_ICU_KA:.0} kA."
         ));
     }
     // The summary page draws these in one of two columns; a longer line leaves the sheet.
@@ -204,53 +219,73 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
         .values()
         .filter(|i| is_board(i))
         .filter_map(|i| {
-            let f = feed(&site, &i.wizard);
+            let f = feed(&site, i);
             if !f.refused() {
                 return None;
             }
             // Only an assumed supply figure can be replaced by the real one.
             let assumed = site.supply.short_circuit_ka.basis.is_assumed();
-            if undrawn(&site, i) {
-                let or_supply = if assumed {
-                    format!(" or your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}")
-                } else {
-                    String::new()
-                };
-                return Some(Finding {
-                    code: "SB-07",
-                    severity: Severity::Warning,
-                    message: format!(
-                        "{}: its circuits are not drawn. The feeder length is not entered, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. Enter the feeder length (select the board in step Design){or_supply}",
-                        i.name, f.ik_ka
-                    ),
-                    basis: "NEN 1010 434.5.1; nothing is assumed about the feeder",
-                });
-            }
-            if f.length_from == From::Unknown {
-                return Some(Finding {
-                    code: "SB-07",
-                    severity: Severity::Error,
-                    message: format!(
-                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and with no feeder length entered they could have to break {:.1} kA. Nothing is generated until you enter the feeder length (select the board in step Design)",
-                        i.name, f.ik_ka
-                    ),
-                    basis: "NEN 1010 434.5.1; nothing is assumed about the feeder",
-                });
-            }
+            let or_supply = if assumed {
+                format!(" or your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}")
+            } else {
+                String::new()
+            };
             let supply = if assumed {
                 format!("Put your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}.")
             } else {
                 "Its breakers are too weak for the supply you entered.".to_owned()
             };
+            let (severity, message, basis) = if undrawn(&site, i) {
+                let why = if f.length_from == From::Mains {
+                    format!(
+                        "The site's mains comes in here, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. {supply}",
+                        f.ik_ka
+                    )
+                } else {
+                    format!(
+                        "The feeder length is not entered, so its breakers would have to break {:.1} kA and the parts here break {PLANNING_ICU_KA:.0} kA. Enter the feeder length (select the board in step Design){or_supply}",
+                        f.ik_ka
+                    )
+                };
+                (
+                    Severity::Warning,
+                    format!("{}: its circuits are not drawn. {why}", i.name),
+                    "NEN 1010 434.5.1; nothing is assumed about the feeder",
+                )
+            } else if f.length_from == From::Unknown {
+                (
+                    Severity::Error,
+                    format!(
+                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and with no feeder length entered they could have to break {:.1} kA. Nothing is generated until you enter the feeder length (select the board in step Design){or_supply}",
+                        i.name, f.ik_ka
+                    ),
+                    "NEN 1010 434.5.1; nothing is assumed about the feeder",
+                )
+            } else if f.length_from == From::Mains {
+                (
+                    Severity::Error,
+                    format!(
+                        "{}: its drawing in the project has breakers that break {PLANNING_ICU_KA:.0} kA, and the site's mains comes in here with {:.1} kA. Nothing is generated while that is so. {supply} If the mains does not come in here, untick that on the board (step Design).",
+                        i.name, f.ik_ka
+                    ),
+                    "NEN 1010 434.5.1; the formulas of the project's short circuit check",
+                )
+            } else {
+                (
+                    Severity::Error,
+                    format!(
+                        "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board in step Design). Otherwise use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)",
+                        i.name,
+                        f.basis()
+                    ),
+                    "NEN 1010 434.5.1; the formulas of the project's short circuit check",
+                )
+            };
             Some(Finding {
                 code: "SB-07",
-                severity: Severity::Error,
-                message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board in step Design). Otherwise use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)",
-                    i.name,
-                    f.basis()
-                ),
-                basis: "NEN 1010 434.5.1; the formulas of the project's short circuit check",
+                severity,
+                message,
+                basis,
             })
         })
         .collect()
@@ -288,7 +323,7 @@ mod tests {
         for phases in ["1", "3"] {
             let (mut site, id) = board_site(phases);
             set(&mut site, id, LENGTH, "60");
-            let f = feed(&site, &site.instances[&id].wizard);
+            let f = feed(&site, &site.instances[&id]);
             assert_eq!(f.supply_ka, 20.0);
             let source = Source::from_ik(20.0, site.supply.voltage_v.value).unwrap();
             let cable = cable_impedance(f.section_mm2, 60.0, 20.0).unwrap();
@@ -324,7 +359,8 @@ mod tests {
             let wizard = super::super::machine::wizard(&site, &site.instances[&id]);
             assert!(super::super::machine::build(&wizard["generator"], &wizard).is_err());
         }
-        let f = feed(&site, &BTreeMap::new());
+        let (site, id) = board_site("3");
+        let f = feed(&site, &site.instances[&id]);
         assert_eq!((f.length_from, f.ik_ka), (From::Unknown, 20.0));
     }
 
@@ -343,7 +379,7 @@ mod tests {
                 found[0].message
             );
             assert!(found[0].message.contains("20.0 kA"), "{}", found[0].message);
-            let unknown = feed(&site, &site.instances[&id].wizard);
+            let unknown = feed(&site, &site.instances[&id]);
             assert_eq!(unknown.length_m, 0.0, "no length is assumed");
             assert!(undrawn(&site, &site.instances[&id]));
             let (want, _) = super::super::logic::desired(&site);
@@ -393,6 +429,32 @@ mod tests {
         assert!(message.contains("longer or thinner feeder"), "{message}");
     }
 
+    /// Where the mains comes in there is no feeder: a length is not asked for, and one that is
+    /// there anyway does not lower the figure.
+    #[test]
+    fn the_board_where_the_mains_comes_in_is_judged_at_the_supply() {
+        let (mut site, id) = board_site("3");
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(20.0);
+        site.instance_mut(id).unwrap().fed_by_mains = true;
+        set(&mut site, id, LENGTH, "60");
+        let f = feed(&site, &site.instances[&id]);
+        assert_eq!((f.length_from, f.ik_ka), (From::Mains, 20.0));
+        assert!(undrawn(&site, &site.instances[&id]));
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].severity, Severity::Warning);
+        let message = &found[0].message;
+        assert!(message.contains("mains comes in here"), "{message}");
+        assert!(!message.contains("feeder"), "{message}");
+        let page = page_lines(&site, &site.instances[&id]).join(" ");
+        assert!(page.contains("Circuits not drawn"), "{page}");
+        assert!(!page.contains("feeder length"), "{page}");
+
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
+        assert!(findings(&site, &PlanData::default()).is_empty());
+        assert!(!undrawn(&site, &site.instances[&id]));
+    }
+
     #[test]
     fn a_connection_on_the_plan_gives_the_length() {
         let (mut site, id) = board_site("3");
@@ -409,7 +471,7 @@ mod tests {
         )
         .unwrap();
         let fed = with_routed(&site, &PlanData::default());
-        let f = feed(&fed, &fed.instances[&id].wizard);
+        let f = feed(&fed, &fed.instances[&id]);
         assert_eq!(f.length_from, From::Routed);
         assert!(f.length_m > 15.0, "{}", f.length_m);
         assert!(f.basis().contains("routed on the site plan"));

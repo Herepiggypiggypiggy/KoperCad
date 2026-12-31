@@ -1,6 +1,7 @@
 //! Drawing and mouse handling of the Factory builder window.
 
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
+use novo_site::interface::Direction;
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
@@ -333,7 +334,8 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         count(pre.plc_signals, "signal")
                     ));
                 }
-                for what in &pre.redrawn {
+                // Not while an error holds Generate back: nothing is drawn again then.
+                for what in pre.redrawn.iter().filter(|_| win.errors() == 0) {
                     ui.label(format!(
                         "{what}: drawn again with the new answers (not changed by hand)."
                     ));
@@ -1142,8 +1144,17 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
                 .values()
                 .filter(|l| l.from == r || l.to == r)
                 .count();
+            // A stop signal goes from an output to an input, so say which this is.
+            let way = logic::signal_direction(&win.ratings, &i.snapshot.module_id, port).map_or(
+                "",
+                |d| match d {
+                    Direction::In => ", input",
+                    Direction::Out => ", output",
+                    Direction::Both => "",
+                },
+            );
             ui.label(format!(
-                "{} ({}) {}",
+                "{} ({}{way}) {}",
                 if port.label.is_empty() {
                     &port.id
                 } else {
@@ -1208,7 +1219,7 @@ fn board_fields(
         return false;
     };
     let p = ui_palette();
-    let feed = board_feed::feed(&fed, &inst.wizard);
+    let feed = board_feed::feed(&fed, inst);
     let mut length = feed.length_m;
     let mut section = feed.section_mm2;
     ui.label(egui::RichText::new("Fault current at this board").strong());
@@ -1220,6 +1231,10 @@ fn board_fields(
         },
         feed.basis(),
     );
+    // The board where the mains comes in has no feeder to describe.
+    if feed.length_from == board_feed::From::Mains {
+        return false;
+    }
     let mut set = None;
     egui::Grid::new("site_board_feed")
         .num_columns(2)

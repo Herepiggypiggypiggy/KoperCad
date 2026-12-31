@@ -2071,6 +2071,21 @@ fn two_safety_inputs_are_not_linked_to_each_other() {
     .unwrap_err();
     assert!(refused.contains("both inputs"), "{refused}");
     assert!(site.links.is_empty());
+    // A site saved before that refusal may hold such a link: Check names it.
+    let old = super::logic::link(
+        &mut site,
+        PortRef::new(stop, "trip"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap();
+    let found = super::logic::all_findings(&site, &Default::default(), &ratings);
+    assert!(
+        found
+            .iter()
+            .any(|f| f.code == "SB-02" && f.message.contains("both inputs")),
+        "{found:?}"
+    );
+    site.links.remove(&old);
     super::logic::link_by_hand(
         &mut site,
         &ratings,

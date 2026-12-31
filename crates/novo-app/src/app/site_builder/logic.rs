@@ -14,7 +14,7 @@ use novo_site::matcher::{Code, Verdict, connect};
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
-    Placement, PortKind, PortRef, Rect, Site,
+    Placement, PortKind, PortRef, PortSnapshot, Rect, Site,
 };
 use novo_site::plan::PlanData;
 use novo_site::report::{Ratings, ratings_of};
@@ -277,26 +277,39 @@ fn refuse_two_ends_alike(
     a: &PortRef,
     b: &PortRef,
 ) -> Result<(), String> {
+    match two_ends_alike(site, ratings, a, b) {
+        Some(both) => Err(format!("{both}: link an output to an input")),
+        None => Ok(()),
+    }
+}
+
+/// Which way a safety or interlock port of this machine goes; `None` for other ports and where
+/// the descriptor is not at hand.
+pub(in crate::app) fn signal_direction(
+    ratings: &Ratings,
+    module_id: &str,
+    port: &PortSnapshot,
+) -> Option<Direction> {
+    if !matches!(port.kind, PortKind::Safety | PortKind::Interlock) {
+        return None;
+    }
+    let d = ratings.get(module_id)?;
+    Some(d.ports.iter().find(|p| p.id.as_str() == port.id)?.direction)
+}
+
+fn two_ends_alike(site: &Site, ratings: &Ratings, a: &PortRef, b: &PortRef) -> Option<String> {
     let end = |r: &PortRef| {
         let (inst, port) = site.port(r).ok()?;
-        if !matches!(port.kind, PortKind::Safety | PortKind::Interlock) {
-            return None;
-        }
-        let d = ratings.get(&inst.snapshot.module_id)?;
-        let direction = d.ports.iter().find(|p| p.id.as_str() == port.id)?.direction;
+        let direction = signal_direction(ratings, &inst.snapshot.module_id, port)?;
         Some((format!("{} {}", inst.name, port.shown()), direction))
     };
-    let (Some((a, da)), Some((b, db))) = (end(a), end(b)) else {
-        return Ok(());
-    };
+    let ((a, da), (b, db)) = (end(a)?, end(b)?);
     let word = match (da, db) {
         (Direction::In, Direction::In) => "inputs",
         (Direction::Out, Direction::Out) => "outputs",
-        _ => return Ok(()),
+        _ => return None,
     };
-    Err(format!(
-        "{a} and {b} are both {word}: link an output to an input"
-    ))
+    Some(format!("{a} and {b} are both {word}"))
 }
 
 /// Removes a link, and with a stop link the machine's place under the stop function.
@@ -467,6 +480,15 @@ fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
         let (Ok((fi, fp)), Ok((ti, tp))) = (site.port(&l.from), site.port(&l.to)) else {
             continue;
         };
+        // A link made before two inputs or two outputs were refused is still in the site.
+        if let Some(both) = two_ends_alike(site, ratings, &l.from, &l.to) {
+            out.push(Finding {
+                code: "SB-02",
+                severity: novo_site::model::Severity::Warning,
+                message: format!("{both}: delete the link and link an output to an input"),
+                basis: "The directions of the two ports in the machine descriptions",
+            });
+        }
         if !matches!(
             fp.kind,
             PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut
