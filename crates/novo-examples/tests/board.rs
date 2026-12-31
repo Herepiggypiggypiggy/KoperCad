@@ -884,3 +884,58 @@ fn an_old_board_with_50_mm2_behind_a_big_main_fuse_is_flagged() {
         }
     }
 }
+
+/// An addition to a board drawn above 6 kA takes its breaker from the parts library too, for a
+/// circuit and for a charging point, and is refused when the library has no part for it (strict
+/// review of PR 4738): a 6 kA device must not be drawn on a board checked against 10 kA.
+#[test]
+fn circuits_added_to_a_10_ka_board_get_library_breakers_or_are_refused() {
+    use novo_examples::board::addition::plan_addition;
+    let rows = vec![
+        row("Lighting", "lighting", 600.0, 1, 20.0),
+        row("Sockets", "sockets", 2300.0, 1, 18.0),
+    ];
+    let mut inp = input(Phases::One, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.breaker_parts = chint_like_parts();
+    inp.short_circuit_ka = 10.0;
+    let added = row("Hall sockets", "sockets", 1200.0, 1, 12.0);
+    let add = plan_addition(&rows, &inp, std::slice::from_ref(&added), &[], 0).unwrap();
+    let c = &add.plan.circuits[add.first_new];
+    assert!(
+        c.breaker.as_ref().is_some_and(|b| b.icu_ka >= 10.0),
+        "{:?}",
+        c.breaker
+    );
+    // A charging point needs a type B residual current device, which the library has no RCBO of:
+    // refused, naming the circuit (the same path as "Add charging points").
+    let e = plan_addition(
+        &rows,
+        &inp,
+        &[row("Charger", "charger", 2800.0, 1, 15.0)],
+        &[],
+        0,
+    )
+    .err()
+    .map(|e| e.to_string());
+    assert!(
+        e.as_deref()
+            .is_some_and(|m| m.contains("Charger") && m.contains("parts library")),
+        "{e:?}"
+    );
+    // No part of the right kind in the library: refused, naming the circuit.
+    let mut none = inp.clone();
+    none.breaker_parts.retain(|p| p.rated_current_a != 16.0);
+    let e = plan_addition(
+        &rows,
+        &none,
+        &[row("Hall sockets", "sockets", 1200.0, 1, 12.0)],
+        &[],
+        0,
+    );
+    let e = e.err().map(|e| e.to_string());
+    assert!(
+        e.as_deref()
+            .is_some_and(|m| m.contains("Hall sockets") || m.contains("weakest")),
+        "{e:?}"
+    );
+}

@@ -1180,7 +1180,6 @@ Create the board with the board wizard of the Building kit first.",
     }
 }
 
-/// The board wizard's answers: the room list and the supply, from the values `get` gives.
 /// The miniature breakers and RCBOs of the parts the add-ons bring (the maker-parts add-on), as the
 /// board planner reads them. Without that add-on the list is empty and a board above the planning
 /// class is refused. A row needs a trip curve, poles, a rated current and a breaking capacity.
@@ -1218,6 +1217,7 @@ pub(in crate::app) fn board_breaker_parts() -> Vec<novo_examples::board::Breaker
         .collect()
 }
 
+/// The board wizard's answers: the room list and the supply, from the values `get` gives.
 pub(in crate::app) fn board_answers(
     get: &dyn Fn(&str) -> Value,
 ) -> (

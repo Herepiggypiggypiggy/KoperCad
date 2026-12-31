@@ -448,6 +448,53 @@ pub fn max_fault_ka(
         .fold(PLANNING_ICU_KA, f64::max)
 }
 
+/// The part of the parts library that breaks the board's fault level for one circuit: the
+/// smallest breaking capacity of the right current, poles, curve and residual current rating. The
+/// error names the circuit and what the library best has.
+pub(crate) fn pick_breaker(c: &Circuit, input: &BoardInput) -> Result<BreakerPart, String> {
+    let fault = input.short_circuit_ka;
+    let poles = if c.three_phase { 4 } else { 2 };
+    let rcd = c.own_rcd.as_ref().map(|r| (r.ma, r.kind));
+    let fits = |p: &&BreakerPart| {
+        (p.rated_current_a - c.in_a).abs() < 1e-9
+            && p.poles == poles
+            && p.curve == c.curve
+            && match (&p.rcd, rcd) {
+                (None, None) => true,
+                (Some((ma, t)), Some((rma, rt))) => (ma - rma).abs() < 1e-9 && t == rt,
+                _ => false,
+            }
+    };
+    let best = input
+        .breaker_parts
+        .iter()
+        .filter(fits)
+        .filter(|p| p.icu_ka >= fault)
+        .min_by(|a, b| {
+            a.icu_ka
+                .total_cmp(&b.icu_ka)
+                .then_with(|| a.order_number.cmp(&b.order_number))
+        });
+    best.cloned().ok_or_else(|| {
+        let top = input
+            .breaker_parts
+            .iter()
+            .filter(fits)
+            .map(|p| p.icu_ka)
+            .fold(0.0, f64::max);
+        let kind = if rcd.is_some() { "RCBO" } else { "breaker" };
+        let have = if top > 0.0 {
+            format!("the parts library's best breaks {top:.0} kA")
+        } else {
+            "the parts library holds none of that kind".to_owned()
+        };
+        format!(
+            "circuit {} (-F{}), a {} pole {kind} {} {:.0} A: {have}.",
+            c.name, c.n, poles, c.curve, c.in_a
+        )
+    })
+}
+
 /// Picks, for a fault level above the planning class, the smallest-rated part of the parts library
 /// that breaks it for every circuit. The board is refused, naming the weakest device, when a
 /// device has none: a group or main residual current device (its library figure is a short-circuit
@@ -460,17 +507,16 @@ fn choose_breakers(
     notes: &mut Vec<String>,
 ) -> Result<f64, BoardError> {
     let fault = input.short_circuit_ka;
-    let advice = "Enter the real fault current at the board (a feeder cable lowers the value at the supply), or choose RCBOs, which the parts library holds up to 10 kA. The fault level is never lowered to make a board fit (NEN 1010 434.5.1).";
+    let advice = if input.rcd_policy == RcdPolicy::Rcbo {
+        "Enter the real fault current at the board (a feeder cable lowers the value at the supply). The fault level is never lowered to make a board fit (NEN 1010 434.5.1)."
+    } else {
+        "Enter the real fault current at the board (a feeder cable lowers the value at the supply), or choose RCBOs, which the parts library holds up to 10 kA. The fault level is never lowered to make a board fit (NEN 1010 434.5.1)."
+    };
     let refuse = |weak: String| {
         BoardError(format!(
             "the prospective short-circuit current at this board is {fault:.1} kA. The weakest device: {weak} {advice}"
         ))
     };
-    if input.breaker_parts.is_empty() {
-        return Err(refuse(format!(
-            "the breakers of the planning class break {PLANNING_ICU_KA:.0} kA, and no breaker with more is in the parts library (install the maker-parts add-on for the Chint rows up to 10 kA)."
-        )));
-    }
     if !groups.is_empty() || input.earthing == Earthing::Tt {
         let what = if groups.is_empty() {
             "the main residual current device of the TT supply"
@@ -481,50 +527,16 @@ fn choose_breakers(
             "{what} have no breaking capacity in the parts library: the 10 kA of the Chint rows is a short-circuit condition rating that holds only with the back-up device the maker names, and that table is not read yet."
         )));
     }
+    if input.breaker_parts.is_empty() {
+        return Err(refuse(format!(
+            "the breakers of the planning class break {PLANNING_ICU_KA:.0} kA, and no breaker with more is in the parts library (install the maker-parts add-on for the Chint rows up to 10 kA)."
+        )));
+    }
     let mut icu = f64::MAX;
     for c in circuits.iter_mut() {
-        let poles = if c.three_phase { 4 } else { 2 };
-        let rcd = c.own_rcd.as_ref().map(|r| (r.ma, r.kind));
-        let fits = |p: &&BreakerPart| {
-            (p.rated_current_a - c.in_a).abs() < 1e-9
-                && p.poles == poles
-                && p.curve == c.curve
-                && match (&p.rcd, rcd) {
-                    (None, None) => true,
-                    (Some((ma, t)), Some((rma, rt))) => (ma - rma).abs() < 1e-9 && t == rt,
-                    _ => false,
-                }
-        };
-        let best = input
-            .breaker_parts
-            .iter()
-            .filter(fits)
-            .filter(|p| p.icu_ka >= fault)
-            .min_by(|a, b| {
-                a.icu_ka
-                    .total_cmp(&b.icu_ka)
-                    .then_with(|| a.order_number.cmp(&b.order_number))
-            });
-        let Some(part) = best else {
-            let top = input
-                .breaker_parts
-                .iter()
-                .filter(fits)
-                .map(|p| p.icu_ka)
-                .fold(0.0, f64::max);
-            let kind = if rcd.is_some() { "RCBO" } else { "breaker" };
-            let have = if top > 0.0 {
-                format!("the parts library's best breaks {top:.0} kA")
-            } else {
-                "the parts library holds none of that kind".to_owned()
-            };
-            return Err(refuse(format!(
-                "circuit {} (-F{}), a {} pole {kind} {} {:.0} A: {have}.",
-                c.name, c.n, poles, c.curve, c.in_a
-            )));
-        };
+        let part = pick_breaker(c, input).map_err(refuse)?;
         icu = icu.min(part.icu_ka);
-        c.breaker = Some(part.clone());
+        c.breaker = Some(part);
     }
     let makers: std::collections::BTreeSet<&str> = circuits
         .iter()
