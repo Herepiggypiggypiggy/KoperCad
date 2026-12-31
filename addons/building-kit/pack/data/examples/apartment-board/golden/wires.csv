@@ -1,8 +1,8 @@
 Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length basis,Needs mm²,Sizing,Torque
 5,"=""=APT+CAB-Q1:2""","=""=APT+CAB-F101:1""",L.0,,25,,"=""=APT+CAB/1.2""",332,routed,,not judged: carries the whole supply,
-9,"=""=APT+CAB-F101:1""","=""=APT+CAB-F102:1""",L.0,,25,,"=""=APT+CAB/1.3""",368,routed,,"drawn 10, carries the whole supply",
+9,"=""=APT+CAB-F101:1""","=""=APT+CAB-F102:1""",L.0,,10,,"=""=APT+CAB/1.3""",368,routed,25,"drawn 10, carries the whole supply",
 7,"=""=APT+CAB-Q1:4""","=""=APT+CAB-F101:N""",N.0,,25,,"=""=APT+CAB/1.2""",258,routed,,not judged: carries the whole supply,
-11,"=""=APT+CAB-F101:N""","=""=APT+CAB-F102:N""",N.0,,25,,"=""=APT+CAB/1.3""",368,routed,,"drawn 10, carries the whole supply",
+11,"=""=APT+CAB-F101:N""","=""=APT+CAB-F102:N""",N.0,,10,,"=""=APT+CAB/1.3""",368,routed,25,"drawn 10, carries the whole supply",
 14,"=""=APT+CAB-F1:2""","=""=APT+CAB-X1:1L""",L.1,,1.5,,"=""=APT+CAB/2.2""",725,"routed, no depth",,,
 14,"=""=APT+CAB-X1:1L""","=""=APT+FLD-E1:L""",L.1,,1.5,"=""=APT-W1 BN""","=""=APT+CAB/2.2""",18000,cable length,,,
 16,"=""=APT+CAB-F1:N'""","=""=APT+CAB-X1:1N""",N.1,,1.5,,"=""=APT+CAB/2.2""",712,"routed, no depth",,,

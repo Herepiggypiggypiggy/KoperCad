@@ -230,16 +230,30 @@ impl WireList {
                     judged => judged,
                 }
             };
-            let sizing = match connection.drawn_thinner() {
+            let (needs, sizing) = match connection.drawn_thinner() {
                 Some(mm2) => {
                     let note = format!("drawn {mm2}, carries the whole supply");
-                    // A verdict the row already has stays in front of the note.
-                    Cell::text(match sizing.to_string() {
-                        v if v.is_empty() || v == NOT_JUDGED => note,
+                    // A thin link is never "ok"; any other verdict stays in front of the note.
+                    let sizing = match sizing.to_string() {
+                        v if v.is_empty() || v.starts_with("ok") || v == NOT_JUDGED => note,
                         v => format!("{v}; {note}"),
-                    })
+                    };
+                    // It needs no less than the wire that supplies it.
+                    let judged = needs.to_string();
+                    let judged = judged.split_whitespace().next();
+                    let needs = match connection.supplied() {
+                        Some(supply)
+                            if judged
+                                .and_then(|v| v.parse::<f64>().ok())
+                                .is_none_or(|v| v < supply) =>
+                        {
+                            Cell::Number(supply)
+                        }
+                        _ => needs,
+                    };
+                    (needs, Cell::text(sizing))
                 }
-                None => sizing,
+                None => (needs, sizing),
             };
             let designation = |pin| crate::wirecut::end_designation(project, pin);
             section.push(
@@ -307,6 +321,13 @@ impl WireList {
             sections: vec![section],
         }
     }
+}
+
+fn largest(wires: &[&Wire]) -> Option<f64> {
+    wires
+        .iter()
+        .filter_map(|w| w.cross_section_mm2)
+        .max_by(f64::total_cmp)
 }
 
 /// The verdict of a shared link whose supply has no size figure.
@@ -401,7 +422,12 @@ pub(crate) struct Item<'a> {
 impl<'a> Item<'a> {
     /// The wires that decide the link's cross-section.
     pub fn sized_by(&self) -> impl Iterator<Item = &'a Wire> + '_ {
-        self.wires.iter().chain(&self.carries).copied()
+        // A link drawn thinner keeps its drawn size: it is flagged, never made thicker.
+        let carried = self.drawn_thinner().is_none().then_some(&self.carries);
+        self.wires
+            .iter()
+            .chain(carried.into_iter().flatten())
+            .copied()
     }
 
     /// The size drawn, where the supply this link carries is larger.
@@ -409,14 +435,13 @@ impl<'a> Item<'a> {
         if self.carries.is_empty() {
             return None;
         }
-        let largest = |wires: &[&Wire]| {
-            wires
-                .iter()
-                .filter_map(|w| w.cross_section_mm2)
-                .max_by(f64::total_cmp)
-        };
         let drawn = largest(&self.wires)?;
-        (drawn < largest(&self.carries)?).then_some(drawn)
+        (drawn < self.supplied()?).then_some(drawn)
+    }
+
+    /// The size of the supply this link carries.
+    pub fn supplied(&self) -> Option<f64> {
+        largest(&self.carries)
     }
 }
 

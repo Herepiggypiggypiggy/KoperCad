@@ -233,6 +233,15 @@ fn section(cell: &str) -> Option<f64> {
         .min_by(f64::total_cmp)
 }
 
+/// What a row asks of its wire: the size listed, or for a link flagged as drawn thinner the size
+/// under "Needs mm²" (which may carry a word such as "(estimate)").
+fn asked(mm2: &str, needs: &str, sizing: &str) -> Option<f64> {
+    match sizing.contains("drawn ") {
+        true => needs.split_whitespace().next()?.parse().ok(),
+        false => section(mm2),
+    }
+}
+
 /// The links behind each main switch that are thinner than what they feed, walking the wire
 /// list from the switch's load pin. A device ends the walk: no row goes through it, so a
 /// protective device limits what is behind it by itself.
@@ -245,7 +254,8 @@ fn thin_links(project: &Project) -> Vec<String> {
         .flat_map(|s| &s.rows)
     {
         let (from, to) = (row.cells[1].to_string(), row.cells[2].to_string());
-        let size = section(&row.cells[5].to_string());
+        let cell = |i: usize| row.cells[i].to_string();
+        let size = asked(&cell(5), &cell(10), &cell(11));
         at.entry(from.clone()).or_default().push((to.clone(), size));
         at.entry(to).or_default().push((from, size));
     }
@@ -340,8 +350,11 @@ fn the_wire_out_of_the_main_switch_is_judged_like_the_wire_into_it() {
                 };
                 for out in rows.iter().filter(|r| r[1] == out_pin) {
                     checked += 1;
-                    let thinner = section(&out[5]) < section(&into[5]);
-                    let judged_apart = !into[10].is_empty() && out[10] != into[10];
+                    let thinner =
+                        asked(&out[5], &out[10], &out[11]) < asked(&into[5], &into[10], &into[11]);
+                    // A link flagged as drawn thinner asks for the supply's size instead.
+                    let judged_apart =
+                        !out[11].contains("drawn ") && !into[10].is_empty() && out[10] != into[10];
                     if thinner || judged_apart {
                         failures.push(format!(
                             "{} {}: in {} needs {:?}, out {} needs {:?}",
@@ -361,34 +374,37 @@ fn the_wire_out_of_the_main_switch_is_judged_like_the_wire_into_it() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// A thin wire drawn behind the switch is listed with the supply's size, and says so.
+/// A thin wire drawn behind the switch keeps its size in the lists, shows what it needs and is
+/// never "ok".
 #[test]
 fn a_thin_wire_behind_the_main_switch_is_never_ok() {
     let example = examples()
         .iter()
         .find(|e| e.id == "production-hall-mcc")
         .expect("the example");
-    let rows: Vec<String> = WireList
+    let rows: Vec<Vec<String>> = WireList
         .generate(example.project())
         .sections
         .iter()
         .flat_map(|s| &s.rows)
         .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
-        .filter(|c| c.iter().any(|c| c.starts_with("drawn ")))
-        .map(|c| c.join(" | "))
+        .filter(|c| c[11].contains("drawn "))
         .collect();
     assert!(!rows.is_empty(), "no thin wire is reported");
-    assert!(
-        rows.iter()
-            .all(|r| r.ends_with("carries the whole supply | ")),
-        "{rows:?}"
-    );
+    for r in &rows {
+        assert!(!r[11].starts_with("ok"), "{r:?}");
+        assert!(
+            r[11].contains(&format!("drawn {}, carries", r[5])),
+            "the size is not the drawn one: {r:?}"
+        );
+        assert!(asked(&r[5], &r[10], &r[11]) > section(&r[5]), "{r:?}");
+    }
     let cut = novo_reports::WireCut.generate(example.project());
     assert!(
         cut.sections
             .iter()
             .flat_map(|s| &s.rows)
-            .any(|r| r.cells.iter().any(|c| c.to_string().contains("(drawn "))),
-        "the cut list does not say the drawn size differs"
+            .any(|r| r.cells.iter().any(|c| c.to_string().contains("(supply "))),
+        "the cut list does not say what a thin link carries"
     );
 }
