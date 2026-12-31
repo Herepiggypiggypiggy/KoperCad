@@ -69,6 +69,18 @@ fn docked_heights(ui: &egui::Ui) -> ((f32, f32), f32) {
 
 /// The window's first size: the old 820 x 520 on a small screen, more on a
 /// large one so the table is not squeezed (a person can still resize it).
+/// Which way the Parts window scrolls as a whole: never sideways; up and down only
+/// when it is docked (floating, the list and the detail pane scroll on their own).
+fn window_scroll(docked: bool) -> [bool; 2] {
+    [false, docked]
+}
+
+/// A click on a row asks the detail to come to the top; it does so only while that row is
+/// still the picked one (a later pick or a cleared pick drops the request).
+fn detail_jump_due(jump_to: &Option<PartKey>, selected: &Option<PartKey>) -> bool {
+    jump_to.is_some() && jump_to == selected
+}
+
 fn window_size(ctx: &egui::Context) -> [f32; 2] {
     let screen = ctx.content_rect().size();
     [
@@ -1239,7 +1251,7 @@ impl NovoApp {
             // scroll area would give them no height to fill. Docked, the heights are fixed
             // (see `docked_heights`) and the pane scrolls as a whole: without that the pane
             // under a lesson card cut the table and the detail with no way to reach them.
-            .scroll([false, crate::app::panel::is_docked(ctx, "Parts")])
+            .scroll(window_scroll(crate::app::panel::is_docked(ctx, "Parts")))
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
         let looks = (
             win.quality.shows_price_gap() && !looked.0,
@@ -2063,7 +2075,7 @@ fn parts_ui(
             });
             // A click on a part brings its detail to the top of the pane: under a lesson card the
             // pane is short and the detail sat below the table, out of view until scrolled to.
-            if win.jump_to.is_some() && win.jump_to == win.selected {
+            if detail_jump_due(&win.jump_to, &win.selected) {
                 ui.scroll_to_rect(detail.response.rect, Some(egui::Align::TOP));
                 win.jump_to = None;
             }
@@ -2690,6 +2702,26 @@ mod table_tests;
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_detail_jumps_only_for_the_row_that_was_clicked() {
+        let a = Some(super::PartKey::new("ABB", "A1"));
+        let b = Some(super::PartKey::new("ABB", "B2"));
+        assert!(super::detail_jump_due(&a, &a), "the clicked row is picked");
+        assert!(
+            !super::detail_jump_due(&a, &b),
+            "another row was picked since"
+        );
+        assert!(!super::detail_jump_due(&a, &None), "the pick was cleared");
+        assert!(!super::detail_jump_due(&None, &None), "nothing was clicked");
+        assert!(!super::detail_jump_due(&None, &a), "a pick without a click");
+    }
+
+    #[test]
+    fn the_window_scrolls_up_and_down_only_when_docked() {
+        assert_eq!(super::window_scroll(false), [false, false]);
+        assert_eq!(super::window_scroll(true), [false, true]);
+    }
+
     #[test]
     fn status_scrolls_again_on_a_second_identical_status() {
         let ctx = egui::Context::default();
