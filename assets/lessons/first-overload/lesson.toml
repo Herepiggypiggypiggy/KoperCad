@@ -1,6 +1,6 @@
 format = 1
 id = "first-overload"
-version = 1
+version = 2
 status = "ready"
 title = "The overload relay: why the motor stops by itself"
 title_nl = "Het thermisch relais: waarom de motor vanzelf stopt"
@@ -167,10 +167,12 @@ text_nl = """
 Druk nog eens op start. Met het relais gereset is het contact dicht en kan de spoel aantrekken.
 """
 how = [
+  "**-S1** is drawn on page 2, **Control circuit**: if page 1 is open, press {key:nav.next_page}.",
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** pulls in and holds itself.",
 ]
 how_nl = [
+  "**-S1** staat op pagina 2, **Control circuit**: is pagina 1 open, druk dan op {key:nav.next_page}.",
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]

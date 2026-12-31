@@ -22,6 +22,8 @@ thread_local! {
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
+    /// Filled by [`Drive::replay_lesson`]: `lesson/step -S0` for each device named off its page.
+    static OFF_PAGE: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -496,6 +498,10 @@ impl Drive {
             {
                 HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
             }
+            OFF_PAGE.with(|m| {
+                m.borrow_mut()
+                    .extend(self.off_page_names(&lesson_id, &step))
+            });
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
             // "Do it for me" instead of playing the step, where the card offers it.
@@ -618,6 +624,48 @@ impl Drive {
             self.frame();
             if self.app.learn.run.is_none() {
                 break;
+            }
+        }
+        out
+    }
+
+    /// Devices a step names (`-S0`) that are drawn on another page than the one open when it
+    /// starts, when the step does not say which page to go to.
+    fn off_page_names(&mut self, lesson: &str, step: &Step) -> Vec<String> {
+        let mut words = vec![step.text.clone()];
+        words.extend(step.how.iter().cloned());
+        let words = words.join(" ");
+        // "page 4" and the page keys send the learner somewhere.
+        let turns = words.contains("nav.next_page")
+            || words.contains("nav.previous_page")
+            || words
+                .to_lowercase()
+                .split("page ")
+                .skip(1)
+                .any(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
+        if turns {
+            return Vec::new();
+        }
+        let open = self.app.current_page;
+        let mut out = Vec::new();
+        for name in device_names(&words) {
+            let target: novo_learn::Target =
+                toml::from_str(&format!("at = {{ device = \"{name}\" }}")).expect("a target");
+            let Some(spot) = self.app.learn_canvas_spot(&target) else {
+                continue;
+            };
+            if Some(spot.page) == open {
+                continue;
+            }
+            let there = self
+                .app
+                .backend
+                .document()
+                .and_then(|d| d.project().pages().find(|p| p.id == spot.page))
+                .map(|p| [p.title.clone(), p.name.clone()])
+                .unwrap_or_default();
+            if !there.iter().any(|t| t.len() > 2 && words.contains(t)) {
+                out.push(format!("{lesson}/{} {name}", step.id));
             }
         }
         out
@@ -927,6 +975,32 @@ fn key_hints_in_ready_lessons_name_a_bound_key() {
 }
 
 /// The lessons one shard plays.
+/// The device tags in a step's words: `-S0` in "stop (**-S0**)", not the 3 of "3-F".
+fn device_names(words: &str) -> std::collections::BTreeSet<String> {
+    let chars: Vec<char> = words.chars().collect();
+    let mut names = std::collections::BTreeSet::new();
+    for (i, c) in chars.iter().enumerate() {
+        if *c != '-' || (i > 0 && chars[i - 1].is_alphanumeric()) {
+            continue;
+        }
+        let rest = &chars[i + 1..];
+        let letters = rest.iter().take_while(|c| c.is_ascii_uppercase()).count();
+        let digits = rest[letters..]
+            .iter()
+            .take_while(|c| c.is_ascii_digit())
+            .count();
+        if (1..=3).contains(&letters) && digits > 0 {
+            names.insert(chars[i..i + 1 + letters + digits].iter().collect());
+        }
+    }
+    names
+}
+
+/// Steps that name a device on another page and were read and found right: a table, a drawing of
+/// the cabinet, a card that lists the device, or a sentence that only explains. A new step that
+/// names a device the learner cannot see fails instead; say which page to open.
+const OFF_PAGE_READ: &str = include_str!("../../../../../assets/lessons/off-page-names.txt");
+
 fn shard_of(ids: &[String], shard: usize) -> Vec<String> {
     ids.iter().skip(shard).step_by(SHARDS).cloned().collect()
 }
@@ -1021,6 +1095,27 @@ fn replay_alone_shard(shard: usize) {
         "steps already done as they open (make the check ask for the change, or turn the step \
          into a reading step):\n{}",
         held.join("\n")
+    );
+    let found: std::collections::BTreeSet<String> =
+        OFF_PAGE.with(|m| m.borrow().iter().cloned().collect());
+    let mine = shard_of(&all, shard);
+    let read: std::collections::BTreeSet<String> = OFF_PAGE_READ
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .filter(|l| mine.iter().any(|id| l.starts_with(&format!("{id}/"))))
+        .map(str::to_owned)
+        .collect();
+    let new: Vec<&String> = found.difference(&read).collect();
+    assert!(
+        new.is_empty(),
+        "steps that name a device on a page that is not open, and do not say which page to open \
+         (fix the step, or add the line to assets/lessons/off-page-names.txt if the learner does \
+         not have to see the device):\n{new:#?}"
+    );
+    let stale: Vec<&String> = read.difference(&found).collect();
+    assert!(
+        stale.is_empty(),
+        "lines of assets/lessons/off-page-names.txt that no longer apply, take them out:\n{stale:#?}"
     );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(

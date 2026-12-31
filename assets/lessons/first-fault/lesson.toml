@@ -1,6 +1,6 @@
 format = 1
 id = "first-fault"
-version = 1
+version = 2
 status = "ready"
 title = "Your first fault: the motor will not start"
 title_nl = "Je eerste storing: de motor start niet"
@@ -160,10 +160,12 @@ text_nl = """
 Een herstelling is pas klaar als je hem hebt geprobeerd. Druk nog eens op start.
 """
 how = [
+  "**-S1** is drawn on page 2, **Control circuit**: if page 1 is open, press {key:nav.next_page}.",
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** pulls in and holds itself.",
 ]
 how_nl = [
+  "**-S1** staat op pagina 2, **Control circuit**: is pagina 1 open, druk dan op {key:nav.next_page}.",
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** trekt aan en houdt zichzelf vast.",
 ]

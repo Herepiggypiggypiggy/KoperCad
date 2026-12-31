@@ -2,7 +2,7 @@
 # opens (`plant`), not drawn into project.json. Base: the Gate 1 motor starter.
 format = 1
 id = "fault-welded-contactor"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 
@@ -76,6 +76,8 @@ text_nl = """
 Druk op start (**-S1**) en dan op stop (**-S0**). Kijk naar de spoel **-K1** en daarna naar de spanning op de motor **-M1** (afgedrukt als **=A1+FLD-M1**).
 Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
+how = ["**-M1** is drawn on page 1, **Main circuit**: if page 2 is open, press {key:nav.previous_page}."]
+how_nl = ["**-M1** staat op pagina 1, **Main circuit**: is pagina 2 open, druk dan op {key:nav.previous_page}."]
 
 [[step]]
 id = "kind"

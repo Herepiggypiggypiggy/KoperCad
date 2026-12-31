@@ -4,7 +4,7 @@
 # Quoted figures are backed by claims tests (load_inertia_kgm2 = 0.4, starts_per_hour = 60 on the example motor).
 format = 1
 id = "alu-323-nuisance-trip"
-version = 1
+version = 2
 status = "ready"
 kind = "challenge"
 
@@ -197,8 +197,8 @@ text = """
 text_nl = """
 **Doel:** het proces start de pomp op piekmomenten elke minuut. Zet de Starts per hour van **-M1** op **60**.
 """
-how = ["With **-M1** selected, find the Starts per hour box in the Inspector, type **60** and press Enter."]
-how_nl = ["Zoek met **-M1** geselecteerd het vak Starts per hour in de Inspector, typ **60** en druk op Enter."]
+how = ["**-M1** is drawn on page 1, **Main circuit**: if page 2 is open, press {key:nav.previous_page}.", "With **-M1** selected, find the Starts per hour box in the Inspector, type **60** and press Enter."]
+how_nl = ["**-M1** staat op pagina 1, **Main circuit**: is pagina 2 open, druk dan op {key:nav.previous_page}.", "Zoek met **-M1** geselecteerd het vak Starts per hour in de Inspector, typ **60** en druk op Enter."]
 hints = ["It sits in the same group of boxes as the Load inertia, and takes starts per hour (1/h)."]
 hints_nl = ["Het staat in dezelfde groep vakken als de Load inertia en neemt starts per uur (1/h)."]
 manual = "typing into an Inspector box has no scripted op, so the replay cannot do it; the check reads the property"

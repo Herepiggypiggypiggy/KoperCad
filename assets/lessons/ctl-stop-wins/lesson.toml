@@ -4,7 +4,7 @@
 # IEC 60204-1:2018 9.2.3.3 (stop dominates start), 9.2.3.4 (reset only permits a restart), 7.5.
 format = 1
 id = "ctl-stop-wins"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 
@@ -207,8 +207,8 @@ text = """
 text_nl = """
 **Doel:** start nog een keer. Na het herstel is de schakeling in rust, dus de spoel **-K1** trekt pas aan als je op start drukt.
 """
-how = ["Press and hold the badge of **-S1**, then let go."]
-how_nl = ["Houd het label van **-S1** ingedrukt en laat dan los."]
+how = ["**-S1** is drawn on page 2, **Control circuit**: if page 1 is open, press {key:nav.next_page}.", "Press and hold the badge of **-S1**, then let go."]
+how_nl = ["**-S1** staat op pagina 2, **Control circuit**: is pagina 1 open, druk dan op {key:nav.next_page}.", "Houd het label van **-S1** ingedrukt en laat dan los."]
 hints = ["A push button reacts to a held press."]
 hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop."]
 expect = { coil_on = "-K1" }
