@@ -297,6 +297,8 @@ pub fn propose_entries(
         } else {
             40.0 + step * i as f64
         };
+        // Not onto an entry that exists (or one proposed before this one): the nearest free room.
+        let x = clear_x(x, size, &names, plate.width);
         let e = Entry {
             name,
             side: Side::Bottom,
@@ -312,6 +314,7 @@ pub fn propose_entries(
         names.push(e.clone());
         out.push(e);
     }
+    out.sort_by(|a, b| a.x.total_cmp(&b.x));
     let depth = crate::model::load(project, structure)
         .and_then(|l| l.enclosure)
         .map(|e| e.depth);
@@ -323,6 +326,33 @@ pub fn propose_entries(
 
 /// Free room between two lock nuts, mm.
 const NUT_GAP_MM: f64 = 3.0;
+
+/// The position along the bottom edge nearest to `x` where a gland of `size` leaves the lock nuts
+/// of the entries in `taken` free (40 mm clear of the corners). `x` itself when it is free, or
+/// when no position is (the drilling plan then names the glands that touch).
+fn clear_x(x: f64, size: Size, taken: &[Entry], width: f64) -> f64 {
+    let nut = |s: Size| crate::entry_work::footprint_mm(s);
+    let free = |at: f64| {
+        taken
+            .iter()
+            .filter(|e| e.side == Side::Bottom && e.depth_mm.is_none())
+            .all(|e| (at - e.x).abs() >= (nut(size) + nut(e.size)) / 2.0 + NUT_GAP_MM)
+    };
+    if free(x) {
+        return x;
+    }
+    let (lo, hi) = (40.0, (width - 40.0).max(40.0));
+    let mut d = 1.0;
+    while d <= width {
+        for at in [x - d, x + d] {
+            if (lo..=hi).contains(&at) && free(at) {
+                return at;
+            }
+        }
+        d += 1.0;
+    }
+    x
+}
 
 /// Spreads a row of glands whose lock nuts would touch over as many rows as needed, taking turns,
 /// around the middle of the wall's depth. A row with room enough stays as it is, and so does one
@@ -373,6 +403,21 @@ mod tests {
                 cables: Vec::new(),
             })
             .collect()
+    }
+
+    #[test]
+    fn a_gland_goes_beside_an_entry_that_exists() {
+        let taken = row(1, 0.0, "M32");
+        let size = Size::Gland(gland("M20").unwrap());
+        // On top of the entry at x 40: moved clear of it, 40 mm from the corner at least.
+        let x = clear_x(40.0, size, &taken, 400.0);
+        let need = (crate::entry_work::footprint_mm(size)
+            + crate::entry_work::footprint_mm(taken[0].size))
+            / 2.0
+            + NUT_GAP_MM;
+        assert!((x - 40.0).abs() >= need && x >= 40.0, "{x}");
+        // Free room stays where it was asked for.
+        assert_eq!(clear_x(300.0, size, &taken, 400.0), 300.0);
     }
 
     fn closest(row: &[Entry]) -> f64 {

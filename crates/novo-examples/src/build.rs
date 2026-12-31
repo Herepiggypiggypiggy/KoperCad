@@ -200,6 +200,9 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
 /// [`append_spec`] inside a transaction of the caller, which can add its own edits to the same
 /// undo step. `spec` must be valid (`spec_validate::validate`).
 pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    // The width of every terminal strip before the new terminals: a strip that is wider after
+    // them has grown.
+    let strips_before = strip_widths(tx.project());
     draw(tx, spec, true)?;
     settle(tx)?;
     if let Some(mm2) = spec.example.default_mm2 {
@@ -207,7 +210,7 @@ pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     // The new circuits' cables need blocks that hold them, before the strips are placed.
     novo_checks::use_larger_blocks(tx)?;
-    place_new_devices(tx, spec)
+    place_new_devices(tx, spec, &strips_before)
 }
 
 /// What [`append_spec`] added.
@@ -247,7 +250,11 @@ pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildErr
 /// (the planner of Place all, which keeps every placed device where it is), and checks that every
 /// wire still has a way. When it does not fit the whole transaction is refused with the smallest
 /// stock enclosure that would hold the parts.
-fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+fn place_new_devices(
+    tx: &mut Tx<'_>,
+    spec: &Spec,
+    strips_before: &BTreeMap<u64, f64>,
+) -> ModelResult<()> {
     let wanted = novo_core::DeviceTag::parse(&spec.example.cabinet)?;
     let Some(cab) = tx
         .project()
@@ -260,7 +267,7 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     };
     // A strip that grew with the new terminals pushes the strips after it along its rail, so they
     // do not overlap; a rail that is then too short is made longer (PW-B-241). Nothing else moves.
-    shift_strips_after_growth(tx, cab)?;
+    shift_strips_after_growth(tx, cab, strips_before)?;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
     };
@@ -302,8 +309,26 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     Ok(())
 }
 
+/// The width of every terminal strip (device raw id), as it is drawn now.
+fn strip_widths(project: &novo_core::Project) -> BTreeMap<u64, f64> {
+    project
+        .devices()
+        .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        .map(|d| {
+            (
+                d.id.raw(),
+                novo_layout::model::device_size(project, d).width,
+            )
+        })
+        .collect()
+}
+
 /// Moves terminal strips that now overlap the strip before them on the same rail to its end.
-fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+fn shift_strips_after_growth(
+    tx: &mut Tx<'_>,
+    cab: novo_core::StructureId,
+    strips_before: &BTreeMap<u64, f64>,
+) -> ModelResult<()> {
     // (placement x, y, rotated, device raw id, width) of every placed strip, per rail.
     type Placed = (f64, f64, bool, u64, f64);
     let mut per_rail: BTreeMap<u64, Vec<Placed>> = BTreeMap::new();
@@ -345,15 +370,21 @@ fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> Mo
         strips.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut end = f64::MIN;
         let mut right_need = 0.0_f64;
+        // The strip before this one grew or was pushed: only then does the clearance it asks for
+        // move this one. Strips that merely stand closer than their clearance stay where they are.
+        let mut pushed = false;
         for (x, y, rotated, device, w) in strips.iter() {
             let (left, right) = needs.get(device).copied().unwrap_or((0.0, 0.0));
             let gap = right_need.max(left);
-            if *x < end + gap - 1e-6 {
+            let grown = strips_before.get(device).is_some_and(|b| *w > *b + 1e-6);
+            if *x < end - 1e-6 || (pushed && *x < end + gap - 1e-6) {
                 let at = end + gap;
                 novo_layout::model::place_device(tx, cab, *device, at, *y, *rotated)?;
                 end = at + w;
+                pushed = true;
             } else {
                 end = x + w;
+                pushed = grown;
             }
             right_need = right;
         }

@@ -255,3 +255,23 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
         .collect();
     assert!(warnings.is_empty(), "{warnings:#?}");
 }
+
+/// A new cable's gland goes into free room beside the entries that exist, not onto one of them
+/// (strict review of PR 4782): the apartment preset at 100 A plus one circuit leaves no warning.
+#[test]
+fn a_new_gland_is_put_beside_the_existing_entries() {
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let mut doc = drawn(&rows, &input);
+    let added = [row("Hall sockets", "sockets", 1200.0, 1, 12.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    let said: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| p.message)
+        .filter(|m| m.contains("apart") || m.contains("Entries"))
+        .collect();
+    assert!(said.is_empty(), "{said:#?}");
+}
