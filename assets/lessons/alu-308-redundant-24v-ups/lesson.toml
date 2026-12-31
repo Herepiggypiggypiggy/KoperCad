@@ -144,18 +144,18 @@ id = "place-module"
 title = "Place the decoupling module"
 title_nl = "Plaats de ontkoppelmodule"
 text = """
-First move the **+24V** and **0V** arrows down to make room. The redundancy module joins two 24 V inputs into one output and keeps a failing supply away from the other. Put it at the ring, between **-G1** and the two arrows. KoperCAD joins the pins that face each other: **-G1** to **+IN1** and **-IN1**, and **+OUT** and **-OUT** to the arrows.
+First move the **+24V** and **0V** arrows down to make room. The redundancy module joins two 24 V inputs into one output and keeps a failing supply away from the other. Put it at ring 3, between **-G1** and the two arrows. KoperCAD joins the pins that face each other: **-G1** to **+IN1** and **-IN1**, and **+OUT** and **-OUT** to the arrows.
 """
 text_nl = """
-Schuif eerst de pijlen **+24V** en **0V** omlaag om ruimte te maken. De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falende voeding weg van de andere. Zet hem bij de ring, tussen **-G1** en de twee pijlen. KoperCAD verbindt de pinnen die tegenover elkaar staan: **-G1** met **+IN1** en **-IN1**, en **+OUT** en **-OUT** met de pijlen.
+Schuif eerst de pijlen **+24V** en **0V** omlaag om ruimte te maken. De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falende voeding weg van de andere. Zet hem bij ring 3, tussen **-G1** en de twee pijlen. KoperCAD verbindt de pinnen die tegenover elkaar staan: **-G1** met **+IN1** en **-IN1**, en **+OUT** en **-OUT** met de pijlen.
 """
 how = [
   "Drag the **+24V** arrow down to ring 1, then the **0V** arrow to ring 2. Scroll the view if the rings are below it.",
-  "Tap {key:tool.place}, type **red24**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+  "Tap {key:tool.place}, type **red24**, press Enter, click on ring 3 and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
   "Sleep de pijl **+24V** omlaag naar ring 1, en dan de pijl **0V** naar ring 2. Verschuif het beeld als de ringen eronder vallen.",
-  "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+  "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op ring 3 en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 120, y = 160 } }
 note = [ { at = { page = "1", x = 128, y = 200 }, text = "+24V feed", text_nl = "Voeding +24V" }, { at = { page = "1", x = 136, y = 200 }, text = "0V feed", text_nl = "Voeding 0V" }, { at = { page = "1", x = 120, y = 160 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
