@@ -53,7 +53,12 @@ VAR
     stored  : INT;
     job     : INT;
     step    : INT;
-    want    : BOOL;
+    want    : INT;
+    owed    : INT;
+    have    : INT;
+    out_on_dock : BOOL;
+    store_edge : R_TRIG;
+    store_q : BOOL;
     fetch_edge : R_TRIG;
     in_pos  : BOOL;
     pos_ok  : TON;
@@ -87,24 +92,47 @@ END_IF;
 in_pos := ex < 0.02 AND ex > -0.02 AND ey < 0.012 AND ey > -0.012;
 pos_ok(IN := in_pos AND (step = 1 OR step = 3 OR step = 5 OR step = 7), PT := T#500ms);
 
-(* A Retrieve pressed while the crane is busy is remembered until it can be taken up. *)
-fetch_edge(CLK := fetch);
-IF fetch_edge.Q AND NOT dock AND (stored > 0 OR job = 1) THEN
-    want := TRUE;
+(* Retrieves pressed while the crane is busy are counted and taken up one by one. An order is taken only while
+   there is a pallet to give: the ones in the racks, plus the one the fork is bringing in, minus the one it
+   has already put on the dock. owed counts the orders still to deliver. *)
+owed := want;
+IF job = 2 AND step <= 6 THEN
+    owed := owed + 1;
 END_IF;
-IF stored = 0 AND job = 0 THEN
-    want := FALSE;
+have := stored;
+IF job = 1 AND step >= 4 THEN
+    have := have + 1;
+END_IF;
+IF job = 2 AND step >= 7 THEN
+    have := have - 1;
+END_IF;
+fetch_edge(CLK := fetch);
+IF fetch_edge.Q AND NOT dock AND owed < have THEN
+    want := want + 1;
+END_IF;
+(* A pallet the crane brought out is the customer's: Store does not take it back in. *)
+IF NOT dock THEN
+    out_on_dock := FALSE;
+END_IF;
+IF job = 2 AND step >= 7 THEN
+    out_on_dock := TRUE;
+END_IF;
+(* A Store pressed while the crane is busy is remembered too: the pallet waits on the dock. *)
+store_edge(CLK := store);
+IF store_edge.Q THEN
+    store_q := TRUE;
 END_IF;
 IF step = 0 THEN
-    IF store AND dock AND stored < 18 THEN
+    IF store_q AND dock AND NOT out_on_dock AND stored < 18 THEN
+        store_q := FALSE;
         xs := 0.4; ys := 0.54;
         xd := 1.5 + 1.5 * INT_TO_REAL(col);
         yd := 0.66 + 1.2 * INT_TO_REAL(lvl);
         job := 1;
         xt := xs; yt := ys;
         step := 1;
-    ELSIF want AND NOT dock AND stored > 0 THEN
-        want := FALSE;
+    ELSIF want > 0 AND NOT dock AND stored > 0 THEN
+        want := want - 1;
         IF lvl = 0 THEN
             col := col - 1;
             lvl := 2;
@@ -1028,6 +1056,50 @@ mod tests {
     }
 
     #[test]
+    fn buttons_pressed_in_every_awkward_order_never_leave_an_order_lost_or_the_dock_dead() {
+        let gaps = [0.4, 1.5, 4.0, 9.0, 17.0, 26.0];
+        let mut seed: u64 = 12345;
+        let mut next = move |n: usize| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            ((seed >> 33) as usize) % n
+        };
+        for case in 0..40 {
+            let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+            sim.advance(0.5);
+            let stock = next(5);
+            for _ in 0..stock {
+                press(&mut sim, "%IX1.0");
+                sim.advance(90.0);
+            }
+            let mut log = Vec::new();
+            for _ in 0..(2 + next(5)) {
+                let store = next(3) == 0;
+                log.push((if store { "S" } else { "R" }, 0.0));
+                press(&mut sim, if store { "%IX1.0" } else { "%IX1.1" });
+                let g = gaps[next(gaps.len())];
+                log.last_mut().unwrap().1 = g;
+                sim.advance(g);
+            }
+            sim.advance(400.0);
+            let st = sim.demo.status();
+            let ctx = format!("case {case}: stock {stock}, presses {log:?}: {st:?}");
+            assert_eq!(get(&sim, "Collisions"), "0", "{ctx}");
+            assert_eq!(get(&sim, "Now"), "waiting for an order", "{ctx}");
+            let stored: u32 = get(&sim, "Stored").parse().unwrap();
+            let racks: u32 = get(&sim, "In the racks").parse().unwrap();
+            let shipped: u32 = get(&sim, "Shipped").parse().unwrap();
+            assert_eq!(racks + shipped, stored, "{ctx}");
+            // The dock is alive: a Store after all this still goes through.
+            press(&mut sim, "%IX1.0");
+            sim.advance(120.0);
+            let after: u32 = get(&sim, "Stored").parse().unwrap();
+            assert_eq!(after, stored + 1, "{ctx}: Store did nothing afterwards");
+        }
+    }
+
+    #[test]
     fn two_retrieves_and_a_store_in_between_never_jam_the_dock() {
         for gap in [4.0, 12.0, 18.0, 22.0, 27.0, 35.0] {
             let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
@@ -1062,26 +1134,18 @@ mod tests {
             sim.advance(gap);
             press(&mut sim, "%IX1.1");
             sim.advance(300.0);
-            let st = sim.demo.status();
-            // Either the plant took the order (the pallet comes out) or it refused it (nothing is ordered);
-            // a later Store must work in both cases.
+            let first = sim.demo.status();
+            // The order is either taken (the pallet comes out) or refused; the dock stays alive in both cases,
+            // and a second Store must be stored: two stores in all.
             press(&mut sim, "%IX1.0");
             sim.advance(120.0);
-            let stored: u32 = get(&sim, "Stored").parse().unwrap();
-            assert!(
-                stored >= 1,
-                "gap {gap}: {st:?} then {:?}",
-                sim.demo.status()
-            );
-            assert_eq!(get(&sim, "Collisions"), "0", "gap {gap}: {st:?}");
-            let racks: u32 = get(&sim, "In the racks").parse().unwrap();
-            let shipped: u32 = get(&sim, "Shipped").parse().unwrap();
             assert_eq!(
-                racks + shipped,
-                stored,
-                "gap {gap}: {st:?} then {:?}",
+                get(&sim, "Stored"),
+                "2",
+                "gap {gap}: {first:?} then {:?}",
                 sim.demo.status()
             );
+            assert_eq!(get(&sim, "Collisions"), "0", "gap {gap}: {first:?}");
         }
     }
 

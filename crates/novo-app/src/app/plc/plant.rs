@@ -194,22 +194,49 @@ impl PlantRun {
                         current
                     };
                 }
-                // Blocks the learner added by hand (a lag, a servo) are not in what the list generated last time:
-                // they stay below the new generated ones.
-                let old: std::collections::BTreeSet<&str> = self.io_generated.lines().collect();
+                // Lines the learner wrote or changed by hand are not in what the list generated last time (or, on the
+                // first press, in the sample): they stay, and a generated line on the same addresses gives way to them.
+                let sample = novo_examples::plant::custom::SAMPLE;
+                let before = if self.io_generated.is_empty() {
+                    sample
+                } else {
+                    &self.io_generated
+                };
+                let old: std::collections::BTreeSet<&str> = before.lines().collect();
                 let added: Vec<&str> = self
                     .blocks
                     .lines()
                     .filter(|l| !l.trim().is_empty() && !old.contains(l))
                     .collect();
-                let mut text = built.text.clone();
-                if !self.io_generated.is_empty() && !added.is_empty() {
-                    text.push_str(&added.join("\n"));
+                let addresses = |l: &str| -> Vec<String> {
+                    l.split(|c: char| c.is_whitespace() || c == '=' || c == ',')
+                        .filter(|w| w.starts_with('%'))
+                        .map(str::to_owned)
+                        .collect()
+                };
+                let taken: std::collections::BTreeSet<String> =
+                    added.iter().flat_map(|l| addresses(l)).collect();
+                let mut text = String::new();
+                let mut kept = Vec::new();
+                for l in built.text.lines() {
+                    if addresses(l).iter().any(|a| taken.contains(a)) {
+                        kept.push(l.to_owned());
+                    } else {
+                        text.push_str(l);
+                        text.push('\n');
+                    }
+                }
+                for l in &added {
+                    text.push_str(l);
                     text.push('\n');
                 }
                 self.io_generated = built.text;
                 self.blocks = text;
                 self.io_notes = built.gaps.iter().map(line).collect();
+                self.io_notes.extend(
+                    kept.iter()
+                        .map(|l| format!("Your own line stays instead of the generated one: {l}")),
+                );
                 self.io_rests = built.rests;
                 self.start();
             }

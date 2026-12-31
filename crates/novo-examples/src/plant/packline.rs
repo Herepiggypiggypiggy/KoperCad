@@ -897,28 +897,48 @@ mod tests {
     }
 
     #[test]
-    fn the_feed_stops_at_the_cases_the_picture_has_room_for_and_every_case_is_drawn() {
+    fn the_feed_stops_at_twelve_cases_and_every_one_is_drawn() {
         let mut p = PackLine::new();
-        let mut op = IoImage::new();
-        for _ in 0..40 {
-            op.set_bool("%IX1.2", true);
-            p.operators_changed(&op);
-            op.set_bool("%IX1.2", false);
-            p.operators_changed(&op);
-            // The cases ride on: one more fits only once the last one has left the feed point.
-            for c in p.cases.iter_mut() {
-                c.x += 0.4;
-            }
-            p.cases.retain(|c| c.x < BELT_LEN_M);
+        // Twelve cases fill the belt behind a stuck stopper; a thirteenth is asked for.
+        for n in 0..MAX_CASES {
+            p.cases.push(Case {
+                x: 0.6 + n as f64 * 0.12,
+                items: 0,
+                sealed: false,
+                labelled: false,
+                sealed_empty: false,
+            });
         }
-        assert!(p.cases.len() <= MAX_CASES, "{} cases", p.cases.len());
-        let before = p.scene(&IoImage::new(), &IoImage::new()).items.len();
-        let one_less = {
-            let mut q = PackLine::new();
-            q.cases = p.cases.iter().skip(1).cloned().collect();
-            q.scene(&IoImage::new(), &IoImage::new()).items.len()
-        };
-        assert!(before > one_less, "a case is missing from the picture");
+        let mut op = IoImage::new();
+        op.set_bool("%IX1.2", true);
+        p.operators_changed(&op);
+        assert_eq!(
+            p.cases.len(),
+            MAX_CASES,
+            "a case beyond the picture's room was fed"
+        );
+        let drawn = |q: &PackLine| q.scene(&IoImage::new(), &IoImage::new()).items.len();
+        let mut fewer = PackLine::new();
+        fewer.cases = p.cases[1..].to_vec();
+        assert_eq!(
+            drawn(&p) - drawn(&fewer),
+            drawn_per_case(),
+            "the last case is not drawn"
+        );
+    }
+
+    /// Items one more case adds to the picture.
+    fn drawn_per_case() -> usize {
+        let mut a = PackLine::new();
+        let before = a.scene(&IoImage::new(), &IoImage::new()).items.len();
+        a.cases.push(Case {
+            x: 1.0,
+            items: 0,
+            sealed: false,
+            labelled: false,
+            sealed_empty: false,
+        });
+        a.scene(&IoImage::new(), &IoImage::new()).items.len() - before
     }
 
     #[test]

@@ -271,3 +271,47 @@ fn the_no_cards_reason_is_shown_in_the_open_and_the_gap_list_only_on_your_own_pl
     // Picking another plant after a failed build clears the failure reason: it belongs to the button press.
     assert!(p.io_notes.is_empty());
 }
+
+#[test]
+fn a_generated_line_changed_by_hand_replaces_its_generated_twin_and_the_plant_still_builds() {
+    let (project, rows) = cabinet_rows();
+    let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+    let mut p = PlantRun::default();
+    p.use_io_rows(&rows, hints);
+    let lamp = p
+        .blocks
+        .lines()
+        .find(|l| l.starts_with("lamp"))
+        .expect("a generated lamp")
+        .to_owned();
+    let renamed = lamp.replacen("lamp ", "lamp renamed_", 1);
+    assert_ne!(renamed, lamp);
+    p.blocks = p.blocks.replace(&lamp, &renamed);
+    let start = p
+        .io_rests
+        .iter()
+        .find(|r| r.signal == "Start")
+        .unwrap()
+        .address
+        .clone();
+    p.io_user.insert(start, true);
+    p.rebuild_from_io(false);
+    assert!(p.blocks.contains(&renamed), "{}", p.blocks);
+    assert!(
+        !p.blocks.lines().any(|l| l == lamp),
+        "the generated twin is still there"
+    );
+    assert!(p.make_sim().is_ok(), "{:?}", p.make_sim().err());
+}
+
+#[test]
+fn blocks_written_before_the_first_press_of_the_list_button_stay() {
+    let (project, rows) = cabinet_rows();
+    let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+    let mut p = PlantRun::default();
+    let hand = "servo hoist pos=%IW90 drive=%QW90";
+    p.blocks.push_str(hand);
+    p.blocks.push('\n');
+    p.use_io_rows(&rows, hints);
+    assert!(p.blocks.contains(hand), "{}", p.blocks);
+}
