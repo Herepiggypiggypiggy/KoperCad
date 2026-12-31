@@ -118,3 +118,16 @@ fn one_gland_is_not_said_in_the_plural() {
     let (lines, _) = novo_layout::entry_space::notes(&layout, &[], &Assignment::default(), 6.0);
     assert!(lines[0].contains(": 1 gland,"), "{lines:?}");
 }
+
+/// A hole beside the plate is the drill table's to report, not a nut hanging over an edge.
+#[test]
+fn a_hole_outside_the_plate_is_not_judged_as_an_overhang() {
+    for at in [
+        "bottom 310 750 M20 plate gp1",
+        "bottom 200 810 M20 plate gp1",
+    ] {
+        let e = Entry::parse("out", at).unwrap();
+        let found = overhangs(&[plate()], &[e]);
+        assert!(found.is_empty(), "{at}: {found:?}");
+    }
+}

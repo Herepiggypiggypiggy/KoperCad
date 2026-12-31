@@ -56,3 +56,9 @@ fn a_rail_of_a_whole_bar_leaves_zero() {
     assert_eq!(row[0], "1");
     assert_eq!(row[3..], ["2000", "0"]);
 }
+
+#[test]
+fn the_stock_bars_report_is_made_only_when_asked_for() {
+    use novo_reports::Report;
+    assert!(!novo_reports::StockBars.proposed_by_default());
+}

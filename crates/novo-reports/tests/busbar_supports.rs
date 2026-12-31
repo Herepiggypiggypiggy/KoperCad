@@ -191,14 +191,25 @@ fn only_busbars_are_listed_and_a_bar_in_line_is_not_beside_it() {
                 height: 10.0,
             })?;
         }
-        // Starts exactly where the bars above end.
+        // Another starts exactly where that one ends, lower down: end to end is not alongside.
+        tx.execute(Command::AddRail {
+            structure: id,
+            x: 750.0,
+            y: 500.0,
+            length: 100.0,
+            kind: RailKind::Busbar,
+            vertical: false,
+            width: 30.0,
+            height: 10.0,
+        })?;
         Ok(())
     })
     .expect("rails");
     on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
     let rows = cells(&p);
-    assert_eq!(rows.len(), 4, "{rows:?}");
+    assert_eq!(rows.len(), 5, "{rows:?}");
     assert_eq!(rows[3][7], "unknown", "{rows:?}");
+    assert_eq!(rows[4][7], "unknown", "{rows:?}");
 }
 
 #[test]
@@ -213,4 +224,20 @@ fn a_whole_number_of_kiloamperes_is_a_current_too() {
     })
     .expect("set");
     assert_eq!(cells(&p)[0][8], "2.5");
+}
+
+#[test]
+fn a_current_under_one_kiloampere_is_a_current_too() {
+    let (mut p, _) = cabinet();
+    with_spacing(&mut p, 80.0);
+    p.transact("supply", |tx| {
+        tx.set_info(|info| {
+            info.properties.insert(
+                "supply.short_circuit_ka".into(),
+                novo_core::Value::Float(0.8),
+            );
+        })
+    })
+    .expect("set");
+    assert_ne!(cells(&p)[0][8], "unknown");
 }
