@@ -637,7 +637,7 @@ pub(crate) fn heater_without_earth_pin(cx: &Context<'_>, out: &mut Vec<Problem>)
                 ProblemKind::ConductorContinuity,
                 vec![symbol.id.into()],
                 format!(
-                    "{}: the heater symbol shows an earth sign but this one has no PE pin; place the heater again to wire its earth",
+                    "{}: the heater symbol shows an earth sign but this one has no PE pin; place the heater again from the symbol list to wire its earth",
                     cx.symbol_label(symbol)
                 ),
             ));
