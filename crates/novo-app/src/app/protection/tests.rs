@@ -289,3 +289,62 @@ fn maker_data_on_the_parts_reaches_the_map_and_a_bad_entry_is_shown() {
         d.app.protection.parts_rows == 0 || d.app.protection.project_notes[0].contains("broken")
     );
 }
+
+/// Height of the device list under the chart in a narrow pane with `devices` devices listed.
+fn narrow_curves_height(
+    ctx: &eframe::egui::Context,
+    state: &mut super::ProtectionState,
+    study: &super::Study,
+    devices: usize,
+) -> f32 {
+    let mut study = study.clone();
+    let first = study.devices[0].clone();
+    study.devices.resize(devices, first);
+    let mut height = 0.0;
+    let input = eframe::egui::RawInput {
+        screen_rect: Some(eframe::egui::Rect::from_min_size(
+            eframe::egui::Pos2::ZERO,
+            eframe::egui::vec2(1000.0, 1600.0),
+        )),
+        ..Default::default()
+    };
+    let _ = ctx.run_ui(input, |ui| {
+        eframe::egui::CentralPanel::default().show(ui, |ui| {
+            ui.allocate_ui(eframe::egui::vec2(400.0, 300.0), |ui| {
+                eframe::egui::ScrollArea::vertical().show(ui, |ui| {
+                    assert!(ui.available_width() < 560.0, "the pane is narrow");
+                    super::curves_tab(ui, state, &study);
+                    height = ui
+                        .data(|d| {
+                            d.get_temp::<eframe::egui::Rect>(eframe::egui::Id::new(
+                                "protection_list_rect",
+                            ))
+                        })
+                        .map_or(f32::NAN, |r| r.height());
+                });
+            });
+        });
+    });
+    height
+}
+
+#[test]
+fn the_device_list_under_the_chart_is_as_high_as_its_rows_inside_a_short_pane() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    d.app.run(&ctx, Action::Protection);
+    d.frame();
+    let (_, study) = d.app.protection.study.clone().expect("study");
+    // A pane this narrow and short (300 px, as under a lesson card) stacks the list under the
+    // chart. The list has no scroll area of its own: the pane scrolls, so it is as high as
+    // all its rows and the verdict lines at its end can be reached.
+    let few = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 20);
+    let many = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 60);
+    assert!(few > 300.0, "20 devices: the list is {few} px high");
+    assert!(
+        many > few * 2.0,
+        "60 devices: {many} px, 20 devices: {few} px"
+    );
+}
