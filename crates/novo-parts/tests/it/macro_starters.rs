@@ -350,6 +350,32 @@ fn an_untouched_coils_only_emergency_stop_macro_is_brought_up_to_date() {
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }
 
+/// The same for the autotransformer starter that was drawn without its star-point contactor.
+#[test]
+fn an_untouched_autotransformer_starter_without_a_star_point_is_brought_up_to_date() {
+    let path = "Starter/Autotransformer starter.kcmacro";
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    let old = novo_parts::autotransformer_two_winding_drawing().unwrap();
+    assert_eq!(count(&old, "iec/contactors/main_3p"), 3);
+    lib.replace(path, &old).unwrap();
+    lib.install_starters().unwrap();
+    let now = lib.load(path).unwrap();
+    assert_eq!(
+        count(&now, "iec/contactors/main_3p"),
+        4,
+        "{}",
+        now.description
+    );
+
+    let mut edited = old.clone();
+    edited.definition.members.pop();
+    lib.replace(path, &edited).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+}
+
 /// No wire of the autotransformer starter runs through a symbol it does not connect to: through
 /// an interlock contact it reads as feeding the coil behind it past the interlock.
 #[test]

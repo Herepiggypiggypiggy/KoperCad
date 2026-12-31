@@ -15,8 +15,10 @@ use novo_symbols::Library;
 use super::{Imported, MacroError, MacroFile, MacroLibrary};
 
 mod more;
+mod old;
 mod safety;
 
+pub use old::autotransformer_two_winding_drawing;
 pub use safety::estop_relay_lesson_drawing;
 
 /// Folder the starter macros are kept in.
@@ -46,27 +48,35 @@ impl MacroLibrary {
     /// one that exists under its name is left alone.
     pub fn install_starters(&self) -> std::result::Result<Vec<Imported>, MacroError> {
         let done = self.install_once(starter_macros(), ".installed-starters")?;
-        self.complete_the_estop_macro()?;
+        self.update_outdated_starters()?;
         Ok(done)
     }
 
-    /// Earlier builds installed the emergency stop macro with coils only, and
-    /// an installed starter is never written again. An untouched copy of that
-    /// drawing is replaced; anything else is the user's and stays.
-    fn complete_the_estop_macro(&self) -> std::result::Result<(), MacroError> {
-        let old = safety::estop_relay_lesson_drawing().expect("built from valid symbols");
-        let path = format!("{STARTER_FOLDER}/{}.{}", old.name, super::MACRO_EXTENSION);
-        match self.load(&path) {
-            Ok(file) if file.definition == old.definition => {}
-            _ => return Ok(()),
+    /// An installed starter is never written again, so an earlier build's copy of a macro
+    /// that was drawn wrong stays in the library. An untouched copy of such a drawing is
+    /// replaced; anything else is the user's and stays.
+    fn update_outdated_starters(&self) -> std::result::Result<(), MacroError> {
+        let outdated = [
+            // Coils only, so it stopped nothing.
+            safety::estop_relay_lesson_drawing(),
+            // No star-point contactor.
+            old::autotransformer_two_winding_drawing(),
+        ];
+        for old in outdated {
+            let old = old.expect("built from valid symbols");
+            let path = format!("{STARTER_FOLDER}/{}.{}", old.name, super::MACRO_EXTENSION);
+            match self.load(&path) {
+                Ok(file) if file.definition == old.definition => {}
+                _ => continue,
+            }
+            if let Some((_, new)) = starter_macros()
+                .into_iter()
+                .find(|(_, f)| f.name == old.name)
+            {
+                self.replace(&path, &new)?;
+            }
         }
-        match starter_macros()
-            .into_iter()
-            .find(|(_, f)| f.name == old.name)
-        {
-            Some((_, new)) => self.replace(&path, &new),
-            None => Ok(()),
-        }
+        Ok(())
     }
 
     /// Installs `items` that `ledger` does not list yet, then lists them.
