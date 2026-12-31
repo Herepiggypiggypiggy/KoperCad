@@ -267,7 +267,7 @@ pub fn pump_station_with(
         },
     );
     let texts = lineup.generate_with(|s| {
-        draw(s, &lineup, input.scheme, input.control, plc)?;
+        draw(s, &lineup, input.scheme, input.control, plc, input.vfd)?;
         if input.control == Control::Level {
             let pit = pit_spec(input, &report);
             s.properties.push((pit::PIT_KEY.into(), pit.to_toml()));
@@ -439,6 +439,7 @@ fn draw(
     scheme: Scheme,
     control: Control,
     plc: &PlcLink,
+    vfd: bool,
 ) -> Result<(), LineupError> {
     let total = scheme.total();
     s.article(
@@ -584,13 +585,7 @@ fn draw(
                 (tag, pair)
             })
             .collect();
-        plc_page(
-            s,
-            plc,
-            "K89",
-            &contacts,
-            "The controller calls for the lead pump as well as the level switches; a pump runs only with its selector on automatic. The dry-run protection and the emergency stop still stop it.",
-        );
+        plc_page(s, plc, "K89", &contacts, &pump_page_note(plc, control, vfd));
         if plc.run.is_some() {
             s.device(
                 s.tag("K89"),
@@ -771,6 +766,32 @@ fn sensor_loop(
     };
     s.device_with(tag, what, Part::Article(article.into()), props);
     (format!("{a}:1"), format!("{b}:2"))
+}
+
+/// The note on the controller page: what the controller does with these pumps, and what its
+/// feedback means.
+fn pump_page_note(plc: &PlcLink, control: Control, vfd: bool) -> String {
+    let switches = match control {
+        Control::Level => "level switches",
+        Control::Pressure { .. } => "pressure switches",
+    };
+    let mut note = if plc.run.is_some() {
+        format!(
+            "The controller calls for the lead pump as well as the {switches}; a pump runs only with its selector on automatic. The dry-run protection and the emergency stop still stop it."
+        )
+    } else {
+        "The controller only reads the pumps' running feedback; it does not call for a pump."
+            .to_owned()
+    };
+    if plc.feedback.is_some() {
+        note.push_str(" The feedback is closed while any one pump runs.");
+        if vfd {
+            note.push_str(
+                " Each contact is that of a line contactor, which is closed while its drive is in fault too, so it does not say that the pump turns.",
+            );
+        }
+    }
+    note
 }
 
 fn sensor_word(control: Control) -> &'static str {

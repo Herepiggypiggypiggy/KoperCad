@@ -35,10 +35,12 @@ text Controller signals
 wait 10
 click 115 354
 wait 20
-expect "Controller signals"
+expect "7 Controller signals"
 shot pump-signals
+click_text Pages
+wait 10
 click 115 325
 wait 20
-expect "Controller signals"
+expect "6 Controller signals"
 shot belt-signals
 check_layout

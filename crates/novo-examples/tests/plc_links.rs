@@ -152,17 +152,66 @@ fn parallel_pump_contacts_give_the_feedback_from_the_first_junction_of_the_lower
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).expect("builds");
     let p = doc.project();
-    // The wire that ends at the feedback link leaves from the junction at x = 100, the first of the
-    // lower rail, and is as long as the drop from the rail (24 mm), not the width of the rail.
-    let longest_run_back = p
+    // The wire that ends at the feedback link leaves the first junction of the lower rail straight
+    // down: every point of it is at x = 100. The old wire ran back along the rail first.
+    let feedback_wires = p
         .wires()
         .filter_map(|w| novo_wiring::geometry::wire_points(p, w.id))
-        .filter(|pts| pts.len() >= 2)
-        .filter(|pts| pts.iter().all(|q| (q.y - 104.0).abs() < 0.01))
-        .map(|pts| (pts[pts.len() - 1].x - pts[0].x).abs())
-        .fold(0.0_f64, f64::max);
+        .filter(|pts| pts.iter().any(|q| (q.x - 100.0).abs() < 0.01 && (q.y - 128.0).abs() < 0.01))
+        .collect::<Vec<_>>();
     assert!(
-        (longest_run_back - 24.0).abs() < 0.01,
-        "the longest wire along the lower rail is {longest_run_back} mm (one contact pitch, 24 mm)"
+        !feedback_wires.is_empty(),
+        "a wire reaches the feedback link at (100, 128)"
+    );
+    for pts in feedback_wires {
+        assert!(
+            pts.iter().all(|q| (q.x - 100.0).abs() < 0.01),
+            "the feedback wire leaves the first junction straight down: {pts:?}"
+        );
+    }
+}
+
+#[test]
+fn the_pump_page_note_follows_the_run_command_the_drives_and_the_sensing() {
+    let station = |control, vfd, plc| {
+        let input = PumpStationInput {
+            control,
+            vfd,
+            ..PumpStationInput::default()
+        };
+        let spec = pump_station_with(&input, &plc)
+            .expect("station")
+            .texts
+            .parse()
+            .expect("spec");
+        notes(&spec)
+    };
+    let reads_only = PlcLink {
+        run: None,
+        feedback: Some("PLC.X1.FB".into()),
+    };
+    let text = station(novo_examples::lineup::Control::Level, false, reads_only);
+    assert!(
+        text.contains("only reads the pumps' running feedback"),
+        "{text}"
+    );
+    assert!(text.contains("while any one pump runs"), "{text}");
+    assert!(!text.contains("calls for the lead pump"), "{text}");
+    let text = station(novo_examples::lineup::Control::Level, true, link(true));
+    assert!(
+        text.contains("level switches") && text.contains("line contactor"),
+        "{text}"
+    );
+    let text = station(
+        novo_examples::lineup::Control::Pressure {
+            cut_in_bar: 3.0,
+            cut_out_bar: 5.0,
+        },
+        false,
+        link(false),
+    );
+    assert!(
+        text.contains("pressure switches") && !text.contains("line contactor"),
+        "{text}"
     );
 }
