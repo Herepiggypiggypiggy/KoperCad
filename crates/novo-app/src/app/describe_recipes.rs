@@ -11,6 +11,12 @@ use super::{Level, NovoApp};
 /// The recipe editor with its working copy of the recipes.
 pub(crate) struct DescribeDialog {
     set: RecipeSet,
+    /// The recipes as they were loaded or last saved.
+    saved: RecipeSet,
+    /// Closing was asked for with edits not saved.
+    asking: bool,
+    /// Asked for again while already open: unfold it if it is docked and folded.
+    bring: bool,
     /// Recipe id being edited.
     kind: String,
     /// Replace descriptions that are already written.
@@ -40,9 +46,17 @@ fn sample() -> Facts {
     Facts::of_catalog(&part)
 }
 
+/// The name the window docks under: `panel::modal_fill` prefixes its windows.
+const DOCK_NAME: &str = "modal:describe_recipes";
+
 impl NovoApp {
     /// The command `parts.describe`.
     pub(super) fn open_describe_recipes(&mut self) {
+        // Loading again would drop the edits of a window that is already open.
+        if let Some(dialog) = &mut self.wb.interop.describe {
+            dialog.bring = true;
+            return;
+        }
         let (set, warning) = recipes_path()
             .map(|p| RecipeSet::load_checked(&p))
             .unwrap_or_default();
@@ -59,6 +73,9 @@ impl NovoApp {
         }
         let kind = set.recipes.keys().next().cloned().unwrap_or_default();
         self.wb.interop.describe = Some(DescribeDialog {
+            saved: set.clone(),
+            asking: false,
+            bring: false,
             set,
             kind,
             overwrite: false,
@@ -133,6 +150,11 @@ impl NovoApp {
         };
         let (mut apply_devices, mut apply_parts, mut save, mut close) =
             (false, false, false, false);
+        let (mut discard, mut keep) = (false, false);
+        // A docked window can be folded, and its question would not be drawn.
+        if dialog.asking || std::mem::take(&mut dialog.bring) {
+            super::panel_dock::unfold_and_keep(ctx, DOCK_NAME);
+        }
         let modal = super::panel::modal_fill(
             ctx,
             "describe_recipes",
@@ -156,7 +178,13 @@ impl NovoApp {
                 });
                 ui.separator();
                 let ids: Vec<String> = dialog.set.recipes.keys().cloned().collect();
-                super::panel::fill_above(ui, 76.0, |ui| {
+                // The buttons below take more rows in a narrow (docked) window.
+                let below = match ui.available_width() {
+                    width if width < 460.0 => 136.0,
+                    width if width < 600.0 => 104.0,
+                    _ => 76.0,
+                };
+                super::panel::fill_above(ui, below, |ui| {
                     ui.horizontal(|ui| {
                         ui.label("Kind of device");
                         let choices: Vec<(String, String)> = ids
@@ -248,7 +276,18 @@ impl NovoApp {
                     &mut dialog.overwrite,
                     "Replace descriptions that are already written",
                 );
-                ui.horizontal(|ui| {
+                if dialog.asking {
+                    // Wrapped: the docked strip is too narrow for the whole row.
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Save the changes to the recipes?");
+                        save = novo_theme::widgets::primary_button(ui, "Save and close").clicked();
+                        discard = ui.button("Discard changes").clicked();
+                        keep = ui.button("Keep editing").clicked();
+                    });
+                    return;
+                }
+                // Wrapped: docked at 1366 the row cut "Close" off at the window's edge.
+                ui.horizontal_wrapped(|ui| {
                     apply_devices =
                         novo_theme::widgets::primary_button(ui, "Describe selected devices")
                             .on_hover_text("With nothing selected, every device")
@@ -262,23 +301,49 @@ impl NovoApp {
                 });
             },
         );
-        if save {
-            self.save_recipes();
-        }
+        let saved = save && self.save_recipes();
         if apply_devices {
             self.apply_descriptions(false);
         }
         if apply_parts {
             self.apply_descriptions(true);
         }
-        if close || modal.should_close() {
+        let leaving = close || modal.should_close();
+        let Some(dialog) = &mut self.wb.interop.describe else {
+            return;
+        };
+        if discard || (saved && dialog.asking) {
+            self.wb.interop.describe = None;
+        } else if keep {
+            dialog.asking = false;
+        } else if leaving && dialog.set != dialog.saved {
+            // A click outside, Esc or Close must not drop what was typed (PW-C-095).
+            dialog.asking = true;
+        } else if leaving {
             self.wb.interop.describe = None;
         }
     }
 
-    fn save_recipes(&mut self) {
-        let Some(dialog) = &self.wb.interop.describe else {
-            return;
+    /// The window's close button while recipes are not saved: the recipe
+    /// window asks first. True when the close has to wait.
+    pub(super) fn ask_about_recipes_before_closing(&mut self) -> bool {
+        match &mut self.wb.interop.describe {
+            Some(dialog) if dialog.set != dialog.saved => {
+                dialog.asking = true;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// The open recipe window when it holds edits not saved: a lesson's clean start keeps it.
+    pub(super) fn take_edited_recipes(&mut self) -> Option<DescribeDialog> {
+        self.wb.interop.describe.take().filter(|d| d.set != d.saved)
+    }
+
+    fn save_recipes(&mut self) -> bool {
+        let Some(dialog) = &mut self.wb.interop.describe else {
+            return false;
         };
         let Some(path) = recipes_path() else {
             self.job_flag(
@@ -288,20 +353,199 @@ impl NovoApp {
                 "There is no profile folder to save the recipes in.",
                 None,
             );
-            return;
+            return false;
         };
         match dialog.set.save(&path) {
             Ok(()) => {
+                dialog.saved = dialog.set.clone();
                 self.job_ok("describe.save");
                 self.message(Level::Info, "Recipes saved");
+                true
             }
-            Err(e) => self.job_flag(
-                "describe.save",
-                true,
-                "Recipes not saved",
-                format!("Could not save the recipes: {e}"),
-                None,
-            ),
+            Err(e) => {
+                self.job_flag(
+                    "describe.save",
+                    true,
+                    "Recipes not saved",
+                    format!("Could not save the recipes: {e}"),
+                    None,
+                );
+                false
+            }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use eframe::egui;
+
+    use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
+
+    /// A project with unsaved work and the recipe window holding an edit.
+    fn unsaved_project_and_recipe(dir: &std::path::Path) -> Drive {
+        let mut d = Drive::new(&dir.join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.app
+            .backend
+            .document_mut()
+            .expect("a project is open")
+            .transact("Add page", |tx| tx.add_page("2"))
+            .unwrap();
+        assert!(d.app.is_dirty());
+        d.app.open_describe_recipes();
+        let dialog = d.app.wb.interop.describe.as_mut().expect("the window");
+        dialog.set.recipes.clear();
+        assert!(dialog.set != dialog.saved);
+        d
+    }
+
+    /// One frame with the window's close button pressed; what the program told the window.
+    fn press_x(d: &mut Drive) -> Vec<egui::ViewportCommand> {
+        let mut input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1600.0, 900.0),
+            )),
+            ..Default::default()
+        };
+        let root = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+        root.events.push(egui::ViewportEvent::Close);
+        let app = &mut d.app;
+        let mut out = d.ctx.run_ui(input, |ui| {
+            app.answer_the_close_button(ui.ctx());
+            app.show(ui);
+        });
+        out.textures_delta.clear();
+        out.viewport_output[&egui::ViewportId::ROOT]
+            .commands
+            .clone()
+    }
+
+    /// The recipe window goes, and the project's own question must still come.
+    fn then_the_project_is_still_asked_about(d: &mut Drive) {
+        d.app.wb.interop.describe = None;
+        assert!(press_x(d).contains(&egui::ViewportCommand::CancelClose));
+        assert!(d.app.leaving.is_some(), "\"Save changes?\" is asked");
+    }
+
+    #[test]
+    fn asking_for_the_window_again_keeps_the_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        d.app.open_describe_recipes();
+        let dialog = d.app.wb.interop.describe.as_ref().unwrap();
+        assert!(dialog.set.recipes.is_empty(), "the edit is still there");
+        assert!(dialog.set != dialog.saved);
+    }
+
+    #[test]
+    fn starting_a_lesson_keeps_an_edited_recipe_and_drops_a_clean_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        d.app.reset_workspace_for_lesson();
+        assert!(d.app.wb.interop.describe.is_some());
+        let dialog = d.app.wb.interop.describe.as_mut().unwrap();
+        dialog.saved = dialog.set.clone();
+        d.app.reset_workspace_for_lesson();
+        assert!(d.app.wb.interop.describe.is_none());
+    }
+
+    #[test]
+    fn a_folded_window_unfolds_to_ask() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        let ctx = d.ctx.clone();
+        use crate::app::panel_dock::{Slot, is_folded, set, set_folded, slot_of};
+        set(&ctx, super::DOCK_NAME, Some(Slot::Right));
+        d.frame();
+        d.frame();
+        assert_eq!(slot_of(&ctx, super::DOCK_NAME), Some(Slot::Right));
+        set_folded(&ctx, super::DOCK_NAME, true);
+        d.frame();
+        assert!(is_folded(&ctx, super::DOCK_NAME));
+        press_x(&mut d);
+        d.frame();
+        assert!(!is_folded(&ctx, super::DOCK_NAME));
+    }
+
+    #[test]
+    fn quit_with_an_edited_recipe_asks_and_leaves_the_close_button_asking() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::Quit);
+        assert!(!d.app.quitting);
+        assert!(d.app.leaving.is_none(), "the recipes are asked about first");
+        assert!(d.app.wb.interop.describe.as_ref().unwrap().asking);
+        then_the_project_is_still_asked_about(&mut d);
+    }
+
+    #[test]
+    fn the_close_button_with_an_edited_recipe_asks_and_asks_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        assert!(press_x(&mut d).contains(&egui::ViewportCommand::CancelClose));
+        assert!(!d.app.quitting);
+        assert!(d.app.leaving.is_none());
+        assert!(d.app.wb.interop.describe.as_ref().unwrap().asking);
+        then_the_project_is_still_asked_about(&mut d);
+    }
+
+    /// Close, and the window's own close button, dropped an edited recipe.
+    #[test]
+    fn closing_with_an_edited_recipe_asks_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.open_describe_recipes();
+        d.ctx.enable_accesskit();
+        for _ in 0..10 {
+            d.frame();
+        }
+        let press = |d: &mut Drive, label: &str| {
+            let app = &mut d.app;
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1600.0, 900.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+            out.textures_delta.clear();
+            let update = out.platform_output.accesskit_update.expect("accesskit");
+            let r = update
+                .nodes
+                .iter()
+                .find(|(_, n)| n.label() == Some(label))
+                .and_then(|(_, n)| n.bounds())
+                .unwrap_or_else(|| panic!("no {label}"));
+            let pos = egui::pos2((r.x0 + r.x1) as f32 / 2.0, (r.y0 + r.y1) as f32 / 2.0);
+            let button = |pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+            d.frame_with(vec![button(true)]);
+            d.frame_with(vec![button(false)]);
+            for _ in 0..10 {
+                d.frame();
+            }
+        };
+        let open = |d: &Drive| d.app.wb.interop.describe.is_some();
+        assert!(!d.app.ask_about_recipes_before_closing(), "nothing edited");
+        press(&mut d, "Add segment");
+        press(&mut d, "Close");
+        assert!(open(&d), "asked first");
+        press(&mut d, "Keep editing");
+        assert!(open(&d));
+        assert!(d.app.ask_about_recipes_before_closing());
+        d.frame();
+        press(&mut d, "Discard changes");
+        assert!(!open(&d));
     }
 }

@@ -24,10 +24,10 @@ click_text "More add-ons"
 wait 10
 shot second-row-150
 check_layout
-click_text "Conveyor and packaging: Not installed yet"
+click_text "Cranes: Not installed yet"
 wait 10
 expect "is not installed"
-answer_dialog qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+answer_dialog qa/fixtures/addons/crane-kit-0.1.0.kcaddon
 click_text "Install from file..."
 wait 10
 click_text "I trust this file"
@@ -36,6 +36,6 @@ click_text "Install" Button
 wait 12
 key Escape
 wait 10
-expect "Conveyor and packaging: Course in preparation"
+expect "Cranes: Course in preparation"
 shot preparing-150
 check_layout

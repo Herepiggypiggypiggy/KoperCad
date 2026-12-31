@@ -111,9 +111,6 @@ wait 4
 try click_text "Next"
 wait 12
 note step 10 repair
-# Measuring opened the terminal drawer: close it so the Defects card has room.
-click 1330 487
-wait 6
 expect "Repair it"
 shot 10-repair-card
 key ctrl+k

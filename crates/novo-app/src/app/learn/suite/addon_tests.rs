@@ -119,16 +119,31 @@ fn a_card_says_what_is_installed_and_how_far_the_course_is() {
 
     install(&mut lv, "conveyor-kit-0.1.0.kcaddon");
     assert!(
-        matches!(card(&lv, "conveyor-kit").state, State::Preparing(Some(_))),
+        matches!(
+            card(&lv, "conveyor-kit").state,
+            State::Course {
+                done: 0,
+                total: 5,
+                ..
+            }
+        ),
         "{:?}",
         card(&lv, "conveyor-kit").state
     );
 
+    // A kit with lessons and no course yet.
+    install(&mut lv, "crane-kit-0.1.0.kcaddon");
+    assert!(
+        matches!(card(&lv, "crane-kit").state, State::Preparing(Some(_))),
+        "{:?}",
+        card(&lv, "crane-kit").state
+    );
+
     let store = lv.d.app.wb.addons.store.clone().unwrap();
-    store.set_enabled("conveyor-kit", false).unwrap();
+    store.set_enabled("crane-kit", false).unwrap();
     lv.d.app.refresh_addons();
     lv.frames(3);
-    assert_eq!(card(&lv, "conveyor-kit").state, State::Off);
+    assert_eq!(card(&lv, "crane-kit").state, State::Off);
     lv.d.app
         .wb
         .addons

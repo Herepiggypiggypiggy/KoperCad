@@ -1,0 +1,123 @@
+format = 1
+id = "conveyor-motor-feeders"
+version = 1
+status = "ready"
+title = "The motor feeder of a belt"
+title_nl = "De motorgroep van een band"
+explain = "Each belt has its own protection breaker, contactor, terminals, cable and motor. The breaker's range is chosen around the rated current of the motor."
+explain_nl = "Elke band heeft een eigen motorbeveiliging, contactor, klemmen, kabel en motor. Het instelbereik van de beveiliging is gekozen rond de nominale stroom van de motor."
+summary = "Name every part of a belt's motor feeder, from the protection breaker to the motor, and say which one a jammed belt trips."
+summary_nl = "Benoem elk onderdeel van de motorgroep van een band, van motorbeveiliging tot motor, en zeg welke een vastgelopen band uitschakelt."
+track = "conveyor-kit"
+order = 2
+level = "beginner"
+minutes = 12
+topics = ["conveyor", "motor", "protection"]
+needs = ["conveyor-read-a-line"]
+next = ["conveyor-sensors"]
+project = "@example:conveyor-line-three-belts"
+page = "Belt motor feeders 1 to 3"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Three feeders side by side"
+title_nl = "Drie groepen naast elkaar"
+text = "Each column on this page is one belt: protection breaker, contactor, four terminals and the motor in the field."
+text_nl = "Elke kolom op deze pagina is een band: motorbeveiliging, contactor, vier klemmen en de motor in het veld."
+manual = "A reading step: nothing changes and there is nothing to check."
+
+[[step]]
+id = "breaker"
+title = "Select the discharge breaker"
+title_nl = "Selecteer de motorbeveiliging van de afvoerband"
+text = "**-Q13** protects the discharge motor. Its part in the Inspector, MPCB-0.63-1A, gives its setting range: 0.63 to 1 A."
+text_nl = "**-Q13** beveiligt de afvoermotor. Zijn onderdeel in de Inspector, MPCB-0.63-1A, geeft het instelbereik: 0,63 tot 1 A."
+how = ["Click the breaker **-Q13** on the drawing."]
+how_nl = ["Klik in de tekening op de motorbeveiliging **-Q13**."]
+point = { at = { device = "-Q13" } }
+expect = { selected = "-Q13" }
+solve = [ { select = "-Q13" } ]
+
+[[step]]
+id = "contactor"
+title = "Select the contactor"
+title_nl = "Selecteer de contactor"
+text = "**-K13** switches the motor on and off. Its coil is on a control page."
+text_nl = "**-K13** schakelt de motor aan en uit. De spoel staat op een stuurpagina."
+how = ["Click the main contacts of **-K13** on the drawing."]
+how_nl = ["Klik in de tekening op de hoofdcontacten van **-K13**."]
+point = { at = { device = "-K13" } }
+expect = { selected = "-K13" }
+solve = [ { select = "-K13" } ]
+
+[[step]]
+id = "motor"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
+text = "The motor is 0.37 kW. It sits in the field, at the end of the belt's motor cable."
+text_nl = "De motor is 0,37 kW. Hij zit in het veld, aan het eind van de motorkabel van de band."
+how = ["Click motor **-M13** on the drawing."]
+how_nl = ["Klik in de tekening op motor **-M13**."]
+point = { at = { device = "=CNV+FLD-M13" } }
+expect = { selected = "=CNV+FLD-M13" }
+solve = [ { select = "=CNV+FLD-M13" } ]
+
+[[step]]
+id = "jam"
+title = "Predict: the belt jams"
+title_nl = "Voorspel: de band loopt vast"
+text = "The discharge belt jams and its motor draws far more than its normal current. Which part is there to notice it?"
+text_nl = "De afvoerband loopt vast en de motor trekt veel meer dan zijn normale stroom. Welk onderdeel is er om dat te merken?"
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+pause = true
+[step.predict]
+options = ["The contactor -K13, which switches", "The breaker -Q13", "The terminal strip of the motor cable"]
+options_nl = ["De contactor -K13, die schakelt", "De beveiliging -Q13", "De klemmenstrook van de motorkabel"]
+answer = 1
+why = "The protection breaker trips on a motor current that stays too high. The contactor only switches."
+why_nl = "De motorbeveiliging schakelt af bij een motorstroom die te hoog blijft. De contactor schakelt alleen."
+
+[[step]]
+id = "terminals"
+title = "Open the terminals"
+title_nl = "Open de klemmen"
+text = "The motor cable starts at terminals, not at the contactor."
+text_nl = "De motorkabel begint bij klemmen, niet bij de contactor."
+how = ["Press {key:view.terminals_drawer} to open the terminals."]
+how_nl = ["Druk op {key:view.terminals_drawer} om de klemmen te openen."]
+point = { ui = "cmd.view.terminals_drawer" }
+expect = { command = "view.terminals_drawer" }
+solve = [ { command = "view.terminals_drawer" } ]
+
+[[step]]
+id = "terminal-rows"
+title = "The terminals of belt 3"
+title_nl = "De klemmen van band 3"
+text = "Belt 3's motor cable starts at 13U, 13V, 13W and 13PE. Each row shows what is connected on both sides."
+text_nl = "De motorkabel van band 3 begint bij 13U, 13V, 13W en 13PE. Elke rij laat zien wat er aan beide kanten is aangesloten."
+how = ["The drawer shows one strip at a time. Choose **=CNV+CAB-X1** in the list at its top.", "Scroll down to the rows that start with 13, then press **Next**."]
+how_nl = ["De lade toont een strook tegelijk. Kies **=CNV+CAB-X1** in de lijst bovenaan.", "Scrol naar de rijen die met 13 beginnen en druk dan op **Next**."]
+manual = "A reading step: nothing changes and there is nothing to check."
+
+[[step]]
+id = "alone"
+title = "Now alone: the infeed protection"
+title_nl = "Nu zelf: de beveiliging van de aanvoerband"
+text = "Select the protection breaker of the infeed belt."
+text_nl = "Selecteer de motorbeveiliging van de aanvoerband."
+how = ["Close the terminals with **Close** and press {key:view.fit} to see the whole page.", "Click the protection breaker of the infeed belt on the drawing."]
+how_nl = ["Sluit de klemmen met **Close** en druk op {key:view.fit} om de hele pagina te zien.", "Klik in de tekening op de motorbeveiliging van de aanvoerband."]
+hints = ["The infeed belt is number 11."]
+hints_nl = ["De aanvoerband is nummer 11."]
+expect = { selected = "-Q11" }
+solve = [ { select = "-Q11" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can name the parts of a belt's feeder, read the breaker's range and say which part reacts to a jam."
+text_nl = "Je kunt de onderdelen van een motorgroep benoemen, het bereik van de beveiliging lezen en zeggen welk onderdeel op een vastloper reageert."
+manual = "A reading step: nothing changes and there is nothing to check."

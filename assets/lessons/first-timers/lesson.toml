@@ -1,6 +1,6 @@
 format = 1
 id = "first-timers"
-version = 1
+version = 2
 status = "ready"
 title = "Timers: belts that start one after another"
 title_nl = "Tijdrelais: banden die na elkaar starten"
@@ -29,6 +29,27 @@ Een transportlijn heeft drie banden. Starten ze allemaal tegelijk, dan voert de 
 """
 
 [[step]]
+id = "to-control"
+title = "Go to the control page"
+title_nl = "Ga naar de stuurpagina"
+text = """
+The switches and the relay you are about to use are on the fourth page, **Control: stop, start and belt sequence**. Go there first: the live view lists the switches of the page you are on.
+"""
+text_nl = """
+De schakelaars en het relais die je gaat gebruiken staan op de vierde pagina, **Control: stop, start and belt sequence**. Ga daar eerst heen: de live-weergave toont de schakelaars van de pagina waar je op staat.
+"""
+how = [
+  "Press {key:nav.next_page} until the page **Control: stop, start and belt sequence** is open.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} tot de pagina **Control: stop, start and belt sequence** open is.",
+]
+expect = { page = "Control: stop, start and belt sequence" }
+solve = [ { page = "Control: stop, start and belt sequence" } ]
+hints = ["The pages are listed under the page name at the top; pick page 4."]
+hints_nl = ["De pagina's staan onder de paginanaam bovenaan; kies pagina 4."]
+
+[[step]]
 id = "live-on"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
@@ -47,30 +68,10 @@ how_nl = [
   "Bekijk de kaart in rust. De noodstop **-S0** is een vergrendelende schakelaar: hij blijft ingedrukt tot je hem loslaat, en je laat hem losgelaten staan. Het relais **-K14**, motorbeveiliging in orde, is al aangetrokken omdat niets is uitgeslagen.",
 ]
 expect = { live = true }
+pause = true
 solve = [ { command = "sim.live" } ]
 hints = ["Press the key shown in the How list, with the pointer over the drawing."]
 hints_nl = ["Druk op de toets uit de lijst Hoe, met de aanwijzer boven de tekening."]
-
-[[step]]
-id = "to-control"
-title = "Go to the control page"
-title_nl = "Ga naar de stuurpagina"
-text = """
-The line start button lives on the fourth page, **Control: stop, start and belt sequence**. The card lists the switches of the page you are on.
-"""
-text_nl = """
-De startknop van de lijn zit op de vierde pagina, **Control: stop, start and belt sequence**. De kaart toont de schakelaars van de pagina waar je op staat.
-"""
-how = [
-  "Press {key:nav.next_page} until the page **Control: stop, start and belt sequence** is open.",
-]
-how_nl = [
-  "Druk op {key:nav.next_page} tot de pagina **Control: stop, start and belt sequence** open is.",
-]
-expect = { page = "Control: stop, start and belt sequence" }
-solve = [ { page = "Control: stop, start and belt sequence" } ]
-hints = ["The pages are listed under the page name at the top; pick page 4."]
-hints_nl = ["De pagina's staan onder de paginanaam bovenaan; kies pagina 4."]
 
 [[step]]
 id = "guess-first"

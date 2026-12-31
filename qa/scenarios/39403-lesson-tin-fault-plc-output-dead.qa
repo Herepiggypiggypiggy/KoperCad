@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Fault: the PLC output does not switch (tin-fault-plc-output-dead)
 @area Learn
-# Hand-written from the generated walk: after the repair the first click on the output badge is not taken, so it is clicked twice. Never uses "Do it for me".
+# Hand-written from the generated walk. Never uses "Do it for me".
 key ctrl+k
 wait 4
 text "Fault: the PLC output does not switch"
@@ -107,17 +107,15 @@ try click_text "Next"
 wait 12
 note step 8 off
 expect "Switch the output off"
+# The output is already off after the repair: the card says so and Next is live, no click on
+# the drawing is needed.
+expect "This was already so when the step opened"
 shot 08-off-card
-click_badge -A3 output
-wait 30
-click_badge -A3 output
-wait 8
-wait 12
-shot 08-off-after
 check_layout
 wait_s 2
-try click_text "Next"
+click_text "Next"
 wait 12
+expect "Prove the repair"
 note step 9 verify
 expect "Prove the repair"
 shot 09-verify-card

@@ -24,6 +24,8 @@ enum CardAction {
     ConfirmRestart,
     CancelRestart,
     Close,
+    /// The level page with the lesson's course selected, from the finished card.
+    Overview,
     /// The Learn window, at this lesson's topic.
     Contents,
     Open(String),
@@ -64,6 +66,8 @@ pub(in crate::app) struct Card {
     /// ask for it click Next for it ([`crate::control::CardTick`]).
     tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
+    /// The lesson is in a course, or is a level's capstone: the finished card leads there.
+    has_overview: bool,
     can_next: bool,
     first: bool,
     show_me: bool,
@@ -170,6 +174,7 @@ struct Words {
     predict_again: String,
     shown: String,
     open_finished: String,
+    course_overview: String,
     back_to_mine: String,
 }
 
@@ -211,6 +216,57 @@ impl NovoApp {
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
         self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
+    }
+
+    /// Shift+Enter presses the lesson card's main button: Next, or on a finished card the way
+    /// on. Read before any widget, so nothing else takes the press. A field being typed in, an
+    /// open menu or a dialog keeps the key.
+    pub(in crate::app) fn learn_shortcut(&mut self, ctx: &egui::Context) {
+        if !self.learn.card_on()
+            || self.learn.window
+            || self.learn.confirm_restart
+            || ctx.text_edit_focused()
+            || egui::Popup::is_any_open(ctx)
+            || ctx.memory(|m| m.top_modal_layer()).is_some()
+        {
+            return;
+        }
+        // One step per press: a held key repeats, and the repeats are dropped.
+        let mut pressed = false;
+        ctx.input_mut(|i| {
+            i.events.retain(|e| match e {
+                egui::Event::Key {
+                    key: egui::Key::Enter,
+                    pressed: true,
+                    repeat,
+                    modifiers,
+                    ..
+                } if modifiers.shift_only() => {
+                    pressed |= !repeat;
+                    false
+                }
+                _ => true,
+            });
+        });
+        if !pressed {
+            return;
+        }
+        let Some(run) = self.learn.run.as_ref() else {
+            return;
+        };
+        if run.phase() == Phase::Finished {
+            match self.learn_course_of(&run.lesson().id) {
+                Some(_) => self.learn_overview(),
+                None => self.learn_contents(),
+            }
+        } else if run.can_advance()
+            && self
+                .learn
+                .auto_advanced_at
+                .is_none_or(|at| at.elapsed().as_secs_f64() >= NEXT_GRACE_S)
+        {
+            self.learn_move(Move::Next);
+        }
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -391,6 +447,7 @@ impl NovoApp {
             Some(CardAction::CancelRestart) => self.learn.confirm_restart = false,
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
+            Some(CardAction::Overview) => self.learn_overview(),
             Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
             Some(CardAction::Note(text)) => self.learn_set_note(&text),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
@@ -462,6 +519,7 @@ impl NovoApp {
             predict_again: say("predict_again"),
             shown: say("challenge_shown"),
             open_finished: say("open_finished"),
+            course_overview: say("course_overview"),
             back_to_mine: say("back_to_mine"),
         };
         let n = (run.index() + 1).min(total).to_string();
@@ -551,6 +609,7 @@ impl NovoApp {
             held_on_open: run.held_on_open(),
             tick_since: self.learn.tick_since(),
             finished,
+            has_overview: finished && self.learn_course_of(&lesson.id).is_some(),
             can_next: run.can_advance(),
             first: run.index() == 0,
             show_me: step.is_some_and(|s| {
@@ -620,8 +679,8 @@ impl NovoApp {
                 if named_icon(ui, icons::X, &card.words.close, &card.words.close_tip).clicked() {
                     action = Some(CardAction::Close);
                 }
-                // A finished card has its own "All lessons" button below.
-                if !card.finished
+                // A finished card without a course has its own "All lessons" button below.
+                if (!card.finished || card.has_overview)
                     && named_icon(
                         ui,
                         icons::LIST_BULLETS,
@@ -704,9 +763,14 @@ impl NovoApp {
             // One row of buttons, so the card keeps its buttons in the same
             // places whether the finished drawing is open or not.
             ui.horizontal_wrapped(|ui| {
-                let all = format!("{} {}", icons::LIST_BULLETS, card.words.contents);
-                if novo_theme::widgets::primary_button(ui, &all).clicked() {
-                    action = Some(CardAction::Contents);
+                let (word, press) = if card.has_overview {
+                    (&card.words.course_overview, CardAction::Overview)
+                } else {
+                    (&card.words.contents, CardAction::Contents)
+                };
+                let label = format!("{} {word}", icons::LIST_BULLETS);
+                if key_button(ui, &label).clicked() {
+                    action = Some(press);
                 }
                 let again = format!("{} {}", icons::ARROW_COUNTER_CLOCKWISE, card.words.restart);
                 if ui.button(again).clicked() {
@@ -1499,7 +1563,7 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
             ui.add_enabled_ui(card.can_next, |ui| {
-                let button = novo_theme::widgets::primary_button(ui, &next);
+                let button = key_button(ui, &next);
                 if button.clicked() {
                     *action = Some(CardAction::Move(Move::Next));
                 }
@@ -2268,4 +2332,35 @@ mod predict_view_tests {
         view.chosen = Some(0);
         assert!(view.shows_why());
     }
+}
+
+/// The shortcut that presses the card's main button while a lesson runs.
+pub(in crate::app) const NEXT_KEY: &str = "Shift+Enter";
+
+/// The card's main button, with its shortcut written under its word: beside it, the row would
+/// not fit the card.
+fn key_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    let p = novo_theme::Palette::of(ui);
+    let mut job = egui::text::LayoutJob::default();
+    let word = egui::TextFormat {
+        font_id: egui::FontId::new(13.0, novo_theme::fonts::strong_family()),
+        color: p.on_accent,
+        ..Default::default()
+    };
+    job.append(text, 0.0, word);
+    let keys = egui::TextFormat {
+        font_id: egui::FontId::proportional(9.5),
+        color: p.on_accent,
+        ..Default::default()
+    };
+    job.append(&format!("\n{NEXT_KEY}"), 0.0, keys);
+    let response = ui.add(
+        egui::Button::new(job)
+            .fill(p.accent)
+            .stroke(egui::Stroke::NONE),
+    );
+    // The control's name stays the button's word: the shortcut is a note under it.
+    let enabled = ui.is_enabled();
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
+    response
 }
