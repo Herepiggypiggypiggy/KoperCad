@@ -99,12 +99,12 @@ id = "ask"
 title = "Read the question"
 title_nl = "Lees de vraag"
 text = """
-The question lists each open error or warning with a **Show** link that jumps to it. {ui:handover.fix} closes the question and opens the Issues list (empty here, because this lesson keeps the design checks quiet). {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
-That is deliberate: an honest package beats a clean-looking one. If you press Fix these first, ask again with Ctrl+K and handover.
+Each open error or warning has a link: **Show** jumps to its place, In Issues means it has none. {ui:handover.fix} closes the question and opens the Issues list (empty here, because this lesson keeps the design checks quiet). {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
+An honest package beats a clean-looking one. If you press Fix these first, ask again with Ctrl+K and handover.
 """
 text_nl = """
-De vraag noemt elke openstaande fout of waarschuwing met een link **Show** die ernaartoe springt. {ui:handover.fix} sluit de vraag en opent de lijst met problemen (hier leeg, omdat deze les de ontwerpcontroles stil houdt). {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
-Dat is bewust: een eerlijk pakket gaat voor een schoon ogend pakket. Druk je op Fix these first, vraag dan opnieuw met Ctrl+K en handover.
+Elke openstaande fout of waarschuwing heeft een link: **Show** springt naar de plek, In Issues betekent dat er geen is. {ui:handover.fix} sluit de vraag en opent de lijst met problemen (hier leeg, omdat deze les de ontwerpcontroles stil houdt). {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
+Liever eerlijk dan schoon ogend. Druk je op Fix these first, vraag dan opnieuw met Ctrl+K en handover.
 """
 point = { ui = "handover.fix" }
 

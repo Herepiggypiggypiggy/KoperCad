@@ -114,11 +114,11 @@ text_nl = """
 **Doel:** schrijf het wijzigingsrapport. Het komt naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen) te staan en is genoemd naar het project en de revisie waarmee het vergelijkt.
 """
 how = [
-  "Open the {ui:menu.File} menu, then Export, and choose {ui:cmd.export.change_report}.",
+  "Open the {ui:menu.File} menu, then Export, choose {ui:cmd.export.change_report} and press the button at the bottom right.",
   "Or press {key:view.command_palette}, type **change report** and press Enter.",
 ]
 how_nl = [
-  "Open het menu {ui:menu.File}, dan Export, en kies {ui:cmd.export.change_report}.",
+  "Open het menu {ui:menu.File}, dan Export, kies {ui:cmd.export.change_report} en druk op de knop rechtsonder.",
   "Of druk op {key:view.command_palette}, typ **change report** en druk op Enter.",
 ]
 point = { ui = "cmd.export.change_report" }

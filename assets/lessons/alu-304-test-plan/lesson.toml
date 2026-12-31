@@ -98,8 +98,8 @@ title = "Open the response time test"
 title_nl = "Open de responstijdtest"
 text = "This one is measured, not watched: a timer from the trigger to the power at the actuator, several runs, the longest time goes in the measured field. The drawing cannot give that time, only the real devices can."
 text_nl = "Deze wordt gemeten, niet bekeken: een timer van de trigger tot het vermogen bij de actuator, meerdere keren, de langste tijd gaat in het veld Measured. De tekening kan die tijd niet geven, alleen de echte apparaten."
-how = ["Click {ui:safety.test.response}. If it is already open, that counts: leave it open."]
-how_nl = ["Klik op {ui:safety.test.response}. Staat hij al open, dan telt dat: laat hem open."]
+how = ["Click the test row that starts with Response time. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op de testrij die begint met Response time. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.response" }
 expect = { clicked = "safety.test.response" }
 solve = [ { ui_click = "safety.test.response" } ]
@@ -110,8 +110,8 @@ title = "Open a fault test"
 title_nl = "Open een foutentest"
 text = "A fault test makes one single fault on the machine, then operates the trigger. Open the first one: it states what must happen. This function is category 1, one channel, so the test says one fault may lose the function."
 text_nl = "Een foutentest maakt een enkele fout op de machine en bedient daarna de trigger. Open de eerste: hij zegt wat er moet gebeuren. Deze functie is categorie 1, een kanaal, dus de test zegt dat een fout de functie mag verliezen."
-how = ["Click {ui:safety.test.fault}. If it is already open, that counts: leave it open."]
-how_nl = ["Klik op {ui:safety.test.fault}. Staat hij al open, dan telt dat: laat hem open."]
+how = ["Click the first test row that starts with Fault. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op de eerste testrij die begint met Fault. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.fault" }
 expect = { clicked = "safety.test.fault" }
 solve = [ { ui_click = "safety.test.fault" } ]

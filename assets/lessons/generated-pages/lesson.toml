@@ -48,10 +48,10 @@ title_nl = "Open de inhoudsopgave"
 # a row shows the page and closes the flyout. The title of the contents page is
 # "Table of contents" (novo-reports defaults.rs).
 text = """
-Open the table of contents, the first page KoperCAD writes. In the page list your drawn pages are **1** and **2**; the six written pages are under **Contents and reports**.
+Open the table of contents, the first page KoperCAD writes. In the page list your drawn pages are **1** and **2**; the pages KoperCAD writes are under **Contents and reports**.
 """
 text_nl = """
-Open de inhoudsopgave, de eerste pagina die KoperCAD schrijft. In de paginalijst zijn **1** en **2** je getekende pagina's; de zes geschreven pagina's staan onder **Contents and reports**.
+Open de inhoudsopgave, de eerste pagina die KoperCAD schrijft. In de paginalijst zijn **1** en **2** je getekende pagina's; de pagina's die KoperCAD schrijft staan onder **Contents and reports**.
 """
 how = ["Click **Pages** in the top bar (on a window 1700 pixels wide or more the list is already open)", "Under the folder **Contents and reports** click **0a  Table of contents**"]
 how_nl = ["Klik linksboven bij de tekening op **Pages** (op een scherm van 1700 pixels of breder staat de lijst al open)", "Klik onder de map **Contents and reports** op **0a  Table of contents**"]
