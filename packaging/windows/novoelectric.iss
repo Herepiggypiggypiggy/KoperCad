@@ -147,6 +147,20 @@ begin
   Result := FileIsLocked('{#AppExe}') or FileIsLocked('kopercad-cli.exe');
 end;
 
+{ Windows can hold the exe a moment after its process has gone (seen in 1 of 90 updates on a hosted
+  runner), so give it up to ten seconds before calling it locked. }
+procedure WaitForRelease;
+var
+  Tries: Integer;
+begin
+  Tries := 0;
+  while AppIsLocked and (Tries < 20) do
+  begin
+    Sleep(500);
+    Tries := Tries + 1;
+  end;
+end;
+
 { Called after the automatic close step, always: that step can exit fine and still miss the
   process (an 8.3 short profile path, a program that ignores the close request, the command-line
   tool). While something still holds the files, say so in plain words and let the user close it,
@@ -154,24 +168,18 @@ end;
 function AskUserToCloseApp(CloseWorked, Silent: Boolean): String;
 var
   Text, Why: String;
-  Tries: Integer;
 begin
   Result := '';
-  { Windows can hold the exe a moment after its process has gone (seen in 1 of 30 updates on a hosted
-    runner), so give it up to ten seconds before calling it locked. }
-  Tries := 0;
-  while AppIsLocked and (Tries < 20) do
-  begin
-    Sleep(500);
-    Tries := Tries + 1;
-  end;
+  WaitForRelease;
   if CloseWorked then
     Why := 'the installer could not close it'
   else
     Why := 'PowerShell is blocked by company policy, so the installer cannot close it';
   Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' + #13#10 + #13#10 +
     'Save your work and close KoperCAD yourself (File > Exit), and end kopercad-cli if you started it ' +
-    'in a terminal, then choose Retry. Cancel stops without changing anything.';
+    'in a terminal, then choose Retry. Cancel stops without changing anything.' + #13#10 + #13#10 +
+    'If neither is running, look whether kopercad.exe or kopercad-cli.exe in the program folder is ' +
+    'set to read-only.';
   while AppIsLocked do
   begin
     if Silent then
@@ -184,6 +192,8 @@ begin
       Result := 'Installation stopped: KoperCAD is still running. Close it and run the installer again.';
       Exit;
     end;
+    { Retry pressed straight after closing: wait for the exe again. }
+    WaitForRelease;
   end;
 end;
 
