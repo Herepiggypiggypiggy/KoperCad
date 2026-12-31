@@ -201,18 +201,20 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you name the device that holds it.
+**Goal:** repair the fault. The fault is hidden: the Defects card repairs it only when you name the device that holds it. If you started the pump, the card also lists **Tripped -F1**: reset that too, after the fault.
 """
 text_nl = """
-**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat noemt dat hem draagt.
+**Doel:** herstel de fout. De fout is verborgen: de Defects-kaart herstelt hem alleen als je het apparaat noemt dat hem draagt. Heb je de pomp gestart, dan toont de kaart ook **Tripped -F1**: reset die ook, na de fout.
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
   "In the Defects card type the tag of the faulty device in the field Faulty device and press Repair this device under it.",
+  "If the card lists Tripped -F1, press Reset next to it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",
   "Typ in de Defects-kaart de tag van het defecte apparaat in het veld Faulty device (bijvoorbeeld -K1) en druk eronder op Repair this device.",
+  "Staat Tripped -F1 op de kaart, druk dan op Reset ernaast.",
 ]
 hints = [
   "The card does not list the fault. Pick the device you named in the earlier step.",

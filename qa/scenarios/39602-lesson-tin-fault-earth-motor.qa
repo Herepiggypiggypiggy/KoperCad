@@ -193,8 +193,8 @@ note step 10 run
 expect "Run the pump again"
 shot 10-run-card
 # Which cards are folded depends on the window height: at 1920x1080 the Defects card is already
-# open and Repair is on it, and a click on its title would fold it. Step 11 checks the repair.
-try click_text "Repair" Button
+# open and Reset is on it, and a click on its title would fold it. Step 11 checks the repair.
+try click_text "Reset" Button
 wait 12
 try click_text "Measure"
 wait 8
@@ -202,7 +202,7 @@ try click_text "Defects and walk-throughs"
 wait 8
 try scroll_text "Defects and walk-throughs" 120
 wait 6
-try click_text "Repair" Button
+try click_text "Reset" Button
 wait 20
 key ctrl+k
 wait 4

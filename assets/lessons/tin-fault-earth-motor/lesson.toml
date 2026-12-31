@@ -204,23 +204,23 @@ id = "run"
 title = "Run the pump again"
 title_nl = "Laat de pomp weer draaien"
 text = """
-The fuses **-F1** are still blown. In the plant you fit new gG 16 A links, only after the fault is repaired. Do that here by repairing Tripped -F1, then start: **-K1** must stay in.
+The fuses **-F1** are still blown. The program shows all three as blown; in a plant only the link of the faulty phase has melted. Fit three new gG 16 A links anyway, and only after the fault is repaired. Do that here by resetting Tripped -F1, then start: **-K1** must stay in.
 """
 text_nl = """
-De zekeringen **-F1** zijn nog doorgebrand. In de installatie zet je nieuwe gG 16 A patronen, pas nadat de fout hersteld is. Doe dat hier door Tripped -F1 te herstellen en start dan: **-K1** moet aangetrokken blijven.
+De zekeringen **-F1** zijn nog doorgebrand. Het programma toont ze alle drie als doorgebrand; in een installatie is alleen de patroon van de defecte fase gesmolten. Zet toch drie nieuwe gG 16 A patronen, pas nadat de fout hersteld is. Doe dat hier door Tripped -F1 te resetten en start dan: **-K1** moet aangetrokken blijven.
 """
 how = [
-  "Click the Defects card title if it is folded and press Repair next to Tripped -F1.",
+  "Click the Defects card title if it is folded and press Reset next to Tripped -F1.",
   "On the Control circuit page hold the badge of **-S1**, then let go.",
 ]
 how_nl = [
-  "Klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Repair naast Tripped -F1.",
+  "Klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Reset naast Tripped -F1.",
   "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
 ]
 hints = ["A push button reacts to a held press; a quick click does nothing."]
 hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }, { faults_left = 0 } ] }
-manual = "The learner repairs the trip on the Defects card and holds start; a walk by real input covers it."
+manual = "The learner resets the trip on the Defects card and holds start; a walk by real input covers it."
 
 [[step]]
 id = "report-back"
