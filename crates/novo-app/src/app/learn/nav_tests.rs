@@ -696,3 +696,51 @@ fn the_skill_chips_go_to_the_next_line() {
         assert!(rect.right() <= 1600.0, "{chip}: {rect:?}");
     }
 }
+
+/// A lesson two courses share is named for each of them, and a level whose lessons to redo
+/// are all named says so.
+#[test]
+fn every_course_and_level_names_what_it_still_asks_for() {
+    let mut lv = Lv::start("placing-parts");
+    let catalog = &lv.d.app.learn.catalog;
+    let lead = catalog
+        .programmes
+        .iter()
+        .find(|p| catalog.level_written(p))
+        .expect("a written level");
+    let ids: Vec<String> = catalog
+        .level_lessons(lead)
+        .iter()
+        .map(|e| e.lesson.id.clone())
+        .collect();
+    let title = lead.title(lv.d.app.learn.lang).to_owned();
+    let shared = "first-reading";
+    for id in &ids {
+        lv.d.app.learn.complete_for_test(id);
+    }
+    lv.d.app.learn.progress.lessons.remove(shared);
+    lv.d.app.learn.skip_through_for_test(shared);
+    // Skipping never passes the capstone or the self-check, so record them as passed.
+    for id in ["lead-capstone", "lead-selfcheck"] {
+        let mut passed = lv.d.app.learn.progress.lessons["first-wires"].clone();
+        passed.version = lv.d.app.learn.catalog.get(id).expect(id).lesson.version;
+        lv.d.app
+            .learn
+            .progress
+            .lessons
+            .insert(id.to_owned(), passed);
+    }
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    let shown = painted(&mut lv);
+    let name = lv.d.app.learn.catalog.get(shared).expect("lesson");
+    let name = name.lesson.title(lv.d.app.learn.lang).to_owned();
+    let naming = shown.lines().filter(|l| l.contains(&name)).count();
+    assert!(naming >= 2, "{shown}");
+    assert!(
+        shown.contains(&format!(
+            "{title}: for its certificate, do the lessons above"
+        )),
+        "{shown}"
+    );
+}

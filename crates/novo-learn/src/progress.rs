@@ -215,10 +215,11 @@ impl Progress {
     }
 
     /// A run for a lesson, picking up where the person left off. A lesson
-    /// that was completed (or updated) starts again from the first step.
+    /// that was completed (or updated) starts again from the first step, unless it was
+    /// left half way through a new run.
     pub fn run_for(&self, lesson: std::sync::Arc<Lesson>) -> Run {
         match self.lessons.get(&lesson.id) {
-            Some(p) if p.completed.is_none() => {
+            Some(p) if p.completed.is_none() || p.current.is_some() => {
                 let mut run = Run::resume(lesson, &p.done, &p.skipped, p.current.as_deref());
                 if p.helped {
                     run.mark_helped();
@@ -374,6 +375,20 @@ text = "t"
 
     fn lesson() -> Arc<Lesson> {
         Arc::new(Lesson::parse(LESSON).unwrap())
+    }
+
+    #[test]
+    fn a_completed_lesson_left_half_way_through_a_new_run_resumes_there() {
+        let lesson = lesson();
+        let mut progress = Progress::default();
+        let mut run = progress.run_for(lesson.clone());
+        while run.advance() {}
+        progress.record(&run, "2026-10-15");
+        let mut again = progress.run_for(lesson.clone());
+        assert_eq!(again.step().unwrap().id, "a");
+        assert!(again.advance());
+        progress.record(&again, "2026-10-16");
+        assert_eq!(progress.run_for(lesson).step().unwrap().id, "b");
     }
 
     #[test]
