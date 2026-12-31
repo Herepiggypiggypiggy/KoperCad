@@ -35,6 +35,18 @@ impl Starter {
             Starter::SoftStarter => "Soft starter",
         }
     }
+
+    /// The starter a configurator row names (`dol`, `drive`, `star-delta`, `reversing`, `soft`);
+    /// anything else reads as direct on line, as the configurator does for `dol`.
+    pub fn from_row_key(key: &str) -> Starter {
+        match key {
+            "drive" => Starter::Drive,
+            "star-delta" => Starter::StarDelta,
+            "reversing" => Starter::Reversing,
+            "soft" => Starter::SoftStarter,
+            _ => Starter::DirectOnLine,
+        }
+    }
 }
 
 /// One feeder as the documents list it.

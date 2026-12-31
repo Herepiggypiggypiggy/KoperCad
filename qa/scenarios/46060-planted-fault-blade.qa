@@ -1,0 +1,23 @@
+@title Fault lesson: the planted fault does not swing the contact blade open (B7-662)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Fault: the relay has not tripped, yet no start"
+wait 6
+key Enter
+wait 40
+expect "Switch the live view on"
+key shift+l
+wait 12
+try click_text "Next"
+wait 12
+expect "The report"
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 20
+shot 01-fault-planted-contact-drawn-closed
+check_layout
