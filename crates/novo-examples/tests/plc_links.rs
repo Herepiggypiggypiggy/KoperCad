@@ -52,6 +52,13 @@ fn check(what: &str, spec: &Spec) {
         .map(|p| p.message)
         .collect();
     assert_eq!(errors, Vec::<String>::new(), "{what}");
+    // No wire of zero length: a junction does not sit on a pin.
+    let zero: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::ZeroLengthWire)
+        .map(|p| p.message)
+        .collect();
+    assert_eq!(zero, Vec::<String>::new(), "{what}");
     let p = doc.project();
     assert_eq!(
         touch_joins(p).len(),

@@ -898,12 +898,12 @@ fn controller_page(s: &mut Draft, total: usize, plc: bool, pins: &mut Pins) {
                 if plc && pin == "LD" {
                     // The controller's run command calls the lead pump too.
                     let (q13, q14) = pins.no("K89");
-                    let top = s.junction(page, (x, 32.0));
+                    let top = s.junction(page, (x, 36.0));
                     let run = s.sym(page, "iec/contacts/no", (x + 12.0, 40.0), s.tag("K89"));
                     let low = s.junction(page, (x, 60.0));
                     w(s, &format!("{f}:1"), &top, &[]);
                     w(s, &top, &format!("{c}:{p13}"), &[]);
-                    w(s, &top, &format!("{run}:{q13}"), &[(x + 12.0, 32.0)]);
+                    w(s, &top, &format!("{run}:{q13}"), &[(x + 12.0, 36.0)]);
                     w(s, &format!("{c}:{p14}"), &low, &[]);
                     w(s, &format!("{run}:{q14}"), &low, &[(x + 12.0, 60.0)]);
                     low

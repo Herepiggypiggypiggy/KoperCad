@@ -962,10 +962,14 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0), s.tag("K8"));
         let rf0 = s.feed_dir(p, "0V", (30.0, 180.0), false, true);
         // Run rung: K8 in, then Start (make) or the run relay's own contact, to the run relay.
-        let f24b = s.feed(p, "+24V", (80.0, 24.0), false);
+        // With the Auto branch the run rung starts 8 mm higher, so its branch junction lies between the
+        // contact pins and not on one.
+        let up = if auto { 8.0 } else { 0.0 };
+        let f24b = s.feed(p, "+24V", (80.0, 24.0 - up), false);
         let (r3, r4) = pins.no("K8");
-        let rrun = s.sym(p, "iec/contacts/no", (80.0, 40.0), s.tag("K8"));
-        let j3 = s.junction(p, (80.0, 64.0 + dy));
+        let rrun = s.sym(p, "iec/contacts/no", (80.0, 40.0 - up), s.tag("K8"));
+        let j3y = 64.0 + dy + if auto { 4.0 } else { 0.0 };
+        let j3 = s.junction(p, (80.0, j3y));
         let hold = s.sym(p, "iec/contacts/no", (96.0, 72.0 + dy), s.tag("K10"));
         let j4 = s.junction(p, (80.0, 96.0 + dy));
         let coil = s.sym(p, "iec/coils/relay", (80.0, 112.0 + dy), s.tag("K10"));
@@ -996,7 +1000,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         if auto {
             // Hand: Start and the seal-in. Auto: the controller's contact behind the auto-enabled
             // relay K6, which comes in only after the command was released (below).
-            let split = s.junction(p, (80.0, 56.0));
+            let split = s.junction(p, (80.0, 52.0));
             let (h1, h2) = pins.nc("S3");
             let hand = s.sym(p, "iec/contacts/nc", (80.0, 72.0), s.tag("S3"));
             let (c1, c2) = pins.no("K7");
@@ -1006,7 +1010,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             w(s, format!("{rrun}:{r4}"), split.clone(), &[]);
             w(s, split.clone(), format!("{hand}:{h1}"), &[]);
             w(s, format!("{hand}:{h2}"), j3.clone(), &[]);
-            w(s, split, format!("{call}:{c1}"), &[(160.0, 56.0)]);
+            w(s, split, format!("{call}:{c1}"), &[(160.0, 52.0)]);
             w(s, format!("{call}:{c2}"), format!("{enabled}:{e1}"), &[]);
             // The call branch joins the run relay's seal-in contact at a junction of its own, so
             // that no two wires share the stretch into the rung's junction.
@@ -1048,7 +1052,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             w(s, format!("{rrun}:{r4}"), j3.clone(), &[]);
         }
         w(s, j3.clone(), format!("{s2}:{s2o1}"), &[]);
-        w(s, j3, format!("{hold}:13"), &[(96.0, 64.0 + dy)]);
+        w(s, j3, format!("{hold}:13"), &[(96.0, j3y)]);
         w(s, format!("{s2}:{s2o2}"), j4.clone(), &[]);
         if auto {
             w(s, format!("{hold}:14"), j5_name.clone(), &[]);
