@@ -66,7 +66,7 @@ pub(crate) fn is_load(s: &SymbolInstance) -> bool {
 }
 
 /// The nets the net at `start` passes current on to, itself included.
-fn reached(
+pub(crate) fn reached(
     project: &Project,
     start: Endpoint,
     skip: &dyn Fn(&SymbolInstance) -> bool,
@@ -76,6 +76,14 @@ fn reached(
     let mut next = 0;
     while let Some(&net) = seen.get(next) {
         next += 1;
+        // The same supply drawn elsewhere is the same place.
+        for &potential in &nets.net(net).defined {
+            for other in nets.nets() {
+                if other.defined.contains(&potential) && !seen.contains(&other.id) {
+                    seen.push(other.id);
+                }
+            }
+        }
         for s in project.symbols() {
             if is_load(s) || skip(s) {
                 continue;

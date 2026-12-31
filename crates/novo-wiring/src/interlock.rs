@@ -35,6 +35,25 @@ fn tag_of(project: &Project, symbol: SymbolId) -> Result<DeviceTag> {
         .ok_or_else(|| refused("a coil is gone"))
 }
 
+/// Whether the side at `end` leads to something that can feed it: a supply, or an output of a PLC
+/// or a safety relay.
+fn fed(project: &Project, end: Endpoint, skip: &dyn Fn(&SymbolInstance) -> bool) -> bool {
+    if !supplies(project, end, skip).is_empty() {
+        return true;
+    }
+    let nets = project.netlist();
+    let near = suppress::reached(project, end, skip);
+    project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/plc/") || s.symbol.0.ends_with("/safety/relay"))
+        .any(|s| {
+            (0..s.pins.len()).any(|pin| {
+                nets.net_of(Endpoint::pin(s.id, pin as u16))
+                    .is_some_and(|net| near.contains(&net))
+            })
+        })
+}
+
 /// Whether a break contact of the device of `other` is in series with `coil`: without it one side
 /// of the coil no longer leads to any supply. One in another line, such as a lamp's, does not count.
 fn locked(project: &Project, coil: SymbolId, other: SymbolId) -> bool {
@@ -42,8 +61,7 @@ fn locked(project: &Project, coil: SymbolId, other: SymbolId) -> bool {
     let contact = |s: &SymbolInstance| s.symbol.0 == BREAK && s.device() == device;
     (0..2).any(|pin| {
         let end = Endpoint::pin(coil, pin);
-        !supplies(project, end, &|_| false).is_empty()
-            && supplies(project, end, &contact).is_empty()
+        fed(project, end, &|_| false) && !fed(project, end, &contact)
     })
 }
 
@@ -71,8 +89,7 @@ pub fn interlock(tx: &mut Tx<'_>, catalog: &Catalog, coils: [SymbolId; 2]) -> Re
         let wire = feeding(tx.project(), coil)?;
         // Without both supplies drawn a contact in series cannot be told, and every press would
         // draw one more.
-        let supplied =
-            |pin| !supplies(tx.project(), Endpoint::pin(coil, pin), &|_| false).is_empty();
+        let supplied = |pin| fed(tx.project(), Endpoint::pin(coil, pin), &|_| false);
         if !(supplied(0) && supplied(1)) {
             let tag = tag_of(tx.project(), coil)?;
             return Err(refused(format!("draw the supplies of {tag} first")));
@@ -86,7 +103,9 @@ pub fn interlock(tx: &mut Tx<'_>, catalog: &Catalog, coils: [SymbolId; 2]) -> Re
 
 #[cfg(test)]
 mod tests {
-    use novo_core::{Document, PageId};
+    use novo_core::{Document, PageId, Placement, Point};
+
+    use crate::edit::{PlaceOptions, place};
 
     use super::*;
     use crate::text_circuit::{Piece, draw_all, parse};
@@ -197,6 +216,44 @@ mod tests {
             .transact("lock", |tx| interlock(tx, &c, coils))
             .unwrap_err();
         assert!(e.to_string().contains("draw the supplies"), "{e}");
+    }
+
+    #[test]
+    fn a_coil_on_a_plc_output_is_fed() {
+        let c = Catalog::builtin();
+        let mut doc = Document::new(Project::new("P"));
+        let page: PageId = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let circuits: Vec<Vec<Piece>> = ["K1 contactor coil, 0V", "K2 contactor coil, 0V"]
+            .iter()
+            .map(|l| parse(doc.project(), &c, l))
+            .map(|line| line.into_iter().map(|p| p.1.unwrap()).collect())
+            .collect();
+        let new = doc
+            .transact("text", |tx| draw_all(tx, &c, page, &circuits))
+            .unwrap()
+            .0;
+        let coils = pair(doc.project(), &c, &new).unwrap();
+        doc.transact("outputs", |tx| {
+            for coil in coils {
+                let a1 = tx.project().symbol(coil).unwrap().pin_position(0).unwrap();
+                let at = Placement::at(Point::new(a1.x, a1.y - 40.0));
+                let symbol = c.get("iec/plc/digital_output").unwrap();
+                let output = place(tx, page, symbol, at, &PlaceOptions::default())?;
+                tx.connect(Endpoint::pin(output, 0), Endpoint::pin(coil, 0))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let drawn = doc
+            .transact("lock", |tx| interlock(tx, &c, coils))
+            .unwrap()
+            .0;
+        assert_eq!(drawn, 2);
+        let again = doc
+            .transact("lock", |tx| interlock(tx, &c, coils))
+            .unwrap()
+            .0;
+        assert_eq!(again, 0);
     }
 
     #[test]

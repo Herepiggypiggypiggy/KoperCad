@@ -7,11 +7,10 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{
-    Endpoint, ModelError, Project, Result, SymbolId, SymbolInstance, SymbolRole, Tx, Wire, WireId,
-};
+use novo_core::{Endpoint, ModelError, Project, Result, SymbolId, Tx, Wire, WireId};
 
 use crate::edit::{delete, tidy_junctions};
+use crate::suppress::reached;
 
 /// The pairs of connection points of `symbol` whose wires can be joined: a current passes from one
 /// to the other, and both have a wire. A changeover joins the side that is wired.
@@ -40,65 +39,6 @@ pub fn pairs(project: &Project, symbol: SymbolId) -> Vec<(u16, u16)> {
     out
 }
 
-/// Whether `a` and `b` of `symbol` are joined without it. The netlist cannot tell: a part that
-/// always conducts (an overload relay, a fuse terminal) is inside its own nets.
-fn joined_around(project: &Project, symbol: SymbolId, a: u16, b: u16) -> bool {
-    let goal = Endpoint::pin(symbol, b);
-    let mut seen = vec![Endpoint::pin(symbol, a)];
-    let mut next = 0;
-    while let Some(&end) = seen.get(next) {
-        next += 1;
-        let mut on: Vec<Endpoint> = project
-            .wires_at(end)
-            .filter_map(|w| project.wire(w))
-            .flat_map(|w| w.ends())
-            .collect();
-        if let Endpoint::Pin { symbol: at, pin } = end
-            && at != symbol
-            && let Some(s) = project.symbol(at)
-            && !crate::suppress::is_load(s)
-        {
-            for group in s.pass_through.iter().chain(&s.bridges) {
-                if group.contains(&pin) {
-                    on.extend(group.iter().map(|&p| Endpoint::pin(at, p)));
-                }
-            }
-        }
-        if let Endpoint::Pin { symbol: at, .. } = end
-            && let Some(s) = project.symbol(at)
-        {
-            on.extend(same_name(project, s, symbol));
-        }
-        for e in on {
-            if e == goal {
-                return true;
-            }
-            if !seen.contains(&e) {
-                seen.push(e);
-            }
-        }
-    }
-    false
-}
-
-/// The points that are one with those of `s` without a wire: the other symbols of the same supply,
-/// and the other interruption points of the same name.
-fn same_name(project: &Project, s: &SymbolInstance, but: SymbolId) -> Vec<Endpoint> {
-    project
-        .symbols()
-        .filter(|o| o.id != s.id && o.id != but)
-        .filter(|o| match (&s.role, &o.role) {
-            (
-                SymbolRole::PotentialFeed { potential: a },
-                SymbolRole::PotentialFeed { potential: b },
-            ) => a == b,
-            (SymbolRole::Interruption { name: a }, SymbolRole::Interruption { name: b }) => a == b,
-            _ => false,
-        })
-        .flat_map(|o| (0..o.pins.len()).map(|p| Endpoint::pin(o.id, p as u16)))
-        .collect()
-}
-
 /// Takes `symbols` out and joins the wires on both sides of each; how many wires were joined.
 /// Refused when one of them has no two wires to join.
 pub fn take_out(tx: &mut Tx<'_>, symbols: &[SymbolId]) -> Result<usize> {
@@ -114,19 +54,9 @@ pub fn take_out(tx: &mut Tx<'_>, symbols: &[SymbolId]) -> Result<usize> {
         }
         // Both sides joined by another way too: the part stands in parallel, and a wire in its
         // place would bridge what is beside it.
-        for &(a, b) in &pairs {
-            if joined_around(tx.project(), symbol, a, b) {
-                return Err(ModelError::Refused {
-                    what: "Take out".into(),
-                    reason: "it stands in parallel with other parts, a wire in its place would \
-bridge them: delete it instead"
-                        .into(),
-                });
-            }
-        }
         joined += pairs.len();
         let mut dots = Vec::new();
-        for (a, b) in pairs {
+        for &(a, b) in &pairs {
             for pin in [a, b] {
                 let end = Endpoint::pin(symbol, pin);
                 let project = tx.project();
@@ -148,11 +78,27 @@ bridge them: delete it instead"
                 }
                 dots.push(dot);
             }
-            if let [.., from, to] = dots[..] {
-                tx.connect(Endpoint::junction(from), Endpoint::junction(to))?;
-            }
         }
         delete(tx, &[symbol.into()])?;
+        // With the part gone and nothing in its place yet: sides that still reach each other
+        // had it in parallel. The refusal takes all of this back.
+        let nets = tx.project().netlist();
+        for &pair in dots.as_chunks::<2>().0 {
+            let [from, to] = pair.map(Endpoint::junction);
+            if let Some(other) = nets.net_of(to)
+                && reached(tx.project(), from, &|_| false).contains(&other)
+            {
+                return Err(ModelError::Refused {
+                    what: "Take out".into(),
+                    reason: "it stands in parallel with other parts, a wire in its place would \
+bridge them: delete it instead"
+                        .into(),
+                });
+            }
+        }
+        for &pair in dots.as_chunks::<2>().0 {
+            tx.connect(Endpoint::junction(pair[0]), Endpoint::junction(pair[1]))?;
+        }
         // A dot with two wires is one wire; where more came together the dot stays.
         tidy_junctions(tx, &dots)?;
     }
@@ -310,6 +256,38 @@ mod tests {
         .unwrap();
         let e = doc
             .transact("out", |tx| take_out(tx, &[contact]))
+            .unwrap_err();
+        assert!(e.to_string().contains("parallel"), "{e}");
+    }
+
+    #[test]
+    fn a_contact_bridged_over_a_jumper_is_in_parallel() {
+        let (mut doc, [first, second, _]) = drawn();
+        // A wire round the second contact's lower side back to its upper one, over two interruption
+        // points of one name.
+        let c = Catalog::builtin();
+        doc.transact("bridge", |tx| {
+            let page = tx.project().symbol(second).unwrap().page;
+            let above = tx.project().wires_at(Endpoint::pin(first, 1)).next();
+            let ends = tx.project().wire(above.unwrap()).unwrap().ends();
+            let upper = ends[1];
+            let below = tx.project().wires_at(Endpoint::pin(second, 1)).next();
+            let lower = tx.project().wire(below.unwrap()).unwrap().ends()[0];
+            for (i, end) in [upper, lower].into_iter().enumerate() {
+                let at = Placement::at(Point::new(100.0, 40.0 + 40.0 * i as f64));
+                let symbol = c.get("iec/connectivity/interruption_point").unwrap();
+                let options = PlaceOptions::default();
+                let mark = place(tx, page, symbol, at, &options)?;
+                tx.update::<novo_core::SymbolInstance>(mark, |s| {
+                    s.role = novo_core::SymbolRole::Interruption { name: "X".into() };
+                })?;
+                tx.connect(Endpoint::pin(mark, 0), end)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let e = doc
+            .transact("out", |tx| take_out(tx, &[second]))
             .unwrap_err();
         assert!(e.to_string().contains("parallel"), "{e}");
     }
