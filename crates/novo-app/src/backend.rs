@@ -533,6 +533,7 @@ impl StorageBackend {
         self.restored_unsaved = false;
         self.keep = false;
         self.read_only = None;
+        self.backup_problem = None;
         self.read_only_kept = None;
         let untitled = self.untitled.take();
         let Some(session) = self.session.take() else {
@@ -722,6 +723,7 @@ impl ProjectBackend for StorageBackend {
         document.mark_saved();
         self.restored_unsaved = false;
         self.read_only = None;
+        self.backup_problem = None;
         self.read_only_kept = None;
         if let Some(temp) = self.untitled.take() {
             remove_file_if_exists(&temp);

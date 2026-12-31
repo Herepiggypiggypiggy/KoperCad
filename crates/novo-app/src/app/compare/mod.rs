@@ -345,11 +345,13 @@ impl NovoApp {
         let name = path
             .file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        self.compare_with_copy(path, name);
+        self.compare_with_copy(path, name, true);
     }
 
-    /// [`Self::compare_with_file`] with the name the From side shows.
-    pub(super) fn compare_with_copy(&mut self, path: &std::path::Path, name: String) {
+    /// [`Self::compare_with_file`] with the name the From side shows. `check` refuses another
+    /// project's file; a backup from this project's own list needs no such test, however much
+    /// has been drawn anew since.
+    pub(super) fn compare_with_copy(&mut self, path: &std::path::Path, name: String, check: bool) {
         if self.backend.document().is_none() {
             return;
         }
@@ -360,10 +362,11 @@ impl NovoApp {
                 return;
             }
         };
-        if self
-            .backend
-            .document()
-            .is_some_and(|d| !same_origin(d.project(), &other))
+        if check
+            && self
+                .backend
+                .document()
+                .is_some_and(|d| !same_origin(d.project(), &other))
         {
             self.message(
                 Level::Warning,
@@ -399,6 +402,8 @@ impl NovoApp {
                     to: Side::Now,
                     shown: None,
                     filter: String::new(),
+                    only: None,
+                    other: None,
                     drawing: None,
                 });
             }
