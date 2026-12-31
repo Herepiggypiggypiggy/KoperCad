@@ -195,6 +195,38 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
     })
 }
 
+/// A feeder the fault check could not take, for the sentence about its motor.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LeftOut {
+    /// The motor power in kW when it is known.
+    pub kw: Option<f64>,
+    /// Whether the motor sits behind a frequency drive (it adds nothing to the bus current).
+    pub drive: bool,
+}
+
+/// The sentence that says which motors the bus current leaves out because their feeder could not
+/// be checked. Drives add nothing to the bus current, so only the other feeders count: none, no
+/// sentence; otherwise the known power and how many have no known power.
+pub fn left_out_motors_text(left: &[LeftOut]) -> Option<String> {
+    let direct: Vec<&LeftOut> = left.iter().filter(|f| !f.drive).collect();
+    if direct.is_empty() {
+        return None;
+    }
+    let known: f64 = direct.iter().filter_map(|f| f.kw).sum();
+    let unknown = direct.iter().filter(|f| f.kw.is_none()).count();
+    let mut parts = Vec::new();
+    if known > 0.0 {
+        parts.push(format!("{known:.1} kW of them known"));
+    }
+    if unknown > 0 {
+        parts.push(format!("{unknown} with no known power"));
+    }
+    Some(format!(
+        "The motors of these feeders are not in the bus current above: {}.\n",
+        parts.join(", ")
+    ))
+}
+
 /// The report as plain text.
 pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     let mut out = String::new();
@@ -278,6 +310,38 @@ pub fn setting_max_a(text: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn left_out_feeders_that_are_drives_alone_make_no_sentence() {
+        let drive = LeftOut {
+            kw: Some(7.5),
+            drive: true,
+        };
+        assert_eq!(left_out_motors_text(&[drive]), None);
+        assert_eq!(left_out_motors_text(&[]), None);
+    }
+
+    #[test]
+    fn left_out_feeders_say_the_known_power_and_how_many_are_unknown() {
+        let direct = |kw| LeftOut { kw, drive: false };
+        assert_eq!(
+            left_out_motors_text(&[direct(Some(7.5)), direct(Some(2.2))]).unwrap(),
+            "The motors of these feeders are not in the bus current above: 9.7 kW of them known.\n"
+        );
+        assert_eq!(
+            left_out_motors_text(&[direct(None), direct(None)]).unwrap(),
+            "The motors of these feeders are not in the bus current above: 2 with no known power.\n"
+        );
+        // A drive in the mix adds nothing and is not counted either way.
+        let drive = LeftOut {
+            kw: Some(11.0),
+            drive: true,
+        };
+        assert_eq!(
+            left_out_motors_text(&[direct(Some(4.0)), direct(None), drive]).unwrap(),
+            "The motors of these feeders are not in the bus current above: 4.0 kW of them known, 1 with no known power.\n"
+        );
+    }
 
     fn feeder(name: &str, mm2: f64, m: f64) -> FeederFault {
         FeederFault {

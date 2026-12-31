@@ -2098,7 +2098,8 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
     /// Short circuit at the motor end of each feeder of the open lineup.
     fn run_mcc_fault_check(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::lineup::fault::{
-            FaultInput, FeederFault, check_faults, mm2_of_article, report_text, setting_max_a,
+            FaultInput, FeederFault, LeftOut, check_faults, left_out_motors_text, mm2_of_article,
+            report_text, setting_max_a,
         };
         let Some(doc) = self.backend.document() else {
             self.message(Level::Info, "The fault check needs an open lineup project.");
@@ -2164,20 +2165,16 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                         left_out.join(", ")
                     ));
                     // The bus current with the running motors only holds the checked feeders.
-                    let unknown_kw: f64 = all
+                    let motors: Vec<LeftOut> = all
                         .iter()
                         .filter(|f| left_out.contains(&format!("{} ({})", f.name, f.breaker_tag)))
-                        .filter(|f| f.starter != novo_reports::lineup_docs::Starter::Drive)
-                        .filter_map(|f| f.motor_kw)
-                        .sum();
-                    if unknown_kw > 0.0 {
-                        text.push_str(&format!(
-                            "The motors of these feeders are not in the bus current above; {unknown_kw:.1} kW of them is known (drives excluded).\n"
-                        ));
-                    } else {
-                        text.push_str(
-                            "Their motors are not in the bus current above (the motor power of some is not known).\n",
-                        );
+                        .map(|f| LeftOut {
+                            kw: f.motor_kw,
+                            drive: f.starter == novo_reports::lineup_docs::Starter::Drive,
+                        })
+                        .collect();
+                    if let Some(sentence) = left_out_motors_text(&motors) {
+                        text.push_str(&sentence);
                     }
                 }
                 self.wb.addons.sizing_report = Some(text);
