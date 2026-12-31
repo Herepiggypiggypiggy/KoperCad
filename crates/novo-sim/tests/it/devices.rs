@@ -297,6 +297,7 @@ fn own_supply_lamp(
     name: &str,
     kind: PotentialKind,
     phases: &[[bool; 3]],
+    on_output: bool,
 ) -> bool {
     let mut doc = Document::default();
     let mut switches = Vec::new();
@@ -305,6 +306,7 @@ fn own_supply_lamp(
             switches.clear();
             let page = tx.add_page("1")?;
             let mut mains = Vec::new();
+            let mut first_drive = None;
             for l in ["L1", "L2", "L3"] {
                 mains.push(tx.add_potential(l, Line)?);
             }
@@ -332,6 +334,7 @@ fn own_supply_lamp(
                     pins,
                     SymbolRole::Device { device, main: true },
                 )?;
+                first_drive.get_or_insert(drive);
                 for (i, p) in mains.iter().enumerate() {
                     let f = feed(tx, page, x + i as f64 * 8.0, *p);
                     let q = put(
@@ -352,8 +355,15 @@ fn own_supply_lamp(
             let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
             for (i, (name, kind)) in [(name, kind), ("0V", DcNegative)].iter().enumerate() {
                 let p = tx.add_potential(*name, *kind)?;
-                let f = feed(tx, page, 40.0 + i as f64 * 8.0, p);
-                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, i as u16))?;
+                if on_output && i == 0 {
+                    // The name is made by the drive's output pin U itself.
+                    let drive = first_drive.unwrap();
+                    tx.set_pin_feed(drive, 3, Some(p))?;
+                    tx.connect(Endpoint::pin(drive, 3), Endpoint::pin(lamp, 0))?;
+                } else {
+                    let f = feed(tx, page, 40.0 + i as f64 * 8.0, p);
+                    tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, i as u16))?;
+                }
             }
             Ok(lamp)
         })
@@ -376,7 +386,8 @@ const OFF: [bool; 3] = [false; 3];
 
 #[test]
 fn a_drives_own_24v_dies_with_the_drive() {
-    let lit = |stated, phases| own_supply_lamp(DRIVE, stated, "24V.B", DcPositive, &[phases]);
+    let lit =
+        |stated, phases| own_supply_lamp(DRIVE, stated, "24V.B", DcPositive, &[phases], false);
     let both = Some("24V.A, 24V.B");
     assert!(lit(both, ON), "lit while the drive has mains");
     assert!(!lit(both, OFF), "dark once the mains are gone");
@@ -394,14 +405,16 @@ fn a_drives_own_24v_dies_with_the_drive() {
 fn a_stated_supply_is_followed_whatever_kind_its_potential_has() {
     // A potential the user names `24V.U21` is a signal to the app, not a positive DC supply.
     let kind = novo_core::PotentialKind::Signal;
-    let lit = |phases| own_supply_lamp(DRIVE, Some("24V.U21"), "24V.U21", kind, &[phases]);
+    let lit = |phases| own_supply_lamp(DRIVE, Some("24V.U21"), "24V.U21", kind, &[phases], false);
     assert!(lit(ON));
     assert!(!lit(OFF));
 }
 
 #[test]
 fn a_supply_two_drives_state_stays_while_one_has_mains() {
-    let lit = |phases: &[[bool; 3]]| own_supply_lamp(DRIVE, Some("24V"), "24V", DcPositive, phases);
+    let lit = |phases: &[[bool; 3]]| {
+        own_supply_lamp(DRIVE, Some("24V"), "24V", DcPositive, phases, false)
+    };
     assert!(lit(&[ON, OFF]));
     assert!(lit(&[OFF, ON]));
     assert!(!lit(&[OFF, OFF]));
@@ -416,10 +429,16 @@ fn the_drive_box_of_the_crane_configurator_takes_its_24v_with_it() {
             "DRIVE_24V",
             novo_core::PotentialKind::Signal,
             &[phases],
+            false,
         )
     };
     assert!(lit(ON));
     assert!(!lit(OFF));
+    for missing in 0..3 {
+        let mut phases = ON;
+        phases[missing] = false;
+        assert!(!lit(phases), "dark without phase {}", missing + 1);
+    }
 }
 
 #[test]
@@ -463,4 +482,96 @@ fn a_statement_that_cannot_be_followed_is_reported() {
         [UnknownName("24V.X".to_owned()), UnknownName("N".to_owned())]
     );
     assert_eq!(problems("iec/signalling/lamp", "24V"), [NotADrive]);
+}
+
+#[test]
+fn a_supply_made_by_a_drives_output_pin_stands_only_while_the_drive_runs() {
+    let lit = |phases| own_supply_lamp(DRIVE, None, "24V.B", DcPositive, &[phases], true);
+    assert!(lit(ON));
+    assert!(!lit(OFF));
+}
+
+#[test]
+fn a_drive_box_counts_as_wired_only_when_its_mains_lead_somewhere() {
+    let problems = |to_junction: bool| {
+        let mut doc = Document::default();
+        doc.transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+            tx.update::<novo_core::Device>(device, |d| {
+                d.properties.insert(
+                    novo_sim::OWN_SUPPLY_KEY.to_owned(),
+                    novo_core::Value::Text("24V".to_owned()),
+                );
+            })?;
+            let pins = vec![Pin::new("L1", 0.0, 0.0), Pin::new("L2", 8.0, 0.0)];
+            let drive = tx.place_symbol(
+                page,
+                "iec/modules/drive_vfd_brake",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )?;
+            if to_junction {
+                let junction = tx.add_junction(page, Point::new(0.0, -16.0))?;
+                tx.connect(Endpoint::pin(drive, 0), Endpoint::junction(junction))?;
+            } else {
+                // Its own two mains pins wired to each other lead nowhere.
+                tx.connect(Endpoint::pin(drive, 0), Endpoint::pin(drive, 1))?;
+            }
+            tx.add_potential("24V", DcPositive)?;
+            Ok(())
+        })
+        .unwrap();
+        novo_sim::own_supply_problems(doc.project())
+            .into_iter()
+            .map(|(_, p)| p)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(problems(true), []);
+    assert_eq!(problems(false), [novo_sim::OwnSupplyProblem::NotADrive]);
+}
+
+#[test]
+fn a_drive_wired_straight_to_its_supply_makes_its_own_output() {
+    // No switch and no stated supply: the drive starting is the only thing that changes while
+    // the solution settles.
+    let mut doc = Document::default();
+    let lamp = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+            let pins = ["L1", "L2", "L3", "U"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                .collect();
+            let drive = tx.place_symbol(
+                page,
+                DRIVE,
+                Placement::at(Point::new(0.0, 0.0)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )?;
+            for (i, l) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*l, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, i as u16))?;
+            }
+            let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
+            let v24 = tx.add_potential("24V", DcPositive)?;
+            tx.set_pin_feed(drive, 3, Some(v24))?;
+            tx.connect(Endpoint::pin(drive, 3), Endpoint::pin(lamp, 0))?;
+            let zero = tx.add_potential("0V", DcNegative)?;
+            let f = feed(tx, page, 48.0, zero);
+            tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, 1))?;
+            Ok(lamp)
+        })
+        .unwrap()
+        .0;
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    assert!(device_states(project, &netlist, &settled).lamps[&lamp]);
 }

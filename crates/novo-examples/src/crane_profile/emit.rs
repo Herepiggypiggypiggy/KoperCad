@@ -2193,6 +2193,43 @@ mod tests {
         assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
     }
 
+    #[test]
+    fn a_supply_is_a_drives_own_only_where_a_wire_takes_it_from_the_pin() {
+        let (project, _) = project();
+        let map = SymbolMap::parse("[drive]\nsymbol = \"x\"\nsources = { V24 = \"DRIVE_24V\" }\n")
+            .unwrap();
+        let states = |from: &str, to: &str, potential: Option<&str>| {
+            let mut p = project.clone();
+            let page = p
+                .pages
+                .iter_mut()
+                .find(|p| !p.devices.is_empty() && !p.wires.is_empty())
+                .unwrap();
+            let mut drive = page.devices[0].clone();
+            "zz".clone_into(&mut drive.id);
+            "drive".clone_into(&mut drive.symbol);
+            "-U9".clone_into(&mut drive.tag);
+            drive.home = None;
+            page.devices = vec![drive];
+            let mut wire = page.wires[0].clone();
+            from.clone_into(&mut wire.from);
+            to.clone_into(&mut wire.to);
+            wire.potential = potential.map(str::to_owned);
+            page.wires = vec![wire];
+            own_supplies(&p, &map, &|_, name| name.to_owned())
+                .into_values()
+                .flatten()
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(states("zz.V24", "K1.1", None), ["DRIVE_24V"]);
+        assert_eq!(states("K1.1", "zz.V24", None), ["DRIVE_24V"]);
+        assert!(states("zz.DI1", "K1.1", None).is_empty(), "another pin");
+        assert!(
+            states("zz.V24", "K1.1", Some("24V")).is_empty(),
+            "the wire names its own potential"
+        );
+    }
+
     use super::*;
     use crate::crane_profile::assemble::{Answers, CraneAnswers, generate};
     use crate::crane_profile::condition::Context;

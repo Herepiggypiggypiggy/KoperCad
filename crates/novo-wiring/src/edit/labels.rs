@@ -192,3 +192,53 @@ pub fn device_of(project: &Project, id: AnyId) -> Option<DeviceId> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_core::Document;
+
+    /// A device states `stated`; potentials of the names `drawn` exist; the first is renamed to
+    /// `24V.T1`. The statement afterwards.
+    fn after_rename(stated: &str, drawn: &[&str]) -> Option<Value> {
+        let mut doc = Document::default();
+        doc.transact("rename", |tx| {
+            let device = tx.add_device(DeviceTag::product("U21"), "")?;
+            tx.update::<novo_core::Device>(device, |d| {
+                d.properties.insert(
+                    SUPPLY_STATEMENT_KEY.to_owned(),
+                    Value::Text(stated.to_owned()),
+                );
+            })?;
+            let mut first = None;
+            for name in drawn {
+                let id = tx.add_potential(*name, PotentialKind::Signal)?;
+                first.get_or_insert(id);
+            }
+            rename_potential(tx, first.unwrap(), "24V.T1")?;
+            Ok(())
+        })
+        .unwrap();
+        let device = doc.project().devices().next().unwrap();
+        device.properties.get(SUPPLY_STATEMENT_KEY).cloned()
+    }
+
+    #[test]
+    fn a_statement_follows_the_rename_and_leaves_other_names_alone() {
+        let text = |t: &str| Some(Value::Text(t.to_owned()));
+        assert_eq!(after_rename("24V", &["24V", "0V"]), text("24V.T1"));
+        assert_eq!(
+            after_rename("24V, DRIVE_24V", &["24V", "0V"]),
+            text("24V.T1, DRIVE_24V")
+        );
+        assert_eq!(after_rename("DRIVE_24V", &["24V"]), text("DRIVE_24V"));
+    }
+
+    #[test]
+    fn a_statement_stays_while_another_potential_keeps_the_old_name() {
+        assert_eq!(
+            after_rename("24V", &["24V", "24V"]),
+            Some(Value::Text("24V".to_owned()))
+        );
+    }
+}
