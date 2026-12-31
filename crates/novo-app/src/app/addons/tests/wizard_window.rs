@@ -416,3 +416,15 @@ fn a_preset_says_what_it_reset_and_one_undo_puts_every_answer_back() {
     assert!(w.estimated().is_empty());
     assert!(!w.undo_preset(), "there is one undo");
 }
+
+#[test]
+fn a_second_preset_does_not_list_the_first_ones_values_as_the_persons() {
+    let mut w = window();
+    with_units_preset(&mut w);
+    let mut other = w.wizard.presets[0].clone();
+    other.values.insert("units".to_owned(), json!(4));
+    w.wizard.presets.push(other);
+    w.apply_preset(0);
+    w.apply_preset(1);
+    assert!(w.reset_by_preset().is_empty(), "{:?}", w.reset_by_preset());
+}

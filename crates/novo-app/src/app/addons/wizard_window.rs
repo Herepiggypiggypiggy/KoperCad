@@ -275,6 +275,8 @@ impl WizardWindow {
     /// The answers the person had set that `new` does not keep, as "Section: Label (old value)".
     fn lost(&self, new: &Answers) -> Vec<String> {
         let defaults = self.wizard.defaults(GENERATORS);
+        // What the last preset put there is not the person's.
+        let preset = self.preset.and_then(|i| self.wizard.presets.get(i));
         self.wizard
             .fields
             .iter()
@@ -283,6 +285,7 @@ impl WizardWindow {
                 let old = self.answers.get(&f.id)?;
                 if !self.wizard.is_visible(i, &self.answers)
                     || defaults.get(&f.id) == Some(old)
+                    || preset.and_then(|p| p.values.get(&f.id)) == Some(old)
                     || new.get(&f.id) == Some(old)
                 {
                     return None;
