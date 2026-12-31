@@ -2342,6 +2342,29 @@ fn a_finished_lesson_stepped_back_starts_over() {
     assert_eq!(step(&d), "hello");
 }
 
+/// A course an add-on brings stands in no level: its finished lesson leads to the course page.
+#[test]
+fn an_add_on_course_has_its_own_overview() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let lesson = LESSON.replace(
+        "track = \"basics\"",
+        "track = \"basics\"\npaths = [{ id = \"kit\", order = 1 }]",
+    );
+    files.insert("tiny/lesson.toml".into(), lesson);
+    files.insert(
+        "paths/kit.toml".into(),
+        "id = \"kit\"\norder = 1\ntitle = \"Kit course\"\nsummary = \"From a kit.\"\n".into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_overview();
+    d.frame();
+    assert_eq!(d.app.learn.only_path.as_deref(), Some("kit"));
+    assert!(d.app.learn.window);
+}
+
 /// The lists stay sorted, so that two pull requests adding entries touch different lines.
 #[test]
 fn anchor_signal_and_label_lists_are_sorted() {
