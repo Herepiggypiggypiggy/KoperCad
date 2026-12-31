@@ -231,7 +231,14 @@ impl WireList {
                 }
             };
             let sizing = match connection.drawn_thinner() {
-                Some(mm2) => Cell::text(format!("drawn {mm2}, carries the whole supply")),
+                Some(mm2) => {
+                    let note = format!("drawn {mm2}, carries the whole supply");
+                    // A verdict the row already has stays in front of the note.
+                    Cell::text(match sizing.to_string() {
+                        v if v.is_empty() || v == NOT_JUDGED => note,
+                        v => format!("{v}; {note}"),
+                    })
+                }
                 None => sizing,
             };
             let designation = |pin| crate::wirecut::end_designation(project, pin);
