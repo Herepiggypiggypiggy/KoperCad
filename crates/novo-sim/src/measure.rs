@@ -447,8 +447,13 @@ pub fn current(
     }
     let wiring = crate::Wiring::of(project, netlist);
     // A net fed by name from an outlet (a page arrow) is no source: the current comes from there.
-    for (n, out) in edges.iter_mut().enumerate() {
-        out.extend(wiring.outlets.outlets_of(n));
+    // Only a fed outlet gives its name on, as in the solution.
+    let (_, fed) =
+        crate::settle_supplies(project, netlist, poles, &[], &Default::default(), &wiring);
+    for (net, out) in netlist.nets().iter().zip(&mut edges) {
+        for &p in &net.defined {
+            out.extend(wiring.outlets.feeders(net.id.0 as usize, p, &fed));
+        }
     }
     let is_source = |n: usize| {
         let defined = &netlist.nets()[n].defined;

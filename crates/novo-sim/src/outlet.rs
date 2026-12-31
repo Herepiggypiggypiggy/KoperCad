@@ -108,14 +108,6 @@ impl Outlets {
             .map(|((from, _), _)| *from)
     }
 
-    /// The outlet nets that `net` gets the potentials it defines from by name.
-    pub(crate) fn outlets_of<'a>(&'a self, net: usize) -> impl Iterator<Item = usize> + 'a {
-        self.joins
-            .iter()
-            .filter(move |(_, to)| to.contains(&net))
-            .map(|((from, _), _)| *from)
-    }
-
     /// Whether `net` supplies none of `defined` itself.
     pub(crate) fn takes_all(&self, net: usize, defined: &[PotentialId]) -> bool {
         defined.iter().all(|&p| self.takes(net, p))

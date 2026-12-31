@@ -575,6 +575,98 @@ fn the_meter_sees_one_conductor_as_one() {
     );
 }
 
+/// Two contacts feed the same names: the current of a load on a page arrow goes through the one
+/// that is closed.
+#[test]
+fn the_meter_follows_only_the_closed_way_to_an_arrow() {
+    let mut doc = Document::default();
+    let ((after, contacts), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let page2 = tx.add_page("2")?;
+            let device = tx.add_device(novo_core::DeviceTag::parse("-M1")?, "")?;
+            tx.update::<novo_core::Device>(device, |d| {
+                d.properties
+                    .insert("power_kw".to_owned(), novo_core::Value::Float(4.0));
+            })?;
+            let motor = tx.place_symbol(
+                page2,
+                "iec/motors/motor_3ph",
+                at(100.0, 160.0),
+                ["U1", "V1", "W1"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                    .collect(),
+                SymbolRole::Device { device, main: true },
+            )?;
+            let mut after = [Vec::new(), Vec::new()];
+            let mut contacts = [Vec::new(), Vec::new()];
+            for (i, line) in ["L1", "L2", "L3"].into_iter().enumerate() {
+                let x = 20.0 + i as f64 * 60.0;
+                let name = tx
+                    .ensure_potential(novo_core::PotentialSpec {
+                        name: line.into(),
+                        kind: PotentialKind::Line,
+                        voltage: Some(400.0),
+                    })?
+                    .0;
+                let supply = feed(tx, page, x, name)?;
+                for k in 0..2 {
+                    let contact = tx.place_symbol(
+                        page,
+                        "iec/contacts/no",
+                        at(x + k as f64 * 20.0, 80.0),
+                        vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 16.0)],
+                        SymbolRole::Unassigned,
+                    )?;
+                    tx.update::<novo_core::SymbolInstance>(contact, |s| {
+                        s.pass_through = vec![vec![0, 1]];
+                    })?;
+                    let b = feed(tx, page, x + 10.0 + k as f64 * 20.0, name)?;
+                    tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(contact, 0))?;
+                    tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(b, 0))?;
+                    after[k].push(Endpoint::pin(b, 0));
+                    contacts[k].push(contact);
+                }
+                let c = feed(tx, page2, x, name)?;
+                tx.connect(Endpoint::pin(c, 0), Endpoint::pin(motor, i as u16))?;
+            }
+            Ok((after, contacts))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    for closed in 0..2 {
+        let mut poles = PoleState::default();
+        for (k, group) in contacts.iter().enumerate() {
+            for &c in group {
+                poles.set(c, 0, k == closed);
+            }
+        }
+        let analysis = novo_sim::network::analyse(project, &netlist, &poles);
+        let amps: Vec<f64> = (0..2)
+            .map(|k| {
+                novo_sim::measure::current(
+                    project,
+                    &netlist,
+                    &analysis,
+                    &poles,
+                    &Default::default(),
+                    &Faults::default(),
+                    after[k][0],
+                )
+                .magnitude()
+            })
+            .collect();
+        assert!(
+            amps[closed] > 7.0 && amps[1 - closed] < 0.01,
+            "K{} closed: {amps:?}",
+            closed + 1
+        );
+    }
+}
+
 /// Stated again where the Issues line points, the dead statement goes.
 #[test]
 fn stating_again_or_emptying_clears_the_line() {
