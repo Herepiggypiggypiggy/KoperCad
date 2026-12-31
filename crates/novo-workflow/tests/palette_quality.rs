@@ -1263,3 +1263,36 @@ fn a_command_named_by_the_word_comes_before_a_page_that_only_mentions_it() {
         .expect("the command is listed");
     assert!(page.is_none_or(|p| command < p), "{:?}", &rows[..5]);
 }
+
+/// A page whose whole title is the typed word is what was asked for: it stays on top.
+#[test]
+fn a_page_titled_by_the_word_stays_above_the_command() {
+    let mut doc = novo_core::Document::default();
+    doc.transact("Add pages", |tx| {
+        tx.add_page("1")?;
+        let id = tx.add_page("2")?;
+        tx.update::<novo_core::Page>(id, |p| p.title = "PLC".into())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let sources = Sources {
+        project: Some(doc.project()),
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plc", &sources);
+    let page = rows
+        .iter()
+        .position(|r| matches!(r.target, Target::Page(_)))
+        .expect("the page is listed");
+    let command = rows
+        .iter()
+        .position(|r| r.label.contains("signal to PLC"))
+        .expect("the command is listed");
+    assert!(page < command, "{:?}", &rows[..5]);
+}

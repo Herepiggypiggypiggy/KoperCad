@@ -556,8 +556,9 @@ impl Palette {
                 }
             }
         }
-        // A command with the typed word in its name leads the pages that only mention it
-        // ("plc" put Page 2 above "Send signal to PLC"). A page named by the words stays.
+        // A command that can run and has the typed word in its name leads the pages that only
+        // mention it ("plc" put Page 2, titled "PLC outputs", above "Send signal to PLC"). A page
+        // whose whole title is the typed word stays where it is.
         let word = query.trim().to_lowercase();
         if word.len() >= 3 {
             let has_word = |label: &str| {
@@ -567,12 +568,13 @@ impl Palette {
             };
             let command = rows
                 .iter()
-                .filter(|r| r.kind == Kind::Command && has_word(&r.label))
+                .filter(|r| r.kind == Kind::Command && r.disabled.is_none() && has_word(&r.label))
                 .map(|r| r.score)
                 .min();
             if let Some(least) = command {
                 for row in rows.iter_mut().filter(|r| r.kind == Kind::Page) {
-                    if !row.label.to_lowercase().contains(&word) {
+                    let titled = row.detail.trim().to_lowercase() == word;
+                    if !titled && !row.label.to_lowercase().contains(&word) {
                         row.score = row.score.min(least - 1);
                     }
                 }

@@ -251,7 +251,7 @@ pub struct SchematicView {
     /// A label picked up on its own: only the text follows the pointer.
     label_drag: Option<LabelDrag>,
     /// The wire tool's wire was started by the press of a drag that is still held.
-    tool_drag: bool,
+    tool_drag: Option<egui::Pos2>,
     /// Where the canvas was drawn last frame, in screen points.
     rect: egui::Rect,
     /// Text the shell draws next to symbols (cross references).
@@ -512,7 +512,7 @@ impl SchematicView {
             part_drag: None,
             wire_focus: None,
             label_drag: None,
-            tool_drag: false,
+            tool_drag: None,
             rect: egui::Rect::NOTHING,
             notes: Vec::new(),
             notes_dirty: false,
@@ -1252,7 +1252,7 @@ impl SchematicView {
             self.editor.hover(document, page, point(w), tolerance);
             if self.editor.wire_target_is_a_node() {
                 self.editor.click(document, page, point(w), tolerance);
-                self.tool_drag = true;
+                self.tool_drag = Some(o);
                 self.canvas.escape();
             }
         }
@@ -1370,11 +1370,26 @@ impl SchematicView {
                 .follow_pointer(point(w), f64::from(HOLD_PX / zoom));
         }
         if response.drag_stopped_by(egui::PointerButton::Primary)
-            && std::mem::take(&mut self.tool_drag)
-            && let Some(w) = out.cursor_raw
+            && let Some(from) = self.tool_drag.take()
             && self.editor.line_in_progress()
         {
-            self.editor.click(document, page, point(w), tolerance);
+            let to = ui.input(|i| i.pointer.interact_pos());
+            let moved = to.is_some_and(|to| to.distance(from) > 6.0);
+            match out.cursor_raw {
+                // Released on the press point (a slow click): the wire stays started, as after
+                // the first of two clicks.
+                _ if !moved => {}
+                // Released outside the canvas: the wire does not hang on the pointer.
+                _ if !to.is_some_and(|to| rect.contains(to)) => {
+                    self.editor.cancel_step();
+                }
+                Some(w) => {
+                    self.editor.click(document, page, point(w), tolerance);
+                }
+                None => {
+                    self.editor.cancel_step();
+                }
+            }
         }
         if self.editor.dragging() && response.drag_stopped_by(egui::PointerButton::Primary) {
             if let Some(w) = out.cursor_raw {

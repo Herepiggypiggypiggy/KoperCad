@@ -144,6 +144,9 @@ impl NovoApp {
             .filter(|e| self.learn.level.is_none_or(|lv| e.lesson.level == lv))
             .filter(|e| {
                 let l = &e.lesson;
+                if words.is_empty() {
+                    return true;
+                }
                 // The name, the topics and what the steps say: "poke", "first motor" and
                 // "remote" are words a learner remembers, not always words of the title.
                 let mut hay = format!(
