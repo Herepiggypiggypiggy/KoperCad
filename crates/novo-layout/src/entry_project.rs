@@ -283,6 +283,7 @@ pub fn propose_entries(
     } else {
         0.0
     };
+    let crowded = existing.iter().any(|e| e.side == Side::Bottom);
     let mut names = existing.clone();
     let mut out = Vec::new();
     for (i, c) in rest.into_iter().enumerate() {
@@ -297,8 +298,14 @@ pub fn propose_entries(
         } else {
             40.0 + step * i as f64
         };
-        // Not onto an entry that exists (or one proposed before this one): the nearest free room.
-        let x = clear_x(x, size, &names, plate.width);
+        // Beside entries that exist: not onto one of them (or one proposed before this one), the
+        // nearest free room. With none on the bottom wall the even spread stays, which `stagger`
+        // needs.
+        let x = if crowded {
+            clear_x(x, size, &names, plate.width)
+        } else {
+            x
+        };
         let e = Entry {
             name,
             side: Side::Bottom,
@@ -328,14 +335,14 @@ pub fn propose_entries(
 const NUT_GAP_MM: f64 = 3.0;
 
 /// The position along the bottom edge nearest to `x` where a gland of `size` leaves the lock nuts
-/// of the entries in `taken` free (40 mm clear of the corners). `x` itself when it is free, or
+/// of the entries in `taken` free, whatever their depth in the wall (40 mm clear of the corners). `x` itself when it is free, or
 /// when no position is (the drilling plan then names the glands that touch).
 fn clear_x(x: f64, size: Size, taken: &[Entry], width: f64) -> f64 {
     let nut = |s: Size| crate::entry_work::footprint_mm(s);
     let free = |at: f64| {
         taken
             .iter()
-            .filter(|e| e.side == Side::Bottom && e.depth_mm.is_none())
+            .filter(|e| e.side == Side::Bottom)
             .all(|e| (at - e.x).abs() >= (nut(size) + nut(e.size)) / 2.0 + NUT_GAP_MM)
     };
     if free(x) {
@@ -418,6 +425,24 @@ mod tests {
         assert!((x - 40.0).abs() >= need && x >= 40.0, "{x}");
         // Free room stays where it was asked for.
         assert_eq!(clear_x(300.0, size, &taken, 400.0), 300.0);
+    }
+
+    #[test]
+    fn a_gland_beside_a_staggered_row_clears_every_entry_of_it() {
+        let mut taken = row(10, 14.0, "M25");
+        stagger(&mut taken, 210.0);
+        assert!(taken.iter().any(|e| e.depth_mm.is_some()));
+        let size = Size::Gland(gland("M25").unwrap());
+        for want in [60.0, 100.0, 140.0, 190.0] {
+            let x = clear_x(want, size, &taken, 400.0);
+            for e in &taken {
+                let need = (crate::entry_work::footprint_mm(size)
+                    + crate::entry_work::footprint_mm(e.size))
+                    / 2.0
+                    + NUT_GAP_MM;
+                assert!((x - e.x).abs() >= need, "x {x} against {}", e.x);
+            }
+        }
     }
 
     fn closest(row: &[Entry]) -> f64 {
