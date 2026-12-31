@@ -352,7 +352,79 @@ impl NovoApp {
 mod tests {
     use eframe::egui;
 
+    use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
+
+    /// A project with unsaved work and the recipe window holding an edit.
+    fn unsaved_project_and_recipe(dir: &std::path::Path) -> Drive {
+        let mut d = Drive::new(&dir.join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.app
+            .backend
+            .document_mut()
+            .expect("a project is open")
+            .transact("Add page", |tx| tx.add_page("2"))
+            .unwrap();
+        assert!(d.app.is_dirty());
+        d.app.open_describe_recipes();
+        let dialog = d.app.wb.interop.describe.as_mut().expect("the window");
+        dialog.set.recipes.clear();
+        assert!(dialog.set != dialog.saved);
+        d
+    }
+
+    /// One frame with the window's close button pressed; what the program told the window.
+    fn press_x(d: &mut Drive) -> Vec<egui::ViewportCommand> {
+        let mut input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1600.0, 900.0),
+            )),
+            ..Default::default()
+        };
+        let root = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+        root.events.push(egui::ViewportEvent::Close);
+        let app = &mut d.app;
+        let mut out = d.ctx.run_ui(input, |ui| {
+            app.answer_the_close_button(ui.ctx());
+            app.show(ui);
+        });
+        out.textures_delta.clear();
+        out.viewport_output[&egui::ViewportId::ROOT]
+            .commands
+            .clone()
+    }
+
+    /// The recipe window goes, and the project's own question must still come.
+    fn then_the_project_is_still_asked_about(d: &mut Drive) {
+        d.app.wb.interop.describe = None;
+        assert!(press_x(d).contains(&egui::ViewportCommand::CancelClose));
+        assert!(d.app.leaving.is_some(), "\"Save changes?\" is asked");
+    }
+
+    #[test]
+    fn quit_with_an_edited_recipe_asks_and_leaves_the_close_button_asking() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::Quit);
+        assert!(!d.app.quitting);
+        assert!(d.app.leaving.is_none(), "the recipes are asked about first");
+        assert!(d.app.wb.interop.describe.as_ref().unwrap().asking);
+        then_the_project_is_still_asked_about(&mut d);
+    }
+
+    #[test]
+    fn the_close_button_with_an_edited_recipe_asks_and_asks_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        assert!(press_x(&mut d).contains(&egui::ViewportCommand::CancelClose));
+        assert!(!d.app.quitting);
+        assert!(d.app.leaving.is_none());
+        assert!(d.app.wb.interop.describe.as_ref().unwrap().asking);
+        then_the_project_is_still_asked_about(&mut d);
+    }
 
     /// Close, and the window's own close button, dropped an edited recipe.
     #[test]

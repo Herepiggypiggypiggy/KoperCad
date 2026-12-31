@@ -1012,6 +1012,12 @@ impl NovoApp {
         if self.quitting || !ctx.input(|i| i.viewport().close_requested()) {
             return;
         }
+        // Edited recipes are asked about first; the project's own question waits for the next
+        // press, so that two windows never ask at once.
+        if self.ask_about_recipes_before_closing() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            return;
+        }
         if let Some(id) = box_typed_in(ctx) {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             ctx.memory_mut(|m| m.surrender_focus(id));
