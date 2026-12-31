@@ -52,9 +52,13 @@ wait 12
 note step 5 plate-card
 expect "How full is the plate?"
 shot 05-plate-card-card
+# An empty spot of the plate first: with -K1 selected the inspector shows -K1.
+click 600 530
+wait 10
 click_anchor cabinet.plate
 wait 10
-try click_anchor cabinet.plate
+# Plate setup is under More at this width.
+click_anchor cabinet.plate
 wait 10
 wait 12
 shot 05-plate-card-after
