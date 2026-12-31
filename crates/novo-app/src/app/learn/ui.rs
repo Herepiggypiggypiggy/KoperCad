@@ -1100,9 +1100,11 @@ impl NovoApp {
                                 response.on_hover_text(tip);
                             }
                         }
+                        // The gap between paragraphs is a low row of its own: in a wrapped
+                        // row added space goes sideways.
                         Span::Break => {
                             ui.end_row();
-                            ui.add_space(4.0);
+                            ui.set_row_height(6.0);
                             ui.end_row();
                         }
                     }
@@ -2380,7 +2382,9 @@ mod line_tests {
         let d = Drive::new(&dir.path().join("untitled"));
         let text = "Press `Shift+L` to switch it on. The card **Live potentials** docks at the \
                     bottom of the window, and the emergency stop **-S0** is a latching switch \
-                    that stays pressed in until you release it.";
+                    that stays pressed in until you release it.\n\n\
+                    A second paragraph stands a little further off, and its own lines, with \
+                    **-K14** in them, stand as evenly as those of the first one.";
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -2407,9 +2411,10 @@ mod line_tests {
         tops.dedup_by(|a, b| *a - *b < 6.0);
         let gaps: Vec<f32> = tops.windows(2).map(|w| w[1] - w[0]).collect();
         assert!(gaps.len() >= 4, "{tops:?}");
-        let (low, high) = gaps
-            .iter()
-            .fold((f32::MAX, f32::MIN), |(l, h), &g| (l.min(g), h.max(g)));
-        assert!(high - low <= 2.0, "uneven lines: {gaps:?}");
+        let low = gaps.iter().copied().fold(f32::MAX, f32::min);
+        // One gap, between the paragraphs, is larger; every other is one line.
+        let apart: Vec<f32> = gaps.iter().copied().filter(|g| g - low > 2.0).collect();
+        assert_eq!(apart.len(), 1, "uneven lines or no paragraph gap: {gaps:?}");
+        assert!(apart[0] - low >= 4.0, "{gaps:?}");
     }
 }
