@@ -333,6 +333,7 @@ description = "Low basin level: dry-run float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.cooling_watch" = "basin"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B3"
@@ -340,6 +341,7 @@ description = "Stop temperature switch, set 26 °C"
 article = "TEMP-SWITCH-POCKET"
 [device.text_props]
 "process.cooling_watch" = "stop"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B2"
@@ -347,6 +349,7 @@ description = "Start temperature switch, set 30 °C"
 article = "TEMP-SWITCH-POCKET"
 [device.text_props]
 "process.cooling_watch" = "start"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B4"
@@ -354,6 +357,7 @@ description = "High temperature switch, set 32 °C"
 article = "TEMP-SWITCH-POCKET"
 [device.text_props]
 "process.cooling_watch" = "high"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-H60"

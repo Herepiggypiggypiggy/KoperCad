@@ -125,6 +125,7 @@ mod process_sim;
 mod process_window;
 mod project_rules;
 mod project_settings;
+pub(crate) use project_settings::NFPA_LABEL;
 mod project_tree;
 mod protect_live;
 mod protection;

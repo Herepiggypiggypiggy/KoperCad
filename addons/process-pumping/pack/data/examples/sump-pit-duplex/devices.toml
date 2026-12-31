@@ -325,6 +325,7 @@ description = "Low level: dry-run float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "dry"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B3"
@@ -332,6 +333,7 @@ description = "Stop level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "stop"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B2"
@@ -339,6 +341,7 @@ description = "Start level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "start"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B4"
@@ -346,6 +349,7 @@ description = "High level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "high"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-H60"

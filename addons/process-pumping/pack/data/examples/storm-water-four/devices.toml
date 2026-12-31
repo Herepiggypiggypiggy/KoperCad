@@ -390,6 +390,7 @@ description = "Low level: dry-run float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "dry"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B3"
@@ -397,6 +398,7 @@ description = "Stop level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "stop"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B2"
@@ -404,6 +406,7 @@ description = "Start level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "start"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B4"
@@ -411,6 +414,7 @@ description = "High level float"
 article = "FLOAT-NO-10M"
 [device.text_props]
 "process.float" = "high"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B5"
@@ -418,6 +422,7 @@ description = "Pump 1 winding thermostat"
 article = "THERM-NC"
 [device.text_props]
 "process.pump_watch" = "hot:1"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B6"
@@ -425,6 +430,7 @@ description = "Pump 1 seal leak sensor"
 article = "LEAK-NC"
 [device.text_props]
 "process.pump_watch" = "leak:1"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-K21"
@@ -456,6 +462,7 @@ description = "Pump 2 winding thermostat"
 article = "THERM-NC"
 [device.text_props]
 "process.pump_watch" = "hot:2"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B8"
@@ -463,6 +470,7 @@ description = "Pump 2 seal leak sensor"
 article = "LEAK-NC"
 [device.text_props]
 "process.pump_watch" = "leak:2"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-K22"
@@ -494,6 +502,7 @@ description = "Pump 3 winding thermostat"
 article = "THERM-NC"
 [device.text_props]
 "process.pump_watch" = "hot:3"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B10"
@@ -501,6 +510,7 @@ description = "Pump 3 seal leak sensor"
 article = "LEAK-NC"
 [device.text_props]
 "process.pump_watch" = "leak:3"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-K23"
@@ -532,6 +542,7 @@ description = "Pump 4 winding thermostat"
 article = "THERM-NC"
 [device.text_props]
 "process.pump_watch" = "hot:4"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B12"
@@ -539,6 +550,7 @@ description = "Pump 4 seal leak sensor"
 article = "LEAK-NC"
 [device.text_props]
 "process.pump_watch" = "leak:4"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-K24"

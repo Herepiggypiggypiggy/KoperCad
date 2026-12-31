@@ -398,6 +398,7 @@ description = "Water flows"
 article = "FLOW-SWITCH-G"
 [device.text_props]
 "process.dosing_watch" = "flow"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=DS+CAB-K90"
@@ -410,6 +411,7 @@ description = "Dosing tank level"
 article = "FLOAT-DOSING-TANK"
 [device.text_props]
 "process.dosing_watch" = "tank"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=DS+CAB-K95"
@@ -422,6 +424,7 @@ description = "Liquid in the bund"
 article = "FLOAT-BUND-NC"
 [device.text_props]
 "process.dosing_watch" = "bund"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=DS+CAB-K91"
@@ -434,6 +437,7 @@ description = "Residual analyser"
 article = "ANALYSER-CONTACT"
 [device.text_props]
 "process.dosing_watch" = "residual"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=DS+CAB-K92"
@@ -454,6 +458,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=DS+FLD-B20"
 description = "Flow meter: the flow the dosing pumps follow"
 article = "FLOW-TX-2WIRE"
+[device.text_props]
+"mounting_site" = "field"
 
 [[device]]
 tag = "=DS+CAB-S90"

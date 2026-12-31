@@ -371,6 +371,7 @@ description = "Inlet pressure: dry-run switch"
 article = "PRESSURE-SWITCH-G"
 [device.text_props]
 "process.booster_watch" = "inlet"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B3"
@@ -378,6 +379,7 @@ description = "Cut-out pressure switch, set 4.5 bar"
 article = "PRESSURE-SWITCH-G"
 [device.text_props]
 "process.booster_watch" = "cut_out"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B2"
@@ -385,6 +387,7 @@ description = "Cut-in pressure switch, set 3.0 bar"
 article = "PRESSURE-SWITCH-G"
 [device.text_props]
 "process.booster_watch" = "cut_in"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B4"
@@ -392,11 +395,14 @@ description = "Lag pump pressure switch, set 2.8 bar"
 article = "PRESSURE-SWITCH-G"
 [device.text_props]
 "process.booster_watch" = "lag"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+FLD-B20"
 description = "Pressure transmitter: the pressure the drives hold"
 article = "PRESSURE-TX-2WIRE"
+[device.text_props]
+"mounting_site" = "field"
 
 [[device]]
 tag = "=PS+CAB-H60"

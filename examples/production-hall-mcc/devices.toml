@@ -12,8 +12,8 @@ poles = 3.0
 rated_current_a = 125.0
 
 [[article]]
-id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 25 kA"
+id = "MCB-2P-C6-HBC"
+description = "Miniature circuit breaker 2 pole, C 6 A, high breaking capacity type to be chosen"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -160,7 +160,7 @@ article = "SD-3P-125A"
 [[device]]
 tag = "=PHM+CAB1-Q10"
 description = "Control supply breaker"
-article = "MCB-2P-C6"
+article = "MCB-2P-C6-HBC"
 
 [[device]]
 tag = "=PHM+CAB1-G1"

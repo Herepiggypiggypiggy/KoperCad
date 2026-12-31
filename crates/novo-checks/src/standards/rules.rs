@@ -207,7 +207,7 @@ rules! {
     IEC_EARTH_FAULT = "iec60204.earth-fault-protection", Iec60204, "7.7",
         "Earth-fault protection", Warning,
         "Where additional earth-fault protection is wanted it is present, and it is a type B residual-current device when drives can put a dc component into the fault current.",
-        "“Earth-fault protection wanted” in Check > Electrical inputs; residual-current devices drawn (by symbol, or the property “earth fault protection”) and their “rcd type” (AC, A, F, B).",
+        "“Earth-fault protection wanted” in Check > Electrical inputs; residual-current devices drawn (by symbol, or the property “earth fault protection”) and their “RCD type” (AC, A, F, B).",
         None;
     IEC_CONTROL_INSULATION_FAULT = "iec60204.control-insulation-fault", Iec60204, "9.4.3.1",
         "Insulation faults in control circuits", Warning,
@@ -351,7 +351,7 @@ rules! {
     UL_SCCR_COMPONENTS = "ul508a.sccr-components", Ul508a, "SB",
         "Component short-circuit ratings known", Warning,
         "Every power-circuit component has a short-circuit rating: marked on the part, or taken from the unmarked-component table of your copy.",
-        "The property “sccr ka” of the device or part (for protective devices the breaking capacity counts), or a default the project enters for that type.",
+        "“SCCR” on the device (Inspector), or the property “SCCR kA” of its part (for protective devices the breaking capacity counts), or a default the project enters for that type.",
         Some("Unmarked-component defaults are not built in: enter the values from your own copy of UL 508A Supplement SB.");
     UL_SCCR_ADEQUATE = "ul508a.sccr-adequate", Ul508a, "SB",
         "Panel short-circuit rating covers the available fault current", Error,
@@ -371,7 +371,7 @@ rules! {
     UL_OVERLOAD_SETTING = "ul508a.overload-setting", Ul508a, "30",
         "Motor overload setting", Error,
         "An overload relay is set no higher than 125 % of the motor's full-load current (115 % for motors without a 1.15 service factor or 40 °C rise marking).",
-        "The motor's full-load current and “service factor”, and the overload device's “setting a”.",
+        "The motor's full-load current and “service factor”, and the overload device's “setting A”.",
         Some("Percentages follow the usual NEC 430.32 values; confirm them in your copy.");
     UL_CONDUCTOR_AMPACITY = "ul508a.conductor-ampacity", Ul508a, "28",
         "Conductor ampacity", Error,
