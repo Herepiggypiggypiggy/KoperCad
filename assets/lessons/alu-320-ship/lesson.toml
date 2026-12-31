@@ -36,10 +36,10 @@ id = "problems"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-Look at what is still open before you ship: errors and warnings of the design checks, each with a Show link that jumps to it. This example may have nothing open; then the list is empty.
+Look at what is still open before you ship: errors and warnings of the design checks, each with an In Issues link that jumps to it. This example may have nothing open; then the list is empty.
 """
 text_nl = """
-Kijk wat er nog openstaat voordat je verzendt: fouten en waarschuwingen van de ontwerpcontroles, elk met een link Show die erheen springt. Dit voorbeeld heeft misschien niets open; dan is de lijst leeg.
+Kijk wat er nog openstaat voordat je verzendt: fouten en waarschuwingen van de ontwerpcontroles, elk met een link In Issues die erheen springt. Dit voorbeeld heeft misschien niets open; dan is de lijst leeg.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.problems}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.problems}."]

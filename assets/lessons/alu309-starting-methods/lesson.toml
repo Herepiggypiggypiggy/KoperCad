@@ -23,10 +23,10 @@ id = "intro"
 title = "Current against torque at start"
 title_nl = "Stroom tegen koppel bij de start"
 text = """
-A motor started straight across the line pulls several times its rated current for a moment. Other starting methods trade that current for starting torque, time or cost. Check, Calculations lays the methods side by side for each motor of the drawing.
+A motor started straight across the line pulls several times its rated current for a moment. The other four, star-delta, autotransformer, soft starter and drive, trade that current for starting torque, time or cost. Check, Calculations lays the methods side by side for each motor of the drawing.
 """
 text_nl = """
-Een motor die direct op het net start trekt even een veelvoud van zijn nominale stroom. Andere startmethoden ruilen die stroom tegen aanloopkoppel, tijd of kosten. Check, Calculations zet de methoden naast elkaar voor elke motor van de tekening.
+Een motor die direct op het net start trekt even een veelvoud van zijn nominale stroom. De andere vier, ster-driehoek, autotransformator, softstarter en frequentieregelaar, ruilen die stroom tegen aanloopkoppel, tijd of kosten. Check, Calculations zet de methoden naast elkaar voor elke motor van de tekening.
 """
 
 [[step]]

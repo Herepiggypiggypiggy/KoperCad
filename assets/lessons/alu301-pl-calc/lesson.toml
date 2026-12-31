@@ -18,8 +18,8 @@ project = "@example"
 
 [[step]]
 id = "intro"
-title = "A function that falls short"
-title_nl = "Een functie die tekortschiet"
+title = "A function and a higher risk"
+title_nl = "Een functie en een hoger risico"
 text = """
 This project holds a stop function that meets the level its risk needs. You will make the risk worse and then follow the numbers, from one part's life to the level of a block, to see what limits it. The method is ISO 13849-1.
 """
