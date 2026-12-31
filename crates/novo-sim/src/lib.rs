@@ -588,8 +588,14 @@ fn solve_pass(
                     .any(|&p| outlets.takes(net.id.0 as usize, p) && !defects.lost.contains(&p))
         })
         .collect();
-    // A short to a lost potential joins the pin to that conductor.
-    let unfed = vec![false; outlets.len()];
+    // A lost supply's conductors are still wires: what one is joined to by its name, or shorted
+    // to, feeds it. A part behind a switch is reached through its own closed pole only.
+    for &potential in &defects.lost {
+        for (a, b) in outlets.named(potential) {
+            edges[a].push(b);
+            edges[b].push(a);
+        }
+    }
     for &(pin, potential) in &defects.leaks {
         let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
             continue;
@@ -598,11 +604,7 @@ fn solve_pass(
             continue;
         }
         for (i, net) in netlist.nets().iter().enumerate() {
-            // A net named again behind a switch is reached through its own closed pole.
-            if i != pin_net
-                && net.defined.contains(&potential)
-                && outlets.defines(net.id.0 as usize, potential, &unfed)
-            {
+            if i != pin_net && net.defined.contains(&potential) && outlets.open_to(i, potential) {
                 edges[pin_net].push(i);
                 edges[i].push(pin_net);
             }
