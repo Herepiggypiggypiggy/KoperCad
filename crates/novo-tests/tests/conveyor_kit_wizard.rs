@@ -107,3 +107,52 @@ fn the_conveyor_safety_set_is_accepted_and_every_function_has_words_and_three_bl
         assert!(set.functions.iter().any(|f| f.function.name == name));
     }
 }
+
+#[test]
+fn the_plan_wizard_is_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/plan-conveyor-line.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.conveyor_plan");
+    let spec = generator(&w.generator).unwrap();
+    assert!(!spec.opens_project && !spec.into_site);
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+}
+
+#[test]
+fn the_zone_wizard_is_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/plan-conveyor-zones.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.conveyor_zones");
+    let spec = generator(&w.generator).unwrap();
+    assert!(!spec.opens_project && !spec.into_site);
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(&kit("templates/conveyor-zones.template.toml"), GENERATORS).unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("plan-conveyor-zones"));
+}
+
+#[test]
+fn the_cell_wizard_is_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/plan-packaging-cell.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.packaging_cell");
+    let spec = generator(&w.generator).unwrap();
+    assert!(!spec.opens_project && !spec.into_site);
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(&kit("templates/packaging-cell.template.toml"), GENERATORS).unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("plan-packaging-cell"));
+}

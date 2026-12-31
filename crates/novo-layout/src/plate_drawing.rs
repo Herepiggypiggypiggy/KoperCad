@@ -310,6 +310,8 @@ pub struct PlateDrawing {
 pub struct PlateDocument {
     /// What the drawing is for, e.g. the enclosure tag.
     pub title: String,
+    /// The surface drawn on this sheet: "Mounting plate", "Door", "Floor".
+    pub surface: String,
     pub drawing: PlateDrawing,
     pub tables: Vec<TableBlock>,
 }
@@ -943,6 +945,7 @@ pub fn documents(
         .iter()
         .map(|surface| PlateDocument {
             title: title.to_string(),
+            surface: surface.name(),
             drawing: plate_drawing(layout, features, &table, surface, scale),
             tables: tables(&table, surface),
         })
