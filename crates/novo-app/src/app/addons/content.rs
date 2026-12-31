@@ -584,15 +584,10 @@ Create the board with the board wizard of the Building kit first.",
                         novo_core::Value::Int(a) => *a as f64,
                         _ => return None,
                     };
-                    let members = d
-                        .description
-                        .split_once(": ")
-                        .map(|(_, names)| names.split(", ").map(str::to_owned).collect())
-                        .unwrap_or_default();
                     (n > 100).then(|| DrawnGroup {
                         n: n - 100,
                         in_a,
-                        members,
+                        description: d.description.clone(),
                     })
                 })
                 .collect();
@@ -770,6 +765,20 @@ Create the board with the board wizard of the Building kit first.",
                 Level::Warning,
                 format!(
                     "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {drawn_a:.0} A, and the project check keeps comparing the demand with {drawn_a:.0} A. Draw the board again with the board wizard to size them for {a:.0} A."
+                ),
+            );
+        }
+        if !add.unreadable_groups.is_empty() {
+            let list = add
+                .unreadable_groups
+                .iter()
+                .map(|n| format!("-F{}", 100 + n))
+                .collect::<Vec<_>>()
+                .join(", ");
+            self.message(
+                Level::Warning,
+                format!(
+                    "{list}: its circuits could not be read from its description, nothing joins it. Keep the description as the board wizard wrote it (\"Group 1 RCD: names\")."
                 ),
             );
         }

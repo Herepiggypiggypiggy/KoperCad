@@ -35,6 +35,9 @@ pub struct Addition {
     /// Group devices drawn smaller than the plan now wants for their circuits (after a raised main
     /// fuse): (group number, drawn rating in A, rating the plan wants in A).
     pub undersized_groups: Vec<(usize, f64, f64)>,
+    /// Drawn group devices whose circuits could not be read from their description (group
+    /// numbers): nothing joins them.
+    pub unreadable_groups: Vec<usize>,
 }
 
 /// A group residual current device as it is drawn in the open project.
@@ -44,8 +47,31 @@ pub struct DrawnGroup {
     pub n: usize,
     /// The rating it is drawn with, in A.
     pub in_a: f64,
-    /// The circuits behind it by name (the device's description lists them).
-    pub members: Vec<String>,
+    /// The device's description, "Group 1 RCD: Lighting, Sockets": it lists the circuits behind it.
+    pub description: String,
+}
+
+/// The circuits a group device's description lists, read against the known circuit names (the
+/// longest first, a name may hold a comma). `None` when anything is left over or there is no list.
+fn members_of(description: &str, names: &[&str]) -> Option<Vec<String>> {
+    let (_, list) = description.split_once(": ")?;
+    let mut rest = list.trim();
+    if rest.is_empty() {
+        return None;
+    }
+    let mut sorted: Vec<&str> = names.to_vec();
+    sorted.sort_by_key(|n| std::cmp::Reverse(n.len()));
+    let mut out = Vec::new();
+    while !rest.is_empty() {
+        let found = sorted.iter().find(|n| {
+            !n.is_empty()
+                && rest.starts_with(**n)
+                && (rest.len() == n.len() || rest[n.len()..].starts_with(", "))
+        })?;
+        out.push((*found).to_owned());
+        rest = rest[found.len()..].trim_start_matches(", ");
+    }
+    Some(out)
 }
 
 /// The circuits the added rows make (a row with a count makes several), without placing them.
@@ -132,7 +158,10 @@ pub fn plan_addition_drawn(
     }
     let mut offers = Vec::new();
     let mut undersized_groups = Vec::new();
+    let mut unreadable_groups = Vec::new();
     if let Some(drawn) = drawn {
+        let names: Vec<String> = plan.circuits.iter().map(|c| c.name.clone()).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
         for gi in 0..plan.groups.len() {
             let n = plan.groups[gi].n;
             let Some(d) = drawn.iter().find(|d| d.n == n) else {
@@ -146,11 +175,20 @@ pub fn plan_addition_drawn(
             if d.in_a + 1e-9 < plan.groups[gi].in_a {
                 undersized_groups.push((n, d.in_a, plan.groups[gi].in_a));
             }
+            let Some(listed) = members_of(&d.description, &names) else {
+                // The circuits behind it cannot be read: it may be full, so nothing joins it.
+                unreadable_groups.push(n);
+                let g = &mut plan.groups[gi];
+                g.in_a = 0.0;
+                g.sum_ib_a = 0.0;
+                g.circuits.clear();
+                continue;
+            };
             let members: Vec<usize> = plan
                 .circuits
                 .iter()
                 .enumerate()
-                .filter(|(_, c)| d.members.iter().any(|m| *m == c.name))
+                .filter(|(_, c)| listed.iter().any(|m| *m == c.name))
                 .map(|(i, _)| i)
                 .collect();
             let g = &mut plan.groups[gi];
@@ -281,6 +319,7 @@ pub fn plan_addition_drawn(
         notes,
         main_ok,
         undersized_groups,
+        unreadable_groups,
     })
 }
 

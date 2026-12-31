@@ -292,15 +292,10 @@ fn drawn_groups(doc: &Document) -> Vec<DrawnGroup> {
                 novo_core::Value::Float(a) => *a,
                 _ => return None,
             };
-            let members = d
-                .description
-                .split_once(": ")
-                .map(|(_, names)| names.split(", ").map(str::to_owned).collect())
-                .unwrap_or_default();
             (n > 100).then(|| DrawnGroup {
                 n: n - 100,
                 in_a,
-                members,
+                description: d.description.clone(),
             })
         })
         .collect();
@@ -388,4 +383,41 @@ fn added_circuits_never_join_a_group_that_is_not_drawn() {
             .iter()
             .all(|o| add.plan.groups[o.group].n != gone)
     );
+}
+
+/// A circuit whose name holds a comma, and a group device whose description was cleared, cannot be
+/// read back: the group gets no room (and is said) rather than counting as empty (strict review of
+/// PR 4830).
+#[test]
+fn a_group_whose_circuits_cannot_be_read_from_its_description_gets_no_room() {
+    let (mut input, mut rows) = presets::apartment();
+    input.main_a = 100.0;
+    rows[0].name = "Kitchen, left".into();
+    let doc = drawn(&rows, &input);
+    let real = drawn_groups(&doc);
+    let added = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
+    // A comma in a name is read right: the group is not lost.
+    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, Some(&real)).unwrap();
+    assert!(
+        add.unreadable_groups.is_empty(),
+        "{:?}",
+        add.unreadable_groups
+    );
+    // A cleared or edited description: no group offered for that device, and it is named.
+    for broken in ["", "Group 1 RCD: ", "Group 1 RCD: Something else"] {
+        let mut groups = real.clone();
+        groups[0].description = broken.into();
+        let add = plan_addition_drawn(&rows, &input, &added, &[], 0, Some(&groups)).unwrap();
+        assert_eq!(add.unreadable_groups, vec![groups[0].n], "{broken:?}");
+        assert!(
+            add.offers
+                .iter()
+                .all(|o| add.plan.groups[o.group].n != groups[0].n),
+            "{broken:?}"
+        );
+        assert!(
+            plan_addition_drawn(&rows, &input, &added, &[Some(0)], 0, Some(&groups)).is_err(),
+            "{broken:?}"
+        );
+    }
 }
