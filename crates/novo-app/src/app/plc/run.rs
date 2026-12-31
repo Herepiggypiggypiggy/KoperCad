@@ -214,11 +214,7 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 /// The height of the program box in a window that shows `visible` points: a share of it, and
 /// never less than the usual size. A running program leaves more room for what it does.
 fn program_height(visible: f32, running: bool) -> f32 {
-    let (least, share) = if running {
-        (76.0, 0.25)
-    } else {
-        (260.0, 0.45)
-    };
+    let (least, share) = if running { (76.0, 0.25) } else { (260.0, 0.45) };
     (visible * share).max(least)
 }
 
