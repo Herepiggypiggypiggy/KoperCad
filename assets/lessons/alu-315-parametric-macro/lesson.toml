@@ -137,24 +137,50 @@ id = "open-editor"
 title = "Open the macro editor"
 title_nl = "Open de macro-editor"
 text = """
-The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro use a parameter by writing its name inside curly brackets, as in `{power}`. This shipped starter stores only power in its file: the app adds the voltage list and the calculated current when it places it.
+The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro use a parameter by writing its name inside curly brackets, as in `{power}`.
 """
 text_nl = """
-De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro gebruiken een parameter door zijn naam tussen accolades te zetten, zoals `{power}`. Deze meegeleverde starter bewaart alleen power in zijn bestand: de app voegt bij het plaatsen de spanningslijst en de berekende stroom toe.
+De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro gebruiken een parameter door zijn naam tussen accolades te zetten, zoals `{power}`.
 """
 how = [
   "Press {key:view.command_palette} and type **edit macro**.",
   "Pick {ui:cmd.macro.edit} and press Enter. The window **Edit macro parameters** opens.",
-  "Open the list **Macro** and pick **Motor starter DOL**.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **edit macro**.",
   "Kies {ui:cmd.macro.edit} en druk op Enter. Het venster **Edit macro parameters** opent.",
-  "Open de lijst **Macro** en kies **Motor starter DOL**.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "macro.edit" }
 solve = [ { command = "macro.edit" } ]
+
+[[step]]
+id = "starter-parameter"
+title = "What the starter stores"
+title_nl = "Wat de starter bewaart"
+text = """
+The editor opens on the first macro of your library. Which parameter does the motor starter store in its own file?
+"""
+text_nl = """
+De editor opent op de eerste macro van je bibliotheek. Welke parameter bewaart de motorstarter in zijn eigen bestand?
+"""
+how = [
+  "Open the list **Macro** and pick **Motor starter DOL**.",
+  "Pick the answer that names the parameter you see there.",
+]
+how_nl = [
+  "Open de lijst **Macro** en kies **Motor starter DOL**.",
+  "Kies het antwoord met de parameter die je daar ziet.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The motor power", "The supply voltage", "The rated current"]
+options_nl = ["Het motorvermogen", "De voedingsspanning", "De nominale stroom"]
+answer = 0
+why = "The file stores only the parameter power. The app adds the voltage list and the calculated current when it places the starter."
+why_nl = "Het bestand bewaart alleen de parameter power. De app voegt bij het plaatsen de spanningslijst en de berekende stroom toe."
 
 [[step]]
 id = "done"

@@ -156,7 +156,7 @@ hints = [
 hints_nl = [
   "De las is een defect van de contactor -K1, dus kies het soort Contact welded closed en het apparaat -K1.",
 ]
-expect = { all = [ { fault = "-K1" }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { fault = "-K1" }, { not = { pole_closed = "-S0" } } ] }
 solve = [ { fault = { defect = "contact_welded", device = "-K1" } }, { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
 
 [[step]]
@@ -169,8 +169,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect, zodat doorloop 1 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
 """
-how = ["Press Repair next to the defect in the list In the plant now."]
-how_nl = ["Druk op Repair naast het defect in de lijst In the plant now."]
+how = ["Press Repair next to the defect in the list \"In the plant now\"."]
+how_nl = ["Druk op Repair naast het defect in de lijst \"In the plant now\"."]
 hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
 hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
 expect = { faults_left = 0 }
@@ -259,8 +259,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect, zodat doorloop 2 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
 """
-how = ["Press Repair next to the defect in the list In the plant now."]
-how_nl = ["Druk op Repair naast het defect in de lijst In the plant now."]
+how = ["Press Repair next to the defect in the list \"In the plant now\"."]
+how_nl = ["Druk op Repair naast het defect in de lijst \"In the plant now\"."]
 hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
 hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
 expect = { faults_left = 0 }
@@ -349,8 +349,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect, zodat doorloop 3 met een gezonde installatie eindigt en de volgende opname met een gezonde begint.
 """
-how = ["Press Repair next to the defect in the list In the plant now.", "The short circuit also tripped the breaker -F3, which has its own row: press Reset next to it too."]
-how_nl = ["Druk op Repair naast het defect in de lijst In the plant now.", "De kortsluiting heeft ook de automaat -F3 laten uitschakelen, die een eigen rij heeft: druk ook daarnaast op Reset."]
+how = ["Press Repair next to the defect in the list \"In the plant now\".", "The short circuit also tripped the breaker -F3, which has its own row: press Reset next to it too."]
+how_nl = ["Druk op Repair naast het defect in de lijst \"In the plant now\".", "De kortsluiting heeft ook de automaat -F3 laten uitschakelen, die een eigen rij heeft: druk ook daarnaast op Reset."]
 hints = ["Repair first: a walk-through that ends with the defect still in leaves the next recording starting from a broken plant."]
 hints_nl = ["Herstel eerst: een doorloop die eindigt met het defect er nog in laat de volgende opname met een kapotte installatie beginnen."]
 expect = { faults_left = 0 }

@@ -71,11 +71,11 @@ Het blok rechts van de CPU is een decentraal I/O-station met twee Ethernetpoorte
 """
 how = [
   "Click the box that reads REMOTE I/O.",
-  "The Inspector shows =A1+CAB-A3.",
+  "Check that the Inspector shows =A1+CAB-A3.",
 ]
 how_nl = [
   "Klik op het blok met REMOTE I/O.",
-  "De inspecteur toont =A1+CAB-A3.",
+  "Controleer of de inspecteur =A1+CAB-A3 toont.",
 ]
 point = { at = { device = "-A3" } }
 expect = { selected = "-A3" }
