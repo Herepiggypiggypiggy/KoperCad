@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{Device, DeviceId, Project, Structure};
+use novo_core::{Device, DeviceId, DeviceTag, Part, Project, Structure, Value};
 use novo_layout::drill::Surface;
 use novo_layout::entries::{Entry, Size};
 use novo_layout::entry_project as ep;
@@ -15,6 +15,7 @@ use novo_layout::entry_work::{NoPlace, PLATE_PREFIX, hole_place, on_wall};
 use novo_layout::model::{features, keys, load};
 use novo_layout::openings::OpeningShape;
 use novo_layout::spec::{EnclosureSpec, PartKind};
+use novo_layout::state::CabinetLayout;
 
 use crate::order::tag_cmp;
 use crate::report::{Dependencies, Report};
@@ -111,6 +112,72 @@ fn on_the(surface: &str) -> &str {
     }
 }
 
+/// What the devices in the door need. The supplier takes this sheet as the complete hole list,
+/// so a door device never drops out of it: one that states no hole is named.
+fn door_rows(
+    project: &Project,
+    layout: Option<&CabinetLayout>,
+    row: &mut impl FnMut(&str, String, &str),
+) {
+    let Some(layout) = layout else {
+        return;
+    };
+    // Holes the drilling plan has positions for.
+    let mut planned = 0;
+    let mut sized: BTreeMap<String, usize> = BTreeMap::new();
+    let mut unstated: Vec<DeviceTag> = Vec::new();
+    for p in &layout.placements {
+        let Some(device) = project.get::<Device>(DeviceId::from(p.id)) else {
+            continue;
+        };
+        let f = features(project, device);
+        let on_door = layout.door_devices.iter().any(|d| d.id == p.id);
+        if !on_door && f.surface != Surface::Door {
+            continue;
+        }
+        let holes = f.holes.len() + usize::from(f.cutout.is_some());
+        planned += holes;
+        if f.cutout.is_some() {
+            continue;
+        }
+        // The keys of the parts catalogue: a round hole by its diameter, or one size of a
+        // cut-out whose shape the part does not say.
+        let size = |key: &str| {
+            device.parts.iter().find_map(|part| {
+                match project.get::<Part>(*part)?.properties.get(key)? {
+                    Value::Float(v) => Some(*v),
+                    Value::Int(v) => Some(*v as f64),
+                    _ => None,
+                }
+            })
+        };
+        if let Some(d) = size("cutout_diameter_mm") {
+            *sized.entry(format!("round {} mm", mm(d))).or_default() += 1;
+        } else if let Some(d) = size("cutout_mm") {
+            *sized
+                .entry(format!("{} mm, shape not stated", mm(d)))
+                .or_default() += 1;
+        } else if holes == 0 {
+            unstated.push(device.tag.clone());
+        }
+    }
+    if planned > 0 {
+        row(
+            "Devices on the door",
+            format!("holes and cut-outs: {planned}, see the drilling plan"),
+            "",
+        );
+    }
+    for (size, n) in sized {
+        row("Cut-out in the door", format!("{n} x {size}"), "");
+    }
+    if !unstated.is_empty() {
+        unstated.sort_by(tag_cmp);
+        let tags: Vec<String> = unstated.iter().map(ToString::to_string).collect();
+        row("Door devices, hole not stated", tags.join(", "), "");
+    }
+}
+
 fn section(project: &Project, cabinet: &Structure) -> Section {
     let tag = cabinet.tag.to_string();
     let mut rows: Vec<(String, String, String)> = Vec::new();
@@ -185,23 +252,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             );
         }
     }
-    // The supplier takes this sheet as the complete hole list, so what devices need in the
-    // door is counted; their positions are in the drilling plan.
-    let in_door: usize = layout
-        .iter()
-        .flat_map(|l| &l.placements)
-        .filter_map(|p| project.get::<Device>(DeviceId::from(p.id)))
-        .map(|d| features(project, d))
-        .filter(|f| f.surface == Surface::Door)
-        .map(|f| f.holes.len() + usize::from(f.cutout.is_some()))
-        .sum();
-    if in_door > 0 {
-        row(
-            "Devices on the door",
-            format!("holes and cut-outs: {in_door}, see the drilling plan"),
-            "",
-        );
-    }
+    door_rows(project, layout.as_ref(), &mut row);
     let (list, unread) = ep::read(project, cabinet.id);
     // A hole in a gland plate is drilled in the plate; the wall gets the plate's cut-out.
     let mut holes: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
@@ -345,7 +396,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_core::{MountingPlate, Value};
+    use novo_core::MountingPlate;
 
     #[test]
     fn a_cabinet_lists_its_plate_and_holes_by_wall_and_size() {

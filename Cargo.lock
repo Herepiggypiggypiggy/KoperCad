@@ -3440,6 +3440,7 @@ dependencies = [
  "novo-core",
  "novo-layout",
  "novo-numbering",
+ "novo-parts",
  "novo-plc",
  "novo-routing",
  "novo-storage",
