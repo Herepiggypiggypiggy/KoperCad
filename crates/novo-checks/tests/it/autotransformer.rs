@@ -356,14 +356,38 @@ fn a_search_still_marks_a_relay_too_small_for_the_motor() {
 fn the_contactors_are_judged_against_the_current_at_690_v() {
     let (mut doc, [motor, _, k1, ..]) = starter();
     doc.transact("690 V", |tx| {
-        novo_checks::standards::set_info_property(
-            tx,
-            "supply.voltage_v",
-            Some(690.0.into()),
-        )?;
+        novo_checks::standards::set_info_property(tx, "supply.voltage_v", Some(690.0.into()))?;
         tx.set_property(motor, "power_kw", Some(11.0.into()))
     })
     .unwrap();
     let amps = novo_parts::rating::motor_current(11.0, 690.0);
     assert_eq!(novo_checks::motor_loads(doc.project())[&k1], amps);
+}
+
+/// An own import that says nothing about its kind is still offered behind a motor, though
+/// parts of the right kind exist.
+#[test]
+fn an_import_that_does_not_say_its_kind_stays_listed() {
+    let (mut doc, [motor, ..]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(5.5.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let mut catalog = novo_parts::Catalog::starter();
+    let own = novo_parts::Catalog::parse(
+        r#"{"format":1,"parts":[{"manufacturer":"Own","order_number":"X-1","description":"Imported row",
+            "letter_codes":["F"]}]}"#,
+    )
+    .unwrap();
+    catalog.merge(own);
+    let f2 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-F2"))
+        .unwrap()
+        .id;
+    let hits =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), f2, "", 500, &loads);
+    assert!(hits.iter().any(|h| h.part.order_number == "X-1"));
 }

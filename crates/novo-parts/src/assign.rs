@@ -593,13 +593,16 @@ pub fn suggestions_for_device_loaded<'c>(
         if let Some(sized) = &sized {
             let right_kind = |h: &Suggestion<'_>| h.fit.reasons.iter().any(|r| r == "kind: right");
             let kinds_differ = hits.iter().any(right_kind);
-            // A part that does not say what it is (an own import) is not of another kind: it
-            // stays, ranked by its lower match.
+            // A part with nothing to tell its kind by (an own import with no function and no
+            // search words) is not known to be of another kind: it stays, ranked by its lower
+            // match.
             let unsaid = |h: &Suggestion<'_>| {
-                h.fit
-                    .reasons
-                    .iter()
-                    .any(|r| r == "kind: the part does not say what it is")
+                h.part.function.is_empty()
+                    && h.part.keywords.is_empty()
+                    && h.fit
+                        .reasons
+                        .iter()
+                        .any(|r| r == "kind: the part does not say what it is")
             };
             hits.retain(|h| {
                 (!kinds_differ || right_kind(h) || unsaid(h))
