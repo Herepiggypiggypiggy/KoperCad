@@ -28,7 +28,7 @@ Knobs: `CRANE_MATRIX_FULL=1` (nightly size), `CRANE_MATRIX_RANDOM`, `CRANE_MATRI
 
 ## Nightly
 
-`.github/workflows/crane-matrix.yml`, 03:29 UTC, also by hand (Actions > Crane option matrix > Run workflow, any
+`.github/workflows/crane-matrix.yml`, nightly (started at 21:05 UTC, fallback schedule 22:20), also by hand (Actions > Crane option matrix > Run workflow, any
 branch, optional seed). A red night opens "Nightly crane matrix red <date>".
 
 ## Privacy screen (`crane_privacy.rs`)

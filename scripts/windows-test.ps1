@@ -398,8 +398,8 @@ if ($Mode -eq 'Install') {
         }
         Step 'INS-08' 'Removing user data takes only what the program made' {
             $l = Join-Path $Work 'ud-local'; $r = Join-Path $Work 'ud-roaming'
-            $ours = (Join-Path $l 'KoperCAD\logs\kopercad.log'), (Join-Path $r 'KoperCAD\parts.json')
-            $keep = (Join-Path $l 'KoperCAD\mine.bin'), (Join-Path $l 'KoperCAD\logs\my.kopercad'), (Join-Path $l 'NovoElectric\tool.exe'), (Join-Path $r 'KoperCAD\mine.bin')
+            $ours = (Join-Path $l 'KoperCAD\logs\kopercad.log'), (Join-Path $r 'KoperCAD\keymap.txt')
+            $keep = (Join-Path $l 'KoperCAD\mine.bin'), (Join-Path $l 'KoperCAD\logs\my.kopercad'), (Join-Path $l 'NovoElectric\tool.exe'), (Join-Path $r 'KoperCAD\mine.bin'), (Join-Path $r 'KoperCAD\parts.json')
             foreach ($f in $ours + $keep) { New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; Set-Content $f 'x' }
             & (Join-Path $dir 'kopercad-cli.exe') remove-user-data --local $l --roaming $r | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "remove-user-data exit code $LASTEXITCODE" }

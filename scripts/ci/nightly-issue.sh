@@ -19,7 +19,7 @@ done
 [ -n "$wf" ] && [ -n "$title" ] && [ -n "$run" ] && [ -n "$head" ] && [ -n "$repo" ] || { echo "nightly-issue: --workflow, --title, --run, --head (and GITHUB_REPOSITORY or --repo) are required" >&2; exit 2; }
 failed=$(gh api --paginate "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "- " + .name + " (" + .conclusion + ", " + .html_url + ")"' || true)
 [ -n "$failed" ] || failed="- (no failed job found; open the run)"
-prev=$(gh api "repos/$repo/actions/workflows/$wf/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+prev=$(GITHUB_REPOSITORY=$repo GITHUB_RUN_ID=$run "$(dirname "$0")/nightly.sh" previous "$wf" success || true)
 if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then range="$prev..$head"; since="since the last green nightly run ${prev:0:8}"
 else range="--since=24.hours.ago $head"; since="in the last 24 hours (no green nightly run found)"; fi
 # shellcheck disable=SC2086

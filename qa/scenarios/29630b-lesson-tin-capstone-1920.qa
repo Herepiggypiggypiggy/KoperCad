@@ -30,7 +30,7 @@ note step 3 safety, a gate
 expect "Reach the level you require"
 # At 1920x1080 the docked Safety functions pane is only about 250 px tall under the Learn card; the enlarge button
 # in its title bar opens it as a large window, as a learner would.
-click 1875 649
+click 1875 729
 wait 8
 click_text "New safety function"
 wait 10
