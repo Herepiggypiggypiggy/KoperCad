@@ -1002,3 +1002,145 @@ tool_rows! {
     an_open_menu_takes_a_click_on_a_device: Menu Device;
     an_open_menu_takes_a_click_on_a_duct: Menu Duct;
 }
+
+/// One frame of the window of `frames`, and the widths of the lines it paints.
+fn line_widths(d: &mut Drive) -> Vec<f32> {
+    fn walk(shape: &egui::Shape, out: &mut Vec<f32>) {
+        match shape {
+            egui::Shape::Vec(all) => all.iter().for_each(|s| walk(s, out)),
+            egui::Shape::Path(path) => out.push(path.stroke.width),
+            _ => {}
+        }
+    }
+    let mut input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1600.0, 900.0),
+        )),
+        ..Default::default()
+    };
+    let app = &mut d.app;
+    app.hand_input(&d.ctx, &mut input);
+    let mut output = d.ctx.run_ui(input, |ui| app.show(ui));
+    output.textures_delta.clear();
+    let mut widths = Vec::new();
+    output
+        .shapes
+        .iter()
+        .for_each(|s| walk(&s.shape, &mut widths));
+    widths
+}
+
+/// With the routes closed the plate lights the followed wire and its click keeps
+/// to what is lit; Live mode draws the plate its own way.
+#[test]
+fn a_followed_wire_is_lit_and_alone_takes_clicks_while_the_routes_are_closed() {
+    use crate::app::cabinet::routes::{OverlayCache, lit};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    d.app.cabinet.routes = false;
+    let project = d.app.backend.document().unwrap().project();
+    let panel = d.app.cabinet.location.as_ref().unwrap();
+    let enclosure = novo_layout::model::panel_enclosure(project, panel)
+        .unwrap()
+        .id;
+    let stored = novo_layout::model::load(project, enclosure).unwrap();
+    let mut cache = OverlayCache::default();
+    let overlay = cache.get(project, enclosure).clone();
+    let followed = overlay.routes.iter().find(|r| !r.free_air).unwrap().wire;
+    let shown = lit(project, &overlay, Some(followed)).0;
+    let segments = |wanted: bool| -> Vec<[egui::Pos2; 2]> {
+        overlay
+            .routes
+            .iter()
+            .filter(|r| shown.contains(&r.wire) == wanted)
+            .flat_map(|r| r.lane_points.windows(2))
+            .map(|w| [egui::pos2(w[0].0, w[0].1), egui::pos2(w[1].0, w[1].1)])
+            .collect()
+    };
+    let lit_runs = segments(true);
+    // A point on a run that is not lit, well away from every lit one and every device.
+    let away = |p: egui::Pos2| {
+        lit_runs.iter().all(|&[a, b]| {
+            let along = b - a;
+            let t = ((p - a).dot(along) / along.length_sq().max(1e-6)).clamp(0.0, 1.0);
+            p.distance(a + along * t) > 12.0
+        })
+    };
+    let dark = segments(false)
+        .into_iter()
+        .flat_map(|w| [0.2, 0.5, 0.8].map(|t| w[0].lerp(w[1], t)))
+        .find(|&p| {
+            away(p)
+                && !stored.placements.iter().any(|d| {
+                    let f = d.footprint();
+                    f64::from(p.x) > f.x
+                        && f64::from(p.x) < f.right()
+                        && f64::from(p.y) > f.y
+                        && f64::from(p.y) < f.bottom()
+                })
+        })
+        .expect("a run that is not lit");
+
+    let click_dark = |d: &mut Drive| {
+        d.app.cabinet.picked_wire = Some(followed);
+        d.app.cabinet.view.selection.clear();
+        frames(d);
+        let canvas = d.app.cabinet.canvas_rect.unwrap();
+        let at = d
+            .app
+            .cabinet
+            .view
+            .viewport
+            .world_to_screen(novo_canvas::vec2(dark.x, dark.y));
+        click_at(d, egui::pos2(canvas.left() + at.x, canvas.top() + at.y));
+        d.app.cabinet.picked_wire
+    };
+
+    d.app.cabinet.picked_wire = Some(followed);
+    frames(&mut d);
+    assert!(line_widths(&mut d).contains(&11.0), "the run is lit");
+    assert_eq!(click_dark(&mut d), None, "a run that is not shown");
+
+    d.app.cabinet.routes = true;
+    let other = click_dark(&mut d);
+    assert!(
+        other.is_some_and(|w| w != followed),
+        "a shown run: {other:?}"
+    );
+
+    d.app.cabinet.picked_wire = Some(followed);
+    d.app.wb.live.on = true;
+    frames(&mut d);
+    assert!(!line_widths(&mut d).contains(&11.0), "lit in Live mode");
+}
+
+/// With one view a wire picked in 3D goes when the Cabinet's selection changes:
+/// only in a split does a followed wire stay.
+#[test]
+fn with_one_view_the_cabinets_pick_replaces_a_wire_in_3d() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    let cast = cast(&d.app);
+    d.app.switch_workspace(Workspace::View3d);
+    frames(&mut d);
+    d.app.view3d.view.state.selection = [novo_view3d::ItemId::new(ItemKind::Wire, cast.followed)]
+        .into_iter()
+        .collect();
+    frames(&mut d);
+    assert_eq!(model(&d.app).1.len(), 1);
+    d.app.cabinet.view.selection.apply(
+        [novo_canvas::cabinet::box_item(cast.near.1)],
+        novo_canvas::SelectOp::Replace,
+    );
+    frames(&mut d);
+    assert!(model(&d.app).1.is_empty(), "{:?}", model(&d.app));
+}
