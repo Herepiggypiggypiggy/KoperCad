@@ -23,6 +23,7 @@ mod kitting;
 mod live;
 mod packet;
 mod panel_contents;
+mod plc_hardware;
 mod plugs_schedule;
 mod query;
 mod reports;

@@ -209,6 +209,7 @@ how_nl = [
 hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
 hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
 expect = { all = [{ supply_off = false }, { not = { coil_on = "-K21" } }] }
+state_goal = true
 solve = [ { supply_off = false } ]
 
 [[step]]

@@ -44,8 +44,13 @@ impl Row {
             (_, Some(m)) => format!(", {m:.0} K below {limit}"),
             _ => String::new(),
         };
+        let at = if self.air_limit {
+            " at the surface"
+        } else {
+            ""
+        };
         format!(
-            "{}  {:.0} °C, {:.1} W{margin}",
+            "{}  {:.0} °C{at}, {:.1} W{margin}",
             self.tag, self.surface_c, self.loss_w
         )
     }
