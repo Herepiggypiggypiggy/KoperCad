@@ -533,7 +533,7 @@ fn a_board_whose_demand_is_above_its_main_fuse_says_so_in_the_issues() {
 }
 
 #[test]
-fn the_two_example_boards_have_no_incoming_supply_finding() {
+fn the_two_example_boards_say_the_main_switch_rating_is_not_stated() {
     for (inp, rows) in [
         novo_examples::board::presets::apartment(),
         novo_examples::board::presets::house_ev(),
@@ -546,7 +546,24 @@ fn the_two_example_boards_have_no_incoming_supply_finding() {
             .into_iter()
             .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
             .collect();
-        assert!(got.is_empty(), "{}: {got:?}", inp.id);
+        // RR-4329-1: the main switch article states no short-circuit withstand, so the check says
+        // "not stated" (an information) and never compares the 6 kA of the breakers with it.
+        assert!(
+            got.iter()
+                .all(|p| p.severity == novo_checks::Severity::Info),
+            "{}: {got:?}",
+            inp.id
+        );
+        assert_eq!(got.len(), 1, "{}: {got:?}", inp.id);
+        assert!(
+            got[0]
+                .message
+                .starts_with("Short-circuit rating not stated")
+                && got[0].message.contains("no short-circuit withstand"),
+            "{}: {}",
+            inp.id,
+            got[0].message
+        );
     }
 }
 
