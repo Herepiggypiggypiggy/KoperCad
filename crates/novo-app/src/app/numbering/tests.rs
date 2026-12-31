@@ -276,3 +276,72 @@ fn renumber_opens_on_the_project_even_with_a_wire_selected() {
     d.app.run_command(&ctx, "wires.renumber", None);
     assert!(scope(&d) == super::ScopeChoice::Project);
 }
+
+/// A number typed in the table was dropped when the next click landed anywhere else.
+#[test]
+fn a_number_typed_in_the_table_is_kept_when_the_next_click_is_elsewhere() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let wires = two_wires(&mut d);
+    d.ctx.enable_accesskit();
+    d.app.run_command(&ctx, "wires.numbering", None);
+    for _ in 0..30 {
+        d.frame();
+    }
+    // The cell of the first net, which has no number yet.
+    let cell = labelled(&mut d, "no number yet");
+    click(&mut d, cell.center());
+    d.frame_with(vec![egui::Event::Text("55".into())]);
+    for _ in 0..5 {
+        d.frame();
+    }
+    click(&mut d, egui::pos2(700.0, 850.0));
+    assert!(
+        numbers(&d, &wires).contains(&Some("55".to_owned())),
+        "the number was thrown away: {:?}",
+        numbers(&d, &wires)
+    );
+}
+
+fn click(d: &mut Drive, pos: egui::Pos2) {
+    let button = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+    d.frame_with(vec![button(true)]);
+    d.frame_with(vec![button(false)]);
+    for _ in 0..10 {
+        d.frame();
+    }
+}
+
+/// Where the first widget with this label is.
+fn labelled(d: &mut Drive, label: &str) -> egui::Rect {
+    let app = &mut d.app;
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1600.0, 900.0),
+        )),
+        ..Default::default()
+    };
+    let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+    out.textures_delta.clear();
+    let update = out.platform_output.accesskit_update.expect("accesskit");
+    let r = update
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some(label))
+        .and_then(|(_, n)| n.bounds())
+        .unwrap_or_else(|| panic!("no {label}"));
+    egui::Rect::from_min_max(
+        egui::pos2(r.x0 as f32, r.y0 as f32),
+        egui::pos2(r.x1 as f32, r.y1 as f32),
+    )
+}

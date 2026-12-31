@@ -37,12 +37,14 @@ text "C"
 key Enter
 wait 14
 shot 04-curve-typed
-note step 5 pick wire 10 (manual, Next)
+note step 5 pick wire 10: Next waits for the click
+try click_text "Next"
+wait 20
+expect "Pick the wire leaving"
 click_sheet 120 116
 wait 80
 shot 05-wire-picked
-click_text "Next"
-wait 4
+expect "State its length"
 note step 6 length 40
 scroll 1740 850 -300 line
 wait 6
@@ -78,7 +80,11 @@ shot 09-window-moved
 click_device -Q10
 wait 8
 shot 09-q10-picked
-click_text "6" TextInput #2
+# Scroll the Inspector to the Breaking capacity box, as a learner does.
+scroll 1650 650 -240 line
+wait 8
+shot 09-q10-scrolled
+click 1700 565
 key ctrl+a
 text "10"
 key Enter
@@ -87,9 +93,8 @@ shot 09-breaking-10-typed
 note step 10 long run 250 m (pane still folded)
 click_sheet 120 116
 wait 6
-scroll 1740 850 1000 line
-wait 4
-scroll 1740 850 -300 line
+# The Inspector sits above the Calculations pane: scroll it down to Length m.
+scroll 1650 580 -600 line
 wait 6
 shot 10-wire-picked
 click_text "40" TextInput
@@ -98,7 +103,8 @@ text "250"
 key Enter
 wait 8
 shot 10-length-typed
-click_text "Calculations"
+# The window stays open at 1920: scroll it to the rows of -Q10.
+scroll 1650 850 -420 line
 wait 80
 expect "at the cable end the smallest fault is 55 A"
 shot 10-window-unfolded-min-row

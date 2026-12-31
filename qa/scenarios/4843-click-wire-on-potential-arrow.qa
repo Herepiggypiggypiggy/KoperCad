@@ -1,0 +1,23 @@
+@title A scripted walk can click a wire that ends on a potential arrow
+@area Schematic
+# The arrow has no device tag, so the wire end is named feed:L1.
+click_text "Open example"
+wait 20
+click_text "Open motor starter example"
+wait 5
+try click_text "Open" Button
+wait 40
+click_wire feed:L1 =A1+CAB-X0:L1
+wait 20
+click_anchor wire.length
+wait 6
+key ctrl+a
+text "37"
+wait 6
+click_sheet 250 100
+wait 20
+click_wire feed:L1 =A1+CAB-X0:L1
+wait 20
+expect "37"
+shot 01-arrow-wire-selected
+check_layout

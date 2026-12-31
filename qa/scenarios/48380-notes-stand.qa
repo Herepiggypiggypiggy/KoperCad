@@ -1,0 +1,15 @@
+@title Cross references stand beside their devices
+@area Schematic
+# The schematic of the bundled example with its contact tables and cross references
+# (PR 4838 changes how the placing passes find what changed; the places stay the same).
+open_starter_example
+wait 20
+expect "Main circuit"
+shot main-circuit
+check_blank main-circuit
+check_layout
+key PageDown
+wait 20
+shot control-circuit
+check_blank control-circuit
+check_layout
