@@ -1,7 +1,7 @@
-project json: 180202 bytes, fnv1a ba9e8021a4d219fd
+project json: 187731 bytes, fnv1a 27f024cd2b3b4e15
 pages 5
-devices 33
-wires 126
+devices 34
+wires 134
 terminals 24
 cables 7
-parts 22
+parts 24

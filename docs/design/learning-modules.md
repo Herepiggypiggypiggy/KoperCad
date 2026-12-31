@@ -207,6 +207,8 @@ A check is a small predicate. Two families, because both are needed:
 | `{ clicked = "outline.issues" }` | the anchor was clicked |
 | `{ page = "Control circuit" }` | that page is shown |
 | `{ selected = "-K1" }` | the selection is exactly that device (or `selected_count = 3`) |
+| `{ picked_wire = { from = "-U1:U", to = "-X2:1" } }` | the wire between those two pins is picked on the drawing. Use it when a step names one wire. For a number or a lock, check the wire itself: `wire_field` with `number` or `number_locked` |
+| `{ refused_wire = { from = "-K1:2", to = "-F2:1" } }` | a new wire number was refused, in this step, on the wire between those two pins |
 | `{ zoom_at_least = 2.0 }` | the view is at least that zoomed in |
 
 **State** says what the document is now. It is robust: it does not care which way the person got

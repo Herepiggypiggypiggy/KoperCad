@@ -1,0 +1,12 @@
+@title Right-click on the wires of a selected page: the header names each potential once (1920)
+@area Schematic
+@sizes 1920x1080
+# PC2-99: the header repeated every wire and ran across the drawing.
+open_starter_example
+wait 20
+key ctrl+a
+wait 6
+click 441 790 right
+wait 10
+shot wire-menu
+check_layout

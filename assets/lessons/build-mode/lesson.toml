@@ -36,11 +36,11 @@ title_nl = "Open Build mode"
 text = "It needs a cabinet with a mounting plate; the example has one. If your project has none, the screen says so and tells you where to make it."
 text_nl = "Het heeft een kast met montageplaat nodig; het voorbeeld heeft er een. Heeft jouw project er geen, dan zegt het scherm dat en waar je er een maakt."
 how = [
-  "Open {ui:menu.Reports} and choose {ui:cmd.view.build}.",
+  "Open {ui:menu.project} at the top left, then {ui:switcher.reports}, and choose {ui:cmd.view.build}.",
   "Or press {key:view.command_palette}, type build mode and press Enter.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports} en kies {ui:cmd.view.build}.",
+  "Open {ui:menu.project} linksboven, dan {ui:switcher.reports}, en kies {ui:cmd.view.build}.",
   "Of druk op {key:view.command_palette}, typ build mode en druk op Enter.",
 ]
 point = { ui = "cmd.view.build" }

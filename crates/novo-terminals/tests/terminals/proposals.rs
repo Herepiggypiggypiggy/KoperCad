@@ -251,3 +251,44 @@ fn accepting_all_numbers_horizontal_wires_of_any_length_top_to_bottom() {
         .map(|(t, i)| (t.to_string(), i.to_string()))
     );
 }
+
+/// Wires side by side get their terminals in one straight row, though their field devices stand at
+/// different heights; also when the terminals are accepted one at a time.
+#[test]
+fn terminals_on_wires_side_by_side_stand_in_one_row() {
+    let draw = || {
+        let mut doc = Document::default();
+        doc.transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let k1 = tx.add_device(tag("=A1+CAB-K1"), "")?;
+            let ks = row_of_pins(tx, page, k1, &["2", "4", "6", "8"], 40.0, 20.0)?;
+            // The last one stands so high that its wire does not reach the row.
+            for (i, y) in [100.0, 124.0, 100.0, 34.0].into_iter().enumerate() {
+                let m = tx.add_device(tag(&format!("=A1+FLD-M{}", i + 1)), "")?;
+                let x = tx.project().endpoint_position(Endpoint::pin(ks, i as u16));
+                let ms = row_of_pins(tx, page, m, &["U1"], x.unwrap().x, y)?;
+                tx.connect(Endpoint::pin(ks, i as u16), Endpoint::pin(ms, 0))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        doc
+    };
+    let heights = |doc: &Document| -> Vec<f64> {
+        let mut all: Vec<_> = suggest_terminals(doc.project())
+            .iter()
+            .map(|s| s.at)
+            .collect();
+        all.sort_by(|a, b| a.x.total_cmp(&b.x));
+        all.iter().map(|p| p.y).collect()
+    };
+    let mut doc = draw();
+    let first = heights(&doc);
+    assert_eq!(first, [60.0, 60.0, 60.0, 27.0]);
+    doc.transact("Accept one", |tx| {
+        let all = suggest_terminals(tx.project());
+        accept_suggestions(tx, &all[..1])
+    })
+    .unwrap();
+    assert_eq!(heights(&doc), first[1..]);
+}

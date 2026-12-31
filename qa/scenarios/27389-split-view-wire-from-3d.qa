@@ -1,0 +1,21 @@
+@title Split view: a wire picked in 3D is picked in the drawing
+@area Workspaces
+@sizes 1366x768
+open_starter_example
+wait 20
+hold_text "3D" #1
+move 900 400
+move 1300 400
+mouse_up 1300 400
+wait_s 3
+# Click a routed wire in the 3D view; the drawing turns to it.
+click 853 390
+wait 30
+expect "Unpick"
+shot wire-from-3d
+# Bring the drawing forward: its inspector names the wire it has picked.
+click 300 71
+wait 20
+expect "Wire 16"
+shot wire-in-drawing
+check_layout

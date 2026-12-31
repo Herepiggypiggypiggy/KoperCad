@@ -1,0 +1,49 @@
+@title Walk C: windows stay under the top bar, the surface list opens, pane titles are whole
+@area Workbench
+@sizes 1366x768 1920x1080
+# PW-C-055 (window over the menu bar), PW-C-078 (Cabinet surfaces from the schematic showed no list),
+# PW-C-057 (terminal pane titles cut), PW-C-073 (core table cut).
+key ctrl+k
+wait 3
+text Open example: motor starter
+wait 4
+key Enter
+wait 60
+key ctrl+k
+wait 3
+text EMC check
+wait 4
+key Enter
+wait 30
+expect "EMC check"
+shot a-emc-under-bar
+check_layout
+key Escape
+wait 10
+key ctrl+k
+wait 3
+text cables drawer
+wait 4
+key Enter
+wait 30
+expect "Swap"
+shot b-cables-drawer
+check_layout
+key ctrl+k
+wait 3
+text rename terminal strip
+wait 4
+key Enter
+wait 30
+shot c-rename-strip-pane
+check_layout
+key Escape
+wait 10
+key ctrl+k
+wait 3
+text Cabinet surfaces
+wait 4
+key Enter
+wait 40
+expect "292 x 392"
+shot d-surface-list

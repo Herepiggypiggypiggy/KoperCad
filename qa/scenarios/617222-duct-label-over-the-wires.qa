@@ -1,0 +1,19 @@
+@title Wire routing: the fill of the trunk duct reads over its wires (1366x768)
+@area Learn
+@sizes 1366x768
+# R2B30-3: the wires were painted over the duct labels.
+key ctrl+k
+wait 4
+text "Route the wires and watch the ducts"
+wait 6
+key Enter
+wait 40
+expect "Open the cabinet"
+key ctrl+2
+wait 18
+expect "Route all the wires"
+click_anchor cabinet.routes
+wait 22
+expect "Read the summary"
+shot 01-duct-labels
+check_layout

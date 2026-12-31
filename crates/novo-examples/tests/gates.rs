@@ -305,3 +305,34 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     }
     out
 }
+
+/// Every example that has golden files, including the examples of the add-ons in `addons/*/pack`
+/// (the scorecard baseline lists none of them), builds to exactly those files. A generator change
+/// that moves wires or devices must rewrite them: `kopercad-cli example update-golden <id>`.
+#[test]
+fn every_example_with_goldens_matches_them_add_ons_included() {
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let roots = Roots {
+        repo,
+        evidence: None,
+    };
+    let all = novo_examples::all_examples(&roots.repo);
+    let with_goldens: Vec<_> = all
+        .iter()
+        .filter(|s| s.folder(&roots).join("golden").is_dir())
+        .collect();
+    assert!(
+        with_goldens
+            .iter()
+            .any(|s| s.id == "conveyor-line-three-belts"),
+        "the add-on examples are part of the registry this test walks"
+    );
+    let stale: Vec<String> = with_goldens
+        .into_iter()
+        .filter_map(|s| {
+            let cell = gates::check_golden(s, &roots);
+            (cell.status != Status::Done).then(|| format!("{}: {}", s.id, cell.detail))
+        })
+        .collect();
+    assert!(stale.is_empty(), "stale goldens:\n{}", stale.join("\n"));
+}

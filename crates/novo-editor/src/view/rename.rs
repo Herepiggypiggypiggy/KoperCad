@@ -101,7 +101,11 @@ impl SchematicView {
                 }
                 RenameTarget::Note(text) => {
                     let words = rename.text.trim().to_owned();
-                    if words.is_empty() {
+                    let outline = document
+                        .project()
+                        .text(text)
+                        .is_some_and(|t| novo_canvas::model::page_shape(t).is_some());
+                    if words.is_empty() && !outline {
                         Err("A text cannot be empty; Delete removes it".to_owned())
                     } else {
                         document

@@ -87,8 +87,8 @@ solve = [ { ui_click = "safety.export_validation" } ]
 id = "pack"
 title = "Export the documentation pack"
 title_nl = "Exporteer het documentatiepakket"
-text = "The calculation side: every function with its blocks, parts and numbers. It sits at the top of the window, so scroll up to its button."
-text_nl = "De rekenkant: elke functie met haar blokken, onderdelen en getallen. Hij staat bovenin het venster, dus scrol omhoog naar de knop."
+text = "The calculation side: risk assessment, safety requirements, each function's required and achieved level with its PFHd, and the validation records. Blocks and parts are on the function sheets. The button is at the top of the window, so scroll up."
+text_nl = "De rekenkant: risicobeoordeling, veiligheidseisen, per functie het vereiste en bereikte niveau met PFHd, en de validatierecords. Blokken en onderdelen staan op de functiebladen. De knop staat bovenin het venster, dus scrol omhoog."
 how = ["Click {ui:safety.doc_pack}."]
 how_nl = ["Klik op {ui:safety.doc_pack}."]
 point = { ui = "safety.doc_pack" }

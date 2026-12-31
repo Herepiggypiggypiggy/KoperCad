@@ -1,0 +1,41 @@
+@title Product walk: hide with nothing selected says so, delete cable shows one first, the Add-ons window covers the live badges
+@area Workspaces
+# Guards for PW-C-007, 012 and 017: before, hide did nothing, delete cable removed a cable nobody picked,
+# and the pole badges of the live view were drawn over floating windows.
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+key ctrl+k
+wait 6
+text Hide the selection in 3D
+wait 8
+key Enter
+wait 15
+expect "Select something in the 3D view first"
+shot hide-nothing-selected
+click_text Schematic #1
+wait 20
+key ctrl+k
+wait 6
+text Delete cable
+wait 8
+key Enter
+wait 15
+expect "Run Delete cable again"
+shot delete-cable-shows-one-first
+key ctrl+k
+wait 6
+text Simulate live potentials
+wait 8
+key Enter
+wait 20
+shot live-on
+key ctrl+k
+wait 6
+text Add-ons
+wait 8
+key Enter
+wait 20
+shot live-with-addons-window
+check_layout

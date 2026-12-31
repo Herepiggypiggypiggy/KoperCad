@@ -20,6 +20,9 @@ click_text "Jump to problem"
 wait 15
 shot next-problem
 check_layout
+# Jump to problem may land in the Cabinet (a cabinet warning); the Fault scenarios button lives on the Schematic.
+click_text Schematic
+wait 10
 click_text "Fault scenarios"
 wait 20
 shot faults

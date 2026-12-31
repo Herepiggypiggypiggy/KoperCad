@@ -61,15 +61,15 @@ text_nl = """
 """
 how = [
   "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.add}, or right-click the device and choose Add review note.",
-  "Write the note and confirm it.",
+  "Write the note and press the Add button under it.",
 ]
 how_nl = [
   "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.add}, of klik met rechts op het apparaat en kies Add review note.",
-  "Schrijf de notitie en bevestig hem.",
+  "Schrijf de notitie en druk op de knop Add eronder.",
 ]
 point = { ui = "cmd.notes.add" }
-expect = { command = "notes.add" }
-solve = [ { command = "notes.add" } ]
+expect = { signal = "note_added" }
+solve = [ { command = "notes.add" }, { type_text = "" }, { type_text = "" }, { type_text = "Check the coil voltage of the contactor." }, { key = "ctrl+Enter" } ]
 
 [[step]]
 id = "panel"
@@ -83,9 +83,11 @@ Het paneel toont de notities: open, opgelost of alle, door wie ze zijn geschreve
 """
 how = [
   "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.panel}.",
+  "If the panel is already open from the last step, this command closes it: choose it a second time to bring it back.",
 ]
 how_nl = [
   "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.panel}.",
+  "Staat het paneel al open van de vorige stap, dan sluit dit commando het: kies het een tweede keer om het terug te halen.",
 ]
 point = { ui = "cmd.notes.panel" }
 expect = { command = "notes.panel" }
@@ -116,10 +118,10 @@ id = "paper"
 title = "Notes on paper"
 title_nl = "Notities op papier"
 text = """
-Open notes show as a speech bubble on their device, and the status bar counts them. The PDF export with options can print the open notes as numbered bubbles with a list at the end, and the handover package carries the full list.
+Open notes show as a speech bubble on their device, and the status bar counts them. The PDF export with options can print the open notes as numbered bubbles with a list at the end, and the handover package can carry the full list: tick the review notes when it asks.
 """
 text_nl = """
-Open notities staan als spreekballon bij hun apparaat en de statusbalk telt ze. De pdf-export met opties kan de open notities afdrukken als genummerde ballonnen met een lijst aan het einde en het overdrachtspakket bevat de volledige lijst.
+Open notities staan als spreekballon bij hun apparaat en de statusbalk telt ze. De pdf-export met opties kan de open notities afdrukken als genummerde ballonnen met een lijst aan het einde en het overdrachtspakket kan de volledige lijst bevatten: vink de review notes aan als het daarom vraagt.
 """
 
 [[step]]

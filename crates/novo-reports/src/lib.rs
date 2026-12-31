@@ -78,7 +78,9 @@
 mod assembly;
 pub mod autopilot;
 pub(crate) mod bench;
+pub mod board_docs;
 mod bom;
+mod checklist;
 pub mod commissioning;
 mod counts;
 mod cutlist;
@@ -133,6 +135,7 @@ pub use bench::{
     is_estimate, with_spares,
 };
 pub use bom::BillOfMaterials;
+pub use checklist::{Checklist, PROPERTY as CHECKLIST_PROPERTY};
 pub use counts::{WireSet, count_text, headline_count, wire_set_mismatch};
 pub use cutlist::CutList;
 pub use defaults::{
@@ -179,8 +182,8 @@ pub use wirecut::{
 };
 pub use wireit::{
     DONE_KEY as WIREIT_DONE_KEY, DuctStep, Progress as WireItProgress, WireClass, WireItPlan,
-    WireItStep, is_done as wire_it_done, orphaned as wire_it_orphaned,
-    progress as wire_it_progress, set_done as wire_it_set_done, wire_it_plan,
+    WireItStep, is_done as wire_it_done, on_main_circuit, orphaned as wire_it_orphaned,
+    progress as wire_it_progress, set_done as wire_it_set_done, wire_class, wire_it_plan,
 };
 pub use wires::WireList;
 
@@ -205,6 +208,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(SingleLineDiagram),
         Box::new(FrontMatter),
         Box::new(DesignReport),
+        Box::new(Checklist),
         Box::new(query::SavedQueries),
     ]
 }
@@ -218,6 +222,7 @@ pub fn generate_all(project: &Project) -> Vec<ReportOutput> {
         .filter(|report| {
             (report.id() != query::SavedQueries::ID || !query::Presets::of(project).list.is_empty())
                 && (report.id() != DesignReport::ID || DesignReport::present(project))
+                && (report.id() != Checklist::ID || Checklist::present(project))
         })
         .map(|report| report.generate(project))
         .collect()

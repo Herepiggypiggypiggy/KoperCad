@@ -119,6 +119,9 @@ id = "slew-limiter-data"
 severity = "warning"
 text = "A limiter or main switch supplied separately has its ratings entered, else the page says to confirm."
 
+[[module.test]]
+text = "Slewing direction matches the controller marking and the end limits stop before the mechanical stop."
+
 [[module.page]]
 id = "limiter_separate"
 title = "Slewing limiter supplied separately"

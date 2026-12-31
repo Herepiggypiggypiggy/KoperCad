@@ -1,0 +1,40 @@
+@title Examples wait for a new start: the added control pages
+@area Examples
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-127, 137 and 138: the pump station's reset and start page and the roller door's release page.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: pump station
+wait 8
+key Enter
+wait 40
+expect "Pump station"
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 20
+shot pump-reset-and-start
+check_blank pump-reset-and-start
+check_layout
+key ctrl+k
+wait 6
+text Open example: roller door
+wait 8
+key Enter
+wait 40
+try click_text Discard
+wait 20
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 20
+shot door-start-release
+check_blank door-start-release
+check_layout

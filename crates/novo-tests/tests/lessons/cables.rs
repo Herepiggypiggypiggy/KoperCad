@@ -248,7 +248,7 @@ pub fn cables_and_shields_start() -> Project {
             let part = tx.add_part(maker, order)?;
             tx.assign_part(device, part)?;
         }
-        for (kind, order) in [("feedthrough", "3044076"), ("protective_earth", "3044089")] {
+        for (kind, order) in [("feedthrough", "3044076"), ("protective_earth", "3044092")] {
             let part = tx.add_part("Phoenix Contact", order)?;
             tx.update::<novo_core::Device>(strip, |dev| {
                 dev.properties.insert(

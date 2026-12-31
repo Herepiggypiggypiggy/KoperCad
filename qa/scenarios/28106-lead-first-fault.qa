@@ -15,6 +15,9 @@ shot 01-intro
 check_layout
 key shift+l
 wait 20
+# The ticked card waits for Next (PR 3551).
+click_text "Next"
+wait 20
 shot 02-report
 check_layout
 click_text "Next"
@@ -56,7 +59,7 @@ check_layout
 click 1351 594
 wait 20
 shot 10a-floated
-click 889 351
+click_anchor defects.guess
 wait 10
 shot 10b-list
 text -K1
@@ -66,12 +69,14 @@ click_text "Repair this device"
 wait 20
 shot 11-repaired
 check_layout
-click_text "Live potentials"
-wait 10
-hold_text "Hold to press" #2
+click_text "Next"
+wait 20
+hold_device -S1
 wait 60
-release
 wait 20
 shot 12-verified
+click_text "Next"
+wait 20
+shot 13-done
 expect "What you can do now"
 check_layout

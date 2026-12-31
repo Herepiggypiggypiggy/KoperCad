@@ -420,16 +420,20 @@ fn drawn_rows(project: &Project) -> Vec<(String, String, String, String)> {
         novo_reports::Cell::Text(t) => t.clone(),
         _ => String::new(),
     };
-    output.sections[0]
+    let section = &output.sections[0];
+    // By name: a column added to the list must not move what this reads.
+    let at = |key: &str| section.column(key).expect(key);
+    let (address, kind, signal, drawn) = (at("address"), at("type"), at("signal"), at("drawn"));
+    section
         .rows
         .iter()
-        .filter(|r| !text(&r.cells[8]).is_empty())
+        .filter(|r| !text(&r.cells[drawn]).is_empty())
         .map(|r| {
             (
-                text(&r.cells[0]),
-                text(&r.cells[1]),
-                text(&r.cells[5]),
-                text(&r.cells[8]),
+                text(&r.cells[address]),
+                text(&r.cells[kind]),
+                text(&r.cells[signal]),
+                text(&r.cells[drawn]),
             )
         })
         .collect()

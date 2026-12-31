@@ -34,6 +34,16 @@ const DIVIDER: f32 = 6.0;
 const HEADER: f32 = 28.0;
 const BUTTON: f32 = 22.0;
 
+fn to_top_id(name: &str) -> egui::Id {
+    egui::Id::new("dock_to_top").with(name)
+}
+
+/// The docked pane `name` shows its top again the next time it is drawn: what
+/// it was scrolled down in is gone.
+pub(super) fn scroll_to_top(ctx: &egui::Context, name: &str) {
+    ctx.data_mut(|d| d.insert_temp(to_top_id(name), ()));
+}
+
 /// Where a panel is docked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Slot {
@@ -188,7 +198,7 @@ fn floated_lesson_id() -> egui::Id {
 }
 
 /// Whether the Learn card is docked and was drawn last pass: a lesson is running.
-fn lesson_card_shown(ctx: &egui::Context) -> bool {
+pub(super) fn lesson_card_shown(ctx: &egui::Context) -> bool {
     slot_of(ctx, "lesson_card")
         .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
@@ -231,6 +241,16 @@ pub(super) fn set_folded(ctx: &egui::Context, name: &str, folded: bool) {
     }
     ctx.data_mut(|d| d.insert_persisted(folded_id(), all));
     ctx.request_repaint();
+}
+
+/// Unfolds a docked pane that has to be seen, and spares it from the pinned-pane rule.
+pub(super) fn unfold_and_keep(ctx: &egui::Context, name: &str) {
+    // Asked every frame while a question stands: only a folded pane is changed, since a
+    // change asks for a repaint.
+    if is_folded(ctx, name) {
+        set_folded(ctx, name, false);
+    }
+    ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
 }
 
 fn changed_id() -> egui::Id {
@@ -398,6 +418,8 @@ pub(super) fn set_lesson_focus(
         if let Some((_, p)) = &now {
             set_folded(ctx, p, false);
         }
+        // A new step starts from its own layout.
+        ctx.data_mut(|d| d.remove::<String>(hand_opened_id()));
         ctx.data_mut(|d| match now {
             Some(n) => {
                 d.insert_temp(entered_id(), n);
@@ -433,6 +455,16 @@ pub(super) fn first_pass_of_step_in(ctx: &egui::Context, pane: &str) -> bool {
     n < 12
 }
 
+fn hand_opened_id() -> egui::Id {
+    egui::Id::new("dock_hand_opened")
+}
+
+/// The folded pane the person last unfolded by its header: a lesson card that wants the whole
+/// slot leaves it the room it needs, or the pane would fold again in the same frame.
+fn hand_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(hand_opened_id()))
+}
+
 /// The lesson's pane, only while the lesson card is docked in the stack.
 fn lesson_focus(ctx: &egui::Context) -> Option<String> {
     slot_of(ctx, "lesson_card")?;
@@ -462,19 +494,28 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     });
 }
 
-/// The long reports: a lesson asks the learner to read a finding in them.
-const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
+/// The long reports and the plant windows: a lesson asks the learner to read a finding in them
+/// or to work their buttons.
+const LONG_REPORTS: &[&str] = &[
+    "window:Standards check",
+    "window:Design review",
+    "window:Filter plant",
+    "window:Air unit",
+    "window:Pump pit",
+    "window:Rails and ducts",
+];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
-/// both: a report that docks there folds the panes docked before it (the Live card, the
-/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// both: a report that docks there folds the panes docked before it (the Live, Defects and
+/// Measure cards, the Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
 /// RW-24: a standards report a few lines high).
 fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
     if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
         return;
     }
     for older in shown_before(ctx, slot) {
-        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+        let card = ["inspector", "live_card", "defects_card", "measure_card"];
+        if older.starts_with("window:") || card.contains(&older.as_str()) {
             set_folded(ctx, &older, true);
         }
     }
@@ -576,6 +617,9 @@ const CONTENT_SIZED: &[&str] = &["live_card"];
 
 /// Header and padding around the body of a docked pane.
 const FORM_CHROME: f32 = HEADER + 1.0 + 12.0;
+/// The solid scroll bar a docked form with a wide row shows along its bottom edge: counted in what
+/// a form asks for (Export EPLAN cut its Export and Cancel buttons in half without it).
+const FORM_BAR: f32 = 12.0;
 
 fn wanted_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_wanted", name))
@@ -611,7 +655,15 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 
 /// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
-const FORM_NEED_CAP: f32 = 200.0;
+const FORM_NEED_CAP: f32 = 240.0;
+
+/// The least the Live card asks for beside other panes: its Reset row and an operate row.
+const LIVE_NEED_MIN: f32 = 200.0;
+
+/// With three panes open and no lesson card: what the form opened last may ask for, and what the
+/// forms above it ask for.
+const THREE_NEWEST: f32 = 300.0;
+const THREE_FORM: f32 = 280.0;
 
 /// The room the Defects card asks for: its injector with the choices open below the heading.
 const DEFECTS_NEED_CAP: f32 = 260.0;
@@ -622,6 +674,12 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
+/// What a form the person just opened by a command (no lesson) may ask for beside the Inspector:
+/// export options, PLC cards and the like have a button row below a long body.
+const JUST_OPENED_NEED: f32 = 480.0;
+
+/// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
+const WIZARD_PANE: &str = "modal:addon_wizard";
 
 fn room_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_room", name))
@@ -658,8 +716,19 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
         && (last_opened(ctx).as_deref() == Some(name)
             || lesson_focus(ctx).as_deref() == Some(name));
+    // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
+    // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
+    let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
+    // The form the person just opened by a command (Export PDF options, Add PLC card, Place macro) is
+    // what they are doing now: with an item selected it is not left 140 px under the Inspector with
+    // its buttons below the fold.
+    let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
+    } else if wizard {
+        OPENED_NEED
+    } else if just_opened {
+        JUST_OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -671,12 +740,12 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // The form a step works in keeps a usable height even when its content is short at the
     // moment (a program box with two lines, a library with two rows).
-    let usable = if newest_under_lesson {
+    let usable = if newest_under_lesson || wizard {
         FORM_USABLE
     } else {
         0.0
     };
-    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).max(usable).min(cap))
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME + FORM_BAR).max(usable).min(cap))
 }
 
 fn sized_id(slot: Slot) -> egui::Id {
@@ -739,6 +808,12 @@ fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
 
+/// The pane that widened a strip and the width the strip had before, so the strip narrows again
+/// when that pane is gone (a strip the person sized keeps its size).
+fn widened_by_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widened_by", slot.code()))
+}
+
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
 /// drag it back), up to the most a strip may be. A table wider than that
@@ -766,7 +841,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
-            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.data_mut(|d| {
+                d.insert_temp(widen_id(slot), asked);
+                if d.get_temp::<(String, f32)>(widened_by_id(slot)).is_none() {
+                    d.insert_temp(widened_by_id(slot), (name.to_owned(), strip_width));
+                }
+            });
             ctx.request_repaint();
         }
     }
@@ -1053,6 +1133,8 @@ const PINNED_MIN: f32 = 300.0;
 /// The height a form keeps when a lesson step works in it.
 const FORM_USABLE: f32 = 180.0;
 const PINNED_SHARE: f32 = 0.6;
+/// The least a lesson card shrinks to when its text needs less than [`PINNED_MIN`].
+const PINNED_FLOOR: f32 = 240.0;
 /// The most of a slot the pinned pane reserves for its content.
 const PINNED_WANT_SHARE: f32 = 0.75;
 
@@ -1089,8 +1171,20 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     }
     // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
     // body would otherwise squeeze the Live card above it, which the stack then shrinks).
-    for i in stated {
+    for &i in &stated {
         out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
+    }
+    // The plain panes keep their minimum, so the stated ones may not fit by a few points: the later
+    // stated panes (a popped-out panel, a form) give that up, never the first one (the Live card).
+    let used: f32 = open.iter().map(|i| out[*i].0).sum::<f32>() + folded * header;
+    let mut over = used - total;
+    for &i in stated.iter().skip(1).rev() {
+        if over <= 0.0 {
+            break;
+        }
+        let give = (out[i].0 - PANE_MIN_HEIGHT).clamp(0.0, over);
+        out[i].0 -= give;
+        over -= give;
     }
     out
 }
@@ -1111,8 +1205,22 @@ fn pin_rule(
     pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
 }
 
+/// The pane whose Close button lives in its docked header.
+const LIVE_CLOSE_PANE: &str = "live_card";
+const LIVE_CLOSE_WIDTH: f32 = 64.0;
+
+fn live_close_id() -> egui::Id {
+    egui::Id::new("live_card_header_close")
+}
+
+/// True once when the Close button in the Live card's docked header was clicked.
+pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.remove_temp::<bool>(live_close_id()))
+        .unwrap_or(false)
+}
+
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
-const KEEP_PANE_WANT: f32 = 330.0;
+const KEEP_PANE_WANT: f32 = 270.0;
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
 #[allow(clippy::too_many_arguments)]
@@ -1138,13 +1246,24 @@ fn pin_rule_keep(
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
     // of the slot): a card with three answer options must not be cut at the bottom by the
     // pane beside it.
-    let least = PINNED_MIN.min(total * PINNED_SHARE);
+    let mut least = PINNED_MIN.min(total * PINNED_SHARE);
+    // A card whose text is shorter than its minimum does not hold the blank rest back from the
+    // panes beside it (Compare revisions showed five rows under a half-empty card, B7-94).
+    if pin_want > 0.0 {
+        least = least.min(pin_want.max(PINNED_FLOOR));
+    }
     let folded_now = items.iter().filter(|(_, f, _)| *f).count() as f32;
     // The panes beside it need their content too (a Live card with its Why? answer, a PLC
     // program with its Run button): the card yields what it wanted above its minimum to
     // them, so their controls stay on screen instead of below the fold.
     let need_of = |i: usize| {
-        let need = needs.get(i).copied().unwrap_or(0.0);
+        let mut need = needs.get(i).copied().unwrap_or(0.0);
+        // The pane the step works in needs no more than its controls for the step (Defects: the
+        // Faulty device field and Repair); the rest of its content scrolls and the card keeps its
+        // How lines in view.
+        if focused && !card_first && keep == Some(i) {
+            need = need.min(KEEP_PANE_WANT);
+        }
         if need > 0.0 {
             need.min(items[i].0).max(PANE_MIN_HEIGHT)
         } else {
@@ -1215,6 +1334,17 @@ fn pin_rule_keep(
             // The step works in one other pane (Live) and the card is still cut: the panes the
             // step does not work in (Defects, the Inspector) give way to their headers, so the
             // card is whole when the two of them fit (Prove the repair, "Your first fault").
+            open.iter().position(spare).unwrap_or(0)
+        } else if !focused
+            && keep.is_some_and(|k| {
+                k != pin
+                    && open.contains(&k)
+                    && need_of(k) > budget - (open.len() as f32 - 1.0) * PANE_MIN_HEIGHT
+            })
+            && open.iter().any(&spare)
+        {
+            // A card the learner just opened by command gets what it needs: the other panes
+            // (Defects, the Inspector) fold to their headers, a click opens them again.
             open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
@@ -1293,7 +1423,20 @@ fn pin_rule_keep(
                 break;
             }
             let more = (items[i].0 - out[i].0).min(spare);
-            if need_of(i) > 0.0 && more > 0.0 {
+            // The pane the learner just opened (a card asked for by command) takes it too.
+            if (need_of(i) > 0.0 || keep == Some(i)) && more > 0.0 {
+                out[i].0 += more;
+                spare -= more;
+            }
+        }
+        // What is still spare goes to any open pane that asked for more (a list, the Inspector),
+        // instead of standing empty under the card.
+        for &i in &open {
+            if spare <= 0.0 {
+                break;
+            }
+            let more = (items[i].0 - out[i].0).min(spare);
+            if more > 0.0 {
                 out[i].0 += more;
                 spare -= more;
             }
@@ -1443,10 +1586,29 @@ fn resize_handle(
 /// window, resizable by its edge (a double click on the edge resets it).
 /// Call it once per frame, after the other side panels and drawers and
 /// before the canvas, so the canvas is what is left.
+#[cfg(test)]
 pub(super) fn spacers(ui: &mut egui::Ui) {
+    spacers_of(ui, None);
+}
+
+/// The side slots, shown before the bottom drawer so they keep the whole height beside it: a
+/// Learn card docked right is not cut to the strip above an open Terminals or Cables drawer.
+pub(super) fn spacers_sides(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(true));
+}
+
+/// The bottom slot, after the drawer (the side slots came first, see [`spacers_sides`]).
+pub(super) fn spacers_bottom(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(false));
+}
+
+fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
     let ctx = ui.ctx().clone();
     let pal = crate::theme::ui_palette();
     for slot in Slot::ALL {
+        if sides_only.is_some_and(|sides| sides != (slot != Slot::Bottom)) {
+            continue;
+        }
         // This pass's registrations are the next pass's "before".
         let now: Vec<String> = ctx.data_mut(|d| {
             d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
@@ -1465,6 +1627,35 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
+        // The pane that widened the strip is gone: the strip goes back to the width it had.
+        if slot != Slot::Bottom
+            && let Some((by, before)) =
+                ctx.data(|d| d.get_temp::<(String, f32)>(widened_by_id(slot)))
+        {
+            let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+            let drawn = ctx.data(|d| {
+                d.get_temp::<Vec<String>>(shown_id(slot, true))
+                    .unwrap_or_default()
+            });
+            if sized {
+                ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
+            } else if !drawn.contains(&by) {
+                // Another pane still in the strip is wider than the strip was (Calculations with its
+                // tabs and table): it keeps the width, and the strip narrows when that pane goes.
+                let still = drawn.iter().find(|n| {
+                    wanted(&ctx, n).is_some_and(|w| w.x + 12.0 > before + 2.0 && !is_pinned(n))
+                });
+                if let Some(n) = still {
+                    let n = n.clone();
+                    ctx.data_mut(|d| d.insert_temp(widened_by_id(slot), (n, before)));
+                } else {
+                    ctx.data_mut(|d| {
+                        d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                        d.insert_temp(widen_id(slot), before);
+                    });
+                }
+            }
+        }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
         {
@@ -1598,20 +1789,88 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
-        let keep = focus.or_else(|| {
+        let focus = lesson_focus(ctx).and_then(|f| {
+            order
+                .iter()
+                .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
+        });
+        let by_hand = hand_opened(ctx)
+            .and_then(|h| order.iter().position(|n| *n == h))
+            .filter(|k| !raw[*k].1);
+        let keep = by_hand.or(focus).or_else(|| {
             last_opened(ctx)
                 .and_then(|l| order.iter().position(|n| *n == l))
                 .filter(|_| !order.is_empty())
         });
         let (mut raw, mut needs) = (raw, needs);
-        if order.iter().any(|n| is_pinned(n)) {
+        // Three docked forms with no lesson card (Inspector, Macros, Edit macro parameters): the one
+        // just opened stops at THREE_NEWEST so the form above it keeps THREE_FORM for its list
+        // rows (macro.edit: the Macros list showed two rows and a half).
+        if !order.iter().any(|n| is_pinned(n))
+            && folded
+                .iter()
+                .zip(order.iter())
+                .filter(|(f, _)| !**f)
+                .count()
+                >= 3
+        {
             for (k, n) in order.iter().enumerate() {
-                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
-                    raw[k].0 = raw[k].0.max(OPENED_NEED);
-                    needs[k] = needs[k].max(OPENED_NEED);
+                if !is_form(n) || folded.get(k).copied().unwrap_or(false) {
+                    continue;
+                }
+                if keep == Some(k) {
+                    needs[k] = needs[k].min(THREE_NEWEST);
+                } else if needs[k] > 0.0 {
+                    needs[k] = needs[k].max(THREE_FORM);
                 }
             }
+        }
+        // The Live card scrolls its operate rows inside, so what it measures is what it was given.
+        // With no lesson card pinned it asks for room for its Reset row and an operate row, beside
+        // the Inspector and the Defects card (sim.defects).
+        if !order.iter().any(|n| is_pinned(n))
+            && let Some(live) = order.iter().position(|n| n == LIVE_CLOSE_PANE)
+            && needs[live] > 0.0
+        {
+            needs[live] = needs[live].max(LIVE_NEED_MIN);
+        }
+        if order.iter().any(|n| is_pinned(n)) {
+            for (k, n) in order.iter().enumerate() {
+                if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
+                    raw[k].0 = raw[k].0.max(OPENED_NEED);
+                    needs[k] = needs[k].max(OPENED_NEED);
+                } else if keep == Some(k) && !is_pinned(n) && !is_form(n) {
+                    // A card the learner just opened by command (Protective devices) is asked
+                    // for its content height, so it is not left a strip with its buttons cut.
+                    if let Some(w) = wanted(ctx, n) {
+                        let own = (w.y + FORM_CHROME).min(OPENED_NEED);
+                        raw[k].0 = raw[k].0.max(own);
+                        needs[k] = needs[k].max(own);
+                    }
+                }
+            }
+        } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
+            && keep == Some(k)
+        {
+            // No lesson card: a kit wizard just opened still gets the room it asks for.
+            raw[k].0 = raw[k].0.max(OPENED_NEED);
+            needs[k] = needs[k].max(OPENED_NEED);
+        }
+        // A Defects card the learner just opened got what the Live card left over, about four
+        // rows (walk rows B5-99, AL-11): Live yields down to the pane minimum. The lesson card
+        // keeps what it had.
+        if lesson_focus(ctx).is_none_or(|f| f == "lesson_card")
+            && last_opened(ctx).as_deref() == Some("defects_card")
+            && order.iter().any(|n| n == "defects_card")
+            && let Some(live) = order.iter().position(|n| n == "live_card")
+        {
+            // With no lesson card pinned, Live keeps room for its Reset row (sim.defects).
+            let floor = if order.iter().any(|n| is_pinned(n)) {
+                PANE_MIN_HEIGHT
+            } else {
+                LIVE_NEED_MIN
+            };
+            needs[live] = needs[live].min(floor);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
@@ -1625,7 +1884,7 @@ pub(super) fn show_docked<R>(
             // The pane the step points at is not open yet (Repair says "open the Defects
             // card"): the card is the pane to read now, so it gets the room too.
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
-            keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
+            by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
@@ -1659,7 +1918,12 @@ pub(super) fn show_docked<R>(
         // handle underneath it for every drag, so the area only hovers.
         .sense(egui::Sense::hover())
         .show(ctx, |ui| {
-            ui.scope_builder(egui::UiBuilder::new().max_rect(sub), |ui| {
+            // The pane takes its slot and no more. The Area is as large as what its ui was
+            // given, and a taller content (a card that scrolls itself in a short slot) made it
+            // reach over the next pane's header and take its clicks (walk row B7-1104).
+            ui.allocate_rect(sub, egui::Sense::hover());
+            {
+                let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(sub));
                 ui.set_clip_rect(clip);
                 ui.painter().rect_filled(sub, 0.0, pal.panel);
                 let header = egui::Rect::from_min_size(sub.min, egui::vec2(sub.width(), HEADER));
@@ -1711,7 +1975,16 @@ pub(super) fn show_docked<R>(
                 };
                 // The buttons on the right (the other slots, float and close) keep their room;
                 // a longer title is cut with an ellipsis instead of running over them.
-                let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
+                let title_room = (header.width()
+                    - title_x
+                    - BUTTON * 5.0
+                    - 12.0
+                    - if name == LIVE_CLOSE_PANE {
+                        LIVE_CLOSE_WIDTH
+                    } else {
+                        0.0
+                    })
+                .max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
                 // A label, not painted text: the title is in the widget tree (screen
@@ -1782,6 +2055,16 @@ pub(super) fn show_docked<R>(
                                 ask = Some(Ask::Move(to));
                             }
                         }
+                        // The Live card's Close sits in its header, not on a row of its own: that
+                        // row cost a short stack the room for the card's last rows.
+                        if name == LIVE_CLOSE_PANE
+                            && ui
+                                .add(egui::Button::new("× Close").frame(false))
+                                .on_hover_text("Close the live view")
+                                .clicked()
+                        {
+                            ctx.data_mut(|d| d.insert_temp(live_close_id(), true));
+                        }
                     },
                 );
                 let body = egui::Rect::from_min_max(
@@ -1804,14 +2087,29 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
-                            let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
-                                ui,
-                                |ui| {
-                                    ui.set_max_width(wrap_at);
-                                    add(ui)
-                                },
-                            );
-                            used = Some(out.content_size);
+                            // A solid bar (not the floating one that shows on hover) is there only while the content
+                            // overflows, and says so without the pointer over it.
+                            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                            let mut area = egui::ScrollArea::both().auto_shrink([false, false]);
+                            if ctx
+                                .data_mut(|d| d.remove_temp::<()>(to_top_id(name)))
+                                .is_some()
+                            {
+                                area = area.vertical_scroll_offset(0.0);
+                            }
+                            let out = area.show(ui, |ui| {
+                                ui.set_max_width(wrap_at);
+                                add(ui)
+                            });
+                            // The solid bar beside a scrolling body takes its width from the content:
+                            // a pane that asks for room for content this wide must ask for the bar too,
+                            // or the content overshoots by the bar and scrolls sideways for nothing.
+                            let bar = if out.content_size.y > out.inner_rect.height() + 0.5 {
+                                ui.spacing().scroll.allocated_width()
+                            } else {
+                                0.0
+                            };
+                            used = Some(egui::vec2(out.content_size.x + bar, out.content_size.y));
                             Some(out.inner)
                         } else {
                             ui.set_clip_rect(body);
@@ -1844,10 +2142,12 @@ pub(super) fn show_docked<R>(
                     }
                 }
                 inner
-            })
-            .inner
+            }
         });
     if fold_clicked {
+        if is_fold {
+            ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+        }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
             // unpinned panes of the stack, so it has the room it asked for.
@@ -1988,7 +2288,8 @@ pub(super) fn snap_zones(
     if !dragging && !stopped {
         return None;
     }
-    let pointer = ctx.input(|i| i.pointer.latest_pos())?;
+    // A lifting finger takes `latest_pos` away in the release frame.
+    let pointer = ctx.input(|i| i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()))?;
     let zones = [
         (
             Slot::Left,
@@ -2160,6 +2461,55 @@ mod tests {
 
     const ONE: &[&str] = &["dock_test_a"];
     const TWO: &[&str] = &["dock_test_a", "dock_test_b"];
+
+    /// Walk row B7-1104: a card that scrolls itself, taller than the slot it was given (the
+    /// Cooling what-if), reached over the header of the pane below and took its clicks.
+    #[test]
+    fn a_pane_taller_than_its_slot_leaves_the_next_header_to_its_pane() {
+        const NAMES: [&str; 2] = ["dock_test_tall", "dock_test_below"];
+        let mut h = Harness::new();
+        for name in NAMES {
+            set(&h.ctx, name, Some(Slot::Right));
+        }
+        let mut out = (Vec::new(), Vec::new());
+        for _ in 0..6 {
+            h.t += 0.05;
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SCREEN)),
+                time: Some(h.t),
+                ..Default::default()
+            };
+            // The tall pane lies on top, as the what-if does when it was opened last.
+            let over = egui::Id::new(("panel", NAMES[0])).with("docked");
+            h.ctx
+                .move_to_top(egui::LayerId::new(egui::Order::Background, over));
+            let mut full = h.ctx.run_ui(input, |ui| {
+                spacers(ui);
+                let canvas = egui::CentralPanel::no_frame()
+                    .show(ui, |_| {})
+                    .response
+                    .rect;
+                let ctx = ui.ctx().clone();
+                out = NAMES
+                    .iter()
+                    .map(|name| {
+                        let panel = Panel::new(name, *name, canvas, Side::Right, 300.0).dockable();
+                        let tall = *name == NAMES[0];
+                        let panel = if tall { panel.own_scroll() } else { panel };
+                        let shown = panel.show(&ctx, |ui| {
+                            ui.allocate_space(egui::vec2(100.0, if tall { 900.0 } else { 20.0 }));
+                        });
+                        let rect = shown.map(|r| r.response.rect);
+                        (rect, egui::Id::new(("panel", *name)).with("docked"))
+                    })
+                    .unzip();
+            });
+            full.textures_delta.clear();
+        }
+        let below = out.0[1].expect("shown");
+        let header = below.left_top() + egui::vec2(16.0, HEADER / 2.0);
+        assert_eq!(h.ctx.layer_id_at(header).map(|l| l.id), Some(out.1[1]));
+    }
 
     #[test]
     fn a_floating_panel_takes_nothing_from_the_canvas() {
@@ -3177,5 +3527,39 @@ mod long_report_tests {
                 "card_first {card_first} defects {defects}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod touch_dock_tests {
+    use super::*;
+
+    #[test]
+    fn a_window_dragged_by_finger_docks_where_it_lifts() {
+        let ctx = egui::Context::default();
+        let canvas = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let at = egui::pos2(4.0, 300.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let mut slot = None;
+        for (stopped, events) in [
+            (false, vec![egui::Event::PointerMoved(at), button(true)]),
+            (true, vec![button(false), egui::Event::PointerGone]),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(canvas),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                slot = snap_zones(ui.ctx(), canvas, false, stopped);
+            });
+            out.textures_delta.clear();
+        }
+        assert_eq!(slot, Some(Slot::Left));
     }
 }

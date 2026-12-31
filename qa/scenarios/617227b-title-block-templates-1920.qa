@@ -1,0 +1,21 @@
+@title Title block: a template, its cells and the page beside it (1920x1080)
+@area Settings
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "title block"
+wait 8
+key Enter
+wait 15
+expect "Strip across the sheet"
+shot 01-standard
+check_layout
+click_text "Company"
+wait 6
+shot 02-company
+click_text "Add row"
+wait 6
+shot 03-row
+check_layout

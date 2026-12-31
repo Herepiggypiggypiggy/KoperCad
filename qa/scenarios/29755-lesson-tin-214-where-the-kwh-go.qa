@@ -1,6 +1,7 @@
 @title Lesson walk by real input at 1920: Where the kWh go (tin-214-where-the-kwh-go)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-where-the-kwh-go`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -22,13 +23,8 @@ shot 02-type-profile-card
 note typed by real input (hand-patched walk)
 click 465 762
 wait 10
-scroll 1760 700 -150
-wait 8
-click_text "Calculation inputs"
-wait 10
-scroll 1760 700 -300
-wait 8
-click 1733 790
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.load_profile
 wait 4
 text 4000@100
 key Enter
@@ -46,7 +42,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 open-calc
-expect "Open the Calculations window"
+expect "Open the Calculations pane"
 shot 04-open-calc-card
 key ctrl+k
 wait 4

@@ -2,6 +2,7 @@
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
 @sizes 1366x768
+@auto_next
 key ctrl+k
 wait 4
 text "breaker act before the cable"
@@ -24,12 +25,12 @@ wait 10
 scroll 1180 600 -150
 wait 8
 shot 03-inspector
-click 1232 565
+click_anchor inspector.rated_current
 key ctrl+a
-text "10"
+text "5"
 key Enter
 wait 12
-shot 03-rated-10
+shot 03-rated-5
 note step 4 open Protection
 click 45 28
 wait 15
@@ -50,26 +51,66 @@ shot 06-cable
 wait 120
 click_text "Next"
 wait 4
-note step 7 rated 16: the verdict turns to Fails
-shot 07-rated-16-card
-click 1233 538
+note step 7 thinner cable: wire 19 to 0.75 gives Check
+key Home
+wait 10
+click 100 395
+wait 6
+click_text "Inspector"
+wait 10
+shot 07-wire-picked
+scroll 1100 560 1000 line
+wait 6
+click_anchor wire.section
 key ctrl+a
-text "16"
+text "0.75"
 key Enter
 wait 20
-expect "MPCB class 10 @ 16"
-# The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
+click_text "Protection"
+wait 8
+expect "Wire 19"
+# -Q2, the other drive, keeps its OK in the list; -Q1 reads Check.
+expect "Check"
+shot 07-thin-typed
+click_text "Next"
+wait 8
+note step 8 thinner still: Fails
+click_text "Inspector"
+wait 8
+scroll 1100 560 1000 line
+wait 6
+click_anchor wire.section
+key ctrl+a
+text "0.5"
+key Enter
+wait 20
+click_text "Protection"
+wait 8
 expect "Fails"
 move_text "Fails" #2
-shot 07-rated-16-typed
-note step 8 rated 6: the verdict turns OK
-click 1233 554
+shot 08-thinner-typed
+click_text "Next"
+wait 8
+note step 9 back to 1.5: OK
+click_text "Inspector"
+wait 8
+scroll 1100 560 1000 line
+wait 6
+click_anchor wire.section
 key ctrl+a
-text "6"
+text "1.5"
 key Enter
 wait 20
-expect "MPCB class 10 @ 6"
+click_text "Protection"
+wait 8
+expect "OK"
 expect_not "Fails"
-shot 08-rated-6-typed
+shot 09-back-typed
+click_text "Next"
+wait 8
 expect "What you can do now"
-shot 09-done
+shot 10-done
+# The last card finishes the lesson only when Next is pressed.
+click_text "Next"
+wait 20
+expect "All lessons"

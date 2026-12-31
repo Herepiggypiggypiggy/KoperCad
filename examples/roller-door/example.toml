@@ -68,6 +68,11 @@ name = "4"
 title = "Control: up, down, stop"
 structure = "=DOR+CAB"
 
+[[page]]
+name = "5"
+title = "Control: start button release"
+structure = "=DOR+CAB"
+
 [[strip]]
 tag = "=DOR+CAB-X0"
 blocks = 5

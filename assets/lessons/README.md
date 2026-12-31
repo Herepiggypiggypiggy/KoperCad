@@ -177,6 +177,8 @@ A fault-finding lesson can hand the learner real readings and a log instead of p
   `[[log.row]]` with `time`, `source`, `code`, `text`, optional `level` and `_nl` texts). A step's
   `show_log = "id"` opens the log in its own pane (a click on a row marks it); `{ log_open = "id" }` and
   `{ log_marked = { log = "id", row = "r1" } }` check, `{ mark_log_row = { log, row } }` solves.
+- **Processes.** `{ live_process = 90 }` solves a step that waits: the water or air of the open window
+  (Pump pit, Air unit, Filter plant under Simulate > Site) and the drawing it works run 90 s of their own time.
 - **Anchors for the Measure card and the Defects card:** `live.measure`, `live.measure.card`,
   `live.measure.voltage|resistance|current`, `log.pane`, `defects.kind|device|pin_device|pin|wire|supply|touches|inject|guess|repair_device|repair`.
 - **Generated walks** (`kopercad-cli lesson qa`) now press live badges (`click_badge`; a held pushbutton keeps `hold_device`), switch

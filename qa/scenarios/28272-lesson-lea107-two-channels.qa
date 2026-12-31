@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 select-relay
 expect "Select the safety relay"
 shot 03-select-relay-card
@@ -31,6 +33,8 @@ wait 6
 wait 12
 shot 03-select-relay-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict-cut
 expect "Predict: one channel is cut"
 shot 04-predict-cut-card
@@ -39,7 +43,6 @@ wait 8
 wait 12
 shot 04-predict-cut-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 predict-weld
@@ -60,6 +63,8 @@ wait 6
 wait 12
 shot 06-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 reset
 expect "Reset starts the relay"
 shot 07-reset-card
@@ -68,6 +73,8 @@ wait 12
 wait 12
 shot 07-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 stop
 expect "Press the emergency stop"
 shot 08-stop-card
@@ -92,7 +99,6 @@ shot 10-never-bridge-card
 wait 12
 shot 10-never-bridge-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 11 done

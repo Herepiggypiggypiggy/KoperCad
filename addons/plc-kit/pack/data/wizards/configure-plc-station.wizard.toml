@@ -15,7 +15,7 @@ param = "signals"
 min_rows = 1
 max_rows = 60
 section = "Signals"
-help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet."
+help = "One row per group of equal signals. Paste from a spreadsheet: name, kind, count, and the remote I/O node when the signals are wired away from the PLC cabinet. One station takes at most 256 signals in at most 60 rows: draw a larger plant as several stations."
 columns = [
   { id = "name", label = "Name", kind = "text" },
   { id = "kind", label = "Kind", kind = "choice", default = "di_no", options = [

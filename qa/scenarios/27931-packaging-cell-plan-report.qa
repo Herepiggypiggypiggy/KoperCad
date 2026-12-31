@@ -1,0 +1,27 @@
+@title Conveyor kit packaging cell plan: Ctrl+K opens the machine table and the report names the limiting machine
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit planning window (handoff/conveyor-kit): the kit's wizard feeds a report generator that opens no project.
+# Fails on main, which has no such wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Packaging cell plan
+wait 8
+expect "Packaging cell plan"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Machines"
+shot form
+check_layout
+click_text "Add row"
+wait 4
+click_text "Write the plan"
+wait 15
+expect "Buffer belts"
+shot report
+check_layout

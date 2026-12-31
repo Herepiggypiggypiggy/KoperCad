@@ -1,0 +1,33 @@
+format = 1
+
+[wizard]
+id = "crane-load-spectrum"
+title = "Load spectrum sheet"
+generator = "generate.crane_load_spectrum"
+submit = "Show the sheet"
+help = "Puts a list of lifts into one mean-cube load factor. It names no duty class: the class limits are not in this kit. A planning aid."
+
+[[field]]
+id = "rated"
+label = "Rated load"
+kind = "number"
+param = "rated_kg"
+unit = "kg"
+min = 1
+max = 500000
+step = 10
+default = 5000
+section = "Crane"
+
+[[field]]
+id = "rows"
+label = "Lifts"
+kind = "table"
+param = "rows"
+section = "Lifts"
+max_rows = 30
+help = "One row per kind of lift: the load and how many of them (per hour, per shift, any one unit)."
+columns = [
+  { id = "load", label = "Load (kg)", kind = "number", min = 0, max = 500000, default = 1000 },
+  { id = "count", label = "Lifts", kind = "number", min = 0, max = 100000, default = 1 },
+]

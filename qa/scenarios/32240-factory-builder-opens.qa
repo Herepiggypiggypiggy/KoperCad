@@ -12,6 +12,8 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
+click_text "Design"
+wait 10
 expect "Factory builder"
 expect "Machines"
 expect "Core stand-ins"

@@ -1,0 +1,38 @@
+@title Controller: a signal bound twice shows both targets, and a lost radio link says so
+@area Live
+@sizes 1366x768
+# PW-B-117 and PW-B-119. The fixture has one generic radio bound to machine ports. A PLC input is
+# added to HOIST_UP_SLOW, which keeps its machine binding on a line of its own; then the link is cut.
+open qa/fixtures/radio-machine.novo
+wait 20
+key ctrl+k
+wait 3
+text Controller panel
+wait 4
+key Enter
+wait 30
+move 1100 500
+scroll 1100 500 -3000
+wait 20
+scroll 1100 500 620
+wait 20
+shot bindings-before
+# A second target for HOIST_UP_SLOW, typed as a PLC input: both lines stay.
+click 1064 580
+wait 5
+text %I0.1
+wait 10
+click 1140 580
+wait 30
+expect "module hoist/-M1@up, PLC %I0.1"
+shot two-targets
+# Cut the radio link: the card says so.
+scroll 1100 500 220
+wait 20
+click_text "Link"
+wait 20
+expect "Radio link lost"
+scroll 1100 500 3000
+wait 20
+shot link-lost
+check_layout

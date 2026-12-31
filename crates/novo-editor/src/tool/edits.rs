@@ -196,6 +196,40 @@ impl Editor {
         })
     }
 
+    /// The two devices drawn by the symbols `ids`, when they are exactly two.
+    pub fn swappable_devices(&self, doc: &Document, ids: &[SymbolId]) -> Option<[DeviceId; 2]> {
+        let mut found: Vec<DeviceId> = Vec::new();
+        for &id in ids {
+            if let Some(SymbolRole::Device { device, .. }) =
+                doc.project().symbol(id).map(|s| &s.role)
+                && !found.contains(device)
+            {
+                found.push(*device);
+            }
+        }
+        found.try_into().ok()
+    }
+
+    /// Gives each of two devices the other's tag, as one undo step. Every
+    /// symbol, cross reference and report follows the device, so they all read
+    /// the new tags.
+    pub fn swap_tags(&mut self, doc: &mut Document, [a, b]: [DeviceId; 2]) -> bool {
+        let project = doc.project();
+        let (Some(ta), Some(tb)) = (
+            project.device(a).map(|d| d.tag.clone()),
+            project.device(b).map(|d| d.tag.clone()),
+        ) else {
+            return false;
+        };
+        if ta == tb {
+            return false;
+        }
+        self.run(doc, "Swap tags", |tx| {
+            edit::rename(tx, a, tb)?;
+            edit::rename(tx, b, ta)
+        })
+    }
+
     /// Moves the selection by a distance in one step (arrow keys, scripts).
     pub fn move_selection(
         &mut self,

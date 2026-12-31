@@ -424,7 +424,8 @@ fn start_cards_fill_the_list_at_every_window_size() {
 
 #[test]
 fn every_template_and_example_draws_a_first_page_with_facts() {
-    for id in Centre::Start.ids() {
+    let ids: Vec<_> = Centre::Start.ids().collect();
+    crate::app::test_support::for_each_side_by_side(&ids, |&id| {
         let preview = super::start_preview::compute(id).unwrap_or_else(|| panic!("{id}"));
         let sheet = preview
             .sheet
@@ -433,7 +434,7 @@ fn every_template_and_example_draws_a_first_page_with_facts() {
         assert!(sheet.ops.len() > 20, "{id}: {} ops", sheet.ops.len());
         assert!(preview.pages >= 1, "{id}");
         assert!(preview.devices >= 1, "{id}");
-    }
+    });
 }
 
 #[test]

@@ -141,13 +141,17 @@ pub(in crate::app) fn show(ui: &mut egui::Ui, saved: &SavedHeat, stale: bool) {
         .color(pal.text_secondary),
     );
     ui.label(
-        egui::RichText::new(&saved.verdict)
-            .strong()
-            .color(if stale {
-                pal.text_secondary
-            } else {
-                pal.text_primary
-            }),
+        // Projects saved before "hottest so far" hold both verdicts in one line.
+        egui::RichText::new(saved.verdict.replace(
+            &format!("{}Fine. Hottest ", crate::app::heat::verdict::NOT_FINAL),
+            &format!("{}hottest so far ", crate::app::heat::verdict::NOT_FINAL),
+        ))
+        .strong()
+        .color(if stale {
+            pal.text_secondary
+        } else {
+            pal.text_primary
+        }),
     );
     ui.label(
         egui::RichText::new("Model estimate")

@@ -1,0 +1,36 @@
+@title Live view badges stay under a window opened over them
+@area Schematic
+@sizes 1366x768
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The trip nobody can explain
+wait 8
+key Enter
+wait 100
+key shift+l
+wait 60
+key ctrl+k
+wait 4
+text Calculations
+wait 8
+key Enter
+wait 100
+shot 01-window-over-badges
+# Calculations docks beside the card now and no longer lies over the badges, so the first click is gone.
+# The window docks beside the card now; Ctrl+K toggles it closed again.
+key ctrl+k
+wait 4
+text Calculations
+wait 8
+key Enter
+wait 60
+shot 02-closed
+expect "Switch off"
+expect_not "Switch on"
+click 178 226
+wait 60
+shot 03-badge-clicked
+expect "Switch on"
+check_layout

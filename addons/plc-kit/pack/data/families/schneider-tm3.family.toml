@@ -9,10 +9,11 @@ address_style = "iec"
 tag_format = "plcopen"
 bus = "ethernet-ip"
 
+# Our own planning limits (estimated); check the maker's manual for the real ones.
 [limits]
-max_modules_per_rack = 7
-coupler_max_modules = 14
+max_modules_per_rack = 6
+coupler_max_modules = 8
 
 [sources]
-max_modules_per_rack = "M241 Hardware Guide EIO0000003083: 7 TM3 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
-coupler_max_modules = "M241 Hardware Guide EIO0000003083: a TM3 bus coupler takes 14 modules with transmitter and receiver, 7 without: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
+max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"
+coupler_max_modules = "KoperCAD planning value (estimated), not read from a maker document"

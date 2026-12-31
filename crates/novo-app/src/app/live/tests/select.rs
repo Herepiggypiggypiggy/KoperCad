@@ -34,4 +34,9 @@ fn a_badge_click_selects_the_device_it_works() {
     d.app.live_pole_clicked(symbol, 0, true);
     let selected = d.app.canvas.schematic_ref().unwrap().selection();
     assert_eq!(selected, vec![novo_core::AnyId::Symbol(symbol)]);
+    // PW-B-021: selected, but the Inspector does not open over the Live card.
+    for _ in 0..3 {
+        d.frame_with(Vec::new());
+    }
+    assert_eq!(d.app.wb.inspector.device, None);
 }

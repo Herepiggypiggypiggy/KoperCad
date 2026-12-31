@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 reasons
 expect "Every row has a reason"
 shot 03-reasons-card
 wait 12
 shot 03-reasons-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 groups
@@ -60,6 +61,8 @@ wait 10
 wait 12
 shot 06-accept-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 undo
 expect "Take it back in one step"
 shot 07-undo-card
@@ -68,13 +71,14 @@ wait 6
 wait 12
 shot 07-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 honest
 expect "Planning values stay planning values"
 shot 08-honest-card
 wait 12
 shot 08-honest-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

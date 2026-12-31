@@ -12,6 +12,9 @@ text Open example: two cranes
 wait 6
 key Enter
 wait 60
+# The example opens in Commissioning now; the Live view works on the schematic.
+click_text Schematic
+wait 10
 key shift+l
 wait 20
 click_text "Controller…"

@@ -1326,7 +1326,7 @@ impl NovoApp {
 const STATUS_SLOTS: usize = 6;
 
 /// The least height of the picture in Hoist in 3D, px: the controls above it scroll instead.
-const PICTURE_MIN_PX: f32 = 320.0;
+const PICTURE_MIN_PX: f32 = 290.0;
 /// The width of the number fields in Hoist in 3D, px.
 const NUMBER_WIDTH: f32 = 60.0;
 

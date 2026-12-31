@@ -16,6 +16,18 @@ const SAFETY_RELAY_SYMBOL: &str = "iec/safety/relay";
 const SAFETY_RELAY_TOML: &str = include_str!("builtin/safety-relay.cog.toml");
 const SAFETY_RELAY_ST: &str = include_str!("builtin/safety-relay.st");
 
+/// The same relay as a module with the reset loop on its own terminals S33-S34, the symbol the
+/// crane generator draws.
+pub const SAFETY_RELAY_2CH: &str = "builtin:safety-relay-2ch";
+
+const SAFETY_RELAY_2CH_SYMBOLS: [&str; 2] = [
+    "iec/modules/safety_relay_2ch",
+    "nfpa/modules/safety_relay_2ch",
+];
+
+const SAFETY_RELAY_2CH_TOML: &str = include_str!("builtin/safety-relay-2ch.cog.toml");
+const SAFETY_RELAY_2CH_ST: &str = include_str!("builtin/safety-relay-2ch.st");
+
 /// The built-in model of a device, when it has one and the device does not name a cog (a
 /// `sim.cog` of `none` switches the built-in off).
 pub fn builtin_name(project: &Project, device: DeviceId) -> Option<String> {
@@ -25,14 +37,25 @@ pub fn builtin_name(project: &Project, device: DeviceId) -> Option<String> {
     }
     project
         .symbols()
-        .any(|s| s.device() == Some(device) && s.symbol.0 == SAFETY_RELAY_SYMBOL)
-        .then(|| SAFETY_RELAY.to_owned())
+        .filter(|s| s.device() == Some(device))
+        .find_map(|s| {
+            let key = s.symbol.0.as_str();
+            if key == SAFETY_RELAY_SYMBOL {
+                Some(SAFETY_RELAY)
+            } else if SAFETY_RELAY_2CH_SYMBOLS.contains(&key) {
+                Some(SAFETY_RELAY_2CH)
+            } else {
+                None
+            }
+        })
+        .map(str::to_owned)
 }
 
 /// A built-in model by its name.
 pub fn builtin(name: &str) -> Option<Cog> {
     match name {
         SAFETY_RELAY => Cog::from_texts(name, SAFETY_RELAY_TOML, SAFETY_RELAY_ST).ok(),
+        SAFETY_RELAY_2CH => Cog::from_texts(name, SAFETY_RELAY_2CH_TOML, SAFETY_RELAY_2CH_ST).ok(),
         _ => None,
     }
 }

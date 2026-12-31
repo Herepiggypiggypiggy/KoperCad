@@ -74,6 +74,10 @@ pub struct DeviceSpec {
     pub cool_tau_s: f64,
     #[serde(default)]
     pub initial_heat: f64,
+    /// The device protects against overload only (a thermal overload relay): it
+    /// cannot interrupt a short circuit, so selectivity does not expect it to.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub overload_only: bool,
 }
 
 fn typical() -> Band {
@@ -224,6 +228,11 @@ impl Study {
             })
             .map(|n| n.name.clone())
             .or_else(|| (norm(&self.source.busbar) == t).then(|| self.source.busbar.clone()))
+    }
+
+    /// Whether `target` names one of the study's protective devices.
+    pub fn protects(&self, target: &str) -> bool {
+        self.device_for(target).is_some()
     }
 
     fn device_for(&self, target: &str) -> Option<String> {
@@ -416,6 +425,7 @@ impl Study {
                 .with_opening_time(d.opening_time_s)
                 .with_initial_heat(d.initial_heat);
                 dev.cool_tau = d.cool_tau_s;
+                dev.overload_only = d.overload_only;
                 Ok(dev)
             })
             .collect()
@@ -505,6 +515,7 @@ impl Study {
                     opening_time_s: 0.0,
                     cool_tau_s: 600.0,
                     initial_heat: 0.0,
+                    overload_only: false,
                 },
                 DeviceSpec {
                     key: "F2".into(),
@@ -523,6 +534,7 @@ impl Study {
                     opening_time_s: 0.010,
                     cool_tau_s: 600.0,
                     initial_heat: 0.0,
+                    overload_only: false,
                 },
                 DeviceSpec {
                     key: "K3".into(),
@@ -540,6 +552,7 @@ impl Study {
                     opening_time_s: 0.05,
                     cool_tau_s: 600.0,
                     initial_heat: 0.0,
+                    overload_only: true,
                 },
             ],
             scenarios: vec![

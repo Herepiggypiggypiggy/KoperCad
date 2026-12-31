@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-cable-check"
+name = "Cable reel and festoon check"
+description = "Cable length and voltage drop of a festoon or cable reel along a travel (estimate)."
+verb = "Crane check"
+wizard = "check-crane-cables"
+keywords = ["crane", "cable", "reel", "festoon", "voltage drop", "travel", "supply"]

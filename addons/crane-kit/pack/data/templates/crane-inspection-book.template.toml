@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-inspection-book"
+name = "Inspection book"
+description = "What is due or overdue from the parts and intervals you enter (planning aid)."
+verb = "Crane check"
+wizard = "crane-inspection-book"
+keywords = ["crane", "inspection", "maintenance", "book", "due", "overdue"]

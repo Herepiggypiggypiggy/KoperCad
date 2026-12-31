@@ -41,8 +41,53 @@ fn two_patches_do_not_claim_the_same_face() {
     let a = patch(Face::YMax, [0.0, 0.0], [1.0, 1.0], OpenKind::Free);
     let b = patch(Face::YMax, [0.0, 0.0], [0.5, 0.5], OpenKind::vent(0.5, 0.6));
     let set = OpenSet::resolve(&mesh, &[a, b]);
-    assert!((set.patch_area[0] - 1.0).abs() < 1e-12);
-    assert_eq!(set.patch_area[1], 0.0);
+    // The smaller patch claims its faces first; the wall-sized one gets the rest.
+    assert!(
+        (set.patch_area[1] - 0.25).abs() < 1e-12,
+        "{}",
+        set.patch_area[1]
+    );
+    assert!(
+        (set.patch_area[0] - 0.75).abs() < 1e-12,
+        "{}",
+        set.patch_area[0]
+    );
+    let sum: f64 = set.faces.iter().map(|f| f.area).sum();
+    assert!((sum - 1.0).abs() < 1e-12);
+}
+
+/// PC2-251: a door seal's leak patch spans a whole wall and is listed before the fan. It must
+/// not take the faces under the fan, or the fan gets no area and reads 0 m3/h.
+#[test]
+fn a_wall_sized_leak_patch_leaves_the_fan_its_faces() {
+    let mesh = Mesh::uniform([10, 10, 10], [1.0, 1.0, 1.0]);
+    let leak = patch(
+        Face::YMin,
+        [0.0, 0.0],
+        [1.0, 1.0],
+        OpenKind::vent(0.001, 0.6),
+    );
+    let fan = patch(
+        Face::YMin,
+        [0.3, 0.3],
+        [0.5, 0.5],
+        OpenKind::Fan {
+            intake: false,
+            free_flow_m3s: 250.0 / 3600.0,
+            max_pressure_pa: 100.0,
+        },
+    );
+    let set = OpenSet::resolve(&mesh, &[leak, fan]);
+    assert!(
+        (set.patch_area[1] - 0.04).abs() < 1e-12,
+        "{}",
+        set.patch_area[1]
+    );
+    assert!(
+        (set.patch_area[0] - 0.96).abs() < 1e-12,
+        "{}",
+        set.patch_area[0]
+    );
 }
 
 #[test]

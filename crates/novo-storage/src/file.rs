@@ -8,7 +8,9 @@ use novo_core::{
 };
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, params};
 
-use crate::error::{DAMAGED_PAGES, Result, StorageError, is_busy, is_not_a_database, is_read_only};
+use crate::error::{
+    DAMAGED_PAGES, Result, StorageError, is_busy, is_not_a_database, is_read_only, save_running,
+};
 use crate::schema::{self, APPLICATION_ID, MIGRATIONS, Migration};
 use crate::session::AUTOSAVE_SUFFIX;
 
@@ -111,6 +113,42 @@ impl ProjectFile {
             }
             other => other.damaged_at(path),
         })
+    }
+
+    /// The last saved state of a project that **another program** holds open
+    /// (the app keeps an exclusive lock on its file), for tools that only
+    /// read. The file's bytes are copied without asking SQLite for a lock, the
+    /// copy is opened, and it is then held in memory only. A copy taken while a
+    /// save was running is thrown away and taken again; if the file never
+    /// holds still this gives [`StorageError::Locked`].
+    ///
+    /// Never call it on a file this same process has open: closing any handle
+    /// to a file drops the process's locks on it on Unix.
+    pub fn read_held(path: impl AsRef<Path>) -> Result<ProjectFile> {
+        let path = path.as_ref();
+        let dir = HeldCopy::new()?;
+        let copy = dir.0.join("copy.novo");
+        for _ in 0..20 {
+            let before = stamp(path)?;
+            if !save_running(path) {
+                let bytes = std::fs::read(path)?;
+                if !save_running(path) && stamp(path)? == before {
+                    std::fs::write(&copy, bytes)?;
+                    let mut file = Self::read_only(&copy)?;
+                    let mut memory = Connection::open_in_memory()?;
+                    rusqlite::backup::Backup::new(&file.conn, &mut memory)?.run_to_completion(
+                        i32::MAX,
+                        Duration::ZERO,
+                        None,
+                    )?;
+                    file.conn = memory;
+                    file.path = path.to_owned();
+                    return Ok(file);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        Err(StorageError::Locked(path.to_owned()))
     }
 
     fn read_only_inner(path: &Path) -> Result<ProjectFile> {
@@ -622,6 +660,29 @@ fn ensure_exists(path: &Path) -> Result<()> {
         format!("{} does not exist", path.display()),
     )
     .into())
+}
+
+/// A private folder for [`ProjectFile::read_held`], removed when dropped.
+struct HeldCopy(PathBuf);
+
+impl HeldCopy {
+    fn new() -> Result<HeldCopy> {
+        let dir = std::env::temp_dir().join(format!("kopercad-read-{}", new_file_id()));
+        std::fs::create_dir(&dir)?;
+        Ok(HeldCopy(dir))
+    }
+}
+
+impl Drop for HeldCopy {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Size and time of the last write, to see that a file did not change.
+fn stamp(path: &Path) -> Result<(u64, Option<SystemTime>)> {
+    let meta = std::fs::metadata(path)?;
+    Ok((meta.len(), meta.modified().ok()))
 }
 
 fn is_autosave(path: &Path) -> bool {

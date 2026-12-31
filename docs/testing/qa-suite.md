@@ -17,9 +17,9 @@ Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH
 1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
 (an unknown `--size`, no scenario file found) or when a scenario file was skipped because
 it does not parse (the run reports which file and why, and runs the others).
-The whole list (about 1,500 runs, roughly 9 hours on one 4-core machine) runs every night on main as eight shards
-(`.github/workflows/full-qa.yml`, `--slow --shard N/8`, so the sweeps too; by hand: Actions > Full QA). A red shard names scenarios that fail
-on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
+The whole list (2,900 scenarios, more than 45 hours on one 4-core machine by estimate) runs every day on main as
+sixteen shards, at most eight at a time, sweeps too (`.github/workflows/full-qa.yml`, `--slow --shard N/16`; by hand:
+Actions > Full QA). A red shard names scenarios that fail on main. A shard that comes out empty (M larger than the scenario count) exits with code 2.
 `--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
 `wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
 and the run prints a warning. The run deletes its profile and project-copy folders in the
@@ -89,6 +89,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `open FILE` | restart the app with this project (fresh profile); paths are relative to the repository root |
 | `user_catalog FILE` | restart with this parts catalog file (`parts.json` format) as the user catalog in the profile, so parts with terminals or other data the starter set lacks are there; every later launch of the scenario has it too |
 | `fresh` | restart with no project |
+| `learn_progress FILE` | restart with this `learn.json` (lessons done, questions waiting for review) in the profile; every later launch of the scenario has it too |
 | `supplier_list FILE` | restart with this `suppliers.json` in the profile's browser folder, so the supplier list (or its problem) is there from the start; every later launch of the scenario has it too |
 | `macro_library FOLDER` | restart with the `.kcmacro` files of this folder in the user's macro library, so broken or newer macros are there from the start; every later launch of the scenario has them too |
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
@@ -109,6 +110,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `click_row cable.list "=PLC-W4"` | a click on the middle of the row of a list a lesson names by its anchor id (`list_row` in a lesson, left click), whose text holds the words given, read from `learn_rows` in the scene dump. Fails when no such row is on screen |
 | `move_text "Label" [Role] [#n]` | put the pointer on the widget with that label (the same lookup as `click_text`) and leave it there, so a `shot` or `expect_scene` sees the hover (a tag, a tooltip) |
 | `hold_text "Label" [Role] [#n] [@0.8]`, `release` | press at the enabled widget with that label (the same lookup as `click_text`) and keep the button down; `release` lets go at the same point. For the Live card's "Hold to press" buttons, which move when the card docks, floats or steps aside: aim by label, not by window point. `@0.8` presses at that fraction of the widget's height instead of its centre (a Controller rocker stack, labelled "Hoist Up": 0.42 is its first zone, 0.81 its second). The button must be on screen and not under another window |
+| `click_wire -F1:2 -K1:1 [shift]` | click the wire drawn between two pins on the open page, in the middle of its longest run (from the scene dump's `page_wires`) |
 | `click_badge -K1 [coil\|output\|shift\|N]`, `hold_badge -S1 [N]` | click or hold a live-view badge by device tag: the pole badge (group `N`, default 0; `shift` for one pole), the `coil` badge or a PLC `output` badge. Found in the scene dump's `live_badges` (page millimetres to window points), so it needs the live view on. `hold_badge` keeps the button down like `hold_text`, `release` lets go. The generated lesson walks use `click_badge` for `live_pole` (non-button) and `live_coil`; a held button keeps `hold_device` |
 | `ensure_visible "Label" "Header"` | when no enabled widget has the first label, click the second (the header of a folded section, for the Live card's "Hold to press" buttons); does nothing when the label is already on screen |
 | `double_click X Y` | two quick clicks at a window point |
@@ -131,6 +133,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
 | `@env NAME=VALUE` (header) | start the app with this environment variable; Ask Claude scenarios use `KOPERCAD_AI_REPLAY=qa/replay/<file>.json` (a JSON list of Messages API replies used in order, nothing is sent) with a dummy `ANTHROPIC_API_KEY` |
+| `@auto_next` (header) | for hand walks written when the lesson card moved on by itself: once a tick has been on screen for half a second, the runner clicks the card's own Next with the mouse. The app never moves on by itself. New walks press Next themselves |
 | `check_layout` | cheap layout checks, see below |
 | `check_text [max_words] [cells]` | finding S3 for every label of more than `max_words` words (default 8) in the widget tree: explanation text belongs behind the window's `?` icon, a label, value or result is shorter; with the option `cells` (`check_text 20 cells`, opt-in per scenario) a long label with short labels on both sides of its line is a data table cell (catalog row) and is not counted; sentences are always counted |
 | `check_blank [label]` | takes a screenshot; finding S2 when the window is one flat colour |
@@ -324,6 +327,8 @@ Not verified on Windows yet.
 
 `qa.sh` finds the folder cargo really builds into (`CARGO_TARGET_DIR` included), prints the program path, build time and git HEAD, and refuses to run (exit 4) when the program is older than the newest source file. `report.md` repeats the path, build time and git HEAD in its header and shows a warning when `kopercad-cli qa run` finds the program older than the source or the HEAD commit.
 
+Times lie when a program is built before the commit and cargo then has nothing to do. So `scripts/build-inputs.sh build` (which `qa.sh` uses for its own build) records beside `kopercad` a hash of every file that can go into it, uncommitted changes included. A run then compares content instead of times: the same content gives no warning, other content gives one. A program with no record (built with plain `cargo build`, or replaced since) is judged by the times as above. With `KOPERCAD_BIN_DIR`, build with `scripts/build-inputs.sh build` to get the record.
+
 ## Gaps, said plainly
 
 * Linux headless (Xvfb, lavapipe software Vulkan, debug build) is what is verified.
@@ -356,7 +361,6 @@ input (`qa/scenarios/<n>-lesson-<id>.qa`, numbers 4000 to 4099 reserved for them
 the command field, each step's `solve` becomes the keys and clicks a person makes (the command's key,
 the place tool with the symbol's short name and a click at the step's sheet millimetres, `click_pin`,
 `drag_pin` and `click_device` for wires and selections), a `shot` is taken before and after every step,
-`check_layout` follows each step, and `Next` is clicked only for a reading or paused step (a ticked step
-moves on by itself, so a following `Next` would skip one). "Do it for me" is Skip and is only used for
+`check_layout` follows each step, and `Next` is clicked after every step (no step moves on by itself). "Do it for me" is Skip and is only used for
 a step real input cannot do yet; the scenario marks it `NOT BY REAL INPUT` and the command prints it.
 The five Start-here walks (4001 to 4005) run at both sizes in the PR that added the generator.

@@ -89,10 +89,10 @@ id = "read-verdict"
 title = "Why it fails"
 title_nl = "Waarom het faalt"
 text = """
-The cabinet loses about 222 W. The air at the top comes out at an estimated 66.6 °C, 31.6 K above a 35 °C ambient, against 55 °C. The program takes 55 °C for a device that states no limit, and 40 K as the surface limit: these are program values, not clause values.
+The cabinet loses about 229 W. The air at the top comes out at an estimated 67.5 °C, 32.5 K above a 35 °C ambient, against 55 °C. The program takes 55 °C for a device that states no limit, and 40 K as the surface limit: these are program values, not clause values.
 """
 text_nl = """
-De kast verliest ongeveer 222 W. De lucht bovenin komt uit op een geschatte 66,6 °C, 31,6 K boven een omgeving van 35 °C, tegen 55 °C. Het programma neemt 55 °C voor een component zonder opgegeven grens en 40 K als oppervlaktegrens: dat zijn programmawaarden, geen waarden uit de norm.
+De kast verliest ongeveer 229 W. De lucht bovenin komt uit op een geschatte 67,5 °C, 32,5 K boven een omgeving van 35 °C, tegen 55 °C. Het programma neemt 55 °C voor een component zonder opgegeven grens en 40 K als oppervlaktegrens: dat zijn programmawaarden, geen waarden uit de norm.
 """
 
 [[step]]
@@ -100,10 +100,10 @@ id = "data"
 title = "What the calculation cannot know"
 title_nl = "Wat de berekening niet kan weten"
 text = """
-The route needs the makers' loss data, and these figures are planning estimates, so the program does not call that condition met. The other conditions, such as even heat distribution and free air circulation, are marked as not stated until a person states them.
+The route needs the makers' loss data, and these figures are planning estimates, so the program does not call that condition met. The other conditions, such as even heat distribution and free air circulation, are marked as not stated until a person states them. They are listed in Check > Calculations, tab Assembly heat.
 """
 text_nl = """
-De route vraagt de verliesgegevens van de fabrikanten, en deze cijfers zijn planningsschattingen, dus het programma noemt die voorwaarde niet vervuld. De andere voorwaarden, zoals gelijkmatige warmteverdeling en vrije luchtcirculatie, staan op niet vastgelegd tot een persoon ze vastlegt.
+De route vraagt de verliesgegevens van de fabrikanten, en deze cijfers zijn planningsschattingen, dus het programma noemt die voorwaarde niet vervuld. De andere voorwaarden, zoals gelijkmatige warmteverdeling en vrije luchtcirculatie, staan op niet vastgelegd tot een persoon ze vastlegt. Ze staan in Check > Calculations, tabblad Assembly heat.
 """
 
 [[step]]

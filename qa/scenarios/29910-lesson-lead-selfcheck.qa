@@ -23,13 +23,14 @@ wait 6
 wait 12
 shot 02-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 report
 expect "The report"
 shot 03-report-card
 wait 12
 shot 03-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 first
@@ -43,7 +44,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -55,12 +56,14 @@ wait 10
 wait 12
 shot 04-first-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 second
 expect "Repair the second fault"
 shot 05-second-card
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -72,6 +75,8 @@ wait 10
 wait 12
 shot 05-second-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 prove
 expect "Prove it is repaired"
 shot 06-prove-card
@@ -80,6 +85,8 @@ wait 12
 wait 12
 shot 06-prove-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 checks
 expect "Design checks clean"
 shot 07-checks-card
@@ -92,7 +99,6 @@ wait 6
 wait 12
 shot 07-checks-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

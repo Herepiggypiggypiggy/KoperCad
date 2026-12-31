@@ -1,0 +1,13 @@
+@title Show me how on a reading step points without telling the learner to click (PC2-07)
+@area Learn
+key ctrl+k
+wait 4
+text "Ferrules: what to crimp"
+wait 6
+key Enter
+wait 40
+expect "A ferrule for every stripped end"
+click_text "Show me how"
+wait 25
+shot shown
+check_layout

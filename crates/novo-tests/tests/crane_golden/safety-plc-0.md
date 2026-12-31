@@ -8,42 +8,50 @@
 - 2 Control transformer and control distribution
 - 3 Main contactor and feeders
 - 4 E-stop chain, safety relay and main contactor
-- 5 Status contacts for the radio receiver or the safety PLC
-- 6 Safety PLC supply and monitored control feed
-- 7 Safety outputs: E-stop feed, safe torque off, hoist stop relay pairs
-- 9 Pendant, two-step
-- 8 Operator interface, crane side
-- 11 Crab travel, motor 1, brake and temperature
-- 10 Crab travel, power, two speeds
-- 12 Crab travel, temperature monitoring
-- 13 Crab travel, control, two speeds
-- 14 Crab travel, limits per direction
-- 16 Hoist, motor 1, brake and temperature
-- 15 Hoist, power, two speeds
-- 17 Hoist, temperature monitoring
-- 18 Hoist, control, two speeds
-- 19 Hoist, limits and overload
-- 20 Safety inputs
-- 21 Feedback of safety contactors and overload trips
-- 23 Bridge travel, motor 1, brake and temperature
-- 24 Bridge travel, motor 2, brake and temperature
-- 22 Bridge travel, power, two speeds
-- 25 Bridge travel, temperature monitoring
-- 26 Bridge travel, control, two speeds
-- 27 Bridge travel, limits per direction
-- 30 Parts list
-- 40 Device list
-- 50 Wire list
-- 60 Terminal diagram
-- 70 Cable overview
-- 80 Plug overview
-- 90 Design report
+- 5 Control on: nothing moves until commanded again
+- 6 Status contacts for the radio receiver or the safety PLC
+- 7 Safety PLC supply and monitored control feed
+- 8 Safety outputs: E-stop feed, safe torque off, hoist stop relay pairs
+- 10 Pendant, two-step
+- 9 Operator interface, crane side
+- 13 Crab travel, motor 1, brake and temperature
+- 11 Crab travel, power, two speeds
+- 12 Crab travel, power, two speeds: motion and trip contacts
+- 14 Crab travel, temperature monitoring
+- 15 Crab travel, temperature monitoring: motion and trip contacts
+- 16 Crab travel, control, two speeds
+- 17 Crab travel, limits per direction
+- 20 Hoist, motor 1, brake and temperature
+- 18 Hoist, power, two speeds
+- 19 Hoist, power, two speeds: motion and trip contacts
+- 21 Hoist, temperature monitoring
+- 22 Hoist, temperature monitoring: motion and trip contacts
+- 23 Hoist, control, two speeds
+- 24 Hoist, limits and overload
+- 25 Safety inputs
+- 26 Feedback of safety contactors and overload trips
+- 29 Bridge travel, motor 1, brake and temperature
+- 30 Bridge travel, motor 2, brake and temperature
+- 27 Bridge travel, power, two speeds
+- 28 Bridge travel, power, two speeds: motion and trip contacts
+- 31 Bridge travel, temperature monitoring
+- 32 Bridge travel, temperature monitoring: motion and trip contacts
+- 33 Bridge travel, control, two speeds
+- 34 Bridge travel, limits per direction
+- 40 Parts list
+- 50 Device list
+- 60 Wire list
+- 70 Terminal diagram
+- 80 Cable overview
+- 90 Plug overview
+- 100 Design report
+- 110 Commissioning checklist
 
 ## Design report
 
 # Crane
 
-47 pages, 109 terminals, 16 cables, 1 cranes.
+54 pages, 109 terminals, 16 cables, 1 cranes.
 
 ## Design values
 

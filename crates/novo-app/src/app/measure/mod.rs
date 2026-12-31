@@ -26,6 +26,9 @@ mod log_pane;
 /// How many readings the card remembers.
 const KEEP: usize = 64;
 
+/// The radius of a lead on its pin, in points.
+pub(super) const LEAD: f32 = 7.0;
+
 /// A probe lead on a pin.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Probe {
@@ -57,6 +60,8 @@ pub(crate) struct MeasureLive {
     pub(super) reading: Option<Reading>,
     /// What a phase rotation meter shows at a turning three-phase motor under a lead.
     pub(super) rotation: Option<String>,
+    /// The warning when a resistance lead stands on a live point.
+    pub(super) live_warning: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
     key: Option<Key>,
@@ -102,6 +107,7 @@ impl MeasureLive {
     pub(super) fn idle(&mut self) {
         self.reading = None;
         self.rotation = None;
+        self.live_warning = None;
     }
 
     pub(super) fn clear_probes(&mut self) {
@@ -123,6 +129,27 @@ impl MeasureLive {
             }
             self.key = None;
         }
+    }
+
+    /// The leads that stand on a pin of `page`: which one (0 is red) and where, in mm.
+    pub(super) fn leads(
+        &self,
+        project: &Project,
+        page: novo_core::PageId,
+    ) -> Vec<(usize, egui::Vec2)> {
+        let place = |probe: &Probe| {
+            let Endpoint::Pin { symbol, pin } = probe.at else {
+                return None;
+            };
+            let symbol = project.symbol(symbol).filter(|s| s.page == page)?;
+            let at = symbol.pin_position(pin)?;
+            Some(egui::vec2(at.x as f32, at.y as f32))
+        };
+        self.probes
+            .iter()
+            .enumerate()
+            .filter_map(|(i, probe)| Some((i, place(probe.as_ref()?)?)))
+            .collect()
     }
 
     /// A click on a pin: the red probe first, then the black; a third click starts again.
@@ -183,6 +210,10 @@ impl MeasureLive {
             .iter()
             .flatten()
             .find_map(|p| rotation_at(bench, p.at));
+        self.live_warning = match self.quantity {
+            Quantity::Resistance => live_warning(bench, &self.probes),
+            _ => None,
+        };
         if !self.ready() {
             self.reading = None;
             return;
@@ -245,6 +276,36 @@ impl MeasureLive {
         }
         self.reading = Some(reading);
     }
+}
+
+/// What to say when an ohms lead stands on a live point: a meter must never be used there.
+fn live_warning(bench: &Bench<'_>, probes: &[Option<Probe>; 2]) -> Option<String> {
+    let live: Vec<&str> = probes
+        .iter()
+        .flatten()
+        .filter(
+            |probe| match bench.settled.solution.of(bench.netlist, probe.at) {
+                novo_sim::Live::Dead => false,
+                novo_sim::Live::Shorted(_) => true,
+                novo_sim::Live::Carries(p) => bench.project.potential(*p).is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        novo_core::PotentialKind::Line | novo_core::PotentialKind::DcPositive
+                    )
+                }),
+            },
+        )
+        .map(|probe| probe.name.as_str())
+        .collect();
+    if live.is_empty() {
+        return None;
+    }
+    let verb = if live.len() == 1 { "is" } else { "are" };
+    Some(format!(
+        "Danger: {} {verb} live. Never measure resistance on a live circuit: isolate the supply \
+         and prove it dead first.",
+        live.join(" and ")
+    ))
 }
 
 /// The turning direction a phase rotation meter reads at the three-phase motor this pin is on.
@@ -329,20 +390,8 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("measure_probes"),
         ));
-        for (i, probe) in self.wb.live.measure.probes.iter().enumerate() {
-            let Some(Probe {
-                at: Endpoint::Pin { symbol, pin },
-                ..
-            }) = probe
-            else {
-                continue;
-            };
-            let Some(s) = project.symbol(*symbol).filter(|s| s.page == page) else {
-                continue;
-            };
-            let Some(at) = pin_at(s, usize::from(*pin)) else {
-                continue;
-            };
+        for (i, at) in self.wb.live.measure.leads(project, page) {
+            let at = to_screen(at);
             let (fill, label) = if i == 0 {
                 (novo_theme::data::PROBE_RED, "A")
             } else {
@@ -350,7 +399,7 @@ impl NovoApp {
             };
             painter.circle(
                 at,
-                7.0,
+                LEAD,
                 fill,
                 egui::Stroke::new(1.5, novo_theme::data::OVERLAY_WHITE),
             );

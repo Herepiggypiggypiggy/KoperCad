@@ -20,7 +20,7 @@ shot rockwell-search
 key Enter
 wait 8
 expect "DI16"
-expect "22 mm wide"
+expect "30 mm wide (estimated)"
 shot rockwell-picked
 check_layout
 click_text "Rockwell Automation 5069-IB16"

@@ -14,6 +14,9 @@ use novo_addons::kit_content::template::Template;
 use novo_addons::kit_content::wizard::{Answers, NoPicks, Wizard};
 use serde_json::{Value, json};
 
+#[path = "support/crane_kit.rs"]
+mod crane_kit;
+
 fn kit(file: &str) -> String {
     std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -355,4 +358,57 @@ fn the_new_external_kinds_and_counts_pass_the_wizard() {
     );
     let bad = w.problems(&a, GENERATORS);
     assert_eq!(bad.len(), 2, "{bad:?}");
+}
+
+/// A current, a length or a rating is a decimal number: a field without a fractional step is
+/// treated as whole by the form and rounds what is typed (2.2 A became 2 A).
+#[test]
+fn no_number_field_in_the_kit_wizards_rounds_a_current_or_a_length() {
+    let dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/crane-kit/pack/data/wizards");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.to_string_lossy().ends_with(".wizard.toml") {
+            continue;
+        }
+        let w = Wizard::parse(&std::fs::read_to_string(&path).unwrap(), GENERATORS).unwrap();
+        for f in &w.fields {
+            if f.param.ends_with("_a") || f.param.ends_with("_m") {
+                assert!(
+                    f.step.is_some_and(|s| s.fract() != 0.0),
+                    "{}: {} needs a fractional step",
+                    path.display(),
+                    f.param
+                );
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen >= 12, "{seen}");
+}
+
+/// 2.2 A typed into a motor current is sized as 2.2 A, not 2 A.
+#[test]
+fn a_motor_current_with_a_decimal_sizes_the_protection_from_that_value() {
+    let report = |amps: f64| {
+        let w = wizard();
+        let mut a = w.defaults(GENERATORS);
+        a.insert("crane_kind".into(), json!("single"));
+        for m in ["bridge", "crab", "hoist"] {
+            a.insert(format!("motors_{m}_current_fast_a"), json!(amps));
+        }
+        w.reconcile(&mut a, GENERATORS, &NoPicks);
+        let params = w.params(&a, GENERATORS).unwrap();
+        assert_eq!(params["motors.bridge.current_fast_a"], json!(amps));
+        let kit = crane_kit::Kit::load();
+        novo_examples::crane_profile::run::run(&kit.files(), &kit.library, &crane_answers(&params))
+            .unwrap()
+            .projects
+            .remove(0)
+            .report
+    };
+    let (two, two_two) = (report(2.0), report(2.2));
+    assert_ne!(two, two_two, "2.2 A is not sized as 2 A");
+    assert!(two_two.contains("2.2"), "{two_two}");
 }

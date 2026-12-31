@@ -311,4 +311,8 @@ fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
         Some("CONTACTOR-\n9A-24VDC-\nMIRROR")
     );
     assert_eq!(wrap_lines("3NW7033", 2), None);
+    assert_eq!(
+        wrap_lines("Siemens/3SU1100", 2).as_deref(),
+        Some("Siemens/\n3SU1100")
+    );
 }

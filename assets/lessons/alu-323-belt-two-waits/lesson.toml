@@ -54,10 +54,8 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** start the line and wait longer than the delays."
 text_nl = "**Doel:** start de lijn en wacht langer dan de vertragingen."
-how = ["The lesson is already on page 4, the control page. Stay on it.", "Click the start button -S2 and hold it a moment, then wait about ten seconds and watch which coils pull in."]
-how_nl = ["De les staat al op pagina 4, de besturingspagina. Blijf daar.", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer tien seconden en kijk welke spoelen aantrekken."]
-hints = ["A pushbutton works only while you hold it, so keep the mouse button down on -S2 for a moment."]
-hints_nl = ["Een drukknop werkt alleen zolang je hem vasthoudt, dus houd de muisknop even ingedrukt op -S2."]
+how = ["The lesson opens on page 4. If you left it, press Go to page 4 in the Live potentials card.", "Click the start button -S2 and hold it a moment, then wait about ten seconds and watch which coils pull in."]
+how_nl = ["De les opent op pagina 4. Ging je eraf, druk dan op Go to page 4 in de kaart Live potentials.", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer tien seconden en kijk welke spoelen aantrekken."]
 expect = { coil_on = "-K3" }
 solve = [ { live_pole = { device = "-S2" } } ]
 

@@ -63,6 +63,7 @@ fn seconds(d: &mut Drive, seconds: f64) {
 
 /// The pumps on automatic and the plant on.
 fn start(d: &mut Drive, pumps: usize) {
+    d.reset_and_start();
     for n in 1..=pumps {
         hand(d, &format!("S1{n}2"), "selector_no");
     }

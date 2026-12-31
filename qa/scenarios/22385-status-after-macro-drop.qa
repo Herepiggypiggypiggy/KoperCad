@@ -1,0 +1,17 @@
+@title The status bar says what was placed, not "click to place" (MAC-STATUS)
+@area Edit
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "DOL starter"
+wait 6
+key Enter
+wait 30
+shot 01-picked-up
+click_sheet 220 100
+wait 40
+shot 02-placed
+expect "Placed"
+expect_not "Click on the sheet to place"

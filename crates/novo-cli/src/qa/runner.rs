@@ -103,6 +103,8 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
             writeln!(out, "== {} @ {}: {}", sc.file, size, sc.title).ok();
             let mut steps = Vec::new();
             let mut aborted = false;
+            // Findings already printed: each is printed when it happens, so a run that is cut off keeps them.
+            let mut printed = 0;
             // The app starts on the first step, with a fresh profile.
             if let Err(e) = ctx.srv.ensure() {
                 ctx.add(
@@ -148,7 +150,12 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                 }
                 let t = Instant::now();
                 ctx.done.push(st.text.clone());
-                let res = ctx.step(&st.words);
+                let res = if sc.auto_next {
+                    ctx.press_card_next(&st.words)
+                        .and_then(|()| ctx.step(&st.words))
+                } else {
+                    ctx.step(&st.words)
+                };
                 let (status, error) = match res {
                     Ok(()) => ("ok", None),
                     Err(e) => {
@@ -170,6 +177,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                     }
                 };
                 writeln!(out, "  {:<7} {}", status, st.text).ok();
+                for &i in &ctx.mine[printed..] {
+                    writeln!(out, "{}", finding_line(&ctx.findings[i])).ok();
+                }
+                printed = ctx.mine.len();
                 steps.push(StepResult {
                     n: n + 1,
                     text: st.text.clone(),
@@ -178,6 +189,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                     error,
                     note: ctx.notes.pop().filter(|_| st.words[0] == "frame_stats"),
                 });
+            }
+            // A lesson walk that stopped part way must not pass, whatever its steps said.
+            if !aborted && sc.must_finish_its_lesson() {
+                ctx.expect_lesson_finished();
             }
             // The app's own log: panics and GPU validation errors count.
             let log_path = ctx.srv.app_log();
@@ -209,6 +224,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                     &log_path,
                     out_dir.join(format!("logs/{}-{}.log", sc.file, size)),
                 );
+            }
+            // What came after the last step: an unfinished lesson, the app's log, or an app that did not start.
+            for &i in &ctx.mine[printed..] {
+                writeln!(out, "{}", finding_line(&ctx.findings[i])).ok();
             }
             let failed = steps.iter().any(|s| s.status == "failed")
                 || ctx.mine.iter().any(|&i| ctx.findings[i].severity != "S4");
@@ -325,6 +344,17 @@ fn parse_shard(text: &str) -> Result<(usize, usize), String> {
     Ok((n, m))
 }
 
+/// One line for the run's output; the report at the end has the rest.
+fn finding_line(f: &Finding) -> String {
+    let text = format!("{} {}: {} (saw: {})", f.severity, f.kind, f.title, f.saw);
+    let line: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut short: String = line.chars().take(400).collect();
+    if short.len() < line.len() {
+        short.push('…');
+    }
+    format!("  finding {short}")
+}
+
 /// Every M-th scenario starting at the N-th, so slow neighbours spread over the shards.
 fn take_shard<T>(list: Vec<T>, n: usize, m: usize) -> Vec<T> {
     list.into_iter()
@@ -355,5 +385,40 @@ mod shard_tests {
             assert!(parse_shard(t).is_err(), "{t}");
         }
         assert_eq!(parse_shard("2/4"), Ok((2, 4)));
+    }
+}
+
+#[cfg(test)]
+mod finding_line_tests {
+    use super::*;
+
+    fn finding(saw: &str) -> Finding {
+        Finding {
+            severity: "S3",
+            kind: "expect",
+            area: "Area".into(),
+            title: "the text is missing".into(),
+            scenario: "1-x".into(),
+            size: "1366x768".into(),
+            steps: Vec::new(),
+            expected: "the text".into(),
+            saw: saw.to_owned(),
+            screenshot: None,
+        }
+    }
+
+    #[test]
+    fn a_finding_is_one_line_with_what_was_seen() {
+        assert_eq!(
+            finding_line(&finding("first\nsecond")),
+            "  finding S3 expect: the text is missing (saw: first second)"
+        );
+    }
+
+    #[test]
+    fn a_long_finding_is_cut_short() {
+        let line = finding_line(&finding(&"x".repeat(1000)));
+        assert!(line.ends_with('…'), "{line}");
+        assert_eq!(line.chars().count(), "  finding ".len() + 401);
     }
 }

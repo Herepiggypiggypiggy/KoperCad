@@ -1,0 +1,15 @@
+@title Report languages: the texts of the drawing in a second language (1366x768)
+@area Settings
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "report language"
+wait 8
+key Enter
+wait 15
+click_text "Drawings"
+wait 8
+shot 01-drawings
+check_layout

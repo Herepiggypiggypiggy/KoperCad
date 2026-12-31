@@ -1,0 +1,19 @@
+@title In a small window the Inspector stands beside a tall lesson card, not on its buttons
+@area Learn
+@sizes 1024x600 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Does the breaker"
+wait 6
+click_text "Does the breaker act before the cable suffers?"
+wait 40
+click_text "Next"
+wait 30
+click_text "Do it for me" #1
+wait 40
+expect "Set its rated current to 10 A"
+expect "CALCULATION INPUTS"
+shot 01-beside-the-card
+click_text "Skip step"
+wait 30
+expect "Open the Protection window"

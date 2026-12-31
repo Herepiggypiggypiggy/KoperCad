@@ -147,7 +147,7 @@ fn every_kind_feed_unit_panel_and_crane_count_adds_no_open_pin_and_no_overlap() 
                         // One page set per crane: feed, reel (not for the fixed connection), grab control.
                         let want = match kind {
                             "fixed" => 1,
-                            "grab" => 3,
+                            "grab" => 4,
                             _ => 2,
                         } * cranes;
                         if ext_pages(&out).len() != want {
@@ -234,7 +234,7 @@ fn a_device_on_a_missing_hoist_unit_and_a_too_large_current_are_reported_not_dra
         "{problems}"
     );
     assert!(
-        problems.contains("external device 1: socket_limit to check"),
+        problems.contains("external device 1: socket limit to check"),
         "{problems}"
     );
     // The device of the missing unit has no page; the other has both.

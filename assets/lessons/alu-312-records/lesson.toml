@@ -54,10 +54,10 @@ id = "report"
 title = "Write the commissioning report"
 title_nl = "Schrijf het inbedrijfstellingsrapport"
 text = """
-In the By menu, Write PDF report puts a report next to the project file (in Documents\\KoperCAD until the project is saved): progress per cabinet and page, every check with its value, who and when, the punch list and a block to sign. Write CSV report gives the same rows for a spreadsheet.
+In the By menu (its button reads Your name until you type a name), Write PDF report puts a report next to the project file (in Documents\\KoperCAD until the project is saved): progress per cabinet and page, every check with its value, who and when, the punch list and a block to sign. Write CSV report gives the same rows for a spreadsheet.
 """
 text_nl = """
-In het menu By zet Write PDF report een rapport naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen): voortgang per kast en pagina, elke controle met waarde, wie en wanneer, de puntenlijst en een blok om te ondertekenen. Write CSV report geeft dezelfde rijen voor een spreadsheet.
+In het menu By (de knop heet Your name tot je een naam typt) zet Write PDF report een rapport naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen): voortgang per kast en pagina, elke controle met waarde, wie en wanneer, de puntenlijst en een blok om te ondertekenen. Write CSV report geeft dezelfde rijen voor een spreadsheet.
 """
 how = ["Click the name button at the top right of the tick list.", "Click {ui:commissioning.report}."]
 how_nl = ["Klik op de naamknop rechtsboven in de afvinklijst.", "Klik op {ui:commissioning.report}."]
@@ -81,13 +81,13 @@ id = "assembly"
 title = "Open the assembly records"
 title_nl = "Open de assemblagerecords"
 text = """
-The workshop's record per unit lives in the Check menu. The window has four tabs: Ratings, Design, Routine and Short-circuit.
+The workshop's record per unit has a window of its own, with four tabs: Ratings, Design, Routine and Short-circuit.
 """
 text_nl = """
-Het record per eenheid van de werkplaats staat in het menu Check. Het venster heeft vier tabbladen: Ratings, Design, Routine en Short-circuit.
+Het record per eenheid van de werkplaats heeft een eigen venster, met vier tabbladen: Ratings, Design, Routine en Short-circuit.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}."]
+how = ["Press {key:view.command_palette}, type **assembly** and choose {ui:cmd.check.assembly}."]
+how_nl = ["Druk op {key:view.command_palette}, typ **assembly** en kies {ui:cmd.check.assembly}."]
 point = { ui = "cmd.check.assembly" }
 expect = { command = "check.assembly" }
 solve = [ { command = "check.assembly" } ]
@@ -109,10 +109,10 @@ id = "honest"
 title = "What the sheet is and is not"
 title_nl = "Wat het blad wel en niet is"
 text = """
-The window prints test values and says they are the program's own copy. Before you sign, what do you do with them?
+The window prints test values, and its **?** button says they are the program's own copy. Before you sign, what do you do with them?
 """
 text_nl = """
-Het venster toont testwaarden en zegt dat ze de eigen kopie van het programma zijn. Wat doe je ermee voordat je tekent?
+Het venster toont testwaarden en de knop **?** zegt dat ze de eigen kopie van het programma zijn. Wat doe je ermee voordat je tekent?
 """
 how = ["Pick the right answer."]
 how_nl = ["Kies het juiste antwoord."]

@@ -127,8 +127,8 @@ solve = [ { command = "check.standards" } ]
 id = "tick"
 title = "Tick IEC 60204-1"
 title_nl = "Vink IEC 60204-1 aan"
-text = "Ticking the standard adds its findings to the Issues list and to the count in the top bar. The example is a plain motor starter, so some findings are real and some are open questions. The colour rule and the insulation rule above are among them."
-text_nl = "Het aanvinken van de norm voegt de bevindingen toe aan de lijst met problemen en aan het getal in de bovenbalk. Het voorbeeld is een gewone motorstarter, dus sommige bevindingen zijn echt en andere zijn open vragen. De kleurregel en de isolatieregel hierboven horen erbij."
+text = "Ticking the standard adds its findings to the Issues list and the top bar count. The colour rule shows up as colour warnings. The insulation rule stays quiet until you choose a method in Check > Electrical inputs, under Control circuit insulation fault method, so expect no insulation finding yet."
+text_nl = "Het aanvinken van de norm voegt de bevindingen toe aan de lijst met problemen en aan het getal in de bovenbalk. Het voorbeeld is een gewone motorstarter, dus sommige bevindingen zijn echt en andere zijn open vragen. De kleurregel verschijnt als kleurwaarschuwingen. De isolatieregel blijft stil tot je in Check > Electrical inputs een methode kiest, onder Control circuit insulation fault method, dus verwacht nog geen isolatiebevinding in de lijst."
 how = [
   "Tick {ui:standards.iec60204} under **Check against**.",
   "Close the Standards check window with its x once it is ticked. The tick stays.",

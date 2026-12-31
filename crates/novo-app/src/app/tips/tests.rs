@@ -285,6 +285,15 @@ fn source_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+/// "Turn it (R)": one capital letter in brackets at the end reads as a key.
+fn ends_with_a_letter_key(text: &str) -> bool {
+    let mut tail = text.chars().rev();
+    matches!(
+        (tail.next(), tail.next(), tail.next()),
+        (Some(')'), Some(c), Some('(')) if c.is_ascii_uppercase()
+    )
+}
+
 /// A key typed into a tooltip goes stale when the person remaps it, so a
 /// tooltip names its key through `tip_text`, `tip()` or `hover()`.
 #[test]
@@ -312,9 +321,10 @@ fn no_tooltip_has_a_key_typed_into_its_text() {
             }
             let body = &rest[open + 1..];
             let literal = &body[..body.find('"').unwrap_or(body.len())];
-            if ["Ctrl+", "Shift+", "Alt+"]
+            if ["Ctrl+", "Shift+", "Alt+", "(Esc)"]
                 .iter()
                 .any(|k| literal.contains(k))
+                || ends_with_a_letter_key(literal)
             {
                 typed.push(format!("{}: {literal}", file.display()));
             }
@@ -354,4 +364,18 @@ fn a_bare_sheet_says_what_to_press_in_the_middle_and_stops_at_the_first_symbol()
     d.frame();
     d.frame();
     assert!(!shown(), "gone once something is placed");
+}
+
+#[test]
+fn a_rich_tip_says_more_only_when_the_command_name_does() {
+    let keymap = Keymap::workflow();
+    let undo = crate::app::tips::rich(&keymap, "Undo", "edit.undo");
+    let search = crate::app::tips::rich(&keymap, "Search or run", "view.command_palette");
+    let ctx = egui::Context::default();
+    novo_theme::apply(&ctx);
+    for tip in [undo, search] {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| tip.contents(ui));
+        out.textures_delta.clear();
+        assert!(!out.shapes.is_empty());
+    }
 }

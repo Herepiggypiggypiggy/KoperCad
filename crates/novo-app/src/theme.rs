@@ -81,6 +81,12 @@ pub fn set_pin_numbers(on: bool) -> bool {
     PIN_NUMBERS.swap(on, std::sync::atomic::Ordering::Relaxed) != on
 }
 
+/// A colour of the drawing as egui paints it, for legends beside the drawing.
+pub fn on_screen(color: Color) -> eframe::egui::Color32 {
+    let [r, g, b, a] = color.0;
+    eframe::egui::Color32::from_rgba_unmultiplied(r, g, b, a)
+}
+
 pub fn model_style() -> ModelStyle {
     model_style_from(palette())
 }

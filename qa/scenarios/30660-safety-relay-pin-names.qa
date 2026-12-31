@@ -1,5 +1,6 @@
 @title The safety relay prints its pin names S11 S12 S21 S22 (B5-06)
 @area Learn
+@auto_next
 # Smoke check: the lesson page with the relay placed; the guard is the suite test the_safety_relay_prints_its_pin_names.
 key ctrl+k
 wait 4

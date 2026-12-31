@@ -68,11 +68,16 @@ structure = "=CNV+CAB"
 
 [[page]]
 name = "7"
-title = "Control: belts 1 to 3"
+title = "Control: motor protection"
 structure = "=CNV+CAB"
 
 [[page]]
 name = "8"
+title = "Control: belts 1 to 3"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "9"
 title = "Control: belts 4 to 6"
 structure = "=CNV+CAB"
 

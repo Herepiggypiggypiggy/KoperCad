@@ -12,11 +12,11 @@ track = "koper"
 paths = [{ id = "kop-408", order = 40 }]
 order = 40
 level = "advanced"
-minutes = 22
+minutes = 21
 topics = ["documentation", "handover", "maintainability", "koper"]
 needs = ["handover-package"]
 next = ["kop409-cogs-device-model"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 page = "Main circuit"
 
 [[step]]
@@ -60,18 +60,18 @@ id = "note"
 title = "Leave a note that says why"
 title_nl = "Laat een notitie achter die zegt waarom"
 text = """
-A drawing shows what was built, not why. Leave a review note on the page that says why a choice was made, for the next reader: a note stays with the project and the handover collects it.
+A drawing shows what was built, not why. Leave a review note on the page that says why a choice was made, for the next reader: a note stays with the project, and the handover can include it.
 """
 text_nl = """
-Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina achter die zegt waarom een keuze is gemaakt, voor de volgende lezer: een notitie blijft bij het project en de overdracht verzamelt ze.
+Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina achter die zegt waarom een keuze is gemaakt, voor de volgende lezer: een notitie blijft bij het project en de overdracht kan ze meenemen.
 """
 how = [
   "Press {key:view.command_palette}, type add review note and press Enter.",
-  "Write one sentence in the box, for example why the motor has no spare terminals, and press Add.",
+  "Write one sentence in the box, for example why the motor has no spare terminals, and press the Add button under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ add review note en druk op Enter.",
-  "Schrijf één zin in het vak, bijvoorbeeld waarom de motor geen reserveklemmen heeft, en druk op Add.",
+  "Schrijf één zin in het vak, bijvoorbeeld waarom de motor geen reserveklemmen heeft, en druk op de knop Add eronder.",
 ]
 hints = [
   "The note panel opens at the right. Press Note if the box is not showing.",
@@ -79,8 +79,8 @@ hints = [
 hints_nl = [
   "Het notitiepaneel opent rechts. Druk op Note als het vak niet te zien is.",
 ]
-expect = { command = "notes.add" }
-solve = [ { command = "notes.add" } ]
+expect = { signal = "note_added" }
+solve = [ { command = "notes.add" }, { type_text = "" }, { type_text = "" }, { type_text = "No spare terminals: the motor cable has none free." }, { key = "ctrl+Enter" } ]
 
 [[step]]
 id = "issue"
@@ -111,35 +111,25 @@ solve = [ { issue_revision = { description = "Issued for maintenance handover" }
 
 [[step]]
 id = "handover"
-title = "Start the handover"
-title_nl = "Start de overdracht"
-text = """
-The handover command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished.
-"""
-text_nl = """
-De overdrachtsopdracht controleert eerst het ontwerp. Staan er problemen open, dan vraagt ze het, in plaats van een map te schrijven die de klant als af leest.
-"""
-how = [
-  "Press {key:view.command_palette}, type handover and press Enter.",
-]
-how_nl = [
-  "Druk op {key:view.command_palette}, typ handover en druk op Enter.",
-]
-point = { ui = "cmd.export.handover" }
-expect = { opened = "handover.anyway" }
-solve = [ { command = "export.handover" } ]
-
-[[step]]
-id = "honest"
 title = "Hand over with the open problems listed"
 title_nl = "Draag over met de open problemen erbij"
 text = """
-Press {ui:handover.anyway}. The package lists the open problems on its contents page, so the stranger starts from what is known to be wrong, not from a clean-looking folder.
+The handover command checks the design first. If problems are open it asks, instead of writing a folder the customer would read as finished. If you hand over anyway, the contents page counts them and points to the Design checks page where they are listed, so the stranger starts from what is known to be wrong.
 """
 text_nl = """
-Druk op {ui:handover.anyway}. Het pakket noemt de open problemen op de inhoudspagina, zodat de vreemde begint bij wat bekend mis is, niet bij een schoon ogende map.
+De overdrachtsopdracht controleert eerst het ontwerp. Staan er problemen open, dan vraagt ze het, in plaats van een map te schrijven die de klant als af leest. Draag je toch over, dan telt de inhoudspagina ze en wijst naar de pagina Design checks waar ze staan, zodat de vreemde begint bij wat bekend mis is.
 """
-point = { ui = "handover.anyway" }
+how = [
+  "Press {key:view.command_palette}, type handover and press Enter.",
+  "In the question that opens, tick the box that starts with Include and names your review note, so the note goes into the package.",
+  "Press {ui:handover.anyway}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ handover en druk op Enter.",
+  "Vink in de vraag die opent het vakje aan dat met Include begint en je reviewnotitie noemt, zodat de notitie in het pakket komt.",
+  "Druk op {ui:handover.anyway}.",
+]
+point = { ui = "cmd.export.handover" }
 expect = { clicked = "handover.anyway" }
 manual = "writes a folder next to the project; the QA scenario keeps the files"
 
@@ -170,8 +160,8 @@ options_nl = [
   "De draadlijst: die heeft de meeste rijen en toont dus elk deel van de opdracht dat echt geleverd is",
 ]
 answer = 0
-why = "The contents file is written last, so it describes what really happened, including the files that were left out and the open problems. It is the map to the rest."
-why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en de open problemen. Het is de plattegrond van de rest."
+why = "The contents file is written last, so it describes what really happened, including the files that were left out and how many problems were open. It is the map to the rest."
+why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en hoeveel problemen er open stonden. Het is de plattegrond van de rest."
 
 [[step]]
 id = "done"

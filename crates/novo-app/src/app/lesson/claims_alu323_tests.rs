@@ -208,6 +208,56 @@ fn nuisance_trip_the_starting_table_changes_once_the_load_is_stated() {
 }
 
 #[test]
+fn nuisance_trip_the_right_answer_is_the_inertia_the_table_assumes() {
+    let lesson = novo_learn::Lesson::parse(include_str!(
+        "../../../../../assets/lessons/alu-323-nuisance-trip/lesson.toml"
+    ))
+    .unwrap();
+    let quiz = lesson
+        .steps
+        .iter()
+        .find(|s| s.id == "assumption")
+        .and_then(|s| s.predict.as_ref())
+        .unwrap();
+    assert!(
+        quiz.options[quiz.answer].contains("as much inertia as the motor"),
+        "{}",
+        quiz.options[quiz.answer]
+    );
+    assert!(quiz.options.iter().any(|o| o.contains("no inertia")));
+
+    let mut doc = starter();
+    let m1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-M1"))
+        .unwrap()
+        .id;
+    let time = |doc: &Document| {
+        let p = doc.project();
+        let sheet = calc_sheet(
+            p,
+            &p.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        let starting = sheet.starters[0].starting.clone().unwrap();
+        starting.compared[0].run.as_ref().unwrap().time_s
+    };
+    let assumed = time(&doc);
+    // A load with no inertia would start in about half the time, so "none" is the wrong answer.
+    doc.transact("a load without inertia", |tx| {
+        tx.set_property(m1, "load_inertia_kgm2", Some(Value::Float(1e-6)))
+    })
+    .unwrap();
+    let none = time(&doc);
+    assert!(
+        (0.4..0.6).contains(&(none / assumed)),
+        "{none} vs {assumed}"
+    );
+}
+
+#[test]
 fn zz_probe() {
     let walk = Walkthrough::new("probe")
         .at(1.0, press("-S1", true))

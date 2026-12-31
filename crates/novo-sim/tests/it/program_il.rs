@@ -253,7 +253,6 @@ fn il_mistakes_are_reported() {
         err("PROGRAM P\nVAR a : BOOL; END_VAR\nIL\n    AND a\nEND_IL;\nEND_PROGRAM")
             .contains("start with LD")
     );
-    assert!(err("PROGRAM P\nVAR a : BOOL; END_VAR\nIL\nagain:\n    LD a\n    JMP again\nEND_IL;\nEND_PROGRAM").contains("use WHILE"));
     assert!(
         err(
             "PROGRAM P\nVAR a : BOOL; END_VAR\nIL\n    LD a\n    JMP nowhere\nEND_IL;\nEND_PROGRAM"
@@ -268,4 +267,64 @@ fn il_mistakes_are_reported() {
         err("PROGRAM P\nVAR a : BOOL; END_VAR\nIL\n    LD a\n    ST\nEND_IL;\nEND_PROGRAM")
             .contains("operand")
     );
+}
+
+#[test]
+fn a_jump_back_makes_a_loop_that_runs_until_the_condition_ends() {
+    let mut r = rt(r#"
+PROGRAM P
+VAR n : INT; total : INT; END_VAR
+IL
+again:  LD  n
+        ADD 1
+        ST  n
+        LD  total
+        ADD n
+        ST  total
+        LD  n
+        LT  5
+        JMPC again
+END_IL;
+END_PROGRAM
+"#);
+    r.scan(10_000).unwrap();
+    assert_eq!(r.get("n").unwrap().as_int(), 5);
+    assert_eq!(r.get("total").unwrap().as_int(), 1 + 2 + 3 + 4 + 5);
+}
+
+#[test]
+fn a_jump_back_that_never_ends_stops_the_scan_with_a_message_and_not_the_program() {
+    let mut r = rt(r#"
+PROGRAM P
+VAR n : INT; END_VAR
+IL
+spin:   LD  n
+        ADD 1
+        ST  n
+        JMP spin
+END_IL;
+END_PROGRAM
+"#);
+    let e = r.scan(10_000).unwrap_err().to_string();
+    assert!(e.contains("watchdog"), "{e}");
+    assert!(e.contains("line"), "{e}");
+}
+
+#[test]
+fn a_forward_jump_still_skips_and_two_jumps_back_to_one_label_are_refused() {
+    let e = err(r#"
+PROGRAM P
+VAR n : INT; END_VAR
+IL
+a:      LD  n
+        ADD 1
+        ST  n
+        LT  3
+        JMPC a
+        LT  9
+        JMPC a
+END_IL;
+END_PROGRAM
+"#);
+    assert!(e.contains("one jump back"), "{e}");
 }

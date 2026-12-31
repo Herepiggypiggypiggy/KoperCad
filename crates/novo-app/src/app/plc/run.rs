@@ -42,6 +42,74 @@ RUNG \"Start with seal-in\"
 delay(IN := run, PT := T#3s);
 ";
 
+/// A tank filler that uses the rest of the language: an enumeration, a structure, a function
+/// block with VAR_IN_OUT, a STRING and an Instruction List loop. Shown by the Language button.
+pub(super) const EXAMPLE_LANGUAGE: &str = "\
+(* A tank filler: enumeration, structure, VAR_IN_OUT, STRING and an IL loop. *)
+TYPE Mode : (idle, filling, done); END_TYPE
+TYPE Tank : STRUCT
+    level : INT;
+    limit : INT := 50;
+END_STRUCT END_TYPE
+
+FUNCTION_BLOCK Filler
+VAR_INPUT step : INT; END_VAR
+VAR_IN_OUT level : INT; END_VAR
+level := level + step;
+END_FUNCTION_BLOCK
+
+PROGRAM Filling
+VAR
+    start AT %IX0.0 : BOOL;   (* push button *)
+    valve AT %QX0.0 : BOOL;   (* fill valve *)
+    mode : Mode;
+    tank : Tank;
+    fill : Filler;
+    message : STRING;
+    sum : INT;
+    i : INT;
+END_VAR
+
+CASE mode OF
+    idle:
+        message := 'Ready';
+        IF start THEN
+            mode := filling;
+        END_IF;
+    filling:
+        message := 'Filling';
+        fill(step := 5, level := tank.level);
+        IF tank.level >= tank.limit THEN
+            mode := done;
+        END_IF;
+    done:
+        message := CONCAT('Done, ', 'release start');
+        IF NOT start THEN
+            tank.level := 0;
+            mode := idle;
+        END_IF;
+END_CASE;
+valve := (mode = filling);
+
+(* The loop adds 1 + 2 + 3 + 4 + 5: an IL jump back that ends when i reaches 5. *)
+IL
+        LD  0
+        ST  sum
+        LD  0
+        ST  i
+again:  LD  i
+        ADD 1
+        ST  i
+        LD  sum
+        ADD i
+        ST  sum
+        LD  i
+        LT  5
+        JMPC again
+END_IL;
+END_PROGRAM
+";
+
 /// A sequential function chart: fill, wait, back to idle. Shown in the Sequence section.
 pub(super) const EXAMPLE_SEQUENCE: &str = "\
 (* A sequence as a chart (GRAFCET): steps, transitions and actions. *)
@@ -71,6 +139,8 @@ const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/
 #[derive(Default)]
 pub(crate) struct PlcRun {
     pub(in crate::app) window: bool,
+    /// The control a lesson step that just opened points at: scrolled into view once.
+    pub(in crate::app) reveal: Option<String>,
     text: String,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
@@ -131,6 +201,17 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
     (map, notes)
 }
 
+/// The height of the program box in a window that shows `visible` points: a share of it, and
+/// never less than the usual size. A running program leaves more room for what it does.
+fn program_height(visible: f32, running: bool) -> f32 {
+    let (least, share) = if running {
+        (120.0, 0.25)
+    } else {
+        (260.0, 0.45)
+    };
+    (visible * share).max(least)
+}
+
 impl PlcRun {
     pub(in crate::app) fn is_running(&self) -> bool {
         self.running && self.looped.is_some()
@@ -178,9 +259,26 @@ impl PlcRun {
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));
         }
+        // A training plant bound to the drawing: its sensors are inputs of this scan.
+        if let Some(inputs) = self.plant.bound_inputs(self.running) {
+            for (address, value) in inputs.iter() {
+                match novo_sim::program::Address::parse(address) {
+                    Some(a) if a.is_bit() => {
+                        looped.bench.override_input(address, Some(value.as_bool()));
+                    }
+                    Some(a) => looped.bench.set_analog(a, value.as_real() as i64),
+                    None => {}
+                }
+            }
+        }
         let settled = looped
             .step_faulted(project, netlist, manual, forced, dt, faults)
             .clone();
+        // ... and what the scan wrote drives the plant for as long as the step lasted.
+        if let Some(report) = looped.bench.last_report() {
+            let outputs = novo_examples::plant::io::IoImage::from_sim(&report.outputs);
+            self.plant.bound_step(dt, &outputs);
+        }
         self.hmi.tick(looped.bench.controller());
         Some(settled)
     }
@@ -239,6 +337,11 @@ impl NovoApp {
     pub(in crate::app) fn open_plc_program(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
+            // The live view came on by itself: say why, and why something may be pulled in.
+            self.message(
+                Level::Info,
+                "Live view switched on for the PLC program. The program drives its outputs, so a relay can pull in before you press anything.",
+            );
         }
         self.wb.live.plc.window = true;
     }
@@ -359,12 +462,13 @@ impl NovoApp {
         let mut open = true;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
+        let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("Open…").clicked() {
                         action = Some(PlcAction::Open);
                     }
@@ -403,19 +507,19 @@ impl NovoApp {
                     if sequence.clicked() {
                         plc.text = EXAMPLE_SEQUENCE.to_owned();
                     }
+                    if ui
+                        .button("Language")
+                        .on_hover_text("A tank filler using enumerations, structures, VAR_IN_OUT, STRING and an IL loop")
+                        .clicked()
+                    {
+                        plc.text = EXAMPLE_LANGUAGE.to_owned();
+                    }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
                     spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
                     if mixing.clicked() {
                         plc.text = MIXING_LINE.to_owned();
-                    }
-                    if ui
-                        .button("Training plants…")
-                        .on_hover_text("A sorting conveyor, a tank with a pump or a sliding door in 3D, run by a program on the virtual PLC")
-                        .clicked()
-                    {
-                        plc.plant.open = true;
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(
@@ -425,7 +529,10 @@ impl NovoApp {
                         );
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
+                    // "Training plants…" lives on the Run row. The row wraps: at 1350 px the scans
+                    // counter and the last button were cut off (walk row B7-255).
+                    let plants_label = if plc.running { "Plants…" } else { "Training plants…" };
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
                             action = Some(PlcAction::Stop);
@@ -442,12 +549,25 @@ impl NovoApp {
                             action = Some(PlcAction::Run);
                         }
                     }
+                    if ui
+                        .button(plants_label)
+                        .on_hover_text("A sorting conveyor, a tank with a pump, a sliding door and more in 3D, run by a program on the virtual PLC")
+                        .clicked()
+                    {
+                        plc.plant.open = true;
+                    }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
-                        ui.weak(format!(
-                            "{} scans · {} outputs on",
+                        let on = l.bench.outputs_on().len();
+                        let count = format!(
+                            "{} scans · {on} {} on",
                             l.bench.runtime().scans(),
-                            l.bench.outputs_on().len()
-                        ));
+                            if on == 1 { "output" } else { "outputs" }
+                        );
+                        // On one line: in a narrow window "on" wrapped under the rest.
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(count).weak())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
                     }
                 });
                 if let Some(e) = &plc.error {
@@ -473,18 +593,25 @@ impl NovoApp {
                     };
                     note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
+                // The program box grows with the window: an enlarged window is for reading
+                // the program.
+                let text_height = program_height(ui.clip_rect().height(), plc.running);
+                let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
                 egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .max_height(text_height)
                     .show(ui, |ui| {
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
                                 .code_editor()
-                                .desired_rows(12)
+                                .desired_rows(((text_height / row_height) as usize).max(12))
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                        // A lesson's "write the program" step is done when what was
+                        // typed reads as a program, not when the box was clicked.
+                        typed = editor.changed() && Program::parse(&plc.text).is_ok();
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     super::bench_ui::sequence(ui, looped.bench.runtime());
@@ -501,9 +628,23 @@ impl NovoApp {
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
+                if let Some(spot) = plc
+                    .reveal
+                    .as_deref()
+                    .and_then(|want| spots.iter().find(|s| s.0 == want))
+                {
+                    ui.scroll_to_rect(spot.1, Some(egui::Align::Center));
+                    plc.reveal = None;
+                }
+                // A control scrolled out of the window gets no ring: it would lie on
+                // whatever is drawn in its place (PC2-291).
+                spots.retain(|s| s.3 || ui.is_rect_visible(s.1));
             });
         if !open {
             self.wb.live.plc.window = false;
+        }
+        if typed {
+            self.learn_signal("plc_program_typed");
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
@@ -776,6 +917,62 @@ mod tests {
     }
 
     #[test]
+    fn a_training_plant_runs_on_the_plc_card_of_the_drawing() {
+        use novo_examples::plant::demo::DemoKind;
+        // The door program on the drawn card: its drive is %Q0.0, which is DQ 0 of the card and
+        // drives the coil -K1. The plant's own sensors (%IX0.0 closed switch and so on) have no
+        // drawn channel and still reach the program.
+        let p = plant();
+        let project = p.doc.project();
+        let door = DemoKind::SlidingDoor.build().program();
+        let mut plc = PlcRun {
+            text: door.to_owned(),
+            plant: super::super::plant::PlantRun::bound_for_test(DemoKind::SlidingDoor),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        assert_eq!(plc.error, None);
+        let hand = PoleState::all_open();
+        // At rest the door is closed and the drive is off.
+        assert!(!scans(&mut plc, &p, &hand, 0.5).energized.contains(&p.coil));
+        // The request button of the plant window is pressed for 0.2 s.
+        plc.plant.sim_for_test().set_operator("%IX0.2", true);
+        scans(&mut plc, &p, &hand, 0.2);
+        plc.plant.sim_for_test().set_operator("%IX0.2", false);
+        // The drive runs while the door opens: the coil of the drawing is energised.
+        assert!(scans(&mut plc, &p, &hand, 1.0).energized.contains(&p.coil));
+        let opening = plc.plant.sim_for_test().demo.status()[0].1.clone();
+        assert_ne!(opening, "0 % open", "the door has moved");
+        // Open, held 3 s, closed again: the drive is off and the door is shut.
+        assert!(!scans(&mut plc, &p, &hand, 20.0).energized.contains(&p.coil));
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
+    }
+
+    #[test]
+    fn a_latching_program_keeps_the_bound_door_driven_after_the_button_is_released() {
+        use novo_examples::plant::demo::DemoKind;
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: "PROGRAM Door VAR req AT %IX0.2 : BOOL; open AT %IX0.1 : BOOL; drive AT %QX0.0 : BOOL; run : BOOL; hold : TON; END_VAR hold(IN := open, PT := T#3s); run := (req OR run) AND NOT hold.Q; drive := run;".to_owned(),
+            plant: super::super::plant::PlantRun::bound_for_test(DemoKind::SlidingDoor),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        assert_eq!(plc.error, None);
+        let hand = PoleState::all_open();
+        scans(&mut plc, &p, &hand, 0.5);
+        plc.plant.sim_for_test().set_operator("%IX0.2", true);
+        scans(&mut plc, &p, &hand, 0.2);
+        plc.plant.sim_for_test().set_operator("%IX0.2", false);
+        // Fully open at about 2 s and held there; the program lets go 3 s after the end switch.
+        scans(&mut plc, &p, &hand, 3.0);
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "100 % open");
+        scans(&mut plc, &p, &hand, 6.0);
+        assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
+    }
+
+    #[test]
     fn a_dead_input_channel_hides_the_button_from_the_running_program() {
         use novo_sim::inject::{Defect, DefectSet};
         let p = plant();
@@ -923,5 +1120,18 @@ mod tests {
         plc.run(p.doc.project(), &FromKey);
         assert!(plc.is_running());
         assert_eq!(plc.notes.len(), 2, "{:?}", plc.notes);
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use super::program_height;
+
+    #[test]
+    fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
+        assert_eq!(program_height(400.0, false), 260.0);
+        assert_eq!(program_height(400.0, true), 120.0);
+        assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
+        assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
     }
 }

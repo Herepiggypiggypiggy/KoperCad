@@ -64,12 +64,17 @@ pub(in crate::app) struct LiveParts {
     pub(in crate::app) wires: BTreeMap<u64, WireState>,
     /// By device id.
     pub(in crate::app) devices: BTreeMap<u64, PartState>,
+    /// The pilot lamps by device id: lens colour name and whether it is lit.
+    pub(super) lamps: BTreeMap<u64, (String, bool)>,
     /// Name and colour of each potential, and whether it is protective earth.
     potentials: BTreeMap<PotentialId, (String, egui::Color32, bool)>,
     /// Changes when anything above does.
     stamp: u64,
     story: Option<String>,
     supply: bool,
+    /// A metering lesson with a hidden fault: no wire carries a colour, and only devices that
+    /// run or have tripped are marked.
+    pub(in crate::app) colours_off: bool,
 }
 
 impl LiveParts {
@@ -96,6 +101,9 @@ impl LiveParts {
 
     /// The wire's state in words, for hover texts.
     pub(in crate::app) fn wire_words(&self, id: u64) -> String {
+        if self.colours_off {
+            return super::COLOURS_OFF.to_owned();
+        }
         match self.wire(id) {
             WireState::Dead => "carries nothing".to_owned(),
             WireState::Carries(p) => format!(
@@ -110,10 +118,23 @@ impl LiveParts {
         matches!(state, WireState::Carries(p) if self.potentials.get(&p).is_some_and(|p| p.2))
     }
 
+    /// Takes off the plate and the 3D view what would answer a hidden fault: wire states,
+    /// potentials, and the "live" and "off" marks on devices.
+    fn hide_colours(&mut self) {
+        self.colours_off = true;
+        self.wires.clear();
+        self.potentials.clear();
+        self.devices
+            .retain(|_, s| matches!(s, PartState::On | PartState::Fault));
+        self.seal();
+    }
+
     fn seal(&mut self) {
         let mut h = DefaultHasher::new();
+        self.colours_off.hash(&mut h);
         self.wires.hash(&mut h);
         self.devices.hash(&mut h);
+        self.lamps.hash(&mut h);
         for (id, (name, colour, _)) in &self.potentials {
             (id, name, colour.to_array()).hash(&mut h);
         }
@@ -130,6 +151,8 @@ pub(crate) struct CabinetLive {
     /// The 3D scene with the live colours, for `(scene revision, stamp, devices)`.
     tinted: Option<((u64, u64, bool), Arc<Scene>)>,
     operators: Option<(u64, PoleState, std::rc::Rc<Vec<Operator>>)>,
+    /// What the pointer did on the plate's controls in this view.
+    pub(super) input: super::plate::PlateInput,
 }
 
 impl CabinetLive {
@@ -157,7 +180,11 @@ impl CabinetLive {
     }
 
     /// Every push button, switch and breaker of the project, one per device.
-    fn operators(&mut self, project: &Project, poles: &PoleState) -> std::rc::Rc<Vec<Operator>> {
+    pub(super) fn operators(
+        &mut self,
+        project: &Project,
+        poles: &PoleState,
+    ) -> std::rc::Rc<Vec<Operator>> {
         if let Some((rev, p, list)) = &self.operators
             && *rev == project.revision()
             && p == poles
@@ -202,7 +229,7 @@ fn tint(scene: &Scene, parts: &LiveParts, devices: bool) -> Scene {
     out.revision = scene
         .revision
         .wrapping_add(parts.stamp.wrapping_mul(0x9E37_79B9) | 1);
-    for w in &mut out.wires {
+    for w in out.wires.iter_mut().filter(|_| !parts.colours_off) {
         let state = parts.wire(w.id.raw);
         w.tint = Some(rgb(parts.wire_colour(w.id.raw)));
         // Protective earth keeps its green and yellow bands.
@@ -244,7 +271,7 @@ pub(in crate::app) fn paint_tag(
     anchor: egui::Vec2,
     text: &str,
     size: f32,
-) {
+) -> egui::Rect {
     let p = crate::theme::ui_palette();
     let font = egui::FontId::proportional(size);
     let galley = painter.layout_no_wrap(text.to_owned(), font, p.text_strong);
@@ -252,6 +279,7 @@ pub(in crate::app) fn paint_tag(
     let chip = egui::Rect::from_min_size(at - chip * anchor, chip);
     painter.rect_filled(chip, 3.0, p.sunken.gamma_multiply(0.9));
     painter.galley(chip.min + egui::vec2(3.0, 0.5), galley, p.text_strong);
+    chip
 }
 
 /// Marks a device's footprint on the 2D plate with its live state.
@@ -283,9 +311,21 @@ pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, stat
     let galley = painter.layout_no_wrap(state.word().to_owned(), font, ink);
     let chip = galley.size() + egui::vec2(6.0, 1.0);
     if at.width() >= chip.x + 2.0 && at.height() >= chip.y * 2.0 {
-        let chip = egui::Rect::from_min_size(at.right_bottom() - chip - egui::vec2(1.0, 1.0), chip);
+        let chip = chip_rect(at, chip);
         painter.rect_filled(chip, 2.0, edge.unwrap_or(p.sunken));
         painter.galley(chip.min + egui::vec2(3.0, 0.5), galley, ink);
+    }
+}
+
+/// Where the state word goes: the bottom right corner, or the top right one on
+/// a device so small that its breaker lever or button would cover the word.
+fn chip_rect(at: egui::Rect, chip: egui::Vec2) -> egui::Rect {
+    let bottom = egui::Rect::from_min_size(at.right_bottom() - chip - egui::vec2(1.0, 1.0), chip);
+    if super::plate::control_rect(at).is_some_and(|c| c.shrink(1.0).intersects(bottom)) {
+        let corner = egui::pos2(at.right() - chip.x - 1.0, at.top() + 1.0);
+        egui::Rect::from_min_size(corner, chip)
+    } else {
+        bottom
     }
 }
 
@@ -326,6 +366,11 @@ impl NovoApp {
             dt,
             running,
         );
+        let colours_off = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().hide_live_colours);
         let live = &mut self.wb.live;
         let masked = live.defects.any_masked();
         live.solved(project, solve_dt);
@@ -359,10 +404,13 @@ impl NovoApp {
             masked,
         );
         parts.supply = novo_sim::explain::has_supply(&solved.netlist);
+        if colours_off && masked {
+            parts.hide_colours();
+        }
         let timing = solved.settled.timing;
         live.cabinet.parts = parts;
         if timing || running || live.plc.is_running() || live.cogs.running() {
-            ctx.request_repaint_after(crate::app::motion::FRAME);
+            ctx.request_repaint_after(crate::app::motion::frame_spacing(ctx));
         }
     }
 
@@ -394,6 +442,11 @@ impl NovoApp {
             .solved_parts()
             .map_or_else(|| live.poles.clone(), |(_, poles)| poles);
         let operators = live.cabinet.operators(project, &poles);
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && live.latched(project, o.symbol))
+            .map(|o| o.symbol)
+            .collect();
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
             .filter(|o| live.tripped_guard(project, o.symbol).is_some())
@@ -420,7 +473,7 @@ impl NovoApp {
         .show(ctx, |ui| {
             ui.horizontal(|ui| {
                 if ui
-                    .small_button("✕ Close")
+                    .small_button("× Close")
                     .on_hover_text(crate::app::tips::hover(ui.ctx(), "Close", "sim.live"))
                     .clicked()
                 {
@@ -440,6 +493,9 @@ impl NovoApp {
                 let said = parts.story.as_deref().unwrap_or("Nothing running");
                 ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap());
             }
+            if parts.colours_off {
+                ui.add(egui::Label::new(egui::RichText::new(super::COLOURS_OFF).weak()).wrap());
+            }
             if !operators.is_empty() {
                 ui.add_space(2.0);
                 egui::ScrollArea::vertical()
@@ -447,12 +503,22 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        operate_rows(ui, &operators, &tripped, &mut pressed, &mut clicked);
+                        operate_rows(
+                            ui,
+                            &operators,
+                            &tripped,
+                            &latched,
+                            &mut pressed,
+                            &mut clicked,
+                        );
                     });
             }
             ui.add_space(4.0);
             let p = crate::theme::ui_palette();
             ui.horizontal_wrapped(|ui| {
+                if parts.colours_off {
+                    return;
+                }
                 for (colour, text) in [
                     (p.success, "on"),
                     (p.warning, "live"),
@@ -529,7 +595,7 @@ fn read_parts(
         ..LiveParts::default()
     };
     for wire in project.wires() {
-        let state = match netlist.net_of_wire(wire).map(|n| solution.net(n)) {
+        let state = match solved.wire_net(wire).map(|n| solution.net(n)) {
             None | Some(Live::Dead) => WireState::Dead,
             Some(Live::Carries(p)) => WireState::Carries(*p),
             Some(Live::Shorted(_)) => WireState::Shorted,
@@ -564,6 +630,10 @@ fn read_parts(
         };
         let slot = parts.devices.entry(device.raw()).or_insert(state);
         *slot = (*slot).max(state);
+        if let Some(lit) = states.lamps.get(&symbol.id) {
+            let colour = novo_sim::lamp_color(project, symbol).unwrap_or_default();
+            parts.lamps.insert(device.raw(), (colour, *lit));
+        }
     }
     parts.seal();
     parts
@@ -742,6 +812,72 @@ mod tests {
     }
 
     #[test]
+    fn a_breaker_and_a_button_on_the_plate_work_by_the_pointer() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = drive_with_cabinet(dir.path());
+        let ctx = d.ctx.clone();
+        let extra = [(id_of(&d, "S1"), 100.0), (id_of(&d, "F3"), 400.0)];
+        let doc = d.app.backend.document_mut().unwrap();
+        let cab = doc.project().structures().next().unwrap().id;
+        doc.transact("Place", |tx| {
+            for (id, x) in extra {
+                let at = novo_core::Point::new(x, 350.0);
+                tx.place_device(novo_core::DeviceId::from(id), cab, at, false, None)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        d.app.switch_workspace(Workspace::Cabinet);
+        d.frame();
+        d.app.run_command(&ctx, "sim.live", None);
+        for _ in 0..4 {
+            d.frame();
+        }
+        let centre = |d: &crate::app::gate1_tests::Drive, code: &str| {
+            let id = id_of(d, code);
+            d.ctx
+                .read_response(egui::Id::new(("live_plate_control", id)))
+                .unwrap_or_else(|| panic!("no control on {code}"))
+                .rect
+                .center()
+        };
+        let press = |d: &mut crate::app::gate1_tests::Drive, at: egui::Pos2, pressed: bool| {
+            d.frame_held(
+                egui::Modifiers::NONE,
+                vec![
+                    egui::Event::PointerMoved(at),
+                    egui::Event::PointerButton {
+                        pos: at,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        };
+        // The start button held on the plate pulls the contactor in, and it
+        // seals in after the button comes up.
+        let start = centre(&d, "S1");
+        press(&mut d, start, true);
+        d.frame();
+        d.frame();
+        press(&mut d, start, false);
+        d.frame();
+        d.frame();
+        assert!(!d.app.wb.live.hold_is_down());
+        let k1 = id_of(&d, "K1");
+        assert_eq!(d.app.wb.live.cabinet.parts.devices[&k1], PartState::On);
+        // The control breaker switched off on the plate drops it.
+        let f3 = centre(&d, "F3");
+        press(&mut d, f3, true);
+        press(&mut d, f3, false);
+        for _ in 0..3 {
+            d.frame();
+        }
+        assert_ne!(d.app.wb.live.cabinet.parts.devices[&k1], PartState::On);
+    }
+
+    #[test]
     fn a_split_keeps_live_running_beside_the_drawing() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = drive_with_cabinet(dir.path());
@@ -775,5 +911,14 @@ mod tests {
         assert_eq!(live.claim(4, 0.1), 0.1);
         assert_eq!(live.claim(4, 0.1), 0.0);
         assert_eq!(live.claim(5, 0.1), 0.1);
+    }
+
+    #[test]
+    fn the_state_word_leaves_the_corner_a_control_covers() {
+        let chip = egui::vec2(28.0, 14.0);
+        let small = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(40.0, 40.0));
+        let big = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(90.0, 120.0));
+        assert!(chip_rect(small, chip).max.y < small.center().y);
+        assert!(chip_rect(big, chip).min.y > big.center().y);
     }
 }

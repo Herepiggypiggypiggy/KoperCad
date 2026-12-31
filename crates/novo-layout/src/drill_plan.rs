@@ -213,7 +213,7 @@ pub fn plan(
     ducts: bool,
 ) -> DrillPlan {
     let rails: Vec<String> = (1..=layout.rails.len())
-        .map(|i| format!("Rail {i}"))
+        .map(crate::marks::rail_name)
         .collect();
     let openings: Vec<String> = layout
         .openings
@@ -813,7 +813,12 @@ impl DrillPlan {
                 f.ensure(ROW * 4.0);
                 f.row(
                     &[(0.0, CONTENT_W)],
-                    &[format!("{} - {} steps", g.heading, g.steps.len())],
+                    &[format!(
+                        "{} - {} step{}",
+                        g.heading,
+                        g.steps.len(),
+                        if g.steps.len() == 1 { "" } else { "s" }
+                    )],
                     true,
                     false,
                 );

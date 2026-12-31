@@ -79,7 +79,8 @@ fn painted_text(d: &mut Drive) -> String {
         ..Default::default()
     };
     let app = &mut d.app;
-    let output = d.ctx.run_ui(input, |ui| app.show(ui));
+    let mut output = d.ctx.run_ui(input, |ui| app.show(ui));
+    output.textures_delta.clear();
     fn collect(shape: &egui::Shape, out: &mut String) {
         match shape {
             egui::Shape::Text(t) => {

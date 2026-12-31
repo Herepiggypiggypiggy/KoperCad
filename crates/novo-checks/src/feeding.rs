@@ -106,6 +106,14 @@ impl<'a> Feeds<'a> {
         (p.kind == PotentialKind::Line && same).then_some(id)
     }
 
+    fn on_neutral(&self, end: Endpoint) -> bool {
+        self.netlist
+            .net_of(end)
+            .and_then(|n| self.netlist.net(n).potential())
+            .and_then(|p| self.project.potential(p))
+            .is_some_and(|p| p.kind == PotentialKind::Neutral)
+    }
+
     /// The line conductors of a set of symbols of one device: its line
     /// potentials and the wired pins that carry no potential at all (the
     /// output of a switch often has none), or three when it has terminals for
@@ -119,7 +127,9 @@ impl<'a> Feeds<'a> {
             // module's signal pins are not supply conductors.
             let supplied = symbol.pins.len() <= 4
                 && pins(symbol).any(|(end, name)| {
-                    name.eq_ignore_ascii_case("N") || self.line_at(end, volts).is_some()
+                    name.eq_ignore_ascii_case("N")
+                        || self.line_at(end, volts).is_some()
+                        || self.on_neutral(end)
                 });
             for (end, name) in pins(symbol) {
                 let name = name.to_ascii_uppercase();
@@ -164,7 +174,16 @@ impl<'a> Feeds<'a> {
         devices
             .iter()
             .filter_map(|d| self.of_device.get(d))
-            .map(|s| self.lines_of(s, volts))
+            .map(|all| {
+                // A contactor's coil is not fed by what its poles switch: take
+                // the symbols that draw, when the device has any.
+                let loads: Vec<&SymbolInstance> = all
+                    .iter()
+                    .copied()
+                    .filter(|s| s.pass_through.is_empty())
+                    .collect();
+                self.lines_of(if loads.is_empty() { all } else { &loads }, volts)
+            })
             .max()
             .filter(|n| *n > 0)
     }

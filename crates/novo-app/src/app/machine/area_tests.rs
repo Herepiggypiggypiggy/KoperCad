@@ -250,7 +250,7 @@ fn tying_a_device_or_a_wire_to_an_option_from_the_drawing() {
         assert_eq!(options::describe_condition(p, dev).as_deref(), Some("Fan"));
         dev
     };
-    assert!(say(&d, "-K9 now appear only with: Fan"));
+    assert!(say(&d, "-K9 now appears only with: Fan"));
     let machine_has_k9 = |d: &Drive| d.app.machine().unwrap().device(device).is_some();
     assert!(!machine_has_k9(&d), "the fan is off");
     d.app.run_command(&ctx, "project.option", Some("fan on"));
@@ -266,7 +266,7 @@ fn tying_a_device_or_a_wire_to_an_option_from_the_drawing() {
         .app
         .messages
         .iter()
-        .filter(|m| m.text.contains("now appear only with"))
+        .filter(|m| m.text.contains("only with"))
         .count();
     d.app.run_command(&ctx, "project.tie", Some("fan"));
     assert!(say(&d, "Nothing is selected, so nothing was tied"));
@@ -274,7 +274,7 @@ fn tying_a_device_or_a_wire_to_an_option_from_the_drawing() {
         .app
         .messages
         .iter()
-        .filter(|m| m.text.contains("now appear only with"))
+        .filter(|m| m.text.contains("only with"))
         .count();
     assert_eq!(tied_before, tied_after, "no page was tied");
     // A choice that is not an option is explained.

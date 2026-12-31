@@ -365,7 +365,7 @@ calculation aid: check maker tables before you rely on a selectivity result.",
 }
 
 fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[LimiterRow]) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         for (tab, label, id) in [
             (Tab::Curves, "Curves", "protection.tab.curves"),
             (Tab::Selectivity, "Selectivity", "protection.tab.selectivity"),
@@ -390,7 +390,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
                     .unit("kA"),
             )
             .on_hover_text(
-                "Saved in the project as supply.short_circuit_ka when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
+                "Saved with the project when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
             );
         state
             .marks
@@ -640,8 +640,9 @@ fn plot(
     ik_a: Option<f64>,
 ) {
     let size = Vec2::new(
-        ui.available_width().max(320.0),
-        ui.available_height().max(300.0),
+        ui.available_width().max(200.0),
+        // A short docked pane: the whole chart with its current axis, not a cut one (B7-291).
+        ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(outer);
@@ -925,7 +926,7 @@ fn selectivity_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study
         None => {
             ui.colored_label(
                 crate::theme::ui_palette().warning,
-                "No fault current at the supply. Type one above or set supply.short_circuit_ka on the project; until then only the curves can be compared.",
+                "No fault current at the supply. Type one above or enter “Short-circuit current Ik (max)” in Check > Electrical inputs; until then only the curves can be compared.",
             );
         }
     }
@@ -1182,9 +1183,9 @@ fn limiter_credit(
                             (model::WITHSTAND_I2T, &row.i2t, 90.0, ""),
                         ] {
                             let id = egui::Id::new(("protection_limiter", row.id, key));
-                            let focused = ui.memory(|m| m.has_focus(id));
+                            let typing = crate::app::inspector::still_typing(ui.ctx(), id);
                             let buffer = buffers.entry((row.id, key)).or_default();
-                            if !focused {
+                            if !typing {
                                 buffer.clone_from(shown);
                             }
                             let response = ui
@@ -1194,7 +1195,13 @@ fn limiter_credit(
                                         .hint_text(hint)
                                         .desired_width(width),
                                 )
-                                .on_hover_text(key);
+                                // The field's name as the Inspector has it, not its key (B7-382).
+                                .on_hover_text(
+                                    crate::app::inspector::DEVICE_INPUTS
+                                        .iter()
+                                        .find(|(k, ..)| *k == key)
+                                        .map_or(key, |(_, label, ..)| *label),
+                                );
                             if response.lost_focus() && buffer.trim() != shown.trim() {
                                 pending.push(Edit::Device(row.id, key, buffer.clone()));
                             }

@@ -1,0 +1,26 @@
+@title EMC check docked beside a lesson: the repair preview's lines fit the pane
+@area Cabinet
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Read the EMC check"
+wait 6
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text "emc check"
+wait 8
+key Enter
+wait 60
+expect "Magnetic field estimate"
+shot 01-emc-pane
+scroll 1100 600 -500
+wait 10
+scroll 1600 800 -500
+wait 15
+click_text "Preview: Route the wire in another duct if one reaches both ends" #1
+wait 30
+expect "This fix makes it worse"
+expect "Apply anyway"
+shot 02-preview

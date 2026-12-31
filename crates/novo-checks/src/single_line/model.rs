@@ -101,6 +101,8 @@ pub enum Kind {
     Sounder,
     Transformer,
     PowerSupply,
+    /// A generic consumer (`iec/loads/...`): a socket group, a hob, a charger.
+    Load,
 }
 
 impl Kind {
@@ -124,6 +126,7 @@ impl Kind {
             Kind::Sounder => "Sounder",
             Kind::Transformer => "Transformer",
             Kind::PowerSupply => "Power supply",
+            Kind::Load => "Load",
         }
     }
 
@@ -162,6 +165,7 @@ impl Kind {
                 | Kind::Sounder
                 | Kind::Transformer
                 | Kind::PowerSupply
+                | Kind::Load
         )
     }
 
@@ -192,6 +196,11 @@ impl Kind {
             Class::OverloadRelay => Kind::OverloadRelay,
             _ => return None,
         })
+    }
+
+    /// What a load symbol is on the diagram: by its class, or a generic consumer by its key.
+    pub(super) fn of_load_symbol(class: Class, key: &str) -> Option<Kind> {
+        Kind::of_load(class).or_else(|| key.contains("/loads/load_").then_some(Kind::Load))
     }
 
     pub(super) fn of_load(class: Class) -> Option<Kind> {

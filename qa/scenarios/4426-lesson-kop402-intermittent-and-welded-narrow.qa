@@ -1,6 +1,7 @@
 @title [narrow window] KOP-402 lesson 3 by real input: press stop on a welded contact, tell the two faults apart and repair on the Defects card (kop402-intermittent-and-welded)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4
@@ -88,14 +89,18 @@ click 1061 72
 wait 8
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
+# Fold Live potentials so the Defects card has room for its field.
+click_text "Live potentials"
+wait 8
+shot 08-field
 click_anchor defects.guess
 wait 6
 text "-K1"
 wait 6
 wait 6
-click_text "Repair this device"
+click_anchor defects.repair_device
 wait 20
 shot 08-repaired
 note step 9 start again: the repair left the plant at rest

@@ -229,7 +229,7 @@ impl Suppliers {
                         "The built-in browser did not open. Your normal browser is used; downloads are picked up from Downloads.".to_owned()
                     },
                 );
-                if let Some(d) = dirs::download_dir() {
+                if let Some(d) = novo_storage::profile::download_dir() {
                     s.watcher = LandingWatcher::new(d, SystemTime::now(), "")
                         .with_kinds(&self.list_accepts(&s.id));
                 }

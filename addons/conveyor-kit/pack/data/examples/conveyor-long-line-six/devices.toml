@@ -21,7 +21,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -31,6 +31,18 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 2.0
 rated_current_a = 6.0
+breaking_capacity_ka = 10.0
+
+[[article]]
+id = "PHOTO-RET-24VDC"
+description = "Photoelectric sensor, retro-reflective, 24 V DC, normally open output (planning article)"
+size = [20.0, 32.0, 12.0]
+loss_w = 0.1
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "ESTOP-22MM-2NC"
@@ -105,7 +117,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [[article]]
 id = "MPCB-0.63-1A"
-description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact"
+description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact, 10 kA planning value"
 size = [45.0, 97.0, 97.0]
 loss_w = 3.4
 generic = true
@@ -115,6 +127,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 1.0
+breaking_capacity_ka = 10.0
 
 [[article]]
 id = "CONT-3P-9A-24VDC"
@@ -262,7 +275,7 @@ power_kw = 0.37
 [[device]]
 tag = "=CNV+FLD-B1"
 description = "Belt 1 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K51"
@@ -272,7 +285,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B2"
 description = "Belt 2 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K52"
@@ -282,7 +295,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B3"
 description = "Belt 3 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K53"
@@ -292,7 +305,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B4"
 description = "Belt 4 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K54"
@@ -302,7 +315,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B5"
 description = "Belt 5 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K55"
@@ -312,7 +325,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B6"
 description = "Belt 6 full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K56"
@@ -323,16 +336,32 @@ article = "RELAY-1CO-24VDC"
 tag = "=CNV+CAB-S0"
 description = "Emergency stop"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-S1"
 description = "Line stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-S2"
 description = "Line start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=CNV+CAB-K8"
+description = "Start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=CNV+CAB-K9"
+description = "Motor protection healthy relay"
+article = "RELAY-1CO-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K10"
@@ -343,6 +372,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=CNV+CAB-H1"
 description = "Line running"
 article = "LAMP-22MM-GN-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-K31"

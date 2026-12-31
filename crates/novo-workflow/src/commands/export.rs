@@ -26,6 +26,26 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "export.svg_page",
+            "Export this page as SVG",
+            "Export",
+            &["picture", "image", "vector", "drawing"],
+            Needs::Page,
+        ),
+        &["export svg"],
+    ),
+    verb(
+        cmd(
+            "export.png_page",
+            "Export this page as PNG",
+            "Export",
+            &["picture", "image", "photo", "bitmap"],
+            Needs::Page,
+        ),
+        &["export png"],
+    ),
+    verb(
+        cmd(
             "export.step",
             "Export the cabinet as STEP",
             "Export",

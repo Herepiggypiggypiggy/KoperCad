@@ -493,7 +493,8 @@ impl NovoApp {
                 options::describe_condition(project, *targets.first()?)
             })
             .unwrap_or_default();
-        self.message(Level::Info, format!("{words} now appear only with: {when}"));
+        let verb = appear(&targets);
+        self.message(Level::Info, format!("{words} now {verb} only with: {when}"));
         self.learn_signal("option_tied");
         true
     }
@@ -511,7 +512,8 @@ impl NovoApp {
             }
             Ok(())
         }) {
-            self.message(Level::Info, format!("{words} always appear"));
+            let verb = appear(&targets);
+            self.message(Level::Info, format!("{words} always {verb}"));
         }
     }
 
@@ -806,6 +808,15 @@ pub(crate) fn difference_words(d: &Difference) -> String {
         (None, Some(r)) => format!("takes away {r}"),
         (None, None) if d.bom_changes.is_empty() => "no page or device changes".to_owned(),
         (None, None) => "the parts list changes".to_owned(),
+    }
+}
+
+/// "page 2 appears", "-K5, 2 wires appear".
+fn appear(targets: &[AnyId]) -> &'static str {
+    if targets.len() == 1 {
+        "appears"
+    } else {
+        "appear"
     }
 }
 

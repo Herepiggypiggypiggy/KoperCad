@@ -15,6 +15,8 @@
 
 use std::collections::BTreeSet;
 
+use novo_symbols::Library;
+
 use novo_core::{
     AnyId, BlockDefinition, BlockDefinitionId, BlockInstanceId, DeviceId, DeviceTag, ModelError,
     PageId, PartId, Point, Project, Record, Result, Tx, Value, Wire, WireId,
@@ -494,13 +496,34 @@ pub fn definition_bounds(definition: &BlockDefinition) -> Bounds {
     if !min_x.is_finite() {
         return Bounds::at_origin(2.0 * SYMBOL_REACH, 2.0 * SYMBOL_REACH);
     }
-    Bounds {
-        min: Point::new(min_x - SYMBOL_REACH, min_y - SYMBOL_REACH),
-        size: (
-            max_x - min_x + 2.0 * SYMBOL_REACH,
-            max_y - min_y + 2.0 * SYMBOL_REACH,
-        ),
+    let mut min = Point::new(min_x - SYMBOL_REACH, min_y - SYMBOL_REACH);
+    let mut max = Point::new(max_x + SYMBOL_REACH, max_y + SYMBOL_REACH);
+    // A body can hang further from its pins than the margin (a motor's circle
+    // below its terminals): the drawn artwork counts too.
+    for point in definition.members.iter().flat_map(artwork) {
+        min = Point::new(min.x.min(point.x), min.y.min(point.y));
+        max = Point::new(max.x.max(point.x), max.y.max(point.y));
     }
+    Bounds {
+        min,
+        size: (max.x - min.x, max.y - min.y),
+    }
+}
+
+/// The corners of what a library symbol draws, where the macro puts it.
+fn artwork(member: &Record) -> Vec<Point> {
+    static LIBRARY: std::sync::OnceLock<Option<Library>> = std::sync::OnceLock::new();
+    let Record::Symbol(s) = member else {
+        return Vec::new();
+    };
+    let library = LIBRARY.get_or_init(|| Library::builtin().ok());
+    let Some(symbol) = library.as_ref().and_then(|l| l.get(&s.symbol.0)) else {
+        return Vec::new();
+    };
+    let ([x0, y0], [x1, y1]) = symbol.bounds();
+    [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]
+        .map(|(x, y)| s.placement.apply(Point::new(x, y)))
+        .to_vec()
 }
 
 /// The title block in the bottom right corner of a sheet, in mm, with its margin.

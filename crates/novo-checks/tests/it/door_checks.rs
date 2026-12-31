@@ -324,3 +324,27 @@ fn too_deep_is_an_error_for_maker_numbers_and_a_warning_for_a_default() {
         );
     }
 }
+
+#[test]
+fn a_button_on_the_plate_behind_a_door_is_reported_unless_its_place_is_stated() {
+    let with_button = |stated: Option<&str>| {
+        let mut project = cabinet(Some(enclosure(300.0)), 300.0);
+        let k1 = project
+            .devices()
+            .find(|d| d.tag.to_string().ends_with("-K1"))
+            .unwrap()
+            .id;
+        project
+            .transact("button", |tx| {
+                tx.set_tag(k1, tag("-S1"))?;
+                if let Some(site) = stated {
+                    tx.set_property(k1, "mounting_site", Some(Value::Text(site.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        of_kind(&check(&project), ProblemKind::OperatorDeviceInCabinet).len()
+    };
+    assert_eq!(with_button(None), 1);
+    assert_eq!(with_button(Some("plate")), 0);
+}

@@ -70,7 +70,8 @@ fn percent_encode(text: &str) -> String {
 /// The per-user folder for models downloaded from TraceParts:
 /// `%LOCALAPPDATA%\KoperCAD\cache\traceparts` on Windows.
 pub fn cache_dir() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|d| d.join("KoperCAD").join("cache").join("traceparts"))
+    novo_storage::profile::data_local_dir()
+        .map(|d| d.join("KoperCAD").join("cache").join("traceparts"))
 }
 
 /// Watches the Downloads folder for a model the user saved from TraceParts.

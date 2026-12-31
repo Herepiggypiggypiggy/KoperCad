@@ -39,6 +39,6 @@ check_layout
 click_text "Write the documents"
 wait 8
 expect "5 feeders in 2 section(s)"
-expect "Sheets: Feeder schedule, Section schedule, Nameplates"
+expect "Sheets: Feeder schedule, Section schedule, Nameplates, Routine test records"
 shot report
 check_layout

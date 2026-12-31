@@ -1,0 +1,33 @@
+@title The rows of every right-click submenu work, also one inside More (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key PageDown
+wait 12
+click_sheet 380 60 right
+wait 10
+click_text "Page"
+wait 10
+shot 01-page
+click_text "Duplicate page"
+wait 20
+shot 02-duplicated
+key ctrl+z
+wait 12
+click_sheet 300 200
+wait 6
+key ctrl+a
+wait 8
+click_device -K1 right
+wait 10
+click_text "More"
+wait 10
+click_text "Wire number"
+wait 10
+shot 03-inside-more
+click_text "Set wire number…"
+wait 12
+expect "Set wire number"
+shot 04-wire-number
+check_layout

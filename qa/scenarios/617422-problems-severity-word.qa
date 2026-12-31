@@ -1,0 +1,25 @@
+@title Problems list: each row says its severity, and F8 takes the warnings before the infos
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 480 200
+wait 6
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+expect "Warning:"
+shot severity-words
+check_layout
+key f8
+wait 20
+shot f8-first
+check_layout

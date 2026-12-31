@@ -11,6 +11,22 @@ pub(super) fn section(ui: &mut egui::Ui, text: &str, first: bool) {
     ui.add_space(4.0);
 }
 
+/// Coloured text that wraps at the edge you can see, also inside a window that scrolls
+/// sideways: there a wide row further down let the line run off the screen (walk build 8).
+pub(super) fn wrapped_line(
+    ui: &mut egui::Ui,
+    color: egui::Color32,
+    text: impl Into<String>,
+) -> egui::Response {
+    let visible = ui.clip_rect().right() - ui.cursor().left() - 12.0;
+    let width = visible.min(ui.available_width()).max(120.0);
+    ui.scope(|ui| {
+        ui.set_max_width(width);
+        ui.add(egui::Label::new(egui::RichText::new(text.into()).color(color)).wrap())
+    })
+    .inner
+}
+
 /// A small, quiet, wrapping line of help.
 pub(super) fn hint(ui: &mut egui::Ui, text: &str) -> egui::Response {
     ui.add(
@@ -99,4 +115,42 @@ pub(super) fn done(ui: &mut egui::Ui) -> bool {
         widgets::primary_button(ui, "Done").clicked()
     })
     .inner
+}
+
+#[cfg(test)]
+mod wrap_tests {
+    use super::wrapped_line;
+    use eframe::egui;
+
+    #[test]
+    fn a_warning_wraps_inside_the_visible_width_of_a_sideways_scrolling_window() {
+        let ctx = egui::Context::default();
+        let (mut line, mut visible) = (egui::Rect::NOTHING, egui::Rect::NOTHING);
+        for _ in 0..3 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(240.0, 400.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::ScrollArea::both().show(ui, |ui| {
+                    visible = ui.clip_rect();
+                    // A row wider than the window, as the name and the number fields are.
+                    ui.allocate_space(egui::vec2(700.0, 10.0));
+                    let colour = ui.visuals().warn_fg_color;
+                    line = wrapped_line(
+                        ui,
+                        colour,
+                        "Limited by: the category of the logic block allows only PL c here",
+                    )
+                    .rect;
+                });
+            });
+            out.textures_delta.clear();
+        }
+        assert!(line.right() <= visible.right(), "{line:?} in {visible:?}");
+        assert!(line.height() > 20.0, "on more than one row: {line:?}");
+    }
 }

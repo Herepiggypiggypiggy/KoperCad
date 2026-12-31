@@ -6,7 +6,7 @@
 # Fails on main, which has no Building kit board wizard.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
 key ctrl+k
 wait 6
 text Distribution board wizard

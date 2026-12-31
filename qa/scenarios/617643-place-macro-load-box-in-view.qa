@@ -1,0 +1,21 @@
+@title Place macro keeps the picked macro's load box and Place button in view
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# B7-403, PC2-290: at 1366 the boxes of the picked macro were below the fold of the pane.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "place macro"
+wait 8
+key Enter
+wait 30
+text "direct-on-line"
+wait 10
+click_text "Motor starter DOL"
+wait 20
+expect "power"
+expect "Keep the macro"
+shot picked
+check_layout

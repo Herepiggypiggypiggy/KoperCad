@@ -1,0 +1,44 @@
+@title A pasted terminal named like 11U takes a free number
+@area Terminals
+@sizes 1366x768
+# Large-project walk PW-A-016: a pasted feeder kept its terminal names, and equal names on a
+# strip are one point, so the new motor was wired onto the old one.
+click_text "New project"
+wait 20
+key q
+wait 6
+text terminal
+wait 6
+key Enter
+wait 6
+click_sheet 80 60
+wait 20
+key Escape
+wait 6
+click_sheet 80 60
+wait 20
+click_text "Rename terminals (find and replace)"
+wait 20
+click 1192 131
+text 1
+wait 4
+click 1192 173
+text 11U
+wait 6
+click_text "Rename 1"
+wait 20
+expect "11U"
+click_sheet 80 60
+wait 10
+key ctrl+c
+wait 6
+key ctrl+v
+wait 10
+click_sheet 120 60
+wait 20
+key Escape
+wait 10
+expect "12U"
+expect "2 terminals"
+shot pasted-terminal-is-12u
+check_layout

@@ -29,7 +29,7 @@ pub fn export_project(project: &Project) -> Workbook {
         baseline: tables.clone(),
         tables,
         meta: Meta {
-            revision: Some(project.revision()),
+            revision: Some(project.edit_count()),
             project: project.info().name.clone(),
         },
         ignored: Vec::new(),

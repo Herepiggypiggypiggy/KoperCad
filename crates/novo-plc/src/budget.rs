@@ -3,14 +3,19 @@
 //! that costs in heat at the supply. All figures are planning estimates (per-channel constants below),
 //! not maker values: a kit's module rows may later replace them with data sheet values.
 //!
-//! Branches follow the cabinets the PLC kit draws: the CPU and card supplies (`+24V.PLC`), the inputs
-//! and analog (`+24V.IN`) and the outputs (`+24V.OUT`).
+//! Branches follow the cabinets the PLC kit draws: each station has its own three, the CPU or
+//! interface module and card supplies (`+24V.PLC`), the inputs and analog (`+24V.IN`) and the
+//! outputs (`+24V.OUT`). One power supply carries all of them. Where there is an unnamed station
+//! (the CPU's own cabinet), a named station is a remote I/O node with an interface module;
+//! where every station is named, each has its own CPU.
 
 use crate::io::IoRow;
 use crate::layout::ChannelType;
 
 /// CPU draw in A (S7-1511 class, the figure the kit's module row reads from a data sheet).
 pub const CPU_A: f64 = 0.7;
+/// Draw of a remote node's interface module in A (planning value).
+pub const INTERFACE_A: f64 = 0.4;
 /// Backplane draw of one card in A (planning value).
 pub const CARD_A: f64 = 0.05;
 /// Standard power supply sizes in A.
@@ -29,9 +34,28 @@ pub fn channel_amps(kind: ChannelType) -> f64 {
     }
 }
 
+/// Field current of one row: an output is judged by what it drives, told by the letter of the
+/// device's tag (IEC 81346): a relay or contactor coil `-K` 30 mA, a lamp `-P` or `-H` 20 mA,
+/// anything else (a valve) the full output figure.
+fn row_amps(row: &IoRow) -> f64 {
+    if row.kind == ChannelType::DigitalOutput
+        && let Some((tag, _)) = row.connected.first()
+    {
+        let device = tag.rsplit('-').next().unwrap_or("");
+        match device.chars().next() {
+            Some('K') => return 0.03,
+            Some('P' | 'H') => return 0.02,
+            _ => {}
+        }
+    }
+    channel_amps(row.kind)
+}
+
 /// One branch of the budget.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Branch {
+    /// The station the branch feeds; empty for the unnamed one.
+    pub station: String,
     pub name: &'static str,
     pub what: &'static str,
     /// Estimated load with the margin, A.
@@ -64,40 +88,51 @@ pub fn budget(rows: &[IoRow], margin_percent: f64) -> Budget {
     let mut cards: Vec<_> = rows.iter().map(|r| r.card).collect();
     cards.sort_unstable();
     cards.dedup();
-    let (mut inputs, mut outputs) = (0.0, 0.0);
-    let (mut drawn, mut spare) = (0, 0);
-    for r in rows {
-        if r.spare {
-            spare += 1;
-            continue;
-        }
-        drawn += 1;
-        let a = channel_amps(r.kind);
-        if matches!(
-            r.kind,
-            ChannelType::DigitalOutput | ChannelType::RelayOutput
-        ) {
-            outputs += a;
+    let drawn = rows.iter().filter(|r| !r.spare).count();
+    let spare = rows.len() - drawn;
+    let has_cabinet = stations.first() == Some(&"");
+    let mut branches = Vec::new();
+    let mut raw = 0.0;
+    for &station in &stations {
+        let mine = || rows.iter().filter(move |r| r.station == station);
+        let mut own: Vec<_> = mine().map(|r| r.card).collect();
+        own.sort_unstable();
+        own.dedup();
+        let head = if has_cabinet && !station.is_empty() {
+            INTERFACE_A
         } else {
-            inputs += a;
-        }
+            CPU_A
+        };
+        let supply = head + own.len() as f64 * CARD_A;
+        let sum = |out: bool| -> f64 {
+            mine()
+                .filter(|r| !r.spare)
+                .filter(|r| {
+                    matches!(
+                        r.kind,
+                        ChannelType::DigitalOutput | ChannelType::RelayOutput
+                    ) == out
+                })
+                .map(row_amps)
+                .sum()
+        };
+        let (inputs, outputs) = (sum(false), sum(true));
+        raw += supply + inputs + outputs;
+        let make = |name, what, a: f64| {
+            let load = round(a);
+            Branch {
+                station: station.to_owned(),
+                name,
+                what,
+                load_a: load,
+                breaker_a: BREAKER_SIZES.into_iter().find(|b| f64::from(*b) >= load),
+            }
+        };
+        branches.push(make("+24V.PLC", "CPU and card supplies", supply));
+        branches.push(make("+24V.IN", "inputs and analog", inputs));
+        branches.push(make("+24V.OUT", "outputs", outputs));
     }
-    let cpu = stations.len() as f64 * CPU_A + cards.len() as f64 * CARD_A;
-    let make = |name, what, a: f64| {
-        let load = round(a);
-        Branch {
-            name,
-            what,
-            load_a: load,
-            breaker_a: BREAKER_SIZES.into_iter().find(|b| f64::from(*b) >= load),
-        }
-    };
-    let branches = vec![
-        make("+24V.PLC", "CPU and card supplies", cpu),
-        make("+24V.IN", "inputs and analog", inputs),
-        make("+24V.OUT", "outputs", outputs),
-    ];
-    let total_a = round(cpu + inputs + outputs);
+    let total_a = round(raw);
     Budget {
         stations: stations.len(),
         cards: cards.len(),
@@ -127,7 +162,16 @@ impl Budget {
             self.drawn_channels,
             self.spare_channels
         )];
+        let mut station = None;
         for b in &self.branches {
+            if self.stations > 1 && station != Some(&b.station) {
+                station = Some(&b.station);
+                out.push(if b.station.is_empty() {
+                    "Cabinet of the CPU:".to_owned()
+                } else {
+                    format!("Station {}:", b.station)
+                });
+            }
             out.push(match b.breaker_a {
                 Some(a) => format!("  {} ({}): about {:.2} A, breaker {a} A", b.name, b.what, b.load_a),
                 None => format!(
@@ -148,7 +192,7 @@ impl Budget {
             ),
         });
         out.push(
-            "Per-channel currents are planning values (inputs 10 mA, outputs 130 mA, transmitters 25 mA, CPU 0.7 A, cards 50 mA). Replace them with the data sheet values of your modules."
+            "Per-channel currents are planning values (inputs 10 mA, valve outputs 130 mA, relay coils 30 mA, lamps 20 mA, transmitters 25 mA, CPU 0.7 A, interface module 0.4 A, cards 50 mA). Replace them with the data sheet values of your modules."
                 .into(),
         );
         out.join("\n")
@@ -218,6 +262,27 @@ mod tests {
         let b = budget(&rows, 25.0);
         assert_eq!(b.branches[2].breaker_a, None);
         assert!(b.report().contains("split it"));
+    }
+
+    #[test]
+    fn a_remote_node_has_its_own_branches_and_an_interface_module() {
+        let mut rows = vec![row(1, ChannelType::DigitalOutput, false)];
+        for card in [2, 3] {
+            for _ in 0..40 {
+                let mut r = row(card, ChannelType::DigitalOutput, false);
+                r.station = "Infeed".into();
+                r.connected = vec![("=PLC+RIO1-K1:A1".into(), DeviceId::from(9).into())];
+                rows.push(r);
+            }
+        }
+        let b = budget(&rows, 25.0);
+        assert_eq!(b.branches.len(), 6);
+        // the node: interface 0.4 + 2 cards 0.1 = 0.5 A, x 1.25 = 0.63 A
+        assert_eq!(b.branches[3].load_a, 0.63);
+        // 80 relay coils x 0.03 = 2.4 A, x 1.25 = 3 A: a 4 A breaker, not a 10 A problem
+        assert_eq!(b.branches[5].load_a, 3.0);
+        assert_eq!(b.branches[5].breaker_a, Some(4));
+        assert!(b.report().contains("Station Infeed:"));
     }
 
     #[test]

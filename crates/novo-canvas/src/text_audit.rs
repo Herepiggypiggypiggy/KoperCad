@@ -29,7 +29,7 @@ pub const TIGHT: f32 = 0.5;
 
 /// Layer names the scene's model adapter uses.
 const WIRES: &str = "Wires";
-const FRAME: &str = "Frame";
+pub(crate) const FRAME: &str = "Frame";
 const UNDERLAY: &str = "Underlay";
 
 /// One label in a conflict: where it lives and what it says.

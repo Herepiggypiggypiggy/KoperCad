@@ -1,0 +1,34 @@
+@title Another project opens without the changes of the last one
+@area Learn
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "issue revision"
+wait 8
+key Enter
+wait 15
+click_text "No description"
+wait 4
+click_text "Issue A" Button
+wait 15
+key ctrl+k
+wait 6
+text show changes since
+wait 8
+key Enter
+wait 15
+expect "Changes"
+shot 02-changes-on
+key ctrl+k
+wait 4
+text a motor starter
+wait 6
+key Enter
+wait 15
+click_text "Don't save"
+wait 60
+expect_not "removed"
+shot 04-lesson
+check_layout

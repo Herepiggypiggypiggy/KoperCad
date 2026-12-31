@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-see-incoming-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 who-protects
 expect "Who clears the first earth fault?"
 shot 03-who-protects-card
@@ -31,7 +33,6 @@ wait 8
 wait 12
 shot 03-who-protects-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 open-inputs
@@ -46,6 +47,8 @@ wait 6
 wait 12
 shot 04-open-inputs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 state-system
 expect "State the earthing system"
 shot 05-state-system-card
@@ -56,13 +59,14 @@ wait 10
 wait 12
 shot 05-state-system-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 control-method
 expect "The control circuit has its own version"
 shot 06-control-method-card
 wait 12
 shot 06-control-method-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 tt-puzzle
@@ -85,19 +89,79 @@ shot 08-it-first-fault-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 second-fault
-expect "The second fault in IT"
-shot 09-second-fault-card
+note step 9 state-it
+expect "Now try IT on this station"
+shot 09-state-it-card
+click_anchor electrical.earthing
+wait 8
+click_text "IT" Button
+wait 10
 wait 12
-shot 09-second-fault-after
+shot 09-state-it-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 where-we-stand
-expect "What KoperCAD does today"
-shot 10-where-we-stand-card
+note step 10 it-values
+expect "A poor electrode and 70 mA"
+shot 10-it-values-card
+click_anchor electrical.earth_electrode_ohm
+wait 8
+key ctrl+a
+text "1000"
+wait 4
+key Enter
+wait 8
+click_anchor electrical.it_first_fault_ma
+wait 8
+key ctrl+a
+text "70"
+wait 4
+key Enter
+wait 8
 wait 12
-shot 10-where-we-stand-after
+shot 10-it-values-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 it-flag
+expect "The program flags the first fault"
+shot 11-it-flag-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 11-it-flag-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 second-fault
+expect "The second fault in IT"
+shot 12-second-fault-card
+wait 12
+shot 12-second-fault-after
+check_layout
+try click_text "Next"
+wait 12
+note step 13 restore
+expect "Back to TN-S"
+shot 13-restore-card
+click_anchor electrical.earthing
+wait 8
+click_text "TN-S"
+wait 10
+wait 12
+shot 13-restore-after
+check_layout
+try click_text "Next"
+wait 12
+note step 14 where-we-stand
+expect "What KoperCAD does today"
+shot 14-where-we-stand-card
+wait 12
+shot 14-where-we-stand-after
 check_layout
 try click_text "Next"
 wait 12

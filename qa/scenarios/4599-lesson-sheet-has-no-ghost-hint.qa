@@ -1,0 +1,13 @@
+@title The empty-sheet hint stays off a lesson's sheet
+@area Learning
+# FW-28: the lesson card says what to do; the centred hint crossed the highlight box.
+key ctrl+k
+wait 4
+text "First wires: drag, corners and lines"
+wait 6
+key Enter
+wait 40
+expect "Parts apart, wires to draw"
+expect_not "Or press Ctrl+K and type: motor starter"
+shot first-wires-opened
+check_layout

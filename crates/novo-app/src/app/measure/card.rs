@@ -39,7 +39,8 @@ impl NovoApp {
             [0, 1].map(|i| m.probes[i].as_ref().map(|p| p.name.clone()));
         let reading = m.reading.clone();
         let rotation = m.rotation.clone();
-        let history: Vec<String> = m.history().take(6).map(str::to_owned).collect();
+        let live_warning = m.live_warning.clone();
+        let history: Vec<String> = m.history().map(str::to_owned).collect();
         let two = m.needs() == 2;
         let mut actions = Vec::new();
         let mut anchors: Vec<(&'static str, egui::Response, &'static str)> = Vec::new();
@@ -51,7 +52,7 @@ impl NovoApp {
             .scrolls()
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    if ui.small_button("✕ Close").clicked() {
+                    if ui.small_button("× Close").clicked() {
                         actions.push(Action::Close);
                     }
                     ui.weak("Multimeter on the live circuit");
@@ -66,6 +67,11 @@ impl NovoApp {
                     }
                 });
                 ui.separator();
+                if let Some(warning) = &live_warning {
+                    let colour = ui.visuals().error_fg_color;
+                    let text = egui::RichText::new(warning).strong().color(colour);
+                    ui.add(egui::Label::new(text).wrap());
+                }
                 if let Some(line) = &rotation {
                     // First, so that a short card still shows it.
                     ui.add(egui::Label::new(egui::RichText::new(line).strong()).wrap());
@@ -104,16 +110,19 @@ impl NovoApp {
                         .wrap(),
                     );
                 }
+                ui.separator();
+                if ui.small_button("Clear leads").clicked() {
+                    actions.push(Action::Clear);
+                }
+                // Every reading stays in reach for the report: a fault's readings are
+                // older than the ones that prove the repair (PC2-358). The card
+                // scrolls, so the list comes last and the button above it.
                 if !history.is_empty() {
                     ui.separator();
                     ui.label(egui::RichText::new("Readings").strong());
                     for line in &history {
                         ui.add(egui::Label::new(egui::RichText::new(line).weak().small()).wrap());
                     }
-                }
-                ui.separator();
-                if ui.small_button("Clear leads").clicked() {
-                    actions.push(Action::Clear);
                 }
             });
         if let Some(r) = shown {

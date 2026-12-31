@@ -1,0 +1,20 @@
+@title Crane kit example: the cabinet plate holds no emergency stop and no limit switches
+@area Examples
+@sizes 1366x768
+# PW-B-112: the cabinet emergency stop (-S0, on the door) and the hoist limit switches (-S11, -S12, at the hoist) were
+# placed on the DIN rails of the plate. Fails on main, where the plate lists them.
+fresh
+wait 10
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane cabinet
+wait 8
+key Enter
+wait 40
+expect "Supply, main contactor and 48 V"
+click_text "Cabinet"
+wait 15
+expect "In the field"
+shot cabinet-plate
+check_layout

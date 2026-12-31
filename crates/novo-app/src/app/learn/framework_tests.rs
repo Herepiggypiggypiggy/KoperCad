@@ -93,6 +93,37 @@ fn an_old_refusal_leaves_when_the_next_lesson_starts() {
     assert!(!shown, "the old refusal is still on screen");
 }
 
+/// B7-18: the refusal was about the project it was made in.
+#[test]
+fn an_old_refusal_does_not_follow_into_another_project() {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    let shown = |d: &Drive| {
+        d.app
+            .messages()
+            .iter()
+            .any(|m| !m.dismissed && m.text.contains("Could not rename"))
+    };
+    let other = dir.path().join("other.kopercad");
+    d.app.new_project();
+    assert!(d.app.save_to(&other));
+    d.app.new_project();
+    d.frame();
+    for open_another in [true, false] {
+        d.app
+            .message(crate::app::Level::Error, "Could not rename: already used");
+        assert!(shown(&d));
+        if open_another {
+            d.app.open_path(&other);
+        } else {
+            d.app.new_project();
+        }
+        d.app.answer_save_changes(&ctx, Some(false));
+        d.frame();
+        assert!(!shown(&d), "open_another: {open_another}");
+    }
+}
+
 #[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();
@@ -1160,6 +1191,31 @@ fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     assert!(d.app.learn.chip("terminals").is_none(), "the card is on it");
 }
 
+/// FW-59: a chip for another lesson would offer to leave the one being done.
+#[test]
+fn no_panel_chip_shows_while_any_lesson_runs() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let topic = "project = \"@blank\"\ntopics = [\"terminals\"]";
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("project = \"@blank\"", topic),
+    );
+    files.insert(
+        "other/lesson.toml".into(),
+        LESSON.replace("id = \"tiny\"", "id = \"other\""),
+    );
+    d.app.learn.use_files(files);
+    assert!(d.app.learn.chip("terminals").is_some(), "no lesson runs");
+    d.app.start_lesson("other");
+    d.frame();
+    assert_eq!(d.app.learn.running(), Some("other"));
+    assert!(
+        d.app.learn.chip("terminals").is_none(),
+        "another lesson runs"
+    );
+}
+
 #[test]
 fn reset_progress_waits_for_the_second_click() {
     let (_dir, mut d) = drive();
@@ -1203,6 +1259,9 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
+    // The last step was behind the person, so the lesson is done and recorded (B7-494).
+    let progress = d.app.learn.progress().of("placing-parts").unwrap();
+    assert!(progress.completed.is_some(), "{progress:?}");
     assert!(d.app.learn.run.is_some(), "the lesson stays open");
     let name = d.doc().project().info().name.clone();
     assert!(name.starts_with("Finished:"), "{name}");
@@ -1357,6 +1416,49 @@ fn page_down_changes_the_page_with_the_pointer_on_the_lesson_card() {
         Some(first),
         "Page Down is taken with the pointer on the card"
     );
+}
+
+/// The Delete key goes straight to the editor, which a lesson did not hear: "select it and press
+/// Delete" never ticked.
+#[test]
+fn the_delete_key_on_the_drawing_ticks_a_delete_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut lesson = files();
+    lesson.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("command = \"view.fit\"", "command = \"edit.delete\""),
+    );
+    d.app.learn.use_files(lesson);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("tiny");
+    let size = eframe::egui::vec2(1366.0, 768.0);
+    d.frame_sized(size, Vec::new());
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame_sized(size, Vec::new());
+    d.place("mcb3", 60.0, 60.0);
+    for _ in 0..3 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert_eq!(step(&d), "fit");
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "edit.select_all", None);
+    let over = eframe::egui::Event::PointerMoved(eframe::egui::pos2(500.0, 400.0));
+    d.frame_sized(size, vec![over]);
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::Delete,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    d.frame_sized(size, vec![key(true), key(false)]);
+    for _ in 0..2 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert_eq!(d.doc().project().symbols().count(), 0, "deleted");
+    assert_eq!(step(&d), "pause", "the delete ticked the step");
 }
 
 #[test]
@@ -1569,6 +1671,13 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(!d.app.learn.helped);
     for _ in 0..6 {
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         for _ in 0..3 {
             d.frame();
         }
@@ -1581,6 +1690,69 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(card.helped, "the card knows the repair was shown");
     assert!(card.explain.contains("holding contact"), "{}", card.explain);
     assert_eq!(card.next_lessons.len(), 1, "a next challenge is offered");
+}
+
+#[test]
+fn a_lesson_already_done_is_not_offered_as_next() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    let finish = |d: &mut Drive, id: &str| {
+        d.app.start_lesson(id);
+        d.frame();
+        let ctx = d.ctx.clone();
+        for _ in 0..40 {
+            d.app.learn_skip(&ctx);
+            for _ in 0..3 {
+                d.frame();
+            }
+            if d.app.card().is_some_and(|c| c.finished) {
+                return;
+            }
+        }
+        panic!("{id} did not end");
+    };
+    finish(&mut d, "motor-wont-hold");
+    let next = d.app.card().unwrap().next_lessons[0].0.clone();
+    finish(&mut d, &next);
+    finish(&mut d, "motor-wont-hold");
+    let offered = d.app.card().unwrap().next_lessons;
+    assert!(offered.iter().all(|(id, _)| *id != next), "{offered:?}");
+}
+
+#[test]
+fn the_done_card_offers_no_draft_lesson() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("alu-305-io-list-spares");
+    d.frame();
+    let ctx = d.ctx.clone();
+    for _ in 0..40 {
+        if d.app.card().is_some_and(|c| c.finished) {
+            break;
+        }
+        d.app.learn_skip(&ctx);
+        for _ in 0..3 {
+            d.frame();
+        }
+    }
+    let card = d.app.card().unwrap();
+    assert!(card.finished, "the lesson ran to its end");
+    for (id, _) in &card.next_lessons {
+        assert!(
+            d.app
+                .learn
+                .catalog
+                .visible(false)
+                .any(|e| &e.lesson.id == id),
+            "{id} is a draft, the picker does not list it"
+        );
+    }
 }
 
 #[test]
@@ -2001,8 +2173,28 @@ fn the_last_lesson_of_a_course_says_so() {
             (ids.len() > 1).then_some(ids)
         });
     let ids = course.expect("a shipped course has two lessons");
-    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    let mut lv = lv;
+    let last = ids.last().unwrap();
+    // Nothing of the course is done yet: its last lesson does not finish it (B7-492).
+    assert!(lv.d.app.learn_course_end(last).0.is_none());
+    assert_eq!(
+        lv.d.app.learn_next_in_course(&ids[0]).as_ref(),
+        Some(&ids[1])
+    );
+    for id in &ids {
+        let version = lv.d.app.learn.catalog.get(id).unwrap().lesson.version;
+        lv.d.app.learn.progress.lessons.insert(
+            id.clone(),
+            novo_learn::progress::LessonProgress {
+                version,
+                completed: Some("2026-01-01".into()),
+                ..Default::default()
+            },
+        );
+    }
+    assert!(lv.d.app.learn_course_end(last).0.is_some());
     assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+    assert_eq!(lv.d.app.learn_next_in_course(&ids[0]), None);
 }
 
 /// B5-42: a skipped step can be reached again from the Done card.
@@ -2095,6 +2287,84 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     assert_eq!(d.doc().project().symbols().count(), 0);
 }
 
+/// A finished lesson restarted and left part way comes back at its step with the drawing.
+#[test]
+fn a_finished_lesson_left_after_restart_resumes_with_the_drawing() {
+    let (dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_restart_pressed();
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame();
+    d.place("mcb3", 60.0, 60.0);
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    let drawn = d.doc().project().symbols().count();
+    assert!(drawn > 0);
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert_eq!(entry.lesson.id, "tiny");
+    assert_eq!(d.app.learn.offer_word(&entry), "Continue");
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert_eq!(d.doc().project().symbols().count(), drawn, "the drawing");
+}
+
+/// "Do again" on a finished lesson that was stepped back starts over, in a fresh copy.
+#[test]
+fn a_finished_lesson_stepped_back_starts_over() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Back);
+    d.frame();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert!(!d.app.learn.progress().part_way(&entry.lesson));
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "hello");
+}
+
+/// A course an add-on brings stands in no level: its finished lesson leads to the course page.
+#[test]
+fn an_add_on_course_has_its_own_overview() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let lesson = LESSON.replace(
+        "track = \"basics\"",
+        "track = \"basics\"\npaths = [{ id = \"kit\", order = 1 }]",
+    );
+    files.insert("tiny/lesson.toml".into(), lesson);
+    files.insert(
+        "paths/kit.toml".into(),
+        "id = \"kit\"\norder = 1\ntitle = \"Kit course\"\nsummary = \"From a kit.\"\n".into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_overview();
+    d.frame();
+    assert_eq!(d.app.learn.only_path.as_deref(), Some("kit"));
+    assert!(d.app.learn.window);
+}
+
 /// The lists stay sorted, so that two pull requests adding entries touch different lines.
 #[test]
 fn anchor_signal_and_label_lists_are_sorted() {
@@ -2114,5 +2384,213 @@ fn anchor_signal_and_label_lists_are_sorted() {
                 pair[0]
             );
         }
+    }
+}
+
+/// "Do it for me" leaves the app as the learner would: the steps that put a
+/// part on the pointer still have it there, and the next click places it.
+#[test]
+fn do_it_for_me_leaves_the_part_on_the_pointer() {
+    for (lesson, step) in [
+        ("first-parts", "name-breaker"),
+        ("first-supply", "feed-by-name"),
+        ("interruption-points", "pick-second"),
+        ("placing-parts", "type-mcb"),
+        ("potentials", "feed-from-wheel"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(lesson);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        let open = |d: &Drive| {
+            d.app
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .map(|s| s.id.clone())
+                .unwrap_or_default()
+        };
+        for _ in 0..12 {
+            if open(&d) == step {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+        }
+        assert_eq!(open(&d), step, "{lesson}");
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+        let armed = d
+            .app
+            .canvas
+            .schematic()
+            .is_some_and(|view| matches!(view.editor.tool(), novo_editor::Tool::Place(_)));
+        assert!(armed, "{lesson}: nothing on the pointer after step {step}");
+        let before = d.doc().project().symbols().count();
+        d.click(novo_core::Point::new(300.0, 200.0));
+        d.frame();
+        assert_eq!(
+            d.doc().project().symbols().count(),
+            before + 1,
+            "{lesson}: the next click places the part"
+        );
+    }
+}
+
+#[test]
+fn every_key_in_a_lesson_names_a_command() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let keymap = novo_workflow::keymap::Keymap::workflow();
+    let mut unknown = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let Ok(text) = std::fs::read_to_string(entry.path().join("lesson.toml")) else {
+            continue;
+        };
+        // Comment lines may write the markup without an id.
+        let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with('#')).collect();
+        for part in lines.join("\n").split("{key:").skip(1) {
+            let id = part.split('}').next().unwrap_or_default();
+            if keymap.shortcut_text(id).is_none()
+                && !novo_workflow::commands::COMMANDS.iter().any(|c| c.id == id)
+            {
+                unknown.push(format!("{}: {id}", entry.file_name().to_string_lossy()));
+            }
+        }
+    }
+    assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
+}
+
+/// "Do it for me" on a step whose solve starts with Escape does the rest of the step (it used to
+/// stop at the key and only skip the step).
+#[test]
+fn do_it_for_me_does_a_step_that_starts_with_escape() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.start_lesson("calc-load-from-power");
+    d.frame();
+    while d
+        .app
+        .learn
+        .run
+        .as_ref()
+        .and_then(|r| r.step())
+        .is_some_and(|s| s.id != "bigger")
+    {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    let loads: Vec<_> = project
+        .wires()
+        .filter_map(|w| w.properties.get("load_current_a"))
+        .collect();
+    assert_eq!(loads, [&novo_core::Value::Float(8.5)]);
+}
+
+/// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",
+/// "het menu Check").
+fn menus_named(line: &str) -> Vec<&'static str> {
+    novo_workflow::menus::MENUS
+        .into_iter()
+        .filter(|m| {
+            [
+                format!("{{ui:menu.{m}}}"),
+                format!("{m} menu"),
+                format!("menu {m}"),
+            ]
+            .iter()
+            .any(|p| line.contains(p.as_str()))
+        })
+        .collect()
+}
+
+/// The commands one line names with a `{ui:cmd.Y}` token.
+fn commands_named(line: &str) -> Vec<&str> {
+    line.split("{ui:cmd.")
+        .skip(1)
+        .filter_map(|p| p.split('}').next())
+        .collect()
+}
+
+/// Whether a learner who opens `menu` finds `id` there, or finds the centre the line names.
+fn menu_leads_to(menu: &str, id: &str, line: &str) -> bool {
+    use novo_workflow::{centres::Centre, commands, menus};
+    let holds = |id: &str| commands::get(id).and_then(menus::place).map(|p| p.menu) == Some(menu);
+    holds(id)
+        || Centre::of(id).is_some_and(|c| {
+            // The centre is named by its title or by the command that opens it.
+            holds(c.opener())
+                && (line.contains(c.title())
+                    || line.contains(&format!("{{ui:cmd.{}}}", c.opener())))
+        })
+}
+
+/// A How line or hint that says "open this menu and choose that" must be true: commands move
+/// to centres, rails and drawers, and the lesson text does not follow by itself.
+#[test]
+fn lessons_name_only_menus_that_hold_the_command() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let mut wrong = Vec::new();
+    for entry in &d.app.learn.catalog.entries {
+        for step in &entry.lesson.steps {
+            let lines = [&step.how, &step.how_nl, &step.hints, &step.hints_nl];
+            for line in lines.into_iter().flatten() {
+                let named = menus_named(line);
+                if named.is_empty() {
+                    continue;
+                }
+                for id in commands_named(line) {
+                    if !named.iter().any(|menu| menu_leads_to(menu, id, line)) {
+                        wrong.push(format!(
+                            "{}/{}: the {} menu does not hold {id}",
+                            entry.lesson.id,
+                            step.id,
+                            named.join(" or ")
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    wrong.sort();
+    wrong.dedup();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A control a step points at is off screen while its window is closed; the ring then goes to
+/// what opens it.
+#[test]
+fn every_control_the_macro_products_lesson_points_at_is_ringed_on_a_closed_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("kop409-macros-as-products");
+    d.frame();
+    d.frame();
+    let entry = d.app.learn.catalog.get("kop409-macros-as-products");
+    let ids: Vec<String> = entry
+        .expect("shipped")
+        .lesson
+        .steps
+        .iter()
+        .filter_map(|s| s.point.as_ref()?.ui.as_ref())
+        .flat_map(|u| u.ids().into_iter().map(str::to_owned))
+        .collect();
+    assert!(ids.iter().any(|id| id == "macros.editor_list"));
+    for id in ids {
+        assert!(
+            d.app.learn_anchor(&id).is_some(),
+            "{id} has nothing to ring"
+        );
     }
 }

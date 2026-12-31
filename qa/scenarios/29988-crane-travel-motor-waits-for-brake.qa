@@ -1,0 +1,29 @@
+@title Crane project: in plain Live the travel motors stand while their brake is shut, and the control transformer is no coil
+@area Sim
+@sizes 1366x768 1920x1080
+# Kit walk PW-B-099 and PW-B-100: the converter motors turned on mains alone with the brake shut, and
+# the status line said the control transformer "pulled in".
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+key Return
+wait 12
+click_text "Create and size"
+wait 40
+key shift+l
+wait 40
+click_text "Go to page 2"
+wait 30
+click_text "Hold to press"
+wait 30
+shot 01-main-contactor
+expect_not "T1 pulled in"
+key PageDown
+wait 40
+shot 02-bridge-travel
+expect "M1 stands, its brake is shut"
+expect_not "M1 runs"

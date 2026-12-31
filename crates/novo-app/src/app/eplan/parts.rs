@@ -389,7 +389,7 @@ impl NovoApp {
             Err(e) => self.parts_job_failed(
                 "eplan",
                 novo_flags::Severity::Red,
-                "EPLAN parts not read",
+                "CAD parts export not read",
                 format!("Could not start reading {file}: {e}. Close other programs and try again."),
             ),
         }
@@ -414,7 +414,7 @@ impl NovoApp {
             Err(e) => self.parts_job_failed(
                 "eplan",
                 novo_flags::Severity::Red,
-                "EPLAN parts not read",
+                "CAD parts export not read",
                 e,
             ),
         }
@@ -449,7 +449,7 @@ impl NovoApp {
                 self.parts_job_failed(
                     "eplan",
                     novo_flags::Severity::Red,
-                    "EPLAN parts not read",
+                    "CAD parts export not read",
                     e,
                 );
                 false

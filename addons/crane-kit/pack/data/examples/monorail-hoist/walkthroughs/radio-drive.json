@@ -142,13 +142,97 @@
     {
       "t": 7.8,
       "do": "operate",
+      "device": "-S11",
+      "operated": true,
+      "note": "upper end limit reached while hoist up is still commanded"
+    },
+    {
+      "t": 8.5,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      },
+      "note": "the upper limit stops hoisting up"
+    },
+    {
+      "t": 9.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K16",
+        "on": false
+      },
+      "note": "the brake closes at the limit"
+    },
+    {
+      "t": 9.5,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "3",
+      "operated": true,
+      "note": "hoist down, slow step: still possible past the upper limit"
+    },
+    {
+      "t": 10.3,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K12",
+        "on": true
+      },
+      "note": "hoist down pulls in"
+    },
+    {
+      "t": 10.8,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "3",
+      "operated": false
+    },
+    {
+      "t": 11.3,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "1",
+      "operated": false
+    },
+    {
+      "t": 11.8,
+      "do": "operate",
+      "device": "-S11",
+      "operated": false,
+      "note": "upper limit free again"
+    },
+    {
+      "t": 12.3,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "1",
+      "operated": true,
+      "note": "hoist up, slow step again"
+    },
+    {
+      "t": 13.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": true
+      },
+      "note": "hoist up pulls in again"
+    },
+    {
+      "t": 13.5,
+      "do": "operate",
       "device": "-A1",
       "pin": "2",
       "operated": true,
       "note": "hoist up, fast step"
     },
     {
-      "t": 8.6,
+      "t": 14.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -158,7 +242,7 @@
       "note": "fast speed: few poles"
     },
     {
-      "t": 9.1,
+      "t": 14.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -167,7 +251,7 @@
       }
     },
     {
-      "t": 9.6,
+      "t": 15.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -177,21 +261,21 @@
       "note": "star point of the fast speed"
     },
     {
-      "t": 10.1,
+      "t": 15.8,
       "do": "operate",
       "device": "-A1",
       "pin": "2",
       "operated": false
     },
     {
-      "t": 10.6,
+      "t": 16.3,
       "do": "operate",
       "device": "-A1",
       "pin": "1",
       "operated": false
     },
     {
-      "t": 11.4,
+      "t": 17.1,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -200,7 +284,7 @@
       }
     },
     {
-      "t": 11.9,
+      "t": 17.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -210,7 +294,7 @@
       "note": "brake closes"
     },
     {
-      "t": 12.2,
+      "t": 17.9,
       "do": "expect",
       "check": {
         "what": "motor",
@@ -219,7 +303,7 @@
       }
     },
     {
-      "t": 12.7,
+      "t": 18.4,
       "do": "operate",
       "device": "-A1",
       "pin": "3",
@@ -227,7 +311,7 @@
       "note": "hoist down, slow step"
     },
     {
-      "t": 13.5,
+      "t": 19.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -236,7 +320,7 @@
       }
     },
     {
-      "t": 14.0,
+      "t": 19.7,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -246,14 +330,14 @@
       "note": "hoist up stays out (interlock)"
     },
     {
-      "t": 14.5,
+      "t": 20.2,
       "do": "operate",
       "device": "-A1",
       "pin": "3",
       "operated": false
     },
     {
-      "t": 15.3,
+      "t": 21.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -262,7 +346,7 @@
       }
     },
     {
-      "t": 15.8,
+      "t": 21.5,
       "do": "operate",
       "device": "-A2",
       "pin": "1",
@@ -270,7 +354,7 @@
       "note": "trolley forward, slow step"
     },
     {
-      "t": 16.6,
+      "t": 22.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -279,7 +363,7 @@
       }
     },
     {
-      "t": 17.1,
+      "t": 22.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -288,7 +372,7 @@
       }
     },
     {
-      "t": 17.6,
+      "t": 23.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -298,7 +382,7 @@
       "note": "drive line contactor"
     },
     {
-      "t": 18.1,
+      "t": 23.8,
       "do": "operate",
       "device": "-A2",
       "pin": "2",
@@ -306,7 +390,7 @@
       "note": "trolley forward, fast step"
     },
     {
-      "t": 18.9,
+      "t": 24.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -316,21 +400,21 @@
       "note": "drive fast-speed command relay"
     },
     {
-      "t": 19.4,
+      "t": 25.1,
       "do": "operate",
       "device": "-A2",
       "pin": "2",
       "operated": false
     },
     {
-      "t": 19.9,
+      "t": 25.6,
       "do": "operate",
       "device": "-A2",
       "pin": "1",
       "operated": false
     },
     {
-      "t": 20.7,
+      "t": 26.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -339,7 +423,7 @@
       }
     },
     {
-      "t": 21.2,
+      "t": 26.9,
       "do": "operate",
       "device": "-A2",
       "pin": "3",
@@ -347,7 +431,7 @@
       "note": "trolley back, slow step"
     },
     {
-      "t": 22.0,
+      "t": 27.7,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -356,7 +440,7 @@
       }
     },
     {
-      "t": 22.5,
+      "t": 28.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -366,14 +450,14 @@
       "note": "forward stays out (interlock)"
     },
     {
-      "t": 23.0,
+      "t": 28.7,
       "do": "operate",
       "device": "-A2",
       "pin": "3",
       "operated": false
     },
     {
-      "t": 23.5,
+      "t": 29.2,
       "do": "operate",
       "device": "-A1",
       "pin": "1",
@@ -381,7 +465,7 @@
       "note": "hoist up again"
     },
     {
-      "t": 24.3,
+      "t": 30.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -390,7 +474,7 @@
       }
     },
     {
-      "t": 24.8,
+      "t": 30.5,
       "do": "operate",
       "device": "-A1",
       "pin": "E1",
@@ -398,7 +482,7 @@
       "note": "emergency-stop chain opens"
     },
     {
-      "t": 25.6,
+      "t": 31.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -407,7 +491,7 @@
       }
     },
     {
-      "t": 26.1,
+      "t": 31.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -417,14 +501,14 @@
       "note": "every motion drops with the main contactor"
     },
     {
-      "t": 26.6,
+      "t": 32.3,
       "do": "operate",
       "device": "-A1",
       "pin": "1",
       "operated": false
     },
     {
-      "t": 27.1,
+      "t": 32.8,
       "do": "operate",
       "device": "-A1",
       "pin": "E1",
@@ -432,7 +516,7 @@
       "note": "emergency-stop chain closed again"
     },
     {
-      "t": 29.1,
+      "t": 34.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -442,7 +526,7 @@
       "note": "phases healthy: main contactor in"
     },
     {
-      "t": 29.1,
+      "t": 34.8,
       "do": "expect",
       "check": {
         "what": "lamp",
@@ -451,7 +535,7 @@
       }
     },
     {
-      "t": 29.6,
+      "t": 35.3,
       "do": "inject",
       "with": {
         "defect": "phase_lost",
@@ -460,7 +544,7 @@
       "note": "phase L3 of the supply lost (not one the control transformer hangs on, so the lamp can light)"
     },
     {
-      "t": 30.6,
+      "t": 36.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -470,7 +554,7 @@
       "note": "the phase monitoring relay drops the main contactor"
     },
     {
-      "t": 30.6,
+      "t": 36.3,
       "do": "expect",
       "check": {
         "what": "lamp",
@@ -480,11 +564,11 @@
       "note": "phase fault lamp"
     },
     {
-      "t": 31.1,
+      "t": 36.8,
       "do": "repair_all"
     },
     {
-      "t": 33.6,
+      "t": 39.3,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -494,14 +578,14 @@
       "note": "back in after the settle time"
     },
     {
-      "t": 34.1,
+      "t": 39.8,
       "do": "operate",
       "device": "-S0",
       "operated": true,
       "note": "pendant-side emergency stop pressed (both channels open)"
     },
     {
-      "t": 34.9,
+      "t": 40.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -510,7 +594,7 @@
       }
     },
     {
-      "t": 34.9,
+      "t": 40.6,
       "do": "expect",
       "check": {
         "what": "lamp",
@@ -520,7 +604,7 @@
       "note": "safety circuit off lamp"
     },
     {
-      "t": 34.9,
+      "t": 40.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -530,14 +614,14 @@
       "note": "both main contactors out"
     },
     {
-      "t": 35.4,
+      "t": 41.1,
       "do": "operate",
       "device": "-S0",
       "operated": false,
       "note": "released"
     },
     {
-      "t": 36.9,
+      "t": 42.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -547,19 +631,19 @@
       "note": "stays out until reset"
     },
     {
-      "t": 37.4,
+      "t": 43.1,
       "do": "operate",
       "device": "-S1",
       "operated": true
     },
     {
-      "t": 38.1,
+      "t": 43.8,
       "do": "operate",
       "device": "-S1",
       "operated": false
     },
     {
-      "t": 39.9,
+      "t": 45.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -569,7 +653,7 @@
       "note": "back in after the reset"
     },
     {
-      "t": 39.9,
+      "t": 45.6,
       "do": "expect",
       "check": {
         "what": "coil",

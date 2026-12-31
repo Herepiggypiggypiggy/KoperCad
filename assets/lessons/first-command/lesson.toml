@@ -120,9 +120,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can open the command field from anywhere, jump to a device by its tag, run a command by part of its name and learn its key from the row.
-Next: check a drawing against a standard.
+Next: tick a standard and see what changes.
 """
 text_nl = """
 Je kunt het opdrachtveld overal openen, naar een apparaat springen via zijn tag, een opdracht uitvoeren met een deel van zijn naam en zijn toets uit de rij leren.
-Hierna: een tekening aan een norm controleren.
+Hierna: een norm aanvinken en zien wat er verandert.
 """

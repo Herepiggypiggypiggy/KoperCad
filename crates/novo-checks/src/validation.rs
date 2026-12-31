@@ -1035,10 +1035,10 @@ mod gap_tests {
     #[test]
     fn a_failed_record_needs_a_tester_and_a_reason() {
         assert_eq!(rec(Outcome::Fail, "", "", "").gaps().len(), 2);
-        assert_eq!(rec(Outcome::Fail, "TV", "", "").gaps().len(), 1);
-        assert!(rec(Outcome::Fail, "TV", "620 ms", "").gaps().is_empty());
+        assert_eq!(rec(Outcome::Fail, "AB", "", "").gaps().len(), 1);
+        assert!(rec(Outcome::Fail, "AB", "620 ms", "").gaps().is_empty());
         assert!(
-            rec(Outcome::Fail, "TV", "", "relay stuck")
+            rec(Outcome::Fail, "AB", "", "relay stuck")
                 .gaps()
                 .is_empty()
         );
@@ -1046,13 +1046,13 @@ mod gap_tests {
 
     #[test]
     fn not_applicable_needs_its_reason_and_a_passed_record_only_a_tester() {
-        assert_eq!(rec(Outcome::NotApplicable, "TV", "", " ").gaps().len(), 1);
+        assert_eq!(rec(Outcome::NotApplicable, "AB", "", " ").gaps().len(), 1);
         assert!(
-            rec(Outcome::NotApplicable, "TV", "", "no reset")
+            rec(Outcome::NotApplicable, "AB", "", "no reset")
                 .gaps()
                 .is_empty()
         );
         assert_eq!(rec(Outcome::Pass, "", "", "").gaps().len(), 1);
-        assert!(rec(Outcome::Pass, "TV", "", "").gaps().is_empty());
+        assert!(rec(Outcome::Pass, "AB", "", "").gaps().is_empty());
     }
 }

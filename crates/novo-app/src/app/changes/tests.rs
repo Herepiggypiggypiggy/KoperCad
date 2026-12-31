@@ -26,7 +26,7 @@ fn the_changes_tab_waits_for_a_revision_then_marks_the_changed_pages() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();
@@ -62,7 +62,7 @@ fn clicking_a_change_row_opens_its_page_and_selects_the_object() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();
@@ -117,7 +117,7 @@ fn the_change_report_waits_for_a_revision_then_lists_what_changed() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app
@@ -151,7 +151,7 @@ fn the_changes_and_live_cards_start_apart_and_reset_after_a_move() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app.toggle_changes(None);
@@ -198,7 +198,7 @@ fn closing_the_changes_card_keeps_the_tab_from_turning_it_back_on() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&issued.changes);
     d.app.outline_mode = OutlineMode::Changes;
@@ -228,4 +228,37 @@ fn closing_the_changes_card_keeps_the_tab_from_turning_it_back_on() {
         d.app.wb.changes_ui.mode.is_some(),
         "reopening the tab turns it on"
     );
+}
+
+#[test]
+fn another_project_opens_without_the_changes_of_the_last_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let issued = d
+        .app
+        .backend
+        .issue_revision(None, "2026-10-15", "AB", "First")
+        .unwrap();
+    d.app.changed_outside_canvas(&issued.changes);
+    d.frame();
+    d.app.toggle_changes(None);
+    d.app.open_compare(None);
+    d.app.wb.engineering.number_prompt = Some("12".into());
+    d.frame();
+    assert!(d.app.wb.changes_ui.mode.is_some());
+    assert!(d.app.wb.revisions.compare.is_some());
+    d.app.close_project();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.changes_ui.mode.is_none(), "Changes mode is off");
+    assert!(d.app.wb.revisions.compare.is_none(), "the window is closed");
+    assert!(d.app.wb.engineering.number_prompt.is_none());
+    let page = d.app.current_page.expect("a page is shown");
+    assert!(d.app.changes_marks(page).is_empty(), "a clean page");
 }

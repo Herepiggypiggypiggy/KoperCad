@@ -60,6 +60,11 @@ fn plate_dxf_has_a_command_and_a_cabinet_button_and_writes_the_file() {
     );
     let text = std::fs::read_to_string(&dxf[0]).unwrap();
     assert!(text.contains("SECTION"), "it is a DXF");
+    let last = d.app.messages().last().unwrap();
+    for file in &dxf {
+        let name = file.file_name().unwrap().to_string_lossy();
+        assert!(last.text.contains(&*name), "{name} not in {}", last.text);
+    }
     // The command line (queued, as a menu row does) writes it again.
     d.app.wb.queued.push("export.plate_dxf");
     d.frame();

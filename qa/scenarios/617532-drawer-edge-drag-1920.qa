@@ -1,0 +1,23 @@
+@title Terminals drawer opens at its share of the window and its top edge drags it taller (1920x1080)
+@area Schematic
+@sizes 1920x1080
+wait 20
+key ctrl+k
+wait 6
+text new pump station
+wait 8
+key Return
+wait 12
+click_text "Create project"
+wait 30
+expect "Control supply"
+click 1445 1037
+wait 12
+expect "No terminal strip"
+shot drawer-opened
+check_layout
+drag 900 693 900 450 12
+wait 12
+expect "No terminal strip"
+shot drawer-dragged-taller
+check_layout

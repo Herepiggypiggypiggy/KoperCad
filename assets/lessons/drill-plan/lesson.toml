@@ -54,8 +54,8 @@ Het **handboorplan** is een afvinklijst voor een werkplaats die met de hand afte
 id = "write"
 title = "Write the plan"
 title_nl = "Schrijf het plan"
-text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, one sheet for the plate and one for every other surface that has work."
-text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
+text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, a check-off list for the plate and one for every other surface that has work; a long list runs on to a second page."
+text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een aftekenlijst voor de plaat en een voor elk ander vlak waar werk op zit; een lange lijst loopt door op een tweede pagina."
 how = [
   "Press {key:view.command_palette}, type drilling plan and choose {ui:cmd.export.drill_plan}.",
 ]
@@ -71,10 +71,10 @@ id = "datum"
 title = "The datum and the sheet size"
 title_nl = "Het nulpunt en de plaatmaat"
 text = """
-Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
+Open the PDF: it is in your KoperCAD folder in Documents, and the message that appears after writing has an Open folder button that takes you there. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
 """
 text_nl = """
-Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
+Open de pdf: hij staat in je KoperCAD-map in Documenten, en de melding na het schrijven heeft een knop Open folder die je erheen brengt. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
 """
 
 [[step]]
@@ -96,11 +96,11 @@ title = "The check-off table"
 title_nl = "De afvinktabel"
 text = """
 Every row has a box, a number, X and Y from the datum and the distance from the nearest edges in words, so you can check from the far side.
-The numbers match the plate drawing, and ducts are numbered D1, D2 and on.
+The numbers match the plate drawing, and ducts are numbered Duct 1, Duct 2 and on.
 """
 text_nl = """
 Elke rij heeft een vakje, een nummer, X en Y vanaf het nulpunt en de afstand tot de dichtstbijzijnde randen in woorden, zodat je van de andere kant kunt controleren.
-De nummers komen overeen met de plaattekening, en kanalen zijn genummerd D1, D2 enzovoort.
+De nummers komen overeen met de plaattekening, en kanalen zijn genummerd Duct 1, Duct 2 enzovoort.
 """
 
 [[step]]
@@ -110,11 +110,11 @@ how_nl = ["Druk op {key:view.command_palette}, typ plate drawing en voer Export 
 title = "Compare the plan with the plate drawing"
 title_nl = "Vergelijk het plan met de plaattekening"
 text = """
-Write the plate drawing as well: press {key:view.command_palette}, type plate drawing and run **Export plate drawing**. Open both PDFs from your KoperCAD folder in Documents; KoperCAD does not open them.
+Write the plate drawing as well: press {key:view.command_palette}, type plate drawing and run **Export plate drawing**. Open both PDFs from your KoperCAD folder in Documents.
 Pick one hole: its X and Y in the **Drill holes** table of the drawing must equal those in the plan's check-off table. If they differ, measure the plate.
 """
 text_nl = """
-Schrijf ook de plaattekening: druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit. Open beide pdf's vanuit je KoperCAD-map in Documenten; KoperCAD opent ze niet.
+Schrijf ook de plaattekening: druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit. Open beide pdf's vanuit je KoperCAD-map in Documenten.
 Kies één gat: zijn X en Y in de tabel **Drill holes** van de tekening moeten gelijk zijn aan die in de afvinktabel van het plan. Verschillen ze, meet dan de plaat.
 """
 point = { ui = "cabinet.plate_drawing" }
@@ -126,12 +126,12 @@ id = "basis"
 title = "Where each number comes from"
 title_nl = "Waar elk getal vandaan komt"
 text = """
-The Basis column says where a number comes from. Here every row says **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data.
-A maker's or typed hole pattern says so instead, and the maker's instructions win.
+The Basis column says where a number comes from. Most rows say **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data. A cut-out row says **project opening**, because its size comes from your project. The Tools table lists each drill and saw the plan needs, like a 4 mm pilot and a 40 mm hole saw.
+A maker's or typed pattern says so; the maker's instructions win.
 """
 text_nl = """
-De kolom Basis zegt waar een getal vandaan komt. Hier zegt elke rij **planning rule**: rail- en kanaalgaten zijn standaardwaarden van KoperCAD, geen gegevens van een fabrikant.
-Een gatenpatroon van een fabrikant of zelf getypt zegt dat, en de voorschriften van de fabrikant gaan voor.
+De kolom Basis zegt waar een getal vandaan komt. De meeste rijen zeggen **planning rule**: rail- en kanaalgaten zijn KoperCAD-standaarden, geen fabrikantgegevens. Een uitsnijding zegt **project opening**, omdat de maat uit je project komt. De tabel Tools noemt elke boor en zaag die het plan nodig heeft, zoals een pilootboor 4 mm en een gatzaag 40 mm.
+Een patroon van fabrikant of van jou zegt dat; de fabrikant gaat voor.
 """
 
 [[step]]

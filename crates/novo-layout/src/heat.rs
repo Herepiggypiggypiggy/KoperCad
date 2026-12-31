@@ -27,6 +27,7 @@
 //! measurements.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, Zone, plan_around};
@@ -165,6 +166,9 @@ pub(crate) struct Tweaks {
     /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
     /// 1 when both groups are in one zone, 2 across zones too.
     pub join: u8,
+    /// A head and the devices that name it (`layout.group`) may be split over two rows: only
+    /// when keeping them together would leave a device off the plate.
+    pub split_groups: bool,
 }
 
 /// Whether the device has a known limit close to the ambient.
@@ -307,6 +311,10 @@ const ROW_COST: f64 = 150.0;
 const TRAVEL_COST_PER_MM: f64 = 0.02;
 /// Slides tried for a device, mm.
 const SLIDES: [f64; 4] = [120.0, 300.0, 600.0, 1000.0];
+/// From this width on, the space between two neighbours of a run reads as a hole.
+const HOLE_MM: f64 = 12.0;
+/// From this many -Q devices on, their run reads as one block.
+const ROW_MIN: usize = 6;
 
 struct Search<'a> {
     plate: &'a Plate,
@@ -331,8 +339,7 @@ struct Search<'a> {
 impl Search<'_> {
     /// Cost of a set of tweaks, with its plan; `None` when it places fewer
     /// devices than the rules do.
-    fn eval(&mut self, tw: &Tweaks) -> Option<(f64, f64, Plan, Explanation)> {
-        self.tried += 1;
+    fn eval(&self, tw: &Tweaks) -> Option<(f64, f64, Plan, Explanation)> {
         let (plan, why) = plan_around(
             self.plate,
             self.specs,
@@ -367,6 +374,39 @@ impl Search<'_> {
 /// The heat-aware plan, or `None` when heat awareness is off or nothing gives
 /// off enough heat to matter (the caller then plans by the rules alone).
 pub(crate) fn optimise(
+    plate: &Plate,
+    specs: &[Spec],
+    rules: &RuleSet,
+    first: u64,
+    top: f64,
+    blocked: &[Rect],
+) -> Option<(Plan, Explanation)> {
+    // The search is a function of these inputs alone and takes a good part of a second, and
+    // sizing a cabinet asks for the same plate again and again: keep the answers.
+    let key = format!("{plate:?}|{specs:?}|{rules:?}|{first}|{top:?}|{blocked:?}");
+    if let Some(found) = cache().get(&key) {
+        return found.clone();
+    }
+    let found = search_for(plate, specs, rules, first, top, blocked);
+    let mut kept = cache();
+    if kept.len() >= CACHE_ENTRIES {
+        kept.clear();
+    }
+    kept.insert(key, found.clone());
+    found
+}
+
+/// Answers of [`optimise`] that are kept, by everything they were computed from.
+const CACHE_ENTRIES: usize = 1024;
+
+type Answers = HashMap<String, Option<(Plan, Explanation)>>;
+
+fn cache() -> MutexGuard<'static, Answers> {
+    static CACHE: LazyLock<Mutex<Answers>> = LazyLock::new(Mutex::default);
+    CACHE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn search_for(
     plate: &Plate,
     specs: &[Spec],
     rules: &RuleSet,
@@ -438,6 +478,7 @@ pub(crate) fn optimise(
                 tw.rank.insert(s.id, n as u32);
             }
         }
+        search.tried += 1;
         let Some((mut cost, mut score, mut plan, mut why)) = search.eval(&tw) else {
             continue;
         };
@@ -612,37 +653,26 @@ fn best_move(
             .find(|(_, m)| m.iter().any(|s| s.id == id))
             .map(|(k, _)| k.clone())
     };
-    let mut best: Option<Move> = None;
-    let mut consider = |search: &mut Search<'_>, next: Tweaks, touched: Vec<u64>| {
-        if search.tried >= search.budget {
-            return;
-        }
-        if let Some((c, score, plan, why)) = search.eval(&next) {
-            let bar = best.as_ref().map_or(cost * 0.995, |b| b.cost);
-            if c < bar {
-                best = Some(Move {
-                    cost: c,
-                    score,
-                    plan,
-                    why,
-                    tweaks: next,
-                    touched,
-                });
-            }
-        }
-    };
+    let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
+    let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
+        // Modules of a rack (controller, interface and I/O cards) plug into their neighbour:
+        // they stay side by side in the order of their numbers. A lone controller is not a rack.
+        if specs.iter().any(|s| s.id == id && s.rack) && specs.iter().filter(|s| s.rack).count() > 1
+        {
+            continue;
+        }
         // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
         for step in SLIDES {
             let mut next = tw.clone();
             next.pad.insert(id, pad + step);
-            consider(search, next, vec![id]);
+            consider(next, vec![id]);
         }
         if pad > 0.0 {
             let mut next = tw.clone();
             next.pad.remove(&id);
-            consider(search, next, vec![id]);
+            consider(next, vec![id]);
         }
         // Swaps with up to eight same-kind devices of its group, spread over it.
         let Some(key) = zone_of_id(id) else { continue };
@@ -658,10 +688,78 @@ fn best_move(
             let mut next = tw.clone();
             next.rank.insert(id, b);
             next.rank.insert(other.id, a);
-            consider(search, next, vec![id, other.id]);
+            consider(next, vec![id, other.id]);
+        }
+    }
+    moves.truncate(search.budget.saturating_sub(search.tried));
+    search.tried += moves.len();
+    let mut best: Option<Move> = None;
+    // Breakers and motor protectors (-Q) are read as one run in the order of their numbers, so
+    // no move may leave one more hole in it (PW-A-087).
+    let holes = run_holes(plan, specs);
+    for ((tweaks, touched), found) in moves.iter().zip(try_all(search, &moves)) {
+        let Some((c, score, plan, why)) = found else {
+            continue;
+        };
+        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) && run_holes(&plan, specs) <= holes {
+            best = Some(Move {
+                cost: c,
+                score,
+                plan,
+                why,
+                tweaks: tweaks.clone(),
+                touched: touched.clone(),
+            });
         }
     }
     best
+}
+
+/// Holes in the -Q run: neighbours by number that sit on one rail with room left between them.
+fn run_holes(plan: &Plan, specs: &[Spec]) -> usize {
+    let mut run: Vec<&Spec> = specs.iter().filter(|s| s.kind == "Q").collect();
+    run.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
+    let at: HashMap<u64, (u64, f64)> = plan
+        .placements
+        .iter()
+        .map(|p| (p.id, (p.rail, p.x)))
+        .collect();
+    // The whole run, not by width: the first of a row may be narrower than the rest (-Q10 before
+    // -Q11), and the space between those two is a hole like any other.
+    if run.len() < ROW_MIN {
+        return 0;
+    }
+    run.windows(2)
+        .filter(|w| match (at.get(&w[0].id), at.get(&w[1].id)) {
+            (Some(a), Some(b)) => a.0 == b.0 && b.1 - a.1 - w[0].size.width >= HOLE_MM,
+            _ => false,
+        })
+        .count()
+}
+
+type Tried = Option<(f64, f64, Plan, Explanation)>;
+
+/// Every move's answer, in the order of the moves. A move is a whole plan of the plate and depends
+/// on nothing but its own tweaks, so they are shared out over the machine's cores.
+fn try_all(search: &Search<'_>, moves: &[(Tweaks, Vec<u64>)]) -> Vec<Tried> {
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    let share = moves.len().div_ceil(cores).max(8);
+    let run = |part: &[(Tweaks, Vec<u64>)]| -> Vec<Tried> {
+        part.iter().map(|(tw, _)| search.eval(tw)).collect()
+    };
+    if moves.len() <= share {
+        return run(moves);
+    }
+    std::thread::scope(|scope| {
+        let parts: Vec<_> = moves
+            .chunks(share)
+            .map(|part| scope.spawn(move || run(part)))
+            .collect();
+        parts
+            .into_iter()
+            .flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect()
+    })
 }
 
 #[cfg(test)]
@@ -684,6 +782,7 @@ mod tests {
             loss_w: Some(loss),
             limit_c: limit,
             surface: None,
+            rack: false,
         }
     }
 
@@ -745,6 +844,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The search tries its moves on several threads; the plan it picks must not depend on that.
+    #[test]
+    fn the_chosen_plan_is_pinned() {
+        let specs: Vec<Spec> = (1..=8)
+            .map(|i| {
+                let hot = i <= 3;
+                spec(i, "K", 45.0, 90.0, if hot { 20.0 } else { 0.5 }, Some(60.0))
+            })
+            .collect();
+        let rules = RuleSet::standard();
+        let chosen = || {
+            let (plan, _) = crate::rules::place_all_around(&plate(), &specs, &rules, 1, 0.0, &[]);
+            let mut at: Vec<(u64, i64, i64)> = plan
+                .placements
+                .iter()
+                .map(|p| (p.id, p.x.round() as i64, p.y.round() as i64))
+                .collect();
+            at.sort_unstable();
+            at
+        };
+        let first = chosen();
+        let x = [20, 75, 250, 905, 960, 1015, 1070, 1125];
+        let pinned: Vec<(u64, i64, i64)> = (1..=8).zip(x).map(|(id, x)| (id, x, 10)).collect();
+        assert_eq!(first, pinned);
+        assert_eq!(chosen(), first);
     }
 
     /// The plan's devices as placements, for the rule check.
@@ -846,5 +972,31 @@ mod tests {
                 .heat
                 .is_some()
         );
+    }
+
+    #[test]
+    fn rack_modules_stay_side_by_side_in_their_order() {
+        let mut specs: Vec<Spec> = (1..=6)
+            .map(|n| {
+                let loss = if n % 2 == 0 { 25.0 } else { 0.5 };
+                let limit = (n % 3 == 0).then_some(40.0);
+                let mut s = spec(n, "A", 35.0, 100.0, loss, limit);
+                s.sort_key = format!("A{n:06}");
+                s.rack = true;
+                s
+            })
+            .collect();
+        specs.push(spec(20, "G", 90.0, 120.0, 60.0, None));
+        let rules = RuleSet::default();
+        let plate = Plate {
+            width: 600.0,
+            height: 800.0,
+            margin: 20.0,
+        };
+        let (plan, _) = crate::rules::place_all_explained(&plate, &specs, &rules, 1, 0.0);
+        let mut modules: Vec<_> = plan.placements.iter().filter(|p| p.id <= 6).collect();
+        modules.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        let order: Vec<u64> = modules.iter().map(|p| p.id).collect();
+        assert_eq!(order, [1, 2, 3, 4, 5, 6]);
     }
 }

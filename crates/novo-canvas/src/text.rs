@@ -65,10 +65,19 @@ pub struct Label {
     /// cells of a contact table). The text audit does not count such a label
     /// over its own item; every other label does.
     pub inside: bool,
+    /// A line of text about its symbol (its part, a cross reference), not a name or a number:
+    /// enlarged for a small screen it may take two lines, or stay hidden where it would lie over
+    /// the drawing (see [`crate::label_plan`]).
+    pub note: bool,
     /// The widest the label may be drawn, in mm, when the screen lifts it
     /// to the text floor (a table cell's text stays inside its cell instead
     /// of colliding with its neighbours); `None` for free text.
     pub fit_width: Option<f32>,
+    /// The height of the table row the label is in, in mm: lifted to the text floor it grows no
+    /// higher than that, so all rows of a table are lifted alike and none covers the next.
+    pub row_height: Option<f32>,
+    /// The part number of a device: it is not drawn where it would read as that of another.
+    pub names_part: bool,
     /// A pin name: another place for it if this one is taken (the other side of its lead). The
     /// page scene keeps a pin name only where it touches nothing (see `place_pin_names`).
     pub alt: Option<Box<Label>>,
@@ -93,6 +102,39 @@ pub fn advance(bold: bool) -> f32 {
     if bold { ADVANCE_BOLD } else { ADVANCE }
 }
 
+/// `text` on `lines` lines, cut at the `-`, `/` or space nearest to each equal
+/// share of its length (the dash or slash stays on its line); `None` when there
+/// are not enough places to cut.
+pub(crate) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
+        .filter(|&i| matches!(chars[i], '-' | ' ' | '/'))
+        .collect();
+    let mut cuts: Vec<usize> = Vec::new();
+    for k in 1..lines {
+        let want = chars.len() * k / lines;
+        let cut = spots
+            .iter()
+            .copied()
+            .filter(|c| !cuts.contains(c))
+            .min_by_key(|&i| i.abs_diff(want))?;
+        cuts.push(cut);
+    }
+    cuts.sort_unstable();
+    let mut out = Vec::new();
+    let mut from = 0;
+    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
+        let part: String = chars[from..=cut].iter().collect();
+        let part = part.trim().to_owned();
+        if part.is_empty() {
+            return None;
+        }
+        out.push(part);
+        from = cut + 1;
+    }
+    (out.len() == lines).then(|| out.join("\n"))
+}
+
 impl Label {
     /// [`ADVANCE`], or [`ADVANCE_BOLD`] for bold text.
     pub fn advance(&self) -> f32 {
@@ -111,7 +153,10 @@ impl Label {
             bold: false,
             priority: crate::declutter::Priority::Primary,
             inside: false,
+            note: false,
             fit_width: None,
+            row_height: None,
+            names_part: false,
             alt: None,
         }
     }
@@ -122,9 +167,21 @@ impl Label {
         self
     }
 
+    /// See [`Label::row_height`].
+    pub fn in_row(mut self, height_mm: f32) -> Self {
+        self.row_height = Some(height_mm);
+        self
+    }
+
     /// Marks the label as part of its item's drawing (see [`Label::inside`]).
     pub fn inside(mut self) -> Self {
         self.inside = true;
+        self
+    }
+
+    /// See [`Label::note`].
+    pub fn as_note(mut self) -> Self {
+        self.note = true;
         self
     }
 
@@ -259,7 +316,33 @@ impl Label {
             }
         }
         l.rotation += t.rotation;
-        l
+        l.upright()
+    }
+
+    /// The same box with its text turned round when it would read upside down or top to bottom:
+    /// text reads from the bottom or from the right of the sheet (R2B69-6, the name in a PLC box
+    /// that was turned half round).
+    fn upright(mut self) -> Label {
+        use Anchor::*;
+        use std::f32::consts::{FRAC_PI_2, PI, TAU};
+        const EPS: f32 = 1e-3;
+        let turn = self.rotation.rem_euclid(TAU);
+        if !(FRAC_PI_2 - EPS..3.0 * FRAC_PI_2 - EPS).contains(&turn) {
+            return self;
+        }
+        self.rotation = turn - PI;
+        self.anchor = match self.anchor {
+            TopLeft => BottomRight,
+            TopCenter => BottomCenter,
+            TopRight => BottomLeft,
+            CenterLeft => CenterRight,
+            Center => Center,
+            CenterRight => CenterLeft,
+            BottomLeft => TopRight,
+            BottomCenter => TopCenter,
+            BottomRight => TopLeft,
+        };
+        self
     }
 }
 
@@ -267,6 +350,30 @@ impl Label {
 mod tests {
     use super::*;
     use std::f32::consts::FRAC_PI_2;
+
+    /// R2B69-6: text in a symbol turned any way reads from the bottom or the right of the sheet, in
+    /// the same box as before.
+    #[test]
+    fn text_in_a_turned_symbol_is_never_upside_down() {
+        for (turn, reads) in [
+            (0.0, 0.0),
+            (-FRAC_PI_2, -FRAC_PI_2),
+            (-2.0 * FRAC_PI_2, 0.0),
+            (-3.0 * FRAC_PI_2, -FRAC_PI_2),
+        ] {
+            let l = Label::new(Vec2::new(3.0, 4.0), "AI 1", 2.5).anchored(Anchor::TopLeft);
+            let place = crate::shape::Placement {
+                rotation: turn,
+                ..crate::shape::Placement::at(Vec2::new(50.0, 60.0))
+            };
+            let m = l.transformed(&place);
+            assert!((m.rotation - reads).abs() < 1e-4, "{turn}: {}", m.rotation);
+            let affine = place.affine();
+            let same = Aabb::from_points(l.corners().map(|p| affine.transform_point2(p)));
+            let b = m.bounds();
+            assert!(b.min.distance(same.min) < 1e-3 && b.max.distance(same.max) < 1e-3);
+        }
+    }
 
     #[test]
     fn box_follows_anchor() {

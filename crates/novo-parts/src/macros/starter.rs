@@ -17,6 +17,8 @@ use super::{Imported, MacroError, MacroFile, MacroLibrary};
 mod more;
 mod safety;
 
+pub use safety::estop_relay_lesson_drawing;
+
 /// Folder the starter macros are kept in.
 pub const STARTER_FOLDER: &str = "Starter";
 
@@ -43,7 +45,28 @@ impl MacroLibrary {
     /// so a starter the user deleted, renamed or moved is not put back, and
     /// one that exists under its name is left alone.
     pub fn install_starters(&self) -> std::result::Result<Vec<Imported>, MacroError> {
-        self.install_once(starter_macros(), ".installed-starters")
+        let done = self.install_once(starter_macros(), ".installed-starters")?;
+        self.complete_the_estop_macro()?;
+        Ok(done)
+    }
+
+    /// Earlier builds installed the emergency stop macro with coils only, and
+    /// an installed starter is never written again. An untouched copy of that
+    /// drawing is replaced; anything else is the user's and stays.
+    fn complete_the_estop_macro(&self) -> std::result::Result<(), MacroError> {
+        let old = safety::estop_relay_lesson_drawing().expect("built from valid symbols");
+        let path = format!("{STARTER_FOLDER}/{}.{}", old.name, super::MACRO_EXTENSION);
+        match self.load(&path) {
+            Ok(file) if file.definition == old.definition => {}
+            _ => return Ok(()),
+        }
+        match starter_macros()
+            .into_iter()
+            .find(|(_, f)| f.name == old.name)
+        {
+            Some((_, new)) => self.replace(&path, &new),
+            None => Ok(()),
+        }
     }
 
     /// Installs `items` that `ledger` does not list yet, then lists them.
@@ -494,9 +517,9 @@ fn star_delta() -> Result<MacroFile> {
             let f1s = s.put("iec/protection/fuse_3p", 40.0, 40.0, f1, true)?;
             let k1m = s.put("iec/contactors/main_3p", 40.0, 72.0, k1, false)?;
             let f2s = s.put("iec/protection/overload_relay", 40.0, 104.0, f2, true)?;
-            let m1s = s.put("iec/motors/motor_3ph_6t", 40.0, 200.0, m1, true)?;
-            let k2m = s.put("iec/contactors/main_3p", 88.0, 200.0, k2, false)?;
-            let k3m = s.put("iec/contactors/main_3p", 40.0, 256.0, k3, false)?;
+            let m1s = s.put("iec/motors/motor_3ph_6t", 40.0, 184.0, m1, true)?;
+            let k2m = s.put("iec/contactors/main_3p", 88.0, 184.0, k2, false)?;
+            let k3m = s.put("iec/contactors/main_3p", 40.0, 240.0, k3, false)?;
             s.pe_entry(64.0, 40.0, (m1s, 6))?;
 
             // Line side: fuses, line contactor, overload relay, then a tap
@@ -506,7 +529,7 @@ fn star_delta() -> Result<MacroFile> {
                 s.wire((k1m, 2 * p + 1), (f2s, 2 * p))?;
             }
             let x = |p: u16| 40.0 + 8.0 * f64::from(p);
-            let tap_y = [180.0, 172.0, 164.0];
+            let tap_y = [164.0, 156.0, 148.0];
             for p in 0..3u16 {
                 let tap = s.junction(x(p), tap_y[usize::from(p)])?;
                 s.tx.connect(Endpoint::pin(f2s, 2 * p + 1), Endpoint::junction(tap))?;
@@ -520,7 +543,7 @@ fn star_delta() -> Result<MacroFile> {
             // Winding ends U2 V2 W2: a junction under each, the star
             // contactor straight below, the delta wire from the right at
             // its own height.
-            let join_y = [250.0, 244.0, 238.0];
+            let join_y = [234.0, 228.0, 222.0];
             for b in 0..3u16 {
                 let j = s.junction(x(b), join_y[usize::from(b)])?;
                 s.tx.connect(Endpoint::pin(m1s, 3 + b), Endpoint::junction(j))?;
@@ -539,16 +562,17 @@ fn star_delta() -> Result<MacroFile> {
             s.wire((k3m, 3), (k3m, 5))?;
 
             // Control: stop, start with self-hold on the line contactor; the
-            // timer starts with it, star runs first, delta follows.
+            // timer starts with it, star runs first, delta follows. The last two
+            // columns stand wide, so the contacts of each coil are listed beside it.
             let thermal = start_stop(s, 140.0, [f3, s0, s1, k1, f2])?;
             let k1c = s.put("iec/coils/contactor", 140.0, 168.0, k1, true)?;
             let k4c = s.put("iec/coils/timer_on_delay", 164.0, 168.0, k4, true)?;
-            let k4n = s.put("iec/contacts/nc_delay_on", 188.0, 168.0, k4, false)?;
-            let k4o = s.put("iec/contacts/no_delay_on", 212.0, 168.0, k4, false)?;
-            let k2i = s.put("iec/contacts/nc", 188.0, 192.0, k2, false)?;
-            let k3i = s.put("iec/contacts/nc", 212.0, 192.0, k3, false)?;
-            let k3c = s.put("iec/coils/contactor", 188.0, 216.0, k3, true)?;
-            let k2c = s.put("iec/coils/contactor", 212.0, 216.0, k2, true)?;
+            let k4n = s.put("iec/contacts/nc_delay_on", 196.0, 168.0, k4, false)?;
+            let k4o = s.put("iec/contacts/no_delay_on", 224.0, 168.0, k4, false)?;
+            let k2i = s.put("iec/contacts/nc", 196.0, 192.0, k2, false)?;
+            let k3i = s.put("iec/contacts/nc", 224.0, 192.0, k3, false)?;
+            let k3c = s.put("iec/coils/contactor", 196.0, 216.0, k3, true)?;
+            let k2c = s.put("iec/coils/contactor", 224.0, 216.0, k2, true)?;
             s.bus(
                 160.0,
                 &[(thermal, 1), (k1c, 0), (k4c, 0), (k4n, 0), (k4o, 0)],

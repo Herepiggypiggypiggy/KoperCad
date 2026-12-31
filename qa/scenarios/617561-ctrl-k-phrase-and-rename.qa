@@ -1,0 +1,33 @@
+@title Ctrl+K: a two word name leads; Rename page shows the box past an old filter
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text filter fan
+wait 6
+expect "Add filter fan"
+shot filter-fan
+check_layout
+key Escape
+wait 6
+# The first rename opens the Pages panel where the window has it closed.
+key ctrl+k
+wait 4
+text rename page
+wait 6
+key Enter
+wait 20
+click_anchor outline.filter
+wait 6
+text zzz
+wait 6
+key ctrl+k
+wait 4
+text rename page
+wait 6
+key Enter
+wait 20
+expect_not "zzz"
+shot rename-box
+check_layout

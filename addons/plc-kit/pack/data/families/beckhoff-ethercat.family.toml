@@ -9,8 +9,9 @@ address_style = "iec"
 tag_format = "plcopen"
 bus = "ethercat"
 
+# Our own planning limit (estimated); check the maker's manual for the real one.
 [limits]
-backplane_current_a = 2.0
+backplane_current_a = 1.5
 
 [sources]
-backplane_current_a = "EK1100 technical data: E-bus power supply at most 2 A: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/7636174091.html"
+backplane_current_a = "KoperCAD planning value (estimated), not read from a maker document"

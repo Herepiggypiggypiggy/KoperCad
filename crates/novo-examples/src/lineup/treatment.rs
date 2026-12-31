@@ -7,8 +7,8 @@
 //! covered.
 
 use super::field::{
-    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, load_feeder, motor_column,
-    relay_device,
+    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, estop_page, load_feeder,
+    motor_column, relay_device,
 };
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
@@ -309,15 +309,18 @@ fn size(i: &WaterTreatmentInput) -> Result<WaterTreatmentReport, LineupError> {
         i.efficiency,
         water::density(15.0),
     );
-    let motor = pick_motor(shaft)
-        .motor_kw
-        .filter(|kw| *kw <= 37.0)
-        .ok_or_else(|| {
-            LineupError(format!(
-                "the backwash pump needs about {shaft:.1} kW at the shaft; the planning model \
-                 draws motors up to 37 kW. Split the flow over more filters."
-            ))
-        })?;
+    let picked = pick_motor(shaft).motor_kw;
+    let motor = picked.filter(|kw| *kw <= 37.0).ok_or_else(|| {
+        // 33.5 kW at the shaft against a 37 kW limit reads as a contradiction unless the motor
+        // that the margin asks for is named (PW-A-044).
+        let asks = picked.map_or(String::new(), |kw| {
+            format!(", which with its margin takes a {kw} kW motor")
+        });
+        LineupError(format!(
+            "the backwash pump needs about {shaft:.1} kW at the shaft{asks}; the planning model \
+             draws motors up to 37 kW. Split the flow over more filters."
+        ))
+    })?;
     let dosing: Vec<f64> = i
         .dosing
         .iter()
@@ -479,6 +482,7 @@ fn draw(
     for g in &lineup.groups {
         for i in 0..g.count {
             feeders.push(Feeder {
+                plan: None,
                 name: if g.name == "Dosing pump" {
                     format!("{} {}", g.name, i + 1)
                 } else {
@@ -492,7 +496,7 @@ fn draw(
     let x1 = s.strip(1);
     let page = s.page("Power: backwash and dosing pumps");
     for (j, f) in feeders.iter().enumerate() {
-        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f)?;
+        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f, None)?;
     }
     if let Some(uv) = uv {
         let page = s.page("Power: UV reactor");
@@ -520,8 +524,17 @@ fn draw(
             .valve(s, side, n, what);
     }
 
-    let page = s.page("Control: backwash and dosing pumps");
     let zone = zone_tag(1);
+    let motors: Vec<usize> = (0..feeders.len()).map(|j| j + 11).collect();
+    estop_page(
+        s,
+        std::slice::from_ref(&zone),
+        &motors,
+        Some(INLET_OK),
+        "RELAY-4CO-24VDC",
+        &mut pins,
+    );
+    let page = s.page("Control: backwash and dosing pumps");
     s.device(
         s.tag(&zone),
         "Emergency stop of the plant".into(),
@@ -535,8 +548,7 @@ fn draw(
             &MotorControl {
                 n,
                 j,
-                zone: &zone,
-                release: INLET_OK,
+                release: None,
                 call: Some(if j == 0 { "K84" } else { "K85" }),
             },
             &mut pins,
@@ -546,8 +558,7 @@ fn draw(
     if let Some(uv) = uv {
         let page = s.page("Control: UV reactor");
         let k = format!("K{}", uv.n);
-        Rung::start(s, &page, 40.0)
-            .nc(s, &mut pins, &zone)
+        Rung::start_run(s, &page, 40.0)
             .no(s, &mut pins, "K86")
             .load(s, "iec/coils/contactor", &k, ("A1", "A2"));
         field::running_lamp(s, &page, 96.0, uv.n, &mut pins);
@@ -589,6 +600,7 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
     let pressure = ("iec/sensors/pressure_no", ("13", "14"));
     let dry = ("iec/controllers/output_dry", ("13", "14"));
     let float = ("iec/sensors/float_no", ("13", "14"));
+    // Where two part names face each other the rungs stand further apart.
     let mut x = 48.0;
     for (n, relay, (symbol, contact), what, article, relay_text, used) in [
         (
@@ -654,7 +666,12 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
             )
             .relay(s, relay);
         relay_device(s, relay, relay_text);
-        x += 64.0;
+        x += match n {
+            1 => 72.0,
+            2 => 56.0,
+            3 => 80.0,
+            _ => 52.0,
+        };
     }
     let remote = pins.no(REMOTE);
     Rung::start(s, page, 364.0)
@@ -833,6 +850,10 @@ IF reset THEN
     uv_fault := FALSE;
     wash_fault := FALSE;
     pump_fault := FALSE;
+END_IF;
+(* A tripped backwash pump is reported whenever it trips, not only during a wash. *)
+IF pump_trip THEN
+    pump_fault := TRUE;
 END_IF;
 
 t_uv(IN := state = 1 AND NOT {uv_ready}, PT := T#{UV_WARM_UP_S}s);

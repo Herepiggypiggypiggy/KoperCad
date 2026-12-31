@@ -27,10 +27,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-You will find this fault by trying the circuit, like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
+In this lesson you put faults into the circuit yourself, then try it like a technician on site. The live view lets you press the buttons and see the voltage without changing the drawing.
 """
 text_nl = """
-Je vindt deze fout door het schema te proberen, zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
+In deze les breng je zelf fouten aan in het schema en probeer je het daarna zoals een monteur ter plaatse. Met de live-weergave druk je op knoppen en zie je de spanning zonder de tekening te veranderen.
 """
 how = [
   "Press {key:sim.live}.",

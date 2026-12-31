@@ -1,0 +1,28 @@
+@title PLC program: the Training plants window runs an oven on a PI controller, the heater power follows the setpoint
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Run the oven at 10x, then switch the setpoint to 85 C: the heater power is a percentage, not on or off.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Oven (PID)"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+wait_s 6.0
+shot heating
+click_text "Setpoint 85 °C"
+wait_s 3.0
+shot setpoint-85
+expect "Temperature:"
+check_layout

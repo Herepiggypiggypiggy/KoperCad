@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Build a fault set for the starter (alu-323-fault-set)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-fault-set`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -49,14 +50,31 @@ shot 05-rec-weld-card
 wait 12
 shot 05-rec-weld-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 6 inject-weld
 expect "Put the welded power contact in"
 shot 06-inject-weld-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 10
+pick_entry defects.kind "Contact welded closed"
+pick_entry defects.device "-K1"
+click_anchor defects.inject
+wait 12
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S0
+wait 12
+wait 12
 shot 06-inject-weld-after
 check_layout
 wait 90
@@ -84,7 +102,8 @@ shot 09-rec-phase-card
 wait 12
 shot 09-rec-phase-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 10 inject-phase
 expect "Put the lost supply phase in"
@@ -119,7 +138,8 @@ shot 13-rec-earth-card
 wait 12
 shot 13-rec-earth-after
 check_layout
-try click_text "Next"
+note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
+try click_text "Skip step"
 wait 24
 note step 14 inject-earth
 expect "Put the earth fault in"

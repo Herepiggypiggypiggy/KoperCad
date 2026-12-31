@@ -170,9 +170,11 @@ text_nl = """
 Vink I trust this file aan en druk op Install. De lijst toont **Slow pickup kit**, aan. De versie staat ernaast, en bij een latere update blijft één vorige versie bewaard, zodat je kunt terugdraaien.
 """
 how = [
+  "Press Install from file and pick slow-pickup-kit-0.1.0.kcaddon.",
   "Tick I trust this file, then press Install.",
 ]
 how_nl = [
+  "Druk op Install from file en kies slow-pickup-kit-0.1.0.kcaddon.",
   "Vink I trust this file aan en druk op Install.",
 ]
 hints = [

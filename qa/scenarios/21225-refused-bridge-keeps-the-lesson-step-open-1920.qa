@@ -1,6 +1,7 @@
 @title A refused bridge leaves the lesson step open
 @area Terminals
 @sizes 1920x1080
+@auto_next
 # SCH-092. Walk the terminal-strips lesson to the step that selects two terminals, then look.
 key ctrl+k
 wait 4

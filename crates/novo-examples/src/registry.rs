@@ -109,6 +109,8 @@ fn palette(command: &str) -> Option<&'static str> {
 fn completed(build: BuildPlain) -> BuildFn {
     std::sync::Arc::new(move |doc: &mut Document| {
         build(doc)?;
+        doc.transact("Open example", novo_terminals::face_cabinet)
+            .map_err(|e| e.to_string())?;
         crate::calc_inputs::complete(doc)
     })
 }
@@ -222,7 +224,7 @@ pub fn registry() -> Vec<ExampleSpec> {
         ex(
             "production-hall-mcc",
             example::hall::HALL_EXAMPLE_NAME,
-            Some("+CAB"),
+            Some("+CAB1"),
             Some("file.example_hall"),
             "production hall",
             hall,

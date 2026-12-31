@@ -182,7 +182,7 @@ pub(in crate::standards) fn ampacity_rule(
         let Some(device) = symbol_device(symbol) else {
             continue;
         };
-        let Some(rated) = project.rated_current_a(device).filter(|a| *a > 0.0) else {
+        let Some(rated) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) else {
             unrated.push(AnyId::Symbol(symbol.id));
             continue;
         };
@@ -312,7 +312,7 @@ pub(in crate::standards) fn ampacity_rule(
         s.unknown(
             id,
             unrated,
-            "Protective devices without a rated current (`rated_current_a`) and motors without a full-load current (`flc_a`): their conductors cannot be checked".to_owned(),
+            "Protective devices without a rated current and motors without a Full-load current (in the Inspector): their conductors cannot be checked".to_owned(),
         );
     }
     for (why, mut at) in reasons {

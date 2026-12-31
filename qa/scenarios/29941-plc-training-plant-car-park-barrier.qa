@@ -1,0 +1,34 @@
+@title PLC program: the Training plants window runs a car park barrier that opens for a ticket and closes behind the car
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# A car arrives, stops at the closed boom, Ticket opens it, the car drives through.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Car park barrier"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Car arrives"
+wait_s 0.5
+release
+wait_s 1.5
+shot car-waits
+hold_text "Ticket"
+wait_s 0.5
+release
+wait_s 2.5
+shot boom-open
+wait_s 3.0
+expect "Cars through"
+check_layout

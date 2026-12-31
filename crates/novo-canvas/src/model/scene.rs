@@ -29,6 +29,7 @@ pub struct PageScene {
     pub(super) inner_frame: Option<crate::Aabb>,
     /// Symbols that draw their device's part number (the label after the tag).
     pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// The device each drawn symbol belongs to: a part number must read as its own device's.
     /// Part labels drawn on two lines because one line found no free place.
     pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
@@ -45,9 +46,9 @@ pub struct PageScene {
     strip_heads: HashMap<SymbolId, String>,
     /// The label index of each drawn strip tag, before any cross-reference notes.
     pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
-    /// The strip names that stand above their row, with the height they ask for (page y); see
-    /// `settle_strip_names`.
-    pub(super) strips_above: HashMap<SymbolId, f32>,
+    /// The strip names that stand above their row: where the name ends when it stands left of its
+    /// terminal, and where it starts when it stands right of it; see `settle_strip_names`.
+    pub(super) strips_above: HashMap<SymbolId, crate::Aabb>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     pub(super) name_levels: HashMap<SymbolId, super::notes::NameSpot>,
@@ -66,6 +67,11 @@ pub struct PageScene {
     pub(super) wire_cables: HashMap<WireId, novo_core::CableId>,
     /// A background drawing; see [`Self::set_underlay`].
     pub(super) underlay: Option<Underlay>,
+    /// The language the texts are shown in, and the project's own title block.
+    pub(super) language: Option<DrawingLanguage>,
+    pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// Where the revision table stands, if the sheet shows one.
+    pub(super) table_spot: Option<super::sheet::TableSpot>,
     pub style: ModelStyle,
 }
 
@@ -104,6 +110,7 @@ impl PageScene {
             pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
+            table_spot: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
             strips_above: HashMap::new(),
@@ -114,6 +121,8 @@ impl PageScene {
             wire_cables: HashMap::new(),
             number_slots: HashMap::new(),
             underlay: None,
+            language: None,
+            title: None,
             style: ModelStyle::default(),
         };
         s.rebuild(project, art);
@@ -135,6 +144,56 @@ impl PageScene {
             .count()
     }
 
+    /// The part numbers that stand nearer to another device than to their own, with the symbol of
+    /// the other one. A reader takes such a number for the neighbour's and orders the wrong part.
+    pub fn parts_astray(&self) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out: Vec<(SymbolId, String, SymbolId)> = self
+            .part_slots
+            .iter()
+            .filter_map(|(id, slot)| {
+                let item = self.scene.get(item_id(AnyId::Symbol(*id)))?;
+                let label = item.labels.get(slot.labels)?;
+                if label.text.is_empty() {
+                    return None;
+                }
+                let (own, other) = self.nearest_devices(*id, item, &label.bounds());
+                let (gap, symbol) = other?;
+                (gap <= own).then(|| (*id, label.text.clone(), symbol))
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    /// Of the texts of a view, planned by [`crate::label_plan::layout`], the part numbers that
+    /// stand nearer to another device than to their own: enlarged to stay readable, a text can
+    /// stand elsewhere than on paper.
+    pub fn parts_astray_in(
+        &self,
+        view: &crate::Viewport,
+        drawn: &[crate::label_plan::DrawnLabel],
+    ) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out = Vec::new();
+        for d in drawn {
+            let Some(AnyId::Symbol(id)) = self.model_id(d.item) else {
+                continue;
+            };
+            let part = self.part_slots.get(&id).map(|slot| slot.labels);
+            let Some(item) = self.scene.get(d.item).filter(|_| part == Some(d.label)) else {
+                continue;
+            };
+            let at = crate::Aabb::from_corners(
+                view.screen_to_world(d.bounds.min),
+                view.screen_to_world(d.bounds.max),
+            );
+            let (own, other) = self.nearest_devices(id, item, &at);
+            if let Some((_, symbol)) = other.filter(|(gap, _)| *gap <= own) {
+                out.push((id, item.labels[d.label].text.clone(), symbol));
+            }
+        }
+        out
+    }
+
     /// Changes the colours and sizes and redraws every item.
     pub fn set_style(&mut self, style: ModelStyle, project: &Project, art: &dyn SymbolArt) {
         self.style = style;
@@ -143,6 +202,11 @@ impl PageScene {
 
     pub fn page(&self) -> PageId {
         self.page
+    }
+
+    /// The drawing alone, for a picture that is not edited.
+    pub fn into_scene(self) -> Scene {
+        self.scene
     }
 
     pub fn scene(&self) -> &Scene {
@@ -181,6 +245,8 @@ impl PageScene {
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.strips_above.clear();
+        self.language = DrawingLanguage::of_project(project);
+        self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -206,6 +272,7 @@ impl PageScene {
         self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
+        self.settle_revision_table(project);
     }
 
     /// Updates the scene after an edit. Returns whether anything changed.
@@ -218,6 +285,14 @@ impl PageScene {
             self.wire_ends.clear();
             self.text_hosts.clear();
             return changed;
+        }
+        if changes.info {
+            // Another language touches every text of the page.
+            if DrawingLanguage::of_project(project) != self.language {
+                self.rebuild(project, art);
+                return true;
+            }
+            self.title = title_template(project);
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;
@@ -442,6 +517,7 @@ impl PageScene {
         touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
+        self.settle_revision_table(project);
         self.scene.revision() != rev
     }
 
@@ -506,19 +582,25 @@ impl PageScene {
             // Pin numbers are placed like pin names: beside the lead, else on its other side,
             // else not at all, so a wire drawn along the pin never runs through one (RW-53).
             let named: Vec<Label> = item.labels.iter().chain(&pins).cloned().collect();
-            pins.extend(pin_number_labels(sym, &named, &self.style));
+            pins.extend(pin_number_labels(
+                sym,
+                &named,
+                &leads_of(sym, art),
+                &self.style,
+            ));
         }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
             self.pin_leads.remove(&id);
         } else {
             self.pin_labels.insert(id, pins);
+            let directions = leads_of(sym, art);
             let leads = (0..sym.pins.len() as u16)
                 .filter_map(|i| {
                     let at = sym.pin_position(i)?;
                     let vertical = matches!(
-                        sym.pin_direction(i),
-                        Some(novo_core::Direction::Up | novo_core::Direction::Down) | None
+                        directions[usize::from(i)],
+                        novo_core::Direction::Up | novo_core::Direction::Down
                     );
                     Some((Vec2::new(at.x as f32, at.y as f32), vertical))
                 })
@@ -638,7 +720,10 @@ impl PageScene {
             } else if crowded && !b.is_empty() {
                 // Another strip's terminals stand just left: its names
                 // would run into this one, so the name goes above.
-                self.strips_above.insert(id, b.min.y - 1.0);
+                // It ends left of the terminal or, where a wire runs there, starts right of it.
+                let ends = Vec2::new(x - 1.0, b.min.y - 1.0);
+                let starts = Vec2::new(b.center().x + 1.0, b.min.y - 1.0);
+                self.strips_above.insert(id, crate::Aabb::new(ends, starts));
                 Label::new(Vec2::new(x - 1.0, b.min.y - 1.0), strip.clone(), h)
                     .anchored(Anchor::BottomRight)
             } else {
@@ -651,6 +736,13 @@ impl PageScene {
             .primitives
             .iter()
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        if let SymbolRole::Device { device, .. } = &sym.role {
+            item.owner = Some(crate::owner::Owner {
+                device: item_id(AnyId::Device(*device)),
+                ink: item.primitives.len(),
+                tagged: tag_slot.is_some() && !ink.is_empty(),
+            });
+        }
         // A cross reference wins; a transformer otherwise shows its part and
         // rating under the tag.
         if let Some(tag) = tag.as_ref()
@@ -768,13 +860,52 @@ pub(super) fn plan_circuit(sym: &SymbolInstance) -> Option<novo_core::DeviceId> 
     }
 }
 
+/// The way a wire leaves each pin of `sym` on the page: what the pin stores, else what the library
+/// draws, else the side of the pins' own extent it stands on, with the top and bottom rows first
+/// (the poles of a device share a row, whichever pole the symbol's origin is at).
+fn leads_of(sym: &SymbolInstance, art: &dyn SymbolArt) -> Vec<novo_core::Direction> {
+    use novo_core::Direction;
+    let at: Vec<_> = (0..sym.pins.len() as u16)
+        .map(|i| sym.pin_position(i).unwrap_or(sym.placement.origin))
+        .collect();
+    let low = |f: fn(&novo_core::Point) -> f64| at.iter().map(f).fold(f64::INFINITY, f64::min);
+    let high = |f: fn(&novo_core::Point) -> f64| at.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+    let (top, bottom) = (low(|p| p.y), high(|p| p.y));
+    let middle = (low(|p| p.x) + high(|p| p.x)) * 0.5;
+    (0..sym.pins.len() as u16)
+        .zip(&at)
+        .map(|(i, p)| {
+            sym.pin_direction(i)
+                .or_else(|| {
+                    art.lead_direction(sym, i)
+                        .map(|d| sym.placement.apply_direction(d))
+                })
+                .unwrap_or(if top < bottom && p.y <= top {
+                    Direction::Up
+                } else if top < bottom && p.y >= bottom {
+                    Direction::Down
+                } else if p.x < middle {
+                    Direction::Left
+                } else if p.x > middle {
+                    Direction::Right
+                } else if p.y < sym.placement.origin.y {
+                    Direction::Up
+                } else {
+                    Direction::Down
+                })
+        })
+        .collect()
+}
+
 /// The pin numbers of a device symbol (13, 14, A1, A2...), a small secondary
 /// label beside each pin on the side its wire does not take, so panel builders
-/// can wire from the drawing (F15-2). Pins whose number the symbol's own art
+/// can wire from the drawing (F15-2). A pin at the top or the bottom has its number just below
+/// it, so the numbers of the poles of a device stand in two straight rows. Pins whose number the symbol's own art
 /// already prints, unnamed pins and the symbols that are not devices get none.
 fn pin_number_labels(
     sym: &SymbolInstance,
     drawn: &[Label],
+    directions: &[novo_core::Direction],
     style: &super::ModelStyle,
 ) -> Vec<Label> {
     use novo_core::Direction;
@@ -800,50 +931,41 @@ fn pin_number_labels(
         let Some(at_pt) = sym.pin_position(i as u16) else {
             continue;
         };
-        // A pin without a stored exit direction leaves away from the symbol's origin.
-        let direction = sym.pin_direction(i as u16).unwrap_or_else(|| {
-            let (dx, dy) = (
-                at_pt.x - sym.placement.origin.x,
-                at_pt.y - sym.placement.origin.y,
-            );
-            match (dx.abs() > dy.abs(), dx < 0.0, dy < 0.0) {
-                (true, true, _) => Direction::Left,
-                (true, false, _) => Direction::Right,
-                (false, _, true) => Direction::Up,
-                _ => Direction::Down,
-            }
-        });
         let at = at_pt;
         let at = Vec2::new(at.x as f32, at.y as f32);
         let h = style.pin_number_height;
-        let ((pos, anchor), (pos2, anchor2)) = match direction {
-            Direction::Up => (
-                (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
-                (at + Vec2::new(-1.2, -0.6), Anchor::BottomRight),
-            ),
-            Direction::Down => (
-                (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
-                (at + Vec2::new(-1.2, 0.6), Anchor::TopRight),
-            ),
-            Direction::Left => (
-                (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
-                (at + Vec2::new(-0.8, 0.8), Anchor::TopRight),
-            ),
-            Direction::Right => (
-                (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
-                (at + Vec2::new(0.8, 0.8), Anchor::TopLeft),
-            ),
+        let below = [
+            (Vec2::new(1.2, 0.6), Anchor::TopLeft),
+            (Vec2::new(-1.2, 0.6), Anchor::TopRight),
+        ];
+        let above = [
+            (Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+            (Vec2::new(-1.2, -0.6), Anchor::BottomRight),
+        ];
+        // The places to try, best first. A top pin whose number finds no room below it (a box
+        // that starts at the pin) has it above.
+        let spots = match directions[i] {
+            Direction::Up => [below, above].concat(),
+            Direction::Down => below.to_vec(),
+            Direction::Left => vec![
+                (Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+                (Vec2::new(-0.8, 0.8), Anchor::TopRight),
+            ],
+            Direction::Right => vec![
+                (Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+                (Vec2::new(0.8, 0.8), Anchor::TopLeft),
+            ],
         };
-        let make = |pos, anchor| {
-            Label::new(pos, name, h)
+        let chain = spots.into_iter().rev().fold(None, |next, (off, anchor)| {
+            let mut label = Label::new(at + off, name, h)
                 .anchored(anchor)
                 .colored(style.pin_number_color)
                 .secondary()
-                .inside()
-        };
-        let mut label = make(pos, anchor);
-        label.alt = Some(Box::new(make(pos2, anchor2)));
-        out.push(label);
+                .inside();
+            label.alt = next;
+            Some(Box::new(label))
+        });
+        out.extend(chain.map(|c| *c));
     }
     out
 }

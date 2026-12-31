@@ -1,0 +1,14 @@
+@title Import: insert pages from another project is listed under Projects (1920x1080)
+@area Import
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "import..."
+wait 8
+key Enter
+wait 15
+expect "Insert pages"
+shot 01-import
+check_layout

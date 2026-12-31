@@ -157,3 +157,16 @@ fn the_command_opens_the_window_for_one_device_and_defers_to_the_inspector_for_m
     d.frame();
     assert!(!d.app.wb.engineering.selection_sheet.window);
 }
+
+#[test]
+fn a_mixed_selection_is_counted_by_kind_and_one_kind_is_not() {
+    let (_dir, d) = two_selected();
+    let project = d.doc().project();
+    let mut ids: Vec<AnyId> = project.devices().map(|dev| dev.id.into()).collect();
+    assert_eq!(super::selection_kinds(&ids), None);
+    ids.push(project.symbols().next().expect("placed").id.into());
+    assert_eq!(
+        super::selection_kinds(&ids).as_deref(),
+        Some("2 devices, 1 symbol")
+    );
+}

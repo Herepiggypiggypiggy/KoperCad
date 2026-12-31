@@ -1,0 +1,31 @@
+@title Crane workspace: every choice has an explanation, and the answers can be saved under a name and compared
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Each question of the Crane project wizard shows what it changes under the answer, and the "Saved"
+# tab keeps the answers as a named configuration that can be loaded, compared and deleted. Fails on
+# main, which has no explanations under the answers and no Saved tab.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 12
+scroll 200 450 -900
+wait 3
+click_text "Bridge travel"
+wait 6
+expect "How the bridge is driven"
+shot bridge-explained
+check_layout
+click_text "Saved"
+wait 4
+expect "Keep these answers under a name"
+click_text "Save"
+wait 4
+expect "Give the configuration a name"
+shot saved-tab
+check_layout

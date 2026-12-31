@@ -1,0 +1,56 @@
+@title Esc leaves the wire tool with the pointer on the lesson card (PC2-311)
+@area Learn
+@sizes 1366x768 1920x1080
+# Ledger PC2-311: the card says "Press Esc to leave the wire tool".
+key ctrl+k
+wait 4
+text "First wires"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+try click_text "Next"
+wait 30
+try click_text "Do it for me" #1
+wait 40
+expect "Which suits your hand?"
+click_text "Connect"
+wait 20
+shot wire-tool
+click_text "Which suits your hand?"
+wait 20
+key Escape
+wait 20
+shot left
+expect_shots_differ wire-tool left 0.5

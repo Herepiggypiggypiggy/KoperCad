@@ -1,0 +1,53 @@
+@title A conductor you break is marked at its pin in the live view
+@sizes 1366x768 1920x1080
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text 4-20 mA loop
+wait 6
+key Enter
+wait 80
+try click_text "Next"
+wait 90
+try click_text "Next"
+wait 90
+try click_text "Do it for me"
+wait 90
+try click_text "Next"
+wait 90
+try click_text "Do it for me"
+wait 90
+try click_text "Next"
+wait 90
+# The card sits on a question now; answer it so the card gives the Defects card its room.
+try click_text "0 mA"
+wait 40
+try click_text "Next"
+wait 40
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+click_text "Contact welded closed"
+wait 10
+click_text "Conductor broken at a pin"
+wait 10
+click_text "choose..."
+wait 10
+text -B6
+wait 10
+key Enter
+wait 10
+click_text "choose..."
+wait 10
+click_text "+"
+wait 10
+click_text "Inject defect"
+wait 40
+shot 01-broken
+expect "DEFECT INJECTED"

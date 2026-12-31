@@ -1,5 +1,6 @@
 @title The wire tool does not stay on after the lesson ends
 @area Learn
+@auto_next
 # L8-09 of the lesson walk: the wire tool left on by the last step is off under the Done card.
 key ctrl+k
 wait 4

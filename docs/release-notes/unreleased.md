@@ -8,6 +8,7 @@ rc3 builds and are in `v0.1.0-rc3.md` or the history of this file.)
 
 ## Install, update and launcher fixes (not tested on real Windows)
 
+- **Uninstalling with "remove data" no longer deletes whole folders.** It removes only the files KoperCAD made. It removes settings and key bindings, installed add-ons, the saved AI and TraceParts keys, supplier sign-ins, logs and caches. It keeps your projects, recovery copies and unsaved projects, everything you made (parts, macros, custom devices, report designs, controller profiles, crane configurations, enclosure and cooling lists, placing rules, pin templates, the ETIM model, lesson progress and drawings, fonts, lessons and cogs), your signing keys, parts library, the publishers, suppliers and cogs you trust, unknown files and the old `%LOCALAPPDATA%\NovoElectric` folder. To delete what is kept, open `%APPDATA%\KoperCAD` and `%LOCALAPPDATA%\KoperCAD`. The same is available as `kopercad-cli remove-user-data` (`--dry-run` only lists).
 - **Builds made on your own PC** (`build-local.ps1`) and the zip cross-built on Linux now include `WebView2Loader.dll`; without it the program could not start. The released installer and zip were not affected.
 - **The "latest" launchers never leave a half-emptied folder.** If KoperCAD is running during an update, the old build stays whole and the update is retried at the next start.
 - **Installer:** when PowerShell is blocked and KoperCAD is still running, the installer says so and asks you to close it (Retry or Cancel) instead of a generic locked-file message.
@@ -30,3 +31,8 @@ offered at the next start. **Save your project first.** A portable copy in anoth
 If company policy blocks PowerShell, the installer falls back to the old behaviour (a locked
 `kopercad.exe`: close KoperCAD by hand). The script was built by CI but has not run on real Windows
 hardware: report problems with Help > Copy problem report.
+
+## Startup loading screen
+
+- KoperCAD opens with a loading screen: the logo, an animated cabinet and a loading bar that follows the steps of the start. It closes when the main window is drawn. `KOPERCAD_SPLASH=0` turns it off.
+- **Windows: the flicker while starting a maximized window is fixed in code, not yet tried on Windows.** The window was maximized while still hidden, which Windows shows and hides again; it is now maximized once it is on screen.

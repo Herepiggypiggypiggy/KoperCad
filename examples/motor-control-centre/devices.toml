@@ -56,7 +56,7 @@ max_ambient_c = 60.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -103,6 +103,17 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 25.0
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "SD-3P-63A"
@@ -251,11 +262,17 @@ tag = "=MCC+CAB-S11"
 description = "Feed pump stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S12"
 description = "Feed pump start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -269,11 +286,17 @@ tag = "=MCC+CAB-S21"
 description = "Cooling fan stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S22"
 description = "Cooling fan start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -287,11 +310,17 @@ tag = "=MCC+CAB-S31"
 description = "Compressor stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S32"
 description = "Compressor start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -305,11 +334,17 @@ tag = "=MCC+CAB-S41"
 description = "Compressor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S42"
 description = "Compressor 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -343,3 +378,26 @@ catalog = ["Lapp", "1119304"]
 [[cable_part]]
 tag = "=MCC-W4"
 article = "CABLE-7G6"
+
+[[device]]
+tag = "=MCC+CAB-K18"
+description = "Feed pump start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K28"
+description = "Cooling fan start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K38"
+description = "Compressor start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K48"
+description = "Compressor 2 start release relay"
+article = "RELAY-4CO-24VDC"

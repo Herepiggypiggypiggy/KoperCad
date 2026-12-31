@@ -8,42 +8,52 @@
 - 2 Control transformer and control distribution
 - 3 Main contactor and feeders
 - 4 E-stop chain, safety relay and main contactor
+- 5 Control on: nothing moves until commanded again
 - OP Open points
-- 5 Radio receiver, supply and stop relays
-- 6 Radio receiver, outputs to the crane
-- 7 Radio receiver, crane side
-- 8 Fast-step release relays
+- 6 Radio receiver, supply and stop relays
+- 7 Radio receiver, outputs to the crane
+- 8 Radio receiver, crane side
 - 9 Fast-step release relays
 - 10 Fast-step release relays
-- 12 Crab travel, motor 1, brake and temperature
-- 11 Crab travel, power, two speeds
-- 13 Crab travel, temperature monitoring
-- 14 Crab travel, control, two speeds
-- 15 Crab travel, limits per direction
-- 16 Hoist, motor 1, brake and temperature
-- 17 Hoist, temperature monitoring
-- 18 Hoist, limits and overload
-- 19 Hoist, frequency drive, power
-- 20 Hoist, frequency drive, control
-- 22 Bridge travel, motor 1, brake and temperature
-- 23 Bridge travel, motor 2, brake and temperature
-- 21 Bridge travel, frequency drive, power
-- 24 Bridge travel, temperature monitoring
-- 25 Bridge travel, frequency drive, control
-- 26 Bridge travel, limits per direction
-- 30 Parts list
-- 40 Device list
-- 50 Wire list
-- 60 Terminal diagram
-- 70 Cable overview
-- 80 Plug overview
-- 90 Design report
+- 11 Fast-step release relays
+- 14 Crab travel, motor 1, brake and temperature
+- 12 Crab travel, power, two speeds
+- 13 Crab travel, power, two speeds: motion and trip contacts
+- 15 Crab travel, temperature monitoring
+- 16 Crab travel, temperature monitoring: motion and trip contacts
+- 17 Crab travel, control, two speeds
+- 18 Crab travel, limits per direction
+- 19 Hoist, motor 1, brake and temperature
+- 20 Hoist, temperature monitoring
+- 21 Hoist, temperature monitoring: motion and trip contacts
+- 22 Hoist, limits and overload
+- 23 Hoist, frequency drive, power
+- 24 Hoist, frequency drive, power: motion and trip contacts
+- 25 Hoist, frequency drive, control
+- 26 Hoist, frequency drive, control: motion and trip contacts
+- 29 Bridge travel, motor 1, brake and temperature
+- 30 Bridge travel, motor 2, brake and temperature
+- 27 Bridge travel, frequency drive, power
+- 28 Bridge travel, frequency drive, power: motion and trip contacts
+- 31 Bridge travel, temperature monitoring
+- 32 Bridge travel, temperature monitoring: motion and trip contacts
+- 33 Bridge travel, frequency drive, control
+- 34 Bridge travel, frequency drive, control: motion and trip contacts
+- 35 Bridge travel, limits per direction
+- 40 Parts list
+- 50 Device list
+- 60 Wire list
+- 70 Terminal diagram
+- 80 Cable overview
+- 90 Plug overview
+- 100 Design report
+- 110 Commissioning checklist
 
 ## Design report
 
 # Crane
 
-45 pages, 97 terminals, 16 cables, 1 cranes.
+54 pages, 97 terminals, 16 cables, 1 cranes.
 
 ## Design values
 

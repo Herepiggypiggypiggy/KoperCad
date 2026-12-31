@@ -183,11 +183,14 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let waits = process_sim::waits_for_start(&self.wb.live, doc.project());
         let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.filter_plant;
         state.sync(doc.project());
         let mut open = true;
         let mut toggle = false;
+        // The controls a lesson points at: id, place, label and whether this frame clicked it.
+        let mut marks: Vec<(&str, egui::Response, &str)> = Vec::new();
         process_sim::window(ctx, "Filter plant", SIZE, &mut open).show(ctx, |ui| {
             super::window_help::add(
                 ui.ctx(),
@@ -197,6 +200,9 @@ clean bed follows Kozeny and Carman, the flow that lifts it Wen and Yu. The sand
 how fast a lifted bed gives it off, the running times and the tank are planning values. Water quality \
 and the UV dose are not calculated: an estimate, not a measurement.",
             );
+            if waits {
+                process_sim::start_note(ui);
+            }
             let running = state.running && live_on;
             let bound = match state.bound.as_mut() {
                 Some(Ok(b)) => b,
@@ -218,8 +224,10 @@ and the UV dose are not calculated: an estimate, not a measurement.",
                 };
                 let out = sim_run_bar(ui, "Run", None, None, run);
                 toggle = out.run || out.cancel;
-                controls(ui, &mut bound.plant);
-                process_sim::factor_row(ui, "water", clock);
+                controls(ui, &mut bound.plant, &mut marks);
+                if let Some(ten) = process_sim::factor_row(ui, "water", clock).into_iter().nth(1) {
+                    marks.push(("filter_plant.time", ten, "10×"));
+                }
             });
             sim_section(ui, "filter_plant", SimSection::Result, true, |ui| {
                 results(ui, bound);
@@ -235,18 +243,21 @@ and the UV dose are not calculated: an estimate, not a measurement.",
                 self.toggle_live();
             }
         }
+        for (id, response, label) in marks {
+            self.anchor_response(id, &response, label);
+        }
         if !open {
             self.wb.sim_windows.filter_plant.open = false;
             self.wb.sim_windows.filter_plant.running = false;
         }
         if self.wb.sim_windows.filter_plant.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
+            ctx.request_repaint_after(super::motion::frame_spacing(ctx));
         }
     }
 }
 
 /// What the person sets: the raw water, the state of the filter and what can go wrong.
-fn controls(ui: &mut egui::Ui, plant: &mut Filter) {
+fn controls(ui: &mut egui::Ui, plant: &mut Filter, marks: &mut Vec<(&str, egui::Response, &str)>) {
     ui.spacing_mut().slider_width = 120.0;
     let mut wash = plant.wash_share * plant.spec.backwash_m3h;
     let most = 1.2 * plant.spec.backwash_m3h;
@@ -266,17 +277,18 @@ fn controls(ui: &mut egui::Ui, plant: &mut Filter) {
     ui.horizontal_wrapped(|ui| {
         ui.checkbox(&mut plant.raw_water, "Raw water present");
         if plant.spec.uv {
-            ui.checkbox(&mut plant.lamp_ok, "UV lamp works");
+            let lamp = ui.checkbox(&mut plant.lamp_ok, "UV lamp works");
+            marks.push(("filter_plant.lamp", lamp, "UV lamp works"));
         }
     });
     ui.horizontal_wrapped(|ui| {
-        if ui
+        let dirty = ui
             .button("Nearly dirty filter")
-            .on_hover_text("Fills the bed to just below what works the pressure drop switch")
-            .clicked()
-        {
+            .on_hover_text("Fills the bed to just below what works the pressure drop switch");
+        if dirty.clicked() {
             plant.set_load(0.99);
         }
+        marks.push(("filter_plant.dirty", dirty, "Nearly dirty filter"));
         if !plant.spec.dosing_lph.is_empty() {
             if ui.button("Fill the dosing tank").clicked() {
                 plant.tank_l = plant.spec.tank_l;

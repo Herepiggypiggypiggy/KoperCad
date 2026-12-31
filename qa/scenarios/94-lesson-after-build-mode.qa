@@ -1,5 +1,6 @@
 @title A lesson started after one that left Build mode open
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text build the

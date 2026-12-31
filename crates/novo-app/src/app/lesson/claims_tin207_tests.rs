@@ -131,3 +131,62 @@ fn the_risk_estimate_lesson_quotes_the_default_and_the_reduced_class() {
     assert!(after.level().acceptable());
     assert_eq!(after.requirement().sil_number(), 0);
 }
+
+/// Ledger row (hand walk, tin207-estop-circuit): the lesson describes the circuit as drawn. -S0 sits in
+/// the rungs of the release relays -K4 and -K5 on page 5, a -K4 contact feeds the -K1 rung on page 4,
+/// and letting -S0 go does not start the hoist again.
+#[test]
+fn the_estop_lesson_describes_the_stop_that_reaches_the_contactor_through_the_release_relay() {
+    use novo_sim::walkthrough::{Action, Check, Verdict, Walkthrough, run};
+    let doc = build("hoist-basic");
+    let p = doc.project();
+    let page_of = |tag: &str| -> Vec<String> {
+        let d = novo_sim::inject::device_by_text(p, tag).unwrap();
+        let mut pages: Vec<String> = p
+            .symbols_of_device(d)
+            .into_iter()
+            .filter_map(|s| p.page(s.page))
+            .map(|pg| pg.name.clone())
+            .collect();
+        pages.sort();
+        pages.dedup();
+        pages
+    };
+    assert_eq!(page_of("-S0"), ["5"], "-S0 is drawn on page 5 only");
+    assert!(
+        page_of("-K4").contains(&"4".to_string()),
+        "a -K4 contact is on page 4"
+    );
+    let press = |device: &str, operated: bool| Action::Operate {
+        device: device.into(),
+        pin: None,
+        operated,
+    };
+    let coil = |device: &str, on: bool| Action::Expect {
+        check: Check::Coil {
+            device: device.into(),
+            on,
+        },
+    };
+    let w = Walkthrough::new("estop through the release relay")
+        .at(0.3, coil("-K4", true))
+        .at(0.4, press("-S1", true))
+        .at(0.8, press("-S1", false))
+        .at(1.2, coil("-K1", true))
+        .at(1.4, press("-S0", true))
+        .at(1.8, coil("-K4", false))
+        .at(1.8, coil("-K1", false))
+        .at(2.0, press("-S0", false))
+        .at(2.6, coil("-K4", true))
+        .at(2.6, coil("-K1", false));
+    let report = run(p, &w);
+    for step in &report.steps {
+        assert_ne!(
+            step.verdict,
+            Verdict::Fail,
+            "{}: {}",
+            step.label,
+            step.detail
+        );
+    }
+}

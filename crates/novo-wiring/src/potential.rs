@@ -101,7 +101,7 @@ pub fn menu(project: &Project, wires: &[WireId], supply_names: bool) -> Potentia
             names.push("none".into());
         }
     }
-    let carried = any.then(|| format!("Carries {}", names.join(" · ")));
+    let carried = any.then(|| carries_line(&names));
     let declare = if upstream {
         Vec::new()
     } else {
@@ -123,6 +123,26 @@ pub fn menu(project: &Project, wires: &[WireId], supply_names: bool) -> Potentia
         carried,
         declare,
     }
+}
+
+/// How many potentials the menu header names before it counts the rest.
+const CARRIES_SHOWN: usize = 5;
+
+/// "Carries L1 · L2 · L3": each potential once, in page order, so a whole selected feeder
+/// does not make a header wider than the screen (PC2-99).
+fn carries_line(names: &[String]) -> String {
+    let mut seen: Vec<&str> = Vec::new();
+    for name in names {
+        if !seen.contains(&name.as_str()) {
+            seen.push(name);
+        }
+    }
+    let shown = seen.len().min(CARRIES_SHOWN);
+    let mut line = format!("Carries {}", seen[..shown].join(" · "));
+    if seen.len() > shown {
+        line.push_str(&format!(" and {} more", seen.len() - shown));
+    }
+    line
 }
 
 /// Whether a wire's net holds a potential feed itself (its source is here).
@@ -670,4 +690,21 @@ pub fn wire_potential(project: &Project, netlist: &Netlist, wire: WireId) -> Opt
 /// Wires on a page, for scripts that select by page.
 pub fn page_wires(project: &Project, page: PageId) -> Vec<WireId> {
     project.page_contents(page).wires
+}
+
+#[cfg(test)]
+mod carries_tests {
+    use super::carries_line;
+
+    #[test]
+    fn a_header_names_each_potential_once_and_counts_the_rest() {
+        let names: Vec<String> = ["L1", "L2", "L1", "L3", "N", "PE", "24V", "0V", "PE"]
+            .map(str::to_owned)
+            .to_vec();
+        assert_eq!(
+            carries_line(&names),
+            "Carries L1 · L2 · L3 · N · PE and 2 more"
+        );
+        assert_eq!(carries_line(&names[..3]), "Carries L1 · L2");
+    }
 }

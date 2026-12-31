@@ -88,10 +88,10 @@ id = "inspect"
 title = "Check a file from the command line"
 title_nl = "Controleer een bestand vanaf de opdrachtregel"
 text = """
-**kopercad-cli addons inspect file.kcaddon** says what installing would do and changes nothing. **addons verify** checks the signature: its exit code is 0 only for a file signed by a trusted key. **addons list** shows what is installed. You need no file to go on.
+The command line can read a package and say what installing it would do, and change nothing. It also says whether the file is signed, but exits 0 either way; only addons verify exits 1 for an unsigned file.
 """
 text_nl = """
-**kopercad-cli addons inspect bestand.kcaddon** zegt wat installeren zou doen en verandert niets. **addons verify** controleert de handtekening: de afsluitcode is alleen 0 voor een bestand met een vertrouwde sleutel. **addons list** toont wat er staat. Je hebt geen bestand nodig.
+De opdrachtregel kan een pakket lezen en zeggen wat installeren zou doen, en verandert niets. Hij zegt ook of het bestand ondertekend is, maar geeft altijd code 0; alleen addons verify geeft 1 bij een niet ondertekend bestand.
 """
 
 [[step]]

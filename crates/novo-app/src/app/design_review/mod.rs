@@ -11,10 +11,11 @@ use eframe::egui;
 use novo_core::{AnyId, Document, Result as ModelResult, SymbolRole};
 use novo_examples::defects::{self, DefectKind, Findings, Grade, Reported};
 
+use super::workspace::Workspace;
 use super::{Level, NovoApp};
 
 /// How a review project builds its clean example into a document.
-type Builder = Box<dyn Fn(&mut Document) -> Result<(), String>>;
+type Builder = Box<dyn Fn(&mut Document) -> Result<(), String> + Send>;
 
 #[cfg(test)]
 mod tests;
@@ -402,6 +403,22 @@ impl NovoApp {
     /// picked on the drawing by one of its cores (walk KOP-401: the defect is cable W1).
     fn selected_review_subject(&self) -> Option<String> {
         let project = self.backend.document()?.project();
+        // On the cabinet the choice is the device picked there, never a leftover on a page.
+        if self.workspace() == Workspace::Cabinet {
+            let [id] = self.cabinet_selected()[..] else {
+                return None;
+            };
+            let device = project.devices().find(|d| d.id.raw() == id)?;
+            return Some(device.tag.to_string());
+        }
+        // In Reports the row clicked last is what the person sees selected; the
+        // drawing's selection follows only when the drawing is shown (B7-715).
+        if self.workspace() == Workspace::Reports && self.reports_view.picked.is_some() {
+            return match self.reports_view.picked {
+                Some(AnyId::Cable(c)) => Some(project.cable(c)?.tag.to_string()),
+                _ => self.reports_picked(),
+            };
+        }
         match self.selection_or_picked_wire().as_slice() {
             [AnyId::Symbol(s)] => {
                 let symbol = project.symbol(*s)?;
@@ -460,26 +477,27 @@ impl NovoApp {
             self.message(Level::Error, "That review project is not available");
             return;
         };
-        let failed = std::cell::RefCell::new(None::<String>);
         let name = format!("{spec_name} (design review)");
         // A lesson that asked for the review goes on over the flawed project.
         self.learn_keep_through_open(true);
-        self.open_built(
+        let opening = self.open_built_then(
             &name,
-            |doc: &mut Document| -> ModelResult<novo_core::ChangeSet> {
-                let built = build(doc).and_then(|()| defects::plant(doc, &list).map_err(|e| e.to_string()));
-                *failed.borrow_mut() = built.err();
+            move |doc: &mut Document| -> ModelResult<novo_core::ChangeSet> {
+                build(doc)
+                    .and_then(|()| defects::plant(doc, &list).map_err(|e| e.to_string()))
+                    .map_err(|reason| novo_core::ModelError::Refused {
+                        what: "Design review project".into(),
+                        reason,
+                    })?;
                 Ok(novo_core::ChangeSet::default())
             },
             "Design review: find what is wrong, then file your findings in the Design review window.",
             true,
+            |_| {},
         );
+        self.keep_lesson_through_build();
         self.learn_keep_through_open(false);
-        if let Some(e) = failed.into_inner() {
-            self.message(
-                Level::Error,
-                format!("Could not build the review project: {e}"),
-            );
+        if !opening {
             return;
         }
         // The findings are cleared, so a score filed for them goes too (a lesson step must not tick

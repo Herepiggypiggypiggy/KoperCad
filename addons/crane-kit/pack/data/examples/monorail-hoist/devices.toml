@@ -95,7 +95,7 @@ max_ambient_c = 70.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -339,7 +339,7 @@ article = "BRAKE-SPRING-180VDC"
 [[device]]
 tag = "=MRH+CAB-Q21"
 description = "Trolley drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]
@@ -399,25 +399,25 @@ article = "ESTOP-22MM-2NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "door"
 
 [[device]]
 tag = "=MRH+CAB-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=MRH+CAB-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [device.text_props]
-mounting_site = "plate"
+mounting_site = "field"
 
 [[device]]
 tag = "=MRH+CAB-K24"
@@ -433,13 +433,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=MRH+FLD-S21"
-description = "Trolley forward end limit (drops the fast step)"
+description = "Trolley forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=MRH+FLD-S22"
-description = "Trolley back end limit (drops the fast step)"
+description = "Trolley back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
