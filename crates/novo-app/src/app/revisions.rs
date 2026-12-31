@@ -420,7 +420,6 @@ impl NovoApp {
         }
     }
 
-    /// Puts `scope` back to the state kept with `revision`. One undo step.
     /// Takes one change of a comparison back: `id` as it was in `revision`.
     pub(super) fn take_back_change(&mut self, revision: RevisionId, id: AnyId) {
         let Some(snapshot) = self.backend.revision_snapshot(revision) else {
@@ -448,6 +447,7 @@ impl NovoApp {
         }
     }
 
+    /// Puts `scope` back to the state kept with `revision`. One undo step.
     pub(super) fn restore_to(&mut self, revision: RevisionId, scope: RestoreScope) {
         let Some(snapshot) = self.backend.revision_snapshot(revision) else {
             self.job_fail(

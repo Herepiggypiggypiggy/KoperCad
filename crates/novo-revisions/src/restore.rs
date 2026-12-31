@@ -30,6 +30,14 @@ pub fn take_back(
     snapshot: &Project,
     id: AnyId,
 ) -> Result<Restored, RestoreError> {
+    // A removed page comes back with what was drawn on it, not as a blank sheet. Nothing
+    // that exists now is touched, so its lock does not stand in the way.
+    if let AnyId::Page(page) = id
+        && doc.project().page(page).is_none()
+        && snapshot.page(page).is_some()
+    {
+        return restore(doc, snapshot, &RestoreScope::Pages(vec![page]));
+    }
     let mut ids = vec![id];
     if let AnyId::Device(device) = id {
         let now = doc.project();

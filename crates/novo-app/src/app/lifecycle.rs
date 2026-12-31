@@ -66,6 +66,7 @@ impl NovoApp {
             Leaving::OpenReadOnlyPath(path) => self.open_path_as(&path, true),
             Leaving::RecoverPath(path) => self.recover_path(&path),
             Leaving::OpenPath(path) => self.open_path(&path),
+            Leaving::OpenBackupCopy(backup) => self.copy_backup_and_open(&backup),
             Leaving::Finished => {
                 self.learn_open_finished();
             }

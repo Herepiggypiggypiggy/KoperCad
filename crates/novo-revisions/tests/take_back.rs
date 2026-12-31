@@ -106,3 +106,36 @@ fn a_locked_page_stays_as_issued_or_as_it_is() {
     assert!(take_back(&mut doc, &issued, symbol.into()).is_err());
     assert!(doc.project().symbol(symbol).is_some());
 }
+
+#[test]
+fn a_removed_page_comes_back_with_what_was_drawn_on_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut doc = Document::default();
+    doc.transact("Page", |tx| tx.add_page("1")).unwrap();
+    let page = doc.transact("Page", |tx| tx.add_page("2")).unwrap().0;
+    let (k1, coil) = place(&mut doc, page, "-K1", 0.0);
+    let mut session = Session::create(dir.path().join("p.novo"), doc.project()).unwrap();
+    let a = issue_revision(
+        &mut doc,
+        &mut session,
+        IndexRule::Letters,
+        "2026-10-15",
+        "KV",
+        "First",
+    )
+    .unwrap()
+    .revision;
+    let issued = session.snapshot(a).unwrap().unwrap();
+    doc.transact("Remove the page", |tx| {
+        tx.allow_locked_pages();
+        tx.remove(coil)?;
+        tx.remove(k1)?;
+        tx.remove(page)
+    })
+    .unwrap();
+
+    take_back(&mut doc, &issued, page.into()).unwrap();
+    assert!(doc.project().page(page).is_some());
+    assert!(doc.project().symbol(coil).is_some());
+    assert!(doc.project().device(k1).is_some());
+}

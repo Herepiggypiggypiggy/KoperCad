@@ -591,7 +591,7 @@ impl NovoApp {
                             (Side::Revision(id), Side::Now) => Some(id),
                             _ => None,
                         };
-                        egui::ScrollArea::vertical().show(ui, |ui| {
+                        egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                             let mut back = None;
                             rows_ui(
                                 ui,

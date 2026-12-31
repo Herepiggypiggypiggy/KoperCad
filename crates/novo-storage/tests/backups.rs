@@ -158,3 +158,36 @@ fn a_backup_that_cannot_be_written_leaves_the_project_and_the_older_backups_alon
 
     assert_eq!(std::fs::read(&project).unwrap(), before);
 }
+
+#[test]
+fn a_backup_from_the_future_does_not_stop_new_ones_and_older_days_are_kept() {
+    let at = |s: u64| UNIX_EPOCH + Duration::from_secs(s);
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("backups");
+    let mut session = Session::create(
+        dir.path().join("p.novo"),
+        novo_core::Document::default().project(),
+    )
+    .unwrap();
+    let day = 86_400;
+    // A clock that was once far ahead.
+    session
+        .back_up(&folder, UNIX_EPOCH + Duration::from_secs(900 * day))
+        .unwrap();
+    assert!(session.back_up(&folder, at(100 * day)).unwrap().is_some());
+    // Three earlier days, then a long afternoon of saving: each day keeps one.
+    for d in [101, 102, 103] {
+        session
+            .back_up(&folder, at(d * day))
+            .unwrap()
+            .expect("kept");
+    }
+    for i in 0..40 {
+        session
+            .back_up(&folder, at(104 * day + i * 300))
+            .unwrap()
+            .expect("kept");
+    }
+    let kept = novo_storage::list_backups(&folder);
+    assert_eq!(kept.len(), novo_storage::KEEP_BACKUPS + 4);
+}

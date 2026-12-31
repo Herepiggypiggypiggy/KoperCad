@@ -7,8 +7,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::{PROJECT_EXTENSION, Result, Session};
 
-/// How many backups of one project are kept; the oldest go first.
+/// How many of the newest backups of one project are kept.
 pub const KEEP: usize = 30;
+
+/// How many older days keep one backup each, beyond the newest [`KEEP`].
+pub const KEEP_DAYS: usize = 30;
 
 /// Saves closer together than this share one backup.
 pub const SPACING: Duration = Duration::from_secs(120);
@@ -99,7 +102,7 @@ impl Session {
         let kept = list_backups(dir);
         if kept
             .first()
-            .is_some_and(|b| now.saturating_sub(b.made) < SPACING.as_secs())
+            .is_some_and(|b| b.made <= now && now - b.made < SPACING.as_secs())
         {
             return Ok(None);
         }
@@ -108,8 +111,19 @@ impl Session {
         // Written under another name first: a full disk or a crash must not leave half a
         // file that is listed as a backup and pushes a good one out.
         write_whole(&path, |part| self.copy_saved_to(part))?;
+        // The newest KEEP stay; from before those, the newest of each day that has none yet.
+        let day = |secs: u64| secs / 86_400;
+        let mut days: Vec<u64> = std::iter::once(day(now))
+            .chain(kept.iter().take(KEEP - 1).map(|b| day(b.made)))
+            .collect();
+        let mut daily = 0;
         for old in kept.iter().skip(KEEP - 1) {
-            let _ = std::fs::remove_file(&old.path);
+            if daily < KEEP_DAYS && !days.contains(&day(old.made)) {
+                days.push(day(old.made));
+                daily += 1;
+            } else {
+                let _ = std::fs::remove_file(&old.path);
+            }
         }
         Ok(Some(path))
     }

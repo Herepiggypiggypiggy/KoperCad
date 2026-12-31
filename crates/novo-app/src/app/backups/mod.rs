@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use eframe::egui;
 use novo_storage::Backup;
 
-use super::{Level, NovoApp};
+use super::{Leaving, Level, NovoApp};
 
 /// The window while it is open.
 #[derive(Default)]
@@ -53,8 +53,16 @@ impl NovoApp {
         }
     }
 
-    /// Opens `backup` as a new file beside the project.
+    /// Opens `backup` as a new file beside the project. With unsaved edits "Save changes?"
+    /// comes first, and the copy is made only after the answer.
     pub(super) fn open_backup_copy(&mut self, backup: &Backup) {
+        if self.leave_later(Leaving::OpenBackupCopy(backup.clone())) {
+            return;
+        }
+        self.copy_backup_and_open(backup);
+    }
+
+    pub(super) fn copy_backup_and_open(&mut self, backup: &Backup) {
         let Some(project) = self.project_path.clone() else {
             return;
         };
@@ -68,6 +76,13 @@ impl NovoApp {
         }
         self.wb.revisions.backups = None;
         self.open_path(&copy);
+        if self.project_path.as_deref() == Some(copy.as_path()) {
+            let name = copy.file_name().unwrap_or_default().to_string_lossy();
+            self.message(
+                Level::Info,
+                format!("Opened the copy {name}; the original file is as it was"),
+            );
+        }
     }
 
     pub(super) fn backups_window(&mut self, ctx: &egui::Context) {
@@ -84,8 +99,9 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.label(
                     "A copy is kept when you save, at most one every two minutes, on this \
-                     computer only. Opening one makes a new file beside your project; \
-                     nothing is overwritten.",
+                     computer only: the newest 30, and one a day from before those. Opening \
+                     one makes a new file beside your project; nothing is overwritten. A \
+                     renamed or moved project starts a new list.",
                 );
                 if let Some(problem) = &problem {
                     ui.colored_label(
