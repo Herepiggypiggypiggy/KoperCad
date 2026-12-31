@@ -223,12 +223,6 @@ fn settle_supplies(
     defects: &Defects,
     wiring: &Wiring,
 ) -> (Solution, Vec<bool>) {
-    // An output fed from a lost potential gives a drive no run command.
-    let fed_drives: Vec<(Endpoint, PotentialId)> = drives
-        .iter()
-        .copied()
-        .filter(|(_, p)| !defects.lost.contains(p))
-        .collect();
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
@@ -239,6 +233,20 @@ fn settle_supplies(
     let mut solution = solve_pass(
         project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
+    // An output fed from a lost potential gives a drive a run command only while something
+    // else feeds the output.
+    let fed_drives = |solution: &Solution| -> Vec<(Endpoint, PotentialId)> {
+        drives
+            .iter()
+            .copied()
+            .filter(|(pin, p)| {
+                !defects.lost.contains(p)
+                    || netlist
+                        .net_of(*pin)
+                        .is_some_and(|n| !matches!(solution.net(n), Live::Dead))
+            })
+            .collect()
+    };
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
@@ -246,7 +254,7 @@ fn settle_supplies(
                 g.inputs
                     .iter()
                     .all(|&n| !matches!(solution.nets[n], Live::Dead))
-                    && g.commanded(project, netlist, state, &fed_drives, &solution)
+                    && g.commanded(project, netlist, state, &fed_drives(&solution), &solution)
             })
             .map(|g| g.symbol)
             .collect();
@@ -502,6 +510,26 @@ pub(crate) fn motors_waiting(
     [ids(waiting), ids(assumed), idle]
 }
 
+/// Where a short or an output reaches the conductor of a lost supply: the net of its name in
+/// front of the switches, or where the name stands only behind one, the first that carries it.
+pub(crate) fn anchor(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    potential: PotentialId,
+) -> Option<usize> {
+    let named = || {
+        netlist
+            .nets()
+            .iter()
+            .enumerate()
+            .filter(|(_, net)| net.defined.contains(&potential))
+            .map(|(i, _)| i)
+    };
+    named()
+        .find(|&i| outlets.open_to(i, potential))
+        .or_else(|| named().next())
+}
+
 /// The pairs of nets that stay one conductor when their supply is lost. The live view and the
 /// calculated voltage both join them.
 pub(crate) fn lost_conductors(
@@ -616,18 +644,18 @@ fn solve_pass(
         edges[a].push(b);
         edges[b].push(a);
     }
-    for &(pin, potential) in &defects.leaks {
-        let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
-            continue;
-        };
+    // A lost supply is no source, and that is all: what a short or an output joins to it stays
+    // joined, and carries whatever else reaches the conductor.
+    for &(pin, potential) in defects.leaks.iter().chain(drives) {
         if !defects.lost.contains(&potential) {
             continue;
         }
-        for (i, net) in netlist.nets().iter().enumerate() {
-            if i != pin_net && net.defined.contains(&potential) && outlets.open_to(i, potential) {
-                edges[pin_net].push(i);
-                edges[i].push(pin_net);
-            }
+        let pin_net = netlist.net_of(pin).map(|n| n.0 as usize);
+        if let (Some(a), Some(b)) = (pin_net, anchor(netlist, outlets, potential))
+            && a != b
+        {
+            edges[a].push(b);
+            edges[b].push(a);
         }
     }
     let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
@@ -650,7 +678,7 @@ fn solve_pass(
                 .map(|&p| (p, i)),
         );
     }
-    // A short to a potential that is lost, or an output fed from it, feeds nothing.
+    // A lost potential is no source.
     for &(pin, potential) in &defects.leaks {
         if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
             && !defects.lost.contains(&potential)

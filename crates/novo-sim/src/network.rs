@@ -782,8 +782,15 @@ fn solve(
     };
     // A supply named again behind a switch or power supply is no source of its own.
     let wiring = crate::Wiring::of(project, netlist);
+    // With the same supplies gone and shorts as the live view, or a converter behind a lost
+    // supply would still count as fed.
+    let defects = crate::Defects {
+        lost: extra.lost.clone(),
+        leaks: extra.leaks.clone(),
+        links: extra.links.clone(),
+    };
     let (_, fed) =
-        crate::settle_supplies(project, netlist, state, &[], &Default::default(), &wiring);
+        crate::settle_supplies(project, netlist, state, &extra.drives, &defects, &wiring);
     let outlets = &wiring.outlets;
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
@@ -968,13 +975,14 @@ fn solve(
         let (a, c) = (b.node(netlist.nets()[a].id), b.node(netlist.nets()[c].id));
         b.circuit.resistor(a, c, 1.0e-3);
     }
-    // A short to a lost supply lands on its conductor in front of the switches, as in the live
-    // view.
     let source_of = |p: PotentialId| {
-        let named = || netlist.nets().iter().filter(|n| n.defined.contains(&p));
-        named()
-            .find(|n| extra.lost.contains(&p) && outlets.open_to(n.id.0 as usize, p))
-            .or_else(|| named().next())
+        if extra.lost.contains(&p) {
+            return crate::anchor(netlist, outlets, p).map(|i| netlist.nets()[i].id);
+        }
+        netlist
+            .nets()
+            .iter()
+            .find(|n| n.defined.contains(&p))
             .map(|n| n.id)
     };
     for &(pin, p) in &extra.leaks {

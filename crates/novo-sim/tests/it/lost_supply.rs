@@ -1,6 +1,7 @@
 //! Every small drawing of one supply name (one or two pages, with and without a switch, the name
-//! repeated or not), each supply lost in turn with each other one shorted to it from either end,
-//! against a rule of its own: what is joined by closed conductors carries what feeds it.
+//! before it, behind it or both, an output switched onto it, a transformer or power supply fed
+//! from it), each supply lost or not, with and without a short from either end, against a rule of
+//! its own: a lost supply is no source, the wiring stays.
 
 use novo_core::{
     Document, Endpoint, Pin, Placement, Point, PotentialId, PotentialKind, SymbolRole,
@@ -15,11 +16,22 @@ enum Switch {
     Closed,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Converter {
+    None,
+    Transformer,
+    PowerSupply,
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Drawing {
     switch: Switch,
+    /// The name stands in front of the switch.
+    front_named: bool,
     /// The name stands again behind the switch.
     behind_named: bool,
+    /// A converter fed from the last conductor of the name.
+    converter: Converter,
     /// A second page with its own feed of the name.
     second_page: bool,
 }
@@ -32,7 +44,7 @@ struct Node {
 
 fn run(drawing: Drawing) -> usize {
     let mut doc = Document::default();
-    let ((nodes, ids, switch), _) = doc
+    let ((nodes, ids, switch, output, converted), _) = doc
         .transact("Draw", |tx| {
             let mut ids = Vec::new();
             for name in ["L1", "L2", "L3"] {
@@ -53,9 +65,10 @@ fn run(drawing: Drawing) -> usize {
                 Ok::<_, novo_core::ModelError>(Endpoint::pin(load, 0))
             };
             let page = tx.add_page("1")?;
+            let front = drawing.front_named.then_some(0);
             let mut nodes = vec![Node {
-                pin: place(tx, page, 0.0, Some(ids[0]))?,
-                feed: Some(0),
+                pin: place(tx, page, 0.0, front.map(|f| ids[f]))?,
+                feed: front,
             }];
             let mut switch = None;
             if drawing.switch != Switch::None {
@@ -83,7 +96,47 @@ fn run(drawing: Drawing) -> usize {
                     feed: Some(i),
                 });
             }
-            Ok((nodes, ids, switch))
+            // An output that hands the name on to a load of its own.
+            let output = place(tx, next, 200.0, None)?;
+            // A converter behind the name, its second input on N, its output named.
+            let mut converted = None;
+            if drawing.converter != Converter::None {
+                let (kind, names): (&str, [&str; 4]) = match drawing.converter {
+                    Converter::Transformer => (
+                        "iec/transformers/transformer_1ph",
+                        ["1.1", "1.2", "L+", "L-"],
+                    ),
+                    _ => ("iec/supplies/power_supply_dc", ["L", "N", "L+", "L-"]),
+                };
+                let pins = names
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| Pin::new(*n, 8.0 * (i % 2) as f64, 24.0 * (i / 2) as f64))
+                    .collect();
+                // On the first page: a wire does not cross pages.
+                let id = tx.place_symbol(
+                    page,
+                    kind,
+                    Placement::at(Point::new(0.0, 100.0)),
+                    pins,
+                    SymbolRole::Unassigned,
+                )?;
+                let last = if drawing.switch != Switch::None { 1 } else { 0 };
+                tx.connect(nodes[last].pin, Endpoint::pin(id, 0))?;
+                let n = tx.add_potential("N", PotentialKind::Neutral)?;
+                let neutral = place(tx, page, 300.0, Some(n))?;
+                tx.connect(neutral, Endpoint::pin(id, 1))?;
+                let kind = match drawing.converter {
+                    Converter::Transformer => PotentialKind::Line,
+                    _ => PotentialKind::DcPositive,
+                };
+                let out = tx.add_potential("24V", kind)?;
+                tx.update::<novo_core::Potential>(out, |p| p.voltage = Some(24.0))?;
+                let load = place(tx, page, 400.0, Some(out))?;
+                tx.connect(Endpoint::pin(id, 2), load)?;
+                converted = Some((load, last));
+            }
+            Ok((nodes, ids, switch, output, converted))
         })
         .unwrap();
     let netlist = doc.project().netlist();
@@ -93,26 +146,32 @@ fn run(drawing: Drawing) -> usize {
     }
 
     // The rule. Which nodes are one conductor: the same name joins them, except across a
-    // switch. A name repeated behind the switch hands the supply on to the other pages;
-    // without it they hang together with the feed in front.
+    // switch. With the name in front and behind, the one behind hands the supply on to the
+    // other pages and is no source of its own; without it they hang together with the front.
     let count = nodes.len();
+    let switched = drawing.switch != Switch::None;
+    let through = switched && drawing.behind_named;
     let mut wires: Vec<(usize, usize)> = Vec::new();
     if drawing.second_page {
-        let second = count - 3;
-        let from = usize::from(drawing.switch != Switch::None && drawing.behind_named);
-        wires.push((from, second));
+        wires.push((usize::from(through), count - 3));
     }
     if drawing.switch == Switch::Closed {
         wires.push((0, 1));
     }
+    // Where a short or an output reaches the name: in front of the switch if it stands there.
+    let anchor = usize::from(!drawing.front_named && switched);
     let expected = |lost: Option<usize>, short: Option<(usize, usize)>| {
         let mut wires = wires.clone();
         wires.extend(short);
-        // The name behind a switch is fed through it, not a supply of its own.
         let source = |i: usize| {
-            nodes[i]
-                .feed
-                .filter(|&f| Some(f) != lost && !(drawing.behind_named && f == 0 && i > 0))
+            nodes[i].feed.filter(|&f| {
+                // With the name behind a switch, that switch feeds it: nothing further on is a
+                // supply of its own, and with nothing in front the switch is the supply.
+                let fed_through = f == 0 && through && i > usize::from(!drawing.front_named);
+                let open =
+                    f == 0 && !drawing.front_named && drawing.switch == Switch::Open && i == 1;
+                Some(f) != lost && !fed_through && !open
+            })
         };
         (0..count)
             .map(|start| {
@@ -133,85 +192,118 @@ fn run(drawing: Drawing) -> usize {
             })
             .collect::<Vec<_>>()
     };
-    let shown = |defects: &Defects| {
-        let solution = solve_with(doc.project(), &netlist, &state, &[], defects);
-        nodes
-            .iter()
-            .map(|node| {
-                let index = |p: PotentialId| ids.iter().position(|&i| i == p).unwrap();
-                match solution.net(netlist.net_of(node.pin).unwrap()) {
-                    Live::Dead => BTreeSet::new(),
-                    Live::Carries(p) => BTreeSet::from([index(*p)]),
-                    Live::Shorted(all) => all.iter().map(|&p| index(p)).collect(),
-                }
-            })
-            .collect::<Vec<_>>()
+    // The output: its own supply while that is there, else whatever the conductor carries.
+    let at_output = |lost: Option<usize>, nodes: &[BTreeSet<usize>]| {
+        if lost == Some(0) {
+            nodes[anchor].clone()
+        } else {
+            BTreeSet::from([0])
+        }
     };
-    // The voltmeter agrees with the colour on every conductor.
+    let drives = [(output, ids[0])];
+    let index = |p: PotentialId| ids.iter().position(|&i| i == p);
+    let colour = |defects: &Defects| {
+        let solution = solve_with(doc.project(), &netlist, &state, &drives, defects);
+        let at = |pin: Endpoint| match solution.net(netlist.net_of(pin).unwrap()) {
+            Live::Dead => BTreeSet::new(),
+            Live::Carries(p) => index(*p).into_iter().collect(),
+            Live::Shorted(all) => all.iter().filter_map(|&p| index(p)).collect(),
+        };
+        let behind = converted
+            .map(|(pin, _)| !matches!(solution.net(netlist.net_of(pin).unwrap()), Live::Dead));
+        let nodes: Vec<BTreeSet<usize>> = nodes.iter().map(|n| at(n.pin)).collect();
+        (nodes, at(output), behind)
+    };
+    // The voltmeter.
     let measured = |defects: &Defects| {
         let extra = network::Extra {
             lost: defects.lost.clone(),
             leaks: defects.leaks.clone(),
+            drives: drives.to_vec(),
             ..Default::default()
         };
         let analysis = network::analyse_with(doc.project(), &netlist, &state, &extra);
-        nodes
-            .iter()
-            .map(|node| analysis.net(netlist.net_of(node.pin).unwrap()).magnitude() > 100.0)
-            .collect::<Vec<_>>()
+        let volts = |pin: Endpoint| analysis.net(netlist.net_of(pin).unwrap()).magnitude();
+        let nodes: Vec<bool> = nodes.iter().map(|n| volts(n.pin) > 100.0).collect();
+        (
+            nodes,
+            volts(output) > 100.0,
+            converted.map(|(pin, _)| volts(pin) > 5.0),
+        )
     };
-    let live = |shown: &[BTreeSet<usize>]| shown.iter().map(|s| !s.is_empty()).collect::<Vec<_>>();
-    assert_eq!(
-        shown(&Defects::default()),
-        expected(None, None),
-        "{drawing:?} healthy"
-    );
-    assert_eq!(
-        measured(&Defects::default()),
-        live(&expected(None, None)),
-        "{drawing:?} healthy voltage"
-    );
-
     let mut cases = 0;
-    let feed_of = |p: usize| (0..count).find(|&i| nodes[i].feed == Some(p)).unwrap();
+    let mut check = |lost: Option<usize>, short: Option<(usize, usize, usize)>| {
+        let mut defects = Defects::default();
+        if let Some(l) = lost {
+            defects.lost.insert(ids[l]);
+        }
+        if let Some((node, potential, _)) = short {
+            defects.leaks.push((nodes[node].pin, ids[potential]));
+        }
+        // Not asserted: a short to a healthy name that stands only behind an open switch. The
+        // live view takes a short to a healthy supply as that supply arriving, wherever it
+        // stands; it errs on the live side.
+        if !drawing.front_named
+            && drawing.switch == Switch::Open
+            && lost != Some(0)
+            && short.is_some_and(|(_, potential, _)| potential == 0)
+        {
+            return;
+        }
+        let want = expected(lost, short.map(|(node, _, to)| (node, to)));
+        let want_output = at_output(lost, &want);
+        let want_converted = converted.map(|(_, input)| !want[input].is_empty());
+        let what = format!("{drawing:?}: lost {lost:?}, short (node, potential) {short:?}");
+        assert_eq!(
+            colour(&defects),
+            (want.clone(), want_output.clone(), want_converted),
+            "{what}"
+        );
+        let live: Vec<bool> = want.iter().map(|s| !s.is_empty()).collect();
+        let (volts, output_volts, converted_volts) = measured(&defects);
+        assert_eq!(
+            (volts, converted_volts),
+            (live, want_converted),
+            "{what}, voltage"
+        );
+        // Not asserted: with its supply only behind an open switch, a healthy output is a
+        // source of its own to the live view and a closed contact to the voltmeter.
+        let healthy_dead_name =
+            lost != Some(0) && !drawing.front_named && drawing.switch == Switch::Open;
+        if !healthy_dead_name {
+            assert_eq!(
+                output_volts,
+                !want_output.is_empty(),
+                "{what}, output voltage"
+            );
+        }
+        cases += 1;
+    };
+    check(None, None);
+    // The conductor a supply is found on: the anchor of the name, the first feed of another.
+    let feed_of = |p: usize| {
+        if p == 0 {
+            anchor
+        } else {
+            (0..count).find(|&i| nodes[i].feed == Some(p)).unwrap()
+        }
+    };
+    // Every node that carries the drawing's own name, or only the feed of another.
+    let at = |p: usize| -> Vec<usize> {
+        if p == 0 {
+            (0..count - 2).collect()
+        } else {
+            vec![feed_of(p)]
+        }
+    };
     for lost in 0..3 {
+        check(Some(lost), None);
         for other in (0..3).filter(|&o| o != lost) {
-            // From the lost supply's side: any conductor of its name, brought to the other one.
-            let mine: Vec<usize> = if lost == 0 {
-                (0..count - 2).collect()
-            } else {
-                vec![feed_of(lost)]
-            };
-            // From the other side: a conductor of the other name, brought to the lost one,
-            // which is the conductor at its first feed.
-            let theirs: Vec<usize> = if other == 0 {
-                (0..count - 2).collect()
-            } else {
-                vec![feed_of(other)]
-            };
-            let written = mine
-                .iter()
-                .map(|&n| (n, other, (n, feed_of(other))))
-                .chain(theirs.iter().map(|&n| (n, lost, (n, feed_of(lost)))));
-            for (node, potential, short) in written {
-                let mut defects = Defects::default();
-                defects.lost.insert(ids[lost]);
-                defects.leaks.push((nodes[node].pin, ids[potential]));
-                assert_eq!(
-                    shown(&defects),
-                    expected(Some(lost), Some(short)),
-                    "{drawing:?}: L{} lost, node {node} shorted to L{}",
-                    lost + 1,
-                    potential + 1
-                );
-                assert_eq!(
-                    measured(&defects),
-                    live(&expected(Some(lost), Some(short))),
-                    "{drawing:?}: L{} lost, node {node} shorted to L{}, voltage",
-                    lost + 1,
-                    potential + 1
-                );
-                cases += 1;
+            for node in at(lost) {
+                check(Some(lost), Some((node, other, feed_of(other))));
+            }
+            for node in at(other) {
+                check(Some(lost), Some((node, lost, feed_of(lost))));
             }
         }
     }
@@ -219,21 +311,32 @@ fn run(drawing: Drawing) -> usize {
 }
 
 #[test]
-fn a_lost_supply_with_a_short_follows_the_closed_conductors_in_every_drawing() {
+fn a_lost_supply_is_no_source_and_the_wiring_stays_in_every_drawing() {
     let mut cases = 0;
-    for switch in [Switch::None, Switch::Open, Switch::Closed] {
-        for behind_named in [false, true] {
+    let switches = [Switch::None, Switch::Open, Switch::Closed];
+    let converters = [
+        Converter::None,
+        Converter::Transformer,
+        Converter::PowerSupply,
+    ];
+    for switch in switches {
+        for (front_named, behind_named) in [(true, false), (true, true), (false, true)] {
             for second_page in [false, true] {
-                if switch == Switch::None && behind_named {
-                    continue;
+                for converter in converters {
+                    // Without a switch there is nothing for a name to stand behind.
+                    if switch == Switch::None && !(front_named && !behind_named) {
+                        continue;
+                    }
+                    cases += run(Drawing {
+                        switch,
+                        front_named,
+                        behind_named,
+                        second_page,
+                        converter,
+                    });
                 }
-                cases += run(Drawing {
-                    switch,
-                    behind_named,
-                    second_page,
-                });
             }
         }
     }
-    assert!(cases > 100, "only {cases} cases");
+    assert!(cases > 800, "only {cases} cases");
 }

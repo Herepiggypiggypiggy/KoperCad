@@ -281,7 +281,11 @@ pub fn resistance_with(
     }
     let mut estimated = false;
     // Injected leaks: pin net to the net that carries the potential it touches.
+    let wiring = crate::Wiring::of(project, netlist);
     let net_of_potential = |p: novo_core::PotentialId| {
+        if faults.defects.lost.contains(&p) {
+            return crate::anchor(netlist, &wiring.outlets, p).map(|i| netlist.nets()[i].id);
+        }
         netlist
             .nets()
             .iter()
@@ -476,12 +480,17 @@ pub fn current(
         let Some(pin_net) = netlist.net_of(pin) else {
             continue;
         };
-        let Some(source) = netlist
-            .nets()
-            .iter()
-            .find(|n| n.defined.contains(&potential))
-            .map(|n| n.id)
-        else {
+        let lost = extra.lost.contains(&potential);
+        let wiring = lost.then(|| crate::Wiring::of(project, netlist));
+        let found = match &wiring {
+            Some(w) => crate::anchor(netlist, &w.outlets, potential).map(|i| netlist.nets()[i].id),
+            None => netlist
+                .nets()
+                .iter()
+                .find(|n| n.defined.contains(&potential))
+                .map(|n| n.id),
+        };
+        let Some(source) = found else {
             continue;
         };
         if pin_net == source {
