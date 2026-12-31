@@ -156,7 +156,7 @@ follows the drawing while you work. Electrical faults are in Check > Problems.",
                 if !win.left.is_empty() {
                     ui.weak(format!("Looking, {} pages to go", win.left.len()));
                 } else if win.findings.is_empty() {
-                    ui.weak("Nothing found: every part, wire and text stands free");
+                    ui.weak("Nothing found by this check. Part numbers and other automatic labels are not checked");
                 }
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])

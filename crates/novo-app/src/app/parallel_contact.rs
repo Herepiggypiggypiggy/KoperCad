@@ -161,9 +161,48 @@ impl NovoApp {
             Ok((new, changes)) => {
                 self.changed_outside_canvas(&changes);
                 let pins = self.pin_names(new);
-                self.message(Level::Info, format!("{tag} contact {pins} in parallel"));
+                let note = self.contact_note(new);
+                self.message(
+                    Level::Info,
+                    format!("{tag} contact {pins} in parallel{note}"),
+                );
             }
             Err(e) => self.message(Level::Info, e.to_string()),
+        }
+    }
+
+    /// What to say about a contact just drawn: whether the device is known to have it.
+    pub(super) fn contact_note(&self, symbol: SymbolId) -> String {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return String::new();
+        };
+        let kind =
+            |s: &novo_core::SymbolInstance| novo_xref::ContactKind::classify(None, &s.symbol);
+        let Some(s) = project.symbol(symbol) else {
+            return String::new();
+        };
+        let Some(device) = s.device().and_then(|d| project.device(d)) else {
+            return String::new();
+        };
+        let (key, name) = match kind(s) {
+            novo_xref::ContactKind::NormallyOpen => ("contacts.no", "NO"),
+            novo_xref::ContactKind::NormallyClosed => ("contacts.nc", "NC"),
+            _ => return String::new(),
+        };
+        match device.properties.get(key) {
+            Some(novo_core::Value::Int(n)) => {
+                let drawn = project.symbols_of_device(device.id);
+                let drawn = drawn.iter().filter(|o| kind(o) == kind(s)).count();
+                if drawn as i64 > *n {
+                    format!(
+                        ". {} has only {n} {name} contacts: check the part",
+                        device.tag
+                    )
+                } else {
+                    String::new()
+                }
+            }
+            _ => format!(". Check that the part of {} has this contact", device.tag),
         }
     }
 

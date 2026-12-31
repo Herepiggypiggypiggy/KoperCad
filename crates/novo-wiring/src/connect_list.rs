@@ -53,6 +53,13 @@ const COLOURS: [&str; 17] = [
     "DBU", "LBU",
 ];
 
+/// `bu` is BU; `GN/YE`, `GN-YE` and `YEGN` are GNYE.
+fn colour_of(word: &str) -> Option<String> {
+    let code = word.to_uppercase().replace(['/', '-'], "");
+    let code = if code == "YEGN" { "GNYE" } else { &code };
+    COLOURS.contains(&code).then(|| code.to_owned())
+}
+
 /// Reads the list; empty lines and a heading without two points are passed over.
 pub fn parse(text: &str) -> Vec<Line> {
     let lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
@@ -81,8 +88,8 @@ fn parse_line(text: &str) -> Line {
             ends.push((tag.to_owned(), pin.to_owned()));
         } else if let Some(area) = area_of(word) {
             line.cross_section_mm2 = Some(area);
-        } else if COLOURS.contains(&word.to_uppercase().as_str()) {
-            line.color = Some(word.to_uppercase());
+        } else if let Some(colour) = colour_of(word) {
+            line.color = Some(colour);
         } else if word.chars().any(char::is_alphanumeric)
             && !matches!(
                 word.to_lowercase().as_str(),
@@ -96,12 +103,16 @@ fn parse_line(text: &str) -> Line {
     line
 }
 
+/// The standard conductor sizes in mm2 that are written with a decimal point.
+const SIZES: [f64; 7] = [0.14, 0.25, 0.34, 0.5, 0.75, 1.5, 2.5];
+
 /// `1.5`, `1,5`, `2.5mm2` and `6mm²` are cross-sections; a bare `6` is a wire number.
 fn area_of(word: &str) -> Option<f64> {
     let lower = word.to_lowercase();
     let bare = lower.trim_end_matches("mm2").trim_end_matches("mm²");
-    let marked = bare.len() < lower.len() || bare.contains(['.', ',']);
     let value: f64 = bare.replace(',', ".").parse().ok()?;
+    // `12.3` without the unit is a wire number (page and column), `1.5` is a size.
+    let marked = bare.len() < lower.len() || (bare.contains(['.', ',']) && SIZES.contains(&value));
     (marked && value > 0.0 && value <= 1000.0).then_some(value)
 }
 
@@ -219,12 +230,14 @@ fn draw(tx: &mut Tx<'_>, catalog: &Catalog, line: &Line) -> std::result::Result<
     let name = free_interruption_name(project);
     let mut like = Wire::new(WireId(0), a.1, a.0, b.0);
     dress(&mut like);
+    let before = crate::edit::NetsBefore::of(tx.project(), a.0, b.0);
     for (end, page, _) in [a, b] {
         let towards = endpoint_direction(tx.project(), end)
             .ok_or("this point has no free side")?
             .vector();
         stub(tx, catalog, page, end, towards, &name, &like).map_err(words)?;
     }
+    crate::edit::refuse_mixed_potentials(tx.project(), a.0, &before).map_err(words)?;
     Ok(Outcome::Link(name, [a.1, b.1]))
 }
 

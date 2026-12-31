@@ -134,7 +134,7 @@ impl NovoApp {
                 crate::app::window_help::add(
                     ui.ctx(),
                     "Draws the pages of a function or location once more under another name. The \
-devices keep their numbers: =A1-K1 becomes =A2-K1. The cabinet is not copied.",
+devices keep their numbers: =A1-K1 becomes =A2-K1. Cables, wire numbers and the cabinet are not copied.",
                 );
                 ui.strong("Pages of");
                 egui::ScrollArea::vertical()

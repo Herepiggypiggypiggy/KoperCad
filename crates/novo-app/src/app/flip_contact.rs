@@ -50,9 +50,10 @@ impl NovoApp {
                             c.get(&s.symbol.0).map(|l| l.name.clone())
                         });
                         format!(
-                            "{} now, {}",
+                            "{} now, {}{}",
                             library.unwrap_or_default(),
-                            pins.unwrap_or_default()
+                            pins.unwrap_or_default(),
+                            self.contact_note(only)
                         )
                     }
                     _ => format!("{} contacts changed between make and break", done.len()),

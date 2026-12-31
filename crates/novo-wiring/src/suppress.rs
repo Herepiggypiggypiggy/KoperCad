@@ -3,7 +3,7 @@
 //! surges off the contacts and the electronics in the same cabinet.
 
 use novo_core::{
-    Endpoint, PotentialKind, Project, Result, SymbolId, SymbolInstance, SymbolRole, Tx,
+    Endpoint, NetId, PotentialKind, Project, Result, SymbolId, SymbolInstance, SymbolRole, Tx,
 };
 
 use crate::catalog::Catalog;
@@ -51,6 +51,20 @@ pub(crate) fn supplies(
     skip: &dyn Fn(&SymbolInstance) -> bool,
 ) -> Vec<PotentialKind> {
     let nets = project.netlist();
+    reached(project, start, skip)
+        .into_iter()
+        .flat_map(|net| nets.net(net).defined.iter())
+        .filter_map(|id| Some(project.potential(*id)?.kind))
+        .collect()
+}
+
+/// The nets the net at `start` passes current on to, itself included.
+pub(crate) fn reached(
+    project: &Project,
+    start: Endpoint,
+    skip: &dyn Fn(&SymbolInstance) -> bool,
+) -> Vec<NetId> {
+    let nets = project.netlist();
     // Coils, lamps and what stands across them pass nothing on.
     let load = |s: &SymbolInstance| {
         s.symbol.0.contains("/coils/")
@@ -58,12 +72,9 @@ pub(crate) fn supplies(
             || PARTS.iter().any(|p| p.1 == s.symbol.0)
     };
     let mut seen: Vec<_> = nets.net_of(start).into_iter().collect();
-    let mut kinds = Vec::new();
     let mut next = 0;
     while let Some(&net) = seen.get(next) {
         next += 1;
-        let defined = nets.net(net).defined.iter();
-        kinds.extend(defined.filter_map(|id| Some(project.potential(*id)?.kind)));
         for s in project.symbols() {
             if load(s) || skip(s) {
                 continue;
@@ -88,7 +99,7 @@ pub(crate) fn supplies(
             }
         }
     }
-    kinds
+    seen
 }
 
 /// Whether another device with this symbol is across the coil already.

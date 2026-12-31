@@ -19,7 +19,7 @@ fn refused(what: &str, reason: impl Into<String>) -> ModelError {
 }
 
 /// The cable `wire` is a core of.
-fn cable_of(project: &Project, wire: WireId) -> Option<String> {
+pub(crate) fn cable_of(project: &Project, wire: WireId) -> Option<String> {
     project.referrers(wire).find_map(|r| match r {
         AnyId::Cable(c) => project.cable(c).map(|c| c.tag.to_string()),
         _ => None,

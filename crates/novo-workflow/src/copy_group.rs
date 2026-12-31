@@ -22,10 +22,15 @@ pub fn groups(project: &Project) -> Vec<Group> {
         if matches!(page.kind, PageKind::Generated { .. }) || page.structure.is_empty() {
             continue;
         }
-        match out.iter_mut().find(|g| g.structure == page.structure) {
+        // A function is one machine, wherever its parts stand: its pages are copied together.
+        let mut structure = page.structure.clone();
+        if !structure.function.is_empty() {
+            structure.location.clear();
+        }
+        match out.iter_mut().find(|g| g.structure == structure) {
             Some(g) => g.pages.push(page.id),
             None => out.push(Group {
-                structure: page.structure.clone(),
+                structure,
                 pages: vec![page.id],
             }),
         }
@@ -132,8 +137,10 @@ pub fn copy_group(
             tx.set_tag(device, tag)?;
         }
         for &page in &group.pages {
-            let to = to.clone();
-            tx.update::<novo_core::Page>(page, |p| p.structure = to)?;
+            let Some(tag) = tx.project().page(page).and_then(|p| renamed(&p.structure)) else {
+                continue;
+            };
+            tx.update::<novo_core::Page>(page, |p| p.structure = tag)?;
         }
         Ok(())
     })?;
@@ -213,5 +220,25 @@ mod tests {
         assert_eq!(next("A09"), "A10");
         assert_eq!(next("Pump"), "Pump2");
         assert!(problem(doc.project(), &tag("=A1"), &tag("-K1")).is_some());
+    }
+
+    #[test]
+    fn a_machine_in_two_places_is_copied_as_one() {
+        let mut doc = project();
+        let second = doc.project().pages_in_order()[1].id;
+        doc.transact("move", |tx| {
+            tx.update::<novo_core::Page>(second, |p| p.structure = tag("=A1+FLD"))
+        })
+        .unwrap();
+        let group = groups(doc.project()).remove(0);
+        assert_eq!(group.pages.len(), 2);
+        doc.transact("copy", |tx| {
+            copy_group(tx, &group, &tag("=A2"), Options::default())
+        })
+        .unwrap();
+        let p = doc.project();
+        let tags: BTreeSet<String> = p.devices().map(|d| d.tag.to_string()).collect();
+        assert_eq!(tags, BTreeSet::from(["=A1-K1", "=A2-K1"].map(String::from)));
+        assert!(p.pages().any(|page| page.structure == tag("=A2+FLD")));
     }
 }

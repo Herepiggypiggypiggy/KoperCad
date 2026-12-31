@@ -397,7 +397,7 @@ impl NovoApp {
                         .button("Changed pages as PDF")
                         .on_hover_text(
                             "Every page that differs, with both states over each other: grey is in \
-                             both, red only in From, blue only in To. Written beside the project",
+                             both, red only in From, blue only in To. Written to the output folder",
                         )
                         .clicked()
                 {

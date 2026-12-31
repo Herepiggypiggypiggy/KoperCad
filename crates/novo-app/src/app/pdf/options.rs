@@ -475,8 +475,11 @@ impl NovoApp {
                 let name = named_as(&file_name);
                 ui.weak(match state.choice.scope.as_str() {
                     per @ ("function" | "location") => {
-                        format!("A folder \"{name} per {per}\" beside the project")
+                        format!("A folder \"{name} per {per}\" in the output folder")
                     }
+                    "current" => format!("{name} page (number).pdf"),
+                    "changed" => format!("{name} changes since (revision).pdf"),
+                    "pages" => format!("{name} pages (numbers).pdf"),
                     _ => format!("{name}.pdf"),
                 });
                 ui.add_space(6.0);

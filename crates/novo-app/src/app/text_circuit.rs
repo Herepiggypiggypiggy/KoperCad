@@ -101,6 +101,19 @@ impl NovoApp {
             1 => format!("{what} drawn with 1 symbol"),
             n => format!("{what} drawn with {n} symbols"),
         };
+        let motor = self.backend.document().is_some_and(|d| {
+            ids.iter().any(|id| match id {
+                novo_core::AnyId::Symbol(id) => d
+                    .project()
+                    .symbol(*id)
+                    .is_some_and(|s| s.symbol.0.contains("/motors/")),
+                _ => false,
+            })
+        });
+        let text = match motor {
+            true => format!("{text}. The motor's PE is not drawn"),
+            false => text,
+        };
         self.message(Level::Info, text);
         Ok(())
     }

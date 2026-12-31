@@ -170,6 +170,14 @@ pub fn add(
     if wires.is_empty() {
         return Err(refused("select one or more wires first"));
     }
+    if let Some(cable) = wires
+        .iter()
+        .find_map(|&w| crate::link_wire::cable_of(tx.project(), w))
+    {
+        return Err(refused(&format!(
+            "a wire is a core of cable {cable}. Take the core off first"
+        )));
+    }
     let row = row(tx.project(), wires)
         .ok_or_else(|| refused("these wires have no straight piece side by side"))?;
     let before = harm(tx.project(), catalog, row.page);

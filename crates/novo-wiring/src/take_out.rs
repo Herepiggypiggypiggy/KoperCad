@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 use novo_core::{Endpoint, ModelError, Project, Result, SymbolId, Tx, Wire, WireId};
 
 use crate::edit::{delete, tidy_junctions};
+use crate::suppress::reached;
 
 /// The pairs of connection points of `symbol` whose wires can be joined: a current passes from one
 /// to the other, and both have a wire. A changeover joins the side that is wired.
@@ -50,6 +51,22 @@ pub fn take_out(tx: &mut Tx<'_>, symbols: &[SymbolId]) -> Result<usize> {
                 what: "Take out".into(),
                 reason: "nothing passes through it from one wire to another".into(),
             });
+        }
+        // Both sides joined by another way too: the part stands in parallel, and a wire in its
+        // place would bridge what is beside it.
+        let nets = tx.project().netlist();
+        for &(a, b) in &pairs {
+            let side = |pin| Endpoint::pin(symbol, pin);
+            if let Some(other) = nets.net_of(side(b))
+                && reached(tx.project(), side(a), &|s| s.id == symbol).contains(&other)
+            {
+                return Err(ModelError::Refused {
+                    what: "Take out".into(),
+                    reason: "it stands in parallel with other parts, a wire in its place would \
+bridge them: delete it instead"
+                        .into(),
+                });
+            }
         }
         joined += pairs.len();
         let mut dots = Vec::new();
