@@ -66,7 +66,7 @@ fn entry_ui(
     ask: &mut Option<Ask>,
 ) {
     ui.add_space(6.0);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.strong(&e.index);
         ui.label(&e.date);
         if !e.author.is_empty() {
@@ -88,7 +88,8 @@ fn entry_ui(
         ui.weak("No kept copy of this revision, so it cannot be compared or restored");
         return;
     }
-    ui.horizontal(|ui| {
+    // Wrapped: a long mark must not push Restore out of the pane.
+    ui.horizontal_wrapped(|ui| {
         if let Some((id, previous)) = previous
             && ui
                 .button(format!("What changed in {}", e.index))

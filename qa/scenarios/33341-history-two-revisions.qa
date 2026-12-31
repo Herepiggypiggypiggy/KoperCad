@@ -52,9 +52,9 @@ key Tab
 key Tab
 key Tab
 key ctrl+a
-text "Révision d'été"
+text "Révision d'été for the pump supplier"
 wait 4
-click_text "Issue Révision d'été"
+click_text "Issue Révision d'été for the pump supplier"
 wait 30
 key ctrl+k
 wait 4
@@ -66,7 +66,7 @@ expect "by KV"
 expect "Why: The supplier needs it now"
 shot 01-history
 check_layout
-click_text "What changed in Révision d'été"
+click_text "What changed in Révision d'été for the pump supplier"
 wait 10
 expect "From Rev 1"
 shot 02-what-changed
