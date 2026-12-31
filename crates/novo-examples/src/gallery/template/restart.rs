@@ -20,14 +20,16 @@ use novo_core::{
     SymbolRole, Tx,
 };
 
-use crate::gallery::kit::{End, Kit};
+use crate::gallery::kit::{Col, End, Kit};
 
 const CONTROL: &str = "CRANE-48V";
 const RETURN: &str = "CRANE-0V";
 const BUTTON: &str = "iec/operators/pushbutton_nc";
-/// The columns of the chains on a motion page, mm from the left.
-const ZERO_X: f64 = 392.0;
-const TRIP_X: f64 = 404.0;
+/// The column of the chains on a motion page, mm from the left: the zero chain, and the trip chain
+/// under it. Right of the motion circuit, with room for the names of the points before the frame.
+const CHAIN_X: f64 = 380.0;
+/// The height of the point a motion page's first chain starts from.
+const CHAIN_TOP: f64 = 24.0;
 
 fn tag_of(tx: &Tx<'_>, symbol: SymbolId) -> Option<String> {
     let project = tx.project();
@@ -68,9 +70,22 @@ fn next_names(tx: &Tx<'_>, device: &str, make: bool) -> [String; 2] {
         .expect("pin names")
 }
 
-/// One column of break contacts from the interruption point `from` down to `to`.
-fn column(kit: &mut Kit<'_, '_>, x: f64, from: &str, to: &str, items: &[(String, String)]) {
-    let mut col = kit.rung_from_interruption(from, x);
+/// One column of break contacts from the interruption point `from`, at height `top`, down to
+/// `to`. Returns the height of `to`.
+fn column(
+    kit: &mut Kit<'_, '_>,
+    top: f64,
+    from: &str,
+    to: &str,
+    items: &[(String, String)],
+) -> f64 {
+    let x = CHAIN_X;
+    let start = kit.ip(from, (x, top), true);
+    let mut col = Col {
+        x,
+        y: top + 16.0,
+        last: End::Idx(start, 0),
+    };
     for (key, device) in items {
         let names = next_names(kit.tx(), device, key.ends_with("contacts/no"));
         let s = kit.put_child(key, (x, col.y), device, &names);
@@ -80,6 +95,7 @@ fn column(kit: &mut Kit<'_, '_>, x: f64, from: &str, to: &str, items: &[(String,
     }
     let end = kit.ip(to, (x, col.y - 2.0), false);
     kit.link(col.last, End::Idx(end, 0), &[]);
+    col.y - 2.0
 }
 
 /// Symbol key and device tag of each contact a chain takes.
@@ -135,17 +151,13 @@ pub(super) fn add(kit: &mut Kit<'_, '_>, main: PageId, motions: &[PageId]) -> Mo
             }
         };
         let to = |chain: &str| format!("CRANE-{chain}-{}", i + 1);
+        let mut top = CHAIN_TOP;
         if !zero.is_empty() {
-            column(
-                kit,
-                ZERO_X,
-                &from("ZERO", "CRANE-ZERO-0"),
-                &to("ZERO"),
-                &zero,
-            );
+            let end = column(kit, top, &from("ZERO", "CRANE-ZERO-0"), &to("ZERO"), &zero);
+            top = end + 16.0;
         }
         if !trip.is_empty() {
-            column(kit, TRIP_X, &from("TRIP", CONTROL), &to("TRIP"), &trip);
+            column(kit, top, &from("TRIP", CONTROL), &to("TRIP"), &trip);
         }
     }
     kit.on(main);
@@ -208,8 +220,10 @@ pub(super) fn add(kit: &mut Kit<'_, '_>, main: PageId, motions: &[PageId]) -> Mo
         }
         let _ = kit.tx.remove(h.start_wire);
         let at = h.start_pin;
-        let feed = kit.ip("CRANE-START-IN", (at.x, at.y - 3.0), true);
-        kit.link(End::Idx(feed, 0), End::Idx(h.start, 0), &[]);
+        // Jogged left, so the name ends before the wire of the holding contact beside it.
+        let feed = kit.ip("CRANE-START-IN", (at.x - 12.0, at.y - 4.0), true);
+        let jog = [(at.x - 12.0, at.y - 1.5), (at.x, at.y - 1.5)];
+        kit.link(End::Idx(feed, 0), End::Idx(h.start, 0), &jog);
         let end = format!("CRANE-TRIP-{n}");
         kit.tx.update::<SymbolInstance>(h.control, |s| {
             s.role = SymbolRole::Interruption { name: end };

@@ -1,0 +1,32 @@
+@title Checks a lesson keeps off come back when its card is closed
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# CHW-221: the card was only hidden and the checks stayed off for every project after it.
+key ctrl+k
+wait 4
+text Test every wire: continuity and insulation records
+wait 6
+key Enter
+wait 40
+expect "Checks off"
+click_text "Checks off"
+wait 10
+expect "Turn checks on"
+shot quiet-list
+check_layout
+key ctrl+k
+wait 4
+text Lesson: close
+wait 6
+key Enter
+wait 30
+expect_not "Turn checks on"
+shot closed
+check_layout
+# The row was about the next project: a new one is checked.
+key ctrl+n
+wait 30
+expect_not "Checks off"
+shot next-project
+check_layout

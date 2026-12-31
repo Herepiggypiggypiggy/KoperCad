@@ -538,10 +538,21 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     for device in project.devices() {
         if device.kind == DeviceKind::TerminalStrip {
-            // A strip whose cable lands on a device directly has no blocks to name.
+            // A strip whose cable lands on a device directly has no blocks to name; say so
+            // once, so a parts list without those terminals is not a surprise (PW-B-280).
             let direct = device
                 .properties
                 .contains_key(novo_terminals::DIRECT_CONNECTION);
+            if direct {
+                out.push(Problem::new(
+                    ProblemKind::MissingPart,
+                    vec![device_mark(cx, device.id)],
+                    format!(
+                        "{}: the cable lands directly on its device, so no terminals are ordered; our planning terminal ladder ends at 35 mm2, a high-current block (for example the Phoenix Contact UKH 150) would hold it",
+                        device.tag
+                    ),
+                ));
+            }
             let bare: Vec<String> = project
                 .terminals_of_strip(device.id)
                 .iter()
