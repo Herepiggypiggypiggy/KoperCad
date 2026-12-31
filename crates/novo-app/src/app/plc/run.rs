@@ -139,7 +139,8 @@ impl PlcRun {
     /// Puts `new` in the editor and keeps what was there, so it can be brought back.
     fn replace_text(&mut self, new: String) {
         if self.text != new && !self.text.trim().is_empty() {
-            self.previous = Some(std::mem::replace(&mut self.text, new));
+            let old = std::mem::replace(&mut self.text, new);
+            self.previous = Some((old, self.path.clone()));
         } else {
             self.text = new;
         }
@@ -155,7 +156,7 @@ pub(crate) struct PlcRun {
     text: String,
     /// The text before the last replacement (an example, From drawing, Open, a block): Undo
     /// replace brings it back.
-    previous: Option<String>,
+    previous: Option<(String, Option<PathBuf>)>,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
     error: Option<String>,
@@ -601,9 +602,15 @@ impl NovoApp {
                             .button("Undo replace")
                             .on_hover_text("Brings back the text that was in the box before the last example, From drawing, Open or block")
                             .clicked()
-                        && let Some(old) = plc.previous.take()
+                        && let Some((old, old_path)) = plc.previous.take()
                     {
-                        plc.text = old;
+                        // The two texts change places, each with its own file name, so the
+                        // button brings back the other one again.
+                        let now = (
+                            std::mem::replace(&mut plc.text, old),
+                            std::mem::replace(&mut plc.path, old_path),
+                        );
+                        plc.previous = Some(now);
                         plc.error = None;
                     }
                     let mixing = ui
@@ -1411,7 +1418,7 @@ mod tests {
         plc.replace_text("first".into());
         assert!(plc.previous.is_none(), "an empty box has nothing to keep");
         plc.replace_text("second".into());
-        assert_eq!(plc.previous.as_deref(), Some("first"));
+        assert_eq!(plc.previous.as_ref().map(|p| p.0.as_str()), Some("first"));
         assert_eq!(plc.text, "second");
     }
 

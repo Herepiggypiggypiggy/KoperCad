@@ -220,6 +220,8 @@ fn ladder_coil(line: &str, target: &str) -> Option<usize> {
     {
         return None;
     }
+    // Positions are reported in the whole line, not in the part after the title.
+    let base = lower.len() - head.len();
     let lower = head.to_owned();
     // A rung line has contacts `[..]` or `{..}` or dashes; the coils stand after the first of
     // them. (Several coils may follow one another, with or without dashes.)
@@ -242,11 +244,21 @@ fn ladder_coil(line: &str, target: &str) -> Option<usize> {
             .unwrap_or(inner)
             .trim();
         if inner == target {
-            return Some(open);
+            return Some(base + open);
         }
         from = open + 1;
     }
     None
+}
+
+/// Where the title of a one-line `RUNG "title" ...` ends, 0 for any other line.
+fn rung_title_end(line: &str) -> usize {
+    let lower = line.to_ascii_lowercase();
+    if lower.starts_with("rung") && lower.matches('"').count() >= 2 {
+        lower.rfind('"').map_or(0, |q| q + 1)
+    } else {
+        0
+    }
 }
 
 /// The operator and operand of an Instruction List line, a label in front and `;` behind left
@@ -361,7 +373,8 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
         } else if let Some(coil) = ladder_coil(t, &target) {
             out.push(WhyLine {
                 line: i as u32 + 1,
-                operands: operands(rt, &t[..coil]),
+                // What the rung reads stands between its title and the coil.
+                operands: operands(rt, &t[rung_title_end(t).min(coil)..coil]),
                 text: t.to_owned(),
             });
         } else if il_store(t, &target) {

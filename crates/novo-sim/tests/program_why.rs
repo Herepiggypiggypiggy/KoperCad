@@ -200,3 +200,17 @@ fn a_one_line_rung_and_a_for_with_do_on_the_next_line_are_found() {
     assert_eq!(w.len(), 1, "{w:?}");
     assert_eq!(w[0].text, "i := 1 TO 3");
 }
+
+#[test]
+fn a_one_line_rung_with_a_title_shows_what_it_reads_also_with_an_umlaut() {
+    for title in ["Main contactor", "Fün", "Café"] {
+        let src = format!(
+            "PROGRAM P\nVAR a AT %IX0.0 : BOOL; b AT %IX0.1 : BOOL; k AT %QX0.0 : BOOL; END_VAR\nRUNG \"{title}\" [a] -- [b] -- (k);\nEND_PROGRAM"
+        );
+        let r = rt(&src, 1);
+        let w = why(&src, &r, "k");
+        assert_eq!(w.len(), 1, "{title}: {w:?}");
+        let names: Vec<_> = w[0].operands.iter().map(|o| o.0.as_str()).collect();
+        assert_eq!(names, ["a", "b"], "{title}");
+    }
+}
