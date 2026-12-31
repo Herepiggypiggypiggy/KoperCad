@@ -2322,6 +2322,26 @@ fn a_finished_lesson_left_after_restart_resumes_with_the_drawing() {
     assert_eq!(d.doc().project().symbols().count(), drawn, "the drawing");
 }
 
+/// "Do again" on a finished lesson that was stepped back starts over, in a fresh copy.
+#[test]
+fn a_finished_lesson_stepped_back_starts_over() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Next);
+    for _ in 0..3 {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    d.frame();
+    d.app.learn_move(crate::app::learn::Move::Back);
+    d.frame();
+    let entry = d.app.learn.level_offer().expect("a lesson is offered");
+    assert!(!d.app.learn.progress().part_way(&entry.lesson));
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "hello");
+}
+
 /// The lists stay sorted, so that two pull requests adding entries touch different lines.
 #[test]
 fn anchor_signal_and_label_lists_are_sorted() {
