@@ -616,14 +616,15 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
     };
     if narrow {
         // The chart first and its full height: in a short pane (under a lesson card) the list
-        // below it is what scrolls out of view, not the curves.
+        // below it is what scrolls out of view, not the curves. The list has no scroll area of
+        // its own here: the pane scrolls, so the verdict lines under it can be reached.
         let chart_height = (ui.available_height() - 190.0).max(190.0);
         let width = ui.available_width();
         ui.allocate_ui(egui::vec2(width, chart_height), |ui| {
             chart(ui, state, "Trip curve chart, above the device list");
         });
         ui.separator();
-        list(ui, state, 150.0);
+        list(ui, state, f32::INFINITY);
     } else {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
