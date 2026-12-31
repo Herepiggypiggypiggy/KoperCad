@@ -1060,6 +1060,61 @@ fn a_broken_off_drag_never_joins_the_next_one() {
     }
 }
 
+/// A drag from `from` to `to` whose release never arrives, then a click
+/// elsewhere: the lost drag must be dropped, not finished by that release.
+fn lose_a_drag_then_click(h: &mut Harness, from: (f64, f64), to: (f64, f64)) {
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    let (from, to) = (h.screen(from.0, from.1), h.screen(to.0, to.1));
+    let elsewhere = to + egui::vec2(90.0, 90.0);
+    h.frame(vec![egui::Event::PointerMoved(from)]);
+    h.frame(vec![button(from, true)]);
+    for i in 1..=8 {
+        let t = i as f32 / 8.0;
+        h.frame(vec![egui::Event::PointerMoved(from + (to - from) * t)]);
+    }
+    h.frame(vec![egui::Event::PointerMoved(elsewhere)]);
+    h.frame(vec![button(elsewhere, true)]);
+    h.frame(vec![button(elsewhere, false)]);
+    h.frame(Vec::new());
+}
+
+#[test]
+fn a_lost_text_move_is_dropped() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let sym = h.doc.project().symbols().next().unwrap().id;
+    let depth = h.doc.undo_depth();
+    let scene = h.view.scene.as_ref().unwrap().scene();
+    let tag = scene.get(item_id(AnyId::Symbol(sym))).unwrap().labels[0].clone();
+    let grab = tag.bounds().center();
+    let grab = (f64::from(grab.x), f64::from(grab.y));
+    lose_a_drag_then_click(&mut h, grab, (grab.0 + 20.0, grab.1 + 10.0));
+    assert_eq!(h.doc.undo_depth(), depth);
+}
+
+#[test]
+fn a_lost_wire_corner_move_is_dropped() {
+    let mut h = Harness::new();
+    let (wire, corner) = wire_with_a_corner(&mut h);
+    let route = h.doc.project().wire(wire).unwrap().route.clone();
+    let depth = h.doc.undo_depth();
+    lose_a_drag_then_click(
+        &mut h,
+        (corner.x, corner.y),
+        (corner.x - 20.0, corner.y - 20.0),
+    );
+    assert_eq!(h.doc.undo_depth(), depth);
+    assert_eq!(h.doc.project().wire(wire).unwrap().route, route);
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
