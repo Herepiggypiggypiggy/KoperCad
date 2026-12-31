@@ -225,6 +225,32 @@ fn starter(name: &str) -> MacroFile {
         .unwrap_or_else(|| panic!("no starter {name}"))
 }
 
+/// The heater's PE terminal stands in the supply row, straight above the pin it serves: the
+/// place the learner looks for it, and clear of the control circuit beside it.
+#[test]
+fn the_heater_pe_terminal_is_above_its_pin_in_the_supply_row() {
+    let doc = placed(&starter("Heater with thermostat"));
+    let p = doc.project();
+    let terminal = p
+        .symbols()
+        .find(|s| s.symbol.0.as_str() == "iec/terminals/terminal_pe")
+        .expect("a PE terminal");
+    let terminal = terminal.pin_position(0).expect("its pin");
+    let at = |tag: &str, key: &str, name: &str| {
+        p.endpoint_position(pin(&doc, tag, key, name))
+            .expect("a placed pin")
+    };
+    let heater = at("-E1", "iec/passive/heater_3ph", "PE");
+    let breaker = at("-F1", "iec/protection/mcb_3p", "1");
+    assert_eq!(terminal.x, heater.x, "not above the heater's PE pin");
+    assert!(
+        (terminal.y - breaker.y).abs() < 10.0,
+        "not in the supply row: {} against {}",
+        terminal.y,
+        breaker.y
+    );
+}
+
 #[test]
 fn every_motor_and_drive_pe_is_on_the_pe_terminal() {
     let mut seen = 0;
