@@ -260,20 +260,105 @@ pub fn plan_route(
     end_wires: &[WireId],
     ignore: &[WireId],
 ) -> Result<Vec<Point>, Refusal> {
+    let routed = plan_any_route(
+        project,
+        page,
+        a,
+        from,
+        corners,
+        b,
+        to,
+        start_wires,
+        end_wires,
+        ignore,
+    );
+    if !corners.is_empty() {
+        return routed;
+    }
+    let foreign = foreign_pins(project, page, a, b);
+    // The route found, or the pins' own route that was turned away for it.
+    let passes = |bends: &[Point]| through_pin(a, bends, b, &foreign);
+    let own = route_through(a, from, &[], b, to);
+    // Pins less than two stubs apart along the way they face leave no room for a clean way.
+    let cramped = match from.or(to) {
+        Some(Direction::Up | Direction::Down) => (a.y - b.y).abs() <= 2.0 * crate::geometry::STUB,
+        Some(Direction::Left | Direction::Right) => {
+            (a.x - b.x).abs() <= 2.0 * crate::geometry::STUB
+        }
+        None => false,
+    };
+    // Elsewhere a route that already goes round the pin stays as it is.
+    let through = routed
+        .as_ref()
+        .is_ok_and(|bends| !bends.is_empty() && passes(bends))
+        || (!own.is_empty() && passes(&own) && (cramped || routed.is_err()));
+    if !through {
+        return routed;
+    }
+    // Where no short shape fits, the route through the pin is kept as it was.
+    // A routed wire that runs through another pin reads as joined to it (PC2-72: two wires from
+    // the outputs of a supply each ran through the other's pin). Where the pins leave no room for
+    // the usual route, turn once at a pin's level or cross over halfway between the two.
+    let index = SegmentIndex::new(project, page);
+    let boxes = device_boxes(project, page, a, b);
+    let own = own_boxes(project, page, a, b);
+    let clear = |bends: &Vec<Point>| {
+        let mut pts = vec![a];
+        pts.extend_from_slice(bends);
+        pts.push(b);
+        blocking(
+            index.overlaps(&pts, ignore),
+            a,
+            start_wires,
+            b,
+            end_wires,
+            (pin_at(project, page, a), pin_at(project, page, b)),
+        )
+        .is_empty()
+    };
+    tight_routes(a, b)
+        .into_iter()
+        .filter(|bends| {
+            eases_out(a, from, b, to, bends)
+                && clear(bends)
+                && !through_pin(a, bends, b, &foreign)
+                && !on_body(a, bends, b, &boxes)
+                && !on_own_body(a, bends, b, &own)
+        })
+        .min_by_key(|bends| route_cost(a, bends, b))
+        .map_or(routed, Ok)
+}
+
+/// Whether a symbol's pin is at `at`.
+fn pin_at(project: &Project, page: PageId, at: Point) -> bool {
+    project.page_contents(page).symbols.iter().any(|id| {
+        project.symbol(*id).is_some_and(|s| {
+            (0..s.pins.len()).any(|i| {
+                s.pin_position(i as u16)
+                    .is_some_and(|p| p.approx_eq(at, EPS))
+            })
+        })
+    })
+}
+
+/// [`plan_route`] before the look at the pins it passes over.
+#[allow(clippy::too_many_arguments)]
+fn plan_any_route(
+    project: &Project,
+    page: PageId,
+    a: Point,
+    from: Option<Direction>,
+    corners: &[Point],
+    b: Point,
+    to: Option<Direction>,
+    start_wires: &[WireId],
+    end_wires: &[WireId],
+    ignore: &[WireId],
+) -> Result<Vec<Point>, Refusal> {
     let index = SegmentIndex::new(project, page);
     // A copy of a stretch is refused where the wire ends in the open (on
     // another wire); between two pins it is the wire the pins already have.
-    let pin_at = |at: Point| {
-        project.page_contents(page).symbols.iter().any(|id| {
-            project.symbol(*id).is_some_and(|s| {
-                (0..s.pins.len()).any(|i| {
-                    s.pin_position(i as u16)
-                        .is_some_and(|p| p.approx_eq(at, EPS))
-                })
-            })
-        })
-    };
-    let pins = (pin_at(a), pin_at(b));
+    let pins = (pin_at(project, page, a), pin_at(project, page, b));
     let check = |bends: &[Point]| -> Vec<Overlap> {
         let mut pts = vec![a];
         pts.extend_from_slice(bends);
@@ -489,6 +574,68 @@ fn valid_exits(
         && leaves(b, bends.last().copied().unwrap_or(a), to)
 }
 
+/// The pins of `page` other than the wire's own two ends.
+fn foreign_pins(project: &Project, page: PageId, a: Point, b: Point) -> Vec<Point> {
+    let mut out = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(s) = project.symbol(id) else {
+            continue;
+        };
+        out.extend(
+            (0..s.pins.len())
+                .filter_map(|i| s.pin_position(i as u16))
+                .filter(|p| !p.approx_eq(a, EPS) && !p.approx_eq(b, EPS)),
+        );
+    }
+    out
+}
+
+/// Whether the wire from `a` through `bends` to `b` passes over one of `pins`.
+fn through_pin(a: Point, bends: &[Point], b: Point, pins: &[Point]) -> bool {
+    pins.iter().any(|p| on_body(a, bends, b, &[(*p, *p)]))
+}
+
+/// Whether a wire runs through one of `boxes`.
+fn on_body(a: Point, bends: &[Point], b: Point, boxes: &[(Point, Point)]) -> bool {
+    let mut pts = vec![a];
+    pts.extend_from_slice(bends);
+    pts.push(b);
+    pts.windows(2)
+        .any(|s| boxes.iter().any(|bx| segment_hits_box(s[0], s[1], *bx)))
+}
+
+/// The routes left for two pins with no room for stubs between them: one bend at either pin's
+/// level, or a cross-over halfway, off the grid if need be.
+fn tight_routes(a: Point, b: Point) -> [Vec<Point>; 4] {
+    let (mx, my) = ((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+    [
+        vec![Point::new(a.x, b.y)],
+        vec![Point::new(b.x, a.y)],
+        vec![Point::new(a.x, my), Point::new(b.x, my)],
+        vec![Point::new(mx, a.y), Point::new(mx, b.y)],
+    ]
+}
+
+/// Whether neither end of the route runs back into its own symbol: each end leaves its pin along
+/// the pin's direction or across it.
+fn eases_out(
+    a: Point,
+    from: Option<Direction>,
+    b: Point,
+    to: Option<Direction>,
+    bends: &[Point],
+) -> bool {
+    let eases = |pin: Point, next: Point, direction: Option<Direction>| {
+        direction.is_none_or(|d| {
+            let v = d.vector();
+            let delta = next - pin;
+            delta.x * v.x + delta.y * v.y > -EPS
+        })
+    };
+    eases(a, bends.first().copied().unwrap_or(b), from)
+        && eases(b, bends.last().copied().unwrap_or(a), to)
+}
+
 /// How far a device's body is taken to reach beyond its outermost pins
 /// sideways, in mm.
 const BODY_MARGIN: f64 = 3.0;
@@ -525,6 +672,59 @@ fn device_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Poi
     out
 }
 
+/// The bodies of the symbols the wire's own two ends are on: the box of each symbol's pins, and
+/// where the pins stand in one column or row (a coil, a contact), [`BODY_MARGIN`] to each side of
+/// it. With each box, whether `a` and `b` are on that symbol.
+fn own_boxes(
+    project: &Project,
+    page: PageId,
+    a: Point,
+    b: Point,
+) -> Vec<((Point, Point), bool, bool)> {
+    let mut out = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(s) = project.symbol(id) else {
+            continue;
+        };
+        let pins: Vec<Point> = (0..s.pins.len())
+            .filter_map(|i| s.pin_position(i as u16))
+            .collect();
+        let at_a = pins.iter().any(|p| p.approx_eq(a, EPS));
+        let at_b = pins.iter().any(|p| p.approx_eq(b, EPS));
+        if !at_a && !at_b {
+            continue;
+        }
+        let min = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::INFINITY, f64::min);
+        let max = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+        let (mut lo, mut hi) = (
+            Point::new(min(|p| p.x), min(|p| p.y)),
+            Point::new(max(|p| p.x), max(|p| p.y)),
+        );
+        if hi.x - lo.x < EPS {
+            (lo.x, hi.x) = (lo.x - BODY_MARGIN, hi.x + BODY_MARGIN);
+        }
+        if hi.y - lo.y < EPS {
+            (lo.y, hi.y) = (lo.y - BODY_MARGIN, hi.y + BODY_MARGIN);
+        }
+        out.push(((lo, hi), at_a, at_b));
+    }
+    out
+}
+
+/// Whether a leg of the route touches one of the wire's own symbols. The leg that starts at a
+/// symbol's own pin necessarily touches it there and is left to [`eases_out`].
+fn on_own_body(a: Point, bends: &[Point], b: Point, own: &[((Point, Point), bool, bool)]) -> bool {
+    let mut pts = vec![a];
+    pts.extend_from_slice(bends);
+    pts.push(b);
+    let last = pts.len() - 2;
+    pts.windows(2).enumerate().any(|(i, leg)| {
+        own.iter().any(|(bx, at_a, at_b)| {
+            !(*at_a && i == 0 || *at_b && i == last) && segment_hits_box(leg[0], leg[1], *bx)
+        })
+    })
+}
+
 /// Whether the axis-aligned segment `a`-`b` touches the box.
 fn segment_hits_box(a: Point, b: Point, (lo, hi): (Point, Point)) -> bool {
     a.x.max(b.x) >= lo.x && a.x.min(b.x) <= hi.x && a.y.max(b.y) >= lo.y && a.y.min(b.y) <= hi.y
@@ -533,6 +733,36 @@ fn segment_hits_box(a: Point, b: Point, (lo, hi): (Point, Point)) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The route found already goes round the pin the plain route would pass: it stays.
+    #[test]
+    fn a_clean_detour_is_left_as_it_is() {
+        use novo_core::{Document, Pin, Placement, SymbolRole};
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("1")?;
+                tx.place_symbol(
+                    page,
+                    "test/coil",
+                    Placement::at(Point::new(160.0, 124.0)),
+                    vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 16.0)],
+                    SymbolRole::Unassigned,
+                )?;
+                Ok(page)
+            })
+            .unwrap();
+        let (a, b) = (Point::new(200.0, 116.0), Point::new(160.0, 160.0));
+        let (from, to) = (Some(Direction::Down), Some(Direction::Up));
+        let project = doc.project();
+        let foreign = foreign_pins(project, page, a, b);
+        let plain = route_through(a, from, &[], b, to);
+        assert!(through_pin(a, &plain, b, &foreign), "{plain:?}");
+        let found = plan_any_route(project, page, a, from, &[], b, to, &[], &[], &[]).unwrap();
+        assert!(!through_pin(a, &found, b, &foreign), "{found:?}");
+        let planned = plan_route(project, page, a, from, &[], b, to, &[], &[], &[]).unwrap();
+        assert_eq!(planned, found);
+    }
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)
