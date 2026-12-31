@@ -777,7 +777,7 @@ fn pump_page_note(plc: &PlcLink, control: Control, vfd: bool) -> String {
     };
     let mut note = if plc.run.is_some() {
         format!(
-            "The controller calls for the lead pump as well as the {switches}; a pump runs only with its selector on automatic. The dry-run protection and the emergency stop still stop it."
+            "The controller calls for the lead pump as well as the {switches}; the controller's call works only with the pump's selector on automatic (in Hand the pump runs without it). The dry-run protection and the emergency stop still stop it."
         )
     } else {
         "The controller only reads the pumps' running feedback; it does not call for a pump."

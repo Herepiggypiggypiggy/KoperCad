@@ -157,7 +157,10 @@ fn parallel_pump_contacts_give_the_feedback_from_the_first_junction_of_the_lower
     let feedback_wires = p
         .wires()
         .filter_map(|w| novo_wiring::geometry::wire_points(p, w.id))
-        .filter(|pts| pts.iter().any(|q| (q.x - 100.0).abs() < 0.01 && (q.y - 128.0).abs() < 0.01))
+        .filter(|pts| {
+            pts.iter()
+                .any(|q| (q.x - 100.0).abs() < 0.01 && (q.y - 128.0).abs() < 0.01)
+        })
         .collect::<Vec<_>>();
     assert!(
         !feedback_wires.is_empty(),
@@ -214,4 +217,134 @@ fn the_pump_page_note_follows_the_run_command_the_drives_and_the_sensing() {
         text.contains("pressure switches") && !text.contains("line contactor"),
         "{text}"
     );
+}
+
+/// The belt in the live simulation, with the controller's run command (K7) and the selector (S3)
+/// worked by hand, in every combination: selecting a mode, or a reset, starts nothing; the command
+/// starts the belt only when it came after the selection; in Hand the Start button works whatever
+/// the command is.
+#[test]
+fn the_belt_starts_from_the_command_only_after_it_was_released_and_in_hand_from_start() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    // The controller is not part of the line: a hand switch -S9 on the controller page stands in
+    // for it and feeds the same link the controller's output would.
+    let row = BeltRow {
+        name: "Belt".into(),
+        length_m: 6.0,
+        width_mm: 500.0,
+        speed_m_s: 0.5,
+        load_kg_per_m: 15.0,
+        incline_deg: 0.0,
+        support: "rollers".into(),
+        drive: "dol".into(),
+        motor_kw: 0.0,
+        sensor: true,
+        cable_m: 12.0,
+    };
+    let input = LineInput {
+        id: "plc".into(),
+        name: "PLC".into(),
+        plant: "=CNV".into(),
+        short_circuit_ka: 10.0,
+        start_delay_s: 3.0,
+    };
+    let mut got = conveyor_from_rows(&[row], &input).expect("line");
+    got.line.plc = link(false);
+    let mut texts = got.line.generate().expect("texts");
+    texts.drawing.push_str(
+        "\n[[element]]\nkind = \"feed\"\npage = \"7\"\nid = \"fx1\"\npotential = \"+24V\"\nat = [160.0, 24.0]\n\
+         \n[[element]]\nkind = \"symbol\"\npage = \"7\"\nid = \"sx1\"\nsymbol = \"iec/operators/pushbutton_no\"\ntag = \"=CNV+CAB-S9\"\nat = [160.0, 72.0]\n\
+         \n[[element]]\nkind = \"interruption\"\npage = \"7\"\nid = \"ix1\"\nname = \"PLC.X1.RUN\"\nat = [160.0, 120.0]\nleaves_down = true\n",
+    );
+    texts.wiring.push_str(
+        "\n[[wire]]\npage = \"7\"\nfrom = \"fx1:1\"\nto = \"sx1:13\"\nmm2 = 0.75\n\
+         \n[[wire]]\npage = \"7\"\nfrom = \"sx1:14\"\nto = \"ix1:1\"\nmm2 = 0.75\n",
+    );
+    let spec = texts.parse().expect("spec");
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).expect("builds");
+    // "K7" below is the command relay; the hand switch -S9 gives its command.
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: format!("=CNV+CAB-{device}"),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let coil = |t: f64, device: &str, on: bool, note: &str| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Coil {
+                device: format!("=CNV+CAB-{device}"),
+                on,
+            },
+        },
+        note: note.into(),
+    };
+    let w = Walkthrough {
+        format: 1,
+        name: "belt command and selector".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps: vec![
+            // Hand, command on: Start works.
+            op(0.2, "S9", true),
+            coil(
+                0.8,
+                "K10",
+                false,
+                "hand, command on: nothing runs by itself",
+            ),
+            op(1.0, "S2", true),
+            op(1.3, "S2", false),
+            coil(
+                1.8,
+                "K10",
+                true,
+                "hand with the command on: Start runs the belt",
+            ),
+            // To Auto with the command still on: the belt stops and does not come back.
+            op(2.2, "S3", true),
+            coil(2.8, "K6", false, "auto with the command on: not enabled"),
+            coil(
+                2.8,
+                "K10",
+                false,
+                "turning to Auto does not keep or start the belt",
+            ),
+            // Command released: enabled; command again: the belt runs.
+            op(3.2, "S9", false),
+            coil(3.8, "K6", true, "the released command enables auto"),
+            coil(3.8, "K10", false, "enabled alone starts nothing"),
+            op(4.2, "S9", true),
+            coil(4.8, "K10", true, "the command runs the belt in auto"),
+            // Emergency stop: everything drops and the standing command does not restart it.
+            op(5.2, "S0", true),
+            coil(5.8, "K10", false, "emergency stop"),
+            coil(5.8, "K6", false, "emergency stop drops the enabling"),
+            op(6.2, "S0", false),
+            coil(
+                7.0,
+                "K10",
+                false,
+                "reset with the command on starts nothing",
+            ),
+            coil(
+                7.0,
+                "K6",
+                false,
+                "reset with the command on does not enable",
+            ),
+        ],
+    };
+    let report = run(doc.project(), &w);
+    let failed: Vec<String> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| format!("t={} {}: {}", s.t, s.note, s.detail))
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
 }

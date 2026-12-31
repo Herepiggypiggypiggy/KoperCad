@@ -855,7 +855,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             ("13".to_owned(), "14".to_owned()),
         )];
         let mut note = if self.plc.run.is_some() {
-            "Auto: the controller starts and stops the belt. After a stop or an emergency stop its program must drop the run command before the belt can start again.".to_owned()
+            "Auto: the controller starts and stops the belt. After a stop, an emergency stop or the return of the supply, and after the selector is turned to Auto, the run command has to drop before the belt can start from it: the auto enabled relay K6 holds that back. In Hand the Start button works whatever the command is.".to_owned()
         } else {
             "The controller only reads the belt's running feedback; it does not start or stop the belt.".to_owned()
         };
@@ -925,6 +925,11 @@ Sizes and ratings are planning values (estimate), not a verified design.",
                 "Controller run command relay".into(),
                 Part::Article("RELAY-4CO-24VDC".into()),
             );
+            s.device(
+                s.tag("K6"),
+                "Auto enabled relay".into(),
+                Part::Article("RELAY-4CO-24VDC".into()),
+            );
         }
         // Room for the controller's contacts in both rungs.
         let dy = if auto { 24.0 } else { 0.0 };
@@ -953,9 +958,9 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 120.0), s.tag("S2"));
         let (r1, r2) = pins.no("K8");
         let rhold = s.sym(p, "iec/contacts/no", (46.0, 120.0), s.tag("K8"));
-        let j2 = s.junction(p, (30.0, 144.0 + dy));
-        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0 + dy), s.tag("K8"));
-        let rf0 = s.feed_dir(p, "0V", (30.0, 180.0 + dy), false, true);
+        let j2 = s.junction(p, (30.0, 144.0));
+        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0), s.tag("K8"));
+        let rf0 = s.feed_dir(p, "0V", (30.0, 180.0), false, true);
         // Run rung: K8 in, then Start (make) or the run relay's own contact, to the run relay.
         let f24b = s.feed(p, "+24V", (80.0, 24.0), false);
         let (r3, r4) = pins.no("K8");
@@ -978,41 +983,58 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         w(s, format!("{trip}:{k92}"), j1.clone(), &[]);
         w(s, j1.clone(), format!("{s2nc}:{s2n1}"), &[]);
         w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 112.0)]);
-        if auto {
-            // A run command that is already there starts nothing after a stop or a reset: it
-            // has to drop first, like the Start button.
-            let (c1, c2) = pins.nc("K7");
-            let off = s.sym(p, "iec/contacts/nc", (30.0, 144.0), s.tag("K7"));
-            w(s, format!("{s2nc}:{s2n2}"), format!("{off}:{c1}"), &[]);
-            w(s, format!("{off}:{c2}"), j2.clone(), &[]);
-        } else {
-            w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
-        }
-        w(
-            s,
-            format!("{rhold}:{r2}"),
-            j2.clone(),
-            &[(46.0, 144.0 + dy)],
-        );
+        w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
+        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 144.0)]);
         w(s, j2, format!("{rcoil}:A1"), &[]);
         w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
         w(s, format!("{f24b}:1"), format!("{rrun}:{r3}"), &[]);
         if auto {
-            // Hand: Start and the seal-in. Auto: the controller's contact alone.
+            // Hand: Start and the seal-in. Auto: the controller's contact behind the auto-enabled
+            // relay K6, which comes in only after the command was released (below).
             let split = s.junction(p, (80.0, 56.0));
             let (h1, h2) = pins.nc("S3");
             let hand = s.sym(p, "iec/contacts/nc", (80.0, 72.0), s.tag("S3"));
-            // The selector's make contact is its own symbol, numbered 13 and 14.
-            let (a1, a2) = ("13", "14");
-            let sel = s.sym(p, "iec/operators/selector_no", (160.0, 72.0), s.tag("S3"));
             let (c1, c2) = pins.no("K7");
-            let call = s.sym(p, "iec/contacts/no", (160.0, 96.0), s.tag("K7"));
+            let call = s.sym(p, "iec/contacts/no", (160.0, 72.0), s.tag("K7"));
+            let (e1, e2) = pins.no("K6");
+            let enabled = s.sym(p, "iec/contacts/no", (160.0, 96.0), s.tag("K6"));
             w(s, format!("{rrun}:{r4}"), split.clone(), &[]);
             w(s, split.clone(), format!("{hand}:{h1}"), &[]);
             w(s, format!("{hand}:{h2}"), j3.clone(), &[]);
-            w(s, split, format!("{sel}:{a1}"), &[(160.0, 56.0)]);
-            w(s, format!("{sel}:{a2}"), format!("{call}:{c1}"), &[]);
-            w(s, format!("{call}:{c2}"), j4.clone(), &[(160.0, 96.0 + dy)]);
+            w(s, split, format!("{call}:{c1}"), &[(160.0, 56.0)]);
+            w(s, format!("{call}:{c2}"), format!("{enabled}:{e1}"), &[]);
+            w(
+                s,
+                format!("{enabled}:{e2}"),
+                j4.clone(),
+                &[(160.0, 96.0 + dy)],
+            );
+
+            // Auto enabled relay K6: behind K8 and the selector on Auto it comes in only while the
+            // run command is released, then holds itself. Turning the selector to Auto, a
+            // reset or the return of the supply with the command already on starts nothing; the
+            // command has to drop first.
+            let f24c = s.feed(p, "+24V", (250.0, 24.0), false);
+            let (k8a, k8b) = pins.no("K8");
+            let k8c = s.sym(p, "iec/contacts/no", (250.0, 40.0), s.tag("K8"));
+            let sel = s.sym(p, "iec/operators/selector_no", (250.0, 64.0), s.tag("S3"));
+            let ja = s.junction(p, (250.0, 96.0));
+            let (n1, n2) = pins.nc("K7");
+            let off = s.sym(p, "iec/contacts/nc", (250.0, 112.0), s.tag("K7"));
+            let (g1, g2) = pins.no("K6");
+            let keep = s.sym(p, "iec/contacts/no", (266.0, 112.0), s.tag("K6"));
+            let jb = s.junction(p, (250.0, 144.0));
+            let kcoil = s.sym(p, "iec/coils/relay", (250.0, 160.0), s.tag("K6"));
+            let k0 = s.feed_dir(p, "0V", (250.0, 180.0), false, true);
+            w(s, format!("{f24c}:1"), format!("{k8c}:{k8a}"), &[]);
+            w(s, format!("{k8c}:{k8b}"), format!("{sel}:13"), &[]);
+            w(s, format!("{sel}:14"), ja.clone(), &[]);
+            w(s, ja.clone(), format!("{off}:{n1}"), &[]);
+            w(s, ja, format!("{keep}:{g1}"), &[(266.0, 104.0)]);
+            w(s, format!("{off}:{n2}"), jb.clone(), &[]);
+            w(s, format!("{keep}:{g2}"), jb.clone(), &[(266.0, 144.0)]);
+            w(s, jb, format!("{kcoil}:A1"), &[]);
+            w(s, format!("{kcoil}:A2"), format!("{k0}:1"), &[]);
         } else {
             w(s, format!("{rrun}:{r4}"), j3.clone(), &[]);
         }
