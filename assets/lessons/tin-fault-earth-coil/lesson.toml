@@ -105,7 +105,7 @@ how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
   "Choose {ui:live.measure.voltage}, press Clear leads and click pin **1** of **-F3** and **A2** of **-K1**: the supply is there. Clear leads again, then click pin **1** of **-F3** and **PE** of **-X0**: a voltage too, so that earth is good. **PE** of **-X0** is on the page Main circuit: press {key:view.command_palette}, type **Main circuit** and press Enter, click it, then go back to Control circuit the same way. A lead already placed stays on.",
   "On the Measure card press {ui:live.supply}.",
-  "Now every pair must read 0 V. Press Clear leads before each: pin **1** of **-F3** with **A2** of **-K1**. Then each of these to **PE** of **-X0**: pin **1** of **-F3**, **A2** of **-K1** and **A1** of **-K1**.",
+  "Now every pair must read 0 V. Press Clear leads before each: pin **1** of **-F3** with **A2** of **-K1**. Then each of these to **PE** of **-X0**: pin **1** of **-F3**, **A2** of **-K1** and **A1** of **-K1**. The motor's earth is a point you measure next too: **PE** of **-M1** to **PE** of **-X0**, both on the page Main circuit.",
   "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
   "Now measure:",
   "Choose {ui:live.measure.resistance} and press Clear leads.",
@@ -115,7 +115,7 @@ how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
   "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F3** en **A2** van **-K1**: de spanning is er. Druk weer op Clear leads en klik op pen **1** van **-F3** en **PE** van **-X0**: ook spanning, dus die aarde is goed. **PE** van **-X0** staat op de pagina Main circuit: druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter, klik erop en ga op dezelfde manier terug naar Control circuit. Een geplaatste meetpen blijft zitten.",
   "Druk op de kaart Measure op {ui:live.supply}.",
-  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: pen **1** van **-F3** met **A2** van **-K1**. Daarna elk van deze naar **PE** van **-X0**: pen **1** van **-F3**, **A2** van **-K1** en **A1** van **-K1**.",
+  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: pen **1** van **-F3** met **A2** van **-K1**. Daarna elk van deze naar **PE** van **-X0**: pen **1** van **-F3**, **A2** van **-K1** en **A1** van **-K1**. Ook de aarde van de motor is een punt dat je hierna meet: **PE** van **-M1** naar **PE** van **-X0**, beide op de pagina Main circuit.",
   "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",
   "Meet nu:",
   "Kies {ui:live.measure.resistance} en druk op Clear leads.",
@@ -129,6 +129,7 @@ expect = { all = [
   { proved_dead = { between = ["-F3:1", "-X0:PE"] } },
   { proved_dead = { between = ["-K1:A2", "-X0:PE"] } },
   { proved_dead = { between = ["-K1:A1", "-X0:PE"] } },
+  { proved_dead = { between = ["-M1:PE", "-X0:PE"] } },
   { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], at_most = 5, supply_off = true } },
 ] }
 solve = [
@@ -140,6 +141,7 @@ solve = [
   { measure = { kind = "voltage", between = ["-F3:1", "-X0:PE"] } },
   { measure = { kind = "voltage", between = ["-K1:A2", "-X0:PE"] } },
   { measure = { kind = "voltage", between = ["-K1:A1", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-M1:PE", "-X0:PE"] } },
   { test_meter = true },
   { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } },
 ]
@@ -160,7 +162,7 @@ how = [
   "Choose {ui:live.measure.voltage} and press Clear leads before each pair: pin **13** of **-S1** to **PE** of **-X0**. It reads 0 V. **PE** of **-X0** is on the page Main circuit: press {key:view.command_palette}, type **Main circuit** and press Enter, click it, then go back to Control circuit the same way. A lead already placed stays on.",
   "Press {ui:live.measure.proving} again. The meter still works, so the zero is real.",
   "Choose {ui:live.measure.resistance} and press Clear leads.",
-  "Press Clear leads, click pin **13** of **-S1** on the Control circuit page, then **PE** of **-M1** on the Main circuit page.",
+  "Click pin **13** of **-S1** on the Control circuit page, then **PE** of **-M1** on the Main circuit page.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
@@ -168,7 +170,7 @@ how_nl = [
   "Kies {ui:live.measure.voltage} en druk vóór elk paar op Clear leads: pen **13** van **-S1** naar **PE** van **-X0**. Die toont 0 V. **PE** van **-X0** staat op de pagina Main circuit: druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter, klik erop en ga op dezelfde manier terug naar Control circuit. Een geplaatste meetpen blijft zitten.",
   "Druk opnieuw op {ui:live.measure.proving}. De meter werkt nog, dus de nul is echt.",
   "Kies {ui:live.measure.resistance} en druk op Clear leads.",
-  "Druk op Clear leads, klik op pen **13** van **-S1** op de pagina Control circuit en dan op **PE** van **-M1** op de pagina Main circuit.",
+  "Klik op pen **13** van **-S1** op de pagina Control circuit en dan op **PE** van **-M1** op de pagina Main circuit.",
 ]
 hints = ["Pin 13 is the top of the start contact, on the stop button's side."]
 hints_nl = ["Pen 13 is de bovenkant van het startcontact, aan de kant van de stopknop."]
