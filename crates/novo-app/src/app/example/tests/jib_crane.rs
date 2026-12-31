@@ -262,7 +262,8 @@ fn the_example_has_six_pages_the_slew_brake_and_the_slip_ring() {
         .pages()
         .filter(|p| !matches!(p.kind, novo_core::PageKind::Generated { .. }))
         .count();
-    assert_eq!(pages, 6);
+    // Six pages plus the Control on page.
+    assert_eq!(pages, 7);
     let tags: Vec<String> = p.devices().map(|d| d.tag.to_string()).collect();
     for want in ["=CRN+FLD-Y21", "=CRN+CAB-K27", "=CRN+CAB-G3", "=CRN+FLD-X5"] {
         assert!(tags.iter().any(|t| t == want), "{want} in {tags:?}");

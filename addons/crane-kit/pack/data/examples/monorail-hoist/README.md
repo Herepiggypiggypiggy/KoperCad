@@ -4,7 +4,7 @@ Control cabinet of a 2 t wire rope hoist on a monorail beam: a two-speed hoist (
 brake on a rectifier) rides a trolley that travels the 14 m beam on a frequency drive with a screened motor
 cable on a festoon. 48 V AC control from a 400 / 48 V transformer and a radio receiver (two blocks) with a slow
 and a fast step per motion. The emergency-stop chain and the main key of the radio sit in the main contactor
-rung, so a dropped chain drops every motion. End limits stop the fast step only. Six pages: supply, hoist
+rung, so a dropped chain drops every motion. End limits stop the fast step only. Seven pages (the last is control on): supply, hoist
 power, travel power, hoist control, travel control, drive commands. There is no bridge: the beam is fixed, so
 Simulate > Hoist in 3D shows the generic crane with its bridge parked and the trolley as the beam travel.
 
@@ -34,6 +34,8 @@ Install the crane kit add-on (File > Add-ons > Available), then find it in the S
 (example)" or with Ctrl+K "Open example: monorail hoist". The walk-through `walkthroughs/radio-drive.json`
 (radio, hoist and trolley steps, interlocks, emergency stop, phase failure, monitored reset) is checked by the
 example gate.
+
+Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
 
 Parts: the contactors, the breakers, the motor protection and the safety relay are real maker articles (see the
 crane kit parts); the pole-changing hoist motor, the brake rectifier, the control transformer, the radio blocks,

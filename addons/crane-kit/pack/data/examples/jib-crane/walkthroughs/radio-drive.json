@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Radio: reset, main on, hoist up, slew both ways, end limit, emergency stops, phase failure",
-  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up pulls in the drawn relays and contactors, the slew answers its own receiver outputs in both directions, the end limit stops its direction at both steps, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) and the two-channel safety relay (a cog) behave as in the crane cabinet.",
+  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up pulls in the drawn relays and contactors, the slew answers its own receiver outputs in both directions, the end limit stops its direction at both steps, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) and the two-channel safety relay (a cog) behave as in the crane cabinet. After every stop (radio emergency stop, phase failure, cabinet emergency stop) the main contactor stays out until the main key is released and pressed again.",
   "tail": 0.5,
   "steps": [
     {
@@ -315,7 +315,7 @@
         "device": "-K0",
         "on": true
       },
-      "note": "phases healthy: main contactor in"
+      "note": "phases healthy: main contactor in after a new press of the main key"
     },
     {
       "t": 12.5,
@@ -367,7 +367,7 @@
         "device": "-K0",
         "on": true
       },
-      "note": "back in after the settle time"
+      "note": "back in after the settle time after a new press of the main key"
     },
     {
       "t": 17.0,
@@ -432,7 +432,85 @@
         "device": "-K0",
         "on": true
       },
-      "note": "back in after the reset"
+      "note": "back in after the reset after a new press of the main key"
+    },
+    {
+      "t": 11.3,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 11.7,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 12.1,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
+    },
+    {
+      "t": 14.3,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 15.2,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 15.6,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
+    },
+    {
+      "t": 20.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 20.2,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 20.6,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
     }
   ]
 }

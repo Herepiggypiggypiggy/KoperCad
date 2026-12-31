@@ -731,18 +731,6 @@ mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s310:E2"
-to = "s312:M1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s312:M2"
-to = "s314:A1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
 from = "s314:A2"
 to = "s316:1"
 mm2 = 0.75
@@ -1333,3 +1321,130 @@ mm2 = 1.5
 length_m = 16.0
 description = "Trolley motor cable, screened (festoon along the beam)"
 shields = ["SH"]
+
+[[wire]]
+page = "4"
+from = "q1:1"
+to = "s312:M1"
+mm2 = 0.75
+via = [[30.0, 84.0]]
+
+[[wire]]
+page = "4"
+from = "s310:E2"
+to = "q2:1"
+mm2 = 0.75
+via = [[50.0, 80.0]]
+
+[[wire]]
+page = "4"
+from = "s312:M2"
+to = "q3:1"
+mm2 = 0.75
+via = [[50.0, 104.0]]
+
+[[wire]]
+page = "4"
+from = "q4:1"
+to = "s314:A1"
+mm2 = 0.75
+via = [[66.0, 108.0], [30.0, 108.0]]
+
+[[wire]]
+page = "7"
+from = "n1:1"
+to = "j0"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "j0"
+to = "n2:13"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n2:14"
+to = "n3:13"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n3:14"
+to = "n4:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "j0"
+to = "n10:31"
+mm2 = 0.75
+via = [[70.0, 32.0]]
+
+[[wire]]
+page = "7"
+from = "n10:32"
+to = "n11:11"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n11:12"
+to = "n19:11"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n19:12"
+to = "j1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "j1"
+to = "n20:21"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "j1"
+to = "n21:23"
+mm2 = 0.75
+via = [[90.0, 112.0]]
+
+[[wire]]
+page = "7"
+from = "n20:22"
+to = "j2"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n21:24"
+to = "j2"
+mm2 = 0.75
+via = [[90.0, 144.0]]
+
+[[wire]]
+page = "7"
+from = "j2"
+to = "n22:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n22:A2"
+to = "n23:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n30:1"
+to = "n31:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "n31:A2"
+to = "n32:1"
+mm2 = 0.75

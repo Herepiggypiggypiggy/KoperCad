@@ -530,3 +530,15 @@ article = "CABLE-2X1.5"
 [[cable_part]]
 tag = "=CRN-W23"
 article = "CABLE-2X1.5"
+
+[[device]]
+tag = "=CRN+CAB-K8"
+description = "Radio main key seen (relay)"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K9"
+description = "Control on: armed after the key was seen released"
+article = "RELAY-2CO-48VAC"
+

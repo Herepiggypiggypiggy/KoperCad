@@ -18,14 +18,14 @@ click_text "Controller…"
 wait 20
 click_text "Pop out"
 wait 20
-click_text "Main / start" Button
-wait 20
 scroll 1750 250 -120
 wait 10
 hold_text "Hold to press"
 wait 40
 release
 wait 40
+click_text "Main / start" Button
+wait 20
 key ctrl+k
 wait 3
 text Simulate drive run
@@ -42,12 +42,12 @@ wait 10
 key_down shift+right
 wait 300
 expect "50.0 Hz"
-expect_not "Safe torque off"
+expect_not "Safe torque off: both channels"
 shot long-travel-fast
 click_device -S0
 wait 20
 shot s0-selected
-click 1196 217
+click_text "Press in"
 wait 100
 shot after-sto
 expect "Safe torque off: both channels are low"

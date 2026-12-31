@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Radio: reset, main on, hoist up on the drive with brake, bridge forward, emergency stops, phase failure",
-  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up slow and fast steps pull in the drawn relays and contactors, the bridge and crab answer their own receiver outputs, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) drops the main contactor within a scan of a lost phase and lets it back in after a second of healthy phases. The emergency stop is two-channel into a safety relay (a cog) with a monitored reset: pressing it drops the main contactor and releasing it does not bring it back until the reset button is pressed.",
+  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up slow and fast steps pull in the drawn relays and contactors, the bridge and crab answer their own receiver outputs, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) drops the main contactor within a scan of a lost phase and lets it back in after a second of healthy phases. The emergency stop is two-channel into a safety relay (a cog) with a monitored reset: pressing it drops the main contactor and releasing it does not bring it back until the reset button is pressed. After every stop (radio emergency stop, phase failure, cabinet emergency stop) the main contactor stays out until the main key is released and pressed again.",
   "tail": 0.5,
   "steps": [
     {
@@ -288,7 +288,7 @@
         "device": "-K0",
         "on": true
       },
-      "note": "phases healthy: main contactor in"
+      "note": "phases healthy: main contactor in after a new press of the main key"
     },
     {
       "t": 8.5,
@@ -340,7 +340,7 @@
         "device": "-K0",
         "on": true
       },
-      "note": "back in after the settle time"
+      "note": "back in after the settle time after a new press of the main key"
     },
     {
       "t": 13.0,
@@ -443,7 +443,7 @@
         "device": "-K0",
         "on": true
       },
-      "note": "back in after the reset"
+      "note": "back in after the reset after a new press of the main key"
     },
     {
       "t": 17.0,
@@ -462,6 +462,84 @@
         "device": "-K18",
         "on": true
       }
+    },
+    {
+      "t": 7.3,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 7.7,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 8.1,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
+    },
+    {
+      "t": 10.3,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 11.2,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 11.6,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
+    },
+    {
+      "t": 16.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K0",
+        "on": false
+      },
+      "note": "the main key is still held: the main contactor stays out"
+    },
+    {
+      "t": 16.2,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": false,
+      "note": "main key released on the radio"
+    },
+    {
+      "t": 16.6,
+      "do": "operate",
+      "device": "-A1",
+      "pin": "M1",
+      "operated": true,
+      "note": "main key pressed again"
     }
   ]
 }

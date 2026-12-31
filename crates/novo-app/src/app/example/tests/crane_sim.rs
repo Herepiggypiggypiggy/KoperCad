@@ -238,7 +238,8 @@ fn the_example_still_carries_the_plain_crane_pages_it_is_drawn_from() {
         .pages()
         .filter(|p| !matches!(p.kind, novo_core::PageKind::Generated { .. }))
         .count();
-    assert_eq!(pages, 6);
+    // Six plain crane pages plus the Control on page (page 7).
+    assert_eq!(pages, 7);
 }
 
 #[test]

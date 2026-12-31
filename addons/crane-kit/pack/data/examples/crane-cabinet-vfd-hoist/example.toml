@@ -1,7 +1,7 @@
 schema = 1
 id = "crane-cabinet-vfd-hoist"
 name = "Overhead crane with drive hoist (example)"
-description = "Overhead crane control cabinet: hoist, bridge and crab travel each on a frequency drive (hoist with spring brake), 48 V AC control and a radio receiver with two steps per motion, over six pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own. The same cabinet as the crane simulation, without the machine model."
+description = "Overhead crane control cabinet: hoist, bridge and crab travel each on a frequency drive (hoist with spring brake), 48 V AC control and a radio receiver with two steps per motion, over seven pages and a laid-out cabinet. Ratings, parts without a maker and the 400 V / 10 kA supply are planning values to replace with your own. The same cabinet as the crane simulation, without the machine model."
 plant = "=CRN"
 cabinet = "+CAB"
 supply_v = 400.0
@@ -152,6 +152,11 @@ structure = "=CRN+CAB"
 [[page]]
 name = "6"
 title = "Drive commands: hoist and travel"
+structure = "=CRN+CAB"
+
+[[page]]
+name = "8"
+title = "Control on: nothing starts again by itself"
 structure = "=CRN+CAB"
 
 [[page]]

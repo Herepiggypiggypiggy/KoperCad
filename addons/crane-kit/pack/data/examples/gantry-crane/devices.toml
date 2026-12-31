@@ -752,3 +752,15 @@ article = "MOTOR-REEL-2.2KW"
 
 [device.props]
 power_kw = 2.2
+
+[[device]]
+tag = "=GNT+CAB-K8"
+description = "Radio main key seen (relay)"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=GNT+CAB-K9"
+description = "Control on: armed after the key was seen released"
+article = "RELAY-2CO-48VAC"
+

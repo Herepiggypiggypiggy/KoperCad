@@ -524,3 +524,15 @@ article = "PB-22MM-1NO"
 tag = "=CRN+CAB-H2"
 description = "Safety circuit off lamp"
 article = "LAMP-22-R-48VAC"
+
+[[device]]
+tag = "=CRN+CAB-K8"
+description = "Radio main key seen (relay)"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K9"
+description = "Control on: armed after the key was seen released"
+article = "RELAY-2CO-48VAC"
+
