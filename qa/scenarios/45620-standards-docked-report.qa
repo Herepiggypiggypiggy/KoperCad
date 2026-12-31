@@ -19,4 +19,6 @@ shot docked
 scroll 1200 500 -300
 wait 6
 shot docked-scrolled
+# The report moved with the scroll: the two pictures differ.
+expect_shots_differ docked docked-scrolled 1
 check_layout

@@ -16,7 +16,9 @@ wait 10
 click_text "IEC 60204-1"
 wait 12
 shot docked
-scroll 1200 500 -300
+scroll 1690 500 -300
 wait 6
 shot docked-scrolled
+# The report moved with the scroll: the two pictures differ.
+expect_shots_differ docked docked-scrolled 1
 check_layout
