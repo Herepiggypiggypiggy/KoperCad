@@ -745,7 +745,8 @@ fn solve_pass(
         names.retain(|&p| !barred(i, p));
     }
     // A net of a lost supply that only signal names stand on. A real supply goes on through
-    // it, to the lost wires behind it; the net itself keeps its name.
+    // it, to the lost wires behind it; the net keeps its signal name unless the lost
+    // supply's name stands on it too.
     let named_only = |i: usize| {
         orphaned[i]
             && netlist.nets()[i]
@@ -753,6 +754,25 @@ fn solve_pass(
                 .iter()
                 .all(|&p| signal(p) || defects.lost.contains(&p))
     };
+    let lost_name = |i: usize| {
+        let defined = &netlist.nets()[i].defined;
+        defined.iter().any(|p| defects.lost.contains(p))
+    };
+    // An output on from a supply that is not lost is a source on such a net too. The net
+    // shows it where the lost supply's name stands on it.
+    for &(pin, potential) in drives {
+        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
+            && defines[net]
+            && named_only(net)
+            && !signal(potential)
+            && !defects.lost.contains(&potential)
+        {
+            if lost_name(net) {
+                found[net].push(potential);
+            }
+            sources.push((potential, net));
+        }
+    }
     for (potential, start) in sources {
         if barred(start, potential) {
             continue;
@@ -761,7 +781,7 @@ fn solve_pass(
         let mut seen = vec![false; count];
         seen[start] = true;
         // Whether the walk has gone through such a net: then it enters lost wires only.
-        let mut queue = VecDeque::from([(start, false)]);
+        let mut queue = VecDeque::from([(start, named_only(start))]);
         while let Some((net, through)) = queue.pop_front() {
             // On such a net the signal names carry the walk on to their other places.
             let carried = netlist.nets()[net]
@@ -779,6 +799,11 @@ fn solve_pass(
                 }
                 if real && defines[next] && named_only(next) {
                     seen[next] = true;
+                    // Its signal names are barred where the lost name stands: the supply
+                    // is what such a wire carries.
+                    if lost_name(next) {
+                        found[next].push(potential);
+                    }
                     queue.push_back((next, true));
                 } else if (!through || orphaned[next]) && (by_name || !defines[next]) {
                     seen[next] = true;

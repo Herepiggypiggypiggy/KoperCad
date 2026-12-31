@@ -720,3 +720,111 @@ fn a_supply_behind_a_signal_name_still_feeds_the_lost_wire() {
         }
     }
 }
+
+/// Where a signal name stands on the lost wire itself, or where an output on from another
+/// supply has its own signal name, that supply still reaches the lost wire.
+#[test]
+fn a_supply_reaches_a_lost_wire_past_a_signal_name_on_it() {
+    use PotentialKind::{DcNegative, DcPositive, Signal as Sig};
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Way {
+        /// 24V2 through a contact to the lost wire, which has a signal name too.
+        Contact,
+        /// The same by a short.
+        Short,
+        /// An output on from 24V2, its signal name, a contact, the lost wire.
+        Output,
+        /// An output on from 24V2 whose wire is the lost wire, with its signal name.
+        OutputOnWire,
+    }
+    for way in [Way::Contact, Way::Short, Way::Output, Way::OutputOnWire] {
+        let mut doc = Document::default();
+        let ((wire, coil, p24, second, output, other), _) = doc
+            .transact("d", |tx| {
+                let p24 = tx.add_potential("24V", DcPositive)?;
+                let second = tx.add_potential("24V2", DcPositive)?;
+                let zero = tx.add_potential("0V", DcNegative)?;
+                let sig = tx.add_potential("%QX0.0", Sig)?;
+                let page = tx.add_page("1")?;
+                let y = std::cell::Cell::new(0.0);
+                let block = |tx: &mut novo_core::Tx<'_>, symbol: &str, role| {
+                    y.set(y.get() + 20.0);
+                    let pins = vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)];
+                    let at = Placement::at(Point::new(0.0, y.get()));
+                    tx.place_symbol(page, symbol, at, pins, role)
+                };
+                let feed = |potential| SymbolRole::PotentialFeed { potential };
+                let other = block(tx, "test/block", feed(second))?;
+                let supply = block(tx, "test/block", feed(p24))?;
+                let back = block(tx, "test/block", feed(zero))?;
+                let named = block(tx, "test/block", feed(sig))?;
+                let channel = tx.add_device(DeviceTag::parse("=A1+C-A1")?, "")?;
+                let channel = SymbolRole::Device {
+                    device: channel,
+                    main: true,
+                };
+                let output = block(tx, "iec/plc/digital_output", channel)?;
+                let relay = tx.add_device(DeviceTag::parse("=A1+C-K1")?, "")?;
+                let relay = SymbolRole::Device {
+                    device: relay,
+                    main: true,
+                };
+                let coil = block(tx, "iec/relays/coil", relay)?;
+                let wire = block(tx, "test/block", SymbolRole::Unassigned)?;
+                let mid = block(tx, "test/block", SymbolRole::Unassigned)?;
+                let (wire, mid) = (Endpoint::pin(wire, 0), Endpoint::pin(mid, 0));
+                tx.connect(Endpoint::pin(supply, 1), wire)?;
+                tx.connect(wire, Endpoint::pin(coil, 0))?;
+                tx.connect(Endpoint::pin(coil, 1), Endpoint::pin(back, 1))?;
+                let own = if way == Way::Output { mid } else { wire };
+                tx.connect(Endpoint::pin(named, 1), own)?;
+                if matches!(way, Way::Output | Way::OutputOnWire) {
+                    tx.connect(Endpoint::pin(output, 0), own)?;
+                }
+                let from = match way {
+                    Way::Contact => Some(Endpoint::pin(other, 1)),
+                    Way::Output => Some(mid),
+                    Way::Short | Way::OutputOnWire => None,
+                };
+                if let Some(from) = from {
+                    let main = "iec/switches/main_switch_1p";
+                    let id = block(tx, main, SymbolRole::Unassigned)?;
+                    tx.update::<novo_core::SymbolInstance>(id, |s| {
+                        s.pass_through = vec![vec![0, 1]]
+                    })?;
+                    tx.connect(from, Endpoint::pin(id, 0))?;
+                    tx.connect(Endpoint::pin(id, 1), wire)?;
+                }
+                Ok((wire, coil, p24, second, output, other))
+            })
+            .unwrap();
+        let project = doc.project();
+        let netlist = project.netlist();
+        let mut manual = PoleState::all_open();
+        for s in project.symbols() {
+            for g in 0..s.pass_through.len() {
+                manual.set(s.id, g, true);
+            }
+        }
+        let mut faults = novo_sim::Faults::default();
+        faults.defects.lost.insert(p24);
+        if matches!(way, Way::Output | Way::OutputOnWire) {
+            faults.drives.push((Endpoint::pin(output, 0), second));
+        }
+        if way == Way::Short {
+            faults.defects.links.push((Endpoint::pin(other, 1), wire));
+        }
+        let settled = novo_sim::settle_faulted(
+            project,
+            &netlist,
+            &manual,
+            &Default::default(),
+            &Default::default(),
+            &mut Default::default(),
+            &faults,
+        );
+        let carries = settled.solution.of(&netlist, wire);
+        assert_eq!(carries, &Live::Carries(second), "{way:?}");
+        assert!(settled.energized.contains(&coil), "{way:?}, coil");
+    }
+}
