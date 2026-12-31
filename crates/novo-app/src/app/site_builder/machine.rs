@@ -11,7 +11,7 @@ use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
 use novo_examples::lineup::{
-    LineupError, SpecTexts, pump_station, ventilation_unit, water_treatment,
+    LineupError, PlcLink, SpecTexts, pump_station_with, ventilation_unit, water_treatment,
 };
 use novo_examples::spec::Spec;
 use novo_site::model::{Instance, Site};
@@ -38,6 +38,21 @@ pub(in crate::app) fn draws(inst: &Instance) -> bool {
 const FAULT_CURRENT: &str = "short_circuit_ka";
 const FAULT_BASIS: &str = "short_circuit_basis";
 
+/// The continuation points that join a machine's own control circuit to the PLC cabinet.
+pub(super) const PLC_RUN: &str = "plc_run";
+pub(super) const PLC_FB: &str = "plc_fb";
+
+/// Whether this machine's own drawings have a place for the PLC's run command and feedback.
+pub(super) fn takes_plc(inst: &Instance) -> bool {
+    draws(inst)
+        && inst.wizard.get("generator").is_some_and(|g| {
+            matches!(
+                g.as_str(),
+                "generate.pump_station" | "generate.conveyor_section"
+            )
+        })
+}
+
 /// The machine's answers as its generator gets them: the user's, and the fault current of the
 /// site's supply, which breakers are picked for.
 pub(in crate::app) fn wizard(site: &Site, inst: &Instance) -> BTreeMap<String, String> {
@@ -62,7 +77,10 @@ fn values(
     wizard
         .iter()
         // Every generator is told the site's fault current, though none asks the user for it.
-        .filter(|(k, _)| spec.param(k).is_some() || *k == FAULT_CURRENT || *k == FAULT_BASIS)
+        .filter(|(k, _)| {
+            spec.param(k).is_some()
+                || [FAULT_CURRENT, FAULT_BASIS, PLC_RUN, PLC_FB].contains(&k.as_str())
+        })
         .map(|(k, v)| {
             let value = match serde_json::from_str::<serde_json::Value>(v) {
                 Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,
@@ -92,10 +110,14 @@ pub(in crate::app) fn build(
     let spec = generators::generator(id).ok_or_else(|| format!("no generator {id}"))?;
     let given = values(spec, wizard);
     let get = |key: &str| param_value(spec, &given, key);
+    let plc = PlcLink {
+        run: wizard.get(PLC_RUN).cloned(),
+        feedback: wizard.get(PLC_FB).cloned(),
+    };
     let mut doc = Document::default();
     let spec = match id {
         "generate.pump_station" => {
-            from_texts(pump_station(&pump_station_input(&get)).map(|g| g.texts))
+            from_texts(pump_station_with(&pump_station_input(&get), &plc).map(|g| g.texts))
         }
         "generate.ventilation_unit" => {
             from_texts(ventilation_unit(&ventilation_input(&get)).map(|g| g.texts))
@@ -107,7 +129,10 @@ pub(in crate::app) fn build(
             let (row, input) = crate::app::addons::content::conveyor_section_input(&get);
             novo_examples::lineup::conveyor_from_rows(&[row], &input)
                 .map_err(|e| e.to_string())
-                .and_then(|got| got.line.build_spec().map_err(|e| e.to_string()))
+                .and_then(|mut got| {
+                    got.line.plc = plc;
+                    got.line.build_spec().map_err(|e| e.to_string())
+                })
         }
         "generate.board_from_room_list" => {
             // Default answers draw a preset: a site has no room list to ask for. The phases pick

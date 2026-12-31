@@ -9,8 +9,8 @@
 
 use super::field::{MotorControl, Pins, estop_page, motor_column};
 use super::{
-    Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
-    power_feeder, zone_tag,
+    Draft, Feeder, FeederRow, Lineup, LineupError, Part, PlcLink, SpecTexts, SupplyInput,
+    lineup_from_rows, plc_page, power_feeder, zone_tag,
 };
 use crate::pumping::{
     Basis,
@@ -190,6 +190,14 @@ fn pit_spec(input: &PumpStationInput, report: &PumpStationReport) -> PitSpec {
 
 /// Sizes the pumps and draws the station; refuses in plain words what it cannot draw.
 pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError> {
+    pump_station_with(input, &PlcLink::default())
+}
+
+/// [`pump_station`] for a station a controller elsewhere calls for and reads back.
+pub fn pump_station_with(
+    input: &PumpStationInput,
+    plc: &PlcLink,
+) -> Result<PumpStation, LineupError> {
     let report = size(input)?;
     let total = input.scheme.total();
     let row = FeederRow {
@@ -259,7 +267,7 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         },
     );
     let texts = lineup.generate_with(|s| {
-        draw(s, &lineup, input.scheme, input.control)?;
+        draw(s, &lineup, input.scheme, input.control, plc, input.vfd)?;
         if input.control == Control::Level {
             let pit = pit_spec(input, &report);
             s.properties.push((pit::PIT_KEY.into(), pit.to_toml()));
@@ -430,6 +438,8 @@ fn draw(
     lineup: &Lineup,
     scheme: Scheme,
     control: Control,
+    plc: &PlcLink,
+    vfd: bool,
 ) -> Result<(), LineupError> {
     let total = scheme.total();
     s.article(
@@ -529,7 +539,7 @@ fn draw(
 
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
-    controller_page(s, total, &mut pins);
+    controller_page(s, total, plc.run.is_some(), &mut pins);
     let stops: Vec<String> = (0..total.div_ceil(3)).map(|ci| zone_tag(ci + 1)).collect();
     let motors: Vec<usize> = (0..total).map(|i| i + 11).collect();
     estop_page(
@@ -563,6 +573,24 @@ fn draw(
                     call: Some(&format!("K{}", 94 + i)),
                 },
                 &mut pins,
+            );
+        }
+    }
+
+    if !plc.is_empty() {
+        let contacts: Vec<_> = (0..total)
+            .map(|i| {
+                let tag = format!("K{}", i + 11);
+                let pair = pins.no(&tag);
+                (tag, pair)
+            })
+            .collect();
+        plc_page(s, plc, "K89", &contacts, &pump_page_note(plc, control, vfd));
+        if plc.run.is_some() {
+            s.device(
+                s.tag("K89"),
+                "Controller run command relay".into(),
+                Part::Article("CTRL-RELAY-4NO-24VDC".into()),
             );
         }
     }
@@ -740,6 +768,32 @@ fn sensor_loop(
     (format!("{a}:1"), format!("{b}:2"))
 }
 
+/// The note on the controller page: what the controller does with these pumps, and what its
+/// feedback means.
+fn pump_page_note(plc: &PlcLink, control: Control, vfd: bool) -> String {
+    let switches = match control {
+        Control::Level => "level switches",
+        Control::Pressure { .. } => "pressure switches",
+    };
+    let mut note = if plc.run.is_some() {
+        format!(
+            "The controller calls for the lead pump as well as the {switches}; the controller's call works only with the pump's selector on automatic (in Hand the pump runs without it). The dry-run protection and the emergency stop still stop it."
+        )
+    } else {
+        "The controller only reads the pumps' running feedback; it does not call for a pump."
+            .to_owned()
+    };
+    if plc.feedback.is_some() {
+        note.push_str(" The feedback is closed while any one pump runs.");
+        if vfd {
+            note.push_str(
+                " Each contact is that of a line contactor, which is closed while its drive is in fault too, so it does not say that the pump turns.",
+            );
+        }
+    }
+    note
+}
+
 fn sensor_word(control: Control) -> &'static str {
     match control {
         Control::Level => "Float switch",
@@ -813,7 +867,7 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
 
 /// The alternation controller: supply, lead and lag calls and each pump's "not available" signal come in,
 /// one call relay per pump goes out.
-fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
+fn controller_page(s: &mut Draft, total: usize, plc: bool, pins: &mut Pins) {
     let page = s.page("Pump alternation controller");
     let page = page.as_str();
     const BOX_X: f64 = 296.0;
@@ -841,8 +895,22 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
             Some(tag) => {
                 let (p13, p14) = pins.no(tag);
                 let c = s.sym(page, "iec/contacts/no", (x, 40.0), s.tag(tag));
-                w(s, &format!("{f}:1"), &format!("{c}:{p13}"), &[]);
-                format!("{c}:{p14}")
+                if plc && pin == "LD" {
+                    // The controller's run command calls the lead pump too.
+                    let (q13, q14) = pins.no("K89");
+                    let top = s.junction(page, (x, 36.0));
+                    let run = s.sym(page, "iec/contacts/no", (x + 12.0, 40.0), s.tag("K89"));
+                    let low = s.junction(page, (x, 60.0));
+                    w(s, &format!("{f}:1"), &top, &[]);
+                    w(s, &top, &format!("{c}:{p13}"), &[]);
+                    w(s, &top, &format!("{run}:{q13}"), &[(x + 12.0, 36.0)]);
+                    w(s, &format!("{c}:{p14}"), &low, &[]);
+                    w(s, &format!("{run}:{q14}"), &low, &[(x + 12.0, 60.0)]);
+                    low
+                } else {
+                    w(s, &format!("{f}:1"), &format!("{c}:{p13}"), &[]);
+                    format!("{c}:{p14}")
+                }
             }
             None => format!("{f}:1"),
         };

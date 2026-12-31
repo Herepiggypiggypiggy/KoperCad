@@ -36,7 +36,9 @@ pub use conveyor::{
 };
 pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
-pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
+pub use pump_station::{
+    Control, PumpStation, PumpStationInput, PumpStationReport, pump_station, pump_station_with,
+};
 pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
@@ -209,6 +211,104 @@ pub struct RemoteFeeder {
     pub run: Option<String>,
     /// The contactor's feedback contact to the controller.
     pub feedback: Option<String>,
+}
+
+/// The continuation points that join one machine's own control circuit to a controller's pages.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlcLink {
+    /// The controller's run command.
+    pub run: Option<String>,
+    /// The running feedback to the controller.
+    pub feedback: Option<String>,
+}
+
+impl PlcLink {
+    pub fn is_empty(&self) -> bool {
+        self.run.is_none() && self.feedback.is_none()
+    }
+}
+
+/// The page where a machine meets its controller: the run command comes in to the interface relay
+/// `relay`, and the `contacts` (tag and pins), any one of them closed, go back as feedback.
+fn plc_page(
+    s: &mut Draft,
+    plc: &PlcLink,
+    relay: &str,
+    contacts: &[(String, (String, String))],
+    note: &str,
+) {
+    let page = s.page("Controller signals");
+    let page = page.as_str();
+    let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
+        s.wire(page, &a, &b, 0.75, via, None)
+    };
+    if let Some(run) = &plc.run {
+        let from = station::link(s, page, (40.0, 32.0), run, true);
+        let coil = s.sym(page, "iec/coils/relay", (40.0, 72.0), s.tag(relay));
+        let zero = s.feed_dir(page, "0V", (40.0, 112.0), false, true);
+        w(s, format!("{from}:1"), format!("{coil}:A1"), &[]);
+        w(s, format!("{coil}:A2"), format!("{zero}:1"), &[]);
+    }
+    if let Some(feedback) = &plc.feedback {
+        let feed = s.feed(page, "+24V", (100.0, 32.0), false);
+        let to = station::link(s, page, (100.0, 128.0), feedback, false);
+        // Parallel contacts: a rail above and, for more than one, a rail below.
+        let n = contacts.len();
+        let mut top = format!("{feed}:1");
+        let mut low: Option<String> = None;
+        let mut first_low: Option<String> = None;
+        for (i, (tag, (a, b))) in contacts.iter().enumerate() {
+            let x = 100.0 + 24.0 * i as f64;
+            if i + 1 < n {
+                let j = s.junction(page, (x, 48.0));
+                w(s, top, j.clone(), &[]);
+                top = j;
+            }
+            let c = s.sym(page, "iec/contacts/no", (x, 72.0), s.tag(tag));
+            w(s, top.clone(), format!("{c}:{a}"), &[(x, 48.0)]);
+            if n == 1 {
+                w(s, format!("{c}:{b}"), format!("{to}:1"), &[]);
+            } else {
+                let j = s.junction(page, (x, 104.0));
+                w(s, format!("{c}:{b}"), j.clone(), &[]);
+                first_low.get_or_insert_with(|| j.clone());
+                if let Some(prev) = low.replace(j.clone()) {
+                    w(s, prev, j, &[]);
+                }
+            }
+        }
+        // The feedback leaves from the first junction of the lower rail, straight down, so no wire
+        // runs back over the rail.
+        if let Some(first) = first_low {
+            w(s, first, format!("{to}:1"), &[]);
+        }
+    }
+    s.text(page, &wrap_words(note, NOTE_COLUMNS), (40.0, 160.0));
+}
+
+/// Characters to a line of a page note: 100 columns of 2.5 mm text take 150 mm, well inside the
+/// sheet from the note's left edge.
+const NOTE_COLUMNS: usize = 100;
+
+/// `text` broken at spaces into lines of at most `columns` characters (a longer word keeps its
+/// own line).
+fn wrap_words(text: &str, columns: usize) -> String {
+    let mut out = String::new();
+    let mut line = 0;
+    for word in text.split_whitespace() {
+        let len = word.chars().count();
+        if line > 0 && line + 1 + len > columns {
+            out.push('\n');
+            line = 0;
+        }
+        if line > 0 {
+            out.push(' ');
+            line += 1;
+        }
+        out.push_str(word);
+        line += len;
+    }
+    out
 }
 
 /// One enclosure of a lineup.
@@ -537,7 +637,12 @@ pub fn process_site() -> Lineup {
 // -- text helpers ---------------------------------------------------------------------------
 
 fn q(s: &str) -> String {
-    format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+    format!(
+        "\"{}\"",
+        s.replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace('\n', "\\n")
+    )
 }
 
 /// A float the way the shipped files write it (`40.0`, `0.75`).
