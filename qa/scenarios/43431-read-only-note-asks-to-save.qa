@@ -1,0 +1,50 @@
+@title A note made in a file opened read-only is asked about on closing
+@area Project
+fresh
+key ctrl+n
+wait 12
+answer_dialog ~/Documents/KoperCAD/looked-at.kopercad
+key ctrl+s
+wait 20
+key ctrl+w
+wait 12
+answer_dialog ~/Documents/KoperCAD/looked-at.kopercad
+key ctrl+k
+wait 4
+text "read-only"
+wait 6
+key Enter
+wait 30
+expect "Read-only"
+key ctrl+k
+wait 4
+text "add review note"
+wait 6
+key Enter
+wait 10
+text "Check the title block"
+wait 4
+click_text "Add as Me"
+wait 10
+expect "N1"
+shot 01-note-in-read-only
+key ctrl+w
+wait 12
+expect "Save changes?"
+shot 02-asks
+check_layout
+answer_dialog ~/Documents/KoperCAD/with-note.kopercad
+click_text "Save" Button
+wait 30
+answer_dialog ~/Documents/KoperCAD/with-note.kopercad
+key ctrl+o
+wait 30
+key ctrl+k
+wait 4
+text "review notes"
+wait 6
+key Enter
+wait 12
+expect "Check the title block"
+shot 03-note-kept
+check_layout

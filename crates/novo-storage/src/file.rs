@@ -131,11 +131,12 @@ impl ProjectFile {
     pub fn read_to_memory(path: impl AsRef<Path>) -> Result<ProjectFile> {
         let mut file = Self::read_only(path)?;
         let mut memory = Connection::open_in_memory()?;
-        rusqlite::backup::Backup::new(&file.conn, &mut memory)?.run_to_completion(
-            i32::MAX,
-            Duration::ZERO,
-            None,
-        )?;
+        // One step, not `run_to_completion`: that one retries for as long as
+        // another program holds the file, and the window would hang with it.
+        let step = rusqlite::backup::Backup::new(&file.conn, &mut memory)?.step(i32::MAX)?;
+        if step != rusqlite::backup::StepResult::Done {
+            return Err(StorageError::Locked(file.path));
+        }
         file.conn = memory;
         Ok(file)
     }
