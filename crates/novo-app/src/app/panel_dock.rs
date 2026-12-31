@@ -284,6 +284,8 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(floated_id(), Vec::<String>::new());
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
+        d.insert_persisted(hand_id(), Vec::<(String, f32)>::new());
+        d.insert_persisted(yielded_id(), Vec::<String>::new());
         for slot in Slot::ALL {
             d.remove::<bool>(sized_id(slot));
         }
@@ -471,6 +473,49 @@ fn lesson_focus(ctx: &egui::Context) -> Option<String> {
     ctx.data(|d| d.get_temp::<String>(focus_id()))
 }
 
+/// Panes whose hand size gives way (persisted, per pane). The rule, in full:
+/// - a pane the person sized by hand keeps that height, whatever the others do;
+/// - when another pane is opened below it, the hand sizes above give way: the pane just opened
+///   keeps the room the rules gave it and those panes are marked;
+/// - a mark ends only when the person drags that pane's own edge, double clicks it, or unfolds
+///   it again; dragging another pane's edge changes nothing for it;
+/// - folding keeps the size and the mark; a short window never folds a hand-sized pane that is
+///   not marked; "Reset panel layout" forgets sizes and marks;
+/// - both are persisted, so they survive a restart (panes opened in the first frames of a
+///   start are not "opened by the person" and mark nothing).
+fn yielded_id() -> egui::Id {
+    egui::Id::new("dock_pane_hand_yielded")
+}
+
+fn yielded(ctx: &egui::Context, name: &str) -> bool {
+    let all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(yielded_id()))
+        .unwrap_or_default();
+    all.iter().any(|n| n == name)
+}
+
+fn set_yielded(ctx: &egui::Context, name: &str, on: bool) {
+    let mut all: Vec<String> = ctx
+        .data_mut(|d| d.get_persisted(yielded_id()))
+        .unwrap_or_default();
+    if all.iter().any(|n| n == name) == on {
+        return;
+    }
+    all.retain(|n| n != name);
+    if on {
+        all.push(name.to_owned());
+    }
+    ctx.data_mut(|d| d.insert_persisted(yielded_id(), all));
+}
+
+fn opened_count_id() -> egui::Id {
+    egui::Id::new("dock_opened_count")
+}
+
+fn yield_seen_id() -> egui::Id {
+    egui::Id::new("dock_yield_seen")
+}
+
 fn last_opened_id() -> egui::Id {
     egui::Id::new("dock_last_opened")
 }
@@ -485,7 +530,12 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     // The Inspector docks itself whenever something is selected: that is not the person opening a
     // pane they want room for, so it never counts as the newest pane (it folds first instead).
     if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
-        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+        ctx.data_mut(|d| {
+            d.insert_temp(last_opened_id(), name.to_owned());
+            // Counted, not compared by name: closing a pane and opening it again is an opening.
+            let n = d.get_temp::<u32>(opened_count_id()).unwrap_or(0);
+            d.insert_temp(opened_count_id(), n.wrapping_add(1));
+        });
         make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
@@ -596,20 +646,21 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
     let all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(heights_id()))
         .unwrap_or_default();
-    all.into_iter().find(|(n, _)| n == name).map_or_else(
-        || {
-            // A pane the person never sized opens as tall as its content
-            // needs (up to its slot): a form whose buttons sit below the
-            // fold used to end at the default height with them cut off.
-            let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
-            if CONTENT_SIZED.contains(&name) && want > 0.0 {
-                // A short card takes only what it needs, so the pane under it gets the rest.
-                return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
-            }
-            PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
-        },
-        |(_, h)| h,
-    )
+    all.into_iter()
+        .find(|(n, _)| n == name)
+        .map_or_else(|| default_height(ctx, name), |(_, h)| h)
+}
+
+fn default_height(ctx: &egui::Context, name: &str) -> f32 {
+    // A pane the person never sized opens as tall as its content
+    // needs (up to its slot): a form whose buttons sit below the
+    // fold used to end at the default height with them cut off.
+    let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+    if CONTENT_SIZED.contains(&name) && want > 0.0 {
+        // A short card takes only what it needs, so the pane under it gets the rest.
+        return want.clamp(PANE_MIN_HEIGHT.min(want), PANE_MAX_HEIGHT);
+    }
+    PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
 }
 
 /// Panes that open as tall as their content (not the default height) until the person sizes them.
@@ -905,6 +956,72 @@ pub(super) fn grow_to(ctx: &egui::Context, name: &str, height: f32) {
     if pane_height(ctx, name) < height {
         set_pane_height(ctx, name, Some(height));
     }
+}
+
+fn hand_id() -> egui::Id {
+    egui::Id::new("dock_pane_hand_heights")
+}
+
+/// The height the person gave pane `name` by dragging its bottom edge, if they did. It is kept
+/// apart from [`pane_height`] (what the layout rules are asked for), and applied after the
+/// rules, so the rules never re-balance the panes around it. Persisted.
+fn hand_height(ctx: &egui::Context, name: &str) -> Option<f32> {
+    let all: Vec<(String, f32)> = ctx
+        .data_mut(|d| d.get_persisted(hand_id()))
+        .unwrap_or_default();
+    all.into_iter().find(|(n, _)| n == name).map(|(_, h)| h)
+}
+
+/// The person gave pane `name` `height` by dragging its edge; `None` (a double click) gives
+/// the layout rules their say again.
+fn set_by_hand(ctx: &egui::Context, name: &str, height: Option<f32>) {
+    let mut all: Vec<(String, f32)> = ctx
+        .data_mut(|d| d.get_persisted(hand_id()))
+        .unwrap_or_default();
+    all.retain(|(n, _)| n != name);
+    if let Some(h) = height {
+        set_yielded(ctx, name, false);
+        all.push((name.to_owned(), h.clamp(PANE_MIN_HEIGHT, PANE_MAX_HEIGHT)));
+        if all.len() > MAX_ENTRIES {
+            all.remove(0);
+        }
+    }
+    ctx.data_mut(|d| d.insert_persisted(hand_id(), all));
+}
+
+/// The least a pane keeps when the one above it is dragged taller: its header and a strip of
+/// its body (it scrolls).
+const PANE_STRIP: f32 = HEADER + 1.0 + 40.0;
+
+/// Panes the person sized by hand get exactly that height, whatever the rules gave them. A pane
+/// dragged taller takes the room from the open panes below it that were not sized by hand, down
+/// to a strip each, and what is still missing scrolls the stack; one dragged shorter gives the
+/// room to the next such pane, or leaves it empty at the bottom. `rects` is the layout of the rules: `(top, height)` per pane.
+fn apply_hand(rects: &mut [(f32, f32)], folded: &[bool], hand: &[Option<f32>], total: f32) -> f32 {
+    let mut heights: Vec<f32> = rects.iter().map(|r| r.1).collect();
+    for k in 0..heights.len() {
+        let Some(want) = hand.get(k).copied().flatten().filter(|_| !folded[k]) else {
+            continue;
+        };
+        let mut delta = want - heights[k];
+        heights[k] = want;
+        let below = |i: &usize| !folded[*i] && hand.get(*i).copied().flatten().is_none();
+        if delta > 0.0 {
+            for i in (k + 1..heights.len()).filter(below) {
+                let take = delta.min((heights[i] - PANE_STRIP).max(0.0));
+                heights[i] -= take;
+                delta -= take;
+            }
+        } else if let Some(i) = (k + 1..heights.len()).find(below) {
+            heights[i] -= delta;
+        }
+    }
+    let mut top = 0.0;
+    for (r, h) in rects.iter_mut().zip(&heights) {
+        *r = (top, *h);
+        top += h;
+    }
+    (top - total).max(0.0)
 }
 
 fn set_pane_height(ctx: &egui::Context, name: &str, height: Option<f32>) {
@@ -1559,8 +1676,8 @@ fn divider(
 }
 
 /// The bottom edge of an unfolded pane of a side slot: dragged, it gives the
-/// pane more or less height (the panes below move with it, nothing else
-/// changes); a double click gives it the default height again.
+/// pane more or less height, whatever the layout rules would give it (the panes below give way
+/// or leave empty space); a double click gives the rules their say again.
 fn resize_handle(
     ui: &mut egui::Ui,
     id: egui::Id,
@@ -1575,10 +1692,22 @@ fn resize_handle(
         ui.painter()
             .rect_filled(grip, 0.0, crate::theme::ui_palette().accent);
     }
+    let start = egui::Id::new(("dock_hand_start", name));
     if response.double_clicked() {
+        set_by_hand(ctx, name, None);
         set_pane_height(ctx, name, None);
-    } else if response.dragged() {
-        set_pane_height(ctx, name, Some(sub.height() + response.drag_delta().y));
+    } else if response.drag_started()
+        && let Some(pos) = ui.input(|i| i.pointer.press_origin())
+    {
+        // The height and the pointer at the start: the edge then follows the distance moved
+        // from there, so the stack's scroll (which moves a pane's top as it shrinks) and egui's
+        // held-back first points of a drag cannot make it run away.
+        ctx.data_mut(|d| d.insert_temp(start, (sub.height(), pos.y)));
+    } else if response.dragged()
+        && let Some(pos) = response.interact_pointer_pos()
+        && let Some((height, y)) = ctx.data(|d| d.get_temp::<(f32, f32)>(start))
+    {
+        set_by_hand(ctx, name, Some(height + pos.y - y));
     }
 }
 
@@ -1886,11 +2015,66 @@ pub(super) fn show_docked<R>(
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
             by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
+        // A pane the person sized by hand is not folded by the rules of a short window: they
+        // made it that tall, and it is what they asked to see. The rules still lay the stack out
+        // with it folded (the Learn card keeps its room); its height comes after them.
+        let mut auto = auto;
+        let mut by_hand_open = vec![false; items.len()];
+        // A pane opened by the person marks the hand-sized panes above it (see `yielded_id`).
+        let opened = last_opened(ctx);
+        let count = ctx
+            .data(|d| d.get_temp::<u32>(opened_count_id()))
+            .unwrap_or(0);
+        if count
+            != ctx
+                .data(|d| d.get_temp::<u32>(yield_seen_id()))
+                .unwrap_or(0)
+        {
+            ctx.data_mut(|d| d.insert_temp(yield_seen_id(), count));
+            let at_open = opened
+                .as_ref()
+                .and_then(|l| order.iter().position(|n| n == l));
+            if let Some(l) = at_open.filter(|l| {
+                ctx.cumulative_frame_nr() > 30 && hand_height(ctx, &order[*l]).is_none()
+            }) {
+                for n in order.iter().take(l) {
+                    if hand_height(ctx, n).is_some() {
+                        set_yielded(ctx, n, true);
+                    }
+                }
+            }
+        }
+        let hand_of = |_: usize, n: &str| hand_height(ctx, n).filter(|_| !yielded(ctx, n));
+        for (i, n) in order.iter().enumerate() {
+            if hand_of(i, n).is_some() && !folded.get(i).copied().unwrap_or(false) {
+                by_hand_open[i] = true;
+                if let Some(a) = auto.get_mut(i) {
+                    *a = false;
+                }
+            }
+        }
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
         }
-        let (rects, over) = stack_layout(slot_area.height(), &items);
+        let (mut rects, mut over) = stack_layout(slot_area.height(), &items);
+        let hand: Vec<Option<f32>> = if order.is_empty() {
+            vec![None]
+        } else {
+            order
+                .iter()
+                .enumerate()
+                .map(|(i, n)| hand_of(i, n))
+                .collect()
+        };
+        if hand.iter().any(Option::is_some) {
+            let shut: Vec<bool> = items
+                .iter()
+                .enumerate()
+                .map(|(i, (_, f))| *f && !by_hand_open[i])
+                .collect();
+            over = apply_hand(&mut rects, &shut, &hand, slot_area.height());
+        }
         overflow = over;
         let scroll = stack_scroll(ctx, slot).clamp(0.0, over);
         let (top, height) = rects.get(at).copied().unwrap_or((0.0, slot_area.height()));
@@ -2143,6 +2327,7 @@ pub(super) fn show_docked<R>(
     if fold_clicked {
         if is_fold {
             ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+            set_yielded(ctx, name, false);
         }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
@@ -2837,6 +3022,347 @@ mod tests {
         let after = h.settle(TWO);
         let (a0, a1) = (before.panels[0].unwrap(), after.panels[0].unwrap());
         assert!((a0.height() - a1.height()).abs() < 3.0, "{a0:?} {a1:?}");
+    }
+
+    const CARD3: &[&str] = &["lesson_card", "dock_test_a", "dock_test_b", "dock_test_c"];
+
+    /// A lesson card and three panes docked at the right of a tall window, each with a body
+    /// taller than it gets.
+    fn card_and_three(h: &mut Harness) -> Out {
+        h.screen = egui::vec2(1920.0, 1800.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        h.settle(CARD3);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        h.settle(CARD3)
+    }
+
+    fn heights(o: &Out) -> Vec<f32> {
+        o.panels.iter().map(|r| r.unwrap().height()).collect()
+    }
+
+    fn edge_of(o: &Out, k: usize) -> egui::Pos2 {
+        let r = o.panels[k].unwrap();
+        egui::pos2(r.center().x, r.bottom() - DIVIDER / 2.0)
+    }
+
+    #[test]
+    fn a_divider_follows_the_mouse_one_to_one_both_ways_under_a_lesson_card() {
+        for dy in [100.0f32, -100.0, 30.0, -30.0] {
+            let mut h = Harness::new();
+            let before = card_and_three(&mut h);
+            let at = edge_of(&before, 1);
+            h.drag(CARD3, at, at + egui::vec2(0.0, dy));
+            let (b, a) = (heights(&before), heights(&h.settle(CARD3)));
+            assert!((a[1] - b[1] - dy).abs() < 2.0, "dy {dy}: {b:?} -> {a:?}");
+            assert!((a[2] - b[2] + dy).abs() < 2.0, "dy {dy}: {b:?} -> {a:?}");
+            assert!((a[0] - b[0]).abs() < 1.0, "card unchanged: {b:?} -> {a:?}");
+            assert!(
+                (a[3] - b[3]).abs() < 1.0,
+                "pane below unchanged: {b:?} -> {a:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn dragging_a_pane_far_down_squeezes_the_next_to_a_strip_then_the_one_after() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 800.0));
+        let a = heights(&h.settle(CARD3));
+        let b = heights(&before);
+        assert!((a[2] - PANE_STRIP).abs() < 2.0, "next pane: {a:?}");
+        assert!(
+            (a[3] - PANE_STRIP).abs() < 2.0,
+            "the one after gives way too: {a:?}"
+        );
+        assert!(a[1] > b[1] + 400.0, "{b:?} -> {a:?}");
+    }
+
+    const FOUR: &[&str] = &["lesson_card", "dock_test_a", "dock_test_b", "dock_test_c"];
+
+    /// Card, A and B docked; A dragged 250 px taller by hand; then C opened. At both window sizes.
+    fn a_by_hand_then_c_opened(screen: egui::Vec2) -> (Harness, f32) {
+        let mut h = Harness::new();
+        h.screen = screen;
+        h.body = Some(egui::vec2(200.0, 400.0));
+        let three: &[&'static str] = &["lesson_card", "dock_test_a", "dock_test_b"];
+        h.settle(three);
+        for n in three {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let o = h.settle(three);
+        for _ in 0..40 {
+            h.frame(three, vec![]);
+        }
+        let at = edge_of(&o, 1);
+        h.drag(three, at, at + egui::vec2(0.0, 250.0));
+        let hand = heights(&h.settle(three))[1];
+        assert!(hand_height(&h.ctx, "dock_test_a").is_some(), "drag took");
+        set(&h.ctx, "dock_test_c", Some(Slot::Right));
+        (h, hand)
+    }
+
+    fn in_view(o: &Out) -> bool {
+        let c = o.panels[3].unwrap();
+        c.height() > 150.0 && c.top() < o.canvas.bottom() - 100.0
+    }
+
+    const SIZES: [(f32, f32); 2] = [(1366.0, 1250.0), (1920.0, 1500.0)];
+
+    #[test]
+    fn a_pane_opened_after_a_hand_drag_above_it_keeps_the_room_the_rules_gave_it() {
+        for (w, hh) in SIZES {
+            let (mut h, hand) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            assert!(in_view(&o), "{w}: the new pane is in view: {:?}", o.panels);
+            assert!(
+                heights(&o)[1] < hand - 100.0,
+                "{w}: A gave way: {:?}",
+                heights(&o)
+            );
+            assert!(
+                hand_height(&h.ctx, "dock_test_a").is_some(),
+                "{w}: size kept"
+            );
+        }
+    }
+
+    #[test]
+    fn dragging_another_edge_does_not_bring_a_yielded_size_back() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            let before = heights(&o);
+            // The edge above A is the card's, the one below A is A's own, the one below C is C's.
+            for k in [0usize, 2, 3] {
+                let o = h.settle(FOUR);
+                let at = edge_of(&o, k);
+                h.drag(FOUR, at, at + egui::vec2(0.0, 10.0));
+                let o = h.settle(FOUR);
+                assert!(
+                    yielded(&h.ctx, "dock_test_a"),
+                    "{w}: edge {k} left A's mark alone: {before:?} -> {:?}",
+                    heights(&o)
+                );
+                assert!(in_view(&o), "{w}: edge {k}: C stays in view {:?}", o.panels);
+            }
+        }
+    }
+
+    #[test]
+    fn dragging_the_yielded_pane_own_edge_ends_the_mark_and_follows_the_mouse() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            let o = h.settle(FOUR);
+            let before_a = heights(&o)[1];
+            let at = edge_of(&o, 1);
+            h.drag(FOUR, at, at + egui::vec2(0.0, 20.0));
+            let o = h.settle(FOUR);
+            assert!(!yielded(&h.ctx, "dock_test_a"), "{w}: mark ended");
+            assert!(
+                (heights(&o)[1] - before_a - 20.0).abs() < 2.0,
+                "{w}: the edge follows the mouse from where A is: {before_a} -> {:?}",
+                heights(&o)
+            );
+        }
+    }
+
+    #[test]
+    fn a_pane_closed_and_opened_again_marks_the_hand_panes_above_it() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            h.settle(FOUR);
+            // A's own edge ends the mark.
+            let o = h.settle(FOUR);
+            let at = edge_of(&o, 1);
+            h.drag(FOUR, at, at + egui::vec2(0.0, 250.0));
+            h.settle(FOUR);
+            assert!(!yielded(&h.ctx, "dock_test_a"), "{w}: mark ended");
+            // C is closed and opened again.
+            set(&h.ctx, "dock_test_c", None);
+            h.settle(&FOUR[..3]);
+            set(&h.ctx, "dock_test_c", Some(Slot::Right));
+            let o = h.settle(FOUR);
+            assert!(yielded(&h.ctx, "dock_test_a"), "{w}: reopening marks A");
+            assert!(
+                in_view(&o),
+                "{w}: C in view after reopening: {:?}",
+                o.panels
+            );
+        }
+    }
+
+    #[test]
+    fn a_smaller_window_keeps_hand_sizes_and_marks() {
+        let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(1366.0, 1250.0));
+        h.settle(FOUR);
+        h.screen = egui::vec2(1366.0, 900.0);
+        let o = h.settle(FOUR);
+        assert!(hand_height(&h.ctx, "dock_test_a").is_some());
+        assert!(yielded(&h.ctx, "dock_test_a"), "mark survives");
+        assert!(o.panels[1].is_some());
+    }
+
+    #[test]
+    fn panes_opened_in_the_first_frames_mark_nothing() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 1250.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        set_by_hand(&h.ctx, "dock_test_a", Some(500.0));
+        h.settle(FOUR);
+        for n in FOUR {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        h.settle(FOUR);
+        assert!(
+            !yielded(&h.ctx, "dock_test_a"),
+            "a start is not the person opening a pane"
+        );
+    }
+
+    #[test]
+    fn reset_panel_layout_forgets_marks() {
+        let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(1366.0, 1250.0));
+        h.frame(FOUR, vec![]);
+        assert!(yielded(&h.ctx, "dock_test_a"));
+        reset(&h.ctx);
+        assert!(!yielded(&h.ctx, "dock_test_a"));
+    }
+
+    #[test]
+    fn a_size_given_by_hand_stays_when_a_pane_body_changes() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 80.0));
+        let first = heights(&h.settle(CARD3));
+        h.body = Some(egui::vec2(200.0, 900.0));
+        let later = heights(&h.settle(CARD3));
+        assert!((first[1] - later[1]).abs() < 1.0, "{first:?} -> {later:?}");
+        h.body = Some(egui::vec2(200.0, 40.0));
+        let small = heights(&h.settle(CARD3));
+        assert!(
+            (first[1] - small[1]).abs() < 1.0,
+            "empty space, not a smaller pane: {first:?} -> {small:?}"
+        );
+    }
+
+    #[test]
+    fn a_last_pane_dragged_shorter_leaves_empty_space_below_it() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1920.0, 1800.0);
+        h.body = Some(egui::vec2(200.0, 60.0));
+        let names: &[&'static str] = &["dock_test_a", "dock_test_b"];
+        h.settle(names);
+        for n in names {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let before = h.settle(names);
+        let at = edge_of(&before, 1);
+        h.drag(names, at, at - egui::vec2(0.0, 300.0));
+        let after = h.settle(names);
+        let last = after.panels[1].unwrap();
+        assert!(
+            last.height() < before.panels[1].unwrap().height() - 250.0,
+            "the last pane is shorter by hand and the slot is not refilled: {last:?}"
+        );
+        assert!(last.bottom() < after.canvas.bottom() - 250.0, "{last:?}");
+    }
+
+    #[test]
+    fn a_pane_sized_by_hand_is_not_folded_by_a_short_window() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 768.0);
+        h.body = Some(egui::vec2(200.0, 400.0));
+        h.settle(CARD3);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let out = h.settle(CARD3);
+        // The window is short: the rules fold the panes under the card on their own.
+        assert!(
+            out.panels[1].unwrap().height() <= HEADER + 2.0,
+            "{:?}",
+            heights(&out)
+        );
+        let card = heights(&out)[0];
+        set_by_hand(&h.ctx, "dock_test_a", Some(250.0));
+        let out = h.settle(CARD3);
+        assert!(
+            (heights(&out)[1] - 250.0).abs() < 2.0,
+            "{:?}",
+            heights(&out)
+        );
+        assert!(
+            (heights(&out)[0] - card).abs() < 1.0,
+            "the card keeps its room: {card} -> {:?}",
+            heights(&out)
+        );
+        assert!(heights(&out)[0] >= PINNED_FLOOR, "{:?}", heights(&out));
+    }
+
+    #[test]
+    fn reset_panel_layout_forgets_the_sizes_given_by_hand() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 120.0));
+        h.settle(CARD3);
+        panel::reset_layout(&h.ctx);
+        let mut h2 = Harness::new();
+        let again = card_and_three(&mut h2);
+        for n in CARD3 {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let after = h.settle(CARD3);
+        let (a, b) = (heights(&after), heights(&again));
+        for (x, y) in a.iter().zip(&b) {
+            assert!((x - y).abs() < 2.0, "{a:?} vs a fresh start {b:?}");
+        }
+    }
+
+    #[test]
+    fn a_pane_dragged_shorter_in_a_scrolled_stack_follows_the_mouse() {
+        let mut h = Harness::new();
+        h.screen = egui::vec2(1366.0, 700.0);
+        h.body = Some(egui::vec2(200.0, 600.0));
+        let names: &[&'static str] = &["dock_test_a", "dock_test_b", "dock_test_c"];
+        h.settle(names);
+        for n in names {
+            set(&h.ctx, n, Some(Slot::Right));
+        }
+        let first = h.settle(names);
+        // Make the stack taller than the slot and scroll to its end.
+        let at = edge_of(&first, 2);
+        h.drag(names, at, at + egui::vec2(0.0, 300.0));
+        h.settle(names);
+        h.ctx
+            .data_mut(|d| d.insert_temp(scroll_id(Slot::Right), 5000.0f32));
+        let scrolled = h.settle(names);
+        let last = scrolled.panels[2].unwrap();
+        let at = egui::pos2(last.center().x, last.bottom() - DIVIDER / 2.0);
+        let b = last.height();
+        h.drag(names, at, at - egui::vec2(0.0, 10.0));
+        let a = h.settle(names).panels[2].unwrap().height();
+        assert!((a - (b - 10.0)).abs() < 2.0, "{b} -> {a}");
+    }
+
+    #[test]
+    fn a_double_click_on_a_hand_sized_edge_gives_the_rules_their_say_again() {
+        let mut h = Harness::new();
+        let before = card_and_three(&mut h);
+        let at = edge_of(&before, 1);
+        h.drag(CARD3, at, at + egui::vec2(0.0, 90.0));
+        let moved = h.settle(CARD3);
+        let at = edge_of(&moved, 1);
+        h.click(CARD3, at);
+        h.click(CARD3, at);
+        let after = heights(&h.settle(CARD3));
+        let b = heights(&before);
+        assert!((after[1] - b[1]).abs() < 2.0, "{b:?} -> {after:?}");
     }
 
     const THREE: &[&str] = &["dock_test_a", "dock_test_b", "dock_test_c"];

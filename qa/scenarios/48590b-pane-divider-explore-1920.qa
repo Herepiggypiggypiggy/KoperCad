@@ -1,0 +1,83 @@
+@title Pane dividers (1920): drag by hand in the overload lesson, at the step Run the motor again
+@sizes 1920x1080
+@area Learn
+@auto_next
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The overload relay
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+key shift+l
+wait 20
+shot 02-live-on
+check_layout
+click_sheet 40 136
+wait 20
+shot 03-running
+check_layout
+# The start step waits for Next before the overload trips.
+click_text "Next"
+wait 20
+shot 04-tripped
+check_layout
+click_text "Next"
+wait 20
+shot 05-restart
+check_layout
+click_sheet 40 136
+wait 15
+shot 06-restart-pressed
+click_text "Next"
+wait 20
+shot 07-find
+check_layout
+click_sheet 31 168
+wait 20
+shot 08-selected
+check_layout
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 09-defects
+check_layout
+# The card is found by its field, not by fixed positions, which go stale as cards change.
+click_anchor defects.guess
+wait 10
+text -F2
+wait 10
+shot 09c-chosen
+click_text "Repair this device"
+wait 20
+
+shot 10-repaired
+shot 20-start
+# The Learn card's lower edge, 150 down: Live potentials under it gives way (it keeps about 125 px).
+drag 1700 680 1700 830 12
+wait 12
+shot 30-card-down
+expect_shots_differ 20-start 30-card-down 1
+# The same edge back up: Live potentials gets the room again.
+drag 1700 828 1700 680 12
+wait 12
+shot 31-card-up
+expect_shots_differ 30-card-down 31-card-up 1
+# Live potentials, lower edge: dragged far up it stops at its least height (it scrolls).
+drag 1700 954 1700 700 12
+wait 12
+shot 32-live-up
+expect_shots_differ 31-card-up 32-live-up 1
+# From where its edge now is: down again, the panes under it move down.
+drag 1700 798 1700 1000 12
+wait 12
+shot 33-live-down
+expect_shots_differ 32-live-up 33-live-down 1
