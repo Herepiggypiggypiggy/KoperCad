@@ -851,7 +851,8 @@ fn a_3d_run_that_counts_differently_is_said() {
         "The 3D run has 5 devices over. This list is ranked by the simpler 2D estimate, so check a fix with Simulate."
     );
     let note = run_note(run(5, false), 1, day, false).unwrap();
-    assert!(note.contains("so far (it has not finished)"), "{note}");
+    assert!(note.contains("stopped before it settled"), "{note}");
+    assert!(!note.contains("2D estimate"), "{note}");
     // Another duty or another day is the reason then, not the model.
     let note = run_note(run(5, true), 0, list(35.0, 0.5), false).unwrap();
     assert!(

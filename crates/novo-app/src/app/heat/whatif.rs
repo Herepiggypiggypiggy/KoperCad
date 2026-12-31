@@ -1068,13 +1068,12 @@ pub(in crate::app) fn run_note(
     stale: bool,
 ) -> Option<String> {
     let run = run.filter(|r| r.over != estimate && !stale)?;
-    let so_far = if run.finished {
-        ""
-    } else {
-        " so far (it has not finished)"
-    };
     let same_day = (list.ambient_c - run.ambient_c).abs() < 0.05 && (list.duty - 1.0).abs() < 1e-6;
-    let why = if same_day {
+    // A stopped run's count says nothing about the estimate: it can still change.
+    let why = if !run.finished {
+        "It was stopped before it settled, so its count can still change. Press Simulate to finish it."
+            .to_owned()
+    } else if same_day {
         "This list is ranked by the simpler 2D estimate, so check a fix with Simulate.".to_owned()
     } else {
         format!(
@@ -1084,10 +1083,7 @@ pub(in crate::app) fn run_note(
             100.0 * list.duty
         )
     };
-    Some(format!(
-        "The 3D run has {}{so_far}. {why}",
-        over_text(run.over)
-    ))
+    Some(format!("The 3D run has {}. {why}", over_text(run.over)))
 }
 
 fn over_text(n: usize) -> String {

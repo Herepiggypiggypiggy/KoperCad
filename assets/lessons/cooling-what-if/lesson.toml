@@ -117,13 +117,13 @@ title = "Read the ranked list"
 title_nl = "Lees de ranglijst"
 text = """
 The headline says what wins. **Now** is the quick 2D estimate: margin, devices over and hottest air. The 3D labels come from the finer 3D run and can count differently.
-Each fix is a card, best first: **clears every limit**, **only +N K to spare** (under 5 K, check it in 3D), **gains N K**, or "within the model's noise".
+Each fix is a card, best first: **clears every limit**, **only +N K to spare** (under 5 K, check it in 3D), **gains N K**, or "within the model's noise" (too small to count).
 Under each name stands the effort: cut-outs, fans, moved devices or a new enclosure.
 """
 text_nl = """
 De kop zegt wat wint. **Now** is de snelle 2D-schatting: marge, componenten erboven en heetste lucht. De 3D-labels komen uit de 3D-berekening en kunnen anders tellen.
-Elke oplossing is een kaart, beste eerst: **clears every limit**, **only +N K to spare** (onder 5 K: zie 3D), **gains N K**, of "within the model's noise".
-Onder elke naam staat de inspanning: gaten, verplaatsen of een andere kast.
+Elke oplossing is een kaart, beste eerst: **clears every limit**, **only +N K to spare** (onder 5 K: zie 3D), **gains N K**, of "within the model's noise" (te klein).
+Onder elke naam staat de inspanning: gaten, ventilatoren, verplaatsen of andere kast.
 """
 
 [[step]]

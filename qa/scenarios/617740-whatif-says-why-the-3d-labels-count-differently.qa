@@ -54,6 +54,6 @@ click 1038 431
 wait 20
 wait_s 90
 expect "3D run has 5 devices over"
-expect "it has not finished"
+expect "stopped before it settled"
 shot ranked
 check_layout
