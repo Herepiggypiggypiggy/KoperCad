@@ -643,6 +643,7 @@ impl NovoApp {
     /// finished one.
     pub(super) fn floor_plan_routes(&mut self) {
         let plan = self.current_plan().is_some();
+        self.keep_measure_on_one_drawing();
         let drawn = self.canvas.schematic().and_then(|view| {
             view.editor.route_lines = plan;
             view.editor.take_route_request()
@@ -674,6 +675,27 @@ impl NovoApp {
         if let Some(view) = self.canvas.schematic() {
             view.editor.route_lines = true;
             view.editor.begin_plan_line(kind);
+        }
+    }
+
+    /// A drawing that changes between the two clicks of Set scale (page scale,
+    /// undo) starts the measuring again: the first click no longer fits it.
+    fn keep_measure_on_one_drawing(&mut self) {
+        let half = self
+            .canvas
+            .schematic()
+            .is_some_and(|view| view.editor.half_measured());
+        let now = self
+            .current_page
+            .filter(|_| half)
+            .zip(self.backend.document())
+            .and_then(|(p, d)| d.project().page(p))
+            .map(|p| (p.id, drawing_state(p)));
+        if now.is_some() && self.wb.floor_plan_first.is_some() && self.wb.floor_plan_first != now {
+            self.begin_plan_line(LineKind::Calibrate);
+            self.wb.floor_plan_first = None;
+        } else {
+            self.wb.floor_plan_first = now;
         }
     }
 

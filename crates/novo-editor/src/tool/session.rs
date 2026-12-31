@@ -387,6 +387,11 @@ impl Editor {
         }));
     }
 
+    /// Whether Set scale has its first click and waits for the second.
+    pub fn half_measured(&self) -> bool {
+        matches!(&self.tool, Tool::Cable(c) if c.kind == LineKind::Calibrate && c.points.len() == 1)
+    }
+
     /// The corners of a finished floor plan line, once ([`Editor::route_lines`]).
     pub fn take_route_request(&mut self) -> Option<(LineKind, Vec<Point>)> {
         self.route_request.take()

@@ -1009,3 +1009,21 @@ fn a_changed_drawing_drops_the_question_for_a_distance() {
     d.frame();
     assert!(shows(&mut d, ASKS));
 }
+
+#[test]
+fn a_page_scale_changed_between_the_two_clicks_starts_the_measuring_again() {
+    let (_dir, mut d) = example_with_panel();
+    d.app
+        .begin_plan_line(novo_editor::tool::LineKind::Calibrate);
+    d.frame();
+    d.click(Point::new(14.0, 14.0));
+    d.app.set_floor_plan_scale(100.0);
+    d.frame();
+    // This click is a first click again, the next one the second.
+    d.click(Point::new(134.0, 14.0));
+    d.frame();
+    assert!(d.app.wb.floor_plan_measure.is_none());
+    d.click(Point::new(14.0, 14.0));
+    d.frame();
+    assert!(d.app.wb.floor_plan_measure.is_some());
+}

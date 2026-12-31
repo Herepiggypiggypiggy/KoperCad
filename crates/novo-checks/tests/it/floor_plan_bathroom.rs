@@ -568,3 +568,57 @@ fn a_wall_between_two_drawn_rooms_ends_the_zone() {
     // Outside the bathroom but in no other room: not known to be walled off.
     assert_eq!(notes(51.0, &rooms[..1]), 1);
 }
+
+#[test]
+fn a_shower_whose_outlet_sits_on_a_wall_keeps_its_own_room() {
+    let side = |name: &str, x0: f64, y0: f64, x1: f64, y1: f64| plan::rooms::Room {
+        name: name.into(),
+        points: vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)],
+    };
+    let bath = side("Bath", 40.0, 40.0, 80.0, 80.0);
+    let neighbours = [
+        side("Right", 80.0, 40.0, 120.0, 80.0),
+        side("Below", 40.0, 80.0, 80.0, 120.0),
+        side("Left", 0.0, 40.0, 40.0, 80.0),
+        side("Above", 40.0, 0.0, 80.0, 40.0),
+        side("Corner", 80.0, 80.0, 120.0, 120.0),
+    ];
+    // The outlet on each wall and in the corner; the socket 8 mm of paper
+    // (400 mm) from it, inside the bathroom.
+    for (at, socket) in [
+        ((80.0, 60.0), (72.0, 60.0)),
+        ((60.0, 80.0), (60.0, 72.0)),
+        ((40.0, 60.0), (48.0, 60.0)),
+        ((60.0, 40.0), (60.0, 48.0)),
+        ((80.0, 80.0), (74.0, 74.0)),
+    ] {
+        let mut doc = Document::default();
+        let (page, ids) = page_with(&mut doc, "1", &[("socket", "P1", socket.0, socket.1)]);
+        doc.transact("Circuit", |tx| {
+            let q = tx.add_device(DeviceTag::product("F1"), "")?;
+            let q = Value::Int(i64::try_from(q.raw()).unwrap_or_default());
+            tx.set_property(ids[0], plan::KEY_CIRCUIT, Some(q))
+        })
+        .expect("circuit");
+        doc.execute(wet::set_wet(page, &[wet::Wet::Open { at }]))
+            .expect("shower");
+        let mut rooms = vec![bath.clone()];
+        rooms.extend(neighbours.iter().cloned());
+        doc.execute(plan::rooms::set_rooms(page, &rooms))
+            .expect("rooms");
+        let notes: Vec<String> = wet::problems(doc.project())
+            .into_iter()
+            .map(|n| n.0)
+            .collect();
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("P1: no socket outlet in zone 1")),
+            "{at:?}: {notes:?}"
+        );
+        assert!(
+            notes.iter().any(|n| n.starts_with("F1: feeds a bathroom")),
+            "{at:?}: {notes:?}"
+        );
+    }
+}

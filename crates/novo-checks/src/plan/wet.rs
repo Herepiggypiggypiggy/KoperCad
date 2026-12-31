@@ -85,13 +85,17 @@ pub fn set_wet(page: PageId, wet: &[Wet]) -> Command {
     }
 }
 
+/// Whether `p` is in the room or on its outline. A shower's outlet usually
+/// sits on a wall, so both rooms of that wall count as its own.
+fn holds(room: &rooms::Room, p: (f64, f64)) -> bool {
+    room.contains(p) || on_outline(room, p)
+}
+
 /// Whether `at` is in another room than the bath or shower at `centre`. A
 /// point on the outline of the bath's own room is still on its side.
 fn walled_off(rooms: &[rooms::Room], centre: (f64, f64), at: (f64, f64)) -> bool {
-    let (home, other): (Vec<_>, Vec<_>) = rooms.iter().partition(|r| r.contains(centre));
-    !home.is_empty()
-        && !home.iter().any(|r| r.contains(at) || on_outline(r, at))
-        && other.iter().any(|r| r.contains(at))
+    let (home, other): (Vec<_>, Vec<_>) = rooms.iter().partition(|r| holds(r, centre));
+    !home.is_empty() && !home.iter().any(|r| holds(r, at)) && other.iter().any(|r| r.contains(at))
 }
 
 /// Within half a millimetre of page of a side of the room.
@@ -125,7 +129,7 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
         let drawn = rooms::rooms(page);
         let bathrooms: Vec<&rooms::Room> = drawn
             .iter()
-            .filter(|r| wet.iter().any(|w| r.contains(w.centre())))
+            .filter(|r| wet.iter().any(|w| holds(r, w.centre())))
             .collect();
         for point in points(project, Some(page.id)) {
             let at = (point.placement.origin.x, point.placement.origin.y);

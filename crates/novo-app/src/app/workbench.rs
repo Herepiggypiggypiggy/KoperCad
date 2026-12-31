@@ -148,6 +148,8 @@ pub(crate) struct Workbench {
         [novo_core::Point; 2],
         super::floor_plan::DrawingState,
     )>,
+    /// Set scale after its first click: the drawing as it was then.
+    pub(super) floor_plan_first: Option<(novo_core::PageId, super::floor_plan::DrawingState)>,
     /// The background drawing last handed to the canvas: page, project
     /// revision and the key it has.
     /// The DXF background panel, while open; inside, the values being
@@ -232,6 +234,7 @@ impl Default for Workbench {
             floor_plan: false,
             floor_plan_circuit: None,
             floor_plan_measure: None,
+            floor_plan_first: None,
             assistant: super::assistant::State::new(),
             notes: Default::default(),
             underlay_seen: None,
