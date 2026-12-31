@@ -30,6 +30,11 @@ click_text "Next step"
 wait 10
 expect "Step 3 of 6"
 shot walkthrough
+click 277 141
+wait 15
+shot check-findings
+click 163 141
+wait 10
 click_text "Generate…"
 wait 10
 click_text "Add to this project"
@@ -87,4 +92,24 @@ wait 10
 click 126 385
 wait 20
 shot panel-supply-one-phase
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Incoming supply
+wait 10
+click 126 325
+wait 20
+shot panel-incoming
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Safety relay
+wait 10
+click 126 325
+wait 20
+shot panel-estop
 check_layout

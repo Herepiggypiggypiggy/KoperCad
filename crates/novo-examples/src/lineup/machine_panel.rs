@@ -170,11 +170,20 @@ impl MachinePanel {
             id: self.id.clone(),
             name: self.name.clone(),
             description: format!(
-                "Interface panel for {}: main switch, 24 V supply, safety-switched machine supply, \
-emergency stop, signals to the PLC through interface relays (analog values straight through). \
+                "Interface panel for {}: main switch, 24 V supply, switched machine supply{}, signals to the PLC \
+through interface relays (analog values straight through). \
 The inside of the machine is its maker's. Sizes, ratings and the {} m supply cable are planning \
 values (estimate), not a verified design.{}",
                 self.name,
+                [
+                    (self.emergency_stop, "emergency stop"),
+                    (self.light_curtain, "light curtain"),
+                    (self.guard_door, "guard door"),
+                ]
+                .iter()
+                .filter(|(drawn, _)| *drawn)
+                .map(|(_, what)| format!(", {what}"))
+                .collect::<String>(),
                 self.supply.cable_m,
                 self.left_out
                     .iter()
@@ -492,7 +501,7 @@ values (estimate), not a verified design.{}",
             (120.0, 40.0),
             format!("{plant}+FLD-B2"),
         );
-        let kr = s.sym(p, "iec/safety/relay", (60.0, 120.0), k.clone());
+        let kr = s.sym(p, "iec/safety/relay", (40.0, 120.0), k.clone());
         for (at, pin) in [(&tx, "L+"), (&rx, "L+")] {
             let x = if at == &tx { 60.0 } else { 120.0 };
             let f = s.feed(p, "+24V", (x, 24.0), false);
@@ -510,8 +519,8 @@ values (estimate), not a verified design.{}",
             s.wire(p, &format!("{z}:1"), &format!("{at}:M"), 0.75, &[], None);
         }
         let res = s.feed(p, "+24V", (136.0, 24.0), false);
-        let a1 = s.feed(p, "+24V", (40.0, 96.0), false);
-        let a2 = s.feed_dir(p, "0V", (40.0, 150.0), false, true);
+        let a1 = s.feed(p, "+24V", (24.0, 96.0), false);
+        let a2 = s.feed_dir(p, "0V", (24.0, 150.0), false, true);
         for (a, b) in [
             (format!("{a1}:1"), format!("{kr}:A1")),
             (format!("{kr}:A2"), format!("{a2}:1")),
@@ -525,11 +534,17 @@ values (estimate), not a verified design.{}",
         Self::mirrors(s, p, 200.0, n, format!("{kr}:S11"), format!("{kr}:S34"));
         // Both relay contacts in series in front of the supply contactors, and a lamp on the
         // relay's signalling contact while the curtain is not clear.
-        let from = s.supply(p, &self.stop_supply(), (120.0, 100.0), false);
+        let from = s.supply(p, &self.stop_supply(), (150.0, 130.0), false);
         let out = s.supply(p, &format!("AREA9-{}.24V", self.key), (120.0, 176.0), true);
-        let lamp_feed = s.feed(p, "+24V", (170.0, 96.0), false);
-        let lamp = s.sym(p, "iec/signalling/lamp_amber", (170.0, 150.0), s.tag("H2"));
-        let lamp_0v = s.feed_dir(p, "0V", (170.0, 176.0), false, true);
+        // Beside the lamp, so that the wire to 41 does not run through its pin.
+        let lamp_feed = s.feed(p, "+24V", (216.0, 96.0), false);
+        let lamp = s.sym(p, "iec/signalling/lamp_amber", (230.0, 150.0), s.tag("H2"));
+        let lamp_0v = s.feed_dir(p, "0V", (230.0, 176.0), false, true);
+        s.text(
+            p,
+            "The curtain restarts the machine by itself: only where nobody can pass or stand behind it.",
+            (40.0, 205.0),
+        );
         for (a, b) in [
             (format!("{from}:1"), format!("{kr}:13")),
             (format!("{kr}:14"), format!("{kr}:23")),
@@ -652,9 +667,26 @@ values (estimate), not a verified design.{}",
             let p = page.as_str();
             let x2 = s.strip(2);
             let x3 = s.strip(3);
+            // The common returns of both sides, and 24 V for a side that gives a dry contact.
+            for (i, (strip, side)) in [(&x2, "machine"), (&x3, "PLC")].into_iter().enumerate() {
+                for (k, pot) in ["+24V", "0V"].into_iter().enumerate() {
+                    let x = 360.0 + 16.0 * k as f64;
+                    let y = 24.0 + 88.0 * i as f64;
+                    let feed = s.feed(p, pot, (x, y), false);
+                    let t = s.term(p, strip, pot.trim_start_matches('+'), (x, y + 20.0), false);
+                    s.wire(p, &format!("{feed}:1"), &format!("{t}:1"), 0.75, &[], None);
+                }
+                s.text(
+                    p,
+                    &format!("To the {side}"),
+                    (352.0, 58.0 + 88.0 * i as f64),
+                );
+            }
             for (j, sig) in chunk.iter().enumerate() {
                 let n = pi * PER_PAGE + j + 1;
                 let x = 30.0 + 55.0 * j as f64;
+                // The signal's name under its column, every other one lower so that they clear.
+                s.text(p, &sig.name, (x - 8.0, 210.0 + 8.0 * (j % 2) as f64));
                 if sig.analog {
                     let (near, far) = if sig.from_machine {
                         (&x2, &x3)
@@ -663,7 +695,7 @@ values (estimate), not a verified design.{}",
                     };
                     for (dx, pole) in [(0.0, "+"), (16.0, "-")] {
                         // One conductor, so one potential name at both ends.
-                        let pa = format!("AI.{}.{n}{pole}", self.key);
+                        let pa = format!("AN.{}.{n}{pole}", self.key);
                         s.potential(&pa, "signal");
                         let fa = s.feed(p, &pa, (x + dx, 24.0), false);
                         let ta = s.term(p, near, &format!("{n}{pole}"), (x + dx, 44.0), false);
