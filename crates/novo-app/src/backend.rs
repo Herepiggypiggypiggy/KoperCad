@@ -188,6 +188,11 @@ pub trait ProjectBackend {
         Vec::new()
     }
 
+    /// The kept backups of the project file at `path`, open or not, newest first.
+    fn backups_of(&self, _path: &Path) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
     /// Why the last save could not be backed up, if it could not.
     fn backup_problem(&self) -> Option<String> {
         None
@@ -703,9 +708,17 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn backups(&self) -> Vec<novo_storage::Backup> {
+        // A read-only file has no session, but its backups are there all the same.
         self.session
             .as_ref()
-            .and_then(|s| self.backup_dir_of(s.path()))
+            .map(Session::path)
+            .or(self.read_only.as_deref())
+            .map(|path| self.backups_of(path))
+            .unwrap_or_default()
+    }
+
+    fn backups_of(&self, path: &Path) -> Vec<novo_storage::Backup> {
+        self.backup_dir_of(path)
             .map(|dir| novo_storage::list_backups(&dir))
             .unwrap_or_default()
     }
@@ -725,7 +738,14 @@ impl ProjectBackend for StorageBackend {
     }
 
     fn revision_snapshot(&self, revision: novo_core::RevisionId) -> Option<Project> {
-        self.session.as_ref()?.snapshot(revision).ok().flatten()
+        match (&self.session, &self.read_only) {
+            (Some(session), _) => session.snapshot(revision).ok().flatten(),
+            (None, Some(path)) => novo_storage::ProjectFile::read_only(path)
+                .and_then(|file| file.snapshot(revision))
+                .ok()
+                .flatten(),
+            (None, None) => None,
+        }
     }
 
     fn commissioning_json(&self) -> Option<String> {

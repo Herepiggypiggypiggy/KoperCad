@@ -195,6 +195,16 @@ fn restore_with(
     let mut steps: Vec<Step> = Vec::new();
     let mut planned: BTreeSet<AnyId> = BTreeSet::new();
     for record in snapshot.records().filter(|r| in_scope(r)) {
+        // Taking one change back leaves a page locked or frozen as it is now: the
+        // comparison does not show those two, so the person did not ask for them.
+        let record = match (scope, current.record(record.id()), record) {
+            (RestoreScope::Objects(_), Some(Record::Page(now)), Record::Page(mut then)) => {
+                then.locked = now.locked;
+                then.frozen = now.frozen;
+                Record::Page(then)
+            }
+            (_, _, record) => record,
+        };
         match current.record(record.id()) {
             None => steps.push(Step::Insert(record)),
             Some(now) if now != record => steps.push(Step::Replace(record)),

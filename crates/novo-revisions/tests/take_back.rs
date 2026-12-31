@@ -175,3 +175,35 @@ fn a_removed_page_does_not_pull_back_what_was_moved_off_it() {
     assert!(doc.project().symbol(gone).is_some());
     assert_eq!(doc.project().symbol(moved).unwrap().page, first);
 }
+
+#[test]
+fn taking_a_page_name_back_leaves_the_page_unlocked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut doc = Document::default();
+    let page = doc.transact("Page", |tx| tx.add_page("1")).unwrap().0;
+    let mut session = Session::create(dir.path().join("p.novo"), doc.project()).unwrap();
+    let a = issue_revision(
+        &mut doc,
+        &mut session,
+        IndexRule::Letters,
+        "2026-10-15",
+        "KV",
+        "First",
+    )
+    .unwrap()
+    .revision;
+    let issued = session.snapshot(a).unwrap().unwrap();
+    doc.transact("Rename", |tx| {
+        tx.allow_locked_pages();
+        tx.update::<Page>(page, |p| {
+            p.locked = None;
+            p.frozen = None;
+            p.name = "2".to_owned();
+        })
+    })
+    .unwrap();
+    take_back(&mut doc, &issued, page.into()).unwrap();
+    let now = doc.project().page(page).unwrap();
+    assert_eq!(now.name, "1");
+    assert_eq!((now.locked.as_ref(), now.frozen.is_none()), (None, true));
+}

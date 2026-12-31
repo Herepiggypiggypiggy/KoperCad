@@ -64,3 +64,21 @@ fn the_history_says_who_when_why_and_how_much_changed() {
         })
     );
 }
+
+#[test]
+fn a_changed_project_name_is_a_change() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut doc = Document::default();
+    let mut session = Session::create(dir.path().join("p.novo"), doc.project()).unwrap();
+    issue(&mut doc, &mut session, "KV", "First", "");
+    doc.transact("Rename", |tx| tx.set_info(|i| i.name = "Pump".to_owned()))
+        .unwrap();
+    let h = history(doc.project(), |id| session.snapshot(id));
+    assert_eq!(
+        h.pending,
+        Some(Counts {
+            changed: 1,
+            ..Counts::default()
+        })
+    );
+}

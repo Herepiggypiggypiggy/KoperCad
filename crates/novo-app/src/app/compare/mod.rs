@@ -310,19 +310,26 @@ impl NovoApp {
             [from, to, ..] => side(from).and_then(|f| side(to).map(|t| (f, t))),
         };
         match picked {
-            Ok((from, to)) => {
-                self.wb.revisions.compare = Some(CompareWindow {
-                    from,
-                    to,
-                    shown: None,
-                    filter: String::new(),
-                    only: None,
-                    other: None,
-                    drawing: None,
-                });
-            }
+            Ok((from, to)) => self.show_compare(from, to),
             Err(text) => self.message(Level::Info, text),
         }
+    }
+
+    /// Opens the window on revision `from` against revision `to`, or against now.
+    pub(super) fn open_compare_revisions(&mut self, from: RevisionId, to: Option<RevisionId>) {
+        self.show_compare(Side::Revision(from), to.map_or(Side::Now, Side::Revision));
+    }
+
+    fn show_compare(&mut self, from: Side, to: Side) {
+        self.wb.revisions.compare = Some(CompareWindow {
+            from,
+            to,
+            shown: None,
+            filter: String::new(),
+            only: None,
+            other: None,
+            drawing: None,
+        });
     }
 
     /// Asks for a second copy of the project and compares it with this one.

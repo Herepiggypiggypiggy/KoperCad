@@ -28,6 +28,20 @@ fn size(bytes: u64) -> String {
     }
 }
 
+/// The file a recovered copy was made from: `x.recovered.kopercad` or
+/// `x.recovered-2.kopercad` came from `x.kopercad`.
+pub(crate) fn original_of(path: &Path) -> Option<PathBuf> {
+    let stem = path.file_stem()?.to_str()?;
+    let (name, number) = stem.rsplit_once(".recovered")?;
+    let number = number.strip_prefix('-').unwrap_or(number);
+    number.chars().all(|c| c.is_ascii_digit()).then(|| {
+        path.with_file_name(format!(
+            "{name}.{}",
+            path.extension().unwrap_or_default().to_string_lossy()
+        ))
+    })
+}
+
 /// A name for the copy of `project` as it was at `made` that no file has yet.
 pub(crate) fn copy_name(project: &Path, made: u64) -> PathBuf {
     let stem = project
@@ -98,7 +112,20 @@ impl NovoApp {
         if self.wb.revisions.backups.is_none() {
             return;
         }
-        let backups = self.backend.backups();
+        let mut backups = self.backend.backups();
+        // A recovered copy has none of its own yet: the damaged file's are what helps.
+        let original = self
+            .project_path
+            .as_deref()
+            .and_then(original_of)
+            .map(|p| self.backend.backups_of(&p))
+            .unwrap_or_default();
+        let of_original = !original.is_empty();
+        backups.extend(original);
+        backups.sort_by_key(|b| std::cmp::Reverse(b.made));
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
         let problem = self.backend.backup_problem();
         let mut open = true;
         let mut pick = None;
@@ -117,6 +144,9 @@ impl NovoApp {
                         format!("The last save could not be backed up: {problem}"),
                     );
                 }
+                if of_original {
+                    ui.label("This is a recovered copy: the list holds the original's backups.");
+                }
                 if backups.is_empty() {
                     ui.weak("No backups yet. Save the project to make the first one.");
                     return;
@@ -127,6 +157,9 @@ impl NovoApp {
                         ui.horizontal(|ui| {
                             ui.label(format!("{} UTC", when(backup.made)));
                             ui.weak(size(backup.bytes));
+                            if backup.made > now {
+                                ui.weak("dated ahead of this clock");
+                            }
                             if ui.button("Open a copy").clicked() {
                                 pick = Some(backup.clone());
                             }

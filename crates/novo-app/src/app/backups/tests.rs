@@ -25,3 +25,19 @@ fn a_copy_never_takes_the_name_of_a_file_that_is_there() {
     std::fs::write(&first, b"x").unwrap();
     assert_ne!(copy_name(&project, 0), first);
 }
+
+#[test]
+fn a_recovered_copy_knows_the_file_it_came_from() {
+    let dir = std::path::Path::new("d");
+    for name in ["Pump.recovered.kopercad", "Pump.recovered-2.kopercad"] {
+        assert_eq!(
+            super::original_of(&dir.join(name)),
+            Some(dir.join("Pump.kopercad"))
+        );
+    }
+    assert_eq!(super::original_of(&dir.join("Pump.kopercad")), None);
+    assert_eq!(
+        super::original_of(&dir.join("x.recovered data.kopercad")),
+        None
+    );
+}

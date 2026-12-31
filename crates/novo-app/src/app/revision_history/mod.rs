@@ -26,7 +26,9 @@ impl HistoryWindow {
 
 /// What a button in the window asks for.
 enum Ask {
-    Compare(String),
+    /// The revision to compare from, and the one to compare with (now without one). Ids,
+    /// not marks: a mark can hold spaces.
+    Compare(RevisionId, Option<RevisionId>),
     Restore(RevisionId),
     Issue,
     File,
@@ -60,7 +62,7 @@ fn matches(e: &HistoryEntry, needle: &str) -> bool {
 fn entry_ui(
     ui: &mut egui::Ui,
     e: &HistoryEntry,
-    previous_index: Option<&str>,
+    previous: Option<(RevisionId, &str)>,
     ask: &mut Option<Ask>,
 ) {
     ui.add_space(6.0);
@@ -87,16 +89,16 @@ fn entry_ui(
         return;
     }
     ui.horizontal(|ui| {
-        if let Some(previous) = previous_index
+        if let Some((id, previous)) = previous
             && ui
                 .button(format!("What changed in {}", e.index))
                 .on_hover_text(format!("Compare {previous} with {}", e.index))
                 .clicked()
         {
-            *ask = Some(Ask::Compare(format!("{previous} {}", e.index)));
+            *ask = Some(Ask::Compare(id, Some(e.id)));
         }
         if ui.button(format!("Compare {} with now", e.index)).clicked() {
-            *ask = Some(Ask::Compare(e.index.clone()));
+            *ask = Some(Ask::Compare(e.id, None));
         }
         if ui
             .button(format!("Restore {}", e.index))
@@ -168,7 +170,7 @@ impl NovoApp {
                                 counts_text(pending)
                             ));
                             if ui.button("Show them").clicked() {
-                                ask = Some(Ask::Compare(latest.index.clone()));
+                                ask = Some(Ask::Compare(latest.id, None));
                             }
                             if ui.button("Issue revision…").clicked() {
                                 ask = Some(Ask::Issue);
@@ -193,16 +195,16 @@ impl NovoApp {
                                 .entries
                                 .iter()
                                 .find(|p| p.id == id && p.stored)
-                                .map(|p| p.index.as_str())
+                                .map(|p| (p.id, p.index.as_str()))
                         });
                         entry_ui(ui, e, previous, &mut ask);
                     }
                 });
             });
         match ask {
-            Some(Ask::Compare(argument)) => {
+            Some(Ask::Compare(from, to)) => {
                 self.learn_command("revision.compare");
-                self.open_compare(Some(&argument));
+                self.open_compare_revisions(from, to);
             }
             Some(Ask::Restore(id)) => self.ask_restore(id, RestoreScope::Project),
             Some(Ask::Issue) => {

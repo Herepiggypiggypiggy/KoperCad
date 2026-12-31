@@ -58,8 +58,13 @@ pub fn history<E: Display>(
     mut snapshot: impl FnMut(RevisionId) -> Result<Option<Project>, E>,
 ) -> History {
     let count = |before: &Project, after: &Project| -> Counts {
-        let mut counts = Counts::default();
-        for change in crate::list_of(&crate::diff(before, after), before, after)
+        let set = crate::diff(before, after);
+        let mut counts = Counts {
+            // The project's name and the other title block fields are no objects.
+            changed: crate::fields::info_changes(before, after, &set.info).len(),
+            ..Counts::default()
+        };
+        for change in crate::list_of(&set, before, after)
             .into_iter()
             .filter(|c| !matches!(c.id, AnyId::Revision(_)))
         {

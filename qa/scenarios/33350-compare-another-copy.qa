@@ -44,3 +44,29 @@ click_text "Compare" #1
 wait 30
 expect "Backup "
 shot 02-compare-backup
+# Another project: a new one with a different symbol.
+key Escape
+wait 6
+key ctrl+n
+wait 20
+key q
+wait 4
+text "lg"
+wait 6
+key Enter
+wait 6
+click 500 300
+wait 8
+key Escape
+wait 6
+answer_dialog ~/Documents/KoperCAD/second.kopercad
+key ctrl+k
+wait 4
+text Revision history
+wait 6
+key Enter
+wait 8
+click_text "Compare with another copy…"
+wait 30
+expect "another project"
+shot 03-another-project
