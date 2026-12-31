@@ -20,7 +20,7 @@ jobs:
       - name: Setup from the pull request's installer script and the built program
         shell: pwsh
         run: |
-          git fetch --depth 1 origin 5c507f1b304ece3737d6bd451f17b1125118d961
+          git fetch --depth 1 origin 4336112a2ec24a4aee0e3413a71d023aaeb25bb2
           git checkout FETCH_HEAD -- packaging/windows/novoelectric.iss docs/TESTER-README.md RELEASE_NOTES.md THIRD_PARTY_NOTICES.txt
           New-Item -ItemType Directory -Force target\release | Out-Null
           Expand-Archive (Get-ChildItem art\KoperCAD-*-portable.zip)[0] pz
