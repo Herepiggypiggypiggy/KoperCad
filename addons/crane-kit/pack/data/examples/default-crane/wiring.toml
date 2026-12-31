@@ -59,8 +59,8 @@ to = "p1_rail_PE:#0"
 
 [[wire]]
 page = "1"
-from = "p1_PEb:PE"
-to = "p1_rail_PE:#0"
+from = "p1_Xin_T1_4:1"
+to = "p1_PEb:PE"
 
 [[wire]]
 page = "1"

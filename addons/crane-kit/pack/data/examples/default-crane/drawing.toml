@@ -40,6 +40,14 @@ tag = "=WSUP+A1P1-X01b2"
 [[element]]
 kind = "feed"
 page = "1"
+id = "p1_rail_PE"
+potential = "PE"
+at = [26.0, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "1"
 id = "p1_rail_MA1_dn"
 potential = "MA1"
 at = [134.0, 128.0]
@@ -63,14 +71,6 @@ potential = "MA3"
 at = [150.0, 128.0]
 pe = false
 down = true
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "p1_rail_PE"
-potential = "PE"
-at = [134.0, 24.0]
-pe = true
 
 [[element]]
 kind = "terminal"
