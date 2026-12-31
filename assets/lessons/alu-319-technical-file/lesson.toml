@@ -1,6 +1,6 @@
 format = 1
 id = "alu-319-technical-file"
-version = 1
+version = 2
 status = "ready"
 title = "The technical file: what the program writes and what you write"
 title_nl = "Het technisch dossier: wat het programma schrijft en wat jij schrijft"
@@ -107,15 +107,15 @@ Rapporten, gegenereerde pagina's en pdf's printen in de projecttaal. Teksten zon
 """
 how = [
   "Press {key:view.command_palette}, type **languages** and press Enter.",
-  "Pick a language and see whether any texts are still missing. There may be none.",
+  "Pick another language and see whether any texts are still missing. There may be none.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **languages** en druk op Enter.",
-  "Kies een taal en zie of er nog teksten ontbreken. Dat kan ook niets zijn.",
+  "Kies een andere taal en zie of er nog teksten ontbreken. Dat kan ook niets zijn.",
 ]
 point = { ui = "cmd.project.languages" }
-expect = { command = "project.languages" }
-solve = [ { command = "project.languages" } ]
+expect = { all = [ { command = "project.languages" }, { signal = "report_language_picked" } ] }
+solve = [ { command = "project.languages" }, { ui_click = "languages.other" } ]
 
 [[step]]
 id = "yours"

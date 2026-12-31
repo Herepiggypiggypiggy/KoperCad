@@ -1,6 +1,6 @@
 format = 1
 id = "alu-319-document-register"
-version = 1
+version = 2
 status = "ready"
 title = "The contents page as a document register"
 title_nl = "De inhoudspagina als documentregister"
@@ -150,16 +150,16 @@ De projectregels bepalen welke gegenereerde pagina's dit project wil. Een pagina
 """
 how = [
   "Press {key:view.command_palette}, type rules and press Enter.",
-  "Scroll the Project rules pane down to Generated pages, tick or untick a page kind, then press {ui:build_order.next} here.",
+  "In Generated pages of the Project rules pane, tick or untick a page kind, then press {ui:build_order.next} here.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
-  "Scroll het venster Project rules omlaag naar Generated pages, vink een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
+  "Vink bij Generated pages in het venster Project rules een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
 ]
-point = { ui = "cmd.project.rules" }
-expect = { command = "project.rules" }
+point = { ui = ["cmd.project.rules", "rules.page_kind"] }
+expect = { all = [ { command = "project.rules" }, { signal = "page_kind_switched" } ] }
 pause = true
-solve = [ { command = "project.rules" } ]
+solve = [ { command = "project.rules" }, { ui_click = "rules.page_kind" } ]
 
 [[step]]
 id = "done"

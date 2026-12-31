@@ -411,6 +411,7 @@ impl NovoApp {
             .unwrap_or_default();
         let project = self.backend.document().map(|d| d.project());
         let mut chosen = None;
+        let mut first_row = None;
         let mut close = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         let (pivot, at) = list_anchor(super::window2::selection::get(ctx), canvas);
         let area = egui::Area::new(egui::Id::new("occurrences"))
@@ -422,13 +423,17 @@ impl NovoApp {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.set_min_width(280.0);
                     ui.small("EVERY OCCURRENCE");
-                    for r in list {
+                    for (n, r) in list.iter().enumerate() {
                         let title = project
                             .and_then(|p| p.page(r.location.page))
                             .map(|p| p.title.as_str())
                             .unwrap_or_default();
                         let text = r.list_row_from(&reader, title);
-                        if ui.selectable_label(false, text).clicked() {
+                        let row = ui.selectable_label(false, text);
+                        if n == 0 {
+                            first_row = Some(row.rect);
+                        }
+                        if row.clicked() {
                             chosen = Some(r.clone());
                         }
                     }
@@ -436,6 +441,13 @@ impl NovoApp {
             });
         if area.response.clicked_elsewhere() {
             close = true;
+        }
+        if let Some(rect) = first_row {
+            self.anchor("occurrences.row", rect, "A place in the list");
+        }
+        // A lesson asks for a line to be clicked, not only for the list (B7-505).
+        if chosen.is_some() {
+            self.learn_signal("occurrence_picked");
         }
         if let Some(r) = chosen {
             if let Some(here) = self.here() {

@@ -269,6 +269,7 @@ impl NovoApp {
             rows(&project, &translator)
         };
         let mut pick: Option<String> = None;
+        let mut other_chip = None;
         let mut edit: Option<(String, String)> = None;
         let mut add_language: Option<(String, String)> = None;
         let mut decimal: Option<char> = None;
@@ -313,7 +314,11 @@ impl NovoApp {
                 widgets::section_label(ui, "Report language");
                 ui.horizontal_wrapped(|ui| {
                     for l in &list {
-                        if widgets::chip(ui, &l.name, l.code == code).clicked() && l.code != code {
+                        let chip = widgets::chip(ui, &l.name, l.code == code);
+                        if l.code != code {
+                            other_chip.get_or_insert(chip.rect);
+                        }
+                        if chip.clicked() && l.code != code {
                             pick = Some(l.code.clone());
                         }
                     }
@@ -486,8 +491,13 @@ impl NovoApp {
         if let Some(ask) = drawing_ask {
             win.error = self.drawing_language_ask(ask, &table);
         }
+        if let Some(rect) = other_chip {
+            self.anchor("languages.other", rect, "Another report language");
+        }
+        // A lesson asks for a language to be picked, not only for the window (B7-499).
         if let Some(code) = pick {
             self.set_report_language(&code);
+            self.learn_signal("report_language_picked");
         }
         if let Some(sign) = decimal {
             let mut table = table.clone();

@@ -20,12 +20,17 @@ wait 12
 note step 2 select-device
 expect "A device knows its rail"
 shot 02-select-device-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-wait_s 1
-try click_text "Do it for me"
-wait 25
+click 462 328
+wait 12
+scroll 1200 650 -150
+wait 30
+click_anchor cabinet.placement
+wait 20
+expect "Place rule"
 shot 02-select-device-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 rules-window
 expect "Open the place rules"
 shot 03-rules-window-card
@@ -47,9 +52,13 @@ wait 12
 note step 5 plate-card
 expect "How full is the plate?"
 shot 05-plate-card-card
+# An empty spot of the plate first: with -K1 selected the inspector shows -K1.
+click 600 530
+wait 10
 click_anchor cabinet.plate
 wait 10
-try click_anchor cabinet.plate
+# Plate setup is under More at this width.
+click_anchor cabinet.plate
 wait 10
 wait 12
 shot 05-plate-card-after

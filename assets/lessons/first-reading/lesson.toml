@@ -1,6 +1,6 @@
 format = 1
 id = "first-reading"
-version = 1
+version = 2
 status = "ready"
 title = "Read a motor starter: pages, contacts and checks"
 title_nl = "Lees een motorstarter: pagina's, contacten en controles"
@@ -121,8 +121,8 @@ how_nl = [
 hints = ["Select the contactor first (click it), then press the key in the How list."]
 hints_nl = ["Selecteer eerst de contactor (klik erop) en druk dan op de toets uit de lijst Hoe."]
 pause = true
-expect = { command = "nav.all_references" }
-solve = [ { command = "nav.all_references" } ]
+expect = { all = [ { command = "nav.all_references" }, { signal = "occurrence_picked" } ] }
+solve = [ { command = "nav.all_references" }, { ui_click = "occurrences.row" } ]
 
 [[step]]
 id = "problems"

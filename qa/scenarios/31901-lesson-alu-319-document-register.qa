@@ -96,6 +96,8 @@ text "Rules"
 wait 6
 key Enter
 wait 6
+click_anchor rules.page_kind
+wait 10
 wait 12
 shot 08-rules-after
 check_layout

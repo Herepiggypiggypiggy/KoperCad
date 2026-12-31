@@ -81,10 +81,24 @@ check_layout
 note step 7 parameter
 expect "Add the parameter with a default"
 shot 07-parameter-card
+click_text "Add parameter" Button
+wait 6
+click_text "param1"
+key ctrl+a
+text "load"
+key Tab
+key Tab
+text "Pump"
+key Tab
+text "Name of the load"
+wait 6
+# At 1366 x 768 Save is below the fold of the pane, as it is for a learner.
+scroll_text "Description" -400
+wait 8
+click_text "Save" Button
 wait 12
 shot 07-parameter-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 place

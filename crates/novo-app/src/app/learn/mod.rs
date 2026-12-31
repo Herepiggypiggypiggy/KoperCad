@@ -78,13 +78,14 @@ pub(crate) const SIGNALS: &[&str] = &[
     "live_button_let_go",
     "live_reset",
     "live_why_asked",
-    "macro_parameters_saved",
     "macro_placed",
     "macro_saved",
     "note_added",
+    "occurrence_picked",
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
+    "page_kind_switched",
     "parts_duplicate_picked",
     "parts_price_gap_shown",
     "place_opened",
@@ -94,6 +95,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "proposal_accept",
     "proposal_next",
     "renumber_project_shown",
+    "report_language_picked",
     "report_saved",
     "report_saved_grouped",
     "safety_wear_50",
@@ -159,7 +161,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.inspector",
     "cabinet.more",
     "cabinet.place_all",
+    "cabinet.placement",
+    "cabinet.placement.open",
     "cabinet.plate",
+    "cabinet.plate.open",
     "cabinet.plate_apply",
     "cabinet.plate_check",
     "cabinet.plate_drawing",
@@ -316,6 +321,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "kitting.export",
     "kitting.shopping",
     "kitting.stock",
+    "languages.other",
     "live.card",
     "live.coil",
     "live.controller",
@@ -346,6 +352,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "numbering.apply",
     "numbering.scheme",
     "numbering.window",
+    "occurrences.row",
     "options.tie_first",
     "outline.filter",
     "outline.new",
@@ -381,6 +388,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "review.open",
     "review.subject",
     "review.use_selection",
+    "rules.page_kind",
     "safety.achieved",
     "safety.actuator.category.1",
     "safety.actuator.category.2",
@@ -640,8 +648,13 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The open step points at the Generated pages of the Project rules, which scroll: the
+    /// pane brings them into view once.
+    pub(in crate::app) rules_reveal: bool,
     /// The wire a new number was last refused on in the open step.
     pub(in crate::app) refused_wire: Option<novo_core::WireId>,
+    /// The parameters of the macro last saved in this lesson, each `name=default`.
+    pub(in crate::app) macro_parameters: std::collections::BTreeSet<String>,
     /// The (step, control) the pointer last scrolled into view.
     scrolled_to: Option<(String, String)>,
     /// The widget to scroll into view at the start of the next frame.
@@ -782,7 +795,9 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            rules_reveal: false,
             refused_wire: None,
+            macro_parameters: Default::default(),
             scrolled_to: None,
             scroll_next: None,
             jump: None,
@@ -1682,6 +1697,16 @@ impl NovoApp {
                 }
             }
         }
+        if self.workspace() == Workspace::Cabinet
+            && self.learn_drawn("cabinet.placement.open").is_some()
+        {
+            facts.showing.insert("cabinet.placement".into());
+        }
+        if self.workspace() == Workspace::Cabinet
+            && self.learn_drawn("cabinet.plate.open").is_some()
+        {
+            facts.showing.insert("cabinet.plate".into());
+        }
         if self.wb.engineering.safety.is_some() {
             facts.showing.insert("safety.window".into());
         }
@@ -1692,6 +1717,7 @@ impl NovoApp {
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
+        facts.macro_parameters = self.learn.macro_parameters.clone();
         let own = self.learn_on_own_project();
         facts.gates = self.learn.gates_for(project, own);
         if let Some(counts) = self.learn.emc_for(project) {
@@ -2156,6 +2182,10 @@ impl NovoApp {
             return;
         };
         let step_target = target.clone();
+        self.learn.rules_reveal = step_target
+            .ui
+            .as_ref()
+            .is_some_and(|ui| ui.ids().contains(&"rules.page_kind"));
         // The heat panel scrolls: a button the step points at comes into view. Set before the
         // hidden-target return: the button often only appears after a run, and the reveal
         // waits for it.
@@ -2528,6 +2558,7 @@ impl NovoApp {
 
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
         self.learn.stuck_on = None;
+        self.learn.macro_parameters.clear();
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
             self.job_flag(
                 "learn.open",

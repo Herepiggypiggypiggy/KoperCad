@@ -930,6 +930,181 @@ fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
 }
 
+/// B7-478: -K1 selected is not enough, Placement has to be open. When it already is (the
+/// lesson before asks for it), picking -K1 ticks, and "Do it for me" does not fold it.
+#[test]
+fn the_placement_step_waits_for_placement_to_be_open() {
+    let mut lv = Lv::start("rails-and-ducts");
+    skip_to(&mut lv, "select-device");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "view.cabinet", None);
+    lv.frames(5);
+    lv.d.app.solve_select("-K1", false).expect("-K1");
+    lv.frames(5);
+    lv.not_yet("select-device");
+    let header =
+        lv.d.app
+            .learn_drawn("cabinet.placement")
+            .expect("the Placement header");
+    assert!(lv.d.app.learn_drawn("cabinet.placement.open").is_none());
+    lv.d.app.learn_skip(&ctx);
+    lv.frames(150);
+    assert!(
+        lv.d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .is_done("select-device"),
+        "{header:?}"
+    );
+    // Again from the start of the step, with Placement left open.
+    lv.d.app.solve_select("-F1", false).expect("-F1");
+    lv.d.app.learn.run.as_mut().unwrap().restart();
+    skip_to(&mut lv, "select-device");
+    lv.d.app.run_command(&ctx, "view.cabinet", None);
+    lv.frames(5);
+    lv.d.app.learn_skip(&ctx);
+    lv.frames(150);
+    assert!(lv.d.app.learn_drawn("cabinet.placement.open").is_some());
+    lv.ticked("select-device");
+}
+
+#[test]
+fn the_report_language_step_waits_for_a_language_to_be_picked() {
+    let mut lv = Lv::start("alu-319-technical-file");
+    skip_to(&mut lv, "language");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "project.languages", None);
+    lv.frames(5);
+    lv.not_yet("language");
+    let chip =
+        lv.d.app
+            .learn_drawn("languages.other")
+            .expect("a language not in use");
+    lv.d.pointer_click(chip.center(), false);
+    lv.frames(3);
+    lv.ticked("language");
+}
+
+#[test]
+fn the_every_place_step_waits_for_a_line_to_be_picked() {
+    let mut lv = Lv::start("first-reading");
+    skip_to(&mut lv, "all-places");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.solve_select("-K1", false).expect("-K1");
+    lv.frames(3);
+    lv.d.app.run_command(&ctx, "nav.all_references", None);
+    lv.frames(5);
+    lv.not_yet("all-places");
+    let row =
+        lv.d.app
+            .learn_drawn("occurrences.row")
+            .expect("the first place");
+    lv.d.pointer_click(row.center(), false);
+    lv.frames(3);
+    lv.ticked("all-places");
+}
+
+#[test]
+fn the_loop_budget_step_waits_for_the_problems_list() {
+    let mut lv = Lv::start("alu-305-analog-loop");
+    skip_to(&mut lv, "state-loop");
+    let ctx = lv.d.ctx.clone();
+    let id = lv
+        .project()
+        .devices()
+        .find(|d| novo_learn::check::tag_matches(&d.tag, "=PLC+FLD-B6"))
+        .map(|d| d.id)
+        .expect("the transmitter");
+    for (name, value) in [
+        ("loop_supply_v", "20"),
+        ("loop_min_v", "12"),
+        ("loop_max_ma", "20"),
+        ("loop_series_ohm", "550"),
+    ] {
+        lv.d.app.set_device_input(id, name, value);
+    }
+    lv.frames(5);
+    lv.not_yet("state-loop");
+    lv.d.app.run_command(&ctx, "check.problems", None);
+    lv.frames(5);
+    lv.ticked("state-loop");
+}
+
+/// Saving whatever "Add parameter" made is not the step: the parameter is `load`, default
+/// Pump, which the next step fills in.
+#[test]
+fn the_macro_parameter_step_waits_for_load_with_its_default() {
+    let mut lv = Lv::start("kop409-macros-as-products");
+    let ctx = lv.d.ctx.clone();
+    for _ in 0..30 {
+        if lv.step() == "parameter" {
+            break;
+        }
+        lv.d.app.learn_skip(&ctx);
+        lv.frames(60);
+    }
+    lv.not_yet("parameter");
+    lv.d.app.wb.macro_windows.editor.add();
+    lv.frames(3);
+    lv.click_label("Save");
+    lv.not_yet("parameter");
+    let draft = lv.d.app.wb.macro_windows.editor.drafts.last_mut();
+    let draft = draft.expect("the added parameter");
+    draft.name = "load".into();
+    draft.default = "Pump".into();
+    lv.frames(3);
+    lv.click_label("Save");
+    lv.ticked("parameter");
+}
+
+/// Plate setup with a device still selected shows that device, not the plate: the step
+/// waits until "Plate used" is on screen.
+#[test]
+fn the_plate_step_waits_until_the_plate_used_number_shows() {
+    let mut lv = Lv::start("rails-and-ducts");
+    skip_to(&mut lv, "plate-card");
+    lv.frames(30);
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "view.cabinet", None);
+    lv.frames(5);
+    let press = |lv: &mut Lv, id: &str| {
+        let rect = lv.d.app.learn_drawn(id).expect(id);
+        lv.click_screen(rect.center());
+        lv.frames(10);
+    };
+    if lv.d.app.learn_drawn("cabinet.plate").is_none() {
+        press(&mut lv, "cabinet.more");
+    }
+    lv.d.app.solve_select("-K1", false).expect("select -K1");
+    lv.frames(5);
+    press(&mut lv, "cabinet.plate");
+    lv.not_yet("plate-card");
+    // A click on an empty spot of the plate.
+    lv.d.app.solve_select("", false).expect("clear");
+    lv.frames(30);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("plate-card"));
+}
+
+/// B7-462: opening the project rules is not the step; switching a page kind is.
+#[test]
+fn the_page_rules_step_waits_for_a_page_kind_to_be_switched() {
+    let mut lv = Lv::start("alu-319-document-register");
+    skip_to(&mut lv, "rules");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "project.rules", None);
+    lv.frames(5);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("rules"));
+    let row =
+        lv.d.app
+            .learn_drawn("rules.page_kind")
+            .expect("the first page kind");
+    lv.d.pointer_click(row.center(), false);
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("rules"));
+}
+
 #[test]
 fn a_type_it_here_note_waits_for_its_field() {
     let mut lv = Lv::start("tin-214-drive-or-throttle");

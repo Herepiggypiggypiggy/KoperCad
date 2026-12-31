@@ -256,7 +256,9 @@ fn show(
                     + u32::from(d.rail.is_some())
                     + u32::from(d.rule.is_some());
                 if held > 0 || d.why.is_some() {
-                    widgets::collapsing_section(
+                    let top = ui.cursor().min;
+                    let width = ui.available_width();
+                    let open = widgets::collapsing_section(
                         ui,
                         ("cabinet_inspector_placement", d.id),
                         "Placement",
@@ -297,6 +299,29 @@ fn show(
                             }
                         },
                     );
+                    // The header, for the lesson that asks for it to be unfolded (B7-478).
+                    let header = egui::Rect::from_min_size(
+                        top + egui::vec2(0.0, novo_theme::space::S),
+                        egui::vec2(width, ui.spacing().interact_size.y + 2.0),
+                    );
+                    let clicked = ui.rect_contains_pointer(header)
+                        && ui.input(|i| i.pointer.primary_clicked());
+                    crate::app::cabinet::bar::note_rect_in(
+                        ui,
+                        "cabinet.placement",
+                        "Placement",
+                        header,
+                        clicked,
+                    );
+                    if open.is_some() {
+                        crate::app::cabinet::bar::note_rect(
+                            ui.ctx(),
+                            "cabinet.placement.open",
+                            "Placement",
+                            header,
+                            false,
+                        );
+                    }
                 }
                 // One device only: the text buffers are shared, and bulk edits
                 // belong to the property sheet.
@@ -396,10 +421,19 @@ fn show(
             }
             ui.add_space(6.0);
             widgets::field(ui, "Placed", &placed.to_string());
+            let top = ui.cursor().min;
             widgets::field(
                 ui,
                 "Plate used",
                 &format!("{:.0} %", (used_percent.max(0.0) + 0.0)),
+            );
+            // The number is on screen, for the lesson that asks to read it.
+            crate::app::cabinet::bar::note_rect(
+                ui.ctx(),
+                "cabinet.plate.open",
+                "Plate used",
+                egui::Rect::from_min_max(top, ui.min_rect().right_bottom()),
+                false,
             );
             if let Some(stock) = novo_layout::model::load(project, *structure)
                 .and_then(|l| l.enclosure)

@@ -27,6 +27,8 @@ pub(in crate::app) struct Hand {
     settle: u32,
     /// Controls pressed to unfold the current operation's target, each only once.
     opened: Vec<String>,
+    /// Where the control was last frame: it is pressed once it holds still.
+    seen: Option<egui::Pos2>,
     /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
     /// picks it.
     again: bool,
@@ -67,6 +69,7 @@ impl Hand {
             stage: Stage::Aim,
             settle: 0,
             opened: Vec::new(),
+            seen: None,
             again: false,
         })
     }
@@ -150,6 +153,9 @@ impl NovoApp {
             raw.events.push(button(pos, false, egui::Modifiers::NONE));
         }
         let Some(mut hand) = self.learn.hand.take() else {
+            // No hand any more (done, given up, the step moved on): no list keeps jumping to
+            // the control it asked for.
+            ctx.data_mut(|d| d.remove::<String>(crate::app::cabinet::bar::hand_wants()));
             return;
         };
         if self.learn_here().as_ref() != Some(&hand.here) {
@@ -170,11 +176,38 @@ impl NovoApp {
         };
         match hand.stage.clone() {
             Stage::Aim => {
+                // Ask for the control to be on screen, then give the list a frame to start moving.
+                let mut asked_now = false;
+                if let SolveOp::UiClick(u) = op {
+                    let key = crate::app::cabinet::bar::hand_wants();
+                    let wanted = u.ui_click.clone();
+                    asked_now = ctx.data(|d| d.get_temp::<String>(key)).as_ref() != Some(&wanted);
+                    ctx.data_mut(|d| d.insert_temp(key, wanted));
+                }
+                // Nothing is pressed while a list is still scrolling to the control.
+                let moving = crate::app::cabinet::bar::hand_wants().with("moving");
+                let scrolling = asked_now
+                    || ctx
+                        .data(|d| d.get_temp::<u64>(moving))
+                        .is_some_and(|at| ctx.cumulative_frame_nr().saturating_sub(at) <= 1);
+                // A section that is open already is not pressed: that would fold it.
+                if let SolveOp::UiClick(u) = op
+                    && self.learn_drawn(&format!("{}.open", u.ui_click)).is_some()
+                {
+                    hand.ops.pop_front();
+                    self.learn.hand = Some(hand);
+                    return;
+                }
                 let target = match op {
+                    _ if scrolling => None,
                     SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
                     _ => self.hand_target(ctx, op).map(|pos| (pos, None)),
                 };
-                if let Some((pos, opener)) = target {
+                // A list that is scrolling to the control moves it for a few frames.
+                let at = target.as_ref().map(|(pos, _)| *pos);
+                let still = at.is_some() && hand.seen == at;
+                hand.seen = at;
+                if let Some((pos, opener)) = target.filter(|_| still) {
                     let shift = matches!(op, SolveOp::LivePole(l) if l.live_pole.shift);
                     let modifiers = if shift {
                         egui::Modifiers::SHIFT
@@ -206,6 +239,7 @@ impl NovoApp {
                 let held = if two { 1 } else { HOLD };
                 if hand.frames >= held {
                     raw.events.push(button(pos, false, modifiers));
+                    ctx.data_mut(|d| d.remove::<String>(crate::app::cabinet::bar::hand_wants()));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
                     hand.frames = 0;
@@ -220,6 +254,7 @@ impl NovoApp {
                                 hand.opened.clear();
                             }
                         }
+                        hand.seen = None;
                         hand.stage = Stage::Aim;
                         hand.settle = SETTLE;
                     }

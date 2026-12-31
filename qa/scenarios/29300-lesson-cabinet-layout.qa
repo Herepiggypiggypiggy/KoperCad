@@ -112,7 +112,7 @@ expect_not "I can't do this step for you"
 shot 11-accept-after
 check_layout
 note step 12 read-rule
-expect "Read the rule line"
+expect "Read the place rule"
 shot 12-read-rule-card
 wait 12
 shot 12-read-rule-after

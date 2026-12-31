@@ -10,7 +10,7 @@
 # Claims: crates/novo-app/src/app/lesson/claims_alu305a_tests.rs
 format = 1
 id = "alu-305-analog-loop"
-version = 1
+version = 2
 status = "ready"
 title = "The 4-20 mA loop: live zero, budget and a broken wire"
 title_nl = "De 4-20 mA-lus: levend nulpunt, budget en een draadbreuk"
@@ -275,10 +275,10 @@ id = "state-loop"
 title = "Let the program add it up"
 title_nl = "Laat het programma het optellen"
 text = """
-KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). The step is done when all four are in. The Problems list then reports 550.8 Ω against 400 Ω: your sum plus 0.8 Ω of wire.
+KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). With all four in, open the Problems list: it reports 550.8 Ω against 400 Ω, your sum plus 0.8 Ω of wire. The step is done then.
 """
 text_nl = """
-KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Met alle vier is de stap klaar. De lijst met problemen meldt dan 550,8 Ω tegen 400 Ω: jouw som plus 0,8 Ω draad.
+KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Open met alle vier ingevuld de lijst met problemen: die meldt 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω draad. Dan is de stap klaar.
 """
 how = [
   "Click the transmitter. In the Inspector scroll down to Calculation inputs and click its heading to unfold it.",
@@ -296,6 +296,7 @@ expect = { all = [
   { field = { device = "=PLC+FLD-B6", name = "loop_min_v", equals = 12 } },
   { field = { device = "=PLC+FLD-B6", name = "loop_max_ma", equals = 20 } },
   { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } },
+  { command = "check.problems" },
 ] }
 pause = true
 solve = [
@@ -304,6 +305,7 @@ solve = [
   { set_property = { device = "=PLC+FLD-B6", name = "loop_min_v", value = 12 } },
   { set_property = { device = "=PLC+FLD-B6", name = "loop_max_ma", value = 20 } },
   { set_property = { device = "=PLC+FLD-B6", name = "loop_series_ohm", value = 550 } },
+  { command = "check.problems" },
 ]
 
 [[step]]
