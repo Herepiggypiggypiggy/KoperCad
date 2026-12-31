@@ -8,7 +8,7 @@ use novo_theme::icons;
 use novo_theme::metals::Metal;
 
 use super::space::{layout, rows};
-use super::{Section, Start, level_key};
+use super::{Section, Start, level_key, search_words};
 use crate::app::NovoApp;
 
 const PATH_W: f32 = 560.0;
@@ -511,6 +511,7 @@ impl NovoApp {
                 if let Some(lesson) = capstone.filter(|l| !l.grade.is_empty()) {
                     self.gate_list(ui, m, &lesson);
                 }
+                self.selfcheck_list(ui, m, start);
                 ui.add_space(14.0);
                 let list_h = (ui.available_height() - 64.0).max(80.0);
                 egui::ScrollArea::vertical()
@@ -833,8 +834,9 @@ impl NovoApp {
                                 }
                             });
                             ui.add_space(24.0);
+                            let part_way = self.learn.progress().part_way(&entry.lesson);
                             let label = match status {
-                                Standing::InProgress { .. } => self.learn.say("continue"),
+                                _ if part_way => self.learn.say("continue"),
                                 Standing::Completed => self.learn.say("space_again"),
                                 _ => self.learn.say("start"),
                             };
@@ -851,7 +853,7 @@ impl NovoApp {
                                 // Do again starts afresh even while the finished card is still open.
                                 let running = self.learn.running()
                                     == Some(entry.lesson.id.as_str())
-                                    && status != Standing::Completed;
+                                    && (status != Standing::Completed || part_way);
                                 *start = Some((entry.lesson.id.clone(), running));
                             }
                         });
@@ -1136,13 +1138,7 @@ impl NovoApp {
             }
         });
         ui.add_space(8.0);
-        let words: Vec<String> = self
-            .learn
-            .filter
-            .to_lowercase()
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect();
+        let words = search_words(&self.learn.filter);
         let rows: Vec<Entry> = self
             .suite_matches(&Section::Home, &words)
             .into_iter()
@@ -1208,6 +1204,9 @@ impl NovoApp {
                         "no_match"
                     }));
                     return;
+                }
+                if self.found_in_steps(&rows, &words) {
+                    ui.weak(self.learn.say("found_in_steps"));
                 }
                 let tracks = self.learn.catalog.tracks.clone();
                 for track in &tracks {
@@ -1310,12 +1309,12 @@ impl NovoApp {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // A lesson that is finished stays the running one while its Done card is
                         // open; its row still offers Do again, not Continue (walk P2-6, R2-5).
-                        let finished = standing == Standing::Completed;
-                        let resume = !finished
-                            && (running || matches!(standing, Standing::InProgress { .. }));
+                        let part_way = self.learn.progress().part_way(&lesson);
+                        let finished = standing == Standing::Completed && !part_way;
+                        let resume = !finished && (running || part_way);
                         let label = if resume {
                             format!("{} {}", icons::PLAY, self.learn.continue_word(&lesson))
-                        } else if standing == Standing::Completed {
+                        } else if finished {
                             format!(
                                 "{} {}",
                                 icons::ARROW_COUNTER_CLOCKWISE,
@@ -1349,25 +1348,76 @@ impl NovoApp {
 }
 
 impl NovoApp {
-    /// The capstone's gates: how many are met, each with a tick.
-    fn gate_list(&self, ui: &mut egui::Ui, m: &Metal, lesson: &novo_learn::Lesson) {
-        let p = crate::theme::ui_palette();
+    /// The level's self-checks: one line each with the gates met, which unfolds to the ticks.
+    /// The last step of a self-check sends the learner here to read the score (B7-1143).
+    /// Folded, so the lessons stay in view at 1366x768.
+    fn selfcheck_list(&self, ui: &mut egui::Ui, m: &Metal, start: &mut Start) {
+        let drafts = self.learn.show_drafts;
+        let lessons: Vec<std::sync::Arc<novo_learn::Lesson>> = self
+            .learn
+            .programme
+            .as_deref()
+            .and_then(|id| self.learn.catalog.programme(id))
+            .map(|g| {
+                g.selfcheck
+                    .iter()
+                    .filter_map(|id| self.learn.catalog.get(id))
+                    .filter(|e| drafts || e.lesson.status == novo_learn::Status::Ready)
+                    .map(|e| e.lesson.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
+        for lesson in lessons {
+            let title = lesson.title(self.learn.lang).to_owned();
+            let id = ui.make_persistent_id(("selfcheck_gates", &lesson.id));
+            egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false)
+                .show_header(ui, |ui| {
+                    if ui
+                        .link(egui::RichText::new(title).color(m.accent_light))
+                        .clicked()
+                    {
+                        let running = self.learn.running() == Some(lesson.id.as_str());
+                        *start = Some((lesson.id.clone(), running));
+                    }
+                    if !lesson.grade.is_empty() {
+                        ui.label(egui::RichText::new(self.gates_met(&lesson)).color(m.text));
+                    }
+                })
+                .body(|ui| self.gate_ticks(ui, &lesson));
+        }
+    }
+
+    fn gates_met(&self, lesson: &novo_learn::Lesson) -> String {
         let record = self.learn.progress().grades.get(&lesson.id);
         let (met, total) = record.map_or((0, lesson.grade.len()), |r| r.score());
+        self.learn.say_with(
+            "gates_met",
+            &[("met", &met.to_string()), ("total", &total.to_string())],
+        )
+    }
+
+    /// The capstone's gates, under its name: how many are met, each with a tick.
+    fn gate_list(&self, ui: &mut egui::Ui, m: &Metal, lesson: &novo_learn::Lesson) {
+        let p = crate::theme::ui_palette();
         ui.add_space(6.0);
-        ui.label(
-            egui::RichText::new(self.learn.say_with(
-                "gates_met",
-                &[("met", &met.to_string()), ("total", &total.to_string())],
-            ))
-            .color(m.text),
+        let line = format!(
+            "{} \u{b7} {}",
+            lesson.title(self.learn.lang),
+            self.gates_met(lesson)
         );
+        ui.label(egui::RichText::new(line).color(m.text));
         // SO-12: the count alone never said what a gate is.
         ui.label(
             egui::RichText::new(self.learn.say("gates_explain"))
                 .size(11.5)
                 .color(p.text_tertiary),
         );
+        self.gate_ticks(ui, lesson);
+    }
+
+    fn gate_ticks(&self, ui: &mut egui::Ui, lesson: &novo_learn::Lesson) {
+        let p = crate::theme::ui_palette();
+        let record = self.learn.progress().grades.get(&lesson.id);
         ui.horizontal_wrapped(|ui| {
             for gate in &lesson.grade {
                 let ok = record.is_some_and(|r| r.met.contains(gate));

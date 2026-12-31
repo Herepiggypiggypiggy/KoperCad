@@ -3090,7 +3090,8 @@ impl NovoApp {
                         }
                     }
                 }
-                ui.horizontal(|ui| {
+                // Wrapped: a docked pane is narrower than the row with a timer counting (PW-B-211).
+                ui.horizontal_wrapped(|ui| {
                     if !badges.is_empty() {
                         let reset = ui
                             .small_button("Reset")

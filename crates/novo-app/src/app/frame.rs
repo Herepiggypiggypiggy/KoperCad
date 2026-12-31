@@ -24,6 +24,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         self.keep_typed_values(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
+        self.learn_shortcut(&ctx);
         self.sync_appearance(&ctx);
         self.touch_hint(&ctx);
         self.fix_current_page();
@@ -1016,6 +1017,12 @@ impl NovoApp {
             return;
         }
         if self.quitting || !ctx.input(|i| i.viewport().close_requested()) {
+            return;
+        }
+        // Edited recipes are asked about first; the project's own question waits for the next
+        // press, so that two windows never ask at once.
+        if self.ask_about_recipes_before_closing() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             return;
         }
         if let Some(id) = box_typed_in(ctx) {

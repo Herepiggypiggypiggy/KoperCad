@@ -3,4 +3,3 @@ Info check.ambiguous_interruption: Interruption point REL.24V joins 5 points (pa
 Info check.not_checked: 2 devices not checked for breaking capacity: not stated
 Info check.not_checked: 2 devices not checked for earth fault: wires without length or cross-section
 Info check.not_checked: 3 devices not checked for cable rating: no installation method on the wires
-Info check.unplaced_device: =DS+FLD-B4 is not placed on a mounting plate
