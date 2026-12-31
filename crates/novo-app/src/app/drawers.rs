@@ -531,11 +531,13 @@ fn cables_tab(
                         ui.end_row();
                         for row in overview {
                             let label = ui.selectable_label(row.cable == shown, &row.tag);
-                            actions.push(DrawerAction::NoteRow(
-                                "cable.list",
-                                row.tag.clone(),
-                                label.rect,
-                            ));
+                            if ui.clip_rect().contains(label.rect.center()) {
+                                actions.push(DrawerAction::NoteRow(
+                                    "cable.list",
+                                    row.tag.clone(),
+                                    label.rect,
+                                ));
+                            }
                             if label.clicked() {
                                 actions.push(DrawerAction::ShowCable(row.cable));
                             }

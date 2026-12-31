@@ -227,12 +227,17 @@ fn do_it_for_me_never_skips_a_step_in_silence() {
     while lv.step() != step {
         lv.d.app.learn_move(crate::app::learn::Move::Skip);
     }
-    let ctx = lv.d.ctx.clone();
-    lv.d.app.learn_skip(&ctx);
+    lv.d.press_do_it();
+    for _ in 0..600 {
+        if !lv.d.app.learn_hand_busy() {
+            break;
+        }
+        lv.frames(1);
+    }
     lv.frames(3);
     assert_eq!(lv.step(), step, "the card stays on the step");
     let has = |lv: &mut Lv, text: &str| lv.widgets().iter().any(|w| w.0.contains(text));
     assert!(has(&mut lv, "Skip step") && !has(&mut lv, "Do it for me"));
-    lv.d.app.learn_skip(&ctx);
+    lv.d.press_do_it();
     assert_ne!(lv.step(), step);
 }

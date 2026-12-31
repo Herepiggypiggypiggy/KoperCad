@@ -667,8 +667,6 @@ pub(crate) struct LearnState {
     pressed_do_it: Option<Instant>,
     /// "Do it for me" at work with the pointer.
     hand: Option<hand::Hand>,
-    /// Where it still has the button down, when it was taken away mid-press.
-    hand_release: Option<egui::Pos2>,
     pub(in crate::app) card_step: Option<(String, String)>,
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
@@ -796,7 +794,6 @@ impl LearnState {
             stuck_on: None,
             pressed_do_it: None,
             hand: None,
-            hand_release: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
@@ -1471,7 +1468,6 @@ impl NovoApp {
     }
 
     /// Where a row or menu entry of `list` whose text holds `text` is drawn.
-    #[cfg(test)]
     pub(in crate::app) fn learn_row_rect(&self, list: &str, text: &str) -> Option<egui::Rect> {
         let find = |rows: &BTreeMap<(String, String), egui::Rect>| {
             rows.iter()

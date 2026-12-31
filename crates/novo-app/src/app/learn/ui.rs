@@ -185,6 +185,10 @@ const SKIP_GRACE_S: f64 = 0.8;
 /// changed (B5-12).
 const NEXT_GRACE_S: f64 = 1.5;
 
+fn card_rect_id() -> egui::Id {
+    egui::Id::new("learn_card_rect")
+}
+
 impl NovoApp {
     /// The row of the Inspector a ring or note of the open step is on, with the step's id.
     fn learn_inspector_target(&self) -> Option<(String, String)> {
@@ -274,10 +278,19 @@ impl NovoApp {
         if let Some(id) = self.learn.refocus.take() {
             ctx.memory_mut(|m| m.request_focus(id));
         } else if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
-            self.learn.typing_in = ctx
+            let focused = ctx
                 .egui_wants_keyboard_input()
                 .then(|| ctx.memory(|m| m.focused()))
                 .flatten();
+            // A pointer on its way to the card's buttons keeps the box it left: the press
+            // there takes the focus before the button answers.
+            let on_card = ctx
+                .data(|d| d.get_temp::<egui::Rect>(card_rect_id()))
+                .zip(ctx.input(|i| i.pointer.latest_pos()))
+                .is_some_and(|(rect, at)| rect.contains(at));
+            if focused.is_some() || !on_card {
+                self.learn.typing_in = focused;
+            }
         }
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
@@ -414,12 +427,17 @@ impl NovoApp {
             && !docked
             && side == crate::app::panel::Side::BottomLeft
             && !crate::app::panel::is_moved(ctx, crate::app::panel::id("lesson_card"));
+        ctx.data_mut(|d| d.insert_temp(card_rect_id(), card_rect));
         crate::app::panel::reserve_bottom_left(
             ctx,
             parked_left.then_some(card_rect.max.x + crate::app::panel::MARGIN),
         );
         match action {
-            Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
+            Some(CardAction::Move(Move::Skip)) => {
+                // As for Next below, so that what the hand types reaches the box.
+                self.learn.refocus = self.learn.typing_in;
+                self.learn_skip(ctx);
+            }
             Some(CardAction::Move(how)) => {
                 // The press on the card took the cursor out of the box it was in
                 // (a form the last step opened): give it back.
@@ -1590,14 +1608,15 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
             ui.label(&card.words.stuck);
         }
         ui.horizontal(|ui| {
-            if ui
-                .button(if card.skip_does_it {
-                    format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                } else {
-                    format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                })
-                .clicked()
-            {
+            let button = ui.button(if card.skip_does_it {
+                format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+            } else {
+                format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+            });
+            #[cfg(test)]
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(egui::Id::new("test_do_it"), button.rect));
+            if button.clicked() {
                 *action = Some(CardAction::Move(Move::Skip));
             }
         });

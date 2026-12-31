@@ -156,6 +156,11 @@ pub(crate) struct CommissioningMode {
 }
 
 impl CommissioningMode {
+    /// A Fail waits for its reason in the Note box.
+    pub(super) fn reason_waits(&self) -> bool {
+        self.fail_pending.is_some()
+    }
+
     fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
