@@ -1319,6 +1319,69 @@ fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
 }
 
 #[test]
+fn the_start_check_reads_the_motors_of_the_open_lineup() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    // No lineup open: said in words, no report.
+    d.app
+        .run_generator("generate.mcc_start_check", &none, "Motor starting");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_start_check", &none, "Motor starting");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("3 motors"), "{report}");
+    assert!(report.contains("planning values"), "{report}");
+}
+
+#[test]
+fn the_fault_check_reads_the_cables_of_the_open_lineup() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut pumps = feeder("Pump", 2, 2.2, "dol");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_fault_check", &none, "Fault check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Pump"), "{report}");
+    assert!(report.contains("breaking capacity"), "{report}");
+}
+
+#[test]
+fn the_form_of_separation_chosen_in_the_configurator_reaches_the_lineup_check() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    params.insert("form".to_owned(), json!("3b"));
+    params.insert("mounting".to_owned(), json!("withdrawable"));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Form of separation 3b"), "{report}");
+}
+
+#[test]
 fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
     let (mut d, dir) = drive_with_mcc_kit();
     let none = std::collections::BTreeMap::new();
@@ -1614,6 +1677,27 @@ fn rebalancing_proposes_a_balance_and_leaves_the_project_alone() {
 }
 
 #[test]
+fn the_main_board_check_sizes_incomer_and_coupler() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("supplies".to_owned(), json!("2"));
+    params.insert("outgoing".to_owned(), json!("630, 400, 160"));
+    d.app
+        .run_generator("generate.mcc_mdb_check", &params, "Main distribution board");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("bus coupler"), "{report}");
+    assert!(report.contains("Incomer"), "{report}");
+    // A text that is no current is said in words, no new report.
+    d.app.wb.addons.sizing_report = None;
+    params.insert("outgoing".to_owned(), json!("abc"));
+    d.app
+        .run_generator("generate.mcc_mdb_check", &params, "Main distribution board");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+}
+
+#[test]
 fn the_cable_check_shows_its_report_without_a_project() {
     let (mut d, _dir) = drive_with_crane_kit();
     let mut params = std::collections::BTreeMap::new();
@@ -1848,6 +1932,85 @@ fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
         .columns;
     assert!(row_is_named(&why, columns, 0, &rows[0]));
     assert!(!row_is_named(&why, columns, 2, &rows[2]), "PT10 is not PT1");
+}
+
+#[test]
+fn a_busbar_check_the_bars_do_not_fit_stays_open_with_the_typed_values() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let source = include_str!(
+        "../../../../../../addons/mcc-kit/pack/data/wizards/check-mcc-busbar.wizard.toml"
+    );
+    let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+        source,
+        novo_addons::kit_content::generators::GENERATORS,
+    )
+    .unwrap();
+    let window = super::super::wizard_window::WizardWindow::new(
+        "MCC kit".into(),
+        "Busbar check".into(),
+        wizard,
+        Vec::new(),
+        Vec::new(),
+        &Default::default(),
+    );
+    // Four bars on edge need more than 40 mm between the phases.
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("bars_per_phase".to_owned(), json!(4));
+    params.insert("phase_spacing_mm".to_owned(), json!(40));
+    params.insert("rated_a".to_owned(), json!(630));
+    d.app.submit_wizard(window, &params);
+    d.frame();
+    let window = d.app.wb.addons.wizard.as_ref().expect("still open");
+    let why = window.refused.clone().expect("a reason");
+    assert!(why.contains("needs at least"), "{why}");
+}
+
+#[test]
+fn every_mcc_check_that_refuses_its_input_keeps_its_window_open() {
+    // On a project that is no lineup each of these checks refuses; none may close its window.
+    macro_rules! wizard {
+        ($name:literal) => {
+            include_str!(concat!(
+                "../../../../../../addons/mcc-kit/pack/data/wizards/",
+                $name,
+                ".wizard.toml"
+            ))
+        };
+    }
+    for (name, source) in [
+        ("lineup check", wizard!("check-mcc-lineup")),
+        ("fault check", wizard!("check-mcc-fault")),
+        ("load profile", wizard!("check-mcc-profile")),
+        ("motor starting", wizard!("check-mcc-starting")),
+        ("3D tour", wizard!("mcc-tour")),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.frame();
+        let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+            source,
+            novo_addons::kit_content::generators::GENERATORS,
+        )
+        .unwrap();
+        let window = super::super::wizard_window::WizardWindow::new(
+            "MCC kit".into(),
+            name.into(),
+            wizard,
+            Vec::new(),
+            Vec::new(),
+            &Default::default(),
+        );
+        d.app
+            .submit_wizard(window, &std::collections::BTreeMap::new());
+        d.frame();
+        let window = d.app.wb.addons.wizard.as_ref();
+        assert!(
+            window.is_some_and(|w| w.refused.is_some()),
+            "{name} closed its window"
+        );
+    }
 }
 
 /// A 60-circuit board shown whole has rows of 18 mm breakers, whose enlarged tags move to the

@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-mdb-check"
+name = "Main distribution board"
+description = "Incomer, busbar, bus coupler, outgoing frames, fault level and selectivity notes (estimate)."
+verb = "Main distribution board"
+wizard = "check-mcc-mdb"
+keywords = ["mcc", "main distribution board", "mdb", "incomer", "bus coupler", "busbar", "selectivity", "transformer", "switchboard"]

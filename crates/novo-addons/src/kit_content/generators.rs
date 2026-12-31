@@ -1781,6 +1781,20 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "form",
+                kind: ParamKind::Choice {
+                    values: &["1", "2a", "2b", "3a", "3b", "4a", "4b"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "mounting",
+                kind: ParamKind::Choice {
+                    values: &["fixed", "plug-in", "withdrawable"],
+                    default: "fixed",
+                },
+            },
+            ParamSpec {
                 name: "feeders",
                 kind: ParamKind::Rows {
                     columns: &[
@@ -2294,6 +2308,473 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 default: 0.0,
             },
         }],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_busbar_check",
+        makes: "A busbar report: current density, force between the phases, bending stress, heating in a short circuit and the smallest bar that holds (estimate with planning values, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "material",
+                kind: ParamKind::Choice {
+                    values: &["copper", "aluminium"],
+                    default: "copper",
+                },
+            },
+            ParamSpec {
+                name: "rated_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 6300.0,
+                    default: 630.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 200.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "thickness_mm",
+                kind: ParamKind::Number {
+                    min: 2.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "bars_per_phase",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "on_edge",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "phase_spacing_mm",
+                kind: ParamKind::Number {
+                    min: 10.0,
+                    max: 600.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "support_spacing_mm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 150.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "duration_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 1.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_separation_check",
+        makes: "A report on forms of separation 1 to 4b and withdrawable unit positions for a section: what the form separates, extra width, partition kit, findings (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "form",
+                kind: ParamKind::Choice {
+                    values: &["1", "2a", "2b", "3a", "3b", "4a", "4b"],
+                    default: "3b",
+                },
+            },
+            ParamSpec {
+                name: "mounting",
+                kind: ParamKind::Choice {
+                    values: &["fixed", "plug-in", "withdrawable"],
+                    default: "withdrawable",
+                },
+            },
+            ParamSpec {
+                name: "units",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 40,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                name: "sections",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 40,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "work_on_live",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "foreign_voltage",
+                kind: ParamKind::Bool { default: false },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_transfer_check",
+        makes: "A report on automatic transfer between two supplies: incoming device ratings, the switching sequence over a supply failure and the time the bus is without supply (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "demand_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 3000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "second",
+                kind: ParamKind::Choice {
+                    values: &["feeder", "generator"],
+                    default: "generator",
+                },
+            },
+            ParamSpec {
+                name: "on_return",
+                kind: ParamKind::Choice {
+                    values: &["auto", "manual"],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "loss_delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 60.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "return_delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 600.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "dead_time_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "gen_start_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 120.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "gen_cooldown_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 900.0,
+                    default: 120.0,
+                },
+            },
+            ParamSpec {
+                name: "loss_at_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "back_at_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 200.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_pfc_check",
+        makes: "A report on power factor correction and metering for a lineup: capacitor steps for the target power factor, resonance with the supply, detuning, step protection and the meter's current transformer (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "p_kw",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 10000.0,
+                    default: 300.0,
+                },
+            },
+            ParamSpec {
+                name: "pf_now",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.78,
+                },
+            },
+            ParamSpec {
+                name: "pf_target",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.99,
+                    default: 0.96,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "ssc_mva",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 500.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "nonlinear",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "demand_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 5000.0,
+                    default: 600.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_tour",
+        makes: "The camera tour of the open lineup in 3D: an overview and one stop in front of each section with its door open, as a list of camera positions (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_start_check",
+        makes: "A report on starting the motors of the open lineup: bus voltage dip all at once and one after the other, the order and delays, and a gentler starter where a start dips too far (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 150.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "limit_pct",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "pause_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 60.0,
+                    default: 2.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_profile_check",
+        makes: "A daily load profile for the open lineup: demand per hour from the working pattern, peak, energy, load factor and whether the diversity it shows fits the one the lineup was sized with (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "shifts",
+                kind: ParamKind::Choice {
+                    values: &["one", "two", "continuous"],
+                    default: "two",
+                },
+            },
+            ParamSpec {
+                name: "connected_kw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "running",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.75,
+                },
+            },
+            ParamSpec {
+                name: "loading",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "standby",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_fault_check",
+        makes: "A report on the short-circuit currents of the open lineup: the bus current with the running motors against the breaking capacity, and the fault at the motor end against the magnetic release of the motor protection (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 150.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "breaking_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 150.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "min_supply",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.6,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_mdb_check",
+        makes: "A report on a main distribution board: incomer, busbar, bus coupler, outgoing breaker frames, fault level and selectivity notes from the transformer and the outgoing currents (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "transformer_kva",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 5000.0,
+                    default: 1000.0,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "uk_pct",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 15.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "supplies",
+                kind: ParamKind::Choice {
+                    values: &["1", "2"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "outgoing",
+                kind: ParamKind::Text {
+                    max_len: 200,
+                    default: "400, 250, 250, 160, 160, 63",
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.8,
+                },
+            },
+        ],
     },
     GeneratorSpec {
         id: "generate.conveyor_section",

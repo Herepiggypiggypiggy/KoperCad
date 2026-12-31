@@ -61,3 +61,35 @@ columns = [
   { id = "spare", label = "Spare", kind = "toggle" },
   { id = "section", label = "Section", kind = "text" },
 ]
+
+[[field]]
+id = "form"
+label = "Form of separation"
+kind = "choice"
+param = "form"
+default = "1"
+section = "Lineup"
+options = [
+  { value = "1", label = "Form 1" },
+  { value = "2a", label = "Form 2a" },
+  { value = "2b", label = "Form 2b" },
+  { value = "3a", label = "Form 3a" },
+  { value = "3b", label = "Form 3b" },
+  { value = "4a", label = "Form 4a" },
+  { value = "4b", label = "Form 4b" },
+]
+help = "A design choice kept with the lineup; the lineup check says what it means and how it fits the units."
+
+[[field]]
+id = "mounting"
+label = "Units"
+kind = "choice"
+param = "mounting"
+default = "fixed"
+section = "Lineup"
+options = [
+  { value = "fixed", label = "Fixed" },
+  { value = "plug-in", label = "Plug-in" },
+  { value = "withdrawable", label = "Withdrawable" },
+]
+help = "How the feeder units sit in their sections."

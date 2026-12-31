@@ -14,19 +14,28 @@
 use crate::spec::{Spec, SpecError, SpecSources};
 
 mod bus;
+pub mod busbar;
 pub mod conveyor;
 mod docs;
+pub mod fault;
 mod field;
 mod import;
+pub mod mdb;
+pub mod pfc;
 mod plc;
+pub mod profile;
 mod pump_station;
 mod rebalance;
 mod reversing;
 mod rows;
 mod safety;
+pub mod separation;
 pub mod sizing;
 mod star_delta;
+pub mod starting;
 mod station;
+pub mod tour;
+pub mod transfer;
 mod treatment;
 mod ventilation;
 

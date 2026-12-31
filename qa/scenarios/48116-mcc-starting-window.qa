@@ -1,0 +1,39 @@
+@title MCC kit: the Motor starting window opens on the lineup and its report shows
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit bundle (PR 3844): picture evidence of the Motor starting window and its report.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC lineup configurator
+wait 8
+key Enter
+wait 10
+expect "Feeders"
+click_text "Paste rows"
+wait 4
+click 1000 385
+text Pump;3;2.2;drive;local;15;no;no;Pumps
+key Enter
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create lineup"
+wait 30
+expect_scene "+CAB"
+key ctrl+k
+wait 6
+text MCC Motor starting
+wait 8
+key Enter
+wait 10
+shot form
+check_layout
+click_text "Check the starts"
+wait 8
+expect "Starting the motors one after the other"
+shot report
+check_layout

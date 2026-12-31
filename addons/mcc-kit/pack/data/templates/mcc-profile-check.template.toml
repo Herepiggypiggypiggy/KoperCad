@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-profile-check"
+name = "MCC load profile"
+description = "Daily demand curve, peak, energy and load factor of the open lineup, checked against its design diversity (estimate)."
+verb = "Load profile"
+wizard = "check-mcc-profile"
+keywords = ["mcc", "load profile", "demand", "peak", "energy", "load factor", "diversity", "shift"]

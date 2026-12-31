@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-pfc-check"
+name = "MCC power factor correction"
+description = "Capacitor steps, resonance, detuning and the meter's current transformer for a lineup (estimate)."
+verb = "Power factor correction"
+wizard = "check-mcc-pfc"
+keywords = ["mcc", "power factor", "capacitor", "kvar", "detuned", "harmonics", "meter", "current transformer", "power quality"]

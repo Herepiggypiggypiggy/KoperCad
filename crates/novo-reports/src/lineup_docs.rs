@@ -73,6 +73,15 @@ pub struct Feeder {
     pub cable_tag: String,
     pub cable_m: Option<f64>,
     pub cable_article: String,
+    /// Conductor section of the motor cable from its cores, mm2; `None` when no core states one.
+    pub cable_mm2: Option<f64>,
+    /// Rated current of the motor from its part, when the part gives one.
+    pub motor_current_a: Option<f64>,
+    /// Power loss of the parts of the feeder (protection, contactors, drive or soft starter),
+    /// W, summed over the parts that state one; `None` when none does.
+    pub loss_w: Option<f64>,
+    /// How many parts of the feeder state no power loss (the sum then leaves them out).
+    pub loss_missing_parts: usize,
 }
 
 /// The number of a product level such as `Q12`: the letter and the digits after it.
@@ -147,8 +156,11 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
         // (its description says which); a second contactor `-K<n>1` is the reverse contactor, or
         // with `-K<n>2` as well the star contactor of a star-delta starter.
         let drive = get(format!("U{n}"));
-        let star = get(format!("K{n}1")).is_some() && get(format!("K{n}2")).is_some();
-        let reversing = get(format!("K{n}1")).is_some() && !star;
+        // `K<n>1` is the main contactor of feeder `<n>1` when that feeder has its own motor
+        // protection (above ten feeders: K111 is feeder 111's, not a second contactor of 11).
+        let second = |k: u8| get(format!("K{n}{k}")).is_some() && get(format!("Q{n}{k}")).is_none();
+        let star = second(1) && second(2);
+        let reversing = second(1) && !star;
         let starter = if let Some(u) = drive {
             if u.description.ends_with("soft starter") {
                 Starter::SoftStarter
@@ -200,6 +212,34 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             .map_or(q.description.as_str(), |(name, _)| name)
             .to_owned();
         let cable = cable_of(&plant, n);
+        let motor_current_a = part_of(motor)
+            .and_then(|p| p.properties.get("rated_current_a"))
+            .and_then(num);
+        let mut loss_w: Option<f64> = None;
+        let mut loss_missing = 0usize;
+        for code in [
+            format!("Q{n}"),
+            format!("K{n}"),
+            format!("K{n}1"),
+            format!("K{n}2"),
+            format!("U{n}"),
+        ] {
+            let d = get(code.clone()).filter(|_| {
+                // A second contactor counts only where the same tag is no other feeder's main one.
+                !(code == format!("K{n}1") && !second(1) || code == format!("K{n}2") && !second(2))
+            });
+            if d.is_none() {
+                continue;
+            }
+            if let Some(w) = part_of(d)
+                .and_then(|p| p.properties.get("power_loss_w"))
+                .and_then(num)
+            {
+                *loss_w.get_or_insert(0.0) += w;
+            } else {
+                loss_missing += 1;
+            }
+        }
         out.push(Feeder {
             plant,
             section: location_of(&q.tag),
@@ -220,6 +260,11 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
                 .and_then(|c| c.part)
                 .and_then(|p| project.part(p))
                 .map_or(String::new(), |p| p.order_number.clone()),
+            cable_mm2: cable.and_then(|c| c.cores.iter().find_map(|k| k.cross_section_mm2)),
+            motor_current_a,
+            // A sum of floats is shown to 0.1 W, not as 6.960000000000001.
+            loss_w: loss_w.map(|w| (w * 10.0).round() / 10.0),
+            loss_missing_parts: loss_missing,
         });
     }
     out.sort_by(|a, b| {
@@ -431,6 +476,132 @@ pub fn nameplates(feeders: &[Feeder]) -> ReportOutput {
     }
 }
 
+/// Module size of a withdrawable feeder unit by motor power, from the kit's planning steps
+/// (quarter to triple module); an estimate that a maker's catalogue replaces.
+pub fn module_for_kw(kw: f64) -> &'static str {
+    match kw {
+        k if k <= 7.5 => "Quarter module",
+        k if k <= 22.0 => "Half module",
+        k if k <= 55.0 => "Full module",
+        k if k <= 110.0 => "Double module",
+        _ => "Triple module",
+    }
+}
+
+/// The unit data sheets: for every feeder the facts of its unit, one row per fact with where it
+/// comes from (`part`: the value of the article in the project, `estimate`: our planning step,
+/// `project`: the drawing). A blank value means the part gives none; nothing is guessed.
+pub fn unit_data_sheets(feeders: &[Feeder]) -> ReportOutput {
+    let mut s = Section::new(
+        "units",
+        "Unit data sheets",
+        vec![
+            Column::new("unit", "Unit", 12.0),
+            Column::new("name", "Load", 22.0),
+            Column::new("item", "Item", 26.0),
+            Column::new("value", "Value", 34.0),
+            Column::new("unit_of", "Unit of value", 10.0),
+            Column::new("basis", "Basis", 10.0),
+        ],
+    );
+    for f in feeders {
+        let mut rows: Vec<(&str, Cell, &str, &str)> = vec![
+            ("Section", Cell::text(f.section.clone()), "", "project"),
+            ("Starter", Cell::text(f.starter.text()), "", "project"),
+            (
+                "Motor power",
+                kw_cell(f.motor_kw),
+                "kW",
+                if f.motor_kw.is_some() { "part" } else { "" },
+            ),
+            (
+                "Motor current",
+                kw_cell(f.motor_current_a),
+                "A",
+                if f.motor_current_a.is_some() {
+                    "part"
+                } else {
+                    ""
+                },
+            ),
+            (
+                "Motor article",
+                Cell::text(f.motor_article.clone()),
+                "",
+                "part",
+            ),
+            (
+                "Motor protection",
+                Cell::text(f.breaker_article.clone()),
+                "",
+                "part",
+            ),
+            ("Setting range", Cell::text(f.setting.clone()), "", "part"),
+            (
+                "Contactor",
+                Cell::text(f.contactor_article.clone()),
+                "",
+                "part",
+            ),
+        ];
+        if !f.drive_article.is_empty() {
+            rows.push((
+                "Drive or soft starter",
+                Cell::text(f.drive_article.clone()),
+                "",
+                "part",
+            ));
+        }
+        rows.push((
+            "Motor cable",
+            Cell::text(f.cable_article.clone()),
+            "",
+            "part",
+        ));
+        rows.push(("Cable length", kw_cell(f.cable_m), "m", "project"));
+        rows.push((
+            "Power loss of the parts that state one",
+            kw_cell(f.loss_w),
+            "W",
+            match (f.loss_w.is_some(), f.loss_missing_parts) {
+                (false, _) => "",
+                (true, 0) => "part",
+                (true, _) => "part, incomplete",
+            },
+        ));
+        if let Some(kw) = f.motor_kw {
+            rows.push((
+                "Module size if the unit is withdrawable",
+                Cell::text(module_for_kw(kw)),
+                "",
+                "estimate",
+            ));
+        }
+        for (item, value, unit_of, basis) in rows {
+            if value.is_empty() {
+                continue;
+            }
+            s.push(
+                vec![
+                    Cell::text(f.breaker_tag.clone()),
+                    Cell::text(f.name.clone()),
+                    Cell::text(item),
+                    value,
+                    Cell::text(unit_of),
+                    Cell::text(basis),
+                ],
+                vec![],
+            );
+        }
+    }
+    ReportOutput {
+        report: "lineup-units".into(),
+        title: "Unit data sheets".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
 /// The routine test record sheet: every section of the lineup is a unit, and each routine item of
 /// IEC 61439-1 clause 11 is a row with what is checked, and the result, value, tester and date
 /// already recorded in the project's assembly records (`assembly.routine.*`). Items not recorded
@@ -493,6 +664,7 @@ pub fn lineup_documents(project: &Project) -> Vec<ReportOutput> {
         feeder_schedule(&f),
         section_schedule(&f),
         nameplates(&f),
+        unit_data_sheets(&f),
         test_records(project, &f),
     ]
 }

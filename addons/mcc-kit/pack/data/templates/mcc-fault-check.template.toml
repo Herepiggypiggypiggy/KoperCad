@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-fault-check"
+name = "MCC fault check"
+description = "Bus current with the running motors against breaking capacity, and the fault at the motor end against the magnetic release (estimate)."
+verb = "Fault check"
+wizard = "check-mcc-fault"
+keywords = ["mcc", "short circuit", "fault", "breaking capacity", "release", "feeder", "cable", "ik"]

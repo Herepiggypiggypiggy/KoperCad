@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "mcc-tour"
+title = "3D lineup tour"
+generator = "generate.mcc_tour"
+submit = "Plan the tour"
+help = "Plans a camera tour of the open lineup in 3D: an overview and one stop in front of each section with its door open. It reads the section sizes of the 3D scene and lists the camera positions."

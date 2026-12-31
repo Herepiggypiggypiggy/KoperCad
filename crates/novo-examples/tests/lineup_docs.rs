@@ -41,7 +41,7 @@ fn the_hall_documents_list_every_feeder_once() {
     };
     assert_eq!(setting("Extraction fan 1"), "7-10 A, set 8.5 A");
     let docs = lineup_docs::lineup_documents(doc.project());
-    assert_eq!(docs.len(), 4);
+    assert_eq!(docs.len(), 5);
     assert_eq!(docs[0].sections[0].rows.len(), 21);
     let total = docs[1].sections[0].rows.last().unwrap();
     assert_eq!(total.cells[2], novo_reports::Cell::Int(21));
@@ -162,18 +162,18 @@ fn the_documents_include_test_records_and_the_busbar_schedule() {
     let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
     let mut doc = built(made.lineup.build_spec().unwrap());
     // Without kept answers there is no busbar schedule.
-    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 4);
+    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 5);
     keep(&mut doc, &made.config);
     let docs = novo_examples::lineup::documents(doc.project());
-    assert_eq!(docs.len(), 5);
-    let records = &docs[3].sections[0];
+    assert_eq!(docs.len(), 6);
+    let records = &docs[4].sections[0];
     let items = novo_checks::assembly::routine::ITEMS.len();
     assert_eq!(records.rows.len(), 2 * items, "every section is a unit");
     assert!(
         records.rows.iter().all(|r| r.cells[5].is_empty()),
         "nothing recorded yet"
     );
-    let bus = &docs[4].sections[0];
+    let bus = &docs[5].sections[0];
     assert_eq!(bus.rows.len(), 2);
     assert_eq!(bus.text_rows()[0][0], "Pumps");
 }
@@ -204,4 +204,200 @@ fn rebalancing_evens_out_the_sections_and_never_makes_them_worse() {
     // One enclosure: refused in words.
     let one = vec![row("Fan", 2, 4.0, "dol", "")];
     assert!(rebalance(&one).unwrap_err().0.contains("one enclosure"));
+}
+
+#[test]
+fn unit_data_sheets_give_each_unit_its_facts_with_their_basis() {
+    let doc = built(novo_examples::lineup::hall().build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    let sheet = lineup_docs::unit_data_sheets(&f);
+    let rows = &sheet.sections[0].rows;
+    let first = f[0].breaker_tag.clone();
+    let mine: Vec<Vec<String>> = rows
+        .iter()
+        .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .filter(|c| c[0] == first)
+        .collect();
+    let item = |name: &str| {
+        mine.iter()
+            .find(|c| c[2] == name)
+            .unwrap_or_else(|| panic!("{name} in {mine:?}"))
+    };
+    assert_eq!(item("Motor power")[3], "2.2");
+    assert_eq!(item("Motor power")[5], "part");
+    assert_eq!(item("Setting range")[3], "3.5-5 A");
+    assert_eq!(item("Cable length")[3], "30");
+    // The module size is our planning step and says so.
+    assert_eq!(
+        item("Module size if the unit is withdrawable")[3],
+        "Quarter module"
+    );
+    assert_eq!(
+        item("Module size if the unit is withdrawable")[5],
+        "estimate"
+    );
+    // A blank fact is left out rather than guessed.
+    assert!(mine.iter().all(|c| !c[3].is_empty()));
+    assert_eq!(lineup_docs::module_for_kw(7.5), "Quarter module");
+    assert_eq!(lineup_docs::module_for_kw(7.6), "Half module");
+    assert_eq!(lineup_docs::module_for_kw(200.1), "Triple module");
+}
+
+#[test]
+fn the_summed_power_loss_of_a_unit_is_printed_to_a_tenth_of_a_watt() {
+    // A reversing feeder sums three parts (3.0 + 1.98 + 1.98 W): not 6.960000000000001.
+    let rows = vec![row("Gate", 1, 2.2, "reversing", "Gates")];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    let sheet = lineup_docs::unit_data_sheets(&f);
+    let losses: Vec<String> = sheet.sections[0]
+        .rows
+        .iter()
+        .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .filter(|c| c[2] == "Power loss of the parts that state one")
+        .map(|c| c[3].clone())
+        .collect();
+    assert!(!losses.is_empty());
+    for l in &losses {
+        let x: f64 = l.parse().unwrap();
+        assert_eq!(l, &format!("{}", (x * 10.0).round() / 10.0), "{l}");
+        assert!(l.len() <= 6, "{l}");
+    }
+}
+
+#[test]
+fn above_a_hundred_feeders_a_main_contactor_is_not_taken_for_a_second_one() {
+    // Feeder 11 is direct on line: its contactor is K11. Feeders 111 and 112 have their own motor
+    // protection, so K111 and K112 are their main contactors, not a star-delta pair of feeder 11.
+    use novo_core::DeviceTag;
+    let mut doc = Document::new(Project::default());
+    doc.transact("devices", |tx| {
+        for n in [11, 111, 112] {
+            tx.add_device(
+                DeviceTag::parse(&format!("=MCC-Q{n}")).unwrap(),
+                format!("Pump {n} motor protection"),
+            )?;
+            tx.add_device(
+                DeviceTag::parse(&format!("=MCC-K{n}")).unwrap(),
+                "Contactor",
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let f = lineup_docs::feeders(doc.project());
+    assert_eq!(f.len(), 3);
+    assert!(
+        f.iter().all(|f| f.starter == Starter::DirectOnLine),
+        "{:?}",
+        f.iter().map(|f| (&f.name, f.starter)).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
+    let rows = vec![
+        row("Pump", 3, 2.2, "drive", "Pumps"),
+        row("Fan", 2, 4.0, "dol", "Fans"),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let stops = novo_examples::lineup::tour::plan_for_project(
+        doc.project(),
+        35f32.to_radians(),
+        16.0 / 9.0,
+    )
+    .expect("a lineup of several sections");
+    let sections = novo_scene3d::build::model::sections(doc.project()).len();
+    assert!(sections >= 3, "incomer and two feeder sections");
+    assert_eq!(stops.len(), sections + 1);
+    assert!(stops[1..].iter().all(|s| s.open_door.is_some()));
+    // One enclosure has no lineup to tour: two small rows without section names make one.
+    let small = vec![
+        row("Pump", 1, 2.2, "drive", ""),
+        row("Fan", 1, 4.0, "dol", ""),
+    ];
+    let made = novo_examples::lineup::lineup_from_rows(&small, &supply).unwrap();
+    let one = built(made.lineup.build_spec().unwrap());
+    assert_eq!(novo_scene3d::build::model::sections(one.project()).len(), 1);
+    assert!(novo_examples::lineup::tour::plan_for_project(one.project(), 0.6, 1.5).is_none());
+}
+
+#[test]
+fn the_hall_feeders_give_the_fault_check_its_cables() {
+    use novo_examples::lineup::fault::setting_max_a;
+    let doc = built(novo_examples::lineup::hall().build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    // Every motor cable states its section on its cores, even when the article is a catalogue
+    // order number.
+    assert!(
+        f.iter()
+            .all(|f| f.cable_mm2.is_some() && f.cable_m.is_some()),
+        "{:?}",
+        f.iter()
+            .map(|f| (&f.cable_article, f.cable_mm2))
+            .collect::<Vec<_>>()
+    );
+    // The cable is sized to the feeder's current by the lineup plan (4 mm2 for the first feeder).
+    assert_eq!(f[0].cable_mm2, Some(4.0));
+    assert_eq!(setting_max_a(&f[0].setting), Some(5.0));
+}
+
+#[test]
+fn the_form_of_separation_is_kept_with_the_answers_and_reported() {
+    use novo_examples::lineup::LineupConfig;
+    use novo_examples::lineup::separation::{Form, Mounting};
+    let rows = vec![row("Pump", 3, 2.2, "drive", "Pumps")];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let mut made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    // The default says nothing about separation.
+    assert_eq!(made.config.form, Form::F1);
+    assert!(!made.config.report(None).contains("Form of separation"));
+    made.config.form = Form::F2b;
+    made.config.mounting = Mounting::Withdrawable;
+    let pairs = made.config.to_pairs();
+    let back = LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back.form, Form::F2b);
+    assert_eq!(back.mounting, Mounting::Withdrawable);
+    let report = back.report(None);
+    assert!(report.contains("Form of separation 2b"), "{report}");
+    // Form 2 does not separate the units from each other: working with the section live is flagged.
+    assert!(report.contains("Attention"), "{report}");
+    // Answers kept before the form existed read as the plain default.
+    let old = LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .filter(|(key, _)| key != "form" && key != "mounting")
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(old.form, Form::F1);
 }

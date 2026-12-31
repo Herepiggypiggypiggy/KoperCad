@@ -329,6 +329,15 @@ impl NovoApp {
             }
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
+            "generate.mcc_tour" => self.run_mcc_tour(),
+            "generate.mcc_fault_check" => self.run_mcc_fault_check(&get),
+            "generate.mcc_profile_check" => self.run_mcc_profile_check(&get),
+            "generate.mcc_start_check" => self.run_mcc_start_check(&get),
+            "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
+            "generate.mcc_mdb_check" => self.run_mcc_mdb_check(&get),
+            "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
+            "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
@@ -405,7 +414,16 @@ impl NovoApp {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(25.0),
             diversity: get("diversity").as_f64().unwrap_or(0.7),
         };
-        self.new_mcc_lineup(&rows, &supply);
+        use novo_examples::lineup::separation::{Form, Mounting};
+        let form = get("form")
+            .as_str()
+            .and_then(Form::parse)
+            .unwrap_or(Form::F1);
+        let mounting = get("mounting")
+            .as_str()
+            .and_then(Mounting::parse)
+            .unwrap_or(Mounting::Fixed);
+        self.new_mcc_lineup_with(&rows, &supply, form, mounting);
     }
 
     /// The Building kit's board wizard: the supply answers and the room list become a project
@@ -1059,7 +1077,14 @@ Create the board with the board wizard of the Building kit first.",
                 |ui| {
                     super::super::panel::fill_above(ui, 0.0, |ui| {
                         for line in report.lines() {
-                            ui.label(line);
+                            // The hourly bars of the load profile line up only in a fixed-width font.
+                            let hourly = line.get(2..5) == Some(":00")
+                                && line[..2].chars().all(|c| c.is_ascii_digit());
+                            if hourly {
+                                ui.label(egui::RichText::new(line).monospace());
+                            } else {
+                                ui.label(line);
+                            }
                         }
                     });
                 },
@@ -1536,6 +1561,60 @@ fn table_cell(
     }
 }
 
+/// How a feeder's motor is started, for the checks that treat drives, soft starters and direct
+/// starts differently.
+fn start_kind(
+    starter: novo_reports::lineup_docs::Starter,
+) -> novo_examples::lineup::starting::StartKind {
+    use novo_examples::lineup::starting::StartKind;
+    use novo_reports::lineup_docs::Starter;
+    match starter {
+        Starter::DirectOnLine | Starter::Reversing => StartKind::DirectOnLine,
+        Starter::StarDelta => StartKind::StarDelta,
+        Starter::SoftStarter => StartKind::SoftStarter,
+        Starter::Drive => StartKind::Drive,
+    }
+}
+
+/// The handle of a table row (a grip and the row number): drag it onto the handle of another row of the
+/// same table to move the row there (and, when the table has sections, into that row's section).
+/// Records the move in `dropped`. A handle of another table is not a target.
+fn row_handle(
+    ui: &mut egui::Ui,
+    field: &str,
+    n: usize,
+    label: &str,
+    has_section: bool,
+    dropped: &mut Option<(usize, usize)>,
+) {
+    let payload = (field.to_owned(), n);
+    let out = ui.dnd_drag_source(egui::Id::new(("wizard_row", field, n)), payload, |ui| {
+        ui.horizontal(|ui| {
+            // The grip is drawn: the font has no character for it.
+            let (grip, _) = ui.allocate_exact_size(egui::vec2(10.0, 14.0), egui::Sense::hover());
+            let colour = ui.visuals().weak_text_color();
+            for row in 0..3 {
+                for col in 0..2 {
+                    let at = grip.min + egui::vec2(2.5 + 5.0 * col as f32, 2.5 + 4.5 * row as f32);
+                    ui.painter().circle_filled(at, 1.1, colour);
+                }
+            }
+            ui.label(egui::RichText::new(label).strong());
+        });
+    });
+    let hint = if has_section {
+        "Drag onto the number of another row to move this row there; the row joins that row's section"
+    } else {
+        "Drag onto the number of another row to move this row there"
+    };
+    let response = out.response.on_hover_text(hint);
+    if let Some(from) = response.dnd_release_payload::<(String, usize)>()
+        && from.0 == field
+    {
+        *dropped = Some((from.1, n));
+    }
+}
+
 /// Where the reason a wizard was refused is kept while the window is drawn.
 pub(super) fn refusal_id() -> egui::Id {
     egui::Id::new("wizard_refusal")
@@ -1590,6 +1669,9 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
     let mut remove = None;
+    // A row dragged onto another one: (from, to).
+    let mut dropped: Option<(usize, usize)> = None;
+    let has_section = f.columns.iter().any(|c| c.id == "section");
     // A table that is wider than the panel stacks each row as a small card instead of scrolling sideways.
     ui.set_min_width(440.0);
     let stacked = ui.available_width() < f.columns.len() as f32 * 105.0 + 90.0;
@@ -1597,7 +1679,14 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         for (n, row) in rows.iter_mut().enumerate() {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(format!("Row {}", n + 1)).strong());
+                    row_handle(
+                        ui,
+                        &f.id,
+                        n,
+                        &format!("Row {}", n + 1),
+                        has_section,
+                        &mut dropped,
+                    );
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
@@ -1638,11 +1727,20 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         }
     } else {
         egui::Grid::new(("wizard_table", &f.id)).show(ui, |ui| {
+            ui.label("");
             for c in &f.columns {
                 ui.label(egui::RichText::new(column_label(c)).small());
             }
             ui.end_row();
             for (n, row) in rows.iter_mut().enumerate() {
+                row_handle(
+                    ui,
+                    &f.id,
+                    n,
+                    &format!("{}", n + 1),
+                    has_section,
+                    &mut dropped,
+                );
                 for c in &f.columns {
                     table_cell(ui, f, c, n, row, 120.0);
                 }
@@ -1656,6 +1754,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     }
     if let Some(n) = remove {
         rows.remove(n);
+    } else if let Some((from, to)) = dropped {
+        novo_addons::kit_content::wizard::move_row(&mut rows, from, to);
     }
     ui.horizontal(|ui| {
         if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
@@ -1733,7 +1833,7 @@ impl NovoApp {
         use novo_examples::lineup::LineupConfig;
         let Some(doc) = self.backend.document() else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The lineup check needs an open lineup project.",
             );
             return;
@@ -1747,7 +1847,7 @@ impl NovoApp {
         };
         let Some(config) = LineupConfig::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a configured lineup (it keeps no mcc.config answers). \
 Create the lineup with the MCC lineup configurator of the MCC kit.",
             );
@@ -1761,6 +1861,412 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         });
         self.wb.addons.sizing_title = Some("Lineup check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The forms of separation report for a section (design aid).
+    fn run_mcc_separation_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::separation::{Form, Mounting, SeparationInput, report_text};
+        let int = |key: &str, d: f64| get(key).as_f64().unwrap_or(d).round().max(1.0) as usize;
+        let input = SeparationInput {
+            form: get("form")
+                .as_str()
+                .and_then(Form::parse)
+                .unwrap_or(Form::F3b),
+            mounting: get("mounting")
+                .as_str()
+                .and_then(Mounting::parse)
+                .unwrap_or(Mounting::Withdrawable),
+            units: int("units", 8.0),
+            sections: int("sections", 1.0),
+            work_on_live_section: get("work_on_live").as_bool().unwrap_or(true),
+            foreign_voltage: get("foreign_voltage").as_bool().unwrap_or(false),
+        };
+        self.wb.addons.sizing_title = Some("Forms of separation");
+        self.wb.addons.sizing_report = Some(report_text(&input));
+    }
+
+    /// The automatic transfer report: sizing and the switching sequence over one supply failure.
+    fn run_mcc_transfer_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::transfer::{
+            Return, Second, TransferInput, report_text, simulate,
+        };
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let loss = num("loss_at_s", 10.0);
+        let back = num("back_at_s", 200.0);
+        let mut events = vec![(loss, 1u8, false)];
+        if back > loss {
+            events.push((back, 1, true));
+        }
+        let input = TransferInput {
+            demand_a: num("demand_a", 400.0),
+            second: if get("second").as_str() == Some("feeder") {
+                Second::Feeder
+            } else {
+                Second::Generator
+            },
+            on_return: if get("on_return").as_str() == Some("manual") {
+                Return::Manual
+            } else {
+                Return::Auto
+            },
+            loss_delay_s: num("loss_delay_s", 3.0),
+            return_delay_s: num("return_delay_s", 60.0),
+            dead_time_s: num("dead_time_s", 1.0),
+            gen_start_s: num("gen_start_s", 10.0),
+            gen_cooldown_s: num("gen_cooldown_s", 120.0),
+            // Long enough for the changeover after the last event to finish: the loss delay and the
+            // generator start (or the return delay), the dead time, the cool-down and a minute.
+            horizon_s: (back.max(loss)
+                + (num("loss_delay_s", 3.0) + num("gen_start_s", 10.0))
+                    .max(num("return_delay_s", 60.0))
+                + num("dead_time_s", 1.0)
+                + num("gen_cooldown_s", 120.0)
+                + 60.0)
+                .min(7200.0),
+            events,
+        };
+        match simulate(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Automatic transfer");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// Power factor correction and metering report.
+    fn run_mcc_pfc_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::pfc::{PfcInput, report_text, size};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let input = PfcInput {
+            p_kw: num("p_kw", 300.0),
+            pf_now: num("pf_now", 0.78),
+            pf_target: num("pf_target", 0.96),
+            volts: num("volts", 400.0),
+            ssc_mva: num("ssc_mva", 15.0),
+            nonlinear: num("nonlinear", 0.2),
+            demand_a: num("demand_a", 600.0),
+        };
+        match size(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Power factor correction");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// Main distribution board report.
+    fn run_mcc_mdb_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::mdb::{MdbInput, parse_outgoing, report_text, size};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let outgoing = match parse_outgoing(get("outgoing").as_str().unwrap_or("")) {
+            Ok(v) => v,
+            Err(e) => {
+                self.message(Level::Error, &e.0);
+                return;
+            }
+        };
+        let input = MdbInput {
+            transformer_kva: num("transformer_kva", 1000.0),
+            volts: num("volts", 400.0),
+            uk_pct: num("uk_pct", 6.0),
+            supplies: if get("supplies").as_str() == Some("2") {
+                2
+            } else {
+                1
+            },
+            outgoing_a: outgoing,
+            diversity: num("diversity", 0.8),
+        };
+        match size(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Main distribution board");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// Starting the motors of the open lineup: dip all at once and staggered.
+    fn run_mcc_start_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::starting::{Motor, StartInput, plan, report_text};
+        use novo_reports::lineup_docs;
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Error,
+                "The start check needs an open lineup project.",
+            );
+            return;
+        };
+        let feeders = lineup_docs::feeders(doc.project());
+        // Feeders whose motor power is unknown are left out of the plan, and the report says so.
+        let left_out: Vec<String> = feeders
+            .iter()
+            .filter(|f| f.motor_kw.is_none())
+            .map(|f| format!("{} ({})", f.name, f.breaker_tag))
+            .collect();
+        let motors: Vec<Motor> = feeders
+            .iter()
+            .filter_map(|f| {
+                Some(Motor {
+                    name: format!("{} ({})", f.name, f.breaker_tag),
+                    kw: f.motor_kw?,
+                    start: start_kind(f.starter),
+                })
+            })
+            .collect();
+        let typed = get("short_circuit_ka").as_f64().unwrap_or(0.0);
+        let kept = match doc
+            .project()
+            .info()
+            .properties
+            .get("mcc.config.short_circuit_ka")
+        {
+            Some(novo_core::Value::Text(t)) => t.parse::<f64>().ok(),
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            _ => None,
+        };
+        let Some(ik_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
+            self.message(
+                Level::Error,
+                "The project keeps no short-circuit current; type one in the form.",
+            );
+            return;
+        };
+        let input = StartInput {
+            motors,
+            volts: get("volts").as_f64().unwrap_or(400.0),
+            ik_ka,
+            limit_pct: get("limit_pct").as_f64().unwrap_or(10.0),
+            pause_s: get("pause_s").as_f64().unwrap_or(2.0),
+        };
+        match plan(&input) {
+            Ok(p) => {
+                self.wb.addons.sizing_title = Some("Motor starting");
+                let mut text = report_text(&input, &p);
+                if !left_out.is_empty() {
+                    text.push_str(&format!(
+                        "\nNot in the plan, no motor power on their part: {}\n",
+                        left_out.join(", ")
+                    ));
+                }
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// The daily load profile of the open lineup, from the answers the configurator kept.
+    fn run_mcc_profile_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::LineupConfig;
+        use novo_examples::lineup::profile::{ProfileInput, Shifts, profile, report_text};
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Error,
+                "The load profile needs an open lineup project.",
+            );
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("mcc.config.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            Some(novo_core::Value::Float(v)) => Some(v.to_string()),
+            Some(novo_core::Value::Int(v)) => Some(v.to_string()),
+            _ => None,
+        };
+        let config = LineupConfig::from_pairs(text);
+        let kept_kw: f64 = config
+            .as_ref()
+            .map_or(0.0, |c| c.sections.iter().map(|(_, _, kw)| kw).sum());
+        let typed = get("connected_kw").as_f64().unwrap_or(0.0);
+        let connected_kw = if typed > 0.0 { typed } else { kept_kw };
+        if connected_kw <= 0.0 {
+            self.message(
+                Level::Error,
+                "The project keeps no connected load (create it with the MCC lineup configurator); type the connected kW in the form.",
+            );
+            return;
+        }
+        let input = ProfileInput {
+            connected_kw,
+            shifts: match get("shifts").as_str() {
+                Some("one") => Shifts::One,
+                Some("continuous") => Shifts::Continuous,
+                _ => Shifts::Two,
+            },
+            running: get("running").as_f64().unwrap_or(0.75),
+            loading: get("loading").as_f64().unwrap_or(0.7),
+            standby: get("standby").as_f64().unwrap_or(0.1),
+            design_diversity: config.map_or(0.7, |c| c.diversity),
+            ..ProfileInput::default()
+        };
+        match profile(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Load profile");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// Short circuit at the motor end of each feeder of the open lineup.
+    fn run_mcc_fault_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::fault::{
+            FaultInput, FeederFault, LeftOut, check_faults, left_out_motors_text, mm2_of_article,
+            report_text, setting_max_a,
+        };
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Error,
+                "The fault check needs an open lineup project.",
+            );
+            return;
+        };
+        let all = novo_reports::lineup_docs::feeders(doc.project());
+        // Feeders without a motor power, cable section or cable length cannot be checked; the
+        // report names them instead of leaving them out silently.
+        let left_out: Vec<String> = all
+            .iter()
+            .filter(|f| {
+                f.motor_kw.is_none()
+                    || f.cable_m.is_none()
+                    || (f.cable_mm2.is_none() && mm2_of_article(&f.cable_article).is_none())
+            })
+            .map(|f| format!("{} ({})", f.name, f.breaker_tag))
+            .collect();
+        let feeders: Vec<FeederFault> = all
+            .iter()
+            .filter_map(|f| {
+                Some(FeederFault {
+                    name: format!("{} ({})", f.name, f.breaker_tag),
+                    kw: f.motor_kw?,
+                    cable_mm2: f.cable_mm2.or_else(|| mm2_of_article(&f.cable_article))?,
+                    cable_m: f.cable_m?,
+                    setting_max_a: setting_max_a(&f.setting),
+                    start: start_kind(f.starter),
+                })
+            })
+            .collect();
+        let typed = get("short_circuit_ka").as_f64().unwrap_or(0.0);
+        let kept = match doc
+            .project()
+            .info()
+            .properties
+            .get("mcc.config.short_circuit_ka")
+        {
+            Some(novo_core::Value::Text(t)) => t.parse::<f64>().ok(),
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            _ => None,
+        };
+        let Some(ik_bus_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
+            self.message(
+                Level::Error,
+                "The project keeps no short-circuit current; type one in the form.",
+            );
+            return;
+        };
+        let input = FaultInput {
+            volts: get("volts").as_f64().unwrap_or(400.0),
+            ik_bus_ka,
+            breaking_ka: get("breaking_ka").as_f64().unwrap_or(25.0),
+            min_supply: get("min_supply").as_f64().unwrap_or(0.6),
+            feeders,
+        };
+        match check_faults(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Fault check");
+                let mut text = report_text(&input, &r);
+                if !left_out.is_empty() {
+                    text.push_str(&format!(
+                        "\nNot checked, data missing (motor power, cable section or length): {}\n",
+                        left_out.join(", ")
+                    ));
+                    // The bus current with the running motors only holds the checked feeders.
+                    let motors: Vec<LeftOut> = all
+                        .iter()
+                        .filter(|f| left_out.contains(&format!("{} ({})", f.name, f.breaker_tag)))
+                        .map(|f| LeftOut {
+                            kw: f.motor_kw,
+                            drive: f.starter == novo_reports::lineup_docs::Starter::Drive,
+                        })
+                        .collect();
+                    if let Some(sentence) = left_out_motors_text(&motors) {
+                        text.push_str(&sentence);
+                    }
+                }
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(Level::Error, &e.0),
+        }
+    }
+
+    /// The 3D tour of the open lineup as a list of stops.
+    fn run_mcc_tour(&mut self) {
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Error, "The 3D tour needs an open lineup project.");
+            return;
+        };
+        let name = doc.project().info().name.clone();
+        let Some(stops) = novo_examples::lineup::tour::plan_for_project(
+            doc.project(),
+            35f32.to_radians(),
+            16.0 / 9.0,
+        ) else {
+            self.message(
+                Level::Error,
+                "The open project has fewer than two enclosures with a plate, so there is no lineup to tour.",
+            );
+            return;
+        };
+        self.wb.addons.sizing_title = Some("3D lineup tour");
+        self.wb.addons.sizing_report =
+            Some(novo_examples::lineup::tour::report_text(&stops, &name));
+    }
+
+    /// The busbar report: forces, stress and heating of the typed bar arrangement (estimate).
+    fn run_mcc_busbar_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::busbar::{BusbarInput, Material, check, propose, report_text};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let input = BusbarInput {
+            material: if get("material").as_str() == Some("aluminium") {
+                Material::Aluminium
+            } else {
+                Material::Copper
+            },
+            rated_a: num("rated_a", 630.0),
+            width_mm: num("width_mm", 60.0),
+            thickness_mm: num("thickness_mm", 10.0),
+            bars_per_phase: num("bars_per_phase", 1.0).round().clamp(1.0, 4.0) as usize,
+            on_edge: get("on_edge").as_bool().unwrap_or(true),
+            phase_spacing_mm: num("phase_spacing_mm", 100.0),
+            support_spacing_mm: num("support_spacing_mm", 500.0),
+            ik_ka: num("short_circuit_ka", 25.0),
+            duration_s: num("duration_s", 1.0),
+            start_c: 85.0,
+        };
+        let mut text = match check(&input) {
+            Ok(r) => report_text(&input, &r),
+            Err(e) => {
+                self.message(Level::Error, &e.0);
+                return;
+            }
+        };
+        match propose(&input) {
+            Some((best, r)) if !check(&input).is_ok_and(|c| c.ok()) => {
+                text.push_str(&format!(
+                    "\nSmallest standard bar that holds all three: {} x {:.0} x {:.0} mm ({:.0} mm2 per phase).\n",
+                    best.bars_per_phase, best.width_mm, best.thickness_mm, r.area_mm2
+                ));
+            }
+            None => text.push_str(&format!(
+                "\n{}\n",
+                novo_examples::lineup::busbar::no_bar_advice(&input)
+            )),
+            _ => {}
+        }
+        self.wb.addons.sizing_title = Some("Busbar check");
+        self.wb.addons.sizing_report = Some(text);
     }
 
     /// The crane kit's duty class and motor check: from the answers the open crane project keeps

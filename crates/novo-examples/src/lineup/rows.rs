@@ -5,6 +5,7 @@
 //! `length_m`, `heater`, `spare`. The planning catalogue covers a few motor sizes only, so a row
 //! outside it is refused with the sizes that exist rather than rounded to a neighbour.
 
+use super::separation::{self, Form, Mounting, SeparationInput};
 use super::{
     CabinetIntent, FeederGroup, Incomer, Lineup, LineupError, SectionContent, SectionDef, Starter,
     dol_4, dol_22, drive_22, drive_75, hall, sizing, star_delta_11,
@@ -148,6 +149,9 @@ pub struct LineupConfig {
     pub busbar_a: Option<f64>,
     /// `(title, feeders, connected kW)`; one `Main` entry for a one-enclosure lineup.
     pub sections: Vec<(String, usize, f64)>,
+    /// Form of separation and how the units sit, chosen in the configurator (a design choice).
+    pub form: Form,
+    pub mounting: Mounting,
 }
 
 /// Current per kW at 400 V used for every estimate here (planning value).
@@ -178,6 +182,16 @@ impl LineupConfig {
             .map(|(t, n, kw)| format!("{t}|{n}|{kw}"))
             .collect();
         v.push(("sections".to_owned(), lines.join("\n")));
+        v.push(("form".to_owned(), self.form.code().to_owned()));
+        v.push((
+            "mounting".to_owned(),
+            match self.mounting {
+                Mounting::Fixed => "fixed",
+                Mounting::PlugIn => "plug-in",
+                Mounting::Withdrawable => "withdrawable",
+            }
+            .to_owned(),
+        ));
         v
     }
 
@@ -240,6 +254,12 @@ impl LineupConfig {
             incomer_breaker: get("incomer_breaker").is_some_and(|v| v.trim() == "true"),
             busbar_a: num("busbar_a"),
             sections,
+            form: get("form")
+                .and_then(|t| Form::parse(&t))
+                .unwrap_or(Form::F1),
+            mounting: get("mounting")
+                .and_then(|t| Mounting::parse(&t))
+                .unwrap_or(Mounting::Fixed),
         })
     }
 
@@ -326,7 +346,44 @@ impl LineupConfig {
         }
         out.push_str("\nShort circuit (supply against planning figures)\n");
         out.push_str(&self.short_circuit_lines());
+        out.push_str(&self.separation_lines());
         out.push_str("Selectivity and heat are checked in their own windows.\n");
+        out
+    }
+
+    /// The lines on the form of separation chosen for the lineup, empty for the plain default
+    /// (form 1, fixed units): what it separates, the findings of the design aid for the largest
+    /// section, and the width it adds (estimate).
+    fn separation_lines(&self) -> String {
+        if self.form == Form::F1 && self.mounting == Mounting::Fixed {
+            return String::new();
+        }
+        let units = self.sections.iter().map(|(_, n, _)| *n).max().unwrap_or(1);
+        let input = SeparationInput {
+            form: self.form,
+            mounting: self.mounting,
+            units,
+            work_on_live_section: true,
+            foreign_voltage: false,
+            sections: self.sections.len().max(1),
+        };
+        let mut out = format!(
+            "\nForm of separation {} (design choice, estimate): {}\n",
+            self.form.code(),
+            self.form.meaning()
+        );
+        for f in separation::check(&input) {
+            out.push_str(&format!(
+                "{}: {}\n",
+                if f.attention { "Attention" } else { "Note" },
+                f.text
+            ));
+        }
+        out.push_str(&format!(
+            "Extra width against form 1 about {:.0} mm over {} section(s)\n",
+            separation::extra_width_mm(&input),
+            input.sections
+        ));
         out
     }
 }
@@ -728,6 +785,8 @@ give some of its rows another section"
             incomer_breaker: main.article.starts_with("MCCB"),
             busbar_a: Some(SECTION_BUSBAR_A),
             sections: cfg_sections,
+            form: Form::F1,
+            mounting: Mounting::Fixed,
         };
         if let Some(note) = incomer_rating_note(&config) {
             notes.insert(0, note);
@@ -796,6 +855,8 @@ only, not a verified design.",
         incomer_breaker: false,
         busbar_a: None,
         sections: vec![("Main".to_owned(), feeder_total, kw_total)],
+        form: Form::F1,
+        mounting: Mounting::Fixed,
     };
     if let Some(note) = incomer_rating_note(&config) {
         notes.insert(0, note);

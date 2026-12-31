@@ -594,6 +594,8 @@ fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
             incomer_breaker: false,
             busbar_a: None,
             sections: vec![("Main".into(), 10, kw)],
+            form: novo_examples::lineup::separation::Form::F1,
+            mounting: novo_examples::lineup::separation::Mounting::Fixed,
         };
         let mut doc = Document::default();
         doc.transact("Lineup", |tx| {

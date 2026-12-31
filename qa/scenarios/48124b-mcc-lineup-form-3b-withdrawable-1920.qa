@@ -1,0 +1,61 @@
+@title (1920x1080) MCC kit: a lineup of form 3b with withdrawable units, a direct and a drive row, then the lineup check and the fault check
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit bundle (PR 3844): picture evidence of the Forms of separation window and its report.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC lineup configurator
+wait 8
+key Enter
+wait 10
+expect "Feeders"
+click_text "Paste rows"
+wait 4
+click 1600 385
+text Fan;2;2.2;dol;local;15;no;no;
+key Enter
+text Pump;3;2.2;drive;local;15;no;no;
+key Enter
+wait 2
+click_text "Add pasted rows"
+wait 4
+scroll 1600 500 -600
+wait 1
+click_text "Form 1"
+wait 1
+click_text "Form 3b"
+wait 1
+click_text "Fixed"
+wait 1
+click_text "Withdrawable"
+wait 1
+shot configurator
+click_text "Create lineup"
+wait 30
+expect_scene "+CAB"
+key ctrl+k
+wait 6
+text MCC lineup check
+wait 8
+key Enter
+wait 10
+click_text "Run the check"
+wait 8
+expect "Form 3b"
+expect "Withdrawable units with the busbars separated"
+shot lineup-check
+key ctrl+k
+wait 6
+text MCC Fault check
+wait 8
+key Enter
+wait 10
+click_text "Check the faults"
+wait 8
+expect "Short circuit at the motor ends"
+shot fault-check
+check_layout

@@ -1,0 +1,36 @@
+@title MCC kit configurator: a feeder row is dragged onto another row and joins its section
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# MCC kit night feature: the rows of the feeder table have a drag handle; dropping a row on another one moves it there and into that row's section.
+# Fails on main, where the rows have no handle and no drag.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text MCC lineup configurator
+wait 8
+key Enter
+wait 10
+expect "Feeders"
+click_text "Paste rows"
+wait 4
+click 1700 385
+text Pump;1;2.2;dol;local;20;no;no;Pumps
+key Enter
+text Fan;1;2.2;dol;local;20;no;no;Fans
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot before-drag
+drag 1498 547 1498 324 12
+wait 4
+shot after-drag
+# Fan now sits in the Pumps section with Pump: the lineup is one section.
+click_text "Create lineup"
+wait 30
+expect_scene "=MCC"
+expect "1 section"
+shot lineup
+check_layout

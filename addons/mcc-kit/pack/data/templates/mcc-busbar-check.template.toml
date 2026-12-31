@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-busbar-check"
+name = "MCC busbar check"
+description = "Force between the phases, bending stress and heating of a busbar in a short circuit, and the smallest bar that holds (estimate)."
+verb = "Busbar check"
+wizard = "check-mcc-busbar"
+keywords = ["mcc", "busbar", "short circuit", "force", "copper", "aluminium", "bar", "switchgear"]
