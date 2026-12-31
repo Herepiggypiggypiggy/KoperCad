@@ -14,11 +14,11 @@ A batch of acid (pH 3) or alkaline (pH 10.7) waste water is filled into a 200 L 
 | Y1 inlet valve | %QX0.0 | out | feed in, 2 L/s |
 | M1 base pump / M2 acid pump | %QX0.1 / %QX0.2 | out | dosing pumps, 0.01 L/s of 0.1 mol/L reagent |
 | M3 stirrer | %QX0.3 | out | stirrer |
-| Y2 discharge valve | %QX0.4 | out | discharge, 2 L/s |
+| Y2 discharge valve | %QX0.4 | out | discharge, 1.5 L/s (200 L take about 140 s) |
 | H1 alarm | %QX0.5 | out | alarm lamp |
 
 ## Normal sequence (sample program)
-Start fills the tank (100 s), the program doses continuously while the pH is below 4 (or above 10), then in 0.5 s pulses with a 6 s wait for the stirrer, until the pH is in range for 5 s, then it discharges (about 100 s) and is ready again. The discharge valve opens about 516 s after Start (measured on the plant: 100 s of filling, then dosing; pH 5.03 at 499 s is still treating), and the batch is complete about 100 s later. A probe that reads 1.5 too high stretches an acid batch to about 47 minutes and the 900 s alarm lights first.
+Start fills the tank (100 s), the program doses continuously while the pH is below 4 (or above 10), then in 0.5 s pulses with a 6 s wait for the stirrer, until the pH is in range for 5 s, then it discharges (1.5 L/s, about 140 s) and is ready again. The discharge valve opens about 516 s after Start (measured on the plant: 100 s of filling, then dosing; pH 5.03 at 499 s is still treating), and the batch is complete about 140 s later. A probe that reads 1.5 too high stretches an acid batch to about 47 minutes and the 900 s alarm lights first.
 
 ## Numbers to check by hand
 - pH from the charge balance: net charge N = [H+] - [OH-] mol/L, x = (N + sqrt(N^2 + 4e-14)) / 2, pH = -log10 x. N = 1e-3: pH 3.000; N = 0: pH 7.000; N = -1e-3: pH 11.000; 1e-7 mol/L of strong acid in water is pH 6.791, not 7.
@@ -29,7 +29,7 @@ Start fills the tank (100 s), the program doses continuously while the pH is bel
 ## Faults
 | Fault | Symptom | Teaching point |
 | --- | --- | --- |
-| pH probe reads 1.5 too high | the program stops dosing when the probe says 6.5, the water is at 5.0: illegal discharge counter goes up | calibration and a second sensor; reading a controlled variable from one instrument |
+| pH probe reads 1.5 too high | the program doses in 0.5 s pulses only, the 900 s alarm lights while the batch is still treating (pH about 4 after 2500 s, no discharge yet); after about 47 minutes the probe says 6.5 while the water is at 5.0 and it is discharged: the illegal discharge counter goes up then | calibration and a second sensor; reading a controlled variable from one instrument |
 | Base pump dead | the pump output is on but the pH never rises; the alarm lamp lights after 900 s of treatment | supervising the process result of an output, not only the output |
 | Discharge valve stuck open | untreated water leaves while the tank fills | the discharge permissive must be checked by the level and the pH, with the valve position proven |
 

@@ -89,10 +89,10 @@ pos_ok(IN := in_pos AND (step = 1 OR step = 3 OR step = 5 OR step = 7), PT := T#
 
 (* A Retrieve pressed while the crane is busy is remembered until it can be taken up. *)
 fetch_edge(CLK := fetch);
-IF fetch_edge.Q AND NOT dock THEN
+IF fetch_edge.Q AND NOT dock AND (stored > 0 OR job = 1) THEN
     want := TRUE;
 END_IF;
-IF stored = 0 THEN
+IF stored = 0 AND job = 0 THEN
     want := FALSE;
 END_IF;
 IF step = 0 THEN
@@ -277,7 +277,8 @@ pub struct Stacker {
     store_was_down: bool,
     fetch_was_down: bool,
     /// A Retrieve has been asked for and its pallet is not on the dock yet: nobody loads the dock.
-    retrieving: bool,
+    /// Retrieves the program will take up and the crane has not delivered yet.
+    retrieves: u32,
     dock_wait_s: f64,
     /// Fault: the travel encoder reads this many metres too far.
     pub x_encoder_offset_m: f64,
@@ -299,7 +300,7 @@ impl Stacker {
             stroke_checked: false,
             store_was_down: false,
             fetch_was_down: false,
-            retrieving: false,
+            retrieves: 0,
             dock_wait_s: 0.0,
             x_encoder_offset_m: 0.0,
         }
@@ -381,7 +382,7 @@ impl Stacker {
         if loc.0 < 0 {
             self.dock = if on { Dock::Delivered } else { Dock::Empty };
             if on {
-                self.retrieving = false;
+                self.retrieves = self.retrieves.saturating_sub(1);
             }
         } else {
             self.slots[loc.0 as usize][loc.1 as usize] = on;
@@ -526,8 +527,16 @@ impl Demo for Stacker {
         let down = operator.bool_at("%IX1.0");
         let fetch = operator.bool_at("%IX1.1");
         // A Retrieve the program will take up: the dock is empty and the racks hold something.
-        if fetch && !self.fetch_was_down && self.dock == Dock::Empty && self.rack_count() > 0 {
-            self.retrieving = true;
+        // A pallet on the fork or in the racks is stored by the time the crane is free again, so a Retrieve
+        // pressed then is taken up too. Every open Retrieve is counted: the dock stays closed to a Store
+        // until the last one is delivered.
+        let coming = self.rack_count() + usize::from(self.on_fork);
+        if fetch
+            && !self.fetch_was_down
+            && self.dock == Dock::Empty
+            && (self.retrieves as usize) < coming
+        {
+            self.retrieves += 1;
         }
         self.fetch_was_down = fetch;
         // The customer brings a pallet to a free dock, but not while the crane is on its way with
@@ -537,7 +546,7 @@ impl Demo for Stacker {
             && !self.store_was_down
             && self.dock == Dock::Empty
             && !self.on_fork
-            && !self.retrieving
+            && self.retrieves == 0
             && self.rack_count() < COLS * LEVELS
         {
             self.dock = Dock::Inbound;
@@ -1016,6 +1025,64 @@ mod tests {
         press(&mut sim, "%IX1.0");
         sim.advance(80.0);
         assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
+    }
+
+    #[test]
+    fn two_retrieves_and_a_store_in_between_never_jam_the_dock() {
+        for gap in [4.0, 12.0, 18.0, 22.0, 27.0, 35.0] {
+            let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+            sim.advance(0.5);
+            for _ in 0..3 {
+                press(&mut sim, "%IX1.0");
+                sim.advance(90.0);
+            }
+            press(&mut sim, "%IX1.1");
+            sim.advance(2.0);
+            press(&mut sim, "%IX1.1");
+            sim.advance(gap);
+            press(&mut sim, "%IX1.0");
+            sim.advance(400.0);
+            let st = sim.demo.status();
+            assert_eq!(get(&sim, "Shipped"), "2", "gap {gap}: {st:?}");
+            assert_eq!(get(&sim, "Collisions"), "0", "gap {gap}: {st:?}");
+            assert_eq!(
+                get(&sim, "Now"),
+                "waiting for an order",
+                "gap {gap}: {st:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_retrieve_pressed_while_the_very_first_pallet_is_going_in_is_kept() {
+        for gap in [3.0, 8.0, 14.0, 16.5, 17.5, 18.5, 20.0] {
+            let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+            sim.advance(0.5);
+            press(&mut sim, "%IX1.0");
+            sim.advance(gap);
+            press(&mut sim, "%IX1.1");
+            sim.advance(300.0);
+            let st = sim.demo.status();
+            // Either the plant took the order (the pallet comes out) or it refused it (nothing is ordered);
+            // a later Store must work in both cases.
+            press(&mut sim, "%IX1.0");
+            sim.advance(120.0);
+            let stored: u32 = get(&sim, "Stored").parse().unwrap();
+            assert!(
+                stored >= 1,
+                "gap {gap}: {st:?} then {:?}",
+                sim.demo.status()
+            );
+            assert_eq!(get(&sim, "Collisions"), "0", "gap {gap}: {st:?}");
+            let racks: u32 = get(&sim, "In the racks").parse().unwrap();
+            let shipped: u32 = get(&sim, "Shipped").parse().unwrap();
+            assert_eq!(
+                racks + shipped,
+                stored,
+                "gap {gap}: {st:?} then {:?}",
+                sim.demo.status()
+            );
+        }
     }
 
     #[test]

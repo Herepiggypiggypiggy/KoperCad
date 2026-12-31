@@ -67,9 +67,9 @@ IF s1 = 3 AND ld_back THEN s1 := 4; END_IF;
 IF s1 = 4 AND NOT eye1 THEN s1 := 5; END_IF;
 c1(IN := s1 = 5, PT := T#1s);
 IF s1 = 5 AND c1.Q THEN s1 := 0; END_IF;
-loader := s1 = 1 OR s1 = 2;
+loader := (s1 = 1 OR s1 = 2) AND run;
 stop1 := NOT (s1 = 4);
-w1(IN := s1 = 1 OR s1 = 3 OR s1 = 4, PT := T#6s);
+w1(IN := (s1 = 1 OR s1 = 3 OR s1 = 4) AND run, PT := T#6s);
 
 (* Station 2: sealing press *)
 IF s2 = 0 AND eye2 THEN s2 := 1; END_IF;
@@ -80,9 +80,9 @@ IF s2 = 3 AND pr_up THEN s2 := 4; END_IF;
 IF s2 = 4 AND NOT eye2 THEN s2 := 5; END_IF;
 c2(IN := s2 = 5, PT := T#1s);
 IF s2 = 5 AND c2.Q THEN s2 := 0; END_IF;
-press := s2 = 1 OR s2 = 2;
+press := (s2 = 1 OR s2 = 2) AND run;
 stop2 := NOT (s2 = 4);
-w2(IN := s2 = 1 OR s2 = 3 OR s2 = 4, PT := T#6s);
+w2(IN := (s2 = 1 OR s2 = 3 OR s2 = 4) AND run, PT := T#6s);
 
 (* Station 3: labeller *)
 IF s3 = 0 AND eye3 THEN s3 := 1; END_IF;
@@ -93,7 +93,7 @@ c3(IN := s3 = 5, PT := T#1s);
 IF s3 = 5 AND c3.Q THEN s3 := 0; END_IF;
 label := s3 = 1;
 stop3 := NOT (s3 = 4);
-w3(IN := s3 = 4, PT := T#6s);
+w3(IN := s3 = 4 AND run, PT := T#6s);
 
 alarm := w1.Q OR w2.Q OR w3.Q;
 END_PROGRAM
@@ -314,7 +314,9 @@ const PK_LABEL: u64 = IDS + 22;
 const PK_SW: u64 = IDS + 24; // 4
 const PK_LOADTUBE: u64 = IDS + 28;
 const PK_LAMP: u64 = IDS + 30; // + 31 post
-const PK_CASE: u64 = IDS + 40; // up to 12 cases x 4 items = 60 ids
+const PK_CASE: u64 = IDS + 40; // up to 12 cases x 5 ids = 60 ids
+/// The most cases on the belt: the picture has ids for this many, and the feed refuses a case beyond it.
+const MAX_CASES: usize = 12;
 
 impl Demo for PackLine {
     fn kind(&self) -> DemoKind {
@@ -371,7 +373,7 @@ impl Demo for PackLine {
                 .cases
                 .iter()
                 .all(|c| c.x - CASE_LEN_M / 2.0 > FEED_X + CASE_LEN_M / 2.0 + MIN_GAP_M);
-            if room {
+            if room && self.cases.len() < MAX_CASES {
                 self.cases.push(Case {
                     x: FEED_X,
                     items: 0,
@@ -615,7 +617,7 @@ impl Demo for PackLine {
             Some(signal_label("H1 alarm", "%QX0.7", on_off(alarm))),
         );
         // Cases with their contents, seal strip and label.
-        for (n, c) in self.cases.iter().take(12).enumerate() {
+        for (n, c) in self.cases.iter().take(MAX_CASES).enumerate() {
             let id = PK_CASE + (n * 5) as u64;
             let cx = (c.x * 1000.0) as f32;
             b.bx(
@@ -774,6 +776,32 @@ mod tests {
     }
 
     #[test]
+    fn stopping_the_line_with_cases_at_the_stations_gives_no_alarm_and_holds_the_loader_and_press()
+    {
+        for delay in [0.5, 1.5, 3.0, 5.0, 7.0, 9.0, 11.0] {
+            let mut sim = CoSim::new(DemoKind::PackLine).unwrap();
+            sim.advance(0.3);
+            press_button(&mut sim, "%IX1.0");
+            press_button(&mut sim, "%IX1.2");
+            sim.advance(delay);
+            sim.set_operator("%IX1.1", false); // Stop is a normally closed contact
+            for _ in 0..200 {
+                sim.advance(0.1);
+                let o = sim.outputs();
+                assert!(
+                    !o.bool_at("%QX0.7"),
+                    "delay {delay}: alarm after a deliberate stop, {:?}",
+                    sim.demo.status()
+                );
+                assert!(
+                    !o.bool_at("%QX0.4") && !o.bool_at("%QX0.5"),
+                    "delay {delay}: loader or press driven while stopped"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_healthy_line_raises_no_alarm_while_it_runs_cases() {
         let mut sim = CoSim::new(DemoKind::PackLine).unwrap();
         sim.advance(0.3);
@@ -866,6 +894,31 @@ mod tests {
         let scene = p.scene(&IoImage::new(), &IoImage::new());
         let loose = crate::plant::scene::loose_items(&scene, 30.0);
         assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
+    }
+
+    #[test]
+    fn the_feed_stops_at_the_cases_the_picture_has_room_for_and_every_case_is_drawn() {
+        let mut p = PackLine::new();
+        let mut op = IoImage::new();
+        for _ in 0..40 {
+            op.set_bool("%IX1.2", true);
+            p.operators_changed(&op);
+            op.set_bool("%IX1.2", false);
+            p.operators_changed(&op);
+            // The cases ride on: one more fits only once the last one has left the feed point.
+            for c in p.cases.iter_mut() {
+                c.x += 0.4;
+            }
+            p.cases.retain(|c| c.x < BELT_LEN_M);
+        }
+        assert!(p.cases.len() <= MAX_CASES, "{} cases", p.cases.len());
+        let before = p.scene(&IoImage::new(), &IoImage::new()).items.len();
+        let one_less = {
+            let mut q = PackLine::new();
+            q.cases = p.cases.iter().skip(1).cloned().collect();
+            q.scene(&IoImage::new(), &IoImage::new()).items.len()
+        };
+        assert!(before > one_less, "a case is missing from the picture");
     }
 
     #[test]

@@ -210,3 +210,64 @@ fn each_plant_starts_on_its_own_program_and_picking_another_resets() {
     p.sim.as_mut().unwrap().advance(0.5);
     assert!(p.sim.as_ref().unwrap().time_s() >= 0.5);
 }
+
+fn cabinet_rows() -> (novo_core::Project, Vec<novo_plc::IoRow>) {
+    let mut doc = crate::backend::new_document("PLC cabinet").unwrap();
+    novo_examples::gallery::plc::build_plc_example(&mut doc).unwrap();
+    let project = doc.into_project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
+    (project, rows)
+}
+
+#[test]
+fn leaving_your_own_plant_and_coming_back_keeps_the_learners_program_and_pressing_the_list_button_again_does_too()
+ {
+    let (project, rows) = cabinet_rows();
+    let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+    let mut p = PlantRun::default();
+    p.use_io_rows(&rows, hints);
+    p.text = "(* mine *)\n".to_owned();
+    p.pick(DemoKind::SortingConveyor);
+    assert_ne!(p.text, "(* mine *)\n");
+    p.pick(DemoKind::Custom);
+    assert_eq!(p.text, "(* mine *)\n");
+    // From another plant's tab, the list button brings the program along too.
+    p.pick(DemoKind::SortingConveyor);
+    let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+    p.use_io_rows(&rows, hints);
+    assert_eq!(p.text, "(* mine *)\n");
+    assert_eq!(p.kind, DemoKind::Custom);
+}
+
+#[test]
+fn a_block_added_by_hand_survives_a_rest_state_tick() {
+    let (project, rows) = cabinet_rows();
+    let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+    let mut p = PlantRun::default();
+    p.use_io_rows(&rows, hints);
+    let hand = "lag oven tau=60 in=%QW64 out=%IW64";
+    p.blocks.push_str(hand);
+    p.blocks.push('\n');
+    let start = p
+        .io_rests
+        .iter()
+        .find(|r| r.signal == "Start")
+        .unwrap()
+        .address
+        .clone();
+    p.io_user.insert(start, true);
+    p.rebuild_from_io(false);
+    assert!(p.blocks.contains(hand), "{}", p.blocks);
+}
+
+#[test]
+fn the_no_cards_reason_is_shown_in_the_open_and_the_gap_list_only_on_your_own_plant() {
+    let mut p = PlantRun {
+        io_notes: vec!["The project has no PLC cards.".into()],
+        ..PlantRun::default()
+    };
+    p.pick(DemoKind::SortingConveyor);
+    // Picking another plant after a failed build clears the failure reason: it belongs to the button press.
+    assert!(p.io_notes.is_empty());
+}

@@ -26,7 +26,9 @@ const MAX_FRAME_S: f64 = 0.2;
 const SPEEDS: [(f64, &str); 4] = [(1.0, "1×"), (2.0, "2×"), (5.0, "5×"), (10.0, "10×")];
 
 mod rest;
-pub(in crate::app) use rest::{contact_rest, drawn_rest};
+#[cfg(test)]
+use rest::contact_rest;
+pub(in crate::app) use rest::drawn_rest;
 
 /// The program a plant from the I/O list starts with: the plant is only the field side, the program is the learner's.
 const IO_STARTER_PROGRAM: &str = "(* The buttons and lamps are the channels of this project's I/O list. Write the program here. *)\n";
@@ -53,6 +55,10 @@ pub(in crate::app) struct PlantRun {
     io_request: bool,
     /// What the last plant from the I/O list left out, one line per channel, or the reason it failed.
     io_notes: Vec<String>,
+    /// The learner's program of Your own plant while another plant is picked, and the blocks the I/O list last
+    /// generated (what is not in them was added by hand and survives a rebuild).
+    own_text: Option<String>,
+    io_generated: String,
     /// The rows the plant was built from, what the drawing says about each input (by raw address) and what the user
     /// set in the list, so that a changed rest state rebuilds the plant.
     io_rows: Vec<novo_plc::IoRow>,
@@ -83,6 +89,8 @@ impl Default for PlantRun {
             fitted_for: egui::Vec2::ZERO,
             io_request: false,
             io_notes: Vec::new(),
+            own_text: None,
+            io_generated: String::new(),
             io_rows: Vec::new(),
             io_hints: Default::default(),
             io_user: Default::default(),
@@ -172,10 +180,35 @@ impl PlantRun {
         match from_io_list_with(&self.io_rows, &drawn, &self.io_user) {
             Ok(built) => {
                 if first {
+                    // The program the learner wrote on Your own plant stays, wherever it is kept now.
+                    let sample = DemoKind::Custom.build().program().to_owned();
+                    let current = if self.kind == DemoKind::Custom {
+                        self.text.clone()
+                    } else {
+                        self.own_text.clone().unwrap_or_default()
+                    };
                     self.pick(DemoKind::Custom);
-                    self.text = IO_STARTER_PROGRAM.to_owned();
+                    self.text = if current.trim().is_empty() || current == sample {
+                        IO_STARTER_PROGRAM.to_owned()
+                    } else {
+                        current
+                    };
                 }
-                self.blocks = built.text;
+                // Blocks the learner added by hand (a lag, a servo) are not in what the list generated last time:
+                // they stay below the new generated ones.
+                let old: std::collections::BTreeSet<&str> = self.io_generated.lines().collect();
+                let added: Vec<&str> = self
+                    .blocks
+                    .lines()
+                    .filter(|l| !l.trim().is_empty() && !old.contains(l))
+                    .collect();
+                let mut text = built.text.clone();
+                if !self.io_generated.is_empty() && !added.is_empty() {
+                    text.push_str(&added.join("\n"));
+                    text.push('\n');
+                }
+                self.io_generated = built.text;
+                self.blocks = text;
                 self.io_notes = built.gaps.iter().map(line).collect();
                 self.io_rests = built.rests;
                 self.start();
@@ -192,8 +225,17 @@ impl PlantRun {
     }
 
     fn pick(&mut self, kind: DemoKind) {
+        if self.kind == DemoKind::Custom {
+            self.own_text = Some(self.text.clone());
+        }
+        if self.io_rests.is_empty() {
+            self.io_notes.clear();
+        }
         self.kind = kind;
-        self.text = kind.build().program().to_owned();
+        self.text = match (kind, &self.own_text) {
+            (DemoKind::Custom, Some(own)) => own.clone(),
+            _ => kind.build().program().to_owned(),
+        };
         self.sim = None;
         self.running = false;
         self.error = None;
@@ -466,7 +508,12 @@ impl NovoApp {
                             p.rebuild_from_io(false);
                         }
                     }
-                    if !p.io_notes.is_empty() {
+                    if !p.io_notes.is_empty() && p.io_rests.is_empty() {
+                        // The plant could not be made: say why, in the open.
+                        for n in &p.io_notes {
+                            ui.colored_label(ui.visuals().warn_fg_color, n);
+                        }
+                    } else if !p.io_notes.is_empty() && p.kind == DemoKind::Custom {
                         egui::CollapsingHeader::new(format!("{} channel(s) left out", p.io_notes.len()))
                             .id_salt("plant-io-notes")
                             .show(ui, |ui| {

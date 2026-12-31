@@ -104,7 +104,7 @@ END_IF;
 xset := REAL_TO_INT(target / 1.2 * 27648.0);
 down := step = 2 OR step = 3 OR step = 6 OR step = 7;
 vacuum := step >= 3 AND step <= 6;
-belt := step = 0 AND NOT part AND NOT fault;
+belt := auto AND step = 0 AND NOT part AND NOT fault;
 alarm := fault OR step = 9;
 END_PROGRAM
 ";
@@ -933,6 +933,16 @@ mod tests {
                 "part {k} {part:?} is outside the bin floor {floor:?}"
             );
         }
+    }
+
+    #[test]
+    fn the_infeed_belt_does_not_run_until_auto_is_switched_on() {
+        let mut sim = CoSim::new(DemoKind::Robot).unwrap();
+        sim.advance(2.0);
+        assert!(!sim.outputs().bool_at("%QX0.2"), "belt runs with Auto off");
+        sim.set_operator("%IX1.0", true);
+        sim.advance(1.0);
+        assert!(sim.outputs().bool_at("%QX0.2"), "belt stopped with Auto on");
     }
 
     #[test]
