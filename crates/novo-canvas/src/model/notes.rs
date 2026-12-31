@@ -473,7 +473,14 @@ impl PageScene {
             bounds.extend(self.place_part_labels(None));
             // The first table of a row found its place before the tags and part texts after it
             // had theirs: beside its coil it lay on the tag of the next one.
-            let moved = self.refresh_notes(Some(&bounds));
+            // Where every note was just drawn, every note has a change next to it: no need to
+            // ask one by one.
+            let all = !crate::geom::plain_changed_boxes()
+                && self
+                    .note_slots
+                    .keys()
+                    .all(|s| touched.binary_search(s).is_ok());
+            let moved = self.refresh_notes((!all).then_some(&bounds[..]));
             // Drawing a symbol again takes its pin names off: place them again, now that the
             // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
             self.place_pin_names((!moved).then_some(&bounds));
@@ -1296,7 +1303,8 @@ impl PageScene {
         let mut ids: Vec<SymbolId> = self.pin_labels.keys().copied().collect();
         ids.sort();
         let mut touched = Vec::new();
-        let changed = changed.map(ChangedBoxes::from);
+        // Sorting 20,000 boxes into cells is not free: only when there is a name to ask.
+        let changed = changed.filter(|_| !ids.is_empty()).map(ChangedBoxes::from);
         for id in ids {
             let key = item_id(AnyId::Symbol(id));
             let Some(item) = self.scene.get(key) else {

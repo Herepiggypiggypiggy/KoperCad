@@ -257,6 +257,21 @@ pub fn arc_points(center: Vec2, radius: f32, start: f32, sweep: f32, tolerance: 
         .collect()
 }
 
+std::thread_local! {
+    static PLAIN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For tests: on this thread, look through the changed boxes one by one, as
+/// a plain list, with no shortcut. The drawing must come out the same.
+#[doc(hidden)]
+pub fn use_plain_changed_boxes(on: bool) {
+    PLAIN.set(on);
+}
+
+pub(crate) fn plain_changed_boxes() -> bool {
+    PLAIN.get()
+}
+
 /// Side of one cell of [`ChangedBoxes`], in mm.
 const CELL: f32 = 16.0;
 /// A box spanning more cells than this is kept aside and looked at by every
@@ -298,7 +313,10 @@ impl ChangedBoxes {
     pub fn touches(&self, area: &Aabb) -> bool {
         let hit = |&i: &u32| self.boxes[i as usize].intersects(area);
         // Cells are cheaper to walk than boxes, and a hit ends the walk.
-        let Some((xs, ys)) = Self::span(area, self.boxes.len() as i64) else {
+        let cells = (!plain_changed_boxes())
+            .then(|| Self::span(area, self.boxes.len() as i64))
+            .flatten();
+        let Some((xs, ys)) = cells else {
             return self.boxes.iter().any(|b| b.intersects(area));
         };
         self.wide.iter().any(hit)
