@@ -47,6 +47,8 @@ wait 120
 click_text "Next"
 wait 4
 note step 6 cable damage reading
+# Steps 5 and 6 describe the chart: it lies whole inside its pane (under the card at 1366 too).
+expect_scene "protection chart inside pane"
 shot 06-cable
 wait 120
 click_text "Next"
@@ -54,8 +56,9 @@ wait 4
 note step 7 thinner cable: wire 19 to 0.75 gives Check
 key Home
 wait 10
-click 100 395
+click 148 405
 wait 6
+shot before-inspector-click
 click_text "Inspector"
 wait 10
 shot 07-wire-picked
@@ -68,9 +71,10 @@ key Enter
 wait 20
 click_text "Protection"
 wait 8
+scroll 1100 640 -400
+wait 6
 expect "Wire 19"
-# -Q2, the other drive, keeps its OK in the list; -Q1 reads Check.
-expect "Check"
+expect_scene "protection verdict Check"
 shot 07-thin-typed
 click_text "Next"
 wait 8
@@ -86,7 +90,10 @@ key Enter
 wait 20
 click_text "Protection"
 wait 8
+scroll 1100 640 -250
+wait 6
 expect "Fails"
+expect_scene "protection verdict Fails"
 move_text "Fails" #2
 shot 08-thinner-typed
 click_text "Next"
@@ -103,8 +110,10 @@ key Enter
 wait 20
 click_text "Protection"
 wait 8
-expect "OK"
-expect_not "Fails"
+scroll 1100 640 -250
+wait 6
+expect_scene "protection verdict OK"
+expect_scene_not "protection verdict Fails"
 shot 09-back-typed
 click_text "Next"
 wait 8

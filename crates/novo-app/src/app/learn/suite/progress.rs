@@ -177,9 +177,31 @@ impl NovoApp {
                         earned.extend(certificate(title, lessons));
                     }
                 }
+                let mut unwritten = catalog.programmes.iter().any(|p| !catalog.level_written(p));
+                // The courses of the add-ons stand in no level; the same rule holds for them.
+                for path in self
+                    .learn
+                    .pack_reports
+                    .iter()
+                    .filter_map(|r| r.course.as_deref())
+                    .filter_map(|id| catalog.paths.iter().find(|p| p.id == id))
+                    .filter(|p| {
+                        !catalog
+                            .programmes
+                            .iter()
+                            .any(|g| g.courses.iter().any(|c| c.path.as_deref() == Some(&p.id)))
+                    })
+                {
+                    if catalog.path_written(path) {
+                        let lessons: Vec<&Entry> = catalog.path_lessons(path, false).collect();
+                        note_redo(path.title(lang), &lessons, false);
+                        earned.extend(certificate(path.title(lang).to_owned(), lessons));
+                    } else {
+                        unwritten = true;
+                    }
+                }
                 // Said also beside certificates: someone who did every lesson there is would
                 // otherwise not know why a course or level has none.
-                let unwritten = catalog.programmes.iter().any(|p| !catalog.level_written(p));
                 if unwritten {
                     ui.weak(self.learn.say("certificate_unwritten"));
                 }

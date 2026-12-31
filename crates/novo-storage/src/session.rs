@@ -273,6 +273,14 @@ impl Session {
         self.file.put_sidecar(key, data)
     }
 
+    /// Takes over what `source` keeps beside its model: the snapshots of
+    /// issued revisions and the sidecar documents (save as from a file that
+    /// is open read-only).
+    pub fn take_kept_from(&mut self, source: &ProjectFile) -> Result<()> {
+        source.copy_snapshots_to(&mut self.file)?;
+        source.copy_sidecars_to(&mut self.file)
+    }
+
     /// The document kept under `key`, if any.
     pub fn sidecar(&self, key: &str) -> Result<Option<String>> {
         self.file.sidecar(key)
@@ -308,6 +316,11 @@ impl Session {
         let _ = old.close();
         self.saved();
         Ok(())
+    }
+
+    /// A consistent copy of the file as last saved, at `path`.
+    pub(crate) fn copy_saved_to(&self, path: &Path) -> Result<()> {
+        self.file.copy_to(path)
     }
 
     /// After a successful save: nothing is pending, and the recovery file

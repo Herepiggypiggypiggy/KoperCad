@@ -877,15 +877,30 @@ pub fn story_hiding(
                 .map(|&m| format!("{} stands, its brake is shut", name(m))),
         );
     }
-    if states.idle.len() > STORY_NAMES {
+    if states.unclear.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} motors stand: drives share a tag, so their run inputs' names do not say which is \
+             meant; label the terminals in each drive's own function and location",
+            states.unclear.len()
+        ));
+    } else {
+        parts.extend(states.unclear.iter().map(|&m| {
+            format!(
+                "{} stands: two drives share a tag, so its run input's name does not say which is \
+                 meant; label the terminal in the drive's own function and location",
+                name(m)
+            )
+        }));
+    }
+    let no_command: Vec<SymbolId> = states.idle.difference(&states.unclear).copied().collect();
+    if no_command.len() > STORY_NAMES {
         parts.push(format!(
             "{} motors stand, their drives have no run command",
-            states.idle.len()
+            no_command.len()
         ));
     } else {
         parts.extend(
-            states
-                .idle
+            no_command
                 .iter()
                 .map(|&m| format!("{} stands, its drive has no run command", name(m))),
         );

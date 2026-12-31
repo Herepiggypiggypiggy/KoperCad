@@ -510,6 +510,8 @@ const DO_IT_TICK: Duration = Duration::from_millis(1500);
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
+    /// The row of add-on courses the home page should scroll to (the arrow asked), 0 for the top.
+    pub(in crate::app) addon_jump: Option<usize>,
     /// Where the lesson card was drawn last: a click on it keeps the floating Navigator open.
     pub(in crate::app) card_rect: egui::Rect,
     /// The step the floating Navigator was last closed for.
@@ -749,6 +751,7 @@ impl LearnState {
             filter: String::new(),
             only_track: None,
             only_path: None,
+            addon_jump: None,
             level: None,
             window_drawn: false,
             show_drafts: false,

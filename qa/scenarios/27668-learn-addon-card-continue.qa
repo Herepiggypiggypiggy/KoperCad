@@ -1,0 +1,22 @@
+@title Learn home: a started add-on course has a filled bar and Continue
+@area Learn
+@sizes 1366x768 1920x1080
+learn_progress qa/fixtures/learn-addon-part.json
+open_starter_example
+wait 20
+click_text Learn
+wait 20
+click_text "Cranes: Not installed yet"
+wait 10
+answer_dialog qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text "Install from file..."
+wait 10
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+key Escape
+wait 10
+expect "Process and pumping: 1 of 3 lessons"
+shot card-started
+check_layout

@@ -1,0 +1,33 @@
+@title My progress: an add-on course done with a skipped step names the lesson to do again
+@area Learn
+@sizes 1366x768 1920x1080
+learn_progress qa/fixtures/learn-addon-skipped.json
+open_starter_example
+wait 20
+click_text Learn
+wait 20
+click_text "Cranes: Not installed yet"
+wait 10
+answer_dialog qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text "Install from file..."
+wait 10
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+key Escape
+wait 10
+expect "Process and pumping: 3 of 3 lessons"
+shot card-finished
+key Escape
+wait 10
+key ctrl+k
+wait 4
+text learning paths
+wait 6
+key Enter
+wait 30
+click_text "My progress"
+wait 20
+expect "do these again yourself"
+shot redo-line

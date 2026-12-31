@@ -368,12 +368,19 @@ pub fn stroke_width(size: f32, pixels_per_point: f32) -> f32 {
 /// colour.
 pub fn paint(painter: &Painter, rect: Rect, icon: &Icon, color: Color32) {
     let size = rect.width().min(rect.height());
+    let width = stroke_width(size, painter.ctx().pixels_per_point());
+    paint_with_stroke(painter, rect, icon, color, width);
+}
+
+/// [`paint`] with a line of `width` points, for a drawing shown so large that the set's own
+/// weight would be heavy.
+pub fn paint_with_stroke(painter: &Painter, rect: Rect, icon: &Icon, color: Color32, width: f32) {
+    let size = rect.width().min(rect.height());
     if size <= 0.0 {
         return;
     }
     let scale = size / GRID;
     let origin = rect.center() - Vec2::splat(size / 2.0);
-    let width = stroke_width(size, painter.ctx().pixels_per_point());
     let stroke = Stroke::new(width, color);
     let at = |p: [f32; 2]| Pos2::new(origin.x + p[0] * scale, origin.y + p[1] * scale);
     for prim in icon.prims(scale) {

@@ -432,6 +432,8 @@ pub struct Settled {
     /// A timer is counting: the state will change by itself as the clock
     /// advances, so the caller should keep stepping.
     pub timing: bool,
+    /// The sources put on pins from outside the drawing: PLC outputs that are on.
+    pub drives: Vec<(Endpoint, PotentialId)>,
     /// Seconds until the last running timer is done; 0 when none runs.
     pub remaining: f64,
     /// Motors whose direction is reversed by crossed cores ([`Faults::phases_swapped`]).
@@ -675,6 +677,7 @@ pub(crate) fn settle_observed(
         solution,
         energized,
         driven,
+        drives,
         timing: remaining > 0.0,
         remaining,
         phases_swapped: faults.phases_swapped.clone(),
