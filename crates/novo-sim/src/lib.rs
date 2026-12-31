@@ -23,6 +23,7 @@ pub mod analog;
 pub mod cog;
 mod coupling;
 mod devices;
+mod drive_relay;
 pub mod explain;
 pub mod fault;
 pub mod feeder;
@@ -234,7 +235,8 @@ fn settle_supplies(
     let mut solution = solve_pass(
         project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
-    for _ in 0..gates.len() + outlets.len() {
+    let mut closed: Vec<(Endpoint, Endpoint)> = Vec::new();
+    for _ in 0..gates.len() * 2 + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
             .filter(|g| {
@@ -246,12 +248,23 @@ fn settle_supplies(
             .map(|g| g.symbol)
             .collect();
         let next_fed = outlets.fed(state, Some(&solution));
-        if next == active && next_fed == fed {
+        let next_closed = drive_relay::closed(project, netlist, state, &next);
+        if next == active && next_fed == fed && next_closed == closed {
             break;
         }
-        (active, fed) = (next, next_fed);
+        (active, fed, closed) = (next, next_fed, next_closed);
+        let mut with_relays = defects.clone();
+        with_relays.links.extend(closed.iter().copied());
         solution = solve_pass(
-            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
+            project,
+            netlist,
+            state,
+            drives,
+            &with_relays,
+            gates,
+            &active,
+            outlets,
+            &fed,
         );
     }
     (solution, fed)

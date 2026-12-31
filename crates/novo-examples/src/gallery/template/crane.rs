@@ -485,9 +485,9 @@ fn connect_supply(
         sheet.earth(&mains, "", "terminal_pe", "1")?;
         match drive {
             Drive::Frequency => {
-                // The brake contactor's supply, the converter's ready contact and the two coils.
-                sheet.bring_down_from(BEHIND[0], "", "main_2p", "1", 20.0)?;
-                sheet.bring_down(BEHIND[1], "", "main_2p", "3")?;
+                // The brake breaker's supply, the converter's ready contact and the two coils.
+                sheet.bring_down_from(BEHIND[0], "", "protection/mcb_2p", "1", 20.0)?;
+                sheet.bring_down(BEHIND[1], "", "protection/mcb_2p", "3")?;
                 sheet.bring_down(RELEASED, "", "device_pin", "RA")?;
                 let project = sheet.kit.tx().project();
                 let coils: Vec<(String, Vec<String>)> = project
