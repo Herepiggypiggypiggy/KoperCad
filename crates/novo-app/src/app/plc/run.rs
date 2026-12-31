@@ -135,6 +135,17 @@ END_SFC;
 /// window's Mixing line button; the same file the example gate runs against the drawing.
 const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/program.st");
 
+impl PlcRun {
+    /// Puts `new` in the editor and keeps what was there, so it can be brought back.
+    fn replace_text(&mut self, new: String) {
+        if self.text != new && !self.text.trim().is_empty() {
+            self.previous = Some(std::mem::replace(&mut self.text, new));
+        } else {
+            self.text = new;
+        }
+    }
+}
+
 /// What the program window remembers.
 #[derive(Default)]
 pub(crate) struct PlcRun {
@@ -142,6 +153,9 @@ pub(crate) struct PlcRun {
     /// The control a lesson step that just opened points at: scrolled into view once.
     pub(in crate::app) reveal: Option<String>,
     text: String,
+    /// The text before the last replacement (an example, From drawing, Open, a block): Undo
+    /// replace brings it back.
+    previous: Option<String>,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
     error: Option<String>,
@@ -407,7 +421,7 @@ impl NovoApp {
         match std::fs::read_to_string(&path) {
             Ok(text) => {
                 let plc = &mut self.wb.live.plc;
-                plc.text = text;
+                plc.replace_text(text);
                 plc.path = Some(path);
                 plc.error = None;
             }
@@ -440,7 +454,7 @@ impl NovoApp {
                     return;
                 };
                 let plc = &mut self.wb.live.plc;
-                plc.text = source;
+                plc.replace_text(source);
                 plc.path = None;
                 plc.error = None;
                 plc.bench.clear_results();
@@ -559,21 +573,21 @@ impl NovoApp {
                         .on_hover_text("A motor with a seal-in and a timer");
                     spots.push(("plc.example", example.rect, "Example", example.clicked()));
                     if example.clicked() {
-                        plc.text = EXAMPLE.to_owned();
+                        plc.replace_text(EXAMPLE.to_owned());
                     }
                     let sequence = ui
                         .button("Sequence")
                         .on_hover_text("A sequence written as a chart: steps, transitions, actions");
                     spots.push(("plc.sequence", sequence.rect, "Sequence", sequence.clicked()));
                     if sequence.clicked() {
-                        plc.text = EXAMPLE_SEQUENCE.to_owned();
+                        plc.replace_text(EXAMPLE_SEQUENCE.to_owned());
                     }
                     if ui
                         .button("Language")
                         .on_hover_text("A tank filler using enumerations, structures, VAR_IN_OUT, STRING and an IL loop")
                         .clicked()
                     {
-                        plc.text = EXAMPLE_LANGUAGE.to_owned();
+                        plc.replace_text(EXAMPLE_LANGUAGE.to_owned());
                     }
                     if ui
                         .button("From drawing")
@@ -582,12 +596,22 @@ impl NovoApp {
                     {
                         action = Some(PlcAction::FromDrawing);
                     }
+                    if plc.previous.is_some()
+                        && ui
+                            .button("Undo replace")
+                            .on_hover_text("Brings back the text that was in the box before the last example, From drawing, Open or block")
+                            .clicked()
+                        && let Some(old) = plc.previous.take()
+                    {
+                        plc.text = old;
+                        plc.error = None;
+                    }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
                     spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
                     if mixing.clicked() {
-                        plc.text = MIXING_LINE.to_owned();
+                        plc.replace_text(MIXING_LINE.to_owned());
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(
@@ -747,7 +771,7 @@ impl NovoApp {
                         .map(|l| l.bench.runtime()),
                 );
                 if let Some(t) = super::blocklib_ui::section(ui, &plc.text) {
-                    plc.text = t;
+                    plc.replace_text(t);
                     plc.error = None;
                 }
                 if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
@@ -828,7 +852,7 @@ impl NovoApp {
                 let plc = &mut self.wb.live.plc;
                 match result {
                     Ok(text) => {
-                        plc.text = text;
+                        plc.replace_text(text);
                         plc.path = None;
                         plc.error = None;
                     }
@@ -1379,6 +1403,16 @@ mod tests {
             e.contains("line 2") && e.contains("`b` is not declared"),
             "{e}"
         );
+    }
+
+    #[test]
+    fn replacing_the_text_keeps_the_old_text_to_bring_back() {
+        let mut plc = PlcRun::default();
+        plc.replace_text("first".into());
+        assert!(plc.previous.is_none(), "an empty box has nothing to keep");
+        plc.replace_text("second".into());
+        assert_eq!(plc.previous.as_deref(), Some("first"));
+        assert_eq!(plc.text, "second");
     }
 
     #[test]
