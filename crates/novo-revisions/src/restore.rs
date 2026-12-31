@@ -16,6 +16,99 @@ pub enum RestoreScope {
     /// parts the restored drawing needs and that were deleted since come
     /// back; ones that still exist stay as they are now.
     Pages(Vec<PageId>),
+    /// These records only, each as it was: see [`take_back`].
+    Objects(Vec<AnyId>),
+}
+
+/// Takes back one change of a comparison: `id` returns to its state in
+/// `snapshot`, everything else stays as it is now. An added object goes
+/// (with what cannot exist without it), a removed one comes back (with what
+/// it refers to). A device brings or takes its symbols. Unlike a restore it
+/// does not touch a locked page. One undo step.
+pub fn take_back(
+    doc: &mut Document,
+    snapshot: &Project,
+    id: AnyId,
+) -> Result<Restored, RestoreError> {
+    // A removed page comes back with what was drawn on it, not as a blank sheet.
+    if let AnyId::Page(page) = id
+        && doc.project().page(page).is_none()
+        && snapshot.page(page).is_some()
+    {
+        let ids = gone_from_page(doc.project(), snapshot, page);
+        // Only new objects go in, so the lock the page was issued with is no bar.
+        return restore_with(
+            doc,
+            snapshot,
+            &RestoreScope::Objects(ids),
+            true,
+            "Take back a change",
+        );
+    }
+    let mut ids = vec![id];
+    if let AnyId::Device(device) = id {
+        let now = doc.project();
+        // Only when the whole device came or went; a changed device keeps
+        // its symbols as they are.
+        if now.device(device).is_some() != snapshot.device(device).is_some() {
+            ids.extend(
+                now.symbols_of_device(device)
+                    .iter()
+                    .map(|s| AnyId::from(s.id)),
+            );
+            // A symbol of the kept state that still exists was moved or given to another
+            // device since: it stays where it is now.
+            ids.extend(
+                snapshot
+                    .symbols_of_device(device)
+                    .iter()
+                    .map(|s| AnyId::from(s.id))
+                    .filter(|id| !now.contains(*id)),
+            );
+        }
+    }
+    restore(doc, snapshot, &RestoreScope::Objects(ids))
+}
+
+/// The removed page and everything drawn on it that no longer exists anywhere. What was
+/// moved to another page stays there, and what cannot be drawn without it stays out.
+fn gone_from_page(now: &Project, snapshot: &Project, page: PageId) -> Vec<AnyId> {
+    let mut ids: BTreeSet<AnyId> = snapshot
+        .records()
+        .filter(|r| {
+            let on = match r {
+                Record::BlockInstance(b) => Some(b.page),
+                other => other.page(),
+            };
+            on == Some(page) && !now.contains(r.id())
+        })
+        .map(|r| r.id())
+        .collect();
+    loop {
+        let stuck: Vec<AnyId> = ids
+            .iter()
+            .filter(|id| **id != AnyId::from(page))
+            .filter(|id| {
+                snapshot.record(**id).is_some_and(|r| {
+                    r.refs().into_iter().any(|to| {
+                        let moved = now
+                            .record(to)
+                            .and_then(|r| r.page())
+                            .is_some_and(|p| p != page);
+                        let dropped = !ids.contains(&to)
+                            && !now.contains(to)
+                            && snapshot.record(to).and_then(|r| r.page()) == Some(page);
+                        moved || dropped
+                    })
+                })
+            })
+            .copied()
+            .collect();
+        if stuck.is_empty() {
+            return ids.into_iter().collect();
+        }
+        ids.retain(|id| !stuck.contains(id));
+    }
 }
 
 /// What a restore did.
@@ -65,6 +158,22 @@ pub fn restore(
     snapshot: &Project,
     scope: &RestoreScope,
 ) -> Result<Restored, RestoreError> {
+    let one = matches!(scope, RestoreScope::Objects(_));
+    let label = if one {
+        "Take back a change"
+    } else {
+        "Restore revision"
+    };
+    restore_with(doc, snapshot, scope, !one, label)
+}
+
+fn restore_with(
+    doc: &mut Document,
+    snapshot: &Project,
+    scope: &RestoreScope,
+    into_locked: bool,
+    label: &str,
+) -> Result<Restored, RestoreError> {
     let current = doc.project();
     let in_scope = |record: &Record| -> bool {
         if matches!(record, Record::Revision(_)) {
@@ -72,6 +181,7 @@ pub fn restore(
         }
         match scope {
             RestoreScope::Project => true,
+            RestoreScope::Objects(ids) => ids.contains(&record.id()),
             RestoreScope::Pages(pages) => {
                 let page = match record {
                     Record::BlockInstance(b) => Some(b.page),
@@ -85,6 +195,16 @@ pub fn restore(
     let mut steps: Vec<Step> = Vec::new();
     let mut planned: BTreeSet<AnyId> = BTreeSet::new();
     for record in snapshot.records().filter(|r| in_scope(r)) {
+        // Taking one change back leaves a page locked or frozen as it is now: the
+        // comparison does not show those two, so the person did not ask for them.
+        let record = match (scope, current.record(record.id()), record) {
+            (RestoreScope::Objects(_), Some(Record::Page(now)), Record::Page(mut then)) => {
+                then.locked = now.locked;
+                then.frozen = now.frozen;
+                Record::Page(then)
+            }
+            (_, _, record) => record,
+        };
         match current.record(record.id()) {
             None => steps.push(Step::Insert(record)),
             Some(now) if now != record => steps.push(Step::Replace(record)),
@@ -123,8 +243,10 @@ pub fn restore(
     let snapshot_info = snapshot.info().clone();
 
     let mut counts = (0, 0, 0);
-    let ((), changes) = doc.transact("Restore revision", |tx| {
-        tx.allow_locked_pages();
+    let ((), changes) = doc.transact(label, |tx| {
+        if into_locked {
+            tx.allow_locked_pages();
+        }
         counts = apply(tx, steps, removes)?;
         if info {
             tx.set_info(|i| *i = snapshot_info)?;

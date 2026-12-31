@@ -278,6 +278,10 @@ pub struct Step {
     /// open it, and left open it takes the height the lesson card needs.
     #[serde(default)]
     pub close_drawer: bool,
+    /// The goal is how things stand, not a change the person must make: a check with a `not`
+    /// counts even when it already holds as the step opens (an output that is to be off).
+    #[serde(default)]
+    pub state_goal: bool,
     /// Devices pushed off the grid when the step opens, so the tidy and snap tools have
     /// something to do (the learner sees what they repair). Applied once per lesson run.
     #[serde(default)]

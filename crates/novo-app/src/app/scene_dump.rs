@@ -403,18 +403,12 @@ impl NovoApp {
         });
         // Each wire on the page that runs from pin to pin, with its drawn route, for `click_wire`.
         let page_wires: Vec<Value> = page.map_or_else(Vec::new, |id| {
-            let pin = |e: &novo_core::Endpoint| match e {
-                novo_core::Endpoint::Pin { symbol, pin } => {
-                    p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
-                }
-                _ => None,
-            };
             p.wires()
                 .filter(|w| w.page == id)
                 .filter_map(|w| {
                     let points = novo_editor::geometry::wire_points(p, w.id)?;
                     Some(json!({
-                        "pins": [pin(&w.from)?, pin(&w.to)?],
+                        "pins": [wire_end_name(p, &w.from)?, wire_end_name(p, &w.to)?],
                         "points_mm": points.iter().map(|q| [q.x, q.y]).collect::<Vec<_>>(),
                     }))
                 })
@@ -720,6 +714,18 @@ impl NovoApp {
             // For `expect_scene`: where the docked Parts import line lies in its pane.
             dump["parts_status"] = serde_json::Value::String(v);
         }
+        if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("protection_chart_place")))
+        {
+            // For `expect_scene`: whether the Protection chart lies whole inside its pane.
+            dump["protection_chart"] = serde_json::Value::String(v);
+        }
+        if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("protection_verdict")))
+        {
+            // For `expect_scene`: the worst verdict word of the devices the Protection chart draws.
+            dump["protection_verdict"] = serde_json::Value::String(v);
+        }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
         }
@@ -836,4 +842,44 @@ fn body_centre(app: &NovoApp, key: &str) -> Option<[f64; 2]> {
         })
         .max_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, c)| c)
+}
+
+/// The name `click_wire` knows a wire's end by: `-K1:1` for a device pin,
+/// `feed:+24V` for a potential arrow, which has no tag. Junction ends have none.
+fn wire_end_name(p: &novo_core::Project, end: &novo_core::Endpoint) -> Option<String> {
+    let novo_core::Endpoint::Pin { symbol, pin } = end else {
+        return None;
+    };
+    match &p.symbol(*symbol)?.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => {
+            Some(format!("feed:{}", p.potential(*potential)?.name))
+        }
+        _ => p.pin_designation(novo_core::PinRef::new(*symbol, *pin)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wire_end_name;
+    use novo_core::{Endpoint, SymbolRole};
+
+    #[test]
+    fn a_wire_that_ends_on_a_potential_arrow_can_be_named() {
+        let mut doc = crate::backend::new_document("Example").unwrap();
+        crate::app::example::build_example(&mut doc).unwrap();
+        let p = doc.project();
+        let mut arrow_ends = 0;
+        for end in p.wires().flat_map(|w| [w.from, w.to]) {
+            let Endpoint::Pin { symbol, .. } = end else {
+                continue;
+            };
+            let SymbolRole::PotentialFeed { potential } = &p.symbol(symbol).unwrap().role else {
+                continue;
+            };
+            let name = &p.potential(*potential).unwrap().name;
+            assert_eq!(wire_end_name(p, &end), Some(format!("feed:{name}")));
+            arrow_ends += 1;
+        }
+        assert!(arrow_ends > 0, "the example has wires on potential arrows");
+    }
 }

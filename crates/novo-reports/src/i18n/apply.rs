@@ -11,6 +11,8 @@ use super::translator::Translator;
 /// and counted as missing.
 pub const FIXED_SECTION_TITLES: &[&str] = &[
     "My reports",
+    "CPU and interface modules",
+    "Channel symbols without a PLC card (no address yet)",
     "Title page",
     "Revisions",
     "Structure overview",
@@ -60,6 +62,7 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)",
     "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
+    "PLC station {station}",
 ];
 
 fn matches_pattern(pattern: &str, text: &str) -> bool {
@@ -80,6 +83,7 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
+    "NFPA-style (not verified)",
     "PL below a",
     "below SIL 1",
     "SIL below SIL 1",
@@ -104,6 +108,8 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Minor",
     "Major",
     "Blocking",
+    "safety",
+    "slot shared",
     "Open",
     "Fixed",
     "Verified",

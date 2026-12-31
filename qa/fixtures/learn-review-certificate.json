@@ -1,0 +1,396 @@
+{
+ "format": 1,
+ "lessons": {
+  "cooling-selection": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-cabinet",
+    "heat-on",
+    "proposal",
+    "add",
+    "after",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-standard": {
+   "version": 1,
+   "done": [
+    "intro",
+    "open",
+    "tick",
+    "pill",
+    "read",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-xref": {
+   "version": 1,
+   "done": [
+    "intro",
+    "to-control",
+    "select-coil",
+    "read-table",
+    "read-note",
+    "hide",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-command": {
+   "version": 1,
+   "done": [
+    "intro",
+    "open",
+    "find-device",
+    "run-command",
+    "use-key",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-pages": {
+   "version": 1,
+   "done": [
+    "intro",
+    "switch",
+    "previous",
+    "open-list",
+    "read-tree",
+    "new-page",
+    "rename-page",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-reading": {
+   "version": 1,
+   "done": [
+    "intro",
+    "select-k1",
+    "to-coil",
+    "back",
+    "all-places",
+    "problems",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-tags": {
+   "version": 1,
+   "done": [
+    "intro",
+    "select-k1",
+    "select-m1",
+    "select-again",
+    "rename",
+    "follow",
+    "undo",
+    "letters",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-checks": {
+   "version": 2,
+   "done": [
+    "see-pill",
+    "open-list",
+    "read-list",
+    "jump",
+    "warning",
+    "waive",
+    "kept",
+    "restore",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-pdf": {
+   "version": 1,
+   "done": [
+    "why",
+    "preview",
+    "revision",
+    "export",
+    "read-message",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-handover": {
+   "version": 1,
+   "done": [
+    "why",
+    "start",
+    "choose",
+    "folder",
+    "contents-first",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-bom": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-bom",
+    "read-row",
+    "no-part",
+    "same-note",
+    "export",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-generated-pages": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-reports",
+    "open-toc",
+    "read-toc",
+    "open-devices",
+    "open-wires",
+    "add-page",
+    "toc-again",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-parts": {
+   "version": 1,
+   "done": [
+    "intro",
+    "name-breaker",
+    "drop-breaker",
+    "name-button",
+    "name-coil",
+    "open-panel",
+    "hold-wheel",
+    "spare-button",
+    "undo-spare",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-supply": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-breaker",
+    "place-contactor",
+    "place-motor",
+    "feed-by-name",
+    "row",
+    "earth",
+    "where-it-goes",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-wires": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-breaker",
+    "place-button",
+    "place-second-button",
+    "place-coil",
+    "pin-drag",
+    "corners-tool",
+    "corners-wire",
+    "switch-mode",
+    "lines-wire",
+    "compare"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-timers": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "to-control",
+    "guess-first",
+    "start",
+    "wait-belts",
+    "guess-stop",
+    "stop",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-poke": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "why-dead",
+    "start",
+    "why-lit",
+    "f3-off",
+    "reset",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-predict": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "start",
+    "guess-drop",
+    "see-drop",
+    "guess-return",
+    "see-return",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-live": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "at-rest",
+    "to-control",
+    "press-start",
+    "let-go",
+    "press-stop",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-motor-run": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "start",
+    "read-status",
+    "guess",
+    "q1-off",
+    "read-after",
+    "q1-on",
+    "restart",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-copy": {
+   "version": 1,
+   "done": [
+    "place-coil",
+    "place-contact",
+    "place-button",
+    "select-coil",
+    "copy",
+    "second-contact",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-overload": {
+   "version": 1,
+   "done": [
+    "live-on",
+    "run",
+    "heat",
+    "restart",
+    "find",
+    "reset",
+    "verify",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-control": {
+   "version": 1,
+   "done": [
+    "place-breaker",
+    "place-stop",
+    "place-start",
+    "place-coil",
+    "supply-n",
+    "hold-contact",
+    "hold-top",
+    "hold-bottom",
+    "supply",
+    "live",
+    "prove",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-strip": {
+   "version": 1,
+   "done": [
+    "find-strip",
+    "open-drawer",
+    "read",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-cable": {
+   "version": 1,
+   "done": [
+    "see-cable",
+    "open-drawer",
+    "read",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "lead-capstone": {
+   "version": 2,
+   "done": [
+    "brief",
+    "main",
+    "supply",
+    "control",
+    "coil",
+    "hold",
+    "checks",
+    "run",
+    "stop",
+    "issue",
+    "pdf",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "lead-selfcheck": {
+   "version": 2,
+   "done": [
+    "brief",
+    "live",
+    "report",
+    "first",
+    "second",
+    "prove",
+    "checks",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  }
+ },
+ "missed": [
+  {
+   "lesson": "predict-the-starter",
+   "step": "guess-hold",
+   "due": "2020-01-01"
+  }
+ ],
+ "certificate_name": "Test Learner",
+ "programmes": {
+  "lead": "2026-12-20"
+ }
+}

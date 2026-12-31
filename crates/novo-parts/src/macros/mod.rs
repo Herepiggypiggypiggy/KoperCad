@@ -43,7 +43,9 @@ pub use extras::{
     thumbnail,
 };
 pub use params::{ParamDraft, ParamKind, param_drafts, validate_parameters};
-pub use starter::{STARTER_FOLDER, estop_relay_lesson_drawing, starter_macros};
+pub use starter::{
+    STARTER_FOLDER, estop_relay_lesson_drawing, heater_thermostat_closing_when_hot, starter_macros,
+};
 
 /// The `format` value of a macro file.
 pub const MACRO_FORMAT: &str = "kopercad-macro";
