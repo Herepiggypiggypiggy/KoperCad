@@ -1,0 +1,432 @@
+{
+ "format": 1,
+ "lessons": {
+  "cooling-selection": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-cabinet",
+    "heat-on",
+    "proposal",
+    "add",
+    "after",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-standard": {
+   "version": 1,
+   "done": [
+    "intro",
+    "tick",
+    "pill",
+    "read",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "open"
+   ],
+   "unskipped": false
+  },
+  "first-xref": {
+   "version": 1,
+   "done": [
+    "intro",
+    "select-coil",
+    "read-table",
+    "read-note",
+    "hide",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "to-control"
+   ],
+   "unskipped": false
+  },
+  "first-command": {
+   "version": 1,
+   "done": [
+    "intro",
+    "find-device",
+    "run-command",
+    "use-key",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "open"
+   ],
+   "unskipped": false
+  },
+  "first-pages": {
+   "version": 1,
+   "done": [
+    "intro",
+    "previous",
+    "open-list",
+    "read-tree",
+    "new-page",
+    "rename-page",
+    "undo",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "switch"
+   ],
+   "unskipped": false
+  },
+  "first-reading": {
+   "version": 1,
+   "done": [
+    "intro",
+    "to-coil",
+    "back",
+    "all-places",
+    "problems",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "select-k1"
+   ],
+   "unskipped": false
+  },
+  "first-tags": {
+   "version": 1,
+   "done": [
+    "intro",
+    "select-m1",
+    "select-again",
+    "rename",
+    "follow",
+    "undo",
+    "letters",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "select-k1"
+   ],
+   "unskipped": false
+  },
+  "first-checks": {
+   "version": 2,
+   "done": [
+    "see-pill",
+    "open-list",
+    "read-list",
+    "jump",
+    "warning",
+    "waive",
+    "kept",
+    "restore",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-pdf": {
+   "version": 1,
+   "done": [
+    "why",
+    "preview",
+    "revision",
+    "export",
+    "read-message",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-handover": {
+   "version": 1,
+   "done": [
+    "why",
+    "start",
+    "choose",
+    "folder",
+    "contents-first",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-bom": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-bom",
+    "read-row",
+    "no-part",
+    "same-note",
+    "export",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-generated-pages": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-reports",
+    "open-toc",
+    "read-toc",
+    "open-devices",
+    "open-wires",
+    "add-page",
+    "toc-again",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-parts": {
+   "version": 1,
+   "done": [
+    "intro",
+    "drop-breaker",
+    "name-button",
+    "name-coil",
+    "open-panel",
+    "hold-wheel",
+    "spare-button",
+    "undo-spare",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "name-breaker"
+   ],
+   "unskipped": false
+  },
+  "first-supply": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-contactor",
+    "place-motor",
+    "feed-by-name",
+    "row",
+    "earth",
+    "where-it-goes",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "place-breaker"
+   ],
+   "unskipped": false
+  },
+  "first-wires": {
+   "version": 1,
+   "done": [
+    "intro",
+    "place-button",
+    "place-second-button",
+    "place-coil",
+    "pin-drag",
+    "corners-tool",
+    "corners-wire",
+    "switch-mode",
+    "lines-wire",
+    "compare"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "place-breaker"
+   ],
+   "unskipped": false
+  },
+  "first-timers": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "to-control",
+    "guess-first",
+    "start",
+    "wait-belts",
+    "guess-stop",
+    "stop",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-poke": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "why-dead",
+    "start",
+    "why-lit",
+    "f3-off",
+    "reset",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-predict": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "start",
+    "guess-drop",
+    "see-drop",
+    "guess-return",
+    "see-return",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-live": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "at-rest",
+    "to-control",
+    "press-start",
+    "let-go",
+    "press-stop",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-motor-run": {
+   "version": 1,
+   "done": [
+    "intro",
+    "live-on",
+    "start",
+    "read-status",
+    "guess",
+    "q1-off",
+    "read-after",
+    "q1-on",
+    "restart",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-copy": {
+   "version": 1,
+   "done": [
+    "place-coil",
+    "place-button",
+    "select-coil",
+    "copy",
+    "second-contact",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "place-contact"
+   ],
+   "unskipped": false
+  },
+  "first-overload": {
+   "version": 1,
+   "done": [
+    "live-on",
+    "heat",
+    "restart",
+    "find",
+    "reset",
+    "verify",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "run"
+   ],
+   "unskipped": false
+  },
+  "first-control": {
+   "version": 1,
+   "done": [
+    "place-breaker",
+    "place-start",
+    "place-coil",
+    "supply-n",
+    "hold-contact",
+    "hold-top",
+    "hold-bottom",
+    "supply",
+    "live",
+    "prove",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "skipped": [
+    "place-stop"
+   ],
+   "unskipped": false
+  },
+  "first-strip": {
+   "version": 1,
+   "done": [
+    "find-strip",
+    "open-drawer",
+    "read",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "first-cable": {
+   "version": 1,
+   "done": [
+    "see-cable",
+    "open-drawer",
+    "read",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "lead-capstone": {
+   "version": 2,
+   "done": [
+    "brief",
+    "main",
+    "supply",
+    "control",
+    "coil",
+    "hold",
+    "checks",
+    "run",
+    "stop",
+    "issue",
+    "pdf",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  },
+  "lead-selfcheck": {
+   "version": 2,
+   "done": [
+    "brief",
+    "live",
+    "report",
+    "first",
+    "second",
+    "prove",
+    "checks",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  }
+ },
+ "missed": [
+  {
+   "lesson": "predict-the-starter",
+   "step": "guess-hold",
+   "due": "2020-01-01"
+  }
+ ],
+ "certificate_name": "Test Learner",
+ "programmes": {
+  "lead": "2026-12-20"
+ }
+}
