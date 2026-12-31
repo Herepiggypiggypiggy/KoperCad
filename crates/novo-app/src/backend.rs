@@ -413,10 +413,6 @@ impl StorageBackend {
         }
     }
 
-    /// Writes and closes the open project's file. If the write fails,
-    /// nothing is closed: the project stays open and bound to its file (with
-    /// its work also put in the recovery file) and the error is returned, so
-    /// the caller must not go on to replace or drop the project.
     /// The sidecar of the open file, or of the read-only one.
     fn sidecar_json(&self, key: &str) -> Option<String> {
         match &self.read_only_kept {
@@ -437,6 +433,10 @@ impl StorageBackend {
         Ok(())
     }
 
+    /// Writes and closes the open project's file. If the write fails,
+    /// nothing is closed: the project stays open and bound to its file (with
+    /// its work also put in the recovery file) and the error is returned, so
+    /// the caller must not go on to replace or drop the project.
     fn close_session(&mut self) -> Result<(), BackendError> {
         // Undecided recovered work stays on disk (the session keeps its
         // recovery file), so an untitled project's file must stay with it
@@ -1619,6 +1619,7 @@ pub(crate) mod tests {
             .unwrap();
         backend.set_review_notes_json("notes");
         backend.set_commissioning_json("checks");
+        assert!(backend.set_heat_summary_json("heat"));
         backend.save(&path).unwrap();
         let revision = backend.document().unwrap().project();
         let revision = revision.latest_revision().unwrap().id;
@@ -1636,6 +1637,7 @@ pub(crate) mod tests {
         assert!(reopened.revision_snapshot(revision).is_some());
         assert_eq!(reopened.review_notes_json().as_deref(), Some("notes"));
         assert_eq!(reopened.commissioning_json().as_deref(), Some("checks"));
+        assert_eq!(reopened.heat_summary_json().as_deref(), Some("heat"));
     }
 
     #[test]
