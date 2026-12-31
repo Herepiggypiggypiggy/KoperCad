@@ -356,24 +356,28 @@ fn a_short_to_a_lost_potential_leaves_the_point_dead() {
     );
 }
 
-/// Nor does a clamp count a fault current into a potential that is gone: only what the live pin
-/// backfeeds into the loads on that conductor remains.
+/// The other way round, a live pin shorted to a lost potential feeds that conductor: what hangs
+/// on it is live.
 #[test]
-fn a_short_to_a_lost_potential_adds_no_fault_current() {
-    let read = |short: bool| {
-        let mut b = Bench::new();
-        b.press("-S1", true);
-        b.defects.inject(Defect::PhaseLost {
-            potential: "L1".into(),
-        });
-        if short {
-            b.defects.inject(Defect::ShortTo {
-                at: "-M1:V1".into(),
-                potential: "L1".into(),
-            });
-        }
-        b.read(Quantity::Current, "-M1:V1", None).magnitude()
-    };
-    let added = read(true) - read(false);
-    assert!(added < 2.0, "{added} A");
+fn a_live_pin_shorted_to_a_lost_potential_feeds_the_conductor() {
+    let mut b = Bench::new();
+    b.press("-S1", true);
+    b.defects.inject(Defect::PhaseLost {
+        potential: "L".into(),
+    });
+    let coil = b.pin("-K1:A1");
+    assert!(
+        matches!(b.live(coil), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(coil)
+    );
+    b.defects.inject(Defect::ShortTo {
+        at: "-K1:3".into(),
+        potential: "L".into(),
+    });
+    assert!(
+        !matches!(b.live(coil), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(coil)
+    );
 }

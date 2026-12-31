@@ -568,7 +568,7 @@ fn solve_pass(
                 .collect()
         })
         .collect();
-    let defines: Vec<bool> = netlist
+    let mut defines: Vec<bool> = netlist
         .nets()
         .iter()
         .zip(&live)
@@ -580,6 +580,26 @@ fn solve_pass(
                     .any(|&p| outlets.takes(net.id.0 as usize, p))
         })
         .collect();
+    // A live pin shorted to a lost potential feeds that conductor: the two are joined, and the
+    // conductor no longer holds its own potential.
+    for &(pin, potential) in &defects.leaks {
+        let Some(pin_net) = netlist.net_of(pin).map(|n| n.0 as usize) else {
+            continue;
+        };
+        if !defects.lost.contains(&potential) {
+            continue;
+        }
+        for (i, net) in netlist.nets().iter().enumerate() {
+            if i != pin_net
+                && net.defined.contains(&potential)
+                && live[i].iter().all(|p| defects.lost.contains(p))
+            {
+                defines[i] = false;
+                edges[pin_net].push(i);
+                edges[i].push(pin_net);
+            }
+        }
+    }
     let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
     for (i, defined) in live.iter().enumerate() {
         found[i].extend(
