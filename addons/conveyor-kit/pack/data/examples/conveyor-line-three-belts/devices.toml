@@ -34,6 +34,17 @@ rated_current_a = 6.0
 breaking_capacity_ka = 10.0
 
 [[article]]
+id = "PHOTO-RET-24VDC"
+description = "Photoelectric sensor, retro-reflective, 24 V DC, normally open output (planning article)"
+size = [20.0, 32.0, 12.0]
+loss_w = 0.1
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
 id = "ESTOP-22MM-2NC"
 description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
 size = [40.0, 60.0, 60.0]
@@ -213,7 +224,7 @@ power_kw = 0.37
 [[device]]
 tag = "=CNV+FLD-B1"
 description = "Infeed full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K51"
@@ -223,7 +234,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B2"
 description = "Transfer full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K52"
@@ -233,7 +244,7 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+FLD-B3"
 description = "Discharge full"
-catalog = ["Generic", "GEN-PHOTO-RET-NO"]
+article = "PHOTO-RET-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K53"

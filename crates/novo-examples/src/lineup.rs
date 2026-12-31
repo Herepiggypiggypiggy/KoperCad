@@ -145,19 +145,27 @@ impl Default for CabinetIntent {
     }
 }
 
-/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
-fn control_breaker(supply_ka: f64) -> String {
-    let ka = breaking_class_ka(supply_ka);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
-}
+/// The breaking capacity of the generic control supply breaker, kA. It belongs to the part, so
+/// it does not follow the supply.
+const CONTROL_BREAKER_KA: f64 = 10.0;
 
-/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
-/// the next usual class, 10 kA at the least.
-fn breaking_class_ka(supply_ka: f64) -> f64 {
-    [10.0, 15.0, 25.0, 36.0, 50.0]
-        .into_iter()
-        .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0)
+/// The control supply breaker's article number and description. On a supply above what the
+/// generic breaker breaks, a different article is drawn that states no rating: the check then
+/// says it is not known, until a real breaker is chosen (PW-B-041).
+fn control_breaker(supply_ka: f64) -> (&'static str, String) {
+    if supply_ka <= CONTROL_BREAKER_KA {
+        let ka = CONTROL_BREAKER_KA;
+        (
+            "MCB-2P-C6",
+            format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA"),
+        )
+    } else {
+        (
+            "MCB-2P-C6-HBC",
+            "Miniature circuit breaker 2 pole, C 6 A, high breaking capacity type to be chosen"
+                .to_owned(),
+        )
+    }
 }
 
 /// A whole one-enclosure lineup.
@@ -1954,8 +1962,8 @@ impl Lineup {
                 ],
             );
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -2003,8 +2011,8 @@ impl Lineup {
                 );
             }
             s.article(
-                "MCB-2P-C6",
-                &control_breaker(self.short_circuit_ka),
+                control_breaker(self.short_circuit_ka).0,
+                &control_breaker(self.short_circuit_ka).1,
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -2059,7 +2067,7 @@ impl Lineup {
         s.device(
             s.tag("Q10"),
             "Control supply breaker".into(),
-            Part::Article("MCB-2P-C6".into()),
+            Part::Article(control_breaker(self.short_circuit_ka).0.into()),
         );
         s.device(
             s.tag("G1"),
