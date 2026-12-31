@@ -729,6 +729,27 @@ mod tests {
         assert_eq!(get(&sim, "Bad cases"), "0");
     }
 
+    /// Start held while Stop is pressed and let go again does not start the belt: a start is one press.
+    #[test]
+    fn a_held_start_does_not_restart_the_line_when_stop_is_let_go() {
+        let mut sim = CoSim::new(DemoKind::PackLine).unwrap();
+        sim.advance(0.3);
+        press_button(&mut sim, "%IX1.0");
+        sim.advance(1.0);
+        assert!(sim.outputs().bool_at("%QX0.0"), "the belt runs after Start");
+        sim.set_operator("%IX1.0", true);
+        sim.advance(0.5);
+        sim.set_operator("%IX1.1", false);
+        sim.advance(1.0);
+        assert!(!sim.outputs().bool_at("%QX0.0"), "Stop stops the belt");
+        sim.set_operator("%IX1.1", true);
+        sim.advance(2.0);
+        assert!(
+            !sim.outputs().bool_at("%QX0.0"),
+            "the belt must stay off while Start is only held"
+        );
+    }
+
     #[test]
     fn three_cases_fed_together_all_come_out_good() {
         let mut sim = CoSim::new(DemoKind::PackLine).unwrap();

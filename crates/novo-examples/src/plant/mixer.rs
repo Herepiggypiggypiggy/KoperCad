@@ -649,7 +649,11 @@ impl Demo for Mixer {
             Some(signal_label(
                 "Y3 drain",
                 "%QX0.4",
-                on_off(self.vd.open > 0.5),
+                &format!(
+                    "{} ({:.0} % open)",
+                    on_off(outputs.bool_at("%QX0.4")),
+                    self.vd.open * 100.0
+                ),
             )),
         );
         b.bx(

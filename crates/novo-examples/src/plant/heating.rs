@@ -20,8 +20,8 @@ use super::scene::{Builder, colour, lit, on_off, signal_label};
 const HEATING_ST: &str = "\
 (* Heating plant with weather compensation. The flow temperature follows the heating curve
    t_set = 20 + 1.32 * (20 - outdoor). A PI controller moves the mixing valve (0..1 as %QW64), the
-   burner keeps the boiler 10 K above the flow setpoint, the pump runs below 16 C outdoors while the
-   room is under 21 C. Teaching example. *)
+   burner keeps the boiler 10 K above the flow setpoint, the pump starts below 16 C outdoors while the
+   room is under 21 C and stays on until it is above 18 C outdoors or above 22 C in the room. Teaching example. *)
 PROGRAM Heating
 VAR
     out_c  AT %IW64 : INT;     (* outdoor, 0..27648 = -30..40 C *)
@@ -474,7 +474,12 @@ impl Demo for Heating {
             Some(signal_label(
                 "E1 burner",
                 "%QX0.0",
-                &format!("{} {:.0} C", on_off(burning), self.boiler_c),
+                &format!(
+                    "{} ({}) {:.0} C",
+                    on_off(outputs.bool_at("%QX0.0")),
+                    if burning { "burning" } else { "not burning" },
+                    self.boiler_c
+                ),
             )),
         );
         b.nbx(

@@ -1,6 +1,6 @@
 //! A training plant built from the project's I/O list.
 //!
-//! Every drawn digital input becomes a button you press and every digital or relay output a lamp, bound to
+//! Every drawn digital input becomes a button you press (a selector, key switch, pull cord or emergency stop a switch that stays) and every digital or relay output a lamp, bound to
 //! the channel's own address, so a program written against the drawing's I/O list can be tried before
 //! there is a machine. Spare channels are skipped. What cannot be built is reported as a gap with the
 //! row's station, card and signal, never dropped silently: analog channels (a `lag` or `servo` block
@@ -179,7 +179,7 @@ fn says_nc(signal: &str) -> bool {
 
 fn build(rows: &[Entry], user: &BTreeMap<String, bool>) -> Result<PlantFromIo, Vec<Gap>> {
     let mut text = String::from(
-        "# Built from the project's I/O list: inputs are buttons, outputs are lamps.\n",
+        "# Built from the project's I/O list: inputs are buttons (selectors and emergency stops are switches), outputs are lamps.\n",
     );
     let mut gaps = Vec::new();
     let mut rests = Vec::new();

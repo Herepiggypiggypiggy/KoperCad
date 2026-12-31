@@ -530,7 +530,7 @@ impl NovoApp {
                 ui.horizontal_wrapped(|ui| {
                     if ui
                         .button("Plant from this project's I/O list")
-                        .on_hover_text("Builds Your own plant from the cards of the drawing: every input channel becomes a button and every output channel a lamp, on its own address")
+                        .on_hover_text("Builds Your own plant from the cards of the drawing: every input channel becomes a button (a selector, key switch, pull cord or emergency stop a switch) and every output channel a lamp, on its own address")
                         .clicked()
                     {
                         p.io_request = true;

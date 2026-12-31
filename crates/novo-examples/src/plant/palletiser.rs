@@ -913,6 +913,12 @@ mod tests {
             sideways, 0,
             "the empty gripper moved sideways below the height of the stack"
         );
+        // It also moved at all: boxes went onto the pallet.
+        assert!(
+            get(&sim, "Boxes stacked").parse::<u32>().unwrap() >= 3,
+            "{:?}",
+            sim.demo.status()
+        );
     }
 
     #[test]

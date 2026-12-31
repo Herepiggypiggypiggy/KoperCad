@@ -59,7 +59,7 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             First,
         ),
         DemoKind::SlidingDoor => (
-            "A sliding door with a radar, end switches and a light barrier that must stop it closing on a person.",
+            "A sliding door with a request button, end switches and a light barrier that must stop it closing on a person.",
             Sequence,
         ),
         DemoKind::PressStation => (
@@ -87,7 +87,7 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             Sequence,
         ),
         DemoKind::Lift => (
-            "A four-floor lift with doors, slow zones and a collective control that answers the nearest call.",
+            "A four-floor lift with doors and slow zones that goes to the nearest call and does not stop for the calls it passes.",
             Process,
         ),
         DemoKind::Mixer => (
