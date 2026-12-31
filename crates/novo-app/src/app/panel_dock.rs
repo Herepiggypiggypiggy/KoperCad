@@ -243,6 +243,12 @@ pub(super) fn set_folded(ctx: &egui::Context, name: &str, folded: bool) {
     ctx.request_repaint();
 }
 
+/// Unfolds a docked pane that has to be seen, and spares it from the pinned-pane rule.
+pub(super) fn unfold_and_keep(ctx: &egui::Context, name: &str) {
+    set_folded(ctx, name, false);
+    ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+}
+
 fn changed_id() -> egui::Id {
     egui::Id::new("dock_changed")
 }

@@ -15,6 +15,8 @@ pub(crate) struct DescribeDialog {
     saved: RecipeSet,
     /// Closing was asked for with edits not saved.
     asking: bool,
+    /// Asked for again while already open: unfold it if it is docked and folded.
+    bring: bool,
     /// Recipe id being edited.
     kind: String,
     /// Replace descriptions that are already written.
@@ -47,6 +49,11 @@ fn sample() -> Facts {
 impl NovoApp {
     /// The command `parts.describe`.
     pub(super) fn open_describe_recipes(&mut self) {
+        // Loading again would drop the edits of a window that is already open.
+        if let Some(dialog) = &mut self.wb.interop.describe {
+            dialog.bring = true;
+            return;
+        }
         let (set, warning) = recipes_path()
             .map(|p| RecipeSet::load_checked(&p))
             .unwrap_or_default();
@@ -65,6 +72,7 @@ impl NovoApp {
         self.wb.interop.describe = Some(DescribeDialog {
             saved: set.clone(),
             asking: false,
+            bring: false,
             set,
             kind,
             overwrite: false,
@@ -140,6 +148,10 @@ impl NovoApp {
         let (mut apply_devices, mut apply_parts, mut save, mut close) =
             (false, false, false, false);
         let (mut discard, mut keep) = (false, false);
+        // A docked window can be folded, and its question would not be drawn.
+        if dialog.asking || std::mem::take(&mut dialog.bring) {
+            super::panel_dock::unfold_and_keep(ctx, "describe_recipes");
+        }
         let modal = super::panel::modal_fill(
             ctx,
             "describe_recipes",
@@ -163,7 +175,13 @@ impl NovoApp {
                 });
                 ui.separator();
                 let ids: Vec<String> = dialog.set.recipes.keys().cloned().collect();
-                super::panel::fill_above(ui, 76.0, |ui| {
+                // The buttons below take more rows in a narrow (docked) window.
+                let below = match ui.available_width() {
+                    width if width < 460.0 => 136.0,
+                    width if width < 600.0 => 104.0,
+                    _ => 76.0,
+                };
+                super::panel::fill_above(ui, below, |ui| {
                     ui.horizontal(|ui| {
                         ui.label("Kind of device");
                         let choices: Vec<(String, String)> = ids
@@ -256,7 +274,8 @@ impl NovoApp {
                     "Replace descriptions that are already written",
                 );
                 if dialog.asking {
-                    ui.horizontal(|ui| {
+                    // Wrapped: the docked strip is too narrow for the whole row.
+                    ui.horizontal_wrapped(|ui| {
                         ui.label("Save the changes to the recipes?");
                         save = novo_theme::widgets::primary_button(ui, "Save and close").clicked();
                         discard = ui.button("Discard changes").clicked();
@@ -264,7 +283,8 @@ impl NovoApp {
                     });
                     return;
                 }
-                ui.horizontal(|ui| {
+                // Wrapped: docked at 1366 the row cut "Close" off at the window's edge.
+                ui.horizontal_wrapped(|ui| {
                     apply_devices =
                         novo_theme::widgets::primary_button(ui, "Describe selected devices")
                             .on_hover_text("With nothing selected, every device")
@@ -311,6 +331,11 @@ impl NovoApp {
             }
             _ => false,
         }
+    }
+
+    /// The open recipe window when it holds edits not saved: a lesson's clean start keeps it.
+    pub(super) fn take_edited_recipes(&mut self) -> Option<DescribeDialog> {
+        self.wb.interop.describe.take().filter(|d| d.set != d.saved)
     }
 
     fn save_recipes(&mut self) -> bool {
@@ -401,6 +426,41 @@ mod tests {
         d.app.wb.interop.describe = None;
         assert!(press_x(d).contains(&egui::ViewportCommand::CancelClose));
         assert!(d.app.leaving.is_some(), "\"Save changes?\" is asked");
+    }
+
+    #[test]
+    fn asking_for_the_window_again_keeps_the_edits() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        d.app.open_describe_recipes();
+        let dialog = d.app.wb.interop.describe.as_ref().unwrap();
+        assert!(dialog.set.recipes.is_empty(), "the edit is still there");
+        assert!(dialog.set != dialog.saved);
+    }
+
+    #[test]
+    fn starting_a_lesson_keeps_an_edited_recipe_and_drops_a_clean_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        d.app.reset_workspace_for_lesson();
+        assert!(d.app.wb.interop.describe.is_some());
+        let dialog = d.app.wb.interop.describe.as_mut().unwrap();
+        dialog.saved = dialog.set.clone();
+        d.app.reset_workspace_for_lesson();
+        assert!(d.app.wb.interop.describe.is_none());
+    }
+
+    #[test]
+    fn a_folded_window_unfolds_to_ask() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = unsaved_project_and_recipe(dir.path());
+        let ctx = d.ctx.clone();
+        crate::app::panel_dock::set_folded(&ctx, "describe_recipes", true);
+        d.frame();
+        assert!(crate::app::panel_dock::is_folded(&ctx, "describe_recipes"));
+        press_x(&mut d);
+        d.frame();
+        assert!(!crate::app::panel_dock::is_folded(&ctx, "describe_recipes"));
     }
 
     #[test]

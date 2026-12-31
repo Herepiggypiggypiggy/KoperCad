@@ -23,3 +23,18 @@ expect "Save the changes to the recipes"
 click_text "Discard changes"
 wait 10
 shot closed
+# Docked, the strip is narrow: the question wraps and all three answers stay on screen.
+key ctrl+k
+text Describe devices
+wait 5
+key Enter
+wait 30
+click_text "Dock at the right edge"
+wait 10
+click_text "Add segment"
+wait 5
+click_text "Close"
+wait 10
+expect "Keep editing"
+shot asked-docked
+check_layout
