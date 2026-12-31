@@ -23,15 +23,15 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
     let parts: Vec<_> = d.parts.iter().filter_map(|p| project.part(*p)).collect();
     let first = parts.first()?;
     // Planning estimates are not statements of the user's.
-    let stated: Vec<f64> = [RATED_CURRENT_A, SETTING_A]
+    let stated: Vec<(&str, f64)> = [RATED_CURRENT_A, SETTING_A]
         .into_iter()
         .filter(|key| !is_estimate(&d.properties, key))
         .filter_map(|key| match d.properties.get(key)? {
-            Value::Int(i) => Some(*i as f64),
-            Value::Float(f) => Some(*f),
+            Value::Int(i) => Some((key, *i as f64)),
+            Value::Float(f) => Some((key, *f)),
             _ => None,
         })
-        .filter(|a| *a > 0.0)
+        .filter(|(_, a)| *a > 0.0)
         .collect();
     if stated.is_empty() {
         return None;
@@ -46,7 +46,9 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
     let tag = d.tag.to_string();
     let num = crate::calc::num;
     if let (Some((lo, part)), Some((hi, _))) = (figure(SETTING_MIN_A), figure(SETTING_MAX_A)) {
-        let bad = stated.iter().find(|a| **a < lo - 1e-9 || **a > hi + 1e-9)?;
+        let (_, bad) = stated
+            .iter()
+            .find(|(_, a)| *a < lo - 1e-9 || *a > hi + 1e-9)?;
         return Some(PartFit::Outside(format!(
             "{tag}: {} A is stated, but its part {} can only be set from {} to {} A: choose a part that reaches {} A, or state a current in that range",
             num(*bad),
@@ -71,7 +73,15 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
         })
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((rated, part)) = rating.filter(|_| !adjustable) {
-        let bad = stated.iter().find(|a| (**a - rated).abs() > 1e-9)?;
+        // The dial of an electronic trip unit sets Ir anywhere up to the rating.
+        let electronic = crate::protection::model::electronic_unit(project, device);
+        let (_, bad) = stated.iter().find(|(key, a)| {
+            if electronic && *key == SETTING_A {
+                *a > rated + 1e-9
+            } else {
+                (*a - rated).abs() > 1e-9
+            }
+        })?;
         return Some(PartFit::Outside(format!(
             "{tag}: {} A is stated, but its part {} is rated {} A: choose the part with the rating you need",
             num(*bad),
@@ -87,7 +97,7 @@ pub(crate) fn judge(project: &Project, device: DeviceId) -> Option<PartFit> {
     Some(PartFit::Unknown(format!(
         "{tag}: its part {} carries {missing}, so the {} A stated cannot be checked against it",
         name(first),
-        num(stated[0])
+        num(stated[0].1)
     )))
 }
 

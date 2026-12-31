@@ -111,6 +111,20 @@ fn a_current_inside_the_range_is_not_reported() {
     assert_eq!(status, Status::Pass, "{text}");
 }
 
+/// The setting of an electronic trip unit may lie below the part's rating, never above it.
+#[test]
+fn an_electronic_trip_unit_may_be_set_below_its_rating_and_not_above() {
+    for (setting, wrong) in [(10.0, false), (20.0, true)] {
+        let (mut doc, ms) = case(&[("rated_current_a", 16.0)], 16.0);
+        doc.transact("Unit", |tx| {
+            tx.set_property(ms.f1, "trip_unit", Some("electronic".into()))?;
+            tx.set_property(ms.f1, "setting_a", Some(setting.into()))
+        })
+        .unwrap();
+        assert_eq!(findings(&doc).len(), usize::from(wrong), "{setting}");
+    }
+}
+
 #[test]
 fn a_fixed_rating_must_be_the_rating_of_the_part() {
     let (doc, ms) = case(&[("rated_current_a", 10.0)], 16.0);

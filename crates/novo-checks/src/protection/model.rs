@@ -133,7 +133,7 @@ pub const OPENING_S: &str = "opening_s";
 pub const ICW_KA: &str = "icw_ka";
 
 /// Whether the device is a breaker with an electronic trip unit.
-fn electronic_unit(project: &Project, id: DeviceId) -> bool {
+pub(crate) fn electronic_unit(project: &Project, id: DeviceId) -> bool {
     let unit = lookup(project, id, |p| text(p, TRIP_UNIT))
         .is_some_and(|t| matches!(t.to_ascii_lowercase().as_str(), "electronic" | "lsi"));
     unit || [TSD_S, ISD, II, TR_S]
