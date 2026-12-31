@@ -52,6 +52,8 @@ shot refused-form-stays-open
 check_layout
 scroll 1100 250 -400
 wait 3
+shot form-scrolled
+wait 3
 click 967 541
 key ctrl+a
 text 63
