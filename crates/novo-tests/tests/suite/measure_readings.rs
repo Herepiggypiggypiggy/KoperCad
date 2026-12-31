@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use novo_core::{Document, Endpoint, Project};
-use novo_sim::inject::{DefectKind, DefectSet, pin_endpoints};
+use novo_sim::inject::{Defect, DefectKind, DefectSet, pin_endpoints};
 use novo_sim::measure::{Quantity, Reading, take};
 use novo_sim::{Clock, PoleState, rest_state, settle_faulted};
 
@@ -61,6 +61,22 @@ impl Bench {
         let mut manual = self.manual.clone();
         manual.set(symbol, 0, closed);
         self.manual = manual;
+    }
+
+    /// What the Live view says the point at `pin` carries.
+    fn live(&self, pin: Endpoint) -> novo_sim::Live {
+        let project = self.doc.project();
+        let prepared = self.defects.prepare(project);
+        let settled = settle_faulted(
+            prepared.project(project),
+            prepared.netlist(),
+            &self.manual,
+            &BTreeSet::new(),
+            &self.held,
+            &mut Clock::default(),
+            prepared.faults(),
+        );
+        settled.solution.of(prepared.netlist(), pin).clone()
     }
 
     fn read(&mut self, q: Quantity, a: &str, b: Option<&str>) -> Reading {
@@ -305,5 +321,80 @@ fn an_earth_leak_through_a_resistance_shows_its_current_on_the_feeding_conductor
         "{} ({})",
         feed.text,
         feed.value
+    );
+}
+
+/// A short to a potential feeds nothing once that potential is gone: the Live view (and so the
+/// meter's live-point warning) reads the point as dead.
+#[test]
+fn a_short_to_a_lost_potential_leaves_the_point_dead() {
+    let mut b = Bench::new();
+    b.defects.inject(Defect::ShortTo {
+        at: "-K1:A1".into(),
+        potential: "L1".into(),
+    });
+    let pin = b.pin("-K1:A1");
+    assert!(
+        !matches!(b.live(pin), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(pin)
+    );
+    let lines: Vec<String> = b
+        .doc
+        .project()
+        .potentials()
+        .filter(|p| p.kind == novo_core::PotentialKind::Line)
+        .map(|p| p.name.clone())
+        .collect();
+    for potential in lines {
+        b.defects.inject(Defect::PhaseLost { potential });
+    }
+    assert!(
+        matches!(b.live(pin), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(pin)
+    );
+}
+
+/// The other way round, a live pin shorted to a lost potential feeds that conductor: what hangs
+/// on it is live.
+#[test]
+fn a_live_pin_shorted_to_a_lost_potential_feeds_the_conductor() {
+    let mut b = Bench::new();
+    b.press("-S1", true);
+    b.defects.inject(Defect::PhaseLost {
+        potential: "L".into(),
+    });
+    let coil = b.pin("-K1:A1");
+    assert!(
+        matches!(b.live(coil), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(coil)
+    );
+    b.defects.inject(Defect::ShortTo {
+        at: "-K1:3".into(),
+        potential: "L".into(),
+    });
+    assert!(
+        !matches!(b.live(coil), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(coil)
+    );
+
+    // The same on a line: the incoming side of the lost L1 carries what the motor lead brings.
+    let mut b = Bench::new();
+    b.press("-S1", true);
+    b.defects.inject(Defect::PhaseLost {
+        potential: "L1".into(),
+    });
+    let incoming = b.pin("-K1:1");
+    b.defects.inject(Defect::ShortTo {
+        at: "-M1:V1".into(),
+        potential: "L1".into(),
+    });
+    assert!(
+        !matches!(b.live(incoming), novo_sim::Live::Dead),
+        "{:?}",
+        b.live(incoming)
     );
 }

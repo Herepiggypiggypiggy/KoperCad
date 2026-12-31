@@ -234,6 +234,13 @@ fn settle_supplies(
     let mut solution = solve_pass(
         project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
+    // A lost supply gives a drive no run command. Another supply that reaches the input
+    // arrives in what its net carries.
+    let fed_drives: Vec<(Endpoint, PotentialId)> = drives
+        .iter()
+        .copied()
+        .filter(|(_, p)| !defects.lost.contains(p))
+        .collect();
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
@@ -241,7 +248,7 @@ fn settle_supplies(
                 g.inputs
                     .iter()
                     .all(|&n| !matches!(solution.nets[n], Live::Dead))
-                    && g.commanded(project, netlist, state, drives, &solution)
+                    && g.commanded(project, netlist, state, &fed_drives, &solution)
             })
             .map(|g| g.symbol)
             .collect();
@@ -288,20 +295,22 @@ impl Gate {
         }
         let mut reached: std::collections::BTreeSet<usize> = self.command.iter().copied().collect();
         through_closed_poles(project, netlist, state, &mut reached);
-        let dc = |p: PotentialId| {
-            project
-                .potential(p)
-                .is_some_and(|p| p.kind == novo_core::PotentialKind::DcPositive)
-        };
-        reached
-            .iter()
-            .any(|&n| solution.nets[n].potential().is_some_and(dc))
-            || drives.iter().any(|&(pin, p)| {
-                dc(p)
-                    && netlist
-                        .net_of(pin)
-                        .is_some_and(|n| reached.contains(&(n.0 as usize)))
-            })
+        let kind = |p: PotentialId| project.potential(p).map(|p| p.kind);
+        let dc = |p: PotentialId| kind(p) == Some(novo_core::PotentialKind::DcPositive);
+        let signal = |p: PotentialId| kind(p) == Some(novo_core::PotentialKind::Signal);
+        reached.iter().any(|&n| match &solution.nets[n] {
+            Live::Carries(p) => dc(*p),
+            // The input's own signal name beside the supply that reaches it is no short.
+            Live::Shorted(all) => {
+                all.iter().any(|&p| dc(p)) && all.iter().all(|&p| dc(p) || signal(p))
+            }
+            Live::Dead => false,
+        }) || drives.iter().any(|&(pin, p)| {
+            dc(p)
+                && netlist
+                    .net_of(pin)
+                    .is_some_and(|n| reached.contains(&(n.0 as usize)))
+        })
     }
 }
 
@@ -497,6 +506,80 @@ pub(crate) fn motors_waiting(
     [ids(waiting), ids(assumed), idle]
 }
 
+/// Where a short or an output reaches the conductor of a lost supply: the net of its name in
+/// front of the switches, or where the name stands only behind one, the first that carries it.
+pub(crate) fn anchor(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    potential: PotentialId,
+) -> Option<usize> {
+    let named = || {
+        netlist
+            .nets()
+            .iter()
+            .enumerate()
+            .filter(|(_, net)| net.defined.contains(&potential))
+            .map(|(i, _)| i)
+    };
+    named()
+        .find(|&i| outlets.open_to(i, potential))
+        .or_else(|| named().next())
+}
+
+/// The pairs of nets that stay one conductor when their supply is lost. The live view and the
+/// calculated voltage both join them.
+pub(crate) fn lost_conductors(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    lost: &std::collections::BTreeSet<PotentialId>,
+) -> Vec<(usize, usize)> {
+    let mut pairs = Vec::new();
+    for &potential in lost {
+        let open: Vec<usize> = netlist
+            .nets()
+            .iter()
+            .enumerate()
+            .filter(|(i, net)| net.defined.contains(&potential) && outlets.open_to(*i, potential))
+            .map(|(i, _)| i)
+            .collect();
+        pairs.extend(open.windows(2).map(|w| (w[0], w[1])));
+        pairs.extend(outlets.named(potential));
+    }
+    pairs
+}
+
+/// The nets that are wires of a lost supply: those carrying its name and what stays joined to
+/// them, up to a net where another supply stands.
+fn lost_wires(
+    netlist: &Netlist,
+    outlets: &outlet::Outlets,
+    lost: &std::collections::BTreeSet<PotentialId>,
+    edges: &[Vec<usize>],
+    live: &[Vec<PotentialId>],
+    signal: &dyn Fn(PotentialId) -> bool,
+) -> Vec<bool> {
+    let mut wires: Vec<bool> = netlist
+        .nets()
+        .iter()
+        .map(|net| net.defined.iter().any(|p| lost.contains(p)))
+        .collect();
+    let real = |net: usize| live[net].iter().any(|&p| !lost.contains(&p) && !signal(p));
+    for (i, wire) in wires.iter_mut().enumerate() {
+        *wire &= !real(i);
+    }
+    let mut queue: VecDeque<usize> = (0..wires.len()).filter(|&i| wires[i]).collect();
+    while let Some(net) = queue.pop_front() {
+        let named = lost.iter().flat_map(|&p| outlets.joined(net, p));
+        for &next in edges[net].iter().chain(named) {
+            if !wires[next] && !real(next) {
+                wires[next] = true;
+                queue.push_back(next);
+            }
+        }
+    }
+    wires
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_pass(
     project: &Project,
@@ -569,18 +652,40 @@ fn solve_pass(
                 .collect()
         })
         .collect();
+    // A net whose potentials are all lost holds none of them: a walk may enter it, so what is
+    // joined to it (a short, a closed contact) feeds it.
     let defines: Vec<bool> = netlist
         .nets()
         .iter()
         .zip(&live)
         .map(|(net, d)| {
-            !d.is_empty()
+            d.iter().any(|p| !defects.lost.contains(p))
                 || net
                     .defined
                     .iter()
-                    .any(|&p| outlets.takes(net.id.0 as usize, p))
+                    .any(|&p| outlets.takes(net.id.0 as usize, p) && !defects.lost.contains(&p))
         })
         .collect();
+    // A lost supply's conductors are still wires: what one is joined to by its name, or shorted
+    // to, feeds it. A part behind a switch is reached through its own closed pole only.
+    for (a, b) in lost_conductors(netlist, outlets, &defects.lost) {
+        edges[a].push(b);
+        edges[b].push(a);
+    }
+    // A lost supply is no source, and that is all: what a short or an output joins to it stays
+    // joined, and carries whatever else reaches the conductor.
+    for &(pin, potential) in defects.leaks.iter().chain(drives) {
+        if !defects.lost.contains(&potential) {
+            continue;
+        }
+        let pin_net = netlist.net_of(pin).map(|n| n.0 as usize);
+        if let (Some(a), Some(b)) = (pin_net, anchor(netlist, outlets, potential))
+            && a != b
+        {
+            edges[a].push(b);
+            edges[b].push(a);
+        }
+    }
     let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
     for (i, defined) in live.iter().enumerate() {
         found[i].extend(
@@ -601,8 +706,11 @@ fn solve_pass(
                 .map(|&p| (p, i)),
         );
     }
+    // A lost potential is no source.
     for &(pin, potential) in &defects.leaks {
-        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize) {
+        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
+            && !defects.lost.contains(&potential)
+        {
             found[net].push(potential);
             sources.push((potential, net));
         }
@@ -610,30 +718,102 @@ fn solve_pass(
     for &(pin, potential) in drives {
         if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
             && !defines[net]
+            && !defects.lost.contains(&potential)
         {
             found[net].push(potential);
             sources.push((potential, net));
         }
     }
+    // A signal name is no supply: it never feeds the conductors of a lost one.
+    let signal = |p: PotentialId| {
+        project
+            .potential(p)
+            .is_some_and(|p| p.kind == novo_core::PotentialKind::Signal)
+    };
+    let orphaned = lost_wires(netlist, outlets, &defects.lost, &edges, &live, &signal);
+    // Whether a signal name stays off `net`: any lost wire but the signal's own, and its own
+    // too when the lost supply's name stands on it.
+    let barred = |net: usize, p: PotentialId| {
+        signal(p)
+            && orphaned[net]
+            && (!live[net].contains(&p)
+                || netlist.nets()[net]
+                    .defined
+                    .iter()
+                    .any(|d| defects.lost.contains(d)))
+    };
+    for (i, names) in found.iter_mut().enumerate() {
+        names.retain(|&p| !barred(i, p));
+    }
+    // A net of a lost supply that only signal names stand on. A real supply goes on through
+    // it, to the lost wires behind it; the net keeps its signal name unless the lost
+    // supply's name stands on it too.
+    let named_only = |i: usize| {
+        orphaned[i]
+            && netlist.nets()[i]
+                .defined
+                .iter()
+                .all(|&p| signal(p) || defects.lost.contains(&p))
+    };
+    let lost_name = |i: usize| {
+        let defined = &netlist.nets()[i].defined;
+        defined.iter().any(|p| defects.lost.contains(p))
+    };
+    // An output on from a supply that is not lost is a source on such a net too. The net
+    // shows it where the lost supply's name stands on it.
+    for &(pin, potential) in drives {
+        if let Some(net) = netlist.net_of(pin).map(|n| n.0 as usize)
+            && defines[net]
+            && named_only(net)
+            && !signal(potential)
+            && !defects.lost.contains(&potential)
+        {
+            if lost_name(net) {
+                found[net].push(potential);
+            }
+            sources.push((potential, net));
+        }
+    }
     for (potential, start) in sources {
+        if barred(start, potential) {
+            continue;
+        }
+        let real = !signal(potential);
         let mut seen = vec![false; count];
         seen[start] = true;
-        let mut queue = VecDeque::from([start]);
-        while let Some(net) = queue.pop_front() {
-            for &next in outlets.joined(net, potential) {
-                if !seen[next] {
-                    seen[next] = true;
-                    found[next].push(potential);
-                    queue.push_back(next);
-                }
-            }
-            for &next in &edges[net] {
-                if seen[next] || defines[next] {
+        // Whether the walk has gone through such a net: then it enters lost wires only. A
+        // signal's own walk goes on as usual, and from the lost wire to the name's other places.
+        let mut queue = VecDeque::from([(start, real && named_only(start))]);
+        while let Some((net, through)) = queue.pop_front() {
+            // On such a net the signal names carry the walk on to their other places.
+            let carried = netlist.nets()[net]
+                .defined
+                .iter()
+                .filter(|_| real && named_only(net))
+                .flat_map(|&p| outlets.joined(net, p));
+            let by_name = outlets.joined(net, potential).iter().chain(carried);
+            for (&next, by_name) in by_name
+                .map(|n| (n, true))
+                .chain(edges[net].iter().map(|n| (n, false)))
+            {
+                if seen[next] || barred(next, potential) {
                     continue;
                 }
-                seen[next] = true;
-                found[next].push(potential);
-                queue.push_back(next);
+                if real && defines[next] && named_only(next) {
+                    seen[next] = true;
+                    // Its signal names are barred where the lost name stands: the supply
+                    // is what such a wire carries.
+                    if lost_name(next) {
+                        found[next].push(potential);
+                    }
+                    queue.push_back((next, true));
+                } else if (!through || orphaned[next] || (by_name && lost_name(net)))
+                    && (by_name || !defines[next])
+                {
+                    seen[next] = true;
+                    found[next].push(potential);
+                    queue.push_back((next, through && orphaned[next]));
+                }
             }
         }
     }

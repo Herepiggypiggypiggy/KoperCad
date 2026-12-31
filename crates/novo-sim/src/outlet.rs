@@ -93,6 +93,29 @@ impl Outlets {
         self.distributed.contains(&(net, potential))
     }
 
+    /// Whether something joined to the conductor of `potential` on `net` reaches it at once: not
+    /// behind a pole, which the walk has to come through, and not fed by name, which
+    /// [`Outlets::named`] joins.
+    pub(crate) fn open_to(&self, net: usize, potential: PotentialId) -> bool {
+        !self.takes(net, potential)
+            && self
+                .outlets
+                .iter()
+                .filter(|o| o.net == net && o.potential == potential)
+                .all(|o| matches!(o.through, Through::Source { .. }))
+    }
+
+    /// Each outlet net and the nets it feeds by the name `potential`.
+    pub(crate) fn named(
+        &self,
+        potential: PotentialId,
+    ) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.joins
+            .iter()
+            .filter(move |((_, p), _)| *p == potential)
+            .flat_map(|((from, _), to)| to.iter().map(move |&to| (*from, to)))
+    }
+
     /// The fed outlet nets that give `net` its `potential`.
     pub(crate) fn feeders<'a>(
         &'a self,

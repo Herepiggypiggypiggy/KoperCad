@@ -13,6 +13,7 @@ mod faults;
 mod live;
 mod loads;
 mod logic_timing;
+mod lost_supply;
 mod motor;
 mod network;
 mod nfpa_keys;

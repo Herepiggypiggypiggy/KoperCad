@@ -488,3 +488,168 @@ fn a_name_past_a_junction_block_goes_with_either_of_two_contactors_fed_through_o
     assert!(live(&[second]));
     assert!(!live(&[]));
 }
+
+/// L1 named at the feed and again behind a main switch, and an L2 load. Returns the switch, the
+/// L2 load pin and the wires before and behind the switch and on a second page.
+fn named_twice(doc: &mut Document) -> (SymbolId, Endpoint, [WireId; 3], novo_core::PotentialId) {
+    let (out, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let tap = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            let pins = vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)];
+            let at = Placement::at(Point::new(0.0, 40.0));
+            let switch = tx.place_symbol(
+                page,
+                "iec/switches/main_switch_1p",
+                at,
+                pins,
+                SymbolRole::Unassigned,
+            )?;
+            tx.update::<novo_core::SymbolInstance>(switch, |s| s.pass_through = vec![vec![0, 1]])?;
+            let name = symbol(tx, page, 60.0, SymbolRole::PotentialFeed { potential: l1 });
+            let other = symbol(tx, page, 80.0, SymbolRole::PotentialFeed { potential: l2 });
+            let load = symbol(tx, page, 100.0, SymbolRole::Unassigned);
+            let before = tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(tap, 0))?;
+            tx.connect(Endpoint::pin(tap, 0), Endpoint::pin(switch, 0))?;
+            let behind = tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(name, 0))?;
+            tx.connect(Endpoint::pin(other, 1), Endpoint::pin(load, 0))?;
+            let next = tx.add_page("2")?;
+            let again = symbol(tx, next, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let end = symbol(tx, next, 20.0, SymbolRole::Unassigned);
+            let further = tx.connect(Endpoint::pin(again, 1), Endpoint::pin(end, 0))?;
+            Ok((
+                switch,
+                Endpoint::pin(load, 0),
+                [before, behind, further],
+                l1,
+            ))
+        })
+        .unwrap();
+    out
+}
+
+/// A live L2 pin shorted to the lost L1: the incoming side carries L2, the side behind the
+/// switch only with the switch closed; an output fed from L1 gives nothing.
+#[test]
+fn a_short_to_a_lost_supply_stops_at_an_open_switch() {
+    let mut doc = Document::default();
+    let (switch, load, wires, l1) = named_twice(&mut doc);
+    let netlist = doc.project().netlist();
+    let mut defects = novo_sim::Defects::default();
+    defects.lost.insert(l1);
+    let live = |state: &PoleState, defects: &novo_sim::Defects, drives: &[_]| {
+        let solution = novo_sim::solve_with(doc.project(), &netlist, state, drives, defects);
+        wires.map(|w| {
+            let net = netlist.net_of_wire(doc.project().wire(w).unwrap()).unwrap();
+            !matches!(solution.net(net), Live::Dead)
+        })
+    };
+    let open = PoleState::all_open();
+    let mut closed = PoleState::all_open();
+    closed.set_all(doc.project(), switch, true);
+    assert_eq!(live(&closed, &defects, &[]), [false, false, false]);
+    // An output fed from the lost supply puts nothing on the wire.
+    let behind = Endpoint::pin(switch, 1);
+    assert_eq!(
+        live(&open, &defects, &[(behind, l1)]),
+        [false, false, false]
+    );
+    defects.leaks.push((load, l1));
+    assert_eq!(live(&open, &defects, &[]), [true, false, false]);
+    assert_eq!(live(&closed, &defects, &[]), [true, true, true]);
+}
+
+/// A converter's output and the same name further down are one conductor: a short to it feeds
+/// both.
+#[test]
+fn a_short_to_a_lost_converter_output_feeds_the_whole_conductor() {
+    let mut doc = Document::default();
+    let ((load, wires, cc), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let cc = tx.add_potential("CC", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let transformer = tx.place_symbol(
+                page,
+                "iec/transformers/transformer_1ph",
+                Placement::at(Point::new(0.0, 20.0)),
+                vec![
+                    Pin::new("1.1", 0.0, 0.0),
+                    Pin::new("1.2", 4.0, 0.0),
+                    Pin::new("L+", 0.0, 8.0),
+                    Pin::new("L-", 4.0, 8.0),
+                ],
+                SymbolRole::Unassigned,
+            )?;
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(transformer, 0))?;
+            let mut wires = Vec::new();
+            for y in [40.0, 80.0] {
+                let name = symbol(tx, page, y, SymbolRole::PotentialFeed { potential: cc });
+                let end = symbol(tx, page, y + 20.0, SymbolRole::Unassigned);
+                wires.push(tx.connect(Endpoint::pin(name, 1), Endpoint::pin(end, 0))?);
+            }
+            let first = tx.project().wire(wires[0]).unwrap().from;
+            tx.connect(Endpoint::pin(transformer, 2), first)?;
+            let other = symbol(tx, page, 120.0, SymbolRole::PotentialFeed { potential: l2 });
+            let load = symbol(tx, page, 140.0, SymbolRole::Unassigned);
+            tx.connect(Endpoint::pin(other, 1), Endpoint::pin(load, 0))?;
+            Ok((Endpoint::pin(load, 0), [wires[0], wires[1]], cc))
+        })
+        .unwrap();
+    let netlist = doc.project().netlist();
+    let mut defects = novo_sim::Defects::default();
+    defects.lost.insert(cc);
+    let live = |defects: &novo_sim::Defects| {
+        let state = PoleState::all_open();
+        let solution = novo_sim::solve_with(doc.project(), &netlist, &state, &[], defects);
+        wires.map(|w| {
+            let net = netlist.net_of_wire(doc.project().wire(w).unwrap()).unwrap();
+            !matches!(solution.net(net), Live::Dead)
+        })
+    };
+    assert_eq!(live(&defects), [false, false]);
+    defects.leaks.push((load, cc));
+    assert_eq!(live(&defects), [true, true]);
+}
+
+/// One short has one answer, whichever end it is written from: here the live line is brought to
+/// the lost conductor's own pin, and the other page carrying the name is fed too.
+#[test]
+fn a_live_line_brought_to_a_lost_conductor_feeds_every_page_of_it() {
+    let mut doc = Document::default();
+    let ((pin, wires, l1, l2), _) = doc
+        .transact("Draw", |tx| {
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let mut wires = Vec::new();
+            let mut pins = Vec::new();
+            for (number, potential) in [("1", l1), ("2", l1), ("3", l2)] {
+                let page = tx.add_page(number)?;
+                let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential });
+                let load = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+                wires.push(tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(load, 0))?);
+                pins.push(Endpoint::pin(load, 0));
+            }
+            Ok((pins[0], [wires[0], wires[1]], l1, l2))
+        })
+        .unwrap();
+    let netlist = doc.project().netlist();
+    let mut defects = novo_sim::Defects::default();
+    defects.lost.insert(l1);
+    let live = |defects: &novo_sim::Defects| {
+        let state = PoleState::all_open();
+        let solution = novo_sim::solve_with(doc.project(), &netlist, &state, &[], defects);
+        wires.map(|w| {
+            let net = netlist.net_of_wire(doc.project().wire(w).unwrap()).unwrap();
+            !matches!(solution.net(net), Live::Dead)
+        })
+    };
+    assert_eq!(live(&defects), [false, false]);
+    defects.leaks.push((pin, l2));
+    assert_eq!(live(&defects), [true, true]);
+}
