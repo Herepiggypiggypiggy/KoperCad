@@ -1,14 +1,29 @@
-@title Live: the row under the Live card wraps instead of running out of it
+@title Live: the seconds a timer counts go to a second line of the Live card instead of running out of it
 @area Live
 @sizes 1366x768 1920x1080
-open_starter_example
+# PW-B-211. An answer to Why? adds Clear to the row, and a counting on-delay timer adds its seconds: together they are wider than the docked card.
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open conveyor line example"
+wait 10
+try click_text "Open"
+wait 120
+key PageDown
+wait 10
+key PageDown
 wait 30
 key shift+l
 wait 30
+click_text "Go to page 4"
+wait 30
 click_text "Why?"
 wait 8
-click_pin -M1:U1
-wait 20
+click_pin -K17:A1
+wait 10
+click_pin -S2:14
+wait 8
 expect "Clear"
-shot a-row
+shot a-timer
 check_layout
