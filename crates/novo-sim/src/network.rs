@@ -805,17 +805,25 @@ fn solve(
             }
             continue;
         }
-        if net.defined.len() > 1 {
+        // Names stated as one conductor take the source of the first one: its voltage and phase.
+        let mut names: Vec<PotentialId> = net.defined.clone();
+        for p in &mut names {
+            *p = wiring.continues.get(p).copied().unwrap_or(*p);
+        }
+        names.sort();
+        names.dedup();
+        if names.len() > 1 {
             b.note(
                 NoteKind::Conflict,
                 None,
                 "two potentials are defined on one net: a short at the source",
             );
         }
-        let Some(p) = project.potential(id) else {
+        let first = wiring.continues.get(&id).copied().unwrap_or(id);
+        let Some(p) = project.potential(first) else {
             continue;
         };
-        if extra.lost.contains(&id) {
+        if extra.lost.contains(&id) || extra.lost.contains(&first) {
             continue;
         }
         use PotentialKind::*;
@@ -832,7 +840,7 @@ fn solve(
         let voltage = stated.map(|v| v * ratio.unwrap_or(1.0));
         // Source impedance from the short-circuit current, when the supply
         // states one.
-        let ik = [Some(&p.properties), system_of(id).map(|s| &s.properties)]
+        let ik = [Some(&p.properties), system_of(first).map(|s| &s.properties)]
             .into_iter()
             .flatten()
             .find_map(|props| match props.get("short_circuit_ka")? {

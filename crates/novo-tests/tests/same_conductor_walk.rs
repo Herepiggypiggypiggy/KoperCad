@@ -387,7 +387,18 @@ fn a_terminal_named_like_the_supply_gives_the_name() {
             // Only the terminal gives `L9`.
             let only = tx.add_potential("L9", PotentialKind::Line)?;
             let second = potential(tx, "L5");
-            novo_sim::same::state(tx, second, Some(only))?;
+            novo_sim::same::state(tx, second, Some(only))
+        })
+        .unwrap();
+    assert!(
+        novo_sim::same::statements(d.doc.project())
+            .iter()
+            .any(|s| s.holds.is_ok() && s.earlier == id_of(d.doc.project(), "L9").unwrap()),
+        "a name only a terminal gives can be continued"
+    );
+    d.doc
+        .transact("State L4", |tx| {
+            let second = potential(tx, "L5");
             let earlier = potential(tx, "L4");
             novo_sim::same::state(tx, second, Some(earlier))
         })
@@ -406,6 +417,42 @@ fn a_terminal_named_like_the_supply_gives_the_name() {
         .collect();
     assert_eq!(holding, vec![id_of(project, "L4").unwrap()]);
     assert!(shorts(project), "the retyped arrow L8 meets L5");
+}
+
+/// Motor wires `U1 V1 W1`, each stated on its line: the meter reads the lines' voltages over them.
+#[test]
+fn the_meter_sees_one_conductor_as_one() {
+    let mut doc = Document::default();
+    let (pins, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut pins = Vec::new();
+            for (i, (line, wire)) in [("L1", "U1"), ("L2", "V1"), ("L3", "W1")]
+                .into_iter()
+                .enumerate()
+            {
+                let x = 20.0 + i as f64 * 60.0;
+                let first = tx.add_potential(line, PotentialKind::Line)?;
+                let second = tx.add_potential(wire, PotentialKind::Line)?;
+                let a = feed(tx, page, x, first)?;
+                let b = feed(tx, page, x + 20.0, second)?;
+                tx.connect(Endpoint::pin(a, 0), Endpoint::pin(b, 0))?;
+                novo_sim::same::state(tx, second, Some(first))?;
+                pins.push((Endpoint::pin(a, 0), Endpoint::pin(b, 0)));
+            }
+            Ok(pins)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let analysis = novo_sim::network::analyse(project, &netlist, &PoleState::default());
+    assert!(!shorts(project), "Live sees one conductor too");
+    let volts = |a, b| novo_sim::measure::voltage(&analysis, &netlist, a, b).magnitude();
+    assert!(volts(pins[1].0, pins[1].1) < 1.0);
+    for (i, j) in [(0, 1), (1, 2), (2, 0)] {
+        let read = volts(pins[i].1, pins[j].1);
+        assert!((read - 400.0).abs() < 2.0, "{read}");
+    }
 }
 
 /// Stated again where the Issues line points, the dead statement goes.
