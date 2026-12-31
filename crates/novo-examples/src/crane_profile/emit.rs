@@ -499,6 +499,35 @@ fn power_section(
         .decision
         .get("wire_mm2")?
         .number?;
+    // The incoming cable, from its end (`blackbox_feed`) over the incoming terminals, and the
+    // supply earth carry the whole supply: the supply section, the earth by Table 54.2.
+    let incoming = motion == "supply"
+        && page.devices.iter().any(|d| d.symbol == "blackbox_feed")
+        && [from, to].iter().any(|end| {
+            end.split('&').any(|part| {
+                let dev = part.trim().split_once('.').map(|(h, _)| h);
+                page.devices.iter().any(|d| {
+                    Some(d.id.as_str()) == dev
+                        && matches!(
+                            d.symbol.as_str(),
+                            "blackbox_feed" | "terminal_strip" | "pe_bar"
+                        )
+                })
+            })
+        });
+    if incoming {
+        let earth = [from, to].iter().any(|end| {
+            end.split('&').any(|part| {
+                let part = part.trim().trim_end_matches(":f");
+                part == "rail:PE" || part.ends_with(".PE")
+            })
+        });
+        return if earth {
+            novo_checks::calc::pe::min_pe_section(mm2)
+        } else {
+            Some(mm2)
+        };
+    }
     // Some(true): a power pin; Some(false): another device pin; None: neutral (terminal, rail, point).
     let power_end = |text: &str| -> Option<bool> {
         let mut verdict = None;
