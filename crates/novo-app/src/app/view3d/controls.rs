@@ -206,7 +206,15 @@ pub(in crate::app) fn toolbar(
     // to its title bar. Opening it is the person's choice and is kept.
     let only_views = !(limit.is_some() && values.get(ViewOption::Door))
         && !values.get(ViewOption::Section)
-        && !controls.reduced;
+        && !controls.reduced
+        && controls.explode.is_none();
+    // Switching Pulled apart on brings its slider and Put together into sight.
+    let apart = controls.explode.is_some();
+    let was_apart = egui::Id::new("view3d_toolbar_was_apart");
+    if apart && !ctx.data(|d| d.get_temp::<bool>(was_apart)).unwrap_or(false) {
+        crate::app::panel_dock::set_folded(ctx, "view3d_toolbar", false);
+    }
+    ctx.data_mut(|d| d.insert_temp(was_apart, apart));
     let seen = egui::Id::new("view3d_toolbar_start_fold_done");
     // Decided when the pane first appears: a later change (the door layer
     // switched off) must not fold a pane the person is using.
@@ -280,7 +288,7 @@ pub(in crate::app) fn toolbar(
             ui.spacing_mut().slider_width = SLIDER_WIDTH;
             ui.add(egui::Slider::new(spread, 0.05..=1.0).show_value(false))
                 .on_hover_text(
-                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves; the enclosure, its openings and the air maps stay put, and wire runs and Wire-it marks are hidden. Heat colours and the PDF show the cabinet put together.",
+                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves; the enclosure, its openings and the air maps stay put, and wire runs, Wire-it marks and EMC marks are hidden. Heat colours and the PDF show the cabinet put together.",
                 );
             together = ui
                 .button("Put together")

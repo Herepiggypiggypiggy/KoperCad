@@ -42,7 +42,14 @@ shot palette
 expect Pull the 3D cabinet apart in build order
 key Return
 wait 40
+expect "Put together"
 shot after
+click_text Layers #1
+wait 20
+expect "Pulled apart in 3D"
+shot layers-row
+key Escape
+wait 10
 # A cabinet with a door (door-estop): pulled apart with the door closed, then open. What is on the door stays on it.
 open qa/fixtures/door-estop.novo
 wait 30

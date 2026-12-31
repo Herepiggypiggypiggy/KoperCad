@@ -79,8 +79,8 @@ pub(in crate::app) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_missing_data",
     "view.3d_dimensions",
     "view.3d_assembly",
-    "view.3d_explode",
     "view.3d_wire_it",
+    "view.3d_explode",
     "view.3d_trackpad_pans",
     "app.preferences_3d",
 ];

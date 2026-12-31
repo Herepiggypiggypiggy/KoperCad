@@ -1456,7 +1456,13 @@ impl NovoApp {
             .as_ref()
             .map(|sol| probe_marks(sol, &mode.probe))
             .unwrap_or_default();
-        if !animating && (heat_changed || ghost_changed || probe_changed) {
+        // The EMC marks stand at the built places, so they are away while pulled apart.
+        let apart = mode.controls.explode.is_some();
+        let was_apart = egui::Id::new("view3d_emc_apart");
+        let apart_changed = ui.data(|d| d.get_temp::<bool>(was_apart)) != Some(apart);
+        ui.data_mut(|d| d.insert_temp(was_apart, apart));
+        let emc_marks: &[novo_view3d::Overlay] = if apart { &[] } else { mode.emc.overlays() };
+        if !animating && (heat_changed || ghost_changed || probe_changed || apart_changed) {
             let mut all = mode.heat_base.clone();
             all.extend(mode.ground_marks.iter().cloned());
             all.extend(mode.surface_panes.iter().cloned());
@@ -1465,7 +1471,7 @@ impl NovoApp {
             all.extend(mode.run_marks.iter().cloned());
             all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
-            all.extend(mode.emc.overlays().iter().cloned());
+            all.extend(emc_marks.iter().cloned());
             all.extend(ghost.iter().cloned());
             all.extend(marker.clone());
             mode.view.set_overlays(all);
@@ -1479,7 +1485,7 @@ impl NovoApp {
             all.extend(mode.run_marks.iter().cloned());
             all.extend(mode.glands.marks.iter().cloned());
             all.extend(mode.wire_it.marks.iter().cloned());
-            all.extend(mode.emc.overlays().iter().cloned());
+            all.extend(emc_marks.iter().cloned());
             all.extend(ghost.iter().cloned());
             all.extend(marker);
             let [r, g, b, _] = crate::theme::ui_palette().info.to_srgba_unmultiplied();
@@ -2070,6 +2076,7 @@ impl NovoApp {
             && let Some(pic) = mode.emc.picture().cloned()
         {
             if mode.emc.layers.spots
+                && mode.controls.explode.is_none()
                 && let Some(h) = super::emc::view::paint_badges(
                     ui,
                     &mode.view,
