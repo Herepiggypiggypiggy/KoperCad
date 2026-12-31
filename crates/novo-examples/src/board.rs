@@ -381,7 +381,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
             )));
         }
         Some(mm2) if mm2 > 35.0 => notes.push(format!(
-            "The wire from the main switch is {mm2:.0} mm2. Its rating comes from a row that we calculated (the table of IEC 60204-1 ends at 35 mm2), and the articles of the drawing carry no terminal capacity: check that the terminals of the main switch and of the devices behind it take {mm2:.0} mm2."
+            "The wire from the main switch is {mm2:.0} mm2. Its rating comes from a row that we calculated: our table of IEC 60204-1 goes to 35 mm2 and the rows above it are our own calculation, not values of the standard. The articles of the drawing carry no terminal capacity: check that the terminals of the main switch and of the devices behind it take {mm2:.0} mm2."
         )),
         Some(_) => {}
     }

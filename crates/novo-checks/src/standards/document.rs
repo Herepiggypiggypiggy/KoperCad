@@ -190,7 +190,7 @@ pub fn found_text(r: &design::Row) -> String {
 
 /// What no rule here looks at. Printed so a reader does not assume it was.
 pub const NOT_COVERED: &[&str] = &[
-    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C), a planning value that is not part of this report's basis table. Cable sizing calculations (Calculations) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
+    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C, up to 35 mm2; the rows for 50 and 70 mm2 are our own calculation, not values of the standard), a planning value that is not part of this report's basis table. Cable sizing calculations (Calculations) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
     "Anything not drawn: the physical build, enclosure ingress protection, clearances, creepage, marking on the machine, the technical file, risk assessment, verification tests and measurements.",
     "Selection and rating of parts beyond the properties stored on devices and parts.",
     "Whether a device property stated by the user is true.",
