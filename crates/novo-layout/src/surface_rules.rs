@@ -155,7 +155,7 @@ pub fn split(specs: &[Spec], rules: &SurfaceRules, surfaces: &Surfaces) -> Split
     }
     if no_door > 0 {
         out.problems.push(format!(
-            "{no_door} {} on the door, but this enclosure has no door yet (Cabinet, Door); {} unplaced. Set Mounted to In the cabinet to put one on the plate anyway.",
+            "{no_door} {} on the door, but this enclosure has no door yet (Cabinet, Door); {} unplaced. Drag one onto the plate to put it there anyway.",
             if no_door == 1 { "device belongs" } else { "devices belong" },
             if no_door == 1 { "it stays" } else { "they stay" },
         ));

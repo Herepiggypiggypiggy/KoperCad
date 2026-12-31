@@ -3,10 +3,10 @@
 //! surfaces), the plate is planned around what is already there, and empty rails are reused.
 //! Pure: reads the project and the layout, changes nothing.
 
+use crate::Rect;
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, place_all_around};
 use crate::state::CabinetLayout;
-use crate::{Placement, Rect};
 use novo_core::{Project, StructureId};
 
 /// The devices not yet placed, sorted by the structure's surface rules
@@ -37,7 +37,7 @@ pub fn surface_split(
             problems.push(format!(
                 "{n} pilot {} (push buttons, lamps, meters) {} on the door and {} unplaced: \
                  the enclosure has no inside size and door yet (Cabinet, Door). \
-                 Set Mounted to In the cabinet to put one on the plate anyway",
+                 Drag one onto the plate to put it there anyway",
                 if n == 1 { "device" } else { "devices" },
                 if n == 1 { "belongs" } else { "belong" },
                 if n == 1 { "stays" } else { "stay" },

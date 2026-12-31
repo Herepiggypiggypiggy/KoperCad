@@ -181,7 +181,7 @@ fn pilot_devices_stay_unplaced_when_the_enclosure_has_no_door() {
     assert_eq!(
         out.problems,
         vec![
-            "1 device belongs on the door, but this enclosure has no door yet (Cabinet, Door); it stays unplaced. Set Mounted to In the cabinet to put one on the plate anyway."
+            "1 device belongs on the door, but this enclosure has no door yet (Cabinet, Door); it stays unplaced. Drag one onto the plate to put it there anyway."
                 .to_owned()
         ]
     );

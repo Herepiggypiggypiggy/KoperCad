@@ -62,12 +62,13 @@ impl Report for SpareSpace {
             );
             let mut sorted: Vec<_> = layout.rails.iter().collect();
             sorted.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
-            for (n, r) in sorted.iter().enumerate() {
+            let rail_names = novo_layout::marks::structure_names(project, id);
+            for r in &sorted {
                 let used = novo_layout::rail_used(r, &on_plate);
                 let free = (r.length - used - 2.0 * RAIL_END_MM).max(0.0);
                 rails.push(
                     vec![
-                        Cell::text(format!("R{}", n + 1)),
+                        Cell::text(rail_names.get(&r.id).cloned().unwrap_or_default()),
                         Cell::text(format!("{:.0}, {:.0}", r.x, r.y)),
                         Cell::number_or_text(format!("{:.0}", r.length)),
                         Cell::number_or_text(format!("{used:.0}")),

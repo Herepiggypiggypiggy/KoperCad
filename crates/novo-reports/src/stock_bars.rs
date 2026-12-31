@@ -92,6 +92,7 @@ impl Report for StockBars {
             let needed = load(project, *id)
                 .map(|l| rail_pieces(&l.rails, &l.placements))
                 .unwrap_or_default();
+            let names = novo_layout::marks::structure_names(project, *id);
             for r in rails {
                 let Some(key) = profile(r) else { continue };
                 let min = needed
@@ -99,7 +100,10 @@ impl Report for StockBars {
                     .find(|p| key.0 == 0 && p.id == r.id.raw())
                     .map_or(r.length, |p| p.min.min(r.length));
                 profiles.entry(key).or_default().push(Piece {
-                    label: tag.clone(),
+                    label: match names.get(&r.id.raw()) {
+                        Some(name) => format!("{tag} {name}"),
+                        None => tag.clone(),
+                    },
                     min,
                     length: r.length,
                     id: r.id.raw(),
@@ -117,7 +121,7 @@ impl Report for StockBars {
                 vec![
                     Column::new("bar", "Bar", 8.0),
                     Column::new("profile", "Profile", 10.0),
-                    Column::new("pieces", "Cut (cabinet and length mm)", 46.0),
+                    Column::new("pieces", "Cut (cabinet, piece and length mm)", 46.0),
                     Column::new("used", "Used mm", 10.0).right(),
                     Column::new("left", "Left over mm", 12.0).right(),
                 ],

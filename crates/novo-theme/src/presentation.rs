@@ -898,7 +898,11 @@ pub const TABLE: &[Presentation] = &[
     row("view.full_screen", p(icons::ARROWS_OUT), "Full screen"),
     row("view.touch_layout", p(icons::DEVICE_TABLET), "Touch layout"),
     row("cabinet.place-all", p(icons::SQUARES_FOUR), "Place all"),
-    row("cabinet.layouts", p(icons::SQUARES_FOUR), "Compare layouts"),
+    row(
+        "cabinet.layouts",
+        p(icons::SQUARE_SPLIT_HORIZONTAL),
+        "Compare layouts",
+    ),
     row(
         "cabinet.size-enclosure",
         d(&drawn::ENCLOSURE),

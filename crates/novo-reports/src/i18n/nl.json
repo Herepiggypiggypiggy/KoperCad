@@ -14,7 +14,7 @@
     "Profile": "Profiel",
     "Stock bars": "Zaagplan",
     "DIN rail, bars of {n} mm": "DIN-rail, staven van {n} mm",
-    "Cut (cabinet and length mm)": "Zagen (kast en lengte mm)",
+    "Cut (cabinet, piece and length mm)": "Zagen (kast, stuk en lengte mm)",
     "Left over mm": "Rest mm",
     "Door wiring": "Deurbedrading",
     "{cabinet} door wiring (bundle size estimated from the wire sizes)": "{cabinet} deurbedrading (bundelmaat geschat uit de draaddiktes)",

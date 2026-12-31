@@ -26,6 +26,8 @@ pub struct LayoutOption {
     pub unplaced: usize,
     /// Power and signal ducts had to come closer than the rule asks.
     pub separation_relaxed: bool,
+    /// Wiring ducts on the plate.
+    pub ducts: usize,
     /// Height of the plate left under the lowest device or level duct, mm.
     pub free_below_mm: f64,
     /// Wire in this cabinet, mm, from the routing (an estimate).
@@ -161,6 +163,7 @@ pub fn layout_options_then(
                     placed: 0,
                     unplaced: 0,
                     separation_relaxed,
+                    ducts: 0,
                     free_below_mm: 0.0,
                     wire_mm: 0.0,
                     wire_problems: 0,
@@ -174,6 +177,32 @@ pub fn layout_options_then(
         .collect()
 }
 
+/// The plate as it is now, measured like the layouts, so a choice that is worse can be seen.
+pub fn present_layout(project: &Project, cab: StructureId, base: &RuleSet) -> Option<LayoutOption> {
+    load(project, cab)?;
+    Some(measure(
+        project,
+        cab,
+        base,
+        LayoutOption {
+            key: "present",
+            name: "As it is now",
+            what: "The plate before any choice.",
+            placed: 0,
+            unplaced: 0,
+            separation_relaxed: false,
+            ducts: 0,
+            free_below_mm: 0.0,
+            wire_mm: 0.0,
+            wire_problems: 0,
+            overfull_ducts: 0,
+            layout_problems: 0,
+            tightest_margin_k: None,
+            over_limit: 0,
+        },
+    ))
+}
+
 fn measure(
     project: &Project,
     cab: StructureId,
@@ -184,6 +213,7 @@ fn measure(
         out.placed = layout.placements.len();
         out.unplaced = layout.unplaced(&candidates(project, cab)).len();
         out.layout_problems = layout_problems(project, cab, &layout, rules);
+        out.ducts = layout.ducts.len();
         let lowest = layout
             .on_plate()
             .iter()

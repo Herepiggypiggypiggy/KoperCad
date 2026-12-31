@@ -4,7 +4,7 @@
 use eframe::egui;
 use novo_core::StructureId;
 use novo_layout::rules::RuleSet;
-use novo_reports::{LayoutOption, apply_layout_option, layout_options_then};
+use novo_reports::{LayoutOption, apply_layout_option, layout_options_then, present_layout};
 
 use crate::app::{Level, NovoApp};
 
@@ -15,14 +15,17 @@ pub(in crate::app) struct Comparison {
     pub(in crate::app) revision: u64,
     pub(in crate::app) rules: RuleSet,
     pub(in crate::app) rows: Vec<LayoutOption>,
+    /// The plate as it is, to compare the choices with.
+    pub(in crate::app) present: Option<LayoutOption>,
 }
 
-const COLUMNS: [&str; 10] = [
+const COLUMNS: [&str; 11] = [
     "Layout",
     "Placed",
     "No place",
     "Wire (m)",
     "Free below (mm)",
+    "Ducts",
     "Wire problems",
     "Full ducts",
     "Plate problems",
@@ -33,6 +36,9 @@ const COLUMNS: [&str; 10] = [
 /// What a heading counts, where the words alone do not say it.
 fn column_help(head: &str) -> Option<&'static str> {
     match head {
+        "Ducts" => {
+            Some("Wiring ducts on the plate. A layout can drop ducts to make everything fit.")
+        }
         "No place" => Some("Devices of the cabinet on no surface after this layout."),
         "Wire problems" => Some("Wires with no duct path or drawn across a device."),
         "Full ducts" => Some("Ducts filled over their limit, estimated from the routing."),
@@ -44,7 +50,7 @@ fn column_help(head: &str) -> Option<&'static str> {
 }
 
 /// The figures of one row, in the order of [`COLUMNS`] after the name.
-fn cells(o: &LayoutOption) -> [String; 9] {
+fn cells(o: &LayoutOption) -> [String; 10] {
     let margin = match o.tightest_margin_k {
         Some(k) if o.over_limit > 0 => format!("{k:.1}, {} over limit", o.over_limit),
         Some(k) => format!("{k:.1}"),
@@ -55,10 +61,14 @@ fn cells(o: &LayoutOption) -> [String; 9] {
         o.unplaced.to_string(),
         format!("{:.1}", o.wire_mm / 1000.0),
         format!("{:.0}", o.free_below_mm),
+        o.ducts.to_string(),
         o.wire_problems.to_string(),
         o.overfull_ducts.to_string(),
         o.layout_problems.to_string(),
-        if o.separation_relaxed {
+        if o.key == "present" {
+            // How the ducts were planned is not stored with the plate.
+            "-"
+        } else if o.separation_relaxed {
             "given up"
         } else {
             "kept"
@@ -100,10 +110,12 @@ impl NovoApp {
             // A refusal shows in the row's figures and is said on Use.
             let _ = super::hinge_loops::add_loop_if_needed(tx, cab);
         });
+        let present = present_layout(project, structure, &rules);
         self.cabinet.layouts = Some(Comparison {
             structure,
             revision: project.revision(),
             rules,
+            present,
             rows,
         });
     }
@@ -113,7 +125,9 @@ impl NovoApp {
         let Some(found) = self.cabinet.layouts.take() else {
             return;
         };
+        // A plan still waiting for Accept was made for the plate as it was.
         self.cabinet.preview = None;
+        self.cabinet.surface_preview.clear();
         self.cabinet.view.selection.clear();
         let structure = found.structure;
         let rules = found.rules;
@@ -186,6 +200,13 @@ impl NovoApp {
                             }
                         }
                         ui.end_row();
+                        if let Some(o) = &found.present {
+                            ui.label(o.name).on_hover_text(o.what);
+                            for cell in cells(o) {
+                                ui.label(cell);
+                            }
+                            ui.end_row();
+                        }
                         for o in &found.rows {
                             ui.label(o.name).on_hover_text(o.what);
                             for cell in cells(o) {
@@ -198,7 +219,10 @@ impl NovoApp {
                         }
                     });
                 ui.weak(
-                    "Wire lengths come from the routing and heat margins from the heat model; both are estimates.",
+                    format!(
+                        "Wire lengths come from the routing and heat margins from the heat model; both are estimates. Margins are for {:.0} °C around the cabinet, without its fans or coolers.",
+                        novo_thermal::bridge::DEFAULT_AMBIENT_C
+                    ),
                 );
             });
         if let Some(key) = chosen {

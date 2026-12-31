@@ -165,7 +165,9 @@ pub use label_sheet::{
     stock_presets,
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
-pub use layout_options::{LayoutOption, apply_layout_option, layout_options, layout_options_then};
+pub use layout_options::{
+    LayoutOption, apply_layout_option, layout_options, layout_options_then, present_layout,
+};
 pub use mounting::{MountingHardware, fixing_screws};
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{

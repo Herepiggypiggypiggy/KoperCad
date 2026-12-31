@@ -551,6 +551,9 @@ fn machining(
             .into_iter()
             .collect();
         let message = match list.as_slice() {
+            all if all.iter().all(|t| novo_layout::entry_work::is_check(t)) => {
+                all.iter().map(|t| t.as_str()).collect::<Vec<_>>().join(" ")
+            }
             [one] => format!("{one}; it is left out of the drilling plan"),
             many => format!(
                 "{} holes or cut-outs of {label} are left out of the drilling plan, for example: {}",

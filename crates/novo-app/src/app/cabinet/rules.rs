@@ -17,7 +17,7 @@ use novo_layout::check::Violation;
 use novo_layout::model::{ducts, load};
 use novo_layout::rules::{Explanation, RuleSet, Spec};
 use novo_layout::state::CabinetLayout;
-use novo_layout::stock::{CutPlan, Piece, Stock, optimise, rail_pieces};
+use novo_layout::stock::{CutPlan, Piece, optimise, rail_pieces};
 
 use crate::app::cabinet::Ask;
 use crate::app::cabinet::inspector::Facts;

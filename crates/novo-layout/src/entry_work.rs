@@ -272,6 +272,15 @@ fn surface_of(layout: &CabinetLayout, name: &str) -> Option<Surface> {
 /// How the sentence about assumed depths starts; the drill plan prints it as it is.
 pub(crate) const NO_DEPTH: &str = "No depth is stated for";
 
+/// Whether a sentence of the drill table is about something that is in the plan and wants a
+/// look, not about something left out of it.
+pub fn is_check(problem: &str) -> bool {
+    problem.starts_with(NO_DEPTH)
+        || problem.ends_with("so they touch.")
+        || problem.contains("the lock nut hangs")
+        || problem.ends_with("entries of that size.")
+}
+
 /// What the entries add to the drill table: the entry holes as round cut-outs on their wall (on
 /// the gland plate's own sheet when the entry names one), the gland plates as rectangular
 /// cut-outs of their wall, and a sentence for everything that cannot be drilled. The source of

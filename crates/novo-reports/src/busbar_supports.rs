@@ -174,8 +174,9 @@ impl Report for BusbarSupports {
                 .all::<Rail>()
                 .filter(|r| r.structure == id && r.kind == RailKind::Busbar)
                 .collect();
-            // The same order, and so the same names, as in the cabinet's heat check.
-            bars.sort_by_key(|r| r.id.raw());
+            // The names the project tree and the Cut list give them.
+            let names = novo_layout::marks::structure_names(project, id);
+            bars.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
             let mut section = Section::new(
                 &format!("busbars-{}", id.raw()),
                 &format!(
@@ -194,7 +195,7 @@ impl Report for BusbarSupports {
                     Column::new("peak", "Peak current kA", 11.0).right(),
                 ],
             );
-            for (n, bar) in bars.iter().enumerate() {
+            for bar in &bars {
                 let spacing = spacing_of(bar, &bars);
                 // Centre lines closer than the bar is thick would put one bar inside the next.
                 let touching = spacing.is_some_and(|s| s <= bar.width.min(bar.height));
@@ -213,7 +214,7 @@ impl Report for BusbarSupports {
                 let of = |f: fn(&SupportPlan) -> String| plan.as_ref().map_or_else(unknown, f);
                 section.push(
                     vec![
-                        Cell::text(format!("B{}", n + 1)),
+                        Cell::text(names.get(&bar.id.raw()).cloned().unwrap_or_default()),
                         Cell::number_or_text(of(|p| p.count.to_string())),
                         Cell::number_or_text(of(|p| format!("{:.0}", p.span_mm))),
                         Cell::number_or_text(of(|p| format!("{:.0}", p.end_force_n))),

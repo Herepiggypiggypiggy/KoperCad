@@ -88,7 +88,7 @@ fn the_wire_in_the_table_is_the_wire_after_use_without_a_hinge_loop() {
     );
     assert!(d.app.cabinet_edit("Take the loop off", |tx| {
         for o in &loops {
-            tx.set_property(structure, &novo_layout::openings::key(&o.name), None)?;
+            tx.set_property(structure, novo_layout::openings::key(&o.name), None)?;
         }
         Ok(())
     }));
@@ -108,4 +108,42 @@ fn the_wire_in_the_table_is_the_wire_after_use_without_a_hinge_loop() {
         .map(|r| r.length_mm)
         .sum();
     assert!((said - wire).abs() < 1.0, "table {said}, after use {wire}");
+}
+
+/// A plan still waiting for Accept was made for the plate as it was, so "Use" drops it. The
+/// present plate has its own row, so a layout with fewer ducts can be seen.
+#[test]
+fn use_drops_a_waiting_plan_and_the_present_plate_is_listed() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.switch_workspace(Workspace::Cabinet);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let structure = d.app.cabinet_plate().expect("a plate").0;
+    d.app.run_command(&ctx, "cabinet.layouts", None);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let present = d
+        .app
+        .cabinet
+        .layouts
+        .as_ref()
+        .and_then(|c| c.present.clone());
+    let present = present.expect("a row for the plate as it is");
+    let ducts = novo_layout::model::load(d.doc().project(), structure)
+        .expect("a layout")
+        .ducts
+        .len();
+    assert_eq!(present.ducts, ducts);
+    let plan = novo_layout::plan::Plan::default();
+    d.app
+        .cabinet
+        .surface_preview
+        .push(("Door".to_owned(), plan));
+    d.app.use_cabinet_layout("open");
+    assert!(d.app.cabinet.surface_preview.is_empty());
 }
