@@ -120,6 +120,7 @@
   "Channel symbols without a PLC card (no address yet)": "Kanaalsymbolen zonder PLC-kaart (nog geen adres)",
   "PLC station {station}": "PLC-station {station}",
   "slot shared": "positie dubbel",
+  "Station": "Station",
   "Slot": "Positie",
     "Channels": "Kanalen",
     "Safety": "Veiligheid",

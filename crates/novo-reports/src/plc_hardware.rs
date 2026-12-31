@@ -1,8 +1,7 @@
 //! PLC hardware list: every card by station and slot, with its article and address ranges. It is
 //! what the hardware configuration in the programming tool is typed from.
 
-use novo_core::{AnyId, DeviceId, Project, Value};
-use novo_plc::card::{SLOT, STATION};
+use novo_core::{AnyId, DeviceId, Project};
 use novo_plc::{Address, AddressStyle, ChannelType, LayoutSource, PlcIndex, Space, cards};
 
 use crate::report::{Dependencies, Report};
@@ -52,6 +51,11 @@ impl Report for PlcHardware {
                     .all(|c| c.device != d || c.channels().channels().is_empty())
             })
             .collect();
+        let unreadable: Vec<DeviceId> = all
+            .iter()
+            .filter(|c| c.layout.is_err())
+            .map(|c| c.device)
+            .collect();
         all.retain(|c| !heads.contains(&c.device));
         all.sort_by(|a, b| {
             natural(&a.station)
@@ -61,9 +65,17 @@ impl Report for PlcHardware {
                 .then_with(|| a.slot.unwrap_or(u16::MAX).cmp(&b.slot.unwrap_or(u16::MAX)))
                 .then_with(|| by_tag(project, a.device, b.device))
         });
+        let at = |d: DeviceId| {
+            project
+                .device(d)
+                .map(|d| novo_plc::card::place(&d.properties))
+                .unwrap_or_default()
+        };
         let shared: Vec<(String, u16)> = all
             .iter()
-            .filter_map(|c| Some((c.station.clone(), c.slot?)))
+            .map(|c| (c.station.clone(), c.slot))
+            .chain(heads.iter().map(|&d| at(d)))
+            .filter_map(|(station, slot)| Some((station, slot?)))
             .collect();
         let safety = all.iter().any(|c| c.safe);
         let doubled = shared
@@ -93,28 +105,15 @@ impl Report for PlcHardware {
         let mut sections: Vec<Section> = Vec::new();
         if !heads.is_empty() {
             // an interface module can carry its station and slot: show them
-            let at = |d: DeviceId| {
-                project
-                    .device(d)
-                    .map(|d| {
-                        let station = match d.properties.get(STATION) {
-                            Some(Value::Text(s)) => s.clone(),
-                            _ => String::new(),
-                        };
-                        let slot = match d.properties.get(SLOT) {
-                            Some(Value::Int(n)) => Some(*n),
-                            _ => None,
-                        };
-                        (station, slot)
-                    })
-                    .unwrap_or_default()
-            };
             let named = heads.iter().any(|&d| !at(d).0.is_empty());
             let mut heads_columns = columns();
             if named {
                 heads_columns.push(Column::new("station", "Station", 12.0));
             }
             let width = heads_columns.len();
+            let index_of = |key: &str| heads_columns.iter().position(|c| c.key == key);
+            let heads_columns_index = index_of("channels").unwrap_or(0);
+            let note_index = index_of("note").unwrap_or(0);
             let mut section = // "~" keeps the key apart from a station that is really named heads
             Section::new("~heads", "CPU and interface modules", heads_columns);
             for device in heads {
@@ -125,7 +124,20 @@ impl Report for PlcHardware {
                 let (station, slot) = at(device);
                 let mut cells = vec![Cell::text(""); width];
                 if let Some(n) = slot {
-                    cells[0] = Cell::Int(n);
+                    cells[0] = Cell::Int(i64::from(n));
+                }
+                if unreadable.contains(&device) {
+                    let channels = heads_columns_index;
+                    cells[channels] = Cell::text("?");
+                }
+                if doubled
+                    && slot.is_some_and(|n| {
+                        let here = (station.clone(), n);
+                        shared.iter().filter(|s| **s == here).count() > 1
+                    })
+                {
+                    let note = note_index;
+                    cells[note] = Cell::text("slot shared");
                 }
                 if named {
                     cells[width - 1] = Cell::text(station);

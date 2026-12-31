@@ -808,6 +808,11 @@ fn plc_reports() -> Vec<novo_reports::ReportOutput> {
                 main: true,
             },
         )?;
+        tx.set_property(
+            cpu,
+            novo_plc::card::STATION,
+            Some(novo_core::Value::from("ET1")),
+        )?;
         let card = tx.add_device_of_kind(
             novo_core::DeviceTag::parse("-A2")?,
             "",
