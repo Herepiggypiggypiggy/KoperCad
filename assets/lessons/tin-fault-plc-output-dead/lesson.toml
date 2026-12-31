@@ -85,24 +85,47 @@ Ook een kapotte spoel houdt de band stil. Meet erover, **-K21:A1** naar **-K21:A
 """
 how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
-  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **L+** of **-G1** and pin **L-** of **-G1** on the page Incoming supply and 24 V. This is the supply that feeds your point.",
-  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
-  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
-  "Go back to the page Digital outputs. Now measure, with Clear leads pressed first:",
-  "In the Live potentials section press Measure, then Resistance. Click pin -K21:A1 and then pin -K21:A2 on the drawing.",
+  "Choose {ui:live.measure.voltage}, press Clear leads and click **L+** of **-G1** and **L-** of **-G1**: the supply is there. Clear leads again, then click **L+** of **-G1** and **PE** of **-X0**: a voltage too, so that earth is good.",
+  "On the Measure card press {ui:live.supply}.",
+  "Now every pair must read 0 V. Press Clear leads before each: **L+** of **-G1** with **L-** of **-G1**. Then each of these to **PE** of **-X0**: **L+** of **-G1**, **L-** of **-G1**, **A1** of **-K21** and **A2** of **-K21**.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
+  "Go back to the page Digital outputs. Now measure:",
+  "On the Measure card choose {ui:live.measure.resistance}. Click pin -K21:A1 and then pin -K21:A2 on the drawing.",
 ]
 how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
-  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **L+** van **-G1** en pen **L-** van **-G1** op de pagina Incoming supply and 24 V. Dit is de voeding van je meetpunt.",
-  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
-  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
-  "Ga terug naar de pagina Digital outputs. Meet nu, druk eerst op Clear leads:",
-  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -K21:A1 en daarna op pen -K21:A2.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op **L+** van **-G1** en **L-** van **-G1**: de spanning is er. Druk weer op Clear leads en klik op **L+** van **-G1** en **PE** van **-X0**: ook spanning, dus die aarde is goed.",
+  "Druk op de kaart Measure op {ui:live.supply}.",
+  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: **L+** van **-G1** met **L-** van **-G1**. Daarna elk van deze naar **PE** van **-X0**: **L+** van **-G1**, **L-** van **-G1**, **A1** van **-K21** en **A2** van **-K21**.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",
+  "Ga terug naar de pagina Digital outputs. Meet nu:",
+  "Kies op de kaart Measure {ui:live.measure.resistance}. Klik op de tekening op pen -K21:A1 en daarna op pen -K21:A2.",
 ]
 hints = ["The reading on a winding is an estimate, but a broken winding would read OL."]
 hints_nl = ["De meting op een wikkeling is een schatting, maar een gebroken wikkeling geeft OL."]
-expect = { all = [{ proved_dead = { between = ["-G1:L+", "-G1:L-"] } }, { measured = { kind = "resistance", between = ["-K21:A1", "-K21:A2"], open = false, supply_off = true } }] }
-solve = [{ test_meter = true }, { supply_off = true }, { page = "Incoming supply and 24 V" }, { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } }, { test_meter = true }, { page = "Digital outputs" }, { measure = { kind = "resistance", between = ["-K21:A1", "-K21:A2"] } }]
+expect = { all = [
+  { measured = { kind = "voltage", between = ["-G1:L+", "-X0:PE"], at_least = 18, supply_off = false } },
+  { proved_dead = { between = ["-G1:L+", "-G1:L-"] } },
+  { proved_dead = { between = ["-G1:L+", "-X0:PE"] } },
+  { proved_dead = { between = ["-G1:L-", "-X0:PE"] } },
+  { proved_dead = { between = ["-K21:A1", "-X0:PE"] } },
+  { proved_dead = { between = ["-K21:A2", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-K21:A1", "-K21:A2"], open = false, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { supply_off = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-G1:L-", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-K21:A1", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-K21:A2", "-X0:PE"] } },
+  { test_meter = true },
+  { page = "Digital outputs" },
+  { measure = { kind = "resistance", between = ["-K21:A1", "-K21:A2"] } },
+]
 
 [[step]]
 id = "kind"
@@ -176,12 +199,12 @@ text_nl = """
 Zet voor het bewijs dezelfde uitgang weer uit, zodat de volgende stap toont dat jouw commando alleen **-K21** start.
 """
 how = [
-  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
   "If the badge on the first DO box of -A3 is filled, click it once to switch the output off. If it is already empty, leave it and press {ui:build_order.next}.",
+  "Then switch the supply back on: on the Measure card press Clear leads, then Supply on (click its title first if it is folded).",
 ]
 how_nl = [
-  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
   "Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een keer op om de uitgang uit te zetten. Is het al leeg, laat het zo en druk op {ui:build_order.next}.",
+  "Zet daarna de voeding weer aan: druk op de kaart Measure op Clear leads en dan op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
 ]
 hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
 hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]

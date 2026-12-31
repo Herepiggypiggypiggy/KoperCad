@@ -2881,6 +2881,7 @@ impl NovoApp {
         let story = &snap.story;
         let pushed_in = self.wb.live.pushing.filter(|p| p.2).map(|p| p.0);
         let supply = snap.supply;
+        let supply_off = self.wb.live.defects.supply_off();
         let live_flags = &snap.live_flags;
         let answer = &snap.answer;
         let analysis = &snap.analysis;
@@ -3004,6 +3005,11 @@ impl NovoApp {
                 ui.set_min_height(head_min);
                 if let Some(c) = super::sim::flags::strip(ui, live_flags) {
                     flag_click = Some(c);
+                }
+                // The switch is on the Measure card; with that card closed the plant is dead
+                // and nothing else would say why.
+                if supply_off {
+                    ui.label(egui::RichText::new("The incoming supply is off.").strong());
                 }
                 if !supply {
                     // Nothing can light up, whatever is hands.pressed: say so first.

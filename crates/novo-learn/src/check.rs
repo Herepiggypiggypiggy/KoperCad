@@ -958,11 +958,14 @@ fn proved_dead(facts: &Facts, p: &ProvedDeadCheck) -> bool {
     let [x, y] = &p.between;
     let mut proved = false;
     let mut dead = false;
+    let mut done = false;
     for r in &facts.readings {
+        if r.kind == "supply_on" {
+            (proved, dead, done) = (false, false, false);
+            continue;
+        }
         if r.kind == "proving" {
-            if dead {
-                return true;
-            }
+            done |= dead;
             proved = true;
             continue;
         }
@@ -974,7 +977,7 @@ fn proved_dead(facts: &Facts, p: &ProvedDeadCheck) -> bool {
             dead = proved && r.isolated && r.value.abs() <= DEAD_VOLTS;
         }
     }
-    false
+    done
 }
 
 /// Whether two `tag:pin` texts name the same pin.
@@ -2191,6 +2194,16 @@ mod tests {
         assert!(holds(
             true,
             vec![proving(false), dead.clone(), proving(true)]
+        ));
+        // The supply was on again since: the proof has to be done again.
+        let on = Taken {
+            b: None,
+            a: String::new(),
+            ..read("supply_on", 0.0, false)
+        };
+        assert!(!holds(
+            true,
+            vec![proving(false), dead.clone(), proving(true), on]
         ));
         assert!(!holds(
             false,

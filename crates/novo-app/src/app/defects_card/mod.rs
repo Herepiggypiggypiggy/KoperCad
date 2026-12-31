@@ -303,7 +303,6 @@ impl DefectsLive {
         hits.len()
     }
 
-    /// Whether any defect is injected.
     /// Whether the plant differs from the drawing: a defect is in, or the supply is off.
     pub(super) fn active(&self) -> bool {
         !self.set.is_idle()
@@ -323,6 +322,10 @@ impl DefectsLive {
         if self.set.supply_off() != off {
             self.set.set_supply_off(off);
             self.bump();
+            if off {
+                // The healthy plant loses the supply too: nothing stays sealed in.
+                self.forget_healthy();
+            }
         }
     }
 

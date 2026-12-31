@@ -705,7 +705,7 @@ pub struct MeasureOp {
     pub measure: MeasureArgs,
 }
 
-/// Switches the incoming supply off or on, as the button on the Live card does.
+/// Switches the incoming supply off or on, as the button on the Measure card does.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SupplyOp {

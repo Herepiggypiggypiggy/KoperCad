@@ -168,6 +168,9 @@ impl NovoApp {
                 Action::Clear => self.wb.live.measure.clear_probes(),
                 Action::Supply(off) => {
                     self.wb.live.defects.set_supply_off(off);
+                    if !off {
+                        self.wb.live.measure.mark_supply_on();
+                    }
                     self.learn_event(novo_learn::Event::Clicked("live.supply".to_owned()));
                 }
                 Action::Prove => {

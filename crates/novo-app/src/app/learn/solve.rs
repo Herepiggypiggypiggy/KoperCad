@@ -97,6 +97,9 @@ impl NovoApp {
                     self.toggle_live();
                 }
                 self.wb.live.defects.set_supply_off(o.supply_off);
+                if !o.supply_off {
+                    self.wb.live.measure.mark_supply_on();
+                }
                 Ok(())
             }
             SolveOp::Proving(_) => {

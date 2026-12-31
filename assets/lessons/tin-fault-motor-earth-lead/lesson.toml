@@ -1,7 +1,7 @@
 # TIN-211 motor fault: the protective conductor to the motor is open while the pump runs. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-motor-earth-lead"
-version = 2
+version = 3
 status = "ready"
 kind = "challenge"
 title = "Fault: the pump runs, but its earth is gone"
@@ -154,19 +154,21 @@ Meet de weerstand van de **PE** van de motor naar de PE-klem van strook -X1. In 
 """
 how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
-  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **1** of **-F1** and pin **PE** of **-M1**. This is the supply that feeds your point.",
-  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
-  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
-  "Now measure, with Clear leads pressed first:",
+  "Choose {ui:live.measure.voltage}, press Clear leads and click pin **1** of **-F1** and pin **3** of **-F1**: the supply is there. Clear leads again, then click pin **1** of **-F1** and **PE** of **-X0**: a voltage too, so that earth is good.",
+  "On the Measure card press {ui:live.supply}.",
+  "Now every pair must read 0 V. Press Clear leads before each: pin **1** of **-F1** with pin **3** of **-F1**, pin **3** of **-F1** with pin **5** of **-F1** and pin **1** of **-F1** with pin **5** of **-F1**. Then each of these to **PE** of **-X0**: pin **1** of **-F1**, pin **3** of **-F1** and pin **5** of **-F1**.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
+  "Now measure:",
   "Choose {ui:live.measure.resistance} on the Measure card and press Clear leads.",
   "Click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
 ]
 how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
-  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F1** en pen **PE** van **-M1**. Dit is de voeding van je meetpunt.",
-  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
-  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
-  "Meet nu, druk eerst op Clear leads:",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F1** en pen **3** van **-F1**: de spanning is er. Druk weer op Clear leads en klik op pen **1** van **-F1** en **PE** van **-X0**: ook spanning, dus die aarde is goed.",
+  "Druk op de kaart Measure op {ui:live.supply}.",
+  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: pen **1** van **-F1** met pen **3** van **-F1**, pen **3** van **-F1** met pen **5** van **-F1** en pen **1** van **-F1** met pen **5** van **-F1**. Daarna elk van deze naar **PE** van **-X0**: pen **1** van **-F1**, pen **3** van **-F1** en pen **5** van **-F1**.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",
+  "Meet nu:",
   "Kies in de kaart Measure {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
 ]
@@ -176,8 +178,30 @@ hints = [
 hints_nl = [
   "De PE-pen van de motor zit rechts van U1, V1 en W1.",
 ]
-expect = { all = [{ proved_dead = { between = ["-F1:1", "-M1:PE"] } }, { measured = { kind = "resistance", between = ["-M1:PE", "-X1:PE"], open = true, supply_off = true } }] }
-solve = [{ test_meter = true }, { supply_off = true }, { measure = { kind = "voltage", between = ["-F1:1", "-M1:PE"] } }, { test_meter = true }, { measure = { kind = "resistance", between = ["-M1:PE", "-X1:PE"] } }]
+expect = { all = [
+  { measured = { kind = "voltage", between = ["-F1:1", "-X0:PE"], at_least = 180, supply_off = false } },
+  { proved_dead = { between = ["-F1:1", "-F1:3"] } },
+  { proved_dead = { between = ["-F1:3", "-F1:5"] } },
+  { proved_dead = { between = ["-F1:1", "-F1:5"] } },
+  { proved_dead = { between = ["-F1:1", "-X0:PE"] } },
+  { proved_dead = { between = ["-F1:3", "-X0:PE"] } },
+  { proved_dead = { between = ["-F1:5", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-M1:PE", "-X1:PE"], open = true, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } },
+  { measure = { kind = "voltage", between = ["-F1:1", "-X0:PE"] } },
+  { supply_off = true },
+  { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } },
+  { measure = { kind = "voltage", between = ["-F1:3", "-F1:5"] } },
+  { measure = { kind = "voltage", between = ["-F1:1", "-F1:5"] } },
+  { measure = { kind = "voltage", between = ["-F1:1", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-F1:3", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-F1:5", "-X0:PE"] } },
+  { test_meter = true },
+  { measure = { kind = "resistance", between = ["-M1:PE", "-X1:PE"] } },
+]
 
 [[step]]
 id = "compare"
@@ -247,11 +271,11 @@ Meet dezelfde twee punten opnieuw. Een goede beschermingsleiding geeft bijna gee
 """
 how = [
   "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
-  "In the Live potentials card press {ui:live.measure} if the card is closed and choose {ui:live.measure.resistance}. Click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
+  "If the Measure card is folded, click its title. Choose {ui:live.measure.resistance}, press Clear leads and click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
-  "Druk in de kaart Live potentials op {ui:live.measure} als de kaart dicht is en kies {ui:live.measure.resistance}. Klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+  "Is de kaart Measure dichtgevouwen, klik dan op de titel. Kies {ui:live.measure.resistance}, druk op Clear leads en klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
 ]
 hints = [
   "If the reading does not come, click the two pins once more.",

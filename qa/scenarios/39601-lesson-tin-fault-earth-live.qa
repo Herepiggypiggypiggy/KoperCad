@@ -80,6 +80,31 @@ expect "Where does it come from?"
 shot 06-meter-r-card
 click_anchor live.measure.proving
 wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F3:1
+wait 8
+click_pin -K1:A2
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F3:1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
+wait 8
 # supply off
 click_anchor live.supply
 wait 8
@@ -88,6 +113,63 @@ wait 8
 click_pin -F3:1
 wait 8
 click_pin -K1:A2
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -F3:1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -K1:A2
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -K1:A1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 8
 wait 8
 click_anchor live.measure.proving
 wait 8

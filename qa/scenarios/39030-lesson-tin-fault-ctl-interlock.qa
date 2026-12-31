@@ -56,6 +56,31 @@ click_anchor live.measure
 wait 10
 click_anchor live.measure.proving
 wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -S3:11
+wait 8
+click_pin -K1:A2
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -S3:11
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control: up, down, stop"
+wait 6
+key Enter
+wait 8
+wait 8
 # supply off
 click_anchor live.supply
 wait 8
@@ -64,6 +89,63 @@ wait 8
 click_pin -S3:11
 wait 8
 click_pin -K1:A2
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -S3:11
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control: up, down, stop"
+wait 6
+key Enter
+wait 8
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -K1:A2
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control: up, down, stop"
+wait 6
+key Enter
+wait 8
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -S3:12
+wait 8
+key ctrl+k
+wait 4
+text "Incoming supply"
+wait 6
+key Enter
+wait 8
+click_pin -X0:PE
+wait 6
+key ctrl+k
+wait 4
+text "Control: up, down, stop"
+wait 6
+key Enter
+wait 8
 wait 8
 click_anchor live.measure.proving
 wait 8

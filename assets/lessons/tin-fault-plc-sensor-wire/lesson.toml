@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-sensor-wire"
-version = 2
+version = 3
 status = "early"
 kind = "challenge"
 title = "Fault: the flow switch never reaches the PLC"
@@ -103,24 +103,47 @@ Begin bij de schakelaar. Meet de doorgang van pen **13** naar pen **14**. Een ge
 """
 how = [
   "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
-  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **L+** of **-G1** and pin **L-** of **-G1** on the page Incoming supply and 24 V. This is the supply that feeds your point.",
-  "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
-  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
-  "Go back to the page Digital inputs: machine. Now measure, with Clear leads pressed first:",
-  "In the Live potentials section press Measure, then Resistance. Click pin -B3:13 and then pin -B3:14 on the drawing.",
+  "Choose {ui:live.measure.voltage}, press Clear leads and click **L+** of **-G1** and **L-** of **-G1**: the supply is there. Clear leads again, then click **L+** of **-G1** and **PE** of **-X0**: a voltage too, so that earth is good.",
+  "On the Measure card press {ui:live.supply}.",
+  "Now every pair must read 0 V. Press Clear leads before each: **L+** of **-G1** with **L-** of **-G1**. Then each of these to **PE** of **-X0**: **L+** of **-G1**, **L-** of **-G1**, pin **13** of **-B3** and pin **14** of **-B3**.",
+  "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so those zeros are real.",
+  "Go back to the page Digital inputs: machine. Now measure:",
+  "On the Measure card choose {ui:live.measure.resistance}. Click pin -B3:13 and then pin -B3:14 on the drawing.",
 ]
 how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
-  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **L+** van **-G1** en pen **L-** van **-G1** op de pagina Incoming supply and 24 V. Dit is de voeding van je meetpunt.",
-  "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
-  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
-  "Ga terug naar de pagina Digital inputs: machine. Meet nu, druk eerst op Clear leads:",
-  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:13 en daarna op pen -B3:14.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op **L+** van **-G1** en **L-** van **-G1**: de spanning is er. Druk weer op Clear leads en klik op **L+** van **-G1** en **PE** van **-X0**: ook spanning, dus die aarde is goed.",
+  "Druk op de kaart Measure op {ui:live.supply}.",
+  "Nu moet elk paar 0 V tonen. Druk vóór elk paar op Clear leads: **L+** van **-G1** met **L-** van **-G1**. Daarna elk van deze naar **PE** van **-X0**: **L+** van **-G1**, **L-** van **-G1**, pen **13** van **-B3** en pen **14** van **-B3**.",
+  "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die nullen zijn echt.",
+  "Ga terug naar de pagina Digital inputs: machine. Meet nu:",
+  "Kies op de kaart Measure {ui:live.measure.resistance}. Klik op de tekening op pen -B3:13 en daarna op pen -B3:14.",
 ]
 hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
 hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
-expect = { all = [{ proved_dead = { between = ["-G1:L+", "-G1:L-"] } }, { measured = { kind = "resistance", between = ["-B3:13", "-B3:14"], at_most = 30, supply_off = true } }] }
-solve = [{ test_meter = true }, { supply_off = true }, { page = "Incoming supply and 24 V" }, { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } }, { test_meter = true }, { page = "Digital inputs: machine" }, { measure = { kind = "resistance", between = ["-B3:13", "-B3:14"] } }]
+expect = { all = [
+  { measured = { kind = "voltage", between = ["-G1:L+", "-X0:PE"], at_least = 18, supply_off = false } },
+  { proved_dead = { between = ["-G1:L+", "-G1:L-"] } },
+  { proved_dead = { between = ["-G1:L+", "-X0:PE"] } },
+  { proved_dead = { between = ["-G1:L-", "-X0:PE"] } },
+  { proved_dead = { between = ["-B3:13", "-X0:PE"] } },
+  { proved_dead = { between = ["-B3:14", "-X0:PE"] } },
+  { measured = { kind = "resistance", between = ["-B3:13", "-B3:14"], at_most = 30, supply_off = true } },
+] }
+solve = [
+  { test_meter = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { supply_off = true },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-G1:L-"] } },
+  { measure = { kind = "voltage", between = ["-G1:L+", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-G1:L-", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-B3:13", "-X0:PE"] } },
+  { measure = { kind = "voltage", between = ["-B3:14", "-X0:PE"] } },
+  { test_meter = true },
+  { page = "Digital inputs: machine" },
+  { measure = { kind = "resistance", between = ["-B3:13", "-B3:14"] } },
+]
 
 [[step]]
 id = "wire"
@@ -134,11 +157,11 @@ De schakelaar is goed. Test nu het volgende stuk van de weg: de draad van pen **
 """
 how = [
   "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
-  "In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing.",
+  "On the Measure card choose {ui:live.measure.resistance}. Click pin -B3:14 and then pin -X1:B3.2 on the drawing.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
-  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2.",
+  "Kies op de kaart Measure {ui:live.measure.resistance}. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2.",
 ]
 hints = ["The terminal -X1:B3.2 is the circle below the switch. Click its upper side.", "A healthy wire beeps. What does the meter show?"]
 hints_nl = ["Klem -X1:B3.2 is het rondje onder de schakelaar. Klik op de bovenkant.", "Een gezonde draad piept. Wat toont de meter?"]
@@ -220,11 +243,11 @@ Test dezelfde draad opnieuw. Is het paneel Measure ingeklapt, klik dan eerst op 
 """
 how = [
   "The Measure card must still say that the incoming supply is off. If it does not, press {ui:live.supply} and prove the point dead again.",
-  "In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing.",
+  "On the Measure card choose {ui:live.measure.resistance}. Click pin -B3:14 and then pin -X1:B3.2 on the drawing.",
 ]
 how_nl = [
   "Op de kaart Measure moet nog staan dat de voeding uit is. Zo niet, druk dan op {ui:live.supply} en toon opnieuw aan dat het punt spanningsloos is.",
-  "Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2.",
+  "Kies op de kaart Measure {ui:live.measure.resistance}. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2.",
 ]
 hints = ["The same two pins as before."]
 hints_nl = ["Dezelfde twee pennen als eerst."]
@@ -242,11 +265,11 @@ text_nl = """
 De reparatie heeft de schakelaar losgelaten. Bedien **-B3** opnieuw en kijk naar zijn stipje: de kaart ziet nu het signaal.
 """
 how = [
-  "Switch the supply back on first: press Supply on on the Measure card (click its title first if it is folded).",
+  "Switch the supply back on first: on the Measure card press Clear leads, then Supply on (click its title first if it is folded).",
   "Click the round badge on the contact of -B3.",
 ]
 how_nl = [
-  "Zet eerst de voeding weer aan: druk op de kaart Measure op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
+  "Zet eerst de voeding weer aan: druk op de kaart Measure op Clear leads en dan op Supply on (klik eerst op de titel als ze dichtgevouwen is).",
   "Klik op het ronde bolletje op het contact van -B3.",
 ]
 hints = ["A sensor badge stays switched after a click. Click it again to let go."]
