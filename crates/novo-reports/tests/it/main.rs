@@ -6,6 +6,7 @@ mod autopilot_cables;
 mod autopilot_entry;
 mod autopilot_rules;
 mod bench;
+mod board_field_loads;
 mod cable_schedule;
 mod cut_lengths;
 mod defaults;

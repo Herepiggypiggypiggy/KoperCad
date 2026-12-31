@@ -204,6 +204,9 @@ article = "LOAD-LIGHTING"
 [device.props]
 power_w = 700.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=APT+CAB-F2"
 description = "Lighting bedrooms and hall"
@@ -223,6 +226,9 @@ article = "LOAD-LIGHTING"
 
 [device.props]
 power_w = 500.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=APT+CAB-F3"
@@ -244,6 +250,9 @@ article = "LOAD-SOCKETS"
 [device.props]
 power_w = 2300.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=APT+CAB-F4"
 description = "Sockets bedrooms"
@@ -263,6 +272,9 @@ article = "LOAD-SOCKETS"
 
 [device.props]
 power_w = 2300.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=APT+CAB-F5"
@@ -284,6 +296,9 @@ article = "LOAD-KITCHEN"
 [device.props]
 power_w = 3000.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=APT+CAB-F6"
 description = "Induction hob"
@@ -303,6 +318,9 @@ article = "LOAD-COOKING"
 
 [device.props]
 power_w = 3700.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[device]]
 tag = "=APT+CAB-F7"
@@ -324,6 +342,9 @@ article = "LOAD-APPLIANCE"
 [device.props]
 power_w = 2300.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=APT+CAB-F8"
 description = "Dishwasher"
@@ -344,6 +365,9 @@ article = "LOAD-APPLIANCE"
 [device.props]
 power_w = 2000.0
 
+[device.flag_props]
+"bom.skip" = true
+
 [[device]]
 tag = "=APT+CAB-F9"
 description = "Bathroom sockets"
@@ -363,6 +387,9 @@ article = "LOAD-SOCKETS"
 
 [device.props]
 power_w = 2300.0
+
+[device.flag_props]
+"bom.skip" = true
 
 [[cable_part]]
 tag = "=APT-W1"

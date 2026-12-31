@@ -99,3 +99,30 @@ fn measured_values_survive_being_kept_as_text() {
     ];
     assert_eq!(decode(&encode(&m)), m);
 }
+
+/// PW-B-246: a measured value that prints the same as the calculated one is not a finding, and the
+/// calculated value is written to two decimals.
+#[test]
+fn a_measured_loop_impedance_equal_to_the_printed_calculation_is_not_flagged() {
+    let doc = drawn();
+    let calc = novo_checks::protection::earth_fault::study(doc.project(), &doc.project().netlist());
+    let c = calc
+        .iter()
+        .find(|c| c.tag.ends_with("-F1"))
+        .and_then(|c| c.zs_ohm)
+        .unwrap();
+    // The value as it prints, nudged by less than half of the last printed digit.
+    let printed = (c * 100.0).round() / 100.0;
+    let m = Measured {
+        way: 1,
+        zs_ohm: Some(printed + if printed < c { 0.004 } else { -0.004 }),
+        ..Default::default()
+    };
+    let lines = inspect(doc.project(), &[m], &Limits::default());
+    assert!(!lines[0].problem, "{:?}", lines[0].verdicts);
+    let shown = lines[0].calculated_zs_ohm.unwrap();
+    assert!(
+        (shown * 100.0 - (shown * 100.0).round()).abs() < 1e-9,
+        "{shown}"
+    );
+}

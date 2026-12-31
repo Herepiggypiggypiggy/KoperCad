@@ -63,7 +63,10 @@ pub fn inspect(project: &Project, measured: &[Measured], limits: &Limits) -> Vec
             .unwrap_or_default();
         let mut verdicts = Vec::new();
         let mut problem = false;
-        match (m.zs_ohm, calc.and_then(|c| c.zs_ohm)) {
+        // Both values are compared as printed, to two decimals: 0.60 against 0.60 is not a finding.
+        let round2 = |v: f64| (v * 100.0).round() / 100.0;
+        let calc_zs = calc.and_then(|c| c.zs_ohm).map(round2);
+        match (m.zs_ohm.map(round2), calc_zs) {
             (Some(z), Some(c)) if z <= c + 1e-9 => verdicts.push(format!(
                 "Loop impedance {z:.2} ohm is not above the calculated {c:.2} ohm: the calculated disconnection time stands."
             )),
@@ -122,7 +125,7 @@ pub fn inspect(project: &Project, measured: &[Measured], limits: &Limits) -> Vec
             way: m.way,
             name,
             measured: m.clone(),
-            calculated_zs_ohm: calc.and_then(|c| c.zs_ohm),
+            calculated_zs_ohm: calc_zs,
             calculated_limit_s: calc.map(|c| c.limit_s),
             verdicts,
             problem,

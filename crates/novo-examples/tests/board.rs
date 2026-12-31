@@ -658,6 +658,76 @@ fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
     }
 }
 
+/// A TT board with a 125 A main fuse gets a main residual current device of 125 A, not the 100 A
+/// the list used to end with (strict review of PR 4830).
+#[test]
+fn a_tt_board_with_a_125_a_main_fuse_gets_a_125_a_main_rcd() {
+    let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::Tt);
+    inp.main_a = 125.0;
+    let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+    assert!(p.main_rcd);
+    let spec = spec_texts(&p).unwrap().parse().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let rcd = project
+        .devices()
+        .find(|d| d.tag.product == ["F100"])
+        .expect("the main residual current device -F100");
+    let article = rcd
+        .parts
+        .first()
+        .and_then(|id| project.part(*id))
+        .map(|part| part.order_number.clone())
+        .unwrap_or_default();
+    assert!(article.contains("125A"), "{article}");
+}
+
+/// Group residual current devices stop at 63 A: when the busiest phase of a group needs more (and
+/// the main fuse allows it), the board is refused with the reason, never drawn with a smaller device.
+#[test]
+fn a_group_that_needs_more_than_63_a_on_one_phase_is_refused() {
+    let mut inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    inp.main_a = 125.0;
+    // Ten 16 A socket circuits in two groups of five: 80 A on the one phase of each.
+    let rows = [row("Sockets", "sockets", 3680.0, 10, 10.0)];
+    let e = plan(&rows, &inp).expect_err("the groups need more than a 63 A device");
+    assert!(e.0.contains("63 A") && e.0.contains("busiest phase"), "{e}");
+}
+
+/// The sum of a group over all phases is not what one device carries: five 3000 W socket circuits
+/// on three phases are 65 A added up, and no phase carries more than 26 A.
+#[test]
+fn a_group_is_sized_by_its_busiest_phase() {
+    let mut inp = input(Phases::Three, RcdPolicy::Group, Earthing::TnS);
+    inp.main_a = 63.0;
+    let rows = [row("Sockets", "sockets", 3000.0, 5, 10.0)];
+    let p = plan(&rows, &inp).expect("planned");
+    assert!(!p.groups.is_empty());
+    for g in &p.groups {
+        assert!(g.in_a <= 63.0 && g.in_a >= 25.0, "{}", g.in_a);
+    }
+}
+
+/// The main switch is taken from its own list, not from the fuse sizes: a 35 A fuse gets a 40 A
+/// switch.
+#[test]
+fn the_main_switch_is_the_next_switch_size_above_the_fuse() {
+    let mut inp = input(Phases::One, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.main_a = 35.0;
+    let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+    assert_eq!(p.main_switch_a, 40.0);
+    assert!(!novo_examples::board::MAIN_SWITCH_SIZES_A.contains(&35.0));
+}
+
+/// The 35 A the board wizard starts at is a size the add form takes; a size that is not in the
+/// list is not.
+#[test]
+fn the_wizard_default_main_fuse_is_a_size_the_add_form_takes() {
+    assert!(novo_examples::board::MAIN_FUSE_SIZES_A.contains(&35.0));
+    assert!(!novo_examples::board::MAIN_FUSE_SIZES_A.contains(&47.0));
+}
+
 /// The wire inside the board comes from one table (the check's): 80 A gets 35 mm2, 100 and 125 A
 /// get 70 mm2 (rows above 35 mm2 are calculated by us), each carries at least the fuse, and above
 /// the last row there is no wire (the board is refused, not drawn with a smaller one).

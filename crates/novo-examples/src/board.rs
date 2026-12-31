@@ -27,8 +27,8 @@ mod rules;
 pub use check::{BoardConfig, report as check_report};
 pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
-    CABLE_SECTIONS, Class, STANDARD_RATINGS_A, cable_current, class_of, internal_mm2, kinds,
-    standard_rating,
+    CABLE_SECTIONS, Class, MAIN_FUSE_SIZES_A, MAIN_SWITCH_SIZES_A, STANDARD_RATINGS_A,
+    cable_current, class_of, internal_mm2, kinds, standard_rating,
 };
 
 /// Single or three phase board.
@@ -224,6 +224,8 @@ pub struct Group {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
     pub input: BoardInput,
+    /// The room list the plan was made from (kept in the drawn project for the kit's tools).
+    pub rows: Vec<CircuitRow>,
     pub circuits: Vec<Circuit>,
     pub groups: Vec<Group>,
     /// Design current per phase in A (all circuits, no diversity).
@@ -326,7 +328,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         c.n = i + 1;
     }
     rules::assign_phases(&mut circuits, input.phases);
-    let groups = rules::assign_groups(&mut circuits, input, &mut notes);
+    let groups = rules::assign_groups(&mut circuits, input, &mut notes)?;
     let phase_a = rules::phase_currents(&circuits, input.phases);
     let total: f64 = circuits.iter().map(|c| c.ib_a).sum();
     let demand_a = rules::demand_a(&circuits, input.phases);
@@ -373,7 +375,11 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
                 .into(),
         );
     }
-    let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
+    let main_switch_a = rules::MAIN_SWITCH_SIZES_A
+        .iter()
+        .copied()
+        .find(|&a| a >= input.main_a - 1e-9)
+        .unwrap_or(input.main_a);
     match rules::internal_mm2(main_switch_a) {
         None => {
             return Err(BoardError(format!(
@@ -396,6 +402,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
     let _ = total;
     Ok(Plan {
         main_rcd: input.earthing == Earthing::Tt,
+        rows: rows.to_vec(),
         input: input.clone(),
         circuits,
         groups,

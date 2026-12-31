@@ -110,8 +110,42 @@ blocks = 4
 
 [properties]
 "board.breaker_rating_ka" = 6.0
+"board.config.circuits" = "13"
+"board.config.earthing" = "tn-c-s"
+"board.config.groups" = "2"
+"board.config.main_a" = "40"
+"board.config.phase_a" = "64.57 63.27 64.14"
+"board.config.phases" = "3"
+"board.config.rcd_policy" = "mixed"
+"board.config.short_circuit_ka" = "6"
+"board.config.spare_ways" = "4"
+"board.config.unprotected" = "0"
 "board.demand_a" = 38.7
+"board.input.dwelling" = "true"
+"board.input.earthing" = "tn-c-s"
+"board.input.electrode_ohm" = "30"
+"board.input.id" = "tight-board-3ph"
+"board.input.main_a" = "40"
+"board.input.name" = "House board with charger and heat pump, three phases (example)"
+"board.input.phases" = "3"
+"board.input.plant" = "=HSE"
+"board.input.rcd_policy" = "mixed"
+"board.input.short_circuit_ka" = "6"
+"board.input.spare_share" = "0.25"
+"board.input.ze_ohm" = "0.35"
 "board.main_a" = 40.0
+"board.rows" = """
+Lighting ground floor;lighting;800;1;24;false
+Lighting first floor;lighting;700;1;28;false
+Sockets living room;sockets;2300;1;18;false
+Sockets first floor;sockets;2300;2;24;false
+Sockets kitchen;kitchen;3000;1;14;false
+Oven;cooking;3500;1;10;false
+Induction hob;cooking;7400;1;10;false
+Washing machine and dryer;appliance;2300;2;12;false
+Garden sockets;outdoor;2300;1;30;false
+Heat pump;heatpump;4000;1;14;false
+Vehicle charger;charger;11000;1;16;false"""
 "building.function" = "dwelling"
 "incoming.demand_a" = 38.7
 "incoming.device" = "Q1"

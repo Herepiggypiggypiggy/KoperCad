@@ -74,8 +74,40 @@ blocks = 18
 
 [properties]
 "board.breaker_rating_ka" = 6.0
+"board.config.circuits" = "9"
+"board.config.earthing" = "tn-c-s"
+"board.config.groups" = "2"
+"board.config.main_a" = "63"
+"board.config.phase_a" = "83.04"
+"board.config.phases" = "1"
+"board.config.rcd_policy" = "group"
+"board.config.short_circuit_ka" = "6"
+"board.config.spare_ways" = "3"
+"board.config.unprotected" = "0"
 "board.demand_a" = 49.8
+"board.input.dwelling" = "true"
+"board.input.earthing" = "tn-c-s"
+"board.input.electrode_ohm" = "30"
+"board.input.id" = "apartment-board"
+"board.input.main_a" = "63"
+"board.input.name" = "Apartment board, one phase (example)"
+"board.input.phases" = "1"
+"board.input.plant" = "=APT"
+"board.input.rcd_policy" = "group"
+"board.input.short_circuit_ka" = "6"
+"board.input.spare_share" = "0.2"
+"board.input.ze_ohm" = "0.35"
 "board.main_a" = 63.0
+"board.rows" = """
+Lighting living and kitchen;lighting;700;1;18;false
+Lighting bedrooms and hall;lighting;500;1;22;false
+Sockets living room;sockets;2300;1;16;false
+Sockets bedrooms;sockets;2300;1;20;false
+Sockets kitchen;kitchen;3000;1;12;false
+Induction hob;cooking;3700;1;10;false
+Washing machine;appliance;2300;1;8;false
+Dishwasher;appliance;2000;1;9;false
+Bathroom sockets;sockets;2300;1;11;false"""
 "building.function" = "dwelling"
 "incoming.demand_a" = 49.8
 "incoming.device" = "Q1"

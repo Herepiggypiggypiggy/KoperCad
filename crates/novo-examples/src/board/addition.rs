@@ -32,6 +32,46 @@ pub struct Addition {
     pub notes: Vec<String>,
     /// The main switch and supply carry the new total.
     pub main_ok: bool,
+    /// Group devices drawn smaller than the plan now wants for their circuits (after a raised main
+    /// fuse): (group number, drawn rating in A, rating the plan wants in A).
+    pub undersized_groups: Vec<(usize, f64, f64)>,
+    /// Drawn group devices whose circuits could not be read from their description (group
+    /// numbers): nothing joins them.
+    pub unreadable_groups: Vec<usize>,
+}
+
+/// A group residual current device as it is drawn in the open project.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DrawnGroup {
+    /// Group number (`-F101` is 1).
+    pub n: usize,
+    /// The rating it is drawn with, in A.
+    pub in_a: f64,
+    /// The device's description, "Group 1 RCD: Lighting, Sockets": it lists the circuits behind it.
+    pub description: String,
+}
+
+/// The circuits a group device's description lists, read against the known circuit names (the
+/// longest first, a name may hold a comma). `None` when anything is left over or there is no list.
+fn members_of(description: &str, names: &[&str]) -> Option<Vec<String>> {
+    let (_, list) = description.split_once(": ")?;
+    let mut rest = list.trim();
+    if rest.is_empty() {
+        return None;
+    }
+    let mut sorted: Vec<&str> = names.to_vec();
+    sorted.sort_by_key(|n| std::cmp::Reverse(n.len()));
+    let mut out = Vec::new();
+    while !rest.is_empty() {
+        let found = sorted.iter().find(|n| {
+            !n.is_empty()
+                && rest.starts_with(**n)
+                && (rest.len() == n.len() || rest[n.len()..].starts_with(", "))
+        })?;
+        out.push((*found).to_owned());
+        rest = rest[found.len()..].trim_start_matches(", ");
+    }
+    Some(out)
 }
 
 /// The circuits the added rows make (a row with a count makes several), without placing them.
@@ -88,7 +128,88 @@ pub fn plan_addition(
     join: &[Option<usize>],
     used_max: usize,
 ) -> Result<Addition, BoardError> {
+    plan_addition_drawn(old_rows, input, added, join, used_max, None)
+}
+
+/// [`plan_addition`] for a board whose group devices are drawn: `drawn` lists the group devices
+/// that exist in the project with their rating and members. Only these groups have room, and the
+/// room is the drawn rating and the drawn members, not what the plan makes of the room list now
+/// (a raised main fuse changes the plan, not the drawing, and rows added earlier may sit behind
+/// their own device); a group device drawn smaller than the plan wants is listed in
+/// `undersized_groups`. Without `drawn` the plan's groups are taken as they are.
+pub fn plan_addition_drawn(
+    old_rows: &[CircuitRow],
+    input: &BoardInput,
+    added: &[CircuitRow],
+    join: &[Option<usize>],
+    used_max: usize,
+    drawn: Option<&[DrawnGroup]>,
+) -> Result<Addition, BoardError> {
+    plan_addition_phased(old_rows, input, added, join, used_max, drawn, &[])
+}
+
+/// [`plan_addition_drawn`] where `phases` gives, per circuit number, the phase its breaker is
+/// drawn on, by circuit name (`circuit_phase` on the breaker, written for added circuits). On a
+/// three-phase board the circuits take that phase, and the others the phases the first drawing
+/// gave them, instead of what a fresh plan of all rows gives, so the group sizing and the phase
+/// a new circuit takes follow the drawing.
+pub fn plan_addition_phased(
+    old_rows: &[CircuitRow],
+    input: &BoardInput,
+    added: &[CircuitRow],
+    join: &[Option<usize>],
+    used_max: usize,
+    drawn: Option<&[DrawnGroup]>,
+    phases: &[(String, usize)],
+) -> Result<Addition, BoardError> {
     let mut plan = super::plan(old_rows, input)?;
+    if input.phases == Phases::Three && !phases.is_empty() {
+        // The first drawing gave the phases to the rows it had, heaviest first; the circuits
+        // without a recorded phase are those rows, so spreading just them reproduces it. The
+        // added ones take the phase recorded on their breaker. Added rows sit at the end of the
+        // kept rows, so the entries of a name (in breaker order) go to the last circuits of that
+        // name: a second circuit under a name the board already has leaves the original alone.
+        // Matched by name, as a gap in the numbers can make the drawn breaker number differ from
+        // the plan's.
+        let mut recorded: Vec<Option<usize>> = vec![None; plan.circuits.len()];
+        let mut names: Vec<&str> = phases.iter().map(|(n, _)| n.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        for name in names {
+            let entries: Vec<usize> = phases
+                .iter()
+                .filter(|(n, p)| n == name && (1..=3).contains(p))
+                .map(|(_, p)| *p)
+                .collect();
+            let slots: Vec<usize> = (0..plan.circuits.len())
+                .filter(|&i| plan.circuits[i].name == name && !plan.circuits[i].three_phase)
+                .collect();
+            let from = slots.len().saturating_sub(entries.len());
+            let skip = entries.len().saturating_sub(slots.len());
+            for (slot, p) in slots[from..].iter().zip(&entries[skip..]) {
+                recorded[*slot] = Some(*p);
+            }
+        }
+        let originals_at: Vec<usize> = (0..plan.circuits.len())
+            .filter(|&i| recorded[i].is_none())
+            .collect();
+        let mut originals: Vec<Circuit> = originals_at
+            .iter()
+            .map(|&i| plan.circuits[i].clone())
+            .collect();
+        rules::assign_phases(&mut originals, input.phases);
+        for (o, &i) in originals.iter().zip(&originals_at) {
+            if !plan.circuits[i].three_phase {
+                plan.circuits[i].phase = o.phase;
+            }
+        }
+        for (i, r) in recorded.iter().enumerate() {
+            if let Some(p) = r {
+                plan.circuits[i].phase = *p;
+            }
+        }
+        plan.phase_a = rules::phase_currents(&plan.circuits, input.phases);
+    }
     let first_new = plan.circuits.len();
     let mut notes = Vec::new();
     let mut fresh = circuits_of(added, input, &mut notes)?;
@@ -100,6 +221,66 @@ pub fn plan_addition(
         )));
     }
     let mut offers = Vec::new();
+    let mut undersized_groups = Vec::new();
+    let mut unreadable_groups = Vec::new();
+    if let Some(drawn) = drawn {
+        let names: Vec<String> = plan.circuits.iter().map(|c| c.name.clone()).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        for gi in 0..plan.groups.len() {
+            let n = plan.groups[gi].n;
+            let Some(d) = drawn.iter().find(|d| d.n == n) else {
+                // Not drawn: nothing can join it.
+                let g = &mut plan.groups[gi];
+                g.in_a = 0.0;
+                g.sum_ib_a = 0.0;
+                g.circuits.clear();
+                continue;
+            };
+            let Some(listed) = members_of(&d.description, &names) else {
+                // The circuits behind it cannot be read: it may be full, so nothing joins it.
+                unreadable_groups.push(n);
+                let g = &mut plan.groups[gi];
+                g.in_a = 0.0;
+                g.sum_ib_a = 0.0;
+                g.circuits.clear();
+                continue;
+            };
+            let members: Vec<usize> = plan
+                .circuits
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| listed.contains(&c.name))
+                .map(|(i, _)| i)
+                .collect();
+            // What the device must carry now: the busiest phase of the circuits really behind it
+            // (the drawn list), never more than the main fuse lets through.
+            let mut per_phase = [0.0_f64; 3];
+            for &i in &members {
+                let c = &plan.circuits[i];
+                if c.three_phase {
+                    per_phase.iter_mut().for_each(|p| *p += c.ib_a);
+                } else {
+                    per_phase[c.phase.clamp(1, 3) - 1] += c.ib_a;
+                }
+            }
+            let needed = per_phase
+                .iter()
+                .cloned()
+                .fold(0.0, f64::max)
+                .min(input.main_a);
+            let wanted = [25.0, 40.0, 63.0]
+                .into_iter()
+                .find(|&r| r >= needed)
+                .unwrap_or(63.0);
+            if d.in_a + 1e-9 < wanted {
+                undersized_groups.push((n, d.in_a, wanted));
+            }
+            let g = &mut plan.groups[gi];
+            g.in_a = d.in_a;
+            g.sum_ib_a = members.iter().map(|&i| plan.circuits[i].ib_a).sum();
+            g.circuits = members;
+        }
+    }
     for (i, c) in fresh.iter_mut().enumerate() {
         c.n = first_new.max(used_max) + i + 1;
         // The least loaded phase takes a single-phase circuit.
@@ -194,7 +375,10 @@ pub fn plan_addition(
     plan.demand_a = rules::demand_a(&plan.circuits, input.phases);
     let main_ok = plan.demand_a <= input.main_a;
     if !main_ok {
-        let needed = rules::standard_rating(plan.demand_a);
+        let needed = rules::MAIN_FUSE_SIZES_A
+            .iter()
+            .copied()
+            .find(|&a| a >= plan.demand_a - 1e-9);
         notes.push(match needed {
             Some(a) => format!(
                 "The estimated demand of {:.0} A is above the main fuse of {:.0} A (estimate, diversity {}). The supply would need at least {a:.0} A; nothing was added.",
@@ -203,8 +387,10 @@ pub fn plan_addition(
                 super::DIVERSITY
             ),
             None => format!(
-                "The estimated demand of {:.0} A is above the main fuse of {:.0} A and above the largest rating this generator plans; nothing was added.",
-                plan.demand_a, input.main_a
+                "The estimated demand of {:.0} A is above the main fuse of {:.0} A and above the largest main fuse the board planner takes ({:.0} A); nothing was added.",
+                plan.demand_a,
+                input.main_a,
+                rules::MAIN_FUSE_SIZES_A.last().copied().unwrap_or(0.0)
             ),
         });
     }
@@ -216,6 +402,8 @@ pub fn plan_addition(
         offers,
         notes,
         main_ok,
+        undersized_groups,
+        unreadable_groups,
     })
 }
 

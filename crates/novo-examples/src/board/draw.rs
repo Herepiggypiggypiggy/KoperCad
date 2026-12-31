@@ -35,6 +35,9 @@ struct Sheet {
     n: usize,
     /// Pages already in the project: the first page of this sheet is numbered after them.
     page_base: usize,
+    /// Write each single-phase circuit's phase on its breaker (`circuit_phase`): done for added
+    /// circuits, whose phase a fresh plan of all rows cannot reproduce.
+    record_phase: bool,
 }
 
 fn q(v: f64) -> f64 {
@@ -249,6 +252,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
         devices: Vec::new(),
         n: 0,
         page_base: 0,
+        record_phase: false,
     };
     let strip = format!("{}{}-X1", inp.plant, s.cab);
     let strip3 = format!("{}{}-X2", inp.plant, s.cab);
@@ -305,10 +309,15 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
     let mut out_pins: Vec<String> = (0..=np).map(|i| format!("{q1}:{}", 2 * i + 2)).collect();
     let mut rcd_out_mm2 = main_mm2;
     if plan.main_rcd {
-        let rcd_a = [25.0, 40.0, 63.0, 80.0, 100.0]
+        let rcd_a = [25.0, 40.0, 63.0, 80.0, 100.0, 125.0]
             .into_iter()
             .find(|&a| a >= inp.main_a)
-            .unwrap_or(100.0);
+            .ok_or_else(|| {
+                BoardError(format!(
+                    "no main residual current device is large enough for a {:.0} A main fuse (the list ends at 125 A)",
+                    inp.main_a
+                ))
+            })?;
         let rcd_mm2 = internal_wire(rcd_a)?;
         let r = s.sym(
             &p1,
@@ -524,6 +533,15 @@ Illustration only, not a verified design.",
             let demand = novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0);
             p.insert("board.demand_a".into(), demand.clone());
             p.insert("board.main_a".into(), novo_core::Value::Float(inp.main_a));
+            // The answers the kit's tools read later (Board check, Add a circuit, Charging
+            // points), so a board that was built from a file and not from the wizard has them too
+            // (PW-B-247).
+            for (k, v) in super::check::BoardConfig::of(plan).to_pairs() {
+                p.insert(format!("board.config.{k}"), novo_core::Value::Text(v));
+            }
+            for (k, v) in super::kept::to_pairs(&plan.input, &plan.rows) {
+                p.insert(format!("board.{k}"), novo_core::Value::Text(v));
+            }
             p.insert(
                 "incoming.rated_a".into(),
                 novo_core::Value::Float(inp.main_a),
@@ -844,6 +862,9 @@ fn draw_circuit(
     );
     let mut props: Vec<(&str, f64)> = Vec::new();
     let group_key = c.group.map(|g| format!("F{}", 100 + plan.groups[g].n));
+    if s.record_phase && plan.input.phases == Phases::Three && !c.three_phase {
+        props.push(("circuit_phase", c.phase as f64));
+    }
     if c.length_m > 0.0 {
         // The one-way cable length the earth-fault study reads (docs/design/earth-fault.md).
         props.push(("circuit_length_m", c.length_m));
@@ -865,7 +886,8 @@ fn draw_circuit(
         description: format!("{} ({})", c.name, c.kind),
         props: [("power_w".to_owned(), c.power_w)].into_iter().collect(),
         text_props: BTreeMap::new(),
-        flag_props: BTreeMap::new(),
+        // A load in the field is not part of the bill of materials (PW-B-248).
+        flag_props: [("bom.skip".to_owned(), true)].into_iter().collect(),
         article: Some(load_art),
         catalog: None,
         plc: None,
@@ -970,6 +992,7 @@ pub fn spec_addition(
         devices: Vec::new(),
         n: 0,
         page_base: page_number.saturating_sub(1),
+        record_phase: true,
     };
     let strip = format!("{}{}-X1", inp.plant, s.cab);
     let strip3 = format!("{}{}-X2", inp.plant, s.cab);

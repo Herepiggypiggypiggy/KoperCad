@@ -86,7 +86,29 @@ pub fn circuits(project: &Project) -> Vec<Circuit> {
             .find(|c| level_number(last_level(&c.tag), 'W') == Some(n));
         let rcd = match d.properties.get("rcd_ma").and_then(num) {
             Some(ma) => format!("{ma:.0} mA type {}", text(d, "rcd_type")),
-            None => String::new(),
+            // A circuit behind a group device names that device and its rating (PW-B-245).
+            None => {
+                let group = text(d, "layout.group");
+                project
+                    .devices()
+                    .find(|g| {
+                        !group.is_empty()
+                            && g.id != d.id
+                            && g.tag.function == d.tag.function
+                            && g.tag.location == d.tag.location
+                            && text(g, "layout.group") == group
+                            && g.properties.contains_key("rcd_ma")
+                    })
+                    .and_then(|g| {
+                        let ma = g.properties.get("rcd_ma").and_then(num)?;
+                        Some(format!(
+                            "{ma:.0} mA type {}, group {}",
+                            text(g, "rcd_type"),
+                            last_level(&g.tag)
+                        ))
+                    })
+                    .unwrap_or_default()
+            }
         };
         out.push(Circuit {
             n,

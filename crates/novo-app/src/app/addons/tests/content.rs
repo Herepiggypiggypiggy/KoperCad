@@ -1046,6 +1046,193 @@ fn a_circuit_the_main_fuse_cannot_carry_changes_nothing_and_says_why() {
     );
 }
 
+/// PW-B-243: a circuit the main fuse cannot carry is refused with the way out, and added when the
+/// main fuse is raised in the same form.
+#[test]
+fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
+    let (mut d, _dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Workshop", "appliance", 3500.0, 1)]),
+    );
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    // PW-B-244: a refusal is an error, so a wizard that ran it stays open with the typed rows.
+    assert!(d.app.wb.addons.refusal.is_some());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("Raise the main fuse to")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    let drawn = match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("incoming.rated_a")
+    {
+        Some(novo_core::Value::Float(a)) => *a,
+        other => panic!("no incoming.rated_a: {other:?}"),
+    };
+    added.insert("main_a".to_owned(), json!(63));
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.can_undo(),
+        "added with the raised fuse: {:?}",
+        d.app
+            .messages()
+            .iter()
+            .rev()
+            .take(3)
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    let props = &doc.project().info().properties;
+    assert_eq!(
+        props.get("board.main_a"),
+        Some(&novo_core::Value::Float(63.0))
+    );
+    // The demand the checks compare is the demand of the board as it is now, in both keys; the
+    // rating of the incoming switch stays what the first sheet is drawn for.
+    let demand = props.get("board.demand_a").cloned();
+    assert_eq!(demand, props.get("incoming.demand_a").cloned());
+    let Some(novo_core::Value::Float(kept)) = demand else {
+        panic!("no demand kept: {demand:?}");
+    };
+    // One decimal, and the figure the last message tells ("Estimated demand N A").
+    assert!(
+        kept > 0.0 && ((kept * 10.0).round() - kept * 10.0).abs() < 1e-6,
+        "{kept}"
+    );
+    let told = format!("Estimated demand {:.0} A", kept);
+    assert!(
+        d.app.messages().iter().any(|m| m.text.contains(&told)),
+        "the kept demand {kept} is not the one told"
+    );
+    assert_eq!(
+        props.get("incoming.rated_a"),
+        Some(&novo_core::Value::Float(drawn))
+    );
+    // A second raise still says what the main switch is drawn for, not the earlier raise.
+    let mut more = std::collections::BTreeMap::new();
+    more.insert(
+        "added".to_owned(),
+        json!([room("Garage", "lighting", 300.0, 1)]),
+    );
+    more.insert("main_a".to_owned(), json!(80));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &more, "Add circuit");
+    d.frame();
+    let told = format!("still drawn for {drawn:.0} A");
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains(&told)),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .get("board.main_a"),
+        Some(&novo_core::Value::Float(80.0))
+    );
+}
+
+/// A figure that is no fuse size is refused with the sizes; a figure not above the present fuse
+/// keeps it and says so (the circuit is still added when it fits).
+#[test]
+fn the_raised_main_fuse_must_be_a_fuse_size_above_the_present_one() {
+    let (mut d, _dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Workshop", "appliance", 3500.0, 1)]),
+    );
+    // 1 A is no fuse size either: it is refused, not read as "keep".
+    added.insert("main_a".to_owned(), json!(1));
+    let first = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(
+        d.app.messages()[first..]
+            .iter()
+            .any(|m| m.text.contains("1 A is not a fuse size"))
+    );
+    added.insert("main_a".to_owned(), json!(47));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    assert!(d.app.wb.addons.refusal.is_some());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("47 A is not a fuse size")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    // 10 A is a size but not above the present fuse: the fuse stays and the refusal of the
+    // circuit that does not fit it is the old one.
+    added.insert("main_a".to_owned(), json!(10));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("nothing was raised")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert!(!d.app.backend.document().unwrap().can_undo());
+}
+
 #[test]
 fn the_board_documents_write_a_workbook_of_the_open_board() {
     let (mut d, dir) = drive_with_building_kit();
@@ -1069,6 +1256,9 @@ fn the_board_documents_write_a_workbook_of_the_open_board() {
     d.frame();
     let report = d.app.wb.addons.sizing_report.clone().expect("a report");
     assert!(report.contains("6 circuits"), "{report}");
+    // The start of the circuit schedule is in the report, with the group device a circuit is behind.
+    assert!(report.contains("Circuit schedule:\n-F1  "), "{report}");
+    assert!(report.contains("30 mA type A"), "{report}");
     let files: Vec<_> = std::fs::read_dir(&out)
         .unwrap()
         .filter_map(|e| e.ok())

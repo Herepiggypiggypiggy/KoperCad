@@ -426,7 +426,7 @@ impl NovoApp {
     fn run_board_charging(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::board::{charging::plan_charging, kept};
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "Charging points need an open board project.");
+            self.message(Level::Error, "Charging points need an open board project.");
             return;
         };
         let props = &doc.project().info().properties;
@@ -436,7 +436,7 @@ impl NovoApp {
         };
         let Some((input, rows)) = kept::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a board from the board wizard (it keeps no room list). \
 Create the board with the board wizard of the Building kit first.",
             );
@@ -450,9 +450,9 @@ Create the board with the board wizard of the Building kit first.",
             number("kw"),
             number("length_m"),
         ) {
-            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes),
+            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes, None),
             Err(e) => self.message(
-                Level::Warning,
+                Level::Error,
                 format!("The charging points could not be planned: {e}"),
             ),
         }
@@ -485,11 +485,13 @@ Create the board with the board wizard of the Building kit first.",
             })
             .unwrap_or_default();
         if added.is_empty() {
-            self.message(Level::Info, "Add at least one circuit row.");
+            self.message(Level::Error, "Add at least one circuit row.");
             return;
         }
         let wants_group = get("join").as_str() == Some("group");
-        self.add_circuits_in_place(added, wants_group, &[]);
+        // 0 keeps the main fuse; a higher figure is the new main fuse (PW-B-243).
+        let raise = get("main_a").as_f64().filter(|a| *a > 0.0);
+        self.add_circuits_in_place(added, wants_group, &[], raise);
     }
 
     fn add_circuits_in_place(
@@ -497,11 +499,17 @@ Create the board with the board wizard of the Building kit first.",
         added: Vec<novo_examples::board::CircuitRow>,
         wants_group: bool,
         intro: &[String],
+        raise_main_a: Option<f64>,
     ) {
-        use novo_examples::board::addition::{plan_addition, used_circuit_number};
+        use novo_examples::board::addition::{
+            DrawnGroup, plan_addition_phased, used_circuit_number,
+        };
         use novo_examples::board::kept;
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            self.message(
+                Level::Error,
+                "Adding a circuit needs an open board project.",
+            );
             return;
         };
         let props = &doc.project().info().properties;
@@ -509,16 +517,117 @@ Create the board with the board wizard of the Building kit first.",
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
-        let Some((input, rows)) = kept::from_pairs(text) else {
+        let Some((mut input, rows)) = kept::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a board from the board wizard (it keeps no room list). \
 Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        // The fuse of the answers is what a raise compares with; the rating of the main switch
+        // is what the first sheet is drawn for (`incoming.rated_a`), which a raise leaves alone.
+        let present_fuse = input.main_a;
+        let drawn_a = match props.get("incoming.rated_a") {
+            Some(novo_core::Value::Float(a)) => *a,
+            _ => present_fuse,
+        };
+        let mut stays: Option<String> = None;
+        let raised = match raise_main_a {
+            Some(a) if !novo_examples::board::MAIN_FUSE_SIZES_A.contains(&a) => {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "{a} A is not a fuse size. Type one of {} under \"Raise the main fuse to\", or 0 to keep {present_fuse:.0} A.",
+                        novo_examples::board::MAIN_FUSE_SIZES_A
+                            .iter()
+                            .map(|s| format!("{s:.0}"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
+                );
+                return;
+            }
+            Some(a) if a <= present_fuse => {
+                stays = Some(format!(
+                    "The main fuse stays {present_fuse:.0} A: {a:.0} A is not above it, so nothing was raised."
+                ));
+                None
+            }
+            other => other,
+        };
+        if let Some(a) = raised {
+            input.main_a = a;
+        }
         let used = used_circuit_number(doc.project());
-        let first = match plan_addition(&rows, &input, &added, &[], used) {
+        // The group devices that are drawn, with the rating of their part and the circuits their
+        // description lists: a raised main fuse changes what the plan would draw, not what is
+        // drawn, and rows added earlier may sit behind their own device.
+        let drawn_groups: Vec<DrawnGroup> = {
+            let project = doc.project();
+            let mut found: Vec<DrawnGroup> = project
+                .devices()
+                .filter_map(|d| {
+                    let n = d
+                        .tag
+                        .product
+                        .first()?
+                        .strip_prefix('F')?
+                        .parse::<usize>()
+                        .ok()?;
+                    let in_a = match project
+                        .part(*d.parts.first()?)?
+                        .properties
+                        .get("rated_current_a")?
+                    {
+                        novo_core::Value::Float(a) => *a,
+                        novo_core::Value::Int(a) => *a as f64,
+                        _ => return None,
+                    };
+                    (n > 100).then(|| DrawnGroup {
+                        n: n - 100,
+                        in_a,
+                        description: d.description.clone(),
+                    })
+                })
+                .collect();
+            found.sort_by_key(|g| g.n);
+            found
+        };
+        let mut drawn_phases: Vec<(usize, String, usize)> = doc
+            .project()
+            .devices()
+            .filter_map(|d| {
+                let n = d
+                    .tag
+                    .product
+                    .first()?
+                    .strip_prefix('F')?
+                    .parse::<usize>()
+                    .ok()?;
+                match d.properties.get("circuit_phase")? {
+                    novo_core::Value::Float(p) if (1.0..=3.0).contains(p) => {
+                        (n < 100).then(|| (n, d.description.clone(), *p as usize))
+                    }
+                    _ => None,
+                }
+            })
+            .collect();
+        // In breaker order, so a name used twice keeps the order the circuits were added in.
+        drawn_phases.sort_by_key(|(n, _, _)| *n);
+        let drawn_phases: Vec<(String, usize)> = drawn_phases
+            .into_iter()
+            .map(|(_, name, p)| (name, p))
+            .collect();
+        let first = match plan_addition_phased(
+            &rows,
+            &input,
+            &added,
+            &[],
+            used,
+            Some(&drawn_groups),
+            &drawn_phases,
+        ) {
             Ok(add) => add,
             Err(e) => {
                 self.message(Level::Error, format!("The circuit could not be added: {e}"));
@@ -537,12 +646,27 @@ Create the board with the board wizard of the Building kit first.",
                     join[offer.circuit] = Some(offer.group);
                 }
             }
-            if let Ok(joined) = plan_addition(&rows, &input, &added, &join, used) {
+            if let Ok(joined) = plan_addition_phased(
+                &rows,
+                &input,
+                &added,
+                &join,
+                used,
+                Some(&drawn_groups),
+                &drawn_phases,
+            ) {
                 add = joined;
             }
         }
         if !add.main_ok {
-            self.message(Level::Warning, add.notes.join(" "));
+            self.message(
+                Level::Error,
+                format!(
+                    "{} {}To add it anyway, type the new main fuse under \"Raise the main fuse to\" and add again.",
+                    add.notes.join(" "),
+                    stays.map(|s| format!("{s} ")).unwrap_or_default()
+                ),
+            );
             return;
         }
         let page = novo_examples::board::addition::next_page_number(doc.project());
@@ -604,6 +728,22 @@ Create the board with the board wizard of the Building kit first.",
                     Some(value.clone().into()),
                 )?;
             }
+            // The demand of the whole board as it is now: the project checks compare this figure,
+            // so it follows every addition, not only a raised fuse.
+            let demand = novo_core::Value::Float((add.plan.demand_a * 10.0).round() / 10.0);
+            for key in ["board.demand_a", "incoming.demand_a"] {
+                novo_checks::standards::set_info_property(tx, key, Some(demand.clone()))?;
+            }
+            if let Some(a) = raised {
+                // The fuse of the board's answers. `incoming.rated_a` stays what the main switch
+                // on the first sheet is drawn for, so the incoming-supply check keeps saying when
+                // the demand is above it, until the switch is changed.
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.main_a",
+                    Some(novo_core::Value::Float(a)),
+                )?;
+            }
             // The fingerprint of the drawing as it is now (see the redraw that keeps positions).
             let fingerprint = novo_examples::board::kept::drawing_fingerprint(tx.project());
             novo_checks::standards::set_info_property(
@@ -654,6 +794,51 @@ Create the board with the board wizard of the Building kit first.",
         }
         for line in intro {
             self.message(Level::Info, line.clone());
+        }
+        if let Some(note) = stays {
+            self.message(Level::Info, note);
+        }
+        if let Some(a) = raised {
+            self.message(
+                Level::Warning,
+                format!(
+                    "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {drawn_a:.0} A, and the project check keeps comparing the demand with {drawn_a:.0} A. Draw the board again with the board wizard to size them for {a:.0} A."
+                ),
+            );
+        }
+        if !add.unreadable_groups.is_empty() {
+            let list = add
+                .unreadable_groups
+                .iter()
+                .map(|n| format!("-F{}", 100 + n))
+                .collect::<Vec<_>>()
+                .join(", ");
+            self.message(
+                Level::Warning,
+                format!(
+                    "{list}: its circuits could not be read from its description, nothing joins it. Keep the description as the board wizard wrote it (\"Group 1 RCD: names\")."
+                ),
+            );
+        }
+        if !add.undersized_groups.is_empty() {
+            let list = add
+                .undersized_groups
+                .iter()
+                .map(|(n, drawn, wanted)| {
+                    format!(
+                        "-F{} is drawn as {drawn:.0} A, the plan now wants {wanted:.0} A",
+                        100 + n
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            self.message(
+                Level::Warning,
+                format!(
+                    "Group residual current devices drawn smaller than the main fuse of {:.0} A allows: {list}. The circuits behind them can draw more than the device is rated for. Draw the board again with the board wizard to size them.",
+                    input.main_a
+                ),
+            );
         }
         self.message(
             Level::Info,

@@ -55,6 +55,22 @@ impl Report for BillOfMaterials {
         let mut devices: Vec<_> = project.devices().collect();
         devices.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
         for device in &devices {
+            // A load in the field (a lamp, a socket group) is not bought with the board
+            // (PW-B-248): the generator marks it, and the list leaves it out while its parts are
+            // the generator's LOAD- placeholders. A load that is given a real part is bought, so
+            // it stays on the list.
+            let placeholder = |part: &PartId| {
+                project
+                    .part(*part)
+                    .is_some_and(|p| p.order_number.starts_with("LOAD-"))
+            };
+            if matches!(
+                device.properties.get("bom.skip"),
+                Some(novo_core::Value::Bool(true))
+            ) && device.parts.iter().all(placeholder)
+            {
+                continue;
+            }
             for &part in &device.parts {
                 uses.entry(part).or_default().push(Use {
                     designation: device.tag.to_string(),
