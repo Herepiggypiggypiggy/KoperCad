@@ -1,0 +1,19 @@
+@title Learn: a course done with a skipped step names the lessons to do again, 1920x1080
+@sizes 1920x1080
+@area Learn
+# The progress file is seeded: all of Lead finished, one step skipped in 12 lessons of its
+# first three courses, so those courses and the level give no certificate yet.
+learn_progress qa/fixtures/learn-review-redo.json
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text learning paths
+wait 6
+key Enter
+wait 30
+click_text "My progress"
+wait 20
+expect "do these again yourself"
+# The page scrolls, and the layout check counts what is below the fold as cut off.
+shot 01-redo-list

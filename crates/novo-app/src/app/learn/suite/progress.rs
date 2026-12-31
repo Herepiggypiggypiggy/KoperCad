@@ -182,7 +182,7 @@ impl NovoApp {
                     ui.label(
                         egui::RichText::new(self.learn.say_with(
                             "certificate_redo",
-                            &[("course", course), ("lessons", &lessons.join(", "))],
+                            &[("course", course), ("lessons", &lessons.join("; "))],
                         ))
                         .color(m.text),
                     );
