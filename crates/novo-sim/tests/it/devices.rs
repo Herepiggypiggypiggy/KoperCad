@@ -291,6 +291,11 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
 /// A powered drive `-U1` with a motor, its run input named `U1:<input>` on a wire that does or
 /// does not reach 24 V through a contact: does the drive have its run command?
 fn commanded(input: &str, closed: bool) -> bool {
+    commanded_from(input, closed, "+24V", DcPositive)
+}
+
+/// The same with the command contact fed from the supply `name`.
+fn commanded_from(input: &str, closed: bool, name: &str, kind: PotentialKind) -> bool {
     let mut doc = Document::default();
     let ((motor, contact), _) = doc
         .transact("Draw", |tx| {
@@ -320,7 +325,7 @@ fn commanded(input: &str, closed: bool) -> bool {
             }
             let signal = tx.add_potential(format!("U1:{input}"), PotentialKind::Signal)?;
             let run = feed(tx, page, 40.0, signal);
-            let p = tx.add_potential("+24V", DcPositive)?;
+            let p = tx.add_potential(name, kind)?;
             let supply = feed(tx, page, 48.0, p);
             let contact = put(tx, page, "iec/contacts/no", 60.0, &["13", "14"]);
             tx.update::<novo_core::SymbolInstance>(contact, |s| s.pass_through = vec![vec![0, 1]])?;
@@ -424,4 +429,15 @@ fn commanded_together(closed: bool) -> [bool; 2] {
 fn a_second_drive_on_the_same_command_waits_and_runs_with_the_first() {
     assert_eq!(commanded_together(false), [false, false], "contact open");
     assert_eq!(commanded_together(true), [true, true], "contact closed");
+}
+
+#[test]
+fn a_drives_own_24_volts_named_as_a_signal_commands_it() {
+    assert!(commanded_from("FWD", true, "24V.U1", PotentialKind::Signal));
+    assert!(!commanded_from(
+        "FWD",
+        false,
+        "24V.U1",
+        PotentialKind::Signal
+    ));
 }

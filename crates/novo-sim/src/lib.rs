@@ -287,10 +287,15 @@ impl Gate {
         }
         let mut reached: std::collections::BTreeSet<usize> = self.command.iter().copied().collect();
         through_closed_poles(project, netlist, state, &mut reached);
+        // A drive's own 24 V named `24V.U21` is a signal potential to the model.
         let dc = |p: PotentialId| {
-            project
-                .potential(p)
-                .is_some_and(|p| p.kind == novo_core::PotentialKind::DcPositive)
+            project.potential(p).is_some_and(|p| {
+                p.kind == novo_core::PotentialKind::DcPositive
+                    || (p.kind == novo_core::PotentialKind::Signal
+                        && p.name
+                            .split(['.', '_'])
+                            .any(|part| part == "24V" || part == "+24V"))
+            })
         };
         reached
             .iter()
@@ -339,12 +344,24 @@ fn run_command_nets(
     netlist: &Netlist,
     symbol: novo_core::SymbolId,
 ) -> Vec<usize> {
-    let Some(tag) = project
+    let Some((full, structure, tag)) = project
         .pin_designation(novo_core::PinRef::new(symbol, 0))
-        .and_then(|d| Some(d.rsplit_once(':')?.0.rsplit_once('-')?.1.to_owned()))
+        .and_then(|d| {
+            let full = d.rsplit_once(':')?.0.to_owned();
+            let (structure, tag) = full.rsplit_once('-')?;
+            let (structure, tag) = (structure.to_owned(), tag.to_owned());
+            Some((full, structure, tag))
+        })
     else {
         return Vec::new();
     };
+    // Two devices can share a short tag (`U21` in each crane's cabinet). Then the plain name
+    // names neither, and a terminal counts only in the drive's own function and location.
+    let short = format!("-{tag}");
+    let shared_tag = project.devices().any(|d| {
+        let other = d.tag.to_string();
+        other != full && other.ends_with(&short)
+    });
     // The run input, or either direction input on a drive drawn with two.
     let names = ["DI1", "FWD", "REV"].map(|input| format!("{tag}:{input}"));
     // A terminal labelled for the input (`U2.FWD`) names it too: two drives on one command share
@@ -363,10 +380,13 @@ fn run_command_nets(
     let mut nets: std::collections::BTreeSet<usize> = project
         .symbols()
         .filter(|s| {
-            signal(s).is_some_and(|(_, name)| names.contains(name))
+            signal(s).is_some_and(|(_, name)| !shared_tag && names.contains(name))
                 || project
                     .pin_designation(novo_core::PinRef::new(s.id, 0))
-                    .is_some_and(|d| labels.iter().any(|l| d.ends_with(l)))
+                    .is_some_and(|d| {
+                        let own = d.rsplit_once('-').is_some_and(|(at, _)| at == structure);
+                        labels.iter().any(|l| d.ends_with(l)) && (own || !shared_tag)
+                    })
         })
         .filter_map(net)
         .collect();
