@@ -1,7 +1,9 @@
 //! Place all keeps door devices clear of what stands behind them over the whole swing.
 use novo_core::{DeviceTag, MountingPlate, Project, StructureId, Value};
 use novo_layout::enclosure::{Door, Enclosure, Hinge};
-use novo_layout::model::{clear_door_swing, load, place_device, set_enclosure, set_plate, set_surface};
+use novo_layout::model::{
+    clear_door_swing, load, place_device, set_enclosure, set_plate, set_surface,
+};
 
 /// -K1 stands on the plate and reaches almost to the door; -H1 sits on the door in front of it.
 fn project(deep_width: f64, deep_height: f64) -> (Project, StructureId, u64) {
@@ -14,7 +16,8 @@ fn project(deep_width: f64, deep_height: f64) -> (Project, StructureId, u64) {
                 tx.set_property(part, "width_mm", Some(Value::Float(w)))?;
                 tx.set_property(part, "height_mm", Some(Value::Float(h)))?;
                 tx.set_property(part, "depth_mm", Some(Value::Float(d)))?;
-                let dev = tx.add_device(DeviceTag::parse(&format!("=A1+CAB1-{name}")).unwrap(), "")?;
+                let dev =
+                    tx.add_device(DeviceTag::parse(&format!("=A1+CAB1-{name}")).unwrap(), "")?;
                 tx.assign_part(dev, part)?;
                 Ok::<_, novo_core::ModelError>(dev.raw())
             };
