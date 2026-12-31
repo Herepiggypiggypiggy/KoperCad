@@ -64,6 +64,9 @@ pub(crate) struct TestUser {
     /// starts with in the user's macro library (a QA scenario's `macro_library` step).
     #[arg(skip)]
     macro_seed: Option<PathBuf>,
+    /// A learning progress file (`learn.json`) every launch starts with.
+    #[arg(skip)]
+    learn_seed: Option<PathBuf>,
 }
 
 impl TestUser {
@@ -87,6 +90,7 @@ impl TestUser {
             catalog_seed: None,
             supplier_seed: None,
             macro_seed: None,
+            learn_seed: None,
         }
     }
 }
@@ -520,6 +524,10 @@ impl Server {
         self.opts.macro_seed = dir;
     }
 
+    pub(crate) fn set_learn_seed(&mut self, file: Option<PathBuf>) {
+        self.opts.learn_seed = file;
+    }
+
     /// Whether the next launch keeps the profile of the last one.
     pub(crate) fn keep_profile(&mut self, keep: bool) {
         self.keep_profile = keep;
@@ -740,6 +748,24 @@ impl Server {
             std::fs::copy(seed, &to).map_err(|e| {
                 format!(
                     "cannot copy the catalog {} to the profile: {e}",
+                    seed.display()
+                )
+            })?;
+        }
+        if let (Some(seed), false) = (&self.opts.learn_seed, self.opts.real_profile) {
+            // Where the app looks (`%APPDATA%\KoperCAD\learn.json`).
+            let home = work.join("home");
+            let to = if cfg!(windows) {
+                home.join("profile/roaming/KoperCAD/learn.json")
+            } else {
+                home.join("config/KoperCAD/learn.json")
+            };
+            if let Some(dir) = to.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            std::fs::copy(seed, &to).map_err(|e| {
+                format!(
+                    "cannot copy the progress file {} to the profile: {e}",
                     seed.display()
                 )
             })?;
