@@ -158,6 +158,8 @@ impl SetpointList {
         } else {
             s.value - s.hysteresis
         };
+        // without the binary tail: 8.3 minus 0.1 is 8.2
+        let reset = (reset * 1e6).round() / 1e6;
         let mut checks = Vec::new();
         if s.value <= r.low || s.value >= r.high {
             checks.push((

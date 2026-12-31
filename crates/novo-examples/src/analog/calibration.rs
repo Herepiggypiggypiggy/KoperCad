@@ -195,6 +195,9 @@ impl Calibration {
                 "hysteresis {h:.3} % of span: adjusting zero and span cannot remove it"
             ));
         }
+        if !failed && worst > self.tolerance_pct * 0.75 {
+            notes.push("the worst error uses more than three quarters of the tolerance".into());
+        }
         let verdict = if failed {
             Level::Fail
         } else if points_read < POINTS.len() || worst > self.tolerance_pct * 0.75 {

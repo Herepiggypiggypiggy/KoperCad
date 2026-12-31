@@ -2026,11 +2026,11 @@ fn the_instrument_list_fills_the_loops_workspace() {
     assert_eq!((first.tag.as_str(), first.high), ("PT101", 10.0));
     d.app
         .run_generator("generate.plc_loops", &Default::default(), "Loops");
-    let loops = d.app.wb.addons.loops.as_mut().unwrap();
-    loops.selected = Some("PT101".into());
-    let mut draft = first;
-    draft.service = "Changed here".into();
-    loops.draft = Some(draft);
+    assert_eq!(first.service, "");
+    let mut loops = d.app.wb.addons.loops.take().unwrap();
+    d.app.select_loop(&mut loops, "PT101");
+    loops.draft.as_mut().unwrap().service = "Changed here".into();
+    d.app.wb.addons.loops = Some(loops);
     d.frame();
     d.frame();
     let kept = d.app.instrument_index();
@@ -2267,4 +2267,29 @@ fn typed_figures_are_read_or_refused() {
         .run_generator("generate.plc_instruments", &params, "Instruments");
     d.frame();
     assert!(d.app.instrument_index().entry("PT3").is_none());
+}
+
+#[test]
+fn what_was_typed_is_kept_when_another_loop_is_opened() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let params = std::collections::BTreeMap::from([(
+        "instruments".to_owned(),
+        json!([
+            {"tag": "PT101", "low": 0, "high": 10, "unit": "bar"},
+            {"tag": "TT102", "low": 0, "high": 100, "unit": "C"}
+        ]),
+    )]);
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.app
+        .run_generator("generate.plc_loops", &Default::default(), "Loops");
+    let mut loops = d.app.wb.addons.loops.take().unwrap();
+    d.app.select_loop(&mut loops, "PT101");
+    loops.draft.as_mut().unwrap().service = "typed".into();
+    d.app.select_loop(&mut loops, "TT102");
+    let index = d.app.instrument_index();
+    assert_eq!(index.entry("PT101").unwrap().service, "typed");
+    assert_eq!(index.entry("TT102").unwrap().service, "");
 }

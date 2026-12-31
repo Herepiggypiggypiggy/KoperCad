@@ -24,6 +24,7 @@ pub(in crate::app) struct Loops {
 
 enum Ask {
     Add,
+    Select(String),
     Remove,
     /// Run a tool on the list: the generator and its name.
     Make(&'static str, &'static str),
@@ -163,9 +164,7 @@ fn body(ui: &mut egui::Ui, state: &mut Loops, index: &InstrumentIndex) -> Option
                 .unwrap_or(Level::Ok);
             let chosen = state.selected.as_deref() == Some(e.tag.as_str());
             if ui.selectable_label(chosen, &e.tag).clicked() {
-                state.selected = Some(e.tag.clone());
-                state.draft = Some(e.clone());
-                state.base = Some(e.clone());
+                ask = Some(Ask::Select(e.tag.clone()));
             }
             ui.label(&e.service);
             ui.label(if e.signal == IndexSignal::Digital {
@@ -293,6 +292,16 @@ impl NovoApp {
         self.keep_instrument_index("Edit loop", &index);
     }
 
+    /// Opens the loop `tag`, keeping what was typed into the one open before.
+    pub(in crate::app) fn select_loop(&mut self, state: &mut Loops, tag: &str) {
+        self.keep_loop_draft(state);
+        if let Some(e) = self.instrument_index().entry(tag) {
+            state.selected = Some(e.tag.clone());
+            state.draft = Some(e.clone());
+            state.base = Some(e.clone());
+        }
+    }
+
     /// Draws the loops workspace while it is open.
     pub(super) fn draw_loops(&mut self, ctx: &egui::Context) {
         let Some(mut state) = self.wb.addons.loops.take() else {
@@ -341,7 +350,10 @@ impl NovoApp {
         });
         let mut index = index;
         match ask {
+            Some(Ask::Select(tag)) => self.select_loop(&mut state, &tag),
             Some(Ask::Add) => {
+                self.keep_loop_draft(&mut state);
+                index = self.instrument_index();
                 let tag = free_tag(&index);
                 let new = IndexEntry {
                     tag: tag.clone(),
