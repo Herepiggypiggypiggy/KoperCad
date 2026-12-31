@@ -292,6 +292,31 @@ impl PlantRun {
         }
     }
 
+    /// "Run on the drawing's PLC" was ticked: a fresh plant from its beginning, remembered as built from this text.
+    fn start_with_plc(&mut self) {
+        match self.make_sim() {
+            Ok(sim) => {
+                self.sim = Some(sim);
+                self.built_from = (self.text.clone(), self.blocks.clone());
+                self.running = true;
+                self.error = None;
+            }
+            Err(e) => {
+                self.sim = None;
+                self.running = false;
+                self.error = Some(e);
+            }
+        }
+        self.fit = true;
+    }
+
+    /// Whether Run plant goes on with the plant that stands there: it was built from the text and blocks as they are.
+    fn resumes(&self) -> bool {
+        self.sim.is_some()
+            && self.error.is_none()
+            && self.built_from == (self.text.clone(), self.blocks.clone())
+    }
+
     /// Parse the text and start a fresh plant on it.
     fn start(&mut self) {
         match self.make_sim() {
@@ -596,7 +621,7 @@ impl NovoApp {
                             p.running = false;
                         }
                     } else if widgets::primary_button(ui, "▶ Run plant").clicked() {
-                        if p.sim.is_some() && p.error.is_none() && p.built_from == (p.text.clone(), p.blocks.clone()) {
+                        if p.resumes() {
                             p.running = true;
                         } else {
                             p.start();
@@ -630,19 +655,7 @@ impl NovoApp {
                         .on_hover_text(hint);
                     if box_.changed() && p.bound {
                         // The plant starts with the PLC, from its beginning.
-                        match p.make_sim() {
-                            Ok(sim) => {
-                                p.sim = Some(sim);
-                                p.running = true;
-                                p.error = None;
-                            }
-                            Err(e) => {
-                                p.sim = None;
-                                p.running = false;
-                                p.error = Some(e);
-                            }
-                        }
-                        p.fit = true;
+                        p.start_with_plc();
                     }
                     if bound {
                         ui.weak("Sensors drive the drawn inputs, the drawn outputs drive the plant. Speed is 1×.");

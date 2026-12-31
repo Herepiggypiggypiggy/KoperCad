@@ -361,3 +361,14 @@ fn a_selector_a_key_switch_and_a_pull_cord_stay_where_they_are_put() {
     }
     assert!(!stays_in("iec/pushbutton_no"));
 }
+
+#[test]
+fn run_plant_after_stop_goes_on_with_the_plant_that_was_started_with_the_plc_and_builds_anew_after_an_edit()
+ {
+    let mut p = PlantRun::default();
+    p.start_with_plc();
+    p.running = false;
+    assert!(p.resumes(), "Stop then Run must not rebuild the plant");
+    p.text.push_str("\n(* edited *)");
+    assert!(!p.resumes());
+}

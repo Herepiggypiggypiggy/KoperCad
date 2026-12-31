@@ -607,7 +607,7 @@ impl Demo for Palletiser {
                 "Y3/Y4 servo axes",
                 "%QW64/66",
                 &format!(
-                    "set x {:.0} z {:.0}, now x {:.3} m  z {:.3} m",
+                    "setpoint counts x {:.0} z {:.0}, now x {:.3} m  z {:.3} m",
                     outputs.real_at("%QW64"),
                     outputs.real_at("%QW66"),
                     self.x.pos,
