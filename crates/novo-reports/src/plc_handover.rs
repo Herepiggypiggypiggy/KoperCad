@@ -3,8 +3,9 @@
 //! nothing is invented, and a blank cell means the project does not say.
 
 use novo_core::Project;
+use novo_plc::card::CHANNELS;
 use novo_plc::index::Functions;
-use novo_plc::{ChannelType, IoRow, PlcIndex};
+use novo_plc::{ChannelType, IoRow, LayoutSource, PlcIndex};
 
 use crate::table::{Cell, Column, ReportOutput, Section};
 
@@ -61,7 +62,7 @@ fn check_sheet(rows: &[IoRow]) -> Section {
             Column::new("expected", "Expected", 30.0),
             Column::new("result", "Result", 10.0),
             Column::new("initials", "Initials", 8.0),
-            Column::new("date", "Date", 10.0),
+            Column::new("date", "Date checked", 12.0),
         ],
     );
     for r in rows.iter().filter(|r| !r.spare) {
@@ -95,6 +96,7 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
             Column::new("card", "Card", 16.0),
             Column::new("channels", "Channels", 16.0),
             Column::new("wired", "Wired", 7.0).right(),
+            Column::new("loose", "Not connected", 9.0).right(),
             Column::new("spare", "Spare", 7.0).right(),
             Column::new("safety", "Safety", 7.0),
             Column::new("article", "Article", 24.0),
@@ -108,9 +110,23 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
             .filter(|r| index.wired(r.card, r.kind, r.channel))
             .count();
         let device = project.device(card.device);
-        let article = device
-            .and_then(|d| d.parts.first())
-            .and_then(|&id| project.part(id))
+        // the part the channels come from, not a front connector assigned first
+        let article = match card.layout_source {
+            LayoutSource::Part(id) => Some(id),
+            _ => device.and_then(|d| {
+                d.parts
+                    .iter()
+                    .find(|&&id| {
+                        project
+                            .part(id)
+                            .is_some_and(|p| p.properties.contains_key(CHANNELS))
+                    })
+                    .or_else(|| d.parts.first())
+                    .copied()
+            }),
+        };
+        let article = article
+            .and_then(|id| project.part(id))
             .map(|p| format!("{} {}", p.manufacturer, p.order_number))
             .unwrap_or_default();
         let layout = card
@@ -127,6 +143,7 @@ fn card_list(project: &Project, index: &PlcIndex, rows: &[IoRow]) -> Section {
                 Cell::text(device.map(|d| d.tag.to_string()).unwrap_or_default()),
                 Cell::text(layout),
                 Cell::Int(wired as i64),
+                Cell::Int(mine.len().saturating_sub(wired + spare) as i64),
                 Cell::Int(spare as i64),
                 Cell::text(if card.safe { "yes" } else { "" }),
                 Cell::text(article),

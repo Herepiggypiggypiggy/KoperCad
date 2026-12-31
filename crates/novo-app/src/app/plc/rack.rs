@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use eframe::egui;
 use novo_core::{AnyId, DeviceId, DeviceTag, Project, SymbolId, Value};
 use novo_plc::card::{CHANNEL, SIGNAL, SLOT, SPARE, STATION, start_key};
-use novo_plc::{ChannelType, PlcIndex, Space, cards, channel_key};
+use novo_plc::{AddressStyle, ChannelType, PlcIndex, Space, cards, channel_key};
 use novo_theme::{Palette, space};
 
 use crate::app::{Level, NovoApp};
@@ -357,9 +357,31 @@ pub(super) enum Edit {
     Renumber,
 }
 
-/// The device part of a tag (`-A2` of `=PLC+CAB-A2`): the module has no room for the rest.
+/// The device part of a tag (`-A2` of `=PLC+CAB-A2`, `-X1:L-` of a terminal): the module has no
+/// room for the rest.
 fn short_tag(tag: &str) -> &str {
-    tag.rfind('-').map_or(tag, |i| &tag[i..])
+    let device = tag.split(':').next().unwrap_or(tag);
+    device.rfind('-').map_or(tag, |i| &tag[i..])
+}
+
+/// The symbols of the open drawing standard, and the standard channel symbols of either
+/// standard when the open library does not have them.
+pub(super) struct RackSymbols<'a>(pub &'a novo_symbols::Library);
+
+impl novo_plc::index::Functions for RackSymbols<'_> {
+    fn function(&self, symbol: &novo_core::SymbolKey) -> Option<&str> {
+        novo_plc::index::Functions::function(self.0, symbol)
+            .or_else(|| novo_plc::index::FromKey.function(symbol))
+    }
+}
+
+/// Another card of the same station that already sits in `slot`.
+fn slot_taken(project: &Project, device: DeviceId, station: &str, slot: u16) -> Option<String> {
+    cards(project)
+        .iter()
+        .find(|c| c.device != device && c.station == station && c.slot == Some(slot))
+        .and_then(|c| project.device(c.device))
+        .map(|d| d.tag.to_string())
 }
 
 /// The rails, one per station, and the open card below them.
@@ -379,7 +401,7 @@ fn draw(
         if ui.button("Renumber I/O...").clicked() {
             edit = Some(Edit::Renumber);
         }
-        ui.weak("Click a module to see and change it.");
+        ui.weak("I/O cards only. Click a module to see and change it.");
     });
     let mut stations: BTreeMap<&str, Vec<&Module>> = BTreeMap::new();
     for m in &modules {
@@ -477,10 +499,13 @@ fn card_detail(
         }
         for (label, right) in [("Move left", false), ("Move right", true)] {
             let plan = move_plan(modules, m.device, right);
-            if ui
-                .add_enabled(!plan.is_empty(), egui::Button::new(label))
-                .clicked()
-            {
+            let mut button = ui.add_enabled(!plan.is_empty(), egui::Button::new(label));
+            if index.style == AddressStyle::Rockwell {
+                button = button.on_hover_text(
+                    "The slot is part of a Rockwell address: moving changes the addresses of both cards.",
+                );
+            }
+            if button.clicked() {
                 *edit = Some(Edit::Slots(plan));
             }
         }
@@ -600,12 +625,16 @@ impl NovoApp {
     /// The rack of the open project inside a window; returns what it asks for.
     pub(super) fn plc_rack_ui(&self, ui: &mut egui::Ui, state: &mut RackState) -> Option<Edit> {
         let doc = self.backend.document()?;
-        let library = match self.canvas.schematic_ref() {
+        let index = PlcIndex::build(doc.project(), &RackSymbols(self.plc_library()));
+        draw(ui, doc.project(), &index, state)
+    }
+
+    /// The library the rack and the handover workbook read the drawing with.
+    pub(super) fn plc_library(&self) -> &novo_symbols::Library {
+        match self.canvas.schematic_ref() {
             Some(view) => view.editor.catalog.library(),
             None => novo_symbols::Library::shared(novo_symbols::Pack::Iec),
-        };
-        let index = PlcIndex::build(doc.project(), library);
-        draw(ui, doc.project(), &index, state)
+        }
     }
 
     /// Makes a change the rack asked for, as one undo step.
@@ -634,8 +663,15 @@ impl NovoApp {
                         }
                     },
                 };
-                state.problem = None;
                 let station = state.station.trim().to_owned();
+                if let Some(Value::Int(n)) = &slot
+                    && let Some(doc) = self.backend.document()
+                    && let Some(other) = slot_taken(doc.project(), device, &station, *n as u16)
+                {
+                    state.problem = Some(format!("slot {n} is taken by {other}"));
+                    return;
+                }
+                state.problem = None;
                 let station = (!station.is_empty()).then(|| Value::from(station.as_str()));
                 self.plc_transact("Place PLC card", |tx| {
                     tx.set_property(device, STATION, station)?;

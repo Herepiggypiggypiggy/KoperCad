@@ -33,6 +33,17 @@ key Enter
 wait 15
 expect "Tank is full"
 shot renamed
+# A name typed and left by a click on another module, without Enter, is kept.
+click_text "Tank is full"
+wait 5
+key ctrl+a
+text Tank is empty
+click_text "Module -A3"
+wait 10
+click_text "Module -A2"
+wait 15
+expect "Tank is empty"
+shot kept-without-enter
 click_text "Move right"
 wait 15
 shot moved

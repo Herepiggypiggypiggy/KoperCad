@@ -665,8 +665,8 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Start from a preset, change the signals and watch the preview. Nothing is made \
-until Create. Check lists problems, Deliver opens the documents and the next steps.",
+                    "Start from a preset, change the signals and watch the preview. A new design makes \
+nothing until Create; This project's rack changes the project at once. Check lists problems, Deliver opens the documents and the next steps.",
                 );
                 let problems = have.as_ref().map(|h| h.issues.len());
                 kit::step_bar(ui, &SUITE_STEPS, &mut step, &[None, None, problems]);
