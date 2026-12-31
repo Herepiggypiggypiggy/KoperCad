@@ -266,8 +266,8 @@ pub(super) fn show(
                     .collect();
                 if motors.is_empty() {
                     ui.weak(
-                        "No motor here has a known current: only motors with three winding \
-                         terminals are simulated.",
+                        "No motor here has a known current: it is calculated only for a motor \
+                         with three winding terminals and its power (power_kw) entered.",
                     );
                     return;
                 }
