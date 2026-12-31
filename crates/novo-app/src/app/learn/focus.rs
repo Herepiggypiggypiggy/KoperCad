@@ -48,6 +48,8 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(ASK_CLAUDE)
     } else if id == "macro.place" || id == "macros.place_search" {
         Some(PLACE_MACRO)
+    } else if id == "macros.editor_list" {
+        Some("window:Edit macro parameters")
     } else if id == "macros.window" || id.starts_with("macros.") {
         Some(MACROS)
     } else if id.starts_with("heat.whatif.") {
@@ -135,6 +137,10 @@ mod tests {
         assert_eq!(pane_of_anchor("macro.place"), Some(PLACE_MACRO));
         assert_eq!(pane_of_anchor("assistant.window"), Some(ASK_CLAUDE));
         assert_eq!(pane_of_anchor("macros.export"), Some(MACROS));
+        assert_eq!(
+            pane_of_anchor("macros.editor_list"),
+            Some("window:Edit macro parameters")
+        );
         assert_eq!(pane_of_anchor("heat.whatif.go"), Some(COOLING_WHATIF));
         assert_eq!(pane_of_anchor("heat.cooling_whatif"), Some(HEAT));
         let elsewhere = "inspector.tag";
