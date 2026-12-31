@@ -236,7 +236,8 @@ pub(crate) fn solve_wired(
     settle_supplies(project, netlist, state, drives, defects, wiring).0
 }
 
-/// [`solve_with`], with which supply names behind a switch or power supply stand.
+/// [`solve_with`], with which supply names behind a switch or power supply stand and which of
+/// the drives' own supplies are missing.
 fn settle_supplies(
     project: &Project,
     netlist: &Netlist,
@@ -244,7 +245,7 @@ fn settle_supplies(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
     wiring: &Wiring,
-) -> (Solution, Vec<bool>) {
+) -> (Solution, Vec<bool>, std::collections::BTreeSet<PotentialId>) {
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
@@ -298,7 +299,7 @@ fn settle_supplies(
             project, netlist, state, drives, defects, gates, &active, outlets, &fed, &lost,
         );
     }
-    (solution, fed)
+    (solution, fed, lost)
 }
 
 /// A source device whose output exists only while its input is live: the nets of its wired

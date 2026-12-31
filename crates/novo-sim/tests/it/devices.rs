@@ -298,6 +298,17 @@ fn own_supply_lamp(
     kind: PotentialKind,
     phases: &[[bool; 3]],
 ) -> bool {
+    own_supply_lamp_and_meter(drive_symbol, stated, name, kind, phases).0
+}
+
+/// The lamp of [`own_supply_lamp`] and what the multimeter reads on its positive pin.
+fn own_supply_lamp_and_meter(
+    drive_symbol: &str,
+    stated: Option<&str>,
+    name: &str,
+    kind: PotentialKind,
+    phases: &[[bool; 3]],
+) -> (bool, f64) {
     let mut doc = Document::default();
     let mut switches = Vec::new();
     let lamp = doc
@@ -352,6 +363,9 @@ fn own_supply_lamp(
             let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
             for (i, (name, kind)) in [(name, kind), ("0V", DcNegative)].iter().enumerate() {
                 let p = tx.add_potential(*name, *kind)?;
+                if i == 0 {
+                    tx.update::<novo_core::Potential>(p, |p| p.voltage = Some(24.0))?;
+                }
                 let f = feed(tx, page, 40.0 + i as f64 * 8.0, p);
                 tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, i as u16))?;
             }
@@ -367,7 +381,12 @@ fn own_supply_lamp(
         poles.set(*q, 0, *closed);
     }
     let settled = settle(project, &netlist, &poles, &none, &none);
-    device_states(project, &netlist, &settled).lamps[&lamp]
+    let meter = novo_sim::network::analyse(project, &netlist, &poles);
+    let pin = netlist.net_of(Endpoint::pin(lamp, 0)).unwrap();
+    (
+        device_states(project, &netlist, &settled).lamps[&lamp],
+        meter.nets[pin.0 as usize].magnitude(),
+    )
 }
 
 const DRIVE: &str = "iec/drives/frequency_converter";
@@ -388,6 +407,15 @@ fn a_drives_own_24v_dies_with_the_drive() {
         lit(None, OFF),
         "a supply that no drive states as its own is left alone"
     );
+}
+
+#[test]
+fn the_multimeter_reads_nothing_where_the_drives_own_24v_is_gone() {
+    let both = |phases| own_supply_lamp_and_meter(DRIVE, Some("24V"), "24V", DcPositive, &[phases]);
+    let (lit, volts) = both(ON);
+    assert!(lit && volts > 20.0, "{lit} {volts}");
+    let (lit, volts) = both(OFF);
+    assert!(!lit && volts < 1.0, "{lit} {volts}");
 }
 
 #[test]

@@ -782,8 +782,12 @@ fn solve(
     };
     // A supply named again behind a switch or power supply is no source of its own.
     let wiring = crate::Wiring::of(project, netlist);
-    let (_, fed) =
-        crate::settle_supplies(project, netlist, state, &[], &Default::default(), &wiring);
+    let defects = crate::Defects {
+        lost: extra.lost.clone(),
+        ..Default::default()
+    };
+    // `gone`: the drives' own supplies that are missing, which the meter must not show either.
+    let (_, fed, gone) = crate::settle_supplies(project, netlist, state, &[], &defects, &wiring);
     let outlets = &wiring.outlets;
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
@@ -815,7 +819,7 @@ fn solve(
         let Some(p) = project.potential(id) else {
             continue;
         };
-        if extra.lost.contains(&id) {
+        if extra.lost.contains(&id) || gone.contains(&id) {
             continue;
         }
         use PotentialKind::*;
