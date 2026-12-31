@@ -386,7 +386,11 @@ fn a_24_v_dc_wire_gets_the_control_limit_unless_the_project_states_one() {
             })?;
         }
         tx.set_property(ms.motor_wires[0], "length_m", Some(40.0.into()))?;
-        tx.set_property(ms.motor_wires[0], "load_current_a", Some(1.0.into()))
+        // A control circuit: every section carries the 1 A, not the 3 kW motor's current.
+        for wire in ms.motor_wires {
+            tx.set_property(wire, "load_current_a", Some(1.0.into()))?;
+        }
+        Ok(())
     })
     .unwrap();
     // 4.58 %: inside the 5 % project limit, over the 3 % control limit.

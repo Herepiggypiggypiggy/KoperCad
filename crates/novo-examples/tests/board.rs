@@ -533,7 +533,7 @@ fn a_board_whose_demand_is_above_its_main_fuse_says_so_in_the_issues() {
 }
 
 #[test]
-fn the_two_example_boards_have_no_incoming_supply_finding() {
+fn the_two_example_boards_say_the_main_switch_rating_is_not_stated() {
     for (inp, rows) in [
         novo_examples::board::presets::apartment(),
         novo_examples::board::presets::house_ev(),
@@ -546,7 +546,24 @@ fn the_two_example_boards_have_no_incoming_supply_finding() {
             .into_iter()
             .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
             .collect();
-        assert!(got.is_empty(), "{}: {got:?}", inp.id);
+        // RR-4329-1: the main switch article states no short-circuit withstand, so the check says
+        // "not stated" (an information) and never compares the 6 kA of the breakers with it.
+        assert!(
+            got.iter()
+                .all(|p| p.severity == novo_checks::Severity::Info),
+            "{}: {got:?}",
+            inp.id
+        );
+        assert_eq!(got.len(), 1, "{}: {got:?}", inp.id);
+        assert!(
+            got[0]
+                .message
+                .starts_with("Short-circuit rating not stated")
+                && got[0].message.contains("no short-circuit withstand"),
+            "{}: {}",
+            inp.id,
+            got[0].message
+        );
     }
 }
 
@@ -639,4 +656,45 @@ fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
             findings.iter().map(|f| &f.text).collect::<Vec<_>>()
         );
     }
+}
+
+/// The wire inside the board comes from one table (the check's): 80 A gets 35 mm2, 100 and 125 A
+/// get 70 mm2 (rows above 35 mm2 are calculated by us), each carries at least the fuse, and above
+/// the last row there is no wire (the board is refused, not drawn with a smaller one).
+#[test]
+fn the_internal_wire_carries_the_main_fuse_and_stops_at_the_table() {
+    use novo_examples::board::internal_mm2;
+    for (fuse, mm2) in [(63.0, 25.0), (80.0, 35.0), (100.0, 70.0), (125.0, 70.0)] {
+        assert_eq!(internal_mm2(fuse), Some(mm2), "{fuse} A");
+        let carries = novo_checks::ampacity(mm2).unwrap();
+        assert!(
+            carries >= fuse,
+            "{mm2} mm2 carries {carries} A for {fuse} A"
+        );
+    }
+    assert_eq!(internal_mm2(125.5), None);
+    // A board with a 125 A main fuse is drawn with that wire and says to check the terminals.
+    let mut inp = input(Phases::Three, RcdPolicy::Rcbo, Earthing::TnS);
+    inp.main_a = 125.0;
+    let p = plan(&[row("Lighting", "lighting", 600.0, 1, 10.0)], &inp).unwrap();
+    assert!(
+        p.notes
+            .iter()
+            .any(|n| n.contains("70 mm2") && n.contains("terminals")),
+        "{:?}",
+        p.notes
+    );
+    let spec = spec_texts(&p).unwrap().parse().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let main_wires: Vec<f64> = doc
+        .project()
+        .wires()
+        .filter_map(|w| w.cross_section_mm2)
+        .filter(|s| *s > 35.0)
+        .collect();
+    assert!(
+        !main_wires.is_empty() && main_wires.iter().all(|s| (*s - 70.0).abs() < 1e-9),
+        "{main_wires:?}"
+    );
 }
