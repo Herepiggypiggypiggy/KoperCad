@@ -3,7 +3,7 @@
 # The norm text is never copied here.
 format = 1
 id = "fuse-or-breaker"
-version = 1
+version = 2
 status = "early"
 title = "Fuse or breaker?"
 title_nl = "Smeltveiligheid of automaat?"
@@ -61,10 +61,10 @@ id = "rated"
 title = "Give them a rating"
 title_nl = "Geef ze een waarde"
 text = """
-The drawing names a fuse part but no rated current, and a chart needs one. Set the rated current to 10 A for this exercise.
+The drawing rates **-F1** at 16 A. For this exercise set the rated current to 10 A, and watch what the chart makes of a smaller fuse.
 """
 text_nl = """
-De tekening noemt een zekeringdeel maar geen nominale stroom, en een grafiek heeft er een nodig. Zet voor deze oefening de nominale stroom op 10 A.
+In de tekening staat **-F1** op 16 A. Zet voor deze oefening de nominale stroom op 10 A en kijk wat de grafiek van een kleinere zekering maakt.
 """
 how = [
   "Scroll the Inspector down to **Calculation inputs**, click it to unfold it, click the Rated current box, type 10 and press Enter.",

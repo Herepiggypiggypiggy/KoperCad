@@ -39,6 +39,19 @@ try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
+note step 3 stop
+expect "Press stop"
+shot 02b-stop-card
+hold_device -S0
+wait 12
+wait 12
+shot 02b-stop-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
 note step 3 kind
 expect "What kind of fault is it?"
 shot 03-kind-card

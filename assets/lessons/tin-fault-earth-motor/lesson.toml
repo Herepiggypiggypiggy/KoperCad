@@ -2,7 +2,7 @@
 # the resistance to earth of the three phases; the winding adds ohms on the healthy ones. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-motor"
-version = 3
+version = 4
 status = "early"
 kind = "challenge"
 title = "Fault: start blows the motor fuses"
@@ -57,6 +57,23 @@ hints_nl = ["Start sluit alleen zolang je hem ingedrukt houdt."]
 plant = [ { defect = "earth_fault", at = "-M1:V1" } ]
 expect = { pole_closed = "-S1" }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Press stop"
+title_nl = "Druk op stop"
+text = """
+The message says the fuses blew, but **-K1** stays pulled in: its coil has its own supply, so blown fuses do not drop it. Press stop **-S0** now and let go. Nobody meters or changes fuses with the contactor held in: new fuses would start the pump at once.
+"""
+text_nl = """
+De melding zegt dat de zekeringen zijn doorgebrand, maar **-K1** blijft aangetrokken: de spoel heeft een eigen voeding, dus doorgebrande zekeringen laten hem niet afvallen. Druk nu op stop **-S0** en laat los. Niemand meet of vervangt zekeringen met de contactor nog in: nieuwe zekeringen zouden de pomp meteen starten.
+"""
+how = ["Hold the round badge of **-S0** in the drawing until **-K1** drops, then let go."]
+how_nl = ["Houd de ronde badge van **-S0** in de tekening ingedrukt tot **-K1** afvalt en laat los."]
+hints = ["Stop opens only while you hold it."]
+hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { live_pole = { device = "-S0" } } ]
 
 [[step]]
 id = "kind"
