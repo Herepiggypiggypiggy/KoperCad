@@ -1,0 +1,15 @@
+# The 2-channel safety relay fed by the two semiconductor outputs (OSSD) of a light curtain on S12
+# and S22: a channel is made while the output drives it. Monitored start on S34.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["S12", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["S22", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["S34", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"], ["33", "34"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["41", "42"]], rest = "closed" }

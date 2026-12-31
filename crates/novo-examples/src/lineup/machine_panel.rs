@@ -146,6 +146,16 @@ impl MachinePanel {
                 &mirrors,
             );
         }
+        if self.light_curtain {
+            s.properties.push((
+                "cog:safety-relay-ossd.cog.toml".into(),
+                include_str!("safety-relay-ossd.cog.toml").into(),
+            ));
+            s.properties.push((
+                "cog:safety-relay-ossd.cog.toml:st".into(),
+                include_str!("safety-relay-2ch.cog.st").into(),
+            ));
+        }
         if self.emergency_stop || self.guard_door {
             s.properties.push((
                 "cog:safety-relay-2ch.cog.toml".into(),
@@ -482,8 +492,8 @@ values (estimate), not a verified design.{}",
         );
     }
 
-    /// The light curtain on its own safety relay, restarting by itself once both supply
-    /// contactors have dropped; the relay's contacts sit in front of their coils.
+    /// The light curtain on its own safety relay with a monitored reset; the relay's two contacts
+    /// sit in front of the supply contactors' coils.
     fn curtain_page(&self, s: &mut Draft) {
         let page = s.page("Light curtain");
         let p = page.as_str();
@@ -519,6 +529,13 @@ values (estimate), not a verified design.{}",
             s.wire(p, &format!("{z}:1"), &format!("{at}:M"), 0.75, &[], None);
         }
         let res = s.feed(p, "+24V", (136.0, 24.0), false);
+        let reset_feed = s.feed(p, "+24V", (192.0, 24.0), false);
+        let button = s.sym(
+            p,
+            "iec/operators/pushbutton_no",
+            (192.0, 88.0),
+            s.tag("S62"),
+        );
         let a1 = s.feed(p, "+24V", (24.0, 96.0), false);
         let a2 = s.feed_dir(p, "0V", (24.0, 150.0), false, true);
         for (a, b) in [
@@ -527,11 +544,19 @@ values (estimate), not a verified design.{}",
             (format!("{rx}:OSSD1"), format!("{kr}:S12")),
             (format!("{rx}:OSSD2"), format!("{kr}:S22")),
             (format!("{rx}:RES"), format!("{res}:1")),
+            (format!("{button}:14"), format!("{kr}:S34")),
         ] {
             s.wire(p, &a, &b, 0.75, &[], None);
         }
         let n = self.lamp_contact() + 1;
-        Self::mirrors(s, p, 200.0, n, format!("{kr}:S11"), format!("{kr}:S34"));
+        Self::mirrors(
+            s,
+            p,
+            192.0,
+            n,
+            format!("{reset_feed}:1"),
+            format!("{button}:13"),
+        );
         // Both relay contacts in series in front of the supply contactors, and a lamp on the
         // relay's signalling contact while the curtain is not clear.
         let from = s.supply(p, &self.stop_supply(), (150.0, 130.0), false);
@@ -542,7 +567,7 @@ values (estimate), not a verified design.{}",
         let lamp_0v = s.feed_dir(p, "0V", (230.0, 176.0), false, true);
         s.text(
             p,
-            "The curtain restarts the machine by itself: only where nobody can pass or stand behind it.",
+            "Clearing the curtain starts nothing: press Reset, from where the whole zone is in view.",
             (40.0, 205.0),
         );
         for (a, b) in [
@@ -560,10 +585,16 @@ values (estimate), not a verified design.{}",
             "Light curtain not clear".into(),
             Part::Article("LAMP-22MM-YE-24V".into()),
         );
-        s.device(
+        s.device_with(
             k,
             "Light curtain safety relay".into(),
             Part::Catalog(("Pilz", "777313")),
+            &[("sim.cog", "safety-relay-ossd.cog.toml")],
+        );
+        s.device(
+            s.tag("S62"),
+            "Reset light curtain".into(),
+            Part::Catalog(super::cat("start").expect("start button part")),
         );
         for (n, d) in [
             ("B1", "Light curtain transmitter"),

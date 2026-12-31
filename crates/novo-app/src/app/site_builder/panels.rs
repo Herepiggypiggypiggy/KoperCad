@@ -68,13 +68,6 @@ fn panel(site: &Site, ratings: &Ratings, inst: &Instance) -> Option<MachinePanel
             _ => {}
         }
     }
-    if d.ports.iter().any(
-        |p| matches!(&p.spec, PortSpec::Safety(s) if s.function == SafetyFunction::LightCurtain),
-    ) {
-        left_out.push(
-            "a reset button for the light curtain (it restarts the machine by itself)".to_owned(),
-        );
-    }
     Some(MachinePanel {
         id: "machine-panel".to_owned(),
         name: inst.name.clone(),

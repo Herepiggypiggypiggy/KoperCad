@@ -1215,7 +1215,7 @@ fn every_packaging_module_of_the_conveyor_kit_has_a_panel_that_builds() {
             .into_iter()
             .filter(|p| p.severity != novo_checks::Severity::Info)
             .map(|p| p.message)
-            .filter(|m| !m.ends_with("K5: S21 not connected"))
+            .filter(|m| !m.ends_with("K5: S11, S21 not connected"))
             .collect();
         assert_eq!(warnings, Vec::<String>::new(), "{name}");
     }

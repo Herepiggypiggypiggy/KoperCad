@@ -69,5 +69,146 @@ fn the_only_warning_of_a_panel_is_the_unused_test_output_of_the_curtain_relay() 
         .filter(|p| p.severity != novo_checks::Severity::Info)
         .map(|p| p.message)
         .collect();
-    assert_eq!(warnings, ["=M+CAB-K5: S21 not connected"]);
+    assert_eq!(warnings, ["=M+CAB-K5: S11, S21 not connected"]);
+}
+
+/// Every safety device of a panel in Live: nothing runs before the resets, each device drops both
+/// supply contactors, putting it back starts nothing, and only its own reset does.
+mod live {
+    use super::*;
+    use novo_sim::inject::Defect;
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+
+    const K: [&str; 2] = ["=M+CAB-K20", "=M+CAB-K21"];
+    /// (the field device, the reset button of its relay).
+    const DEVICES: [(&str, &str); 4] = [
+        ("=M+FLD-S41", "=M+CAB-S51"),
+        ("=M+FLD-S42", "=M+CAB-S51"),
+        ("=M+FLD-B2", "=M+CAB-S62"),
+        ("=M+FLD-S60", "=M+CAB-S61"),
+    ];
+
+    struct Script(f64, Vec<Step>);
+
+    impl Script {
+        fn push(&mut self, action: Action, note: &str) {
+            self.0 += 0.3;
+            self.1.push(Step {
+                t: self.0,
+                action,
+                note: note.into(),
+            });
+        }
+        fn hold(&mut self, device: &str, operated: bool) {
+            let action = Action::Operate {
+                device: device.into(),
+                pin: None,
+                operated,
+            };
+            self.push(action, "");
+        }
+        fn press(&mut self, device: &str) {
+            self.hold(device, true);
+            self.hold(device, false);
+        }
+        fn contactors(&mut self, on: bool, note: &str) {
+            for device in K {
+                let check = Check::Coil {
+                    device: device.into(),
+                    on,
+                };
+                self.push(Action::Expect { check }, note);
+            }
+        }
+    }
+
+    fn failures(doc: &Document, steps: Vec<Step>) -> String {
+        let report = run(
+            doc.project(),
+            &Walkthrough {
+                format: 1,
+                name: "machine panel".into(),
+                description: String::new(),
+                tail: 0.5,
+                steps,
+            },
+        );
+        report
+            .steps
+            .iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .map(|s| format!("t={} {} ({}): {}", s.t, s.label, s.note, s.detail))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// Two contactors in series: one welded still leaves the other to cut the supply, and its
+    /// open mirror contact keeps every relay from being reset.
+    #[test]
+    fn a_welded_supply_contactor_is_stopped_by_the_other_and_refuses_the_next_reset() {
+        for welded in K {
+            let mut p = panel(3, 20.0, 0, true, true);
+            p.guard_door = true;
+            let mut doc = Document::default();
+            novo_examples::build::build_spec(&mut doc, &p.build_spec().unwrap()).unwrap();
+            let other = K.into_iter().find(|k| *k != welded).unwrap();
+            let mut s = Script(0.0, Vec::new());
+            for reset in ["=M+CAB-S51", "=M+CAB-S62", "=M+CAB-S61"] {
+                s.press(reset);
+            }
+            s.contactors(true, "running");
+            s.push(
+                Action::Inject {
+                    with: Defect::ContactWelded {
+                        device: welded.into(),
+                        pin: None,
+                        mirror: true,
+                    },
+                },
+                "weld",
+            );
+            s.hold("=M+FLD-S41", true);
+            let off = Check::Coil {
+                device: other.into(),
+                on: false,
+            };
+            s.push(Action::Expect { check: off.clone() }, "the other one drops");
+            s.hold("=M+FLD-S41", false);
+            s.press("=M+CAB-S51");
+            s.push(Action::Expect { check: off }, "the reset is refused");
+            assert_eq!(failures(&doc, s.1), "", "{welded} welded");
+        }
+    }
+
+    #[test]
+    fn every_safety_device_stops_the_machine_and_only_a_reset_starts_it_again() {
+        let mut p = panel(3, 20.0, 0, true, true);
+        p.guard_door = true;
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &p.build_spec().unwrap()).unwrap();
+        let mut s = Script(0.0, Vec::new());
+        s.contactors(false, "nothing before a reset");
+        for reset in ["=M+CAB-S51", "=M+CAB-S62", "=M+CAB-S61"] {
+            s.contactors(false, "not before the last reset");
+            s.press(reset);
+        }
+        s.contactors(true, "all three reset");
+        for (device, reset) in DEVICES {
+            s.hold(device, true);
+            s.contactors(false, &format!("{device} stops it"));
+            s.press(reset);
+            s.contactors(
+                false,
+                &format!("{device} still operated: the reset does nothing"),
+            );
+            s.hold(device, false);
+            s.contactors(
+                false,
+                &format!("{device} put back: nothing starts by itself"),
+            );
+            s.press(reset);
+            s.contactors(true, &format!("{device}: reset starts it again"));
+        }
+        assert_eq!(failures(&doc, s.1), "");
+    }
 }
