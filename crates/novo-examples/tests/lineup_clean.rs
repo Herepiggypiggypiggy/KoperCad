@@ -168,6 +168,44 @@ fn automatic_section_names_are_not_prefixed_twice() {
     );
 }
 
+/// Star-delta feeders fit two to a power page (their power column is wider than a plain
+/// feeder's), so 30 of them need 15 power pages, not 30 (PW-B-237); the lineup stays clean.
+#[test]
+fn star_delta_feeders_share_power_pages() {
+    let rows = vec![row("Pump", 30, 11.0, "star-delta", false, "")];
+    let built = lineup_from_rows(&rows, &supply()).unwrap();
+    let spec = built.lineup.build_spec().unwrap();
+    let power = spec
+        .example
+        .pages
+        .iter()
+        .filter(|p| p.title.contains(": power "))
+        .count();
+    let control = spec
+        .example
+        .pages
+        .iter()
+        .filter(|p| p.title.contains(": control "))
+        .count();
+    // Sections of 8 feeders: 4 sections (8, 8, 8, 6) → 4 + 4 + 4 + 3 power pages.
+    assert_eq!(
+        power,
+        15,
+        "{:?}",
+        spec.example
+            .pages
+            .iter()
+            .map(|p| &p.title)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(control, 30);
+    let loud: Vec<String> = warnings(&rows)
+        .into_iter()
+        .filter(|w| !w.starts_with("Info"))
+        .collect();
+    assert_eq!(loud, Vec::<String>::new());
+}
+
 /// At the default 25 kA supply the 400 A incomer is a molded-case circuit breaker, because our
 /// planning figure of the 400 A switch withstands 12 kA; the lineup check then says "within the
 /// rating". Above what the breaker's planning figure covers (36 kA) it still says so (PW-B-063).

@@ -2235,7 +2235,29 @@ impl Lineup {
                     last.push(k);
                 }
             }
-            for (pi, group) in pages.iter().enumerate() {
+            // Power pages hold three plain feeders or two star-delta or reversing feeders (their
+            // power column is wider); the control pages keep one of those to a page.
+            let own_kind = |k: usize| {
+                matches!(
+                    mine[k].kind.starter,
+                    Starter::StarDelta | Starter::Reversing
+                )
+            };
+            let pitch = |j: usize| 40.0 + 170.0 * j as f64;
+            let mut power_pages: Vec<Vec<usize>> = Vec::new();
+            for k in 0..mine.len() {
+                let start_new = power_pages.last().is_none_or(|last| {
+                    own_kind(last[0]) != own_kind(k)
+                        || last.len() == if own_kind(k) { 2 } else { 3 }
+                });
+                if start_new {
+                    power_pages.push(Vec::new());
+                }
+                if let Some(last) = power_pages.last_mut() {
+                    last.push(k);
+                }
+            }
+            for (pi, group) in power_pages.iter().enumerate() {
                 let page = s.page(&format!("{}: power {}", sec.title, pi + 1));
                 for (j, &k) in group.iter().enumerate() {
                     let f = &mine[k];
@@ -2245,7 +2267,7 @@ impl Lineup {
                     }
                     if f.kind.starter == Starter::StarDelta {
                         let (cable, cores, shields) =
-                            star_delta::power(s, &page, 40.0, m, &x1, f.kind.motor_mm2);
+                            star_delta::power(s, &page, pitch(j), m, &x1, f.kind.motor_mm2);
                         s.cables.push(CableRow {
                             tag: cable.clone(),
                             cores,
@@ -2269,7 +2291,7 @@ impl Lineup {
                             f.kind.motor_mm2
                         };
                         let (cable, cores, shields) =
-                            reversing::power(s, &page, 40.0, m, &x1, mm2_in, f.kind.motor_mm2);
+                            reversing::power(s, &page, pitch(j), m, &x1, mm2_in, f.kind.motor_mm2);
                         s.cables.push(CableRow {
                             tag: cable.clone(),
                             cores,
