@@ -76,6 +76,9 @@ for n in list(seen):
 seen.discard("novo-cfd")
 print(" ".join("-p " + n for n in sorted(seen)))
 ' "$changed")
+  # novo-learn's tests read the courses of every add-on (tests/repo_courses.rs), so an add-on change runs them.
+  # Only that crate: nothing that builds on it sees a change under addons/.
+  if echo "$files" | grep -q '^addons/' && [[ " $pkgs " != *" -p novo-learn "* ]]; then pkgs="${pkgs:+$pkgs }-p novo-learn"; fi
   # A crate dir that is not a workspace member (or no crate at all): nothing scoped to run is not "no tests", run everything.
   if [ -z "$pkgs" ] && [ -n "$changed" ]; then full=true; fi
   case " $pkgs " in *" novo-app "*) app=true ;; esac
