@@ -230,7 +230,7 @@ impl Run {
         if !holds {
             self.armed = true;
         }
-        let holds = holds && (self.armed || !check.has_negation());
+        let holds = holds && (self.armed || step.state_goal || !check.has_negation());
         match (self.phase, holds) {
             (Phase::Active, true) => {
                 self.phase = Phase::Ticked;
@@ -241,7 +241,9 @@ impl Run {
                 self.skipped.retain(|s| *s != id);
                 Some(id)
             }
-            (Phase::Ticked, false) if !check.reads_events() && !check.is_momentary() => {
+            (Phase::Ticked, false)
+                if !check.reads_events() && (step.state_goal || !check.is_momentary()) =>
+            {
                 self.phase = Phase::Active;
                 self.done.retain(|d| *d != id);
                 None
@@ -288,6 +290,18 @@ impl Run {
     /// the person just did. The card says so.
     pub fn held_on_open(&self) -> bool {
         self.phase == Phase::Ticked && self.held_on_open
+    }
+
+    /// Whether the open step's check has been true since it opened but does not count, because a
+    /// check with a `not` must be seen false first: the step ticks only after the person has
+    /// undone it and done it again.
+    pub fn waits_for_a_change(&self) -> bool {
+        self.phase == Phase::Active
+            && self.looked
+            && !self.armed
+            && self.step().is_some_and(|s| {
+                !s.state_goal && s.expect.as_ref().is_some_and(|c| c.has_negation())
+            })
     }
 
     /// Opens the previous step. The drawing is not undone.
@@ -475,6 +489,40 @@ expect = { not = { tool = "wire" } }
             run.update(doc.project(), &facts("select")),
             Some("off".into()),
             "ticks once the tool was in hand and put away"
+        );
+    }
+
+    #[test]
+    fn a_state_goal_ticks_when_it_already_holds() {
+        let lesson = r#"
+format = 1
+id = "n"
+version = 1
+title = "N"
+summary = "S"
+track = "x"
+[[step]]
+id = "off"
+title = "Have the wire tool put away"
+text = "T"
+expect = { not = { tool = "wire" } }
+state_goal = true
+"#;
+        let doc = starter();
+        let mut run = Run::new(Arc::new(Lesson::parse(lesson).unwrap()));
+        assert_eq!(
+            run.update(doc.project(), &facts("select")),
+            Some("off".into())
+        );
+        assert!(run.held_on_open(), "the card says it was already so");
+        assert!(run.can_advance());
+        assert!(!run.waits_for_a_change());
+        // Undone before Next: the step opens again, and putting it right ticks it.
+        assert_eq!(run.update(doc.project(), &facts("wire")), None);
+        assert!(!run.can_advance());
+        assert_eq!(
+            run.update(doc.project(), &facts("select")),
+            Some("off".into())
         );
     }
 

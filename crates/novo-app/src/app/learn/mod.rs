@@ -1688,7 +1688,7 @@ impl NovoApp {
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
-        facts.readings = self.wb.live.measure.taken_facts();
+        facts.readings = self.wb.live.measure.seen_facts();
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
