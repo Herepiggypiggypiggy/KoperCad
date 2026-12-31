@@ -21,7 +21,8 @@ pub(crate) fn when(secs: u64) -> String {
 
 /// `1.2 MB`, `340 kB`.
 fn size(bytes: u64) -> String {
-    if bytes >= 1_000_000 {
+    // From 999 001 bytes the kB figure would round up to "1000 kB".
+    if bytes > 999_000 {
         format!("{:.1} MB", bytes as f64 / 1e6)
     } else {
         format!("{} kB", bytes.div_ceil(1000))
@@ -179,7 +180,7 @@ impl NovoApp {
         }
         if let Some(backup) = compare {
             let name = format!("Backup {} UTC", when(backup.made));
-            self.compare_with_copy(&backup.path, name);
+            self.compare_with_copy(&backup.path, name, false);
         }
         if let Some(backup) = pick {
             self.open_backup_copy(&backup);

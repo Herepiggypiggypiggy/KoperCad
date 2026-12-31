@@ -273,3 +273,45 @@ fn a_changed_property_is_called_what_the_inspector_calls_it() {
         ]
     );
 }
+
+#[test]
+fn compare_from_the_changes_card_takes_a_mark_with_a_space() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let issued = d
+        .app
+        .backend
+        .issue_revision(Some("Rev 1".to_owned()), "2026-10-15", "AB", "First")
+        .unwrap();
+    d.app.changed_outside_canvas(&issued.changes);
+    d.frame();
+    d.app.toggle_changes(None);
+    d.app.open_compare_from_changes();
+    assert!(d.app.wb.revisions.compare.is_some());
+}
+
+#[test]
+fn a_backup_compares_however_much_was_drawn_anew() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    let old = dir.path().join("old.kopercad");
+    d.app.backend.save(&old).unwrap();
+    d.app
+        .backend
+        .save(&dir.path().join("now.kopercad"))
+        .unwrap();
+    // Everything drawn anew: new objects, none of the old ones.
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    d.place("mcb3", 120.0, 48.0);
+    d.app.compare_with_copy(&old, "a file".to_owned(), true);
+    assert!(d.app.wb.revisions.compare.is_none(), "another drawing");
+    d.app.compare_with_copy(&old, "Backup".to_owned(), false);
+    assert!(d.app.wb.revisions.compare.is_some());
+}

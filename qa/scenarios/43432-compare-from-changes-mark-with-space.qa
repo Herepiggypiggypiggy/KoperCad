@@ -1,0 +1,38 @@
+@title Compare from the Changes card with a revision mark that has a space
+@area Project
+key ctrl+n
+wait 12
+key ctrl+k
+wait 4
+text "Revision history"
+wait 6
+key Enter
+wait 8
+click_text "Issue revision…"
+wait 6
+text "Order placed"
+key Tab
+key Tab
+key Tab
+key Tab
+key ctrl+a
+text "Rev 1"
+wait 6
+click_text "Issue Rev 1" Button
+wait 30
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "Show changes"
+wait 6
+key Enter
+wait 16
+expect "Compare…"
+shot 01-changes-card
+click_text "Compare…" Button
+wait 16
+expect "Compare revisions"
+expect_not "There is no revision"
+shot 02-compare-opens
+check_layout

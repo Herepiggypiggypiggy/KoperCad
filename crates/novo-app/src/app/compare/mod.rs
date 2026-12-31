@@ -345,11 +345,13 @@ impl NovoApp {
         let name = path
             .file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        self.compare_with_copy(path, name);
+        self.compare_with_copy(path, name, true);
     }
 
-    /// [`Self::compare_with_file`] with the name the From side shows.
-    pub(super) fn compare_with_copy(&mut self, path: &std::path::Path, name: String) {
+    /// [`Self::compare_with_file`] with the name the From side shows. `check` refuses another
+    /// project's file; a backup from this project's own list needs no such test, however much
+    /// has been drawn anew since.
+    pub(super) fn compare_with_copy(&mut self, path: &std::path::Path, name: String, check: bool) {
         if self.backend.document().is_none() {
             return;
         }
@@ -360,10 +362,11 @@ impl NovoApp {
                 return;
             }
         };
-        if self
-            .backend
-            .document()
-            .is_some_and(|d| !same_origin(d.project(), &other))
+        if check
+            && self
+                .backend
+                .document()
+                .is_some_and(|d| !same_origin(d.project(), &other))
         {
             self.message(
                 Level::Warning,
@@ -386,13 +389,26 @@ impl NovoApp {
     /// Opens the window on the revision Changes mode compares with, against
     /// now (the Changes card's "Compare…" button).
     pub(super) fn open_compare_from_changes(&mut self) {
-        let base = self
-            .wb
-            .changes_ui
-            .mode
-            .as_ref()
-            .map(|m| m.base_index().to_owned());
-        self.open_compare(base.as_deref());
+        // Not through the command text: a mark such as "Rev 1" has a space
+        // and would be read there as two revisions.
+        let base = self.wb.changes_ui.mode.as_ref().and_then(|m| {
+            let project = self.backend.document()?.project();
+            project.revision_by_index(m.base_index()).map(|r| r.id)
+        });
+        match base {
+            Some(id) => {
+                self.wb.revisions.compare = Some(CompareWindow {
+                    from: Side::Revision(id),
+                    to: Side::Now,
+                    shown: None,
+                    filter: String::new(),
+                    only: None,
+                    other: None,
+                    drawing: None,
+                });
+            }
+            None => self.open_compare(None),
+        }
     }
 
     pub(super) fn compare_window(&mut self, ctx: &egui::Context) {
