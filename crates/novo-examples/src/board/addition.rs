@@ -32,6 +32,9 @@ pub struct Addition {
     pub notes: Vec<String>,
     /// The main switch and supply carry the new total.
     pub main_ok: bool,
+    /// Group devices drawn smaller than the plan now wants for their circuits (after a raised main
+    /// fuse): (group number, drawn rating in A, rating the plan wants in A).
+    pub undersized_groups: Vec<(usize, f64, f64)>,
 }
 
 /// The circuits the added rows make (a row with a count makes several), without placing them.
@@ -88,6 +91,21 @@ pub fn plan_addition(
     join: &[Option<usize>],
     used_max: usize,
 ) -> Result<Addition, BoardError> {
+    plan_addition_drawn(old_rows, input, added, join, used_max, &[])
+}
+
+/// [`plan_addition`] for a board whose group devices are drawn: `drawn_group_a` holds the rating
+/// each group device is drawn with (group 1 first). The room in a group is the drawn rating, not
+/// the one the plan would pick now (a raised main fuse changes the plan, not the drawing), and a
+/// group device drawn smaller than the plan wants is listed in `undersized_groups`.
+pub fn plan_addition_drawn(
+    old_rows: &[CircuitRow],
+    input: &BoardInput,
+    added: &[CircuitRow],
+    join: &[Option<usize>],
+    used_max: usize,
+    drawn_group_a: &[f64],
+) -> Result<Addition, BoardError> {
     let mut plan = super::plan(old_rows, input)?;
     let first_new = plan.circuits.len();
     let mut notes = Vec::new();
@@ -100,6 +118,21 @@ pub fn plan_addition(
         )));
     }
     let mut offers = Vec::new();
+    let undersized_groups: Vec<(usize, f64, f64)> = plan
+        .groups
+        .iter()
+        .enumerate()
+        .filter_map(|(gi, g)| {
+            let drawn = *drawn_group_a.get(gi)?;
+            (drawn + 1e-9 < g.in_a).then_some((g.n, drawn, g.in_a))
+        })
+        .collect();
+    // What each group device is drawn with is its room; the plan's own rating where none is known.
+    for (gi, g) in plan.groups.iter_mut().enumerate() {
+        if let Some(drawn) = drawn_group_a.get(gi) {
+            g.in_a = *drawn;
+        }
+    }
     for (i, c) in fresh.iter_mut().enumerate() {
         c.n = first_new.max(used_max) + i + 1;
         // The least loaded phase takes a single-phase circuit.
@@ -221,6 +254,7 @@ pub fn plan_addition(
         offers,
         notes,
         main_ok,
+        undersized_groups,
     })
 }
 

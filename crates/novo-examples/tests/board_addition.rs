@@ -2,7 +2,7 @@
 //! still pass.
 
 use novo_core::Document;
-use novo_examples::board::addition::{next_page_number, plan_addition};
+use novo_examples::board::addition::{next_page_number, plan_addition, plan_addition_drawn};
 use novo_examples::board::{CircuitRow, plan, presets, spec_addition, spec_texts};
 
 fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
@@ -272,4 +272,43 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
         .map(|p| p.message)
         .collect();
     assert!(errors.is_empty(), "{errors:#?}");
+}
+
+/// Group devices drawn smaller than the plan now wants (the main fuse was raised, the drawing was
+/// not) are named, and the room in a group is what its device is drawn with: nothing joins a group
+/// past the drawn rating (strict review of PR 4830).
+#[test]
+fn group_devices_drawn_smaller_than_the_plan_wants_are_named_and_their_room_is_the_drawn_one() {
+    let (mut input, rows) = presets::apartment();
+    input.main_a = 100.0;
+    let groups = plan(&rows, &input).unwrap().groups;
+    assert!(groups.iter().any(|g| g.in_a > 25.0 && g.sum_ib_a > 10.0));
+    let drawn = vec![25.0; groups.len()];
+    let added = [row("Hall lights", "lighting", 100.0, 1, 12.0)];
+    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, &drawn).unwrap();
+    for g in &groups {
+        let named = add.undersized_groups.iter().find(|u| u.0 == g.n);
+        assert_eq!(named.is_some(), g.in_a > 25.0, "group {}", g.n);
+        if let Some(u) = named {
+            assert_eq!((u.1, u.2), (25.0, g.in_a));
+        }
+    }
+    // A group joins only while its circuits stay under the drawn 25 A.
+    for o in &add.offers {
+        let g = &add.plan.groups[o.group];
+        assert!(g.sum_ib_a + add.plan.circuits[add.first_new + o.circuit].ib_a <= 25.0 + 1e-9);
+    }
+    let full = groups
+        .iter()
+        .position(|g| g.sum_ib_a + 0.5 > 25.0 && g.circuits.len() < 6);
+    if let Some(full) = full {
+        assert!(
+            plan_addition_drawn(&rows, &input, &added, &[Some(full)], 0, &drawn).is_err(),
+            "joined group {full} past its drawn rating"
+        );
+    }
+    // Drawn as planned: nothing is named.
+    let as_planned: Vec<f64> = groups.iter().map(|g| g.in_a).collect();
+    let add = plan_addition_drawn(&rows, &input, &added, &[], 0, &as_planned).unwrap();
+    assert!(add.undersized_groups.is_empty());
 }

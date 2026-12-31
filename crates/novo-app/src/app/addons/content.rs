@@ -501,7 +501,7 @@ Create the board with the board wizard of the Building kit first.",
         intro: &[String],
         raise_main_a: Option<f64>,
     ) {
-        use novo_examples::board::addition::{plan_addition, used_circuit_number};
+        use novo_examples::board::addition::{plan_addition_drawn, used_circuit_number};
         use novo_examples::board::kept;
         let Some(doc) = self.backend.document() else {
             self.message(
@@ -558,7 +558,36 @@ Create the board with the board wizard of the Building kit first.",
             input.main_a = a;
         }
         let used = used_circuit_number(doc.project());
-        let first = match plan_addition(&rows, &input, &added, &[], used) {
+        // The rating each group device is drawn with (-F101 first): a raised main fuse changes
+        // what the plan would draw, not what is drawn.
+        let drawn_groups: Vec<f64> = {
+            let project = doc.project();
+            let mut found: Vec<(u32, f64)> = project
+                .devices()
+                .filter_map(|d| {
+                    let n = d
+                        .tag
+                        .product
+                        .first()?
+                        .strip_prefix('F')?
+                        .parse::<u32>()
+                        .ok()?;
+                    let a = match project
+                        .part(*d.parts.first()?)?
+                        .properties
+                        .get("rated_current_a")?
+                    {
+                        novo_core::Value::Float(a) => *a,
+                        novo_core::Value::Int(a) => *a as f64,
+                        _ => return None,
+                    };
+                    (n > 100).then_some((n, a))
+                })
+                .collect();
+            found.sort_by_key(|(n, _)| *n);
+            found.into_iter().map(|(_, a)| a).collect()
+        };
+        let first = match plan_addition_drawn(&rows, &input, &added, &[], used, &drawn_groups) {
             Ok(add) => add,
             Err(e) => {
                 self.message(Level::Error, format!("The circuit could not be added: {e}"));
@@ -577,7 +606,9 @@ Create the board with the board wizard of the Building kit first.",
                     join[offer.circuit] = Some(offer.group);
                 }
             }
-            if let Ok(joined) = plan_addition(&rows, &input, &added, &join, used) {
+            if let Ok(joined) =
+                plan_addition_drawn(&rows, &input, &added, &join, used, &drawn_groups)
+            {
                 add = joined;
             }
         }
@@ -726,6 +757,26 @@ Create the board with the board wizard of the Building kit first.",
                 Level::Warning,
                 format!(
                     "The main fuse is now {a:.0} A in the board's answers. The first sheet is not redrawn: the main switch -Q1 (and with TT the main residual current device -F100) and the wires there are still drawn for {drawn_a:.0} A, and the project check keeps comparing the demand with {drawn_a:.0} A. Draw the board again with the board wizard to size them for {a:.0} A."
+                ),
+            );
+        }
+        if !add.undersized_groups.is_empty() {
+            let list = add
+                .undersized_groups
+                .iter()
+                .map(|(n, drawn, wanted)| {
+                    format!(
+                        "-F{} is drawn as {drawn:.0} A, the plan now wants {wanted:.0} A",
+                        100 + n
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            self.message(
+                Level::Warning,
+                format!(
+                    "Group residual current devices drawn smaller than the main fuse of {:.0} A allows: {list}. The circuits behind them can draw more than the device is rated for. Draw the board again with the board wizard to size them.",
+                    input.main_a
                 ),
             );
         }

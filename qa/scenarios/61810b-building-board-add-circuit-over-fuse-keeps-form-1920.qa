@@ -53,7 +53,7 @@ check_layout
 scroll 1680 250 -400
 wait 3
 shot scrolled-to-the-field
-click 1522 523
+click 1522 541
 key ctrl+a
 text 63
 key Tab
