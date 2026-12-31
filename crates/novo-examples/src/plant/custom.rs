@@ -223,10 +223,30 @@ fn allowed_keys(kind: &str) -> Option<&'static [&'static str]> {
         "tank" => &["pump", "outlet", "low", "high", "level", "area", "height"],
         "lag" => &["drive", "value", "gain", "tau_s", "ambient", "min", "max"],
         "servo" => &["setpoint", "position", "range_m", "speed", "accel"],
-        "switch" => &["address", "nc"],
-        "button" | "lamp" => &["address"],
+        "switch" | "button" => &["address", "nc"],
+        "lamp" => &["address"],
         _ => return None,
     })
+}
+
+/// `nc=true` makes an input rest TRUE (a normally closed contact); anything but true or false is an error.
+fn nc_default(
+    map: &BTreeMap<String, String>,
+    line: usize,
+    address: &str,
+    defaults: &mut IoImage,
+) -> Result<(), ParseError> {
+    match map.get("nc").map(String::as_str) {
+        None | Some("false") => Ok(()),
+        Some("true") => {
+            defaults.set_bool(address, true);
+            Ok(())
+        }
+        Some(other) => Err(ParseError {
+            line,
+            message: format!("nc must be true or false, not `{other}`"),
+        }),
+    }
 }
 
 fn want<'a>(
@@ -514,6 +534,8 @@ impl Custom {
                         address: Box::leak(a.clone().into_boxed_str()),
                         momentary: true,
                     });
+                    // A normally closed button rests TRUE and reads FALSE only while it is held.
+                    nc_default(&map, line, &a, &mut defaults)?;
                     blocks.push(Block::Button {
                         name: name.into(),
                         address: a,
@@ -527,16 +549,7 @@ impl Custom {
                         address: Box::leak(a.clone().into_boxed_str()),
                         momentary: false,
                     });
-                    match map.get("nc").map(String::as_str) {
-                        None | Some("false") => {}
-                        Some("true") => defaults.set_bool(&a, true),
-                        Some(other) => {
-                            return Err(ParseError {
-                                line,
-                                message: format!("nc must be true or false, not `{other}`"),
-                            });
-                        }
-                    }
+                    nc_default(&map, line, &a, &mut defaults)?;
                     blocks.push(Block::Button {
                         name: name.into(),
                         address: a,
@@ -1073,6 +1086,14 @@ mod tests {
             e.message
         );
         assert!(Custom::parse("switch s address=%IX0.0 nc=true\n").is_ok());
+    }
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Custom::parse(SAMPLE).unwrap();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
     }
 
     #[test]

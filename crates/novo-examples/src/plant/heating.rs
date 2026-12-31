@@ -404,7 +404,7 @@ impl Demo for Heating {
         // pipe line runs at y = -700 from the boiler to the radiator, flow above return.
         const PIPE_Y: f32 = -730.0;
         let mut b = Builder::new(4_600.0, 2_800.0);
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_FLOOR,
             (0.0, -1_300.0, -40.0),
@@ -412,7 +412,7 @@ impl Demo for Heating {
             colour::BELT_STOP,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_HOUSE,
             (1_100.0, -1_100.0, 0.0),
@@ -421,7 +421,7 @@ impl Demo for Heating {
             None,
         );
         let tint = warm(self.room_c);
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_ROOM,
             (1_100.0, -1_000.0, 100.0),
@@ -440,7 +440,7 @@ impl Demo for Heating {
         .into_iter()
         .enumerate()
         {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 HT_WALL + n as u64,
                 (wx, wy, 120.0),
@@ -450,7 +450,7 @@ impl Demo for Heating {
             );
         }
         let heat = (self.valve * if self.pump { 1.0 } else { 0.0 }) as f32;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_RADIATOR,
             (1_800.0, -740.0, 100.0),
@@ -465,7 +465,7 @@ impl Demo for Heating {
         );
         // Boiler with the burner flame on its front.
         let burning = outputs.bool_at("%QX0.0") && !self.stb_tripped;
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             HT_BOILER,
             (-1_700.0, -1_050.0, 0.0),
@@ -477,7 +477,7 @@ impl Demo for Heating {
                 &format!("{} {:.0} C", on_off(burning), self.boiler_c),
             )),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             HT_FLAME,
             (-1_700.0, -1_110.0, 150.0),
@@ -489,7 +489,7 @@ impl Demo for Heating {
             },
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_CHIMNEY,
             (-1_700.0, -780.0, 1_300.0),
@@ -497,7 +497,7 @@ impl Demo for Heating {
             colour::STEEL,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             HT_STB,
             (-1_350.0, PIPE_Y - 15.0, 1_000.0),
@@ -515,7 +515,7 @@ impl Demo for Heating {
         );
         // Pump and mixing valve in the pipe line (the pipes run through their bodies).
         let pump = outputs.bool_at("%QX0.1");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             HT_PUMP,
             (-600.0, -830.0, 0.0),
@@ -531,7 +531,7 @@ impl Demo for Heating {
                 ),
             )),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             HT_MIX,
             (200.0, -850.0, 100.0),
@@ -543,7 +543,7 @@ impl Demo for Heating {
                 &format!("{:.0} %", self.valve * 100.0),
             )),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_VALVE_BAR,
             (200.0, PIPE_Y, 400.0),
@@ -551,7 +551,7 @@ impl Demo for Heating {
             colour::PUSH_OUT,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_FLOW_PIPE,
             (0.0, PIPE_Y, 210.0),
@@ -559,7 +559,7 @@ impl Demo for Heating {
             warm(self.flow_c),
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             HT_RET_PIPE,
             (0.0, PIPE_Y, 110.0),
@@ -607,7 +607,7 @@ impl Demo for Heating {
                 self.room_c,
             ),
         ] {
-            b.bx(
+            b.nbx(
                 ItemKind::Device,
                 id,
                 (x, y, z),
@@ -785,6 +785,14 @@ mod tests {
             stuck_flow < free_flow - 10.0,
             "stuck {stuck_flow}, free {free_flow}"
         );
+    }
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Heating::new();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
     }
 
     #[test]

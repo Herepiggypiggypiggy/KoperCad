@@ -7,7 +7,7 @@
 //! needs a gain, a time constant or a range that an I/O list does not hold, so they are written by
 //! hand in the block lines), rows without an address, and addresses that are not in the `%IX0.0` / `I0.0` style.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_plc::{ChannelType, IoRow};
 
@@ -23,11 +23,49 @@ pub struct Gap {
     pub reason: String,
 }
 
+/// What the drawing says about an input at rest (from the contact or relay wired to it).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DrawnRest {
+    /// TRUE at rest: a normally closed contact, or the output of a safety relay that is healthy.
+    pub closed: bool,
+    /// A held signal (a relay's "ok") that the user drops, instead of a button that is pressed.
+    pub latching: bool,
+    /// Where it was read, for the list: `normally closed contact -S2`.
+    pub why: String,
+}
+
+/// Where the rest state of an input came from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RestSource {
+    /// Read from the drawing.
+    Drawing(String),
+    /// Set by the user in the list.
+    User,
+    /// Guessed from the signal's name (`(NC)`).
+    Name,
+    /// Nothing known: treated as normally open.
+    Unknown,
+}
+
+/// The rest state chosen for one input, shown to the user so a guess is never silent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InputRest {
+    pub address: String,
+    pub signal: String,
+    pub closed: bool,
+    pub latching: bool,
+    pub source: RestSource,
+    /// The name says stop, emergency, safety, guard or interlock but the drawing gives no contact: check it.
+    pub safety_unknown: bool,
+}
+
 /// The plant, the block text it was built from and the rows that were left out.
 pub struct PlantFromIo {
     pub plant: Custom,
     pub text: String,
     pub gaps: Vec<Gap>,
+    /// One entry per input channel taken over.
+    pub rests: Vec<InputRest>,
 }
 
 /// `I0.3` or `%IX0.3` become `%IX0.3`; `Q1.0` or `%QX1.0` become `%QX1.0`; anything else is `None`.
@@ -77,10 +115,22 @@ struct Entry {
     signal: String,
     address: Option<String>,
     kind: ChannelType,
+    drawn: Option<DrawnRest>,
 }
 
-/// Builds a plant from the rows of the I/O list. Fails with the gaps when no channel at all could be used.
+/// Builds a plant from the rows of the I/O list, every input normally open unless its name says `(NC)`.
+/// Fails with the gaps when no channel at all could be used.
 pub fn from_io_list(rows: &[IoRow]) -> Result<PlantFromIo, Vec<Gap>> {
+    from_io_list_with(rows, &|_| None, &BTreeMap::new())
+}
+
+/// Like [`from_io_list`], with what the drawing says about each input (`drawn`) and the rest states the user set in
+/// the list (`user`, by address). Order: the user, then the drawing, then the name.
+pub fn from_io_list_with(
+    rows: &[IoRow],
+    drawn: &dyn Fn(&IoRow) -> Option<DrawnRest>,
+    user: &BTreeMap<String, bool>,
+) -> Result<PlantFromIo, Vec<Gap>> {
     let entries: Vec<Entry> = rows
         .iter()
         .map(|r| Entry {
@@ -89,16 +139,41 @@ pub fn from_io_list(rows: &[IoRow]) -> Result<PlantFromIo, Vec<Gap>> {
             signal: r.signal.clone(),
             address: r.address.clone(),
             kind: r.kind,
+            drawn: drawn(r),
         })
         .collect();
-    build(&entries)
+    build(&entries, user)
 }
 
-fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
+fn says_safety(signal: &str) -> bool {
+    let s = signal.to_lowercase();
+    [
+        "stop",
+        "emergency",
+        "e-stop",
+        "safety",
+        "guard",
+        "interlock",
+        "light curtain",
+    ]
+    .iter()
+    .any(|w| s.contains(w))
+}
+
+fn says_nc(signal: &str) -> bool {
+    // `nc` as a word of its own: `Stop (NC)` or `Door NC`, not `Sync start`.
+    signal
+        .to_lowercase()
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| w == "nc")
+}
+
+fn build(rows: &[Entry], user: &BTreeMap<String, bool>) -> Result<PlantFromIo, Vec<Gap>> {
     let mut text = String::from(
         "# Built from the project's I/O list: inputs are buttons, outputs are lamps.\n",
     );
     let mut gaps = Vec::new();
+    let mut rests = Vec::new();
     let mut taken = BTreeSet::new();
     let mut seen = BTreeSet::new();
     let mut used = 0;
@@ -136,12 +211,37 @@ fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
             continue;
         }
         let name = identifier(&r.signal, &mut taken);
-        // A stop button wired normally closed rests TRUE; a latching switch that starts TRUE is the honest model.
-        let sig = r.signal.to_lowercase();
-        let nc = word == "button"
-            && (sig.contains("(nc)") || sig.contains(" nc") || sig.contains("nc "));
-        if nc {
-            text.push_str(&format!("switch {name} address={iec} nc=true\n"));
+        let mut latching = false;
+        if word == "button" {
+            let (closed, source) = if let Some(&c) = user.get(&iec) {
+                (c, RestSource::User)
+            } else if let Some(d) = &r.drawn {
+                latching = d.latching;
+                (d.closed, RestSource::Drawing(d.why.clone()))
+            } else if says_nc(&r.signal) {
+                (true, RestSource::Name)
+            } else {
+                (false, RestSource::Unknown)
+            };
+            if user.contains_key(&iec)
+                && let Some(d) = &r.drawn
+            {
+                latching = d.latching;
+            }
+            rests.push(InputRest {
+                address: iec.clone(),
+                signal: r.signal.clone(),
+                closed,
+                latching,
+                safety_unknown: source == RestSource::Unknown && says_safety(&r.signal),
+                source,
+            });
+            let kind = if latching { "switch" } else { "button" };
+            if closed {
+                text.push_str(&format!("{kind} {name} address={iec} nc=true\n"));
+            } else {
+                text.push_str(&format!("{kind} {name} address={iec}\n"));
+            }
         } else {
             text.push_str(&format!("{word} {name} address={iec}\n"));
         }
@@ -151,7 +251,12 @@ fn build(rows: &[Entry]) -> Result<PlantFromIo, Vec<Gap>> {
         return Err(gaps);
     }
     match Custom::parse(&text) {
-        Ok(plant) => Ok(PlantFromIo { plant, text, gaps }),
+        Ok(plant) => Ok(PlantFromIo {
+            plant,
+            text,
+            gaps,
+            rests,
+        }),
         Err(ParseError { line, message }) => Err(vec![Gap {
             station: String::new(),
             card_tag: String::new(),
@@ -175,6 +280,7 @@ mod tests {
             signal: signal.into(),
             address: address.map(str::to_owned),
             kind,
+            drawn: None,
         }
     }
 
@@ -201,9 +307,9 @@ mod tests {
             row(DigitalInput, Some("%IX0.0"), "Duplicate address"),
             row(DigitalOutput, Some("%IX0.5"), "Wrong direction"),
         ];
-        let built = build(&rows).expect("four channels are usable");
+        let built = build(&rows, &BTreeMap::new()).expect("four channels are usable");
         assert!(built.text.contains("button start_button address=%IX0.0"));
-        assert!(built.text.contains("switch stop_nc address=%IX0.1 nc=true"));
+        assert!(built.text.contains("button stop_nc address=%IX0.1 nc=true"));
         assert!(
             built.plant.operator_defaults().bool_at("%IX0.1"),
             "an NC stop rests TRUE"
@@ -227,13 +333,104 @@ mod tests {
         assert_eq!(built.plant.block_names().len(), 4);
     }
 
+    fn with_drawn(signal: &str, address: &str, drawn: Option<DrawnRest>) -> Entry {
+        let mut e = row(DigitalInput, Some(address), signal);
+        e.drawn = drawn;
+        e
+    }
+
+    #[test]
+    fn a_stop_button_with_a_normally_closed_contact_rests_true_and_says_where_that_came_from() {
+        let rows = vec![with_drawn(
+            "Stop",
+            "%IX0.1",
+            Some(DrawnRest {
+                closed: true,
+                latching: false,
+                why: "normally closed contact -S2".into(),
+            }),
+        )];
+        let built = build(&rows, &BTreeMap::new()).unwrap();
+        assert!(built.text.contains("button stop address=%IX0.1 nc=true"));
+        let r = &built.rests[0];
+        assert!(r.closed && !r.safety_unknown);
+        assert_eq!(
+            r.source,
+            RestSource::Drawing("normally closed contact -S2".into())
+        );
+    }
+
+    #[test]
+    fn an_emergency_stop_ok_from_a_safety_relay_rests_true_as_a_held_signal() {
+        let rows = vec![with_drawn(
+            "Emergency stop ok",
+            "%IX0.5",
+            Some(DrawnRest {
+                closed: true,
+                latching: true,
+                why: "safety relay -K1".into(),
+            }),
+        )];
+        let built = build(&rows, &BTreeMap::new()).unwrap();
+        assert!(
+            built
+                .text
+                .contains("switch emergency_stop_ok address=%IX0.5 nc=true")
+        );
+        assert!(built.plant.operator_defaults().bool_at("%IX0.5"));
+        assert!(!built.rests[0].safety_unknown);
+    }
+
+    #[test]
+    fn an_input_with_no_known_contact_is_normally_open_and_a_safety_name_is_flagged() {
+        let rows = vec![
+            with_drawn("Start", "%IX0.0", None),
+            with_drawn("Door guard", "%IX0.2", None),
+        ];
+        let built = build(&rows, &BTreeMap::new()).unwrap();
+        assert_eq!(built.rests[0].source, RestSource::Unknown);
+        assert!(
+            !built.rests[0].safety_unknown,
+            "a start button is not a safety signal"
+        );
+        assert!(
+            built.rests[1].safety_unknown,
+            "a guard with no known contact must be checked by hand"
+        );
+        assert!(!built.rests[1].closed);
+    }
+
+    #[test]
+    fn the_rest_state_the_user_sets_beats_the_drawing() {
+        let rows = vec![with_drawn(
+            "Stop",
+            "%IX0.1",
+            Some(DrawnRest {
+                closed: true,
+                latching: false,
+                why: "normally closed contact -S2".into(),
+            }),
+        )];
+        let user = BTreeMap::from([("%IX0.1".to_owned(), false)]);
+        let built = build(&rows, &user).unwrap();
+        assert!(!built.rests[0].closed);
+        assert_eq!(built.rests[0].source, RestSource::User);
+        assert!(!built.text.contains("nc=true"));
+    }
+
+    #[test]
+    fn nc_in_a_name_counts_only_as_a_word_of_its_own() {
+        assert!(says_nc("Stop (NC)") && says_nc("door nc") && says_nc("NC stop"));
+        assert!(!says_nc("Sync start") && !says_nc("Incoming supply ok") && !says_nc("Function"));
+    }
+
     #[test]
     fn nothing_usable_is_an_error_with_the_gaps() {
         let rows = vec![
             row(AnalogInput, Some("%IW64"), "Level"),
             row(DigitalInput, Some("%IX0.0"), ""),
         ];
-        let gaps = build(&rows)
+        let gaps = build(&rows, &BTreeMap::new())
             .err()
             .expect("no digital channel with a signal");
         assert_eq!(gaps.len(), 1);

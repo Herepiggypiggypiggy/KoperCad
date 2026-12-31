@@ -26,4 +26,5 @@ wait 10
 shot plant-from-the-list
 expect "Plant blocks"
 expect "Your own plant"
+expect "Rest state of the inputs"
 check_layout

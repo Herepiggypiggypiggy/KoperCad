@@ -188,6 +188,9 @@ pub struct Robot {
     dropped: u32,
     bin_a: u32,
     bin_b: u32,
+    /// What lies in each bin, in the order it arrived (true = metal), for the picture.
+    bin_a_parts: Vec<bool>,
+    bin_b_parts: Vec<bool>,
     accel_ms2: f64,
     feed_was_down: bool,
     /// Fault: the vacuum switch reads this when set.
@@ -214,6 +217,8 @@ impl Robot {
             dropped: 0,
             bin_a: 0,
             bin_b: 0,
+            bin_a_parts: Vec::new(),
+            bin_b_parts: Vec::new(),
             accel_ms2: 0.0,
             feed_was_down: false,
             switch_stuck: None,
@@ -322,8 +327,10 @@ impl Plant for Robot {
             if low && (at_a || at_b) {
                 if at_a {
                     self.bin_a += 1;
+                    self.bin_a_parts.push(item.metal);
                 } else {
                     self.bin_b += 1;
+                    self.bin_b_parts.push(item.metal);
                 }
                 if (at_b && item.metal) || (at_a && !item.metal) {
                     self.sorted_ok += 1;
@@ -501,7 +508,7 @@ impl Demo for Robot {
         // base in z.
         let y = |depth: f32| -depth / 2.0;
         // Base plate (top at 40 mm) and infeed belt (x from -700 to 200 mm, top at 140 mm).
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             RB_BASE,
             (550.0, y(700.0), 0.0),
@@ -510,7 +517,7 @@ impl Demo for Robot {
             None,
         );
         let belt_on = outputs.bool_at("%QX0.2");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_BELT,
             (-250.0, y(160.0), 90.0),
@@ -518,7 +525,7 @@ impl Demo for Robot {
             lit(belt_on),
             Some(signal_label("M1 infeed belt", "%QX0.2", on_off(belt_on))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             RB_STOP,
             (160.0, y(160.0), 140.0),
@@ -528,7 +535,7 @@ impl Demo for Robot {
         );
         // A part is 70 x 70 x 40 mm and stands on the belt; the part at the pick is under the cups.
         for (n, i) in self.belt.iter().enumerate().take(MAX_ON_BELT) {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 RB_PART + n as u64,
                 (mm(PICK_X + i.belt_m), y(70.0), 140.0),
@@ -542,16 +549,16 @@ impl Demo for Robot {
             );
         }
         let eye = inputs.bool_at("%IX0.2");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_EYE,
-            (60.0, -150.0, 140.0),
+            (60.0, -110.0, 140.0),
             (30.0, 30.0, 30.0),
             lit(eye),
             Some(signal_label("B3 part at pick", "%IX0.2", on_off(eye))),
         );
         let ind = inputs.bool_at("%IX0.3");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_IND,
             (60.0, 100.0, 140.0),
@@ -560,8 +567,8 @@ impl Demo for Robot {
             Some(signal_label("B4 metal sensor", "%IX0.3", on_off(ind))),
         );
         // Portal: a column at each end of the rail, standing on the plate (top 40 mm), rail on top.
-        for (n, x) in [-150.0_f32, 1_250.0].into_iter().enumerate() {
-            b.bx(
+        for (n, x) in [-800.0_f32, 1_250.0].into_iter().enumerate() {
+            b.nbx(
                 ItemKind::Other,
                 RB_COL + n as u64,
                 (x, y(60.0), 40.0),
@@ -570,18 +577,18 @@ impl Demo for Robot {
                 None,
             );
         }
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             RB_RAIL,
-            (550.0, y(100.0), 980.0),
-            (1_500.0, 100.0, 80.0),
+            (225.0, y(100.0), 980.0),
+            (2_150.0, 100.0, 80.0),
             colour::STEEL,
             None,
         );
         // The carriage hangs under the rail (base 860, top 980); the rod runs from the carriage down
         // to the cups, which stop on the part top (180 mm) at the full stroke.
         let ax = mm(self.arm.pos);
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_CARRIAGE,
             (ax, y(140.0), 860.0),
@@ -596,7 +603,7 @@ impl Demo for Robot {
         );
         let zmm = mm(self.z);
         let cups_base = 380.0 - zmm;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             RB_ROD,
             (ax, y(30.0), cups_base + 30.0),
@@ -605,7 +612,7 @@ impl Demo for Robot {
             None,
         );
         let vac = outputs.bool_at("%QX0.1");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_CUPS,
             (ax, y(50.0), cups_base),
@@ -618,7 +625,7 @@ impl Demo for Robot {
             )),
         );
         if let Some(item) = self.held {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 RB_HELD,
                 (ax, y(70.0), cups_base - 40.0),
@@ -632,14 +639,14 @@ impl Demo for Robot {
             );
         }
         // Bins: an open tray (floor and four walls) so that the parts in it can be seen.
-        for (id, fill_id, x, n, name, tint) in [
+        for (id, fill_id, x, n, name, parts) in [
             (
                 RB_BIN_A,
                 RB_FILL_A,
                 mm(BIN_A_X),
                 self.bin_a,
                 "A plastic",
-                colour::SHORT_PRODUCT,
+                &self.bin_a_parts,
             ),
             (
                 RB_BIN_B,
@@ -647,10 +654,10 @@ impl Demo for Robot {
                 mm(BIN_B_X),
                 self.bin_b,
                 "B metal",
-                [170, 175, 185],
+                &self.bin_b_parts,
             ),
         ] {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 id,
                 (x, y(200.0), 40.0),
@@ -659,7 +666,7 @@ impl Demo for Robot {
                 Some(format!("Bin {name}: {n}")),
             );
             let wall = |b: &mut Builder, k: u64, c: (f32, f32), size: (f32, f32)| {
-                b.bx(
+                b.nbx(
                     ItemKind::Other,
                     IDS + 100 + (id - RB_BIN_A) * 10 + k,
                     (c.0, c.1, 50.0),
@@ -673,7 +680,7 @@ impl Demo for Robot {
             wall(&mut b, 2, (x, -100.0), (200.0, 10.0));
             wall(&mut b, 3, (x, 90.0), (200.0, 10.0));
             for k in 0..n.min(6) {
-                b.bx(
+                b.nbx(
                     ItemKind::Other,
                     fill_id + u64::from(k),
                     (
@@ -682,7 +689,12 @@ impl Demo for Robot {
                         50.0,
                     ),
                     (50.0, 50.0, 30.0),
-                    tint,
+                    // Each part keeps its own colour: a metal part in bin A is a wrong sort and looks it.
+                    if parts.get(k as usize).copied().unwrap_or(false) {
+                        [170, 175, 185]
+                    } else {
+                        colour::SHORT_PRODUCT
+                    },
                     None,
                 );
             }
@@ -690,33 +702,33 @@ impl Demo for Robot {
         // End switches and lamp, on the carriage.
         let up = inputs.bool_at("%IX0.0");
         let dn = inputs.bool_at("%IX0.1");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_ZUP,
-            (ax + 130.0, y(30.0), 880.0),
+            (ax + 90.0, y(30.0), 880.0),
             (30.0, 30.0, 30.0),
             lit(up),
             Some(signal_label("B1 arm up", "%IX0.0", on_off(up))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_ZDOWN,
-            (ax + 130.0, y(30.0), 680.0),
+            (ax + 30.0, y(30.0), 680.0),
             (30.0, 30.0, 30.0),
             lit(dn),
             Some(signal_label("B2 arm down", "%IX0.1", on_off(dn))),
         );
         let sw = inputs.bool_at("%IX0.4");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_VAC,
-            (ax - 130.0, y(30.0), 880.0),
+            (ax - 90.0, y(30.0), 880.0),
             (30.0, 30.0, 30.0),
             lit(sw),
             Some(signal_label("B5 vacuum switch", "%IX0.4", on_off(sw))),
         );
         let alarm = outputs.bool_at("%QX0.3");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             RB_LAMP,
             (1_250.0, -250.0, 40.0),
@@ -882,6 +894,48 @@ mod tests {
     }
 
     #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Robot::new();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
+    }
+
+    #[test]
+    fn a_metal_part_in_the_plastic_bin_is_drawn_as_metal() {
+        let mut r = Robot::new();
+        r.bin_a = 2;
+        r.bin_a_parts = vec![false, true];
+        let scene = r.scene(&IoImage::new(), &IoImage::new());
+        let tint = |raw: u64| scene.items.iter().find(|i| i.id.raw == raw).unwrap().tint;
+        assert_ne!(tint(RB_FILL_A), tint(RB_FILL_A + 1));
+        assert_eq!(tint(RB_FILL_A + 1), Some([170, 175, 185]));
+    }
+
+    #[test]
+    fn the_parts_in_the_bins_lie_inside_the_tray_walls() {
+        let mut r = Robot::new();
+        r.bin_a = 6;
+        r.bin_a_parts = vec![false; 6];
+        let scene = r.scene(&IoImage::new(), &IoImage::new());
+        let b = |raw: u64| {
+            let i = scene.items.iter().find(|i| i.id.raw == raw).unwrap();
+            scene.world_bounds(i)
+        };
+        let floor = b(RB_BIN_A);
+        for k in 0..6 {
+            let part = b(RB_FILL_A + k);
+            assert!(
+                part.min.x >= floor.min.x
+                    && part.max.x <= floor.max.x
+                    && part.min.z >= floor.min.z
+                    && part.max.z <= floor.max.z,
+                "part {k} {part:?} is outside the bin floor {floor:?}"
+            );
+        }
+    }
+
+    #[test]
     fn the_parts_the_arm_and_the_cups_stand_on_one_line_and_touch() {
         let mut r = Robot::new();
         r.belt.push(Item {
@@ -897,12 +951,16 @@ mod tests {
                 .find(|i| i.id.raw == raw)
                 .unwrap_or_else(|| panic!("item {raw}"))
         };
-        let line = get(RB_CARRIAGE).pose.translation.z;
+        let mid = |raw: u64| {
+            let b = scene.world_bounds(get(raw));
+            (b.min.z + b.max.z) / 2.0
+        };
+        let line = mid(RB_CARRIAGE);
         for raw in [
             RB_BELT, RB_PART, RB_ROD, RB_CUPS, RB_BIN_A, RB_BIN_B, RB_COL,
         ] {
             assert!(
-                (get(raw).pose.translation.z - line).abs() < 1.0,
+                (mid(raw) - line).abs() < 1.0,
                 "item {raw} is off the arm's line"
             );
         }

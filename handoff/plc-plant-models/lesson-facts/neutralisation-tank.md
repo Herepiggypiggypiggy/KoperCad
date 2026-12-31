@@ -18,12 +18,12 @@ A batch of acid (pH 3) or alkaline (pH 10.7) waste water is filled into a 200 L 
 | H1 alarm | %QX0.5 | out | alarm lamp |
 
 ## Normal sequence (sample program)
-Start fills the tank (100 s), the program doses continuously while the pH is below 4 (or above 10), then in 1 s pulses with a 6 s wait for the stirrer, until the pH is in range for 5 s, then it discharges (about 100 s) and is ready again. A batch takes about 8 minutes of plant time (480 s measured at 10x in the QA scenario).
+Start fills the tank (100 s), the program doses continuously while the pH is below 4 (or above 10), then in 0.5 s pulses with a 6 s wait for the stirrer, until the pH is in range for 5 s, then it discharges (about 100 s) and is ready again. The discharge valve opens about 516 s after Start (measured on the plant: 100 s of filling, then dosing; pH 5.03 at 499 s is still treating), and the batch is complete about 100 s later. A probe that reads 1.5 too high stretches an acid batch to about 47 minutes and the 900 s alarm lights first.
 
 ## Numbers to check by hand
 - pH from the charge balance: net charge N = [H+] - [OH-] mol/L, x = (N + sqrt(N^2 + 4e-14)) / 2, pH = -log10 x. N = 1e-3: pH 3.000; N = 0: pH 7.000; N = -1e-3: pH 11.000; 1e-7 mol/L of strong acid in water is pH 6.791, not 7.
 - Acid feed: net +1 mol/m3. A full batch of 0.2 m3 carries 0.2 mol of excess acid. The base pump gives 0.01 L/s x 0.1 mol/L = 1e-3 mol/s, so neutralising takes 200 s of dosing (test: 200 s +-4 s, the extra volume dilutes slightly).
-- One second of the base pump in a neutral tank adds 1e-3 mol to 0.2 m3 = 5e-6 mol/L: pOH 5.301, pH 8.699. A tank at pH 7 moves almost two pH units per second of dosing: that is why dosing is pulsed.
+- The program doses 0.5 s pulses. One second of the base pump in a neutral tank adds 1e-3 mol to 0.2 m3 = 5e-6 mol/L: pOH 5.301, pH 8.699. A tank at pH 7 moves almost two pH units per second of dosing: that is why dosing is pulsed.
 - The probe follows the bulk pH with tau 3 s while the stirrer runs and 40 s with it off (after 10 s: 96.4 percent stirred, 22.1 percent still).
 
 ## Faults

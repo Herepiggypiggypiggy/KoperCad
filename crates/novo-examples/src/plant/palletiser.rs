@@ -450,6 +450,8 @@ const PL_ROD: u64 = IDS + 5;
 const PL_GRIPPER: u64 = IDS + 6;
 const PL_PALLET: u64 = IDS + 7;
 const PL_EYE: u64 = IDS + 8;
+const PL_BELT_LEG: u64 = IDS + 9; // 2
+const PL_EYE_POST: u64 = IDS + 11;
 const PL_BOX: u64 = IDS + 20; // stack up to 40
 const PL_INFEED: u64 = IDS + 70; // up to 6
 const PL_HELDBOX: u64 = IDS + 80;
@@ -548,7 +550,7 @@ impl Demo for Palletiser {
     fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
         let mut b = Builder::new(3_800.0, 2_800.0);
         let belt_on = outputs.bool_at("%QX0.1");
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             PL_BELT,
             (-700.0, -250.0, 400.0),
@@ -560,8 +562,18 @@ impl Demo for Palletiser {
             },
             Some(signal_label("M1 infeed", "%QX0.1", on_off(belt_on))),
         );
+        for (n, x) in [-1_650.0_f32, 250.0].into_iter().enumerate() {
+            b.nbx(
+                ItemKind::Other,
+                PL_BELT_LEG + n as u64,
+                (x, -230.0, 0.0),
+                (50.0, 50.0, 400.0),
+                colour::STEEL,
+                None,
+            );
+        }
         for (n, x) in [-1_300.0_f32, 2_400.0].into_iter().enumerate() {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 PL_GANTRY + n as u64,
                 (x, -450.0, 0.0),
@@ -570,7 +582,7 @@ impl Demo for Palletiser {
                 None,
             );
         }
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             PL_GANTRY + 2,
             (550.0, -470.0, 2_300.0),
@@ -580,7 +592,7 @@ impl Demo for Palletiser {
         );
         let gx = (self.x.pos * 1000.0) as f32 - 600.0;
         let gz = (self.z.pos * 1000.0) as f32;
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             PL_CARRIAGE,
             (gx, -480.0, 2_250.0),
@@ -592,7 +604,7 @@ impl Demo for Palletiser {
                 &format!("x {:.3} m  z {:.3} m", self.x.pos, self.z.pos),
             )),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             PL_ROD,
             (gx, -30.0, gz + 250.0),
@@ -601,7 +613,7 @@ impl Demo for Palletiser {
             None,
         );
         let grip = outputs.bool_at("%QX0.0");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             PL_GRIPPER,
             (gx, -150.0, gz + 200.0),
@@ -611,7 +623,7 @@ impl Demo for Palletiser {
         );
         // Pallet and stack, positions relative to the pallet centre.
         let px = (PALLET_X * 1000.0) as f32 - 600.0;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             PL_PALLET,
             (px, -450.0, 0.0),
@@ -620,7 +632,7 @@ impl Demo for Palletiser {
             None,
         );
         for (n, p) in self.stack.iter().take(40).enumerate() {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 PL_BOX + n as u64,
                 (
@@ -638,7 +650,7 @@ impl Demo for Palletiser {
             );
         }
         for (n, &x) in self.infeed.iter().take(6).enumerate() {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 PL_INFEED + n as u64,
                 (((x - 0.5) * 1000.0) as f32 - 100.0, -190.0, 500.0),
@@ -648,7 +660,7 @@ impl Demo for Palletiser {
             );
         }
         if self.holding {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 PL_HELDBOX,
                 (gx, -190.0, gz),
@@ -658,7 +670,15 @@ impl Demo for Palletiser {
             );
         }
         let eye = inputs.bool_at("%IX0.0");
-        b.bx(
+        b.nbx(
+            ItemKind::Other,
+            PL_EYE_POST,
+            (-90.0, -290.0, 0.0),
+            (40.0, 40.0, 600.0),
+            colour::STEEL,
+            None,
+        );
+        b.nbx(
             ItemKind::Device,
             PL_EYE,
             (-100.0, -300.0, 600.0),
@@ -666,7 +686,7 @@ impl Demo for Palletiser {
             lit(eye),
             Some(signal_label("B1 box", "%IX0.0", on_off(eye))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             PL_LAMP,
             (-1_300.0, -440.0, 2_440.0),
@@ -686,6 +706,15 @@ impl Demo for Palletiser {
 
     fn status(&self) -> Vec<(String, String)> {
         vec![
+            (
+                "Now".into(),
+                if self.holding {
+                    "carrying a box"
+                } else {
+                    "waiting for a box"
+                }
+                .into(),
+            ),
             ("Pallets".into(), self.pallets.to_string()),
             ("Boxes on pallet".into(), self.stack.len().to_string()),
             ("Boxes stacked".into(), self.boxes.to_string()),
@@ -872,14 +901,13 @@ mod tests {
         p.holding = true;
         let scene = p.scene(&IoImage::new(), &IoImage::new());
         let y_of = |raw: u64| {
-            scene
+            let i = scene
                 .items
                 .iter()
                 .find(|i| i.id.raw == raw)
-                .unwrap_or_else(|| panic!("item {raw} is not in the scene"))
-                .pose
-                .translation
-                .z
+                .unwrap_or_else(|| panic!("item {raw} is not in the scene"));
+            let b = scene.world_bounds(i);
+            (b.min.z + b.max.z) / 2.0
         };
         let line = y_of(PL_HELDBOX);
         for (name, raw) in [
@@ -901,6 +929,14 @@ mod tests {
         PICK_X + BOX_M / 2.0 < PALLET_X - 0.6,
         "the infeed box overlaps the pallet"
     );
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Palletiser::new();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
+    }
 
     #[test]
     fn scene_ids_are_unique() {

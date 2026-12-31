@@ -119,7 +119,7 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             Process,
         ),
         DemoKind::Custom => (
-            "A plant you describe with text blocks (cylinders, valves, tanks, buttons, lamps) bound to your addresses.",
+            "A plant you describe with text blocks (cylinders, valves, tanks, lag and servo blocks, buttons, switches, lamps) bound to your addresses.",
             First,
         ),
     }

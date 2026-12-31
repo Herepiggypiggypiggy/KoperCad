@@ -29,5 +29,6 @@ wait_s 2.0
 shot loading
 wait_s 3.0
 shot sealing
-expect "Good cases"
+wait_text "Good cases: 1" 90
+expect "Bad cases: 0"
 check_layout

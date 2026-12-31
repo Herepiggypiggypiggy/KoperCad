@@ -23,5 +23,6 @@ wait_s 3.0
 click_text "Plant trend"
 wait_s 1.0
 shot trend
-expect "samples"
+expect " samples, "
+expect "s of plant time"
 check_layout

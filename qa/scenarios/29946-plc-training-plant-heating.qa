@@ -19,7 +19,9 @@ wait 10
 click_text "▶ Run plant"
 wait 10
 click_text "10×"
-wait_s 8.0
+wait_text "Burner starts: 1" 60
+wait_s 4.0
 shot heating-up
-expect "Room:"
+expect "STB trips: 0"
+expect "Room: 1"
 check_layout

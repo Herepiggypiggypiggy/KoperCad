@@ -236,7 +236,8 @@ impl Builder {
         }
     }
 
-    /// A box in plant coordinates: centre x and y, bottom z (up), then the size (along, across, up).
+    /// A box in plant coordinates: centre x and y, bottom z (up), then the size (along, across, up). Scenes that think in
+    /// near edges use `nbx`.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn bx(
         &mut self,
@@ -248,6 +249,21 @@ impl Builder {
         label: Option<String>,
     ) -> &mut Item {
         self.item(kind, raw, Shape::Box, c, size, tint, label)
+    }
+
+    /// A box by its NEAR edge in y: the box runs from `y` to `y + size.1` (plant y across, away from the viewer).
+    /// `bx` takes the centre, so this is the same box with `y` moved by half its depth.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn nbx(
+        &mut self,
+        kind: ItemKind,
+        raw: u64,
+        c: (f32, f32, f32),
+        size: (f32, f32, f32),
+        tint: [u8; 3],
+        label: Option<String>,
+    ) -> &mut Item {
+        self.bx(kind, raw, (c.0, c.1 + size.1 / 2.0, c.2), size, tint, label)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -274,6 +290,33 @@ impl Builder {
         self.scene.push(it);
         self.scene.items.last_mut().expect("just pushed")
     }
+}
+
+/// Raw ids of the items that touch no other item (within `tol_mm`): a part that floats or stands loose.
+#[cfg(test)]
+pub(super) fn loose_items(scene: &Scene, tol_mm: f32) -> Vec<u64> {
+    let boxes: Vec<_> = scene
+        .items
+        .iter()
+        .map(|i| (i.id.raw, scene.world_bounds(i)))
+        .collect();
+    boxes
+        .iter()
+        .filter(|(id, a)| {
+            // Standing on the floor (scene y up, the floor at 0) is support enough.
+            a.min.y > tol_mm
+                && !boxes.iter().any(|(other, b)| {
+                    other != id
+                        && a.min.x <= b.max.x + tol_mm
+                        && b.min.x <= a.max.x + tol_mm
+                        && a.min.y <= b.max.y + tol_mm
+                        && b.min.y <= a.max.y + tol_mm
+                        && a.min.z <= b.max.z + tol_mm
+                        && b.min.z <= a.max.z + tol_mm
+                })
+        })
+        .map(|(id, _)| *id)
+        .collect()
 }
 
 /// The label of a signal item: what it is, where it is wired and what it says now.

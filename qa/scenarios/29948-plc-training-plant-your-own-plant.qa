@@ -24,6 +24,5 @@ wait_s 0.4
 release
 wait_s 0.5
 shot press-out
-wait_s 3.0
-expect "Blocks"
+expect "Blocks: 5"
 check_layout

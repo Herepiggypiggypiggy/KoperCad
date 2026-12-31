@@ -378,7 +378,7 @@ impl Demo for Neutral {
         vec![
             FaultInfo::new(
                 "pH probe reads 1.5 too high",
-                "The probe has drifted: the program stops dosing early and the water leaves too acidic",
+                "The probe reads 1.5 too high. An acid batch reads 4.5 instead of 3, so it is not far from neutral: the program doses 0.5 s pulses only, the batch takes about 47 minutes, the 900 s alarm lights long before the end, and the water is discharged acid (about pH 5) when the probe says 6.5",
                 self.probe_offset != 0.0,
             ),
             FaultInfo::new(
@@ -447,7 +447,7 @@ impl Demo for Neutral {
         .into_iter()
         .enumerate()
         {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 NT_LEG + n as u64,
                 (lx, ly, 0.0),
@@ -456,7 +456,7 @@ impl Demo for Neutral {
                 None,
             );
         }
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_TANK,
             (0.0, -500.0, 700.0),
@@ -476,7 +476,7 @@ impl Demo for Neutral {
         .into_iter()
         .enumerate()
         {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 NT_WALL + n as u64,
                 (wx, wy, 720.0),
@@ -496,7 +496,7 @@ impl Demo for Neutral {
             } else {
                 [140, 90, 200]
             };
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 NT_LIQUID,
                 (0.0, -460.0, 720.0),
@@ -507,7 +507,7 @@ impl Demo for Neutral {
         }
         // Inlet from the left, into the side of the tank above the liquid.
         let inlet = self.inlet.open > 0.5;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_PIPE_IN,
             (-900.0, -35.0, 1_500.0),
@@ -515,7 +515,7 @@ impl Demo for Neutral {
             colour::STEEL_DARK,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_VALVE_IN,
             (-700.0, -70.0, 1_465.0),
@@ -547,7 +547,7 @@ impl Demo for Neutral {
                 [220, 120, 90],
             ),
         ] {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 bid,
                 (x, 900.0, 0.0),
@@ -555,7 +555,7 @@ impl Demo for Neutral {
                 tint,
                 None,
             );
-            b.bx(
+            b.nbx(
                 ItemKind::Device,
                 pid,
                 (x, 980.0, 600.0),
@@ -564,7 +564,7 @@ impl Demo for Neutral {
                 Some(signal_label(name, address, on_off(on))),
             );
             // Riser from the pump to the height of the tank's dosing point, then across to the tank.
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 tid,
                 (x, 1_045.0, 720.0),
@@ -572,7 +572,7 @@ impl Demo for Neutral {
                 colour::STEEL_DARK,
                 None,
             );
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 tid + 10,
                 (x, 300.0, 1_300.0),
@@ -583,7 +583,7 @@ impl Demo for Neutral {
         }
         // Stirrer on a bridge over the open tank.
         let stir = outputs.bool_at("%QX0.3");
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_BRIDGE,
             (0.0, -60.0, 1_680.0),
@@ -591,7 +591,7 @@ impl Demo for Neutral {
             colour::STEEL,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_MOTOR,
             (0.0, -120.0, 1_720.0),
@@ -599,7 +599,7 @@ impl Demo for Neutral {
             lit(stir),
             Some(signal_label("M3 stirrer", "%QX0.3", on_off(stir))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_SHAFT,
             (0.0, -20.0, 800.0),
@@ -607,7 +607,7 @@ impl Demo for Neutral {
             colour::STEEL,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_PADDLE,
             (0.0, -30.0, 800.0),
@@ -616,7 +616,7 @@ impl Demo for Neutral {
             None,
         );
         // pH probe hanging from the bridge, and the level switches on the side wall.
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_PROBE,
             (380.0, -25.0, 900.0),
@@ -630,7 +630,7 @@ impl Demo for Neutral {
         );
         let lo = inputs.bool_at("%IX0.0");
         let hi = inputs.bool_at("%IX0.1");
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_LOW,
             (-530.0, -30.0, 760.0),
@@ -638,7 +638,7 @@ impl Demo for Neutral {
             lit(lo),
             Some(signal_label("B1 low level", "%IX0.0", on_off(lo))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_HIGH,
             (-530.0, -30.0, 1_600.0),
@@ -648,7 +648,7 @@ impl Demo for Neutral {
         );
         // Discharge: a stub under the tank floor, the valve under it and the pipe to the front.
         let open = self.outlet.open > 0.5;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_STUB,
             (0.0, -35.0, 640.0),
@@ -656,7 +656,7 @@ impl Demo for Neutral {
             colour::STEEL_DARK,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_VALVE_OUT,
             (0.0, -70.0, 500.0),
@@ -664,7 +664,7 @@ impl Demo for Neutral {
             lit(open),
             Some(signal_label("Y2 discharge valve", "%QX0.4", on_off(open))),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_PIPE_OUT,
             (0.0, -900.0, 535.0),
@@ -674,7 +674,7 @@ impl Demo for Neutral {
         );
         // Alarm lamp on a post.
         let alarm = outputs.bool_at("%QX0.5");
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             NT_POST,
             (900.0, -20.0, 0.0),
@@ -682,7 +682,7 @@ impl Demo for Neutral {
             colour::STEEL_DARK,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             NT_LAMP,
             (900.0, -40.0, 300.0),
@@ -830,6 +830,20 @@ mod tests {
     }
 
     #[test]
+    fn a_healthy_acid_batch_takes_this_long() {
+        let mut sim = CoSim::new(DemoKind::Neutral).unwrap();
+        sim.advance(0.5);
+        press(&mut sim, "%IX1.0");
+        let mut t = 0.0_f64;
+        while !sim.outputs().bool_at("%QX0.4") && t < 3000.0 {
+            sim.advance(1.0);
+            t += 1.0;
+        }
+        // 100 s of filling, then dosing and mixing: measured 516 s.
+        assert!((450.0..600.0).contains(&t), "the discharge opened at {t} s");
+    }
+
+    #[test]
     fn a_batch_leaves_well_inside_the_window_not_on_its_edge() {
         // One dosing pulse is 0.5 s x 1e-3 mol/s = 5e-4 mol; the 6.5..8.5 window is 6.9e-4 mol wide,
         // so the batch cannot end on the far edge of it.
@@ -869,14 +883,31 @@ mod tests {
         sim.advance(0.5);
         press(&mut sim, "%IX1.0");
         let mut t = 0.0_f64;
-        while sim.demo.status()[3].1 == "0" && t < 3000.0 {
+        let mut alarm_at = None;
+        while sim.demo.status()[3].1 == "0" && t < 3500.0 {
             sim.advance(1.0);
             t += 1.0;
+            if alarm_at.is_none() && sim.outputs().bool_at("%QX0.5") {
+                alarm_at = Some(t);
+            }
         }
         let st = sim.demo.status();
         assert_eq!(st[3].1, "1", "{st:?}");
         // The program stops when the probe says 6.5, the water is at 5.0: below the limit of 6.
         assert_eq!(st[4].1, "1", "{st:?}");
+        // The acid batch reads 4.5, not far from neutral, so it is dosed in 0.5 s pulses only: the batch takes
+        // 40 minutes or so, and the 900 s alarm comes long before the end.
+        let alarm = alarm_at.expect("the alarm lights");
+        assert!((850.0..1100.0).contains(&alarm), "alarm at {alarm} s");
+        assert!(t > 2000.0, "the batch took {t} s");
+    }
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Neutral::new();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
     }
 
     #[test]

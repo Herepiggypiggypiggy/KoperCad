@@ -53,6 +53,7 @@ VAR
     stored  : INT;
     job     : INT;
     step    : INT;
+    want    : BOOL;
     in_pos  : BOOL;
     pos_ok  : TON;
 END_VAR
@@ -85,6 +86,13 @@ END_IF;
 in_pos := ex < 0.02 AND ex > -0.02 AND ey < 0.012 AND ey > -0.012;
 pos_ok(IN := in_pos AND (step = 1 OR step = 3 OR step = 5 OR step = 7), PT := T#500ms);
 
+(* A Retrieve pressed while the crane is busy is remembered until it can be taken up. *)
+IF fetch AND NOT dock THEN
+    want := TRUE;
+END_IF;
+IF stored = 0 THEN
+    want := FALSE;
+END_IF;
 IF step = 0 THEN
     IF store AND dock AND stored < 18 THEN
         xs := 0.4; ys := 0.54;
@@ -93,7 +101,8 @@ IF step = 0 THEN
         job := 1;
         xt := xs; yt := ys;
         step := 1;
-    ELSIF fetch AND NOT dock AND stored > 0 THEN
+    ELSIF want AND NOT dock AND stored > 0 THEN
+        want := FALSE;
         IF lvl = 0 THEN
             col := col - 1;
             lvl := 2;
@@ -472,7 +481,7 @@ const ST_FORK: u64 = IDS + 4;
 const ST_DRIVE: u64 = IDS + 5;
 const ST_DOCK: u64 = IDS + 6;
 const ST_SW: u64 = IDS + 7; // 4
-const ST_RACK_POST: u64 = IDS + 20; // 7 posts x 2 rows = 14
+const ST_RACK_POST: u64 = IDS + 20; // 6 posts x 2 rows = 12 (ids +1..+6 and +8..+13)
 const ST_RACK_BEAM: u64 = IDS + 40; // 18 slots x 1
 const ST_PALLET: u64 = IDS + 100; // 18 + dock + fork
 const ST_DOCK_PALLET: u64 = IDS + 130;
@@ -575,7 +584,7 @@ impl Demo for Stacker {
         const ROW_Y: f32 = 1_500.0;
         let len = (TRAVEL_M * 1000.0) as f32;
         let mut b = Builder::new(len + 1_400.0, 4_800.0);
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             ST_FLOOR,
             (len / 2.0, -800.0, -40.0),
@@ -583,7 +592,7 @@ impl Demo for Stacker {
             colour::BELT_STOP,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             ST_RAIL,
             (len / 2.0, -50.0, 0.0),
@@ -591,13 +600,13 @@ impl Demo for Stacker {
             colour::STEEL_DARK,
             None,
         );
-        // Racks: seven posts per side of the row, a beam under every slot. The first post stands
+        // Racks: six posts per side of the row, a beam under every slot. The first post stands
         // where the dock is, so the first slot's beam hangs from the posts to its right.
         for row in 0..2u64 {
             for p in 1..=COLS as u64 {
                 let x =
                     (COL_X0_M * 1000.0) as f32 - 750.0 + p as f32 * (COL_PITCH_M * 1000.0) as f32;
-                b.bx(
+                b.nbx(
                     ItemKind::Other,
                     ST_RACK_POST + row * 7 + p,
                     (x, ROW_Y - 590.0 + row as f32 * 1_080.0, 0.0),
@@ -611,16 +620,18 @@ impl Demo for Stacker {
             for (l, &filled) in column.iter().enumerate() {
                 let x = (Self::slot_x(c) * 1000.0) as f32;
                 let rest = (Self::slot_rest(l) * 1000.0) as f32;
-                b.bx(
+                let left = (x - 750.0).max((DOCK_X_M * 1000.0) as f32 + 550.0);
+                b.nbx(
                     ItemKind::Other,
                     ST_RACK_BEAM + (c * LEVELS + l) as u64,
-                    (x, ROW_Y - 550.0, rest - 100.0),
-                    (1_300.0, 1_100.0, 40.0),
+                    // From post to post (one pitch wide); the first beam starts at the dock's edge.
+                    ((left + x + 750.0) / 2.0, ROW_Y - 550.0, rest - 100.0),
+                    (x + 750.0 - left, 1_100.0, 40.0),
                     colour::STEEL_DARK,
                     None,
                 );
                 if filled {
-                    b.bx(
+                    b.nbx(
                         ItemKind::Other,
                         ST_PALLET + (c * LEVELS + l) as u64,
                         (x, ROW_Y - 450.0, rest - 60.0),
@@ -634,7 +645,7 @@ impl Demo for Stacker {
         // The stacker: drive on the rail, mast on the drive, carriage on the mast, fork out to the row.
         let mx = (self.x.pos * 1000.0) as f32;
         let cz = (self.y.pos * 1000.0) as f32;
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             ST_DRIVE,
             (mx, -250.0, 60.0),
@@ -646,7 +657,7 @@ impl Demo for Stacker {
                 &format!("x {:.2} m, {:.2} m/s", self.x.pos, self.x.v),
             )),
         );
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             ST_MAST,
             (mx, -330.0, 360.0),
@@ -654,7 +665,7 @@ impl Demo for Stacker {
             colour::STEEL,
             None,
         );
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             ST_CARRIAGE,
             (mx, -300.0, cz - 120.0),
@@ -669,7 +680,7 @@ impl Demo for Stacker {
         // The fork's middle is at 1500 mm x reach: at full stroke it is under the pallet in the row.
         let reach = self.fork.position() as f32;
         let fork_mid = reach * ROW_Y;
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             ST_FORK,
             (mx, fork_mid - 500.0, cz - 40.0),
@@ -682,7 +693,7 @@ impl Demo for Stacker {
             )),
         );
         if self.on_fork {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 ST_FORK_PALLET,
                 (mx, fork_mid - 450.0, cz),
@@ -695,7 +706,7 @@ impl Demo for Stacker {
         // a pallet on the lowest rack level.
         let dock_x = (DOCK_X_M * 1000.0) as f32;
         let dock_base = (DOCK_REST_M * 1000.0) as f32 - 60.0;
-        b.bx(
+        b.nbx(
             ItemKind::Other,
             ST_DOCK,
             (dock_x, ROW_Y - 550.0, dock_base - 40.0),
@@ -712,7 +723,7 @@ impl Demo for Stacker {
         .into_iter()
         .enumerate()
         {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 ST_DOCK_LEG + n as u64,
                 (dock_x + lx, ROW_Y + ly - 40.0, 0.0),
@@ -722,7 +733,7 @@ impl Demo for Stacker {
             );
         }
         if self.dock != Dock::Empty {
-            b.bx(
+            b.nbx(
                 ItemKind::Other,
                 ST_DOCK_PALLET,
                 (dock_x, ROW_Y - 450.0, dock_base),
@@ -747,7 +758,7 @@ impl Demo for Stacker {
             } else {
                 (mx + x, -35.0, cz - 20.0 + z)
             };
-            b.bx(
+            b.nbx(
                 ItemKind::Device,
                 ST_SW + n as u64,
                 (px, py, pz),
@@ -756,7 +767,7 @@ impl Demo for Stacker {
                 Some(signal_label(name, address, on_off(on))),
             );
         }
-        b.bx(
+        b.nbx(
             ItemKind::Device,
             ST_ENC,
             (mx - 400.0, -35.0, 360.0),
@@ -781,6 +792,16 @@ impl Demo for Stacker {
             ("Stored".into(), self.stored.to_string()),
             ("Shipped".into(), self.shipped.to_string()),
             ("Collisions".into(), self.collisions.to_string()),
+            (
+                "Now".into(),
+                match (self.on_fork, self.dock) {
+                    (true, _) => "carrying a pallet",
+                    (false, Dock::Inbound) => "pallet at the dock",
+                    (false, Dock::Delivered) => "pallet delivered to the dock",
+                    _ => "waiting for an order",
+                }
+                .into(),
+            ),
             (
                 "In the racks".into(),
                 self.slots
@@ -970,6 +991,32 @@ mod tests {
     }
 
     #[test]
+    fn a_retrieve_pressed_while_the_crane_is_storing_is_remembered_and_done_afterwards() {
+        let mut sim = CoSim::new(DemoKind::Stacker).unwrap();
+        sim.advance(0.5);
+        press(&mut sim, "%IX1.0");
+        sim.advance(80.0);
+        assert_eq!(get(&sim, "In the racks"), "1", "{:?}", sim.demo.status());
+        // The second pallet is off the dock and on its way to the rack when Retrieve is pressed.
+        press(&mut sim, "%IX1.0");
+        for _ in 0..400 {
+            sim.advance(0.1);
+            if get(&sim, "Position").contains("x 0.4") {
+                break;
+            }
+        }
+        sim.advance(8.0);
+        press(&mut sim, "%IX1.1");
+        sim.advance(200.0);
+        assert_eq!(get(&sim, "Shipped"), "1", "{:?}", sim.demo.status());
+        assert_eq!(get(&sim, "In the racks"), "1", "{:?}", sim.demo.status());
+        // And the dock is free for the next Store.
+        press(&mut sim, "%IX1.0");
+        sim.advance(80.0);
+        assert_eq!(get(&sim, "In the racks"), "2", "{:?}", sim.demo.status());
+    }
+
+    #[test]
     fn nobody_loads_the_dock_when_every_place_is_taken() {
         let mut p = Stacker::new();
         for column in p.slots.iter_mut() {
@@ -1024,6 +1071,14 @@ mod tests {
             .and_then(|i| i.label.clone())
             .unwrap();
         assert!(label.contains("x 0.05 m"), "{label}");
+    }
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let p = Stacker::new();
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
     }
 
     #[test]

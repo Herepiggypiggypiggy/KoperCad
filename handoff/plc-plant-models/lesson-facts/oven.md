@@ -25,7 +25,7 @@ Heat capacity 2250 J/K, heater 1500 W, loss 15 W/K to the room (30 W/K with the 
 | Fault | Symptom | Good program |
 | --- | --- | --- |
 | Probe wire broken | the temperature word is below zero (a 0 mA loop is under the live zero): the sample program sets `fault`, the alarm lamp H1 lights and the heater stays off until AUTO is switched off | check for a value below 0 counts before using the temperature |
-| Probe noise | the reading jitters by up to 3 degrees: with 2 K hysteresis the thermostat chatters (the contactor switches every few seconds); the learner sees the heater column flicker and the status line "Heater" change | widen the hysteresis, or filter the value, and say why contactors must not chatter |
+| Probe noise | the reading jitters by up to 3 degrees: with 2 K hysteresis the thermostat chatters (measured: the contactor switched 2706 times in 300 s, about nine times a second); the learner sees the heater column flicker and the status line "Heater" change | widen the hysteresis, or filter the value, and say why contactors must not chatter |
 
 Also testable without the fault list: the Door open switch (the loss doubles, the temperature falls faster).
 

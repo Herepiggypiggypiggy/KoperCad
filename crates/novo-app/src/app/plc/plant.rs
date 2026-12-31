@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use eframe::egui;
 use novo_examples::plant::demo::{CoSim, DemoKind};
+use novo_examples::plant::from_io::{DrawnRest, InputRest};
 use novo_examples::plant::io::IoImage;
 use novo_theme::widgets;
 use novo_view3d::camera::{Camera, ViewPreset};
@@ -23,6 +24,58 @@ const VIEW_ID: u64 = 0x4801_5800;
 const MAX_FRAME_S: f64 = 0.2;
 
 const SPEEDS: [(f64, &str); 4] = [(1.0, "1×"), (2.0, "2×"), (5.0, "5×"), (10.0, "10×")];
+
+/// What the drawing says about an input at rest, from the contact or relay wired to its channel: a normally closed
+/// contact rests TRUE, a normally open one FALSE, and the output of a safety relay is TRUE while it is healthy.
+/// `None` when no contact is wired to the channel or its kind is not known.
+pub(in crate::app) fn drawn_rest(
+    project: &novo_core::Project,
+    row: &novo_plc::IoRow,
+) -> Option<DrawnRest> {
+    for (_, id) in &row.connected {
+        let novo_core::AnyId::Symbol(sid) = id else {
+            continue;
+        };
+        let Some(sym) = project.symbol(*sid) else {
+            continue;
+        };
+        let novo_core::SymbolRole::Device { device, .. } = &sym.role else {
+            continue;
+        };
+        let Some(d) = project.device(*device) else {
+            continue;
+        };
+        let relay = d.description.to_lowercase().contains("safety relay")
+            || d.parts.iter().filter_map(|p| project.part(*p)).any(|p| {
+                let t = format!("{} {} {}", p.order_number, p.type_number, p.description)
+                    .to_lowercase();
+                t.contains("safety relay") || t.contains("safety-relay")
+            });
+        let key = sym.symbol.0.as_str();
+        if relay {
+            return Some(DrawnRest {
+                closed: true,
+                latching: true,
+                why: format!("safety relay {}", d.tag),
+            });
+        }
+        if key.ends_with("_nc") {
+            return Some(DrawnRest {
+                closed: true,
+                latching: false,
+                why: format!("normally closed contact {}", d.tag),
+            });
+        }
+        if key.ends_with("_no") || key.ends_with("/no") {
+            return Some(DrawnRest {
+                closed: false,
+                latching: false,
+                why: format!("normally open contact {}", d.tag),
+            });
+        }
+    }
+    None
+}
 
 /// The program a plant from the I/O list starts with: the plant is only the field side, the program is the learner's.
 const IO_STARTER_PROGRAM: &str = "(* The buttons and lamps are the channels of this project's I/O list. Write the program here. *)\n";
@@ -49,6 +102,15 @@ pub(in crate::app) struct PlantRun {
     io_request: bool,
     /// What the last plant from the I/O list left out, one line per channel, or the reason it failed.
     io_notes: Vec<String>,
+    /// The rows the plant was built from, what the drawing says about each input (by raw address) and what the user
+    /// set in the list, so that a changed rest state rebuilds the plant.
+    io_rows: Vec<novo_plc::IoRow>,
+    io_hints: std::collections::BTreeMap<String, DrawnRest>,
+    io_user: std::collections::BTreeMap<String, bool>,
+    /// The rest state of every input of the plant from the list, with where it came from.
+    io_rests: Vec<InputRest>,
+    /// One card per plant (summary, signals, faults), built once for the tabs' hover text and the info line.
+    cards: Vec<novo_examples::plant::gallery::PlantCard>,
 }
 
 impl Default for PlantRun {
@@ -70,6 +132,11 @@ impl Default for PlantRun {
             fitted_for: egui::Vec2::ZERO,
             io_request: false,
             io_notes: Vec::new(),
+            io_rows: Vec::new(),
+            io_hints: Default::default(),
+            io_user: Default::default(),
+            io_rests: Vec::new(),
+            cards: novo_examples::plant::gallery::gallery(),
         }
     }
 }
@@ -109,9 +176,26 @@ impl PlantRun {
     }
 
     /// Makes "Your own plant" out of the rows of the project's I/O list: inputs become buttons and outputs
-    /// lamps on the channel's own address. What cannot be taken over is listed in `io_notes`.
-    pub(in crate::app) fn use_io_rows(&mut self, rows: &[novo_plc::IoRow]) {
-        use novo_examples::plant::from_io::{Gap, from_io_list};
+    /// lamps on the channel's own address. What cannot be taken over is listed in `io_notes`; the rest state of
+    /// each input comes from the drawing (`hint`) where it is known.
+    pub(in crate::app) fn use_io_rows(
+        &mut self,
+        rows: &[novo_plc::IoRow],
+        hints: Vec<Option<DrawnRest>>,
+    ) {
+        self.io_hints = rows
+            .iter()
+            .zip(hints)
+            .filter_map(|(r, h)| Some((r.address.clone()?, h?)))
+            .collect();
+        self.io_rows = rows.to_vec();
+        self.io_user.clear();
+        self.rebuild_from_io();
+    }
+
+    /// Builds the plant again from the remembered rows, hints and the user's rest states.
+    fn rebuild_from_io(&mut self) {
+        use novo_examples::plant::from_io::{Gap, from_io_list_with};
         let line = |g: &Gap| {
             let place = [g.station.as_str(), g.card_tag.as_str(), g.signal.as_str()]
                 .iter()
@@ -124,15 +208,20 @@ impl PlantRun {
                 None => format!("{place}: {}", g.reason),
             }
         };
-        match from_io_list(rows) {
+        let hints = self.io_hints.clone();
+        let drawn =
+            move |r: &novo_plc::IoRow| r.address.as_ref().and_then(|a| hints.get(a).cloned());
+        match from_io_list_with(&self.io_rows, &drawn, &self.io_user) {
             Ok(built) => {
                 self.pick(DemoKind::Custom);
                 self.blocks = built.text;
                 self.text = IO_STARTER_PROGRAM.to_owned();
                 self.io_notes = built.gaps.iter().map(line).collect();
+                self.io_rests = built.rests;
                 self.start();
             }
             Err(gaps) => {
+                self.io_rests.clear();
                 self.io_notes = if gaps.is_empty() {
                     vec!["The project's I/O list has no channel with a name and an address.".into()]
                 } else {
@@ -351,7 +440,18 @@ impl NovoApp {
                 ui.horizontal_wrapped(|ui| {
                     let mut chosen = None;
                     for kind in DemoKind::ALL {
-                        if ui.selectable_label(p.kind == kind, kind.title()).clicked() {
+                        let tab = ui.selectable_label(p.kind == kind, kind.title());
+                        let tab = match p.cards.iter().find(|c| c.kind == kind) {
+                            Some(c) => tab.on_hover_text(format!(
+                                "{}\n{}: {} signals, {} faults to plant",
+                                c.summary,
+                                c.difficulty.label(),
+                                c.signals.len(),
+                                c.faults.len()
+                            )),
+                            None => tab,
+                        };
+                        if tab.clicked() {
                             chosen = Some(kind);
                         }
                     }
@@ -367,6 +467,45 @@ impl NovoApp {
                     {
                         p.io_request = true;
                     }
+                    if !p.io_rests.is_empty() {
+                        let guessed = p.io_rests.iter().filter(|r| r.safety_unknown).count();
+                        let title = if guessed > 0 {
+                            format!("Rest state of the inputs, {guessed} to check")
+                        } else {
+                            "Rest state of the inputs".to_owned()
+                        };
+                        let mut changed = None;
+                        egui::CollapsingHeader::new(title)
+                            .id_salt("plant-io-rests")
+                            .default_open(guessed > 0)
+                            .show(ui, |ui| {
+                                ui.weak("A normally closed contact reads TRUE at rest. Where the drawing does not say, the input is assumed normally open: set it here.");
+                                for r in &p.io_rests {
+                                    ui.horizontal_wrapped(|ui| {
+                                        let mut closed = r.closed;
+                                        if ui.checkbox(&mut closed, format!("{} {} rests TRUE", r.signal, r.address)).changed() {
+                                            changed = Some((r.address.clone(), closed));
+                                        }
+                                        let (text, warn) = match &r.source {
+                                            novo_examples::plant::from_io::RestSource::Drawing(w) => (format!("from the drawing: {w}"), false),
+                                            novo_examples::plant::from_io::RestSource::User => ("set by you".to_owned(), false),
+                                            novo_examples::plant::from_io::RestSource::Name => ("guessed from the name".to_owned(), true),
+                                            novo_examples::plant::from_io::RestSource::Unknown if r.safety_unknown => ("safety signal, no contact known on the drawing: check it".to_owned(), true),
+                                            novo_examples::plant::from_io::RestSource::Unknown => ("no contact known: assumed normally open".to_owned(), false),
+                                        };
+                                        if warn {
+                                            ui.colored_label(ui.visuals().warn_fg_color, text);
+                                        } else {
+                                            ui.weak(text);
+                                        }
+                                    });
+                                }
+                            });
+                        if let Some((address, closed)) = changed {
+                            p.io_user.insert(address, closed);
+                            p.rebuild_from_io();
+                        }
+                    }
                     if !p.io_notes.is_empty() {
                         egui::CollapsingHeader::new(format!("{} channel(s) left out", p.io_notes.len()))
                             .id_salt("plant-io-notes")
@@ -379,7 +518,11 @@ impl NovoApp {
                 });
                 {
                     let (summary, difficulty) = novo_examples::plant::gallery::describe(p.kind);
-                    ui.weak(format!("{}: {summary}", difficulty.label()));
+                    let card = p.cards.iter().find(|c| c.kind == p.kind);
+                    let counts = card.map_or(String::new(), |c| {
+                        format!(" ({} signals, {} faults to plant)", c.signals.len(), c.faults.len())
+                    });
+                    ui.weak(format!("{}: {summary}{counts}", difficulty.label()));
                 }
                 ui.horizontal(|ui| {
                     if p.running {
@@ -580,10 +723,18 @@ impl NovoApp {
                     Some(library) => library,
                     None => &novo_plc::FromKey,
                 };
-                novo_plc::PlcIndex::build(doc.project(), functions).io_rows(doc.project())
+                let project = doc.project();
+                let rows = novo_plc::PlcIndex::build(project, functions).io_rows(project);
+                let hints = rows
+                    .iter()
+                    .map(|r| drawn_rest(project, r))
+                    .collect::<Vec<_>>();
+                (rows, hints)
             });
             match rows {
-                Some(rows) if !rows.is_empty() => self.wb.live.plc.plant.use_io_rows(&rows),
+                Some((rows, hints)) if !rows.is_empty() => {
+                    self.wb.live.plc.plant.use_io_rows(&rows, hints)
+                }
                 _ => {
                     self.wb.live.plc.plant.io_notes =
                         vec!["The project has no PLC cards. Add one first: press Ctrl+K and run Add PLC card".into()];
@@ -637,7 +788,8 @@ mod tests {
         let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
         let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
         let mut p = PlantRun::default();
-        p.use_io_rows(&rows);
+        let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+        p.use_io_rows(&rows, hints);
         assert_eq!(p.kind, DemoKind::Custom);
         assert!(p.error.is_none(), "{:?}", p.error);
         assert!(p.running, "the plant runs at once");
@@ -658,9 +810,68 @@ mod tests {
     #[test]
     fn a_project_without_channels_leaves_a_reason_and_keeps_the_plant() {
         let mut p = PlantRun::default();
-        p.use_io_rows(&[]);
+        p.use_io_rows(&[], Vec::new());
         assert_eq!(p.kind, DemoKind::SortingConveyor);
         assert_eq!(p.io_notes.len(), 1);
+    }
+
+    #[test]
+    fn the_cabinets_stop_and_emergency_stop_ok_rest_true_from_the_drawing_and_start_rests_false() {
+        let mut doc = crate::backend::new_document("PLC cabinet").unwrap();
+        novo_examples::gallery::plc::build_plc_example(&mut doc).unwrap();
+        let project = doc.into_project();
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
+        let mut p = PlantRun::default();
+        let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+        p.use_io_rows(&rows, hints);
+        let rest = |name: &str| {
+            p.io_rests
+                .iter()
+                .find(|r| r.signal == name)
+                .unwrap_or_else(|| panic!("{name}: {:?}", p.io_rests))
+        };
+        let stop = rest("Stop");
+        assert!(stop.closed && !stop.latching, "{stop:?}");
+        assert!(
+            matches!(&stop.source, novo_examples::plant::from_io::RestSource::Drawing(w) if w.contains("normally closed"))
+        );
+        let ok = rest("Emergency stop ok");
+        assert!(ok.closed && ok.latching, "{ok:?}");
+        assert!(
+            matches!(&ok.source, novo_examples::plant::from_io::RestSource::Drawing(w) if w.contains("safety relay"))
+        );
+        let start = rest("Start");
+        assert!(!start.closed, "{start:?}");
+        // The plant itself starts with both TRUE, so a correct program can start.
+        let sim = p.sim.as_ref().unwrap();
+        assert!(sim.inputs().bool_at(&stop.address) && sim.inputs().bool_at(&ok.address));
+        assert!(!sim.inputs().bool_at(&start.address));
+    }
+
+    #[test]
+    fn a_rest_state_set_in_the_list_rebuilds_the_plant_and_is_kept() {
+        let mut doc = crate::backend::new_document("PLC cabinet").unwrap();
+        novo_examples::gallery::plc::build_plc_example(&mut doc).unwrap();
+        let project = doc.into_project();
+        let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+        let rows = novo_plc::PlcIndex::build(&project, library).io_rows(&project);
+        let mut p = PlantRun::default();
+        let hints = rows.iter().map(|r| drawn_rest(&project, r)).collect();
+        p.use_io_rows(&rows, hints);
+        let start = p
+            .io_rests
+            .iter()
+            .find(|r| r.signal == "Start")
+            .unwrap()
+            .address
+            .clone();
+        p.io_user.insert(start.clone(), true);
+        p.rebuild_from_io();
+        let r = p.io_rests.iter().find(|r| r.address == start).unwrap();
+        assert!(r.closed);
+        assert_eq!(r.source, novo_examples::plant::from_io::RestSource::User);
+        assert!(p.sim.as_ref().unwrap().inputs().bool_at(&start));
     }
 
     #[test]

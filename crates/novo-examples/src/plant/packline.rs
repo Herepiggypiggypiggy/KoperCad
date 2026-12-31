@@ -312,7 +312,8 @@ const PK_PRESSROD: u64 = IDS + 20;
 const PK_PRESSARM: u64 = IDS + 21;
 const PK_LABEL: u64 = IDS + 22;
 const PK_SW: u64 = IDS + 24; // 4
-const PK_LAMP: u64 = IDS + 30;
+const PK_LOADTUBE: u64 = IDS + 28;
+const PK_LAMP: u64 = IDS + 30; // + 31 post
 const PK_CASE: u64 = IDS + 40; // up to 12 cases x 4 items = 60 ids
 
 impl Demo for PackLine {
@@ -449,7 +450,8 @@ impl Demo for PackLine {
         }
         for (n, station_x) in STATION_X.iter().enumerate() {
             let sx = (station_x * 1000.0) as f32;
-            let raised = outputs.bool_at(&format!("%QX0.{}", 1 + n));
+            let raised =
+                outputs.bool_at(&format!("%QX0.{}", 1 + n)) || (n == 2 && self.stopper3_stuck);
             let eye = inputs.bool_at(&format!("%IX0.{n}"));
             b.bx(
                 ItemKind::Device,
@@ -470,7 +472,7 @@ impl Demo for PackLine {
             b.bx(
                 ItemKind::Device,
                 PK_EYE + n as u64,
-                (sx, -420.0, 700.0),
+                (sx, -335.0, 700.0),
                 (60.0, 60.0, 60.0),
                 lit(eye),
                 Some(signal_label(
@@ -536,8 +538,16 @@ impl Demo for PackLine {
                 on_off(outputs.bool_at("%QX0.5")),
             )),
         );
-        // Labeller at station 3: a dispenser that flashes while it works.
+        // Labeller at station 3: a dispenser that flashes while it works, held over the belt by a post.
         let tx = (STATION_X[2] * 1000.0) as f32;
+        b.bx(
+            ItemKind::Other,
+            PK_LABEL + 1,
+            (tx, 630.0, 0.0),
+            (60.0, 60.0, 1_100.0),
+            colour::STEEL_DARK,
+            None,
+        );
         b.bx(
             ItemKind::Device,
             PK_LABEL,
@@ -550,6 +560,14 @@ impl Demo for PackLine {
                 on_off(outputs.bool_at("%QX0.6")),
             )),
         );
+        b.bx(
+            ItemKind::Other,
+            PK_LOADTUBE,
+            (lx - 70.0, 400.0, 690.0),
+            (20.0, 300.0, 20.0),
+            colour::STEEL,
+            None,
+        );
         for (n, (name, address, on)) in [
             ("B4 loader back", "%IX0.3", inputs.bool_at("%IX0.3")),
             ("B5 loader front", "%IX0.4", inputs.bool_at("%IX0.4")),
@@ -559,17 +577,31 @@ impl Demo for PackLine {
         .into_iter()
         .enumerate()
         {
-            let x = if n < 2 { lx - 260.0 } else { px - 300.0 };
+            // The loader's switches sit on a tube along its stroke, the press's on its right post.
+            let (x, y, z) = match n {
+                0 => (lx - 70.0, 630.0, 700.0),
+                1 => (lx - 70.0, 400.0, 700.0),
+                2 => (px + 55.0, 240.0, 1_400.0),
+                _ => (px + 55.0, 240.0, 800.0),
+            };
             b.bx(
                 ItemKind::Device,
                 PK_SW + n as u64,
-                (x, 560.0 - 180.0 * (n % 2) as f32, 700.0),
+                (x, y, z),
                 (50.0, 50.0, 50.0),
                 lit(on),
                 Some(signal_label(name, address, on_off(on))),
             );
         }
         let alarm = outputs.bool_at("%QX0.7");
+        b.bx(
+            ItemKind::Other,
+            PK_LAMP + 1,
+            (len - 100.0, 500.0, 0.0),
+            (30.0, 30.0, 700.0),
+            colour::STEEL_DARK,
+            None,
+        );
         b.bx(
             ItemKind::Device,
             PK_LAMP,
@@ -599,7 +631,7 @@ impl Demo for PackLine {
                     ItemKind::Other,
                     id + 1,
                     (cx, 150.0, 700.0),
-                    (230.0, 200.0, 130.0),
+                    (230.0, 200.0, 110.0),
                     colour::LONG_PRODUCT,
                     None,
                 );
@@ -618,7 +650,7 @@ impl Demo for PackLine {
                 b.bx(
                     ItemKind::Other,
                     id + 3,
-                    (cx, 112.0, 700.0),
+                    (cx, -14.0, 700.0),
                     (160.0, 8.0, 90.0),
                     colour::LIT,
                     None,
@@ -634,6 +666,17 @@ impl Demo for PackLine {
             ("Bad cases".into(), self.bad.to_string()),
             ("On the belt".into(), self.cases.len().to_string()),
             ("Fed".into(), self.fed.to_string()),
+            (
+                "Now".into(),
+                if self.press.position() > 0.5 {
+                    "sealing a case"
+                } else if self.loader.position() > 0.3 {
+                    "loading a case"
+                } else {
+                    "waiting for a case"
+                }
+                .into(),
+            ),
         ]
     }
 }
@@ -808,6 +851,74 @@ mod tests {
         }
         // Front at 1.5 + 0.15 = 1.65 m, centre 0.15 m behind: 1.5 m.
         assert!((p.cases[0].x - 1.5).abs() < 1e-6, "{}", p.cases[0].x);
+    }
+
+    #[test]
+    fn no_part_of_the_picture_stands_loose() {
+        let mut p = PackLine::new();
+        p.cases.push(Case {
+            x: 1.0,
+            items: 4,
+            sealed: true,
+            labelled: true,
+            sealed_empty: false,
+        });
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let loose = crate::plant::scene::loose_items(&scene, 30.0);
+        assert!(loose.is_empty(), "items that touch nothing: {loose:?}");
+    }
+
+    #[test]
+    fn a_label_stands_on_the_front_of_its_case_and_the_products_stay_inside() {
+        let mut p = PackLine::new();
+        p.cases.push(Case {
+            x: 1.0,
+            items: 4,
+            sealed: true,
+            labelled: true,
+            sealed_empty: false,
+        });
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let b = |raw: u64| {
+            let i = scene.items.iter().find(|i| i.id.raw == raw).unwrap();
+            scene.world_bounds(i)
+        };
+        let (case, products, label) = (b(PK_CASE), b(PK_CASE + 1), b(PK_CASE + 3));
+        // Plant y runs away from the viewer; scene z is minus y. The label is in front of the case's front face.
+        assert!(
+            label.min.z >= case.max.z - 1.0 && label.max.z > case.max.z,
+            "label {label:?} case {case:?}"
+        );
+        assert!(
+            products.max.y <= case.max.y - 1.0,
+            "products {products:?} case {case:?}"
+        );
+    }
+
+    #[test]
+    fn a_stuck_up_labeller_stopper_is_drawn_raised() {
+        let mut p = PackLine::new();
+        p.stopper3_stuck = true;
+        let scene = p.scene(&IoImage::new(), &IoImage::new());
+        let stop = scene
+            .items
+            .iter()
+            .find(|i| i.id.raw == PK_STOP + 2)
+            .unwrap();
+        assert!(
+            stop.label.as_deref().unwrap().contains("RAISED"),
+            "{:?}",
+            stop.label
+        );
+        let mut ok = PackLine::new();
+        let scene = ok.scene(&IoImage::new(), &IoImage::new());
+        ok.stopper3_stuck = false;
+        let stop = scene
+            .items
+            .iter()
+            .find(|i| i.id.raw == PK_STOP + 2)
+            .unwrap();
+        assert!(stop.label.as_deref().unwrap().contains("down"));
     }
 
     #[test]

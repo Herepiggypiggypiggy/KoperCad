@@ -26,5 +26,6 @@ wait_s 5.0
 shot filling
 wait_s 40.0
 shot dosing
-expect "pH (true)"
+wait_text "Batches: 1" 150
+expect "Illegal discharges: 0"
 check_layout
