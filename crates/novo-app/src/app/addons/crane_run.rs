@@ -854,6 +854,51 @@ mod tests {
         assert!(t.cabinet == shipped("cabinet.toml"), "cabinet differs");
     }
 
+    /// A tall column of interruption points makes the wires of its points double back through
+    /// each other (PW-B-106), so no drawn page stacks more than five at one x.
+    #[test]
+    fn no_page_stacks_more_than_five_points_in_a_column() {
+        for kind in ["single", "tandem"] {
+            for job in jobs(kind, &LAYOUT_ON) {
+                let drawing: toml::Table =
+                    toml::from_str(&job.texts.drawing).expect("drawing.toml parses");
+                let mut columns = std::collections::BTreeMap::new();
+                for element in drawing["element"].as_array().expect("elements") {
+                    if element["kind"].as_str() != Some("interruption") {
+                        continue;
+                    }
+                    let column = (
+                        element["page"].as_str().expect("page").to_string(),
+                        element["at"][0].to_string(),
+                    );
+                    *columns.entry(column).or_insert(0) += 1;
+                }
+                let tall: Vec<_> = columns.into_iter().filter(|(_, n)| *n > 5).collect();
+                assert!(
+                    tall.is_empty(),
+                    "{kind}: columns of points (page, x): {tall:?}"
+                );
+            }
+        }
+    }
+
+    /// Staggered rows let one point's wire run through the next point's name, so the points of a
+    /// page whose names fit side by side stand in one row (PW-B-106).
+    #[test]
+    fn points_whose_names_fit_side_by_side_stand_in_one_row() {
+        let t = &jobs("single", &LAYOUT_ON)[0].texts;
+        let drawing: toml::Table = toml::from_str(&t.drawing).expect("drawing.toml parses");
+        let rows: std::collections::BTreeSet<String> = drawing["element"]
+            .as_array()
+            .expect("elements")
+            .iter()
+            .filter(|e| e["kind"].as_str() == Some("interruption"))
+            .filter(|e| e["page"].as_str() == Some("4"))
+            .map(|e| e["at"][1].to_string())
+            .collect();
+        assert_eq!(rows.len(), 1, "rows of points on page 4: {rows:?}");
+    }
+
     #[test]
     fn the_default_crane_opens_as_a_project() {
         let job = &jobs("single", &LAYOUT_ON)[0];

@@ -1701,8 +1701,6 @@ pub fn emit(
             .iter()
             .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
             .count();
-        let ip_column =
-            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
         let ip_name = |n: &String| {
             ipnames
                 .get(&(page.number, n.clone()))
@@ -1713,6 +1711,23 @@ pub fn emit(
         let edge = profile.frame.origin_mm
             + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
             - 12.0;
+        // Wide enough for the canvas font (wider than the PDF's) and the next point's arrow.
+        let name_width = |n: &String| ip_name(n).chars().count() as f64 * 1.75 + 7.0;
+        // Points whose names fit side by side stand in one row: no point's wire then runs through
+        // another's name.
+        // The row starts past the last feed along the top, whose wire comes down.
+        let feeds_end = rails
+            .iter()
+            .rposition(|r| !(below.contains_key(*r) && !not_below.contains(*r)))
+            .map_or(0, |i| i + 1);
+        let row_start = profile.frame.origin_mm + feeds_end as f64 * pitch + 4.0;
+        let spare = edge - row_start - ips.iter().map(|n| name_width(n)).sum::<f64>();
+        let free = ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        let one_row = ips.len() >= 3 && spare >= 0.0 && free;
+        // Names too long for one row stand in a column at the left, up to five: a taller one grows
+        // past the room above the devices and the wires double back through each other.
+        let ip_column = !one_row && (3..=5).contains(&ips.len()) && top_rails <= 2 && free;
+        let mut row_x = row_start;
         for (i, n) in ips.iter().copied().enumerate() {
             let under = st
                 .ip_under
@@ -1726,14 +1741,24 @@ pub fn emit(
                 profile.frame.origin_mm + IP_COLUMN_MM
             } else if let Some(at) = under {
                 profile.frame.origin_mm + at as f64 * pitch + 2.0
+            } else if one_row {
+                let x = row_x;
+                row_x += name_width(n) + spare / ips.len() as f64;
+                x
             } else {
                 let slot = profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0;
-                let name = ip_name(n).chars().count() as f64 * 1.6 + 5.0;
-                slot.min(edge - name - 8.0 * (ips.len() - 1 - i) as f64)
+                slot.min(edge - name_width(n) - 8.0 * (ips.len() - 1 - i) as f64)
                     .max(profile.frame.origin_mm + 4.0)
             };
-            // Neighbouring names are longer than the pitch, so they step down in three rows.
-            let step = if ip_column { i } else { i % 3 };
+            // Neighbouring names are longer than the pitch, so they step down to the right: a wire
+            // then drops past no name. Past five points the steps start over every three.
+            let step = if one_row {
+                0
+            } else if ips.len() <= 5 {
+                i
+            } else {
+                i % 3
+            };
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{x:?}, {:?}]\nleaves_down = {down}\n",
