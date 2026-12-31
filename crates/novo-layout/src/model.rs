@@ -841,7 +841,83 @@ pub fn place_other_surfaces(tx: &mut Tx<'_>, id: StructureId) -> Result<()> {
             set_surface(tx, id, p.id, surface)?;
         }
     }
+    clear_door_swing(tx, id)?;
     Ok(())
+}
+
+/// Moves every door device that touches something at any angle of the door's swing to the
+/// nearest free place of the door that is clear over the whole swing: Place all fills the door
+/// without looking at what stands behind it. Returns the devices for which no place is clear;
+/// they stay where they are.
+pub fn clear_door_swing(tx: &mut Tx<'_>, id: StructureId) -> Result<Vec<u64>> {
+    const STEP_MM: f64 = 10.0;
+    const DOOR_GAP_MM: f64 = 10.0;
+    let mut stuck = Vec::new();
+    let Some(layout) = load(tx.project(), id) else {
+        return Ok(stuck);
+    };
+    let (Some(enclosure), Some(report)) = (layout.enclosure, layout.swing_report()) else {
+        return Ok(stuck);
+    };
+    let (surfaces, _) = crate::surfaces::Surfaces::from_enclosure(&enclosure, &layout.plate, &[]);
+    let Some(door) = crate::swing::door_surface(&surfaces) else {
+        return Ok(stuck);
+    };
+    let usable = door.plate().usable();
+    let hit: std::collections::BTreeSet<u64> = report.hits.iter().map(|h| h.door_device).collect();
+    let mut devices = layout.door_devices.clone();
+    // One door device at a time is swept, to keep the search quick.
+    let mut probe = layout;
+    for n in hit {
+        let Some(i) = devices.iter().position(|d| d.id == n) else {
+            continue;
+        };
+        let from = devices[i].rect;
+        let mut places = Vec::new();
+        let mut y = usable.y;
+        while y + from.h <= usable.y + usable.h {
+            let mut x = usable.x;
+            while x + from.w <= usable.right() {
+                places.push((x, y));
+                x += STEP_MM;
+            }
+            y += STEP_MM;
+        }
+        let far = |p: &(f64, f64)| (p.0 - from.x).hypot(p.1 - from.y);
+        places.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        let clear = places.into_iter().find(|&(x, y)| {
+            let rect = crate::Rect { x, y, ..from };
+            let apart = devices
+                .iter()
+                .filter(|d| d.id != n)
+                .all(|d| d.rect.gap(&rect) >= DOOR_GAP_MM);
+            if !apart {
+                return false;
+            }
+            probe.door_devices = vec![DoorDevice {
+                rect,
+                ..devices[i].clone()
+            }];
+            probe.swing_report().is_some_and(|r| r.is_clean())
+        });
+        let Some((x, y)) = clear else {
+            stuck.push(n);
+            continue;
+        };
+        devices[i].rect = crate::Rect { x, y, ..from };
+        let placement = tx
+            .project()
+            .all::<CabinetPlacement>()
+            .find(|p| p.structure == id && p.device.raw() == n)
+            .map(|p| p.id);
+        if let Some(placement) = placement {
+            tx.update::<CabinetPlacement>(placement, |p| {
+                p.x = x;
+                p.y = y;
+            })?;
+        }
+    }
+    Ok(stuck)
 }
 
 /// Applies a plan inside one edit, so `place all` is one undo step: adds the

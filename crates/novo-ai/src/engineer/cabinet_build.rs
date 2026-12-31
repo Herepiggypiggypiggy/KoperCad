@@ -667,6 +667,13 @@ fn door_devices(
             ));
         }
     }
+    let stuck = model::clear_door_swing(tx, id).map_err(|e| e.to_string())?;
+    if !stuck.is_empty() {
+        notes.push(format!(
+            "{} devices on the door still touch something while it opens: no other place on the door is clear",
+            stuck.len()
+        ));
+    }
     Ok(placed)
 }
 
