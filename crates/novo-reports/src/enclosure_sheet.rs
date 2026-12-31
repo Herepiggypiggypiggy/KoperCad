@@ -77,9 +77,18 @@ fn size_line(e: &Entry) -> String {
 }
 
 /// A centre in its surface's own frame: the edges that frame starts from.
-fn centre(surface: &str, x: f64, y: f64) -> String {
+///
+/// Without a stated depth the model puts the centre in the middle of the cabinet's depth: that
+/// figure says so, so that nobody cuts there as if it were measured.
+fn centre(surface: &str, x: f64, y: f64, depth_stated: bool) -> String {
     let (x, y) = (mm(x), mm(y));
     match surface {
+        "floor" | "roof" if !depth_stated => {
+            format!("{x} mm from left, {y} mm from back (middle, not stated) to the centre")
+        }
+        "left" | "right" if !depth_stated => {
+            format!("{x} mm from back (middle, not stated), {y} mm from top to the centre")
+        }
         "floor" | "roof" => format!("{x} mm from left, {y} mm from back to the centre"),
         "left" | "right" => format!("{x} mm from back, {y} mm from top to the centre"),
         _ => format!("{x} mm from left, {y} mm from top to the centre"),
@@ -217,7 +226,10 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             |(w, h)| format!("{} x {} mm", mm(w), mm(h)),
         );
         let value = match cut {
-            Some((surface, u, v)) => format!("{size}; {}", centre(surface, u, v)),
+            Some((surface, u, v)) => format!(
+                "{size}; {}",
+                centre(surface, u, v, plate.depth_mm.is_some())
+            ),
             None => size,
         };
         row(&format!("Cut-out, gland plate {}", plate.name), value, wall);
@@ -285,7 +297,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         };
         row(
             &format!("Opening {}", o.name),
-            format!("{shape}; {}", centre(&o.surface, o.x, o.y)),
+            format!("{shape}; {}", centre(&o.surface, o.x, o.y, true)),
             on_the(&o.surface),
         );
     }
@@ -509,7 +521,7 @@ mod tests {
         use novo_layout::enclosure::Enclosure;
         use novo_layout::model::set_enclosure;
         let mut project = Project::new("t");
-        project
+        let cab = project
             .transact("cabinet", |tx| {
                 let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
                 tx.update::<Structure>(cab, |s| {
@@ -548,21 +560,41 @@ mod tests {
                         Some(Value::Text(text.into())),
                     )?;
                 }
-                Ok(())
+                Ok(cab)
             })
-            .unwrap();
+            .unwrap()
+            .0;
         let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
         let find = |item: &str| rows.iter().find(|r| r[0] == item);
         assert_eq!(
             find("Cut-out, gland plate gp").unwrap()[1..],
             [
-                "size: see maker's drawing; 290 mm from left, 150 mm from back to the centre",
+                "size: see maker's drawing; 290 mm from left, 150 mm from back (middle, not stated) to the centre",
                 "on the floor"
             ]
         );
         assert!(
             find("Holes, gland plate gp").unwrap()[1].starts_with("2 x gland M20"),
             "{rows:?}"
+        );
+        // With a depth the figure is the person's own, and nothing is added to it.
+        project
+            .transact("depth", |tx| {
+                tx.set_property(
+                    cab,
+                    "entryplate.gp",
+                    Some(Value::Text("bottom 180 770 120 60 depth 100".into())),
+                )
+            })
+            .unwrap();
+        let again = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let cut = again
+            .iter()
+            .find(|r| r[0] == "Cut-out, gland plate gp")
+            .unwrap();
+        assert!(
+            cut[1].ends_with("130 mm from back to the centre"),
+            "{cut:?}"
         );
         assert!(find("Fixing holes, gland plate gp").is_some());
         assert_eq!(

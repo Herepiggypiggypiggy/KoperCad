@@ -249,6 +249,19 @@ fn tenth(mm: f64) -> Cell {
     Cell::Number((mm * 10.0).round() / 10.0)
 }
 
+/// What "From back mm" is when nobody stated a depth: the model's middle of the cabinet.
+fn depth_note(layout: Option<&CabinetLayout>, e: &Entry) -> Option<String> {
+    let stated = match &e.plate {
+        Some(name) => layout.is_some_and(|l| {
+            l.entry_plates
+                .iter()
+                .any(|p| &p.name == name && p.depth_mm.is_some())
+        }),
+        None => e.depth_mm.is_some(),
+    };
+    (!stated).then(|| "from back: middle of the cabinet, depth not stated".to_owned())
+}
+
 /// The hole's distance from the left wall, from the top and from the back wall (those that apply
 /// to its wall), and what the reader has to know about them.
 fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) {
@@ -272,9 +285,13 @@ fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) 
     });
     let cells = match layout.map(|l| hole_place(l, e)) {
         Some(Ok((wall, u, v))) if wall == "left" || wall == "right" => {
+            notes.extend(depth_note(layout, e));
             [Cell::Empty, tenth(v), tenth(u)]
         }
-        Some(Ok((_, u, v))) => [tenth(u), Cell::Empty, tenth(v)],
+        Some(Ok((_, u, v))) => {
+            notes.extend(depth_note(layout, e));
+            [tenth(u), Cell::Empty, tenth(v)]
+        }
         Some(Err(NoPlace::NoSuchPlate(name))) => {
             notes = vec![format!("gland plate {name} is not defined")];
             empty
@@ -485,9 +502,16 @@ mod tests {
         let out = EntrySchedule.generate(&project);
         let rows = out.sections[0].text_rows();
         let mut seen = std::collections::BTreeSet::new();
-        for (name, _, place) in cases {
+        for (name, text, place) in cases {
             let row = rows.iter().find(|r| r[0] == name).expect(name);
             assert_eq!(row[2..5], place, "{name}");
+            // Only a figure that nobody stated says that it is the middle of the cabinet.
+            assert_eq!(
+                row[8].contains("depth not stated"),
+                !text.contains("depth"),
+                "{name}: {}",
+                row[8]
+            );
             if name == "x1" {
                 assert_eq!(row[1], "bottom");
             }
