@@ -77,6 +77,7 @@ pub(in crate::app) type Walked = (
     crate::app::problem_groups::GroupBy,
     Option<novo_core::PageId>,
     String,
+    Option<Vec<novo_flags::FlagId>>,
 );
 
 impl Default for IssueState {

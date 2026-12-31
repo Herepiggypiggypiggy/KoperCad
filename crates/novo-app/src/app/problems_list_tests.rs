@@ -653,3 +653,58 @@ fn another_project_starts_with_the_whole_list() {
     assert!(!d.app.wb.issue_ui.this_page);
     assert_eq!(d.app.wb.issue_ui.at, None);
 }
+
+#[test]
+fn a_row_opens_on_the_symbol_drawn_on_its_page() {
+    let (_dir, mut d) = new_project();
+    let first = d.app.current_page().unwrap();
+    let doc = d.app.backend.document_mut().unwrap();
+    let (second, main, contact) = doc
+        .transact("relay", |tx| {
+            let second = tx.add_page("2")?;
+            let device = tx.add_device(DeviceTag::product("K1"), "")?;
+            let mut place = |page, main| {
+                tx.place_symbol(
+                    page,
+                    "iec/coils/coil",
+                    Placement::at(Point::new(30.0, 60.0)),
+                    vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 10.0)],
+                    SymbolRole::Device { device, main },
+                )
+            };
+            Ok((second, place(second, true)?, place(first, false)?))
+        })
+        .unwrap()
+        .0;
+    let mut problem = novo_checks::Problem::new(
+        novo_checks::ProblemKind::DuplicateTag,
+        vec![
+            novo_core::AnyId::Symbol(main),
+            novo_core::AnyId::Symbol(contact),
+        ],
+        "x".into(),
+    );
+    problem.page = Some(first);
+    d.app.show_page(second);
+    settle(&mut d);
+    d.app.go_to_problem(0, problem);
+    assert_eq!(d.app.wb.issue_ui.jumped.map(|j| j.1), Some(contact));
+}
+
+#[test]
+fn f8_starts_again_after_one_plates_rows_and_names_an_empty_plate_as_narrowed() {
+    let (_dir, mut d) = with_coils(3);
+    let ctx = d.ctx.clone();
+    let f8 = |d: &mut Drive| {
+        d.app.run_command(&ctx, "check.next_problem", None);
+        settle(d);
+        d.app.wb.issue_ui.at
+    };
+    assert_eq!(f8(&mut d), Some(0));
+    assert_eq!(f8(&mut d), Some(1));
+    d.app.wb.issue_ui.plate_only = Some(Vec::new());
+    assert_eq!(f8(&mut d), None);
+    assert!(settle(&mut d).has("No problem in what the Problems list shows"));
+    d.app.wb.issue_ui.plate_only = None;
+    assert_eq!(f8(&mut d), Some(0), "not on to row 3");
+}

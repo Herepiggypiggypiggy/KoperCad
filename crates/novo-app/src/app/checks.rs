@@ -1417,6 +1417,20 @@ impl NovoApp {
 
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
+        // Another list than the last step walked starts again.
+        let ui = &self.wb.issue_ui;
+        let page = self.current_page().filter(|_| ui.this_page);
+        let walked = (
+            ui.filter,
+            ui.group,
+            page,
+            ui.search.clone(),
+            ui.plate_only.clone(),
+        );
+        if self.wb.issue_ui.walked.as_ref() != Some(&walked) {
+            self.wb.issue_ui.walked = Some(walked);
+            self.wb.issue_ui.at = None;
+        }
         // With one plate's problems shown, its rows are the list.
         if self.wb.issue_ui.plate_only.is_some() {
             let flags = self.listed_flags();
@@ -1429,6 +1443,7 @@ impl NovoApp {
         }
         // F8 walks what the list shows, in its order.
         let narrowed = self.wb.issue_ui.this_page
+            || self.wb.issue_ui.plate_only.is_some()
             || !self.wb.issue_ui.search.trim().is_empty()
             || self.wb.issue_ui.filter != [true; 3];
         let order: Vec<usize> = self
@@ -1438,14 +1453,6 @@ impl NovoApp {
             .filter(|(_, _, p)| jumpable(p))
             .map(|(_, i, _)| i)
             .collect();
-        // Another list than the last step walked starts again.
-        let ui = &self.wb.issue_ui;
-        let page = self.current_page().filter(|_| ui.this_page);
-        let walked = (ui.filter, ui.group, page, ui.search.clone());
-        if self.wb.issue_ui.walked.as_ref() != Some(&walked) {
-            self.wb.issue_ui.walked = Some(walked);
-            self.wb.issue_ui.at = None;
-        }
         // Nothing of the drawing is shown with one plate's problems.
         let n = if self.wb.issue_ui.plate_only.is_some() {
             0
@@ -1520,10 +1527,14 @@ impl NovoApp {
             }
             return;
         };
-        let symbol = problem.at.iter().find_map(|id| match id {
-            AnyId::Symbol(s) => Some(*s),
-            _ => None,
+        // The first symbol drawn on that page: a contact may be there and the coil not.
+        let symbol = self.backend.document().and_then(|d| {
+            problem.at.iter().find_map(|id| match id {
+                AnyId::Symbol(s) => d.project().symbol(*s).filter(|x| x.page == page),
+                _ => None,
+            })
         });
+        let symbol = symbol.map(|s| s.id);
         // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
         // (FW-63). The marks stay: a waiver is stored against them. Under "This page" it is
         // an N drawn here, or else the jump stays at the strip's symbol here.
@@ -1536,8 +1547,6 @@ impl NovoApp {
             })
             .map_or((page, symbol), |(page, s)| (page, Some(s)));
         // No symbol of it on the page: select its wire there.
-        let symbol = symbol
-            .filter(|s| project.is_some_and(|p| p.symbol(*s).is_some_and(|x| x.page == page)));
         let wire = project
             .filter(|_| symbol.is_none())
             .and_then(|p| problem_groups::wire_on(p, &problem, page));
