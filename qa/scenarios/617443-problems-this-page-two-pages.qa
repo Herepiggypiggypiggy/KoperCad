@@ -5,8 +5,11 @@ open qa/fixtures/cooling-tower-shorts.novo
 wait 30
 click_anchor issue.pill
 wait 10
+expect "pages 2, 1a"
 shot all-pages
 click_text "This page"
 wait 10
+expect "Protective earth pin of -T1"
+expect_not "pages 2, 1a"
 shot this-page
 check_layout

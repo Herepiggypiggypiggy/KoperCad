@@ -1,11 +1,17 @@
 //! The issue pill and problem list: results, the check job, row layout, flash and waiving.
 
+/// What the "This page" answers were worked out from: the revision, the page, and where the
+/// results lie and how many they are.
+pub(in crate::app) type HereKey = (u64, novo_core::PageId, usize, usize);
+
 /// The issue pill and problem list: results, the check job, row layout, flash and waiving.
 pub(crate) struct IssueState {
     /// "Copy list" was pressed: the rows as shown go to the clipboard once they are built.
     pub(in crate::app) copy_asked: bool,
     /// When the list was last copied: the button says so for a moment.
     pub(in crate::app) copied_at: Option<std::time::Instant>,
+    /// For each shown problem, whether it stands on the "This page" page.
+    pub(in crate::app) here: Option<(HereKey, Vec<bool>)>,
     /// Design-check results for one project revision.
     pub(in crate::app) problems: Option<(u64, Vec<novo_checks::Problem>)>,
     /// The waived problems of one revision: finding them runs every check.
@@ -77,6 +83,7 @@ impl Default for IssueState {
     fn default() -> Self {
         Self {
             copy_asked: false,
+            here: None,
             copied_at: None,
             problems: None,
             waived: None,

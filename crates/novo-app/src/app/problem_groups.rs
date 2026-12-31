@@ -1,7 +1,7 @@
 //! Searching and grouping the Problems list.
 
-use novo_checks::{Problem, Severity};
-use novo_core::{PageId, Project};
+use novo_checks::{Problem, ProblemKind, Severity};
+use novo_core::{AnyId, PageId, Project, SymbolId, SymbolRole};
 
 /// How the Problems list is grouped.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -59,6 +59,11 @@ pub(in crate::app) fn on_page(project: &Project, problem: &Problem, page: Option
     if problem.page == Some(page) {
         return true;
     }
+    // "Terminals N have no part" is marked on the strip's first symbol; N may be drawn
+    // somewhere else, and that page lists it too.
+    if bare_terminals(project, problem).any(|(p, _)| p == page) {
+        return true;
+    }
     // Information draws no triangle; ask as if it did.
     let mut marked = problem.clone();
     if marked.severity == Severity::Info {
@@ -67,6 +72,47 @@ pub(in crate::app) fn on_page(project: &Project, problem: &Problem, page: Option
     crate::app::flags::draft(&marked).is_some_and(|draft| {
         let flag = novo_flags::Flag::from_draft(draft);
         !crate::app::flags::edit::mark_targets(project, &flag, page).is_empty()
+    })
+}
+
+/// Where the terminals without a part are drawn, for a problem about a strip's terminals,
+/// in strip order.
+pub(in crate::app) fn bare_terminals<'a>(
+    project: &'a Project,
+    problem: &Problem,
+) -> impl Iterator<Item = (PageId, SymbolId)> + 'a {
+    let strip = (problem.kind == ProblemKind::MissingPart)
+        .then(|| {
+            let symbol = problem.at.iter().find_map(|id| match id {
+                AnyId::Symbol(s) => project.symbol(*s),
+                _ => None,
+            })?;
+            let SymbolRole::Terminal { terminals } = &symbol.role else {
+                return None;
+            };
+            Some(project.terminal(*terminals.first()?)?.strip)
+        })
+        .flatten();
+    strip
+        .into_iter()
+        .flat_map(|strip| project.terminals_of_strip(strip))
+        .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+        .flat_map(|t| project.symbols_of_terminal(t.id))
+        .map(|s| (s.page, s.id))
+}
+
+/// The wire of a problem that is drawn on `page`, for a jump there that has no symbol: a
+/// wire of its own or of one of its cables.
+pub(in crate::app) fn wire_on(project: &Project, problem: &Problem, page: PageId) -> Option<AnyId> {
+    problem.at.iter().find_map(|id| {
+        let wire = match *id {
+            AnyId::Wire(w) => project.wire(w).filter(|w| w.page == page),
+            AnyId::Cable(c) => project
+                .wires()
+                .find(|w| w.page == page && project.cable_of_wire(w.id) == Some(c)),
+            _ => None,
+        };
+        wire.map(|w| AnyId::Wire(w.id))
     })
 }
 

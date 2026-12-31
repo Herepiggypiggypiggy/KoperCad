@@ -10,6 +10,8 @@ use crate::app::problem_groups::GroupBy;
 struct Painted {
     texts: Vec<(String, egui::Rect)>,
     triangles: Vec<egui::Rect>,
+    /// The fill of each triangle, in the same order.
+    fills: Vec<egui::Color32>,
     filled: Vec<(egui::Rect, egui::Color32)>,
     copied: Option<String>,
 }
@@ -41,6 +43,7 @@ fn walk(shape: &egui::Shape, out: &mut Painted) {
         )),
         egui::Shape::Path(path) if path.points.len() == 3 && path.closed => {
             out.triangles.push(egui::Rect::from_points(&path.points));
+            out.fills.push(path.fill);
         }
         egui::Shape::Rect(r) => out.filled.push((r.rect, r.fill)),
         _ => {}
@@ -63,6 +66,7 @@ fn painted(d: &mut Drive, events: Vec<egui::Event>) -> Painted {
     let mut out = Painted {
         texts: Vec::new(),
         triangles: Vec::new(),
+        fills: Vec::new(),
         filled: Vec::new(),
         copied: None,
     };
@@ -198,8 +202,7 @@ fn the_tools_and_the_summary_appear_from_five_rows() {
     assert_eq!(d.app.listed_problems().0, 6);
     let shown = settle(&mut d);
     assert!(shown.has("Copy list") && shown.has("Project health"));
-    // Five exactly: one info chip's worth less.
-    d.app.wb.issue_ui.filter = [false; 3];
+    // Five exactly: two coils and a junction.
     let (_dir2, mut five) = with_coils(2);
     let page = five.app.current_page().unwrap();
     five.app
@@ -266,6 +269,15 @@ fn an_error_row_has_a_full_triangle_and_no_row_is_drawn_as_selected() {
             "{rect:?}"
         );
     }
+    let beside = |fill| {
+        shown.triangles.iter().zip(&shown.fills).any(|(t, f)| {
+            *f == fill
+                && t.right() < row_rect.left()
+                && (t.center().y - row_rect.top()).abs() < 20.0
+        })
+    };
+    let error = novo_theme::Palette::of_ctx(&d.ctx).error;
+    assert!(beside(error), "a triangle filled with the error colour");
 }
 
 #[test]
@@ -320,17 +332,19 @@ fn copy_list_copies_the_rows_and_says_how_many_for_a_few_seconds() {
     let (_dir, mut d) = with_coils(3);
     assert!(!d.app.wb.issue_ui.copy_asked, "nothing asked for yet");
     let button = settle(&mut d).rect("Copy list").center();
-    press(&mut d, button, egui::PointerButton::Primary);
-    let done = painted(&mut d, Vec::new());
-    let table = done
+    let pressed = press(&mut d, button, egui::PointerButton::Primary);
+    let table = pressed
         .copied
-        .or_else(|| settle(&mut d).copied)
-        .or_else(|| Some(d.app.problem_table()))
-        .unwrap();
+        .or_else(|| painted(&mut d, Vec::new()).copied)
+        .expect("the button copies the list");
     assert_eq!(table.lines().count(), 7);
     assert!(settle(&mut d).has("Copied 6 rows of the Problems list"));
-    assert!(settle(&mut d).has("Copied"));
-    // Four seconds later the button offers the list again.
+    let after = settle(&mut d);
+    assert!(
+        after.texts.iter().any(|(t, _)| t == "Copied"),
+        "the button says so"
+    );
+    // Once the three seconds are over the button offers the list again.
     d.app.wb.issue_ui.copied_at =
         std::time::Instant::now().checked_sub(std::time::Duration::from_millis(3500));
     assert!(settle(&mut d).has("Copy list"));
@@ -502,4 +516,94 @@ fn shift_f8_steps_back_one_row() {
     d.app.run_command(&ctx, "check.previous_problem", None);
     settle(&mut d);
     assert_eq!(d.app.wb.issue_ui.at, Some(0));
+}
+
+/// -X1 with terminal 1, which has a part, on page 1 and terminals 5 and 6, which have none, on
+/// page 2. Returns the two pages and the drawn symbol of each terminal.
+fn strip_over_two_pages(d: &mut Drive) -> ([PageId; 2], Vec<novo_core::SymbolId>) {
+    let first = d.app.current_page().unwrap();
+    let doc = d.app.backend.document_mut().unwrap();
+    doc.transact("strip", |tx| {
+        let second = tx.add_page("2")?;
+        let strip = tx.add_terminal_strip(DeviceTag::product("X1"))?;
+        let part = tx.add_part("Acme", "T-1")?;
+        let mut symbols = Vec::new();
+        for (name, page, x) in [("1", first, 30.0), ("5", second, 30.0), ("6", second, 60.0)] {
+            let t = tx.add_terminal(strip, name)?;
+            if name == "1" {
+                tx.update::<novo_core::Terminal>(t, |t| t.part = Some(part))?;
+            }
+            symbols.push(tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(x, 60.0)),
+                vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 10.0)],
+                SymbolRole::Terminal { terminals: vec![t] },
+            )?);
+        }
+        Ok(([first, second], symbols))
+    })
+    .unwrap()
+    .0
+}
+
+#[test]
+fn this_page_keeps_a_strip_note_on_the_page_it_is_read_on() {
+    let (_dir, mut d) = new_project();
+    let ([first, second], symbols) = strip_over_two_pages(&mut d);
+    d.app.wb.issue_ui.this_page = true;
+    for (page, symbol) in [(first, symbols[0]), (second, symbols[1])] {
+        d.app.show_page(page);
+        settle(&mut d);
+        let (_, rows) = d.app.listed_problems();
+        let (index, note) = rows
+            .iter()
+            .find(|r| r.2.message.contains("5, 6 have no part"))
+            .map(|r| (r.1, r.2.message.clone()))
+            .expect("listed on this page");
+        d.app.go_problem(index);
+        settle(&mut d);
+        assert_eq!(d.app.current_page(), Some(page), "{note}");
+        assert_eq!(d.app.wb.issue_ui.jumped.as_ref().map(|j| j.1), Some(symbol));
+    }
+}
+
+#[test]
+fn a_problem_with_only_a_wire_on_this_page_selects_the_wire() {
+    let (_dir, mut d) = new_project();
+    let first = d.app.current_page().unwrap();
+    coils(&mut d, first, 1..2);
+    let doc = d.app.backend.document_mut().unwrap();
+    let (second, wire) = doc
+        .transact("wire", |tx| {
+            let second = tx.add_page("2")?;
+            let a = tx.add_junction(second, Point::new(30.0, 60.0))?;
+            let b = tx.add_junction(second, Point::new(90.0, 60.0))?;
+            Ok((second, tx.connect(a, b)?))
+        })
+        .unwrap()
+        .0;
+    let symbol = doc.project().symbols().next().unwrap().id;
+    let problem = novo_checks::Problem::new(
+        novo_checks::ProblemKind::ThermalWithstand,
+        vec![
+            novo_core::AnyId::Symbol(symbol),
+            novo_core::AnyId::Wire(wire),
+        ],
+        "x".into(),
+    );
+    let mut problem = problem;
+    problem.page = Some(first);
+    d.app.show_page(second);
+    d.app.wb.issue_ui.this_page = true;
+    settle(&mut d);
+    d.app.go_to_problem(0, problem);
+    assert_eq!(
+        d.app.wb.jump.item,
+        Some((second, novo_core::AnyId::Wire(wire)))
+    );
+    assert_eq!(d.app.wb.issue_ui.jumped, None);
+    settle(&mut d);
+    let view = d.app.canvas.schematic().expect("the drawing");
+    assert_eq!(view.canvas.selection.len(), 1);
 }

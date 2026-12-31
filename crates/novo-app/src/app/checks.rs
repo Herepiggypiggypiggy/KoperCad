@@ -923,6 +923,30 @@ impl NovoApp {
         self.current_page().filter(|_| self.wb.issue_ui.this_page)
     }
 
+    /// For each shown problem, whether it stands on `page`. Worked out once for a drawing
+    /// and its results: on 600 pages it takes longer than a frame.
+    fn stands_on(&mut self, page: PageId) -> &[bool] {
+        let problems = self.shown_problems();
+        let results = (problems.as_ptr() as usize, problems.len());
+        let revision = self
+            .backend
+            .document()
+            .map_or(0, |d| d.project().revision());
+        let key = (revision, page, results.0, results.1);
+        if self.wb.issue_ui.here.as_ref().is_none_or(|h| h.0 != key) {
+            let problems = self.shown_problems().to_vec();
+            let here = match self.backend.document().map(|d| d.project()) {
+                Some(project) => problems
+                    .iter()
+                    .map(|p| problem_groups::on_page(project, p, Some(page)))
+                    .collect(),
+                None => Vec::new(),
+            };
+            self.wb.issue_ui.here = Some((key, here));
+        }
+        self.wb.issue_ui.here.as_ref().map_or(&[], |h| &h.1)
+    }
+
     /// The problems as the list shows them (chips, search, This page, grouping and its
     /// order), each with its heading, and how many the chips let through. F8 walks these.
     pub(super) fn listed_problems(&mut self) -> (usize, Vec<(String, usize, Problem)>) {
@@ -933,12 +957,8 @@ impl NovoApp {
         let search = self.wb.issue_ui.search.clone();
         rows.retain(|(_, p)| problem_groups::matches(p, &search));
         if let Some(page) = self.this_page() {
-            match self.backend.document().map(|d| d.project()) {
-                Some(project) => {
-                    rows.retain(|(_, p)| problem_groups::on_page(project, p, Some(page)));
-                }
-                None => rows.clear(),
-            }
+            let here = self.stands_on(page);
+            rows.retain(|(i, _)| here.get(*i) == Some(&true));
         }
         // With no grouping box there are no groups.
         let grouped = self.list_has_tools(all + self.cabinet_rows_behind_the_chips());
@@ -1447,9 +1467,13 @@ impl NovoApp {
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {
-        let Some(mut problem) = self.shown_problems().get(index).cloned() else {
-            return;
-        };
+        if let Some(problem) = self.shown_problems().get(index).cloned() {
+            self.go_to_problem(index, problem);
+        }
+    }
+
+    /// Goes to `problem`, number `index` of the list.
+    pub(super) fn go_to_problem(&mut self, index: usize, mut problem: Problem) {
         // Under "This page" the jump stays here, at the problem's object on this page.
         if let Some(here) = self.this_page()
             && problem.page != Some(here)
@@ -1480,15 +1504,26 @@ impl NovoApp {
             _ => None,
         });
         // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
-        // (FW-63). The marks stay: a waiver is stored against them.
-        let (page, symbol) = (problem.kind == novo_checks::ProblemKind::MissingPart)
-            .then(|| {
-                let project = self.backend.document()?.project();
-                bare_terminal_symbol(project, symbol?)
+        // (FW-63). The marks stay: a waiver is stored against them. Under "This page" it is
+        // an N drawn here, or else the jump stays at the strip's symbol here.
+        let narrowed = self.this_page();
+        let project = self.backend.document().map(|d| d.project());
+        let (page, symbol) = project
+            .and_then(|project| {
+                problem_groups::bare_terminals(project, &problem)
+                    .find(|(p, _)| narrowed.is_none_or(|here| *p == here))
             })
-            .flatten()
             .map_or((page, symbol), |(page, s)| (page, Some(s)));
+        // No symbol of it on the page: select its wire there.
+        let symbol = symbol
+            .filter(|s| project.is_some_and(|p| p.symbol(*s).is_some_and(|x| x.page == page)));
+        let wire = project
+            .filter(|_| symbol.is_none())
+            .and_then(|p| problem_groups::wire_on(p, &problem, page));
         self.jump(Place { page, symbol }, true);
+        if let Some(wire) = wire {
+            self.wb.jump.item = Some((page, wire));
+        }
         self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
         // every one of them on the page it opened.
@@ -1534,25 +1569,6 @@ pub(super) fn stand_on(project: &Project, problem: &mut Problem, page: PageId) {
 }
 
 /// F8 can go there: a page of the drawing, or a spot on a mounting plate.
-/// The first drawn terminal without a part on the strip that `symbol` draws a terminal of.
-fn bare_terminal_symbol(
-    project: &Project,
-    symbol: novo_core::SymbolId,
-) -> Option<(PageId, novo_core::SymbolId)> {
-    let novo_core::SymbolRole::Terminal { terminals } = &project.symbol(symbol)?.role else {
-        return None;
-    };
-    let strip = project.terminal(*terminals.first()?)?.strip;
-    project
-        .terminals_of_strip(strip)
-        .into_iter()
-        .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
-        .find_map(|t| {
-            let s = project.symbols_of_terminal(t.id).into_iter().next()?;
-            Some((s.page, s.id))
-        })
-}
-
 fn jumpable(p: &Problem) -> bool {
     p.page.is_some()
         || super::flags::draft(p).is_some_and(|draft| {
@@ -1789,10 +1805,10 @@ mod standard_label_tests {
 
 #[cfg(test)]
 mod jump_tests {
-    use super::{bare_terminal_symbol, open_problems};
+    use super::{open_problems, problem_groups};
     use crate::app::gate1_tests::Drive;
     use novo_checks::ProblemKind;
-    use novo_core::{AnyId, SymbolRole};
+    use novo_core::SymbolRole;
 
     /// FW-63: the example's "-X0 terminals N have no part" lands on N.
     #[test]
@@ -1807,10 +1823,9 @@ mod jump_tests {
             .find(|p| p.message.contains("terminals N have no part"))
             .expect("the example has the note");
         assert_eq!(problem.kind, ProblemKind::MissingPart);
-        let AnyId::Symbol(first) = problem.at[0] else {
-            panic!("a drawn mark")
-        };
-        let (_, landed) = bare_terminal_symbol(project, first).unwrap();
+        let (_, landed) = problem_groups::bare_terminals(project, &problem)
+            .next()
+            .unwrap();
         let SymbolRole::Terminal { terminals } = &project.symbol(landed).unwrap().role else {
             panic!("a terminal symbol")
         };

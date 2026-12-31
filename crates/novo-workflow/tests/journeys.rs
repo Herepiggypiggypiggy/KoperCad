@@ -1114,6 +1114,26 @@ fn a_part_row_names_up_to_eight_devices_and_ranks_by_the_words_typed() {
     );
     assert_eq!(row("NINE-9", "Acme NINE-9").score, 700);
     assert_eq!(row("acme", "Acme NINE-9").score, 250);
+    doc.transact("described", |tx| {
+        let part = tx.add_part("Acme", "SR-5")?;
+        tx.update::<novo_core::Part>(part, |p| p.description = "Safety relay".to_owned())?;
+        let device = tx.add_device(DeviceTag::product("K50"), "")?;
+        tx.assign_part(device, part)
+    })
+    .unwrap();
+    let src = sources(doc.project(), &library, &keymap);
+    let rows = palette.search("relay", &src);
+    let part = rows
+        .iter()
+        .position(|r| r.label == "Acme SR-5")
+        .expect("found");
+    assert_eq!(rows[part].score, 250);
+    assert_eq!(
+        rows[0].kind,
+        novo_workflow::palette::Kind::Symbol,
+        "{:?}",
+        rows[0]
+    );
 }
 
 #[test]
