@@ -1,0 +1,63 @@
+@title A tripped breaker: Switch on says why it does not stay on (LS-TRIP)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "One motor trips, the others run on"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 start-pump
+expect "Start the pump"
+shot 02-start-pump-card
+hold_device -S12
+wait 12
+wait 12
+shot 02-start-pump-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 start-fan
+expect "Start the fan"
+shot 03-start-fan-card
+hold_device -S22
+wait 12
+wait 12
+shot 03-start-fan-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 trip
+expect "The pump's breaker trips"
+shot 04-trip-card
+wait 12
+shot 04-trip-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 guess
+key ctrl+k
+key ctrl+k
+key ctrl+k
+wait 6
+text 2
+wait 6
+key Enter
+wait 30
+shot 01-power-page
+# -Q1's row is the first and the only one offering "Switch on"; -Q2 and -Q3 are still on.
+click_text "Switch on"
+wait 20
+shot 02-refused
+expect "CAB-Q1 does not stay on"
+expect_not "CAB-Q2"

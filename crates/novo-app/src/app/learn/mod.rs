@@ -543,6 +543,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) run: Option<Run>,
     /// The card was closed with its cross; the run waits for Continue.
     pub(in crate::app) hidden: bool,
+    /// The person turned the checks on in a lesson that keeps them quiet.
+    pub(in crate::app) checks_asked: bool,
     /// The Learn window is open.
     pub(in crate::app) window: bool,
     /// The Learn space shows the All lessons page.
@@ -735,6 +737,7 @@ impl LearnState {
             user_dir: None,
             run: None,
             hidden: false,
+            checks_asked: false,
             window: false,
             all_lessons: false,
             all_level: None,
@@ -1132,10 +1135,7 @@ impl LearnState {
             .last
             .as_deref()
             .and_then(|id| self.catalog.get(id))
-            && matches!(
-                self.progress.standing(&e.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+            && self.progress.part_way(&e.lesson)
         {
             return Some(e.clone());
         }
@@ -1146,11 +1146,7 @@ impl LearnState {
 
     /// Whether the offered lesson was begun: on the card, or left part way.
     pub(in crate::app) fn offer_begun(&self, entry: &Entry) -> bool {
-        self.running() == Some(entry.lesson.id.as_str())
-            || matches!(
-                self.progress.standing(&entry.lesson),
-                novo_learn::Standing::InProgress { .. }
-            )
+        self.running() == Some(entry.lesson.id.as_str()) || self.progress.part_way(&entry.lesson)
     }
 
     /// The word on a Continue button: it names the lesson it resumes, so that a press next to
@@ -1234,9 +1230,14 @@ impl LearnState {
         self.run.as_ref().map(|r| r.lesson().id.as_str())
     }
 
-    /// A lesson is running that is not about the design checks.
+    /// A lesson that is not about the design checks is on show, on the project it opened.
+    /// Closing its card, opening another project, or asking for the checks turns them back on:
+    /// a lesson's setting never reaches anything else (CHW-221).
     pub(crate) fn quiet_checks(&self) -> bool {
-        self.run.as_ref().is_some_and(|r| !r.lesson().show_problems)
+        self.card_on()
+            && !self.away
+            && !self.checks_asked
+            && self.run.as_ref().is_some_and(|r| !r.lesson().show_problems)
     }
 
     /// Whether a card should be on show.
@@ -2508,10 +2509,7 @@ impl NovoApp {
 
     /// The saved drawing of a lesson that is part way, to open in place of its sample.
     fn learn_saved_drawing(&self, lesson: &novo_learn::Lesson) -> Option<Project> {
-        if !matches!(
-            self.learn.progress.standing(lesson),
-            novo_learn::Standing::InProgress { .. }
-        ) {
+        if !self.learn.progress.part_way(lesson) {
             return None;
         }
         let text = std::fs::read_to_string(self.learn.drawing_path(&lesson.id)?).ok()?;
@@ -2694,6 +2692,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.checks_asked = false;
         self.learn.gates = None;
         self.learn.faults_dropped = false;
         self.learn.restore_live = resuming;
@@ -3014,6 +3013,7 @@ impl NovoApp {
             self.wb.live.defects.repair_all();
         }
         self.learn.hidden = false;
+        self.learn.checks_asked = false;
         self.learn.confirm_restart = false;
         self.learn.my_work = None;
         self.learn.revealed = None;

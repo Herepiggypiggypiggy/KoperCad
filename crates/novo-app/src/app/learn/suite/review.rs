@@ -73,59 +73,64 @@ impl NovoApp {
             None => self.due_questions().into_iter().next(),
         };
         let width = ui.available_width().min(760.0);
-        ui.vertical_centered(|ui| {
-            ui.set_max_width(width);
-            ui.heading(egui::RichText::new(self.learn.say("review_title")).color(m.accent_light));
-            let Some(q) = question else {
-                ui.add_space(12.0);
-                ui.label(egui::RichText::new(self.learn.say("review_done")).color(m.text));
-                return;
-            };
-            let left = self.due_questions().len();
-            let left = self
-                .learn
-                .say_with("review_left", &[("n", &left.to_string())]);
-            ui.label(
-                egui::RichText::new(format!("{}  ·  {left}", q.lesson_title))
-                    .small()
-                    .color(m.text),
-            );
-            ui.add_space(10.0);
-            ui.label(egui::RichText::new(&q.step_title).strong().color(m.text));
-            self.markup(ui, &q.text);
-            // Many questions look at the lesson's drawing, which this page does not have.
-            if ui.link(self.learn.say("review_open_lesson")).clicked() {
-                self.start_lesson(&q.lesson);
-            }
-            ui.add_space(8.0);
-            let chosen = answered.as_ref().map(|a| a.2);
-            for (i, option) in q.options.iter().enumerate() {
-                let mark = if chosen == Some(i) { "● " } else { "" };
-                let button = egui::Button::new(format!("{mark}{option}"));
-                if ui.add_enabled(chosen.is_none(), button).clicked() {
-                    self.learn.review_answer = Some((q.lesson.clone(), q.step.clone(), i));
-                    self.learn
-                        .review(&q.lesson, &q.step, i == q.answer, date_in);
-                }
-            }
-            if let Some(chosen) = chosen {
-                ui.add_space(6.0);
-                let key = if chosen == q.answer {
-                    "predict_right"
-                } else {
-                    "predict_wrong"
+        // A long question and its explanation must not push "Next question" off the screen.
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.set_max_width(width);
+                ui.heading(
+                    egui::RichText::new(self.learn.say("review_title")).color(m.accent_light),
+                );
+                let Some(q) = question else {
+                    ui.add_space(12.0);
+                    ui.label(egui::RichText::new(self.learn.say("review_done")).color(m.text));
+                    return;
                 };
+                let left = self.due_questions().len();
+                let left = self
+                    .learn
+                    .say_with("review_left", &[("n", &left.to_string())]);
                 ui.label(
-                    egui::RichText::new(self.learn.say(key))
-                        .strong()
+                    egui::RichText::new(format!("{}  ·  {left}", q.lesson_title))
+                        .small()
                         .color(m.text),
                 );
-                self.markup(ui, &q.why);
-                ui.add_space(8.0);
-                if ui.button(self.learn.say("review_next")).clicked() {
-                    self.learn.review_answer = None;
+                ui.add_space(10.0);
+                ui.label(egui::RichText::new(&q.step_title).strong().color(m.text));
+                self.markup(ui, &q.text);
+                // Many questions look at the lesson's drawing, which this page does not have.
+                if ui.link(self.learn.say("review_open_lesson")).clicked() {
+                    self.start_lesson(&q.lesson);
                 }
-            }
+                ui.add_space(8.0);
+                let chosen = answered.as_ref().map(|a| a.2);
+                for (i, option) in q.options.iter().enumerate() {
+                    let mark = if chosen == Some(i) { "● " } else { "" };
+                    let button = egui::Button::new(format!("{mark}{option}"));
+                    if ui.add_enabled(chosen.is_none(), button).clicked() {
+                        self.learn.review_answer = Some((q.lesson.clone(), q.step.clone(), i));
+                        self.learn
+                            .review(&q.lesson, &q.step, i == q.answer, date_in);
+                    }
+                }
+                if let Some(chosen) = chosen {
+                    ui.add_space(6.0);
+                    let key = if chosen == q.answer {
+                        "predict_right"
+                    } else {
+                        "predict_wrong"
+                    };
+                    ui.label(
+                        egui::RichText::new(self.learn.say(key))
+                            .strong()
+                            .color(m.text),
+                    );
+                    self.markup(ui, &q.why);
+                    ui.add_space(8.0);
+                    if ui.button(self.learn.say("review_next")).clicked() {
+                        self.learn.review_answer = None;
+                    }
+                }
+            });
         });
     }
 }

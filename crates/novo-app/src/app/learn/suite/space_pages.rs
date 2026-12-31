@@ -834,8 +834,9 @@ impl NovoApp {
                                 }
                             });
                             ui.add_space(24.0);
+                            let part_way = self.learn.progress().part_way(&entry.lesson);
                             let label = match status {
-                                Standing::InProgress { .. } => self.learn.say("continue"),
+                                _ if part_way => self.learn.say("continue"),
                                 Standing::Completed => self.learn.say("space_again"),
                                 _ => self.learn.say("start"),
                             };
@@ -852,7 +853,7 @@ impl NovoApp {
                                 // Do again starts afresh even while the finished card is still open.
                                 let running = self.learn.running()
                                     == Some(entry.lesson.id.as_str())
-                                    && status != Standing::Completed;
+                                    && (status != Standing::Completed || part_way);
                                 *start = Some((entry.lesson.id.clone(), running));
                             }
                         });
@@ -1308,12 +1309,12 @@ impl NovoApp {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // A lesson that is finished stays the running one while its Done card is
                         // open; its row still offers Do again, not Continue (walk P2-6, R2-5).
-                        let finished = standing == Standing::Completed;
-                        let resume = !finished
-                            && (running || matches!(standing, Standing::InProgress { .. }));
+                        let part_way = self.learn.progress().part_way(&lesson);
+                        let finished = standing == Standing::Completed && !part_way;
+                        let resume = !finished && (running || part_way);
                         let label = if resume {
                             format!("{} {}", icons::PLAY, self.learn.continue_word(&lesson))
-                        } else if standing == Standing::Completed {
+                        } else if finished {
                             format!(
                                 "{} {}",
                                 icons::ARROW_COUNTER_CLOCKWISE,
