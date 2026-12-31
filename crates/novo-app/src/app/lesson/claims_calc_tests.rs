@@ -175,33 +175,33 @@ fn extract_fan() -> (Document, novo_core::DeviceId, Vec<novo_core::WireId>) {
 #[test]
 fn calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names() {
     let (mut doc, q1, wires) = extract_fan();
-    // Step "predict-drop": the drop at 25 m is 0.7 %.
-    set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 4.7);
+    // Step "predict-drop": the drop at 25 m is 0.68 %.
+    set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 4.6);
     let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
-    assert!(text.starts_with("0.7 %"), "{text}");
-    // Steps "wire" and "read": 200 m fails at 5.6 % of the 5 % limit, Overload passes, 2.50 mm² named.
-    set(&mut doc, q1, &wires, 5.0, 200.0, 1.5, 4.7);
+    assert!(text.starts_with("0.68 %"), "{text}");
+    // Steps "wire" and "read": 200 m fails at 5.48 % of the 5 % limit, Overload passes, 2.50 mm² named.
+    set(&mut doc, q1, &wires, 5.0, 200.0, 1.5, 4.6);
     let (status, text, smallest) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
     assert!(
-        text.starts_with("5.6 %") && text.contains("limit 5 %"),
+        text.starts_with("5.48 %") && text.contains("limit 5 %"),
         "{text}"
     );
     assert_eq!(row12(&doc, "Overload").0, "Pass");
     assert_eq!(smallest, Some(2.5));
-    // Steps "bigger-part" and "try": a 12.5 A breaker leaves the drop at 5.6 %.
+    // Steps "bigger-part" and "try": a 12.5 A breaker leaves the drop at 5.48 %.
     fit(&mut doc, q1, "3RV2011-1KA10");
-    set(&mut doc, q1, &wires, 12.5, 200.0, 1.5, 4.7);
+    set(&mut doc, q1, &wires, 12.5, 200.0, 1.5, 4.6);
     let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
-    assert!(text.starts_with("5.6 %"), "{text}");
-    // Steps "fix" and "done": the first part at 5 A and 2.5 mm² pass the drop at 3.36 %.
+    assert!(text.starts_with("5.48 %"), "{text}");
+    // Steps "fix" and "done": the first part at 5 A and 2.5 mm² pass the drop at 3.29 %.
     fit(&mut doc, q1, "3RV2011-1FA10");
-    set(&mut doc, q1, &wires, 5.0, 200.0, 2.5, 4.7);
+    set(&mut doc, q1, &wires, 5.0, 200.0, 2.5, 4.6);
     let (status, text, _) = row12(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
-    assert!(text.starts_with("3.36 %"), "{text}");
+    assert!(text.starts_with("3.29 %"), "{text}");
     assert_eq!(row12(&doc, "Overload").0, "Pass");
 }
 

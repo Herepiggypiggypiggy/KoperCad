@@ -629,15 +629,22 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
             _ => continue,
         };
-        // The full-load current of a remote device the wire ends on is the
-        // current of its cable; the smallest rated device on the net is the
-        // fallback.
+        // The current of a remote device the wire ends on is the current of its
+        // cable (a motor's from the one reading of it); the smallest rated device
+        // on the net is the fallback.
         let remote_flc = || {
             [wire.from, wire.to]
                 .into_iter()
                 .filter_map(|e| crate::plant::endpoint_device(project, e))
                 .filter(|d| crate::plant::device_distance_m(project, *d).is_some())
-                .find_map(|d| device_number(project, d, "flc_a"))
+                .find_map(|d| {
+                    let motor = project
+                        .device(d)
+                        .is_some_and(|x| x.tag.letter_code().starts_with('M'));
+                    motor_current_on(project, d, voltage, supply == Supply::ThreePhase)
+                        .filter(|(_, source)| motor || source.is_current())
+                        .map(|(a, _)| a)
+                })
         };
         let current = number(&wire.properties, LOAD_CURRENT_A)
             .or_else(remote_flc)

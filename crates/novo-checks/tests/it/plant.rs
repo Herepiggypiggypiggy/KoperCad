@@ -407,3 +407,37 @@ fn a_typed_power_takes_the_parts_current_only_for_the_same_power() {
     assert_eq!(source, novo_checks::CurrentSource::TypedPower);
     assert!((amps - 4.58).abs() < 0.01, "{amps}");
 }
+
+/// The voltage drop warning of a wire to a remote motor uses the motor's one current: a typed
+/// rated current, and a current worked out from a typed power.
+#[test]
+fn the_wire_drop_warning_uses_the_motors_current() {
+    for (key, value, amps) in [
+        ("rated_current_a", 28.0, "28 A"),
+        ("power_kw", 15.0, "27.99 A"),
+    ] {
+        let (mut doc, ms) = starter();
+        doc.transact("Current", |tx| {
+            set_info_property(
+                tx,
+                plant::NETWORKS,
+                Some(Value::Text("Drive; 400; 50; 3".into())),
+            )?;
+            tx.set_property(ms.m1, "network", Some(Value::Text("Drive".into())))?;
+            tx.set_property(ms.m1, "rated_current_a", None)?;
+            tx.set_property(ms.m1, "power_kw", None)?;
+            tx.set_property(ms.m1, key, Some(value.into()))?;
+            tx.set_property(ms.m1, "distance_m", Some(200.0.into()))?;
+            for wire in ms.motor_wires {
+                tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(2.5))?;
+            }
+            tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+        })
+        .unwrap();
+        let drops = of_kind(&doc, ProblemKind::VoltageDrop);
+        assert!(
+            drops.iter().any(|p| p.message.contains(amps)),
+            "{key}: {drops:#?}"
+        );
+    }
+}

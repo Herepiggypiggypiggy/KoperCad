@@ -610,7 +610,7 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
                         crate::CurrentSource::Typed if device.properties.contains_key("flc_a") => {
                             "full-load current"
                         }
-                        crate::CurrentSource::Part => "rated current",
+                        crate::CurrentSource::Typed | crate::CurrentSource::Part => "rated current",
                         _ => "from the motor's power",
                     };
                     (a, what)
