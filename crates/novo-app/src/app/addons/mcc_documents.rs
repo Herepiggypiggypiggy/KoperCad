@@ -177,11 +177,7 @@ The articles are those of the project; values come from the parts, a blank cell 
             ],
         );
         for r in &result.rows {
-            let starter = match r.starter.as_str() {
-                "drive" => Starter::Drive,
-                "star-delta" => Starter::StarDelta,
-                _ => Starter::DirectOnLine,
-            };
+            let starter = Starter::from_row_key(&r.starter);
             s.push(
                 vec![
                     Cell::text(r.section.clone()),

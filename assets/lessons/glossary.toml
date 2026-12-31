@@ -83,12 +83,12 @@ text = "DQ: a PLC channel that switches something on or off, such as a lamp or a
 text_nl = "DQ: een PLC-kanaal dat iets in- of uitschakelt, zoals een lamp of een contactorspoel."
 
 [term.drawing-standard]
-text = "The set of symbols a project is drawn in: IEC 60617 (the default) or NFPA 79 / ANSI Y32.2. It is saved in the project file."
-text_nl = "De set symbolen waarin een project getekend is: IEC 60617 (standaard) of NFPA 79 / ANSI Y32.2. Het wordt in het projectbestand bewaard."
+text = "The set of symbols a project is drawn in: IEC 60617 (the default) or an NFPA-style set that is not checked against the NFPA standard. It is saved in the project file."
+text_nl = "De set symbolen waarin een project getekend is: IEC 60617 (standaard) of een set in NFPA-stijl die niet aan de NFPA-norm is getoetst. Het wordt in het projectbestand bewaard."
 
 [term.symbol-twin]
-text = "The same device drawn in the other standard: an IEC coil and an NFPA coil are twins. Twins have the same connection points, so wires stay where they are."
-text_nl = "Hetzelfde apparaat getekend in de andere norm: een IEC-spoel en een NFPA-spoel zijn tweelingen. Tweelingen hebben dezelfde aansluitpunten, dus draden blijven waar ze zijn."
+text = "The same device drawn in the other symbol set: an IEC coil and an NFPA-style coil are twins. Twins have the same connection points, so wires stay where they are."
+text_nl = "Hetzelfde apparaat getekend in de andere symboolset: een IEC-spoel en een spoel in NFPA-stijl zijn tweelingen. Tweelingen hebben dezelfde aansluitpunten, dus draden blijven waar ze zijn."
 
 [term.terminal]
 text = "One connection point on a terminal strip. A wire from the cabinet lands on its inside, a wire to the field on its outside."

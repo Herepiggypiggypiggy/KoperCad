@@ -1,0 +1,30 @@
+@title Opening the command field closes an open Export menu (B7-143)
+@area Reports
+@sizes 1920x1080
+# Two overlays stood at once and Enter went to the other one.
+open_starter_example
+wait 20
+answer_dialog crates/novo-plc/tests/fixtures/io-list-demo.csv
+key ctrl+k
+wait 4
+text import io list
+wait 6
+key Enter
+wait 20
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text io list
+wait 6
+key Enter
+wait 30
+click_text "Export" Button #2
+wait 6
+shot export-menu
+expect "Project PDF"
+key ctrl+k
+wait 8
+expect_not "Project PDF"
+shot command-field
+check_layout

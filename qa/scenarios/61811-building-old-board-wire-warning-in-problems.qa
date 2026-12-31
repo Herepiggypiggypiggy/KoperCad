@@ -1,0 +1,15 @@
+@title Building kit: an older board with 50 mm2 behind a 125 A main fuse is flagged in Problems
+@area Check
+@sizes 1366x768 1920x1080
+# A board drawn before the wire table grew has 50 mm2 behind its 125 A main fuse (50 mm2 carries about 99 A).
+# Fails on main, where the wires on the main switch were not judged and the list showed nothing for them.
+open qa/fixtures/building-old-board-50mm2.novo
+wait 20
+key ctrl+k
+text Problems
+key enter
+wait 10
+shot oldwire
+expect "behind the main fuse of 125 A"
+expect "50 mm"
+check_layout

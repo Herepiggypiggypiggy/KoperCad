@@ -17,13 +17,21 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$wf" ] && [ -n "$title" ] && [ -n "$run" ] && [ -n "$head" ] && [ -n "$repo" ] || { echo "nightly-issue: --workflow, --title, --run, --head (and GITHUB_REPOSITORY or --repo) are required" >&2; exit 2; }
-failed=$(gh api --paginate "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure") | "- " + .name + " (" + .html_url + ")"' || true)
+failed=$(gh api --paginate "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | "- " + .name + " (" + .conclusion + ", " + .html_url + ")"' || true)
 [ -n "$failed" ] || failed="- (no failed job found; open the run)"
-prev=$(gh api "repos/$repo/actions/workflows/$wf/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+prev=$(GITHUB_REPOSITORY=$repo GITHUB_RUN_ID=$run "$(dirname "$0")/nightly.sh" previous "$wf" success || true)
 if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then range="$prev..$head"; since="since the last green nightly run ${prev:0:8}"
 else range="--since=24.hours.ago $head"; since="in the last 24 hours (no green nightly run found)"; fi
 # shellcheck disable=SC2086
 suspects=$(git log --format='%h %s' $range 2>/dev/null | grep -oE '^[0-9a-f]+ .*\(#[0-9]+\)$' | sed -E 's/^([0-9a-f]+) (.*) \(#([0-9]+)\)$/- #\3 \2 (\1)/' || true)
+# GitHub refuses an issue text over 65,536 characters (HTTP 422: no issue on 29 and 30 December 2026). The newest
+# suspects are kept; the range in the text gives the rest.
+if [ "${#suspects}" -gt 55000 ]; then
+  total=$(printf '%s\n' "$suspects" | wc -l)
+  suspects=$(printf '%s' "${suspects:0:55000}" | sed '$d')
+  suspects="$suspects
+- ... $((total - $(printf '%s\n' "$suspects" | wc -l))) older ones left out: git log $range"
+fi
 day=$(date -u +%F)
 ititle="$title $day (${head:0:8})"
 body="The $wf run $run failed on main at \`$head\`.
@@ -36,7 +44,7 @@ ${suspects:-- none found in that range}
 
 Run: ${GITHUB_SERVER_URL:-https://github.com}/$repo/actions/runs/$run
 
-Find the failing test or lint in the run, check the suspect pull requests that touch it, and fix it in a pull request that names this issue. A pull request only ran the tests of the crates it changed (docs/testing/ci-tiers.md), so a break that shows only here is expected now and then. Close this issue when the next nightly run is green."
+Find the failing test or lint in the run (a job marked cancelled hit its time limit), check the suspect pull requests that touch it, and fix it in a pull request that names this issue. A pull request only ran the tests it added or changed (docs/testing/ci-tiers.md), so a break that shows only here is expected now and then. Close this issue when the next nightly run is green."
 if [ "$dry" = 1 ]; then printf '%s\n\n%s\n' "$ititle" "$body"; exit 0; fi
 existing=$(gh api "repos/$repo/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null) | select(.title | startswith(\"$title $day\"))][0].number // empty")
 if [ -n "$existing" ]; then

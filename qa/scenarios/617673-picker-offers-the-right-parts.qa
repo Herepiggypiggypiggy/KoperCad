@@ -1,0 +1,23 @@
+@title The symbol picker offers no frequency converter as a power supply (B7-1116) and no phase relay as a safety relay (B7-1007)
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+wait 15
+text power supply
+wait 15
+expect "2904601"
+shot supply
+check_layout
+key Escape
+wait 6
+key q
+wait 15
+text safety relay
+wait 15
+expect "Safety relay, module box"
+scroll 1000 600 -3000
+wait 6
+expect "777313"
+shot relay

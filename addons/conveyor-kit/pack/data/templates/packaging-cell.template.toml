@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "packaging-cell"
+name = "Packaging cell plan"
+description = "Plan a row of packaging machines: row rate, limiting machine, efficiency with and without buffer belts, buffer length (estimate)."
+verb = "Packaging cell plan"
+wizard = "plan-packaging-cell"
+keywords = ["packaging", "cell", "filler", "capper", "labeller", "palletiser", "buffer", "line balance", "OEE"]
