@@ -51,7 +51,7 @@ when the crane kit is installed (File > Add-ons). The walk-through `walkthroughs
 on, hoist up, slew both ways, end limit, phase failure, emergency stops) is checked by the example gate.
 The spec is generated from the crane simulation by `addons/crane-kit/tools/gen_jib_crane.py`.
 
-Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
+Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. The motor breakers in this chain each need an auxiliary make contact block, which the part list does not pick yet. A functional measure, not part of the rated safety function.
 
 Parts: as in the crane cabinet example; the starter catalogue has no maker data for the 48 V AC
 contactors, the pole-changing motor, the brake rectifier, the slew drive or the radio blocks.

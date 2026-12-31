@@ -7,7 +7,7 @@ commands (forward, back, fast), so the legs run together; their drives are not e
 beyond that. A 48 V AC control circuit comes from a 400 / 48 V transformer and a radio receiver (three
 blocks) gives a slow and a fast step per motion. The emergency-stop chain and the main key of the radio
 sit in the main contactor rung, so a dropped chain drops every motion. End limits stop the fast step
-only. Nine pages (the last is control on): supply, hoist power, travel power (leg A, trolley, leg B), hoist control, travel
+only. Ten pages (the last is control on): supply, hoist power, travel power (leg A, trolley, leg B), hoist control, travel
 control, drive commands, wind monitor, rail clamps and cable reel.
 
 What makes it a gantry, against the overhead crane cabinet it grows from:
@@ -42,7 +42,7 @@ Check > Safety functions > From add-on set), plus a wind and skew stop that is n
 MTTFd values are planning figures, so every level shown is an estimate and no risk assessment stands
 behind it.
 
-Control on (page 9): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
+Control on (page 10): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. The motor breakers in this chain each need an auxiliary make contact block, which the part list does not pick yet. A functional measure, not part of the rated safety function.
 
 Parts: as in the crane cabinet; the wind switch is a generic article with its reason in `devices.toml`.
 

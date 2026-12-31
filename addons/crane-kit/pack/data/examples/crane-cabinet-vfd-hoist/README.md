@@ -7,7 +7,7 @@ contactor (`-K16`) that the drive's brake relay output (a contact of `-U11` on p
 transformer and a radio receiver (three blocks) give a slow and a fast step per motion: up (`-K11`),
 down (`-K12`) and fast (`-K14`) are relays whose contacts close the drive inputs on page 6, next to
 the travel commands. The emergency-stop chain and the main key of the radio sit in the main contactor
-rung, so a dropped chain drops every motion. End limits stop the fast step only. Seven pages (the last is control on): supply,
+rung, so a dropped chain drops every motion. End limits stop the fast step only. Eight pages (the last is control on): supply,
 hoist drive and brake, travel drives, hoist relays and brake, travel relays, drive commands.
 
 Differences from the pole-changing "Overhead crane cabinet (example)": no direction and speed
@@ -41,7 +41,7 @@ Built from this spec folder (`kopercad-cli example build addons/crane-kit/pack/d
 Find it in the app under Start centre, "Overhead crane with drive hoist (example)", once the
 Crane kit add-on is installed.
 
-Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
+Control on (page 8): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. The motor breakers in this chain each need an auxiliary make contact block, which the part list does not pick yet. A functional measure, not part of the rated safety function.
 
 Parts: the 48 V AC relays, the hoist drive and motor, the brake rectifier, the control transformer,
 the radio blocks and the limit switches are generic planning articles with a reason in `devices.toml`;

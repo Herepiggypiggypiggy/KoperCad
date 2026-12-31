@@ -16,7 +16,7 @@ example gallery, "Overhead crane simulation (example)". The walk-through `walkth
 (radio on, hoist up, bridge forward, crab back, emergency stop) is checked by the example gate. The
 radio and its bindings are an `addon_block` of `example.toml`, the machine data are device properties.
 
-Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
+Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. The motor breakers in this chain each need an auxiliary make contact block, which the part list does not pick yet. A functional measure, not part of the rated safety function.
 
 Parts: as in the crane cabinet example; the starter catalogue has no maker data for the 48 V AC
 contactors, the pole-changing motor, the brake rectifier or the radio blocks.
