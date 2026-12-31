@@ -221,6 +221,15 @@ fn supply_names(phases: Phases) -> Vec<String> {
     }
 }
 
+/// The wire inside the board for `rated_a`, or a refusal when the table has no row that carries it.
+fn internal_wire(rated_a: f64) -> Result<f64, BoardError> {
+    internal_mm2(rated_a).ok_or_else(|| {
+        BoardError(format!(
+            "no wire in the cabinet table carries {rated_a:.0} A (the table ends at 70 mm2); choose a smaller main fuse or split the board"
+        ))
+    })
+}
+
 /// Draws the plan as a [`Spec`].
 pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
     let inp = &plan.input;
@@ -251,7 +260,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
 
     // Supply sheet.
     let p1 = s.page("Supply, main switch and residual current devices");
-    let main_mm2 = internal_mm2(plan.main_switch_a);
+    let main_mm2 = internal_wire(plan.main_switch_a)?;
     let w = if ph == Phases::One { 40.0 } else { 56.0 };
     let (sw_sym, sw_poles) = if ph == Phases::One {
         ("iec/switches/switch_disconnector_2p", 2)
@@ -300,7 +309,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
             .into_iter()
             .find(|&a| a >= inp.main_a)
             .unwrap_or(100.0);
-        let rcd_mm2 = internal_mm2(rcd_a);
+        let rcd_mm2 = internal_wire(rcd_a)?;
         let r = s.sym(
             &p1,
             if ph == Phases::One {
@@ -364,7 +373,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
             (x, DEVICE_Y),
             s.tag(&format!("F{}", 100 + g.n)),
         );
-        let gm = internal_mm2(g.in_a);
+        let gm = internal_wire(g.in_a)?;
         let top = pot_pair(ph, 0);
         for (i, (name, pin)) in top.iter().zip(rcd_in(ph)).enumerate() {
             let f = s.feed(&page, name, (x + 8.0 * i as f64, FEED_Y), false);
@@ -508,8 +517,9 @@ Illustration only, not a verified design.",
         safety_functions: Vec::new(),
         properties: {
             // What the project check compares: the estimated demand of the busiest phase against the
-            // main fuse, both in A, and the same figures for the incoming-supply check with the
-            // rating of the board's devices (our planning figure, not a data sheet value).
+            // main fuse, both in A, and the same figures for the incoming-supply check. The switch's
+            // own short-circuit rating is not stated (see below); the 6 kA of the breakers behind it
+            // is our planning figure, not a data sheet value, and is kept under its own key.
             let mut p: BTreeMap<String, novo_core::Value> = BTreeMap::new();
             let demand = novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0);
             p.insert("board.demand_a".into(), demand.clone());
@@ -519,13 +529,19 @@ Illustration only, not a verified design.",
                 novo_core::Value::Float(inp.main_a),
             );
             p.insert("incoming.demand_a".into(), demand);
+            // The incoming switch is a switch-disconnector: its article states no short-circuit
+            // withstand (Icw) and no conditional rating with a named fuse or breaker, so no
+            // `incoming.rating_ka` is kept and the check says "not stated" (RR-4329-1). The 6 kA
+            // is what the breakers behind it break, and is kept apart from the switch.
             p.insert(
-                "incoming.rating_ka".into(),
+                "board.breaker_rating_ka".into(),
                 novo_core::Value::Float(super::PLANNING_ICU_KA),
             );
             p.insert(
                 "incoming.rating_basis".into(),
-                novo_core::Value::Text("planning breaking capacity of the board's devices".into()),
+                novo_core::Value::Text(
+                    "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)".into(),
+                ),
             );
             p.insert(
                 "incoming.device".into(),
@@ -648,7 +664,7 @@ fn draw_circuit(
                 vec!["2", "4", "6", "N'"],
             ),
         };
-    let wm = internal_mm2(c.in_a);
+    let wm = internal_wire(c.in_a)?;
     let tag = s.tag(&format!("F{}", c.n));
     let dev = s.sym(page, symbol, (x, DEVICE_Y), tag.clone());
     // Potential names this circuit hangs from.

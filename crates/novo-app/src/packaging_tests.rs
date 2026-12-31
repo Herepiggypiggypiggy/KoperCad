@@ -122,8 +122,18 @@ fn uninstall_leaves_no_empty_file_type_keys_and_clears_the_old_name_folders() {
             .expect(ext);
         assert!(line.contains("uninsdeletekeyifempty"), "{line}");
     }
-    assert!(s.contains("DelTree(OldLocal"));
-    assert!(s.contains("DelTree(OldRoaming"));
+}
+
+#[test]
+fn removing_user_data_never_deletes_a_folder_tree() {
+    let s = script();
+    // The data folders can hold projects and files that are not ours; only the program's own
+    // tool, which knows its files by name, removes anything there.
+    assert!(!s.contains("DelTree("));
+    assert!(!s.contains("Type: filesandordirs"));
+    assert!(s.contains("remove-user-data --local"));
+    assert!(s.contains("(not UninstallSilent) and HasUserData"));
+    assert!(s.contains("{userappdata}\\{#OldAppName}"));
 }
 
 #[test]
@@ -244,6 +254,10 @@ fn the_old_file_type_is_removed_only_with_the_new_one_and_the_lock_check_always_
     let text = script();
     assert!(text.contains("while AppIsLocked do"));
     assert!(text.contains("FileIsLocked('kopercad-cli.exe')"));
+    // A file still held just after the close is waited for, and a running exe, which Windows
+    // lets anyone rename, is still found.
+    assert!(text.contains("while AppIsLocked and (Tries < 20) do"));
+    assert!(text.contains("fmOpenReadWrite or fmShareExclusive"));
     assert!(!text.contains("if CloseWorked then\n    Exit;"));
 }
 

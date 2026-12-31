@@ -8,6 +8,7 @@ use eframe::egui;
 use novo_learn::lesson::SolveOp;
 
 use crate::app::NovoApp;
+use crate::app::learn::labels::anchor_fallback;
 
 /// Frames a button is held, so a push button's effect is seen while it is down.
 const HOLD: u32 = 8;
@@ -24,27 +25,33 @@ pub(in crate::app) struct Hand {
     frames: u32,
     stage: Stage,
     settle: u32,
+    /// Controls pressed to unfold the current operation's target, each only once.
+    opened: Vec<String>,
     /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
     /// picks it.
     again: bool,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum Stage {
     Aim,
-    Press(egui::Pos2, egui::Modifiers),
-    Release(egui::Pos2, egui::Modifiers),
+    /// Where to press, and the opener's name when this press only unfolds.
+    Press(egui::Pos2, egui::Modifiers, Option<String>),
+    Release(egui::Pos2, egui::Modifiers, Option<String>),
 }
 
 /// Whether this operation needs the pointer.
 fn pointed(op: &SolveOp) -> bool {
-    matches!(op, SolveOp::LivePole(_) | SolveOp::LiveCoil(_))
+    matches!(
+        op,
+        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) | SolveOp::UiClick(_)
+    )
 }
 
 /// Whether "Do it for me" has a way to do this operation.
 fn can_do(op: &SolveOp) -> bool {
     match op {
-        SolveOp::UiClick(_) | SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
+        SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
         SolveOp::Key(k) => (k.key == "Enter" || k.key == "Escape") && k.hold.is_none(),
         _ => true,
     }
@@ -59,6 +66,7 @@ impl Hand {
             frames: 0,
             stage: Stage::Aim,
             settle: 0,
+            opened: Vec::new(),
             again: false,
         })
     }
@@ -71,6 +79,28 @@ fn button(pos: egui::Pos2, pressed: bool, modifiers: egui::Modifiers) -> egui::E
         pressed,
         modifiers,
     }
+}
+
+/// Where to press next for the control `id`: itself when it is drawn, or else the
+/// control that unfolds it, with that control's name.
+fn control_target(
+    app: &NovoApp,
+    id: &str,
+    opened: &[String],
+) -> Option<(egui::Pos2, Option<String>)> {
+    if let Some(rect) = app.learn_drawn(id) {
+        return Some((rect.center(), None));
+    }
+    let mut id = id.to_owned();
+    // The longest chain of openers: a format, its row, its menu, the menu button.
+    for _ in 0..4 {
+        id = anchor_fallback(&id)?;
+        if let Some(rect) = app.learn_drawn(&id) {
+            // A second press would fold it again.
+            return (!opened.contains(&id)).then(|| (rect.center(), Some(id)));
+        }
+    }
+    None
 }
 
 impl NovoApp {
@@ -123,7 +153,7 @@ impl NovoApp {
             return;
         };
         if self.learn_here().as_ref() != Some(&hand.here) {
-            if let Stage::Release(pos, modifiers) = hand.stage {
+            if let Stage::Release(pos, modifiers, _) = hand.stage {
                 raw.events.push(button(pos, false, modifiers));
             }
             return;
@@ -138,9 +168,13 @@ impl NovoApp {
             self.learn.hand = Some(hand);
             return;
         };
-        match hand.stage {
+        match hand.stage.clone() {
             Stage::Aim => {
-                if let Some(pos) = self.hand_target(ctx, op) {
+                let target = match op {
+                    SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
+                    _ => self.hand_target(ctx, op).map(|pos| (pos, None)),
+                };
+                if let Some((pos, opener)) = target {
                     let shift = matches!(op, SolveOp::LivePole(l) if l.live_pole.shift);
                     let modifiers = if shift {
                         egui::Modifiers::SHIFT
@@ -148,8 +182,8 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
-                    hand.again = self.hand_needs_two_clicks(op);
-                    hand.stage = Stage::Press(pos, modifiers);
+                    hand.again = opener.is_none() && self.hand_needs_two_clicks(op);
+                    hand.stage = Stage::Press(pos, modifiers, opener);
                     hand.frames = 0;
                 } else {
                     hand.frames += 1;
@@ -159,20 +193,17 @@ impl NovoApp {
                     }
                 }
             }
-            Stage::Press(pos, modifiers) => {
+            Stage::Press(pos, modifiers, opener) => {
                 raw.events.push(egui::Event::ModifiersChanged(modifiers));
                 raw.events.push(button(pos, true, modifiers));
-                hand.stage = Stage::Release(pos, modifiers);
+                hand.stage = Stage::Release(pos, modifiers, opener);
                 hand.frames = 0;
             }
-            Stage::Release(pos, modifiers) => {
+            Stage::Release(pos, modifiers, ref opener) => {
                 hand.frames += 1;
                 // Both clicks of a double-click are short, or egui does not pair them.
-                let held = if hand.again || self.hand_needs_two_clicks(op) {
-                    1
-                } else {
-                    HOLD
-                };
+                let two = hand.again || (opener.is_none() && self.hand_needs_two_clicks(op));
+                let held = if two { 1 } else { HOLD };
                 if hand.frames >= held {
                     raw.events.push(button(pos, false, modifiers));
                     raw.events
@@ -180,9 +211,15 @@ impl NovoApp {
                     hand.frames = 0;
                     if hand.again {
                         hand.again = false;
-                        hand.stage = Stage::Press(pos, modifiers);
+                        hand.stage = Stage::Press(pos, modifiers, None);
                     } else {
-                        hand.ops.pop_front();
+                        match opener {
+                            Some(id) => hand.opened.push(id.clone()),
+                            None => {
+                                hand.ops.pop_front();
+                                hand.opened.clear();
+                            }
+                        }
                         hand.stage = Stage::Aim;
                         hand.settle = SETTLE;
                     }

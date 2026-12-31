@@ -1,0 +1,21 @@
+@title Split view: a wire picked in the drawing shows its run on the plate, wide window
+@area Workspaces
+@sizes 1920x1080
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 900 400
+move 900 120
+mouse_up 900 120
+wait 30
+# Focus the drawing, then click the wire from -F1 to -K1 (a click picks one run; nothing is selected).
+click 1200 800
+wait 10
+click 764 722
+wait 20
+expect "Wire 2"
+shot wire-on-both
+# Closer: give the plate more room, so the lit run is large.
+drag 700 540 700 900
+wait 20
+shot wire-on-plate-large

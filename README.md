@@ -95,10 +95,10 @@ driver for professional work, and we say so in the weaknesses section rather tha
 get from here to "ready for daily use" exists (finish, consistency and Windows verification, rather than
 more engines); it is summarised under "Roadmap".
 
-Verified by automation on every pull request (Linux): `cargo fmt`, `cargo clippy -D warnings`, the whole
-workspace test suite, and a UI scenario harness that drives the real program at 1366x768 and 1920x1080
-(about 1,500 scenario files under `qa/scenarios`). The Windows job builds and tests on pushes to main and
-nightly.
+Checked by automation on every pull request (Linux): `cargo fmt`, `cargo clippy -D warnings` and the tests the
+pull request itself adds or changes; review carries the rest. The whole workspace test suite (Linux and Windows)
+and a UI scenario harness that drives the real program at 1366x768 and 1920x1080 (scenario files under
+`qa/scenarios`) run every night on main, not per pull request.
 
 ## What exists today, and where to find it
 
@@ -292,7 +292,7 @@ Contributions are welcome, and the project is young enough that early contributo
    The crate list is fixed; a new crate is agreed in advance.
 4. Edits go through commands so undo, scripts and the assistant keep working. No `unsafe` code.
 5. Run `cargo fmt --all`, `scripts/fmt.sh`, `cargo clippy --workspace --all-targets -- -D warnings` and the
-   tests of the crates you changed before you push; CI runs the whole suite on Linux.
+   tests you added or changed before you push; CI runs those, and the whole suite runs at night on main.
    Put the tests of a fix in a new file of their own (in a `tests/suite/` folder, add its `mod` line in
    alphabetical order), not at the end of a shared `*_fixes.rs` file: two fixes appending there conflict.
 6. A feature pull request says **where the user finds it in the program**. Interface text stays minimal;
@@ -304,7 +304,7 @@ Contributions are welcome, and the project is young enough that early contributo
    share it.
 
 How the maintainers work: parallel workstreams, one crate per owner, pull requests merged once a reviewer
-has approved the current head and CI is green. Per-workstream handoff notes are in [`handoff/`](handoff/),
+has approved the current head and its checks are green. Per-workstream handoff notes are in [`handoff/`](handoff/),
 and the project-wide one is [`handoff/MAIN-HANDOFF.md`](handoff/MAIN-HANDOFF.md).
 
 ## AI statement
