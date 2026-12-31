@@ -21,6 +21,24 @@ fn time<T>(label: &str, runs: u32, mut f: impl FnMut() -> T) -> Duration {
     per
 }
 
+const EDITS: usize = 60;
+
+/// The time that a tenth of the runs reach or pass (the 6th slowest of 60). One or two runs that a busy machine
+/// stretched do not count: on a shared CI runner one edit took 1.2 s that takes under 0.1 s here (main, 30
+/// December 2026). A program that is slow on one edit in ten, or on every edit, is over the limit here.
+fn tenth_slowest(label: &str, runs: &[Duration]) -> Duration {
+    let mut sorted = runs.to_vec();
+    sorted.sort_unstable_by(|a, b| b.cmp(a));
+    let judged = sorted[runs.len() / 10 - 1];
+    eprintln!(
+        "{label} (of {}): best {:?}, 6th slowest {judged:?}, worst {:?}",
+        runs.len(),
+        sorted[runs.len() - 1],
+        sorted[0]
+    );
+    judged
+}
+
 #[test]
 fn big_page_cpu_budget() {
     let mut doc = Document::default();
@@ -68,8 +86,8 @@ fn big_page_cpu_budget() {
     });
     let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
     let mut k = 0.0;
-    let mut edit_worst = Duration::ZERO;
-    for _ in 0..20 {
+    let mut edits = Vec::new();
+    for _ in 0..EDITS {
         k += 1.0;
         let (_, changes) = doc
             .transact("move", |tx| {
@@ -78,9 +96,9 @@ fn big_page_cpu_budget() {
             .unwrap();
         let start = Instant::now();
         ps.apply(doc.project(), &changes, &PlaceholderArt);
-        edit_worst = edit_worst.max(start.elapsed());
+        edits.push(start.elapsed());
     }
-    eprintln!("apply one moved symbol (worst of 20): {edit_worst:?}");
+    let edit = tenth_slowest("apply one moved symbol", &edits);
     // Cross-reference notes are handed over every frame; unchanged notes
     // must cost a comparison.
     let notes: Vec<SymbolNote> = doc
@@ -105,8 +123,8 @@ fn big_page_cpu_budget() {
         ps.set_notes(doc.project(), notes.clone(), &PlaceholderArt)
     });
     // An edit with 10k notes on the page only places the notes near it.
-    let mut with_notes_worst = Duration::ZERO;
-    for _ in 0..20 {
+    let mut with_notes_edits = Vec::new();
+    for _ in 0..EDITS {
         k += 1.0;
         let (_, changes) = doc
             .transact("move", |tx| {
@@ -115,9 +133,9 @@ fn big_page_cpu_budget() {
             .unwrap();
         let start = Instant::now();
         ps.apply(doc.project(), &changes, &PlaceholderArt);
-        with_notes_worst = with_notes_worst.max(start.elapsed());
+        with_notes_edits.push(start.elapsed());
     }
-    eprintln!("apply one moved symbol, 10k notes (worst of 20): {with_notes_worst:?}");
+    let with_notes = tenth_slowest("apply one moved symbol, 10k notes", &with_notes_edits);
     let zoom = 1.0;
     let mut j = 0usize;
     let pick = time("pick under the pointer", 200, || {
@@ -130,9 +148,9 @@ fn big_page_cpu_budget() {
         ps.scene().box_select(&rect, BoxMode::Window, zoom)
     });
     let limit = if cfg!(debug_assertions) { 2000 } else { 50 };
-    assert!(edit_worst < Duration::from_millis(if cfg!(debug_assertions) { 1000 } else { 40 }));
+    assert!(edit < Duration::from_millis(if cfg!(debug_assertions) { 1000 } else { 40 }));
     let debug = cfg!(debug_assertions);
-    assert!(with_notes_worst < Duration::from_millis(if debug { 1000 } else { 40 }));
+    assert!(with_notes < Duration::from_millis(if debug { 1000 } else { 40 }));
     assert!(first_notes < Duration::from_secs(if debug { 30 } else { 2 }));
     assert!(same_notes < Duration::from_millis(if debug { 500 } else { 40 }));
     assert!(pick < Duration::from_millis(if debug { 50 } else { 2 }));
