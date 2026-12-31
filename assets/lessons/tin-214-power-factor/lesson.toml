@@ -142,8 +142,8 @@ solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "power_f
 id = "read-new"
 title = "Read the new totals"
 title_nl = "Lees de nieuwe totalen"
-text = "Look at the Reactive power sentence again. With -M1 at 0.88 and -M2 still at the typical 0.80, the two take about 3.27 kvar and 6.04 kVA, a power factor of 0.84, and the bank for 0.95 shrinks to about 1.6 kvar. Press Next."
-text_nl = "Kijk nog eens naar de zin bij Reactive power. Met -M1 op 0,88 en -M2 nog op de typische 0,80 nemen de twee ongeveer 3,27 kvar en 6,04 kVA, een arbeidsfactor van 0,84, en de bank voor 0,95 krimpt tot ongeveer 1,6 kvar. Druk op Volgende."
+text = "Look at the Reactive power sentence again (unfold Calculations if it is folded). With -M1 at 0.88 and -M2 still at the typical 0.80, the two take about 3.27 kvar and 6.04 kVA, a power factor of 0.84, and the bank for 0.95 shrinks to about 1.6 kvar. Press Next."
+text_nl = "Kijk nog eens naar de zin bij Reactive power (klap Calculations uit als het is ingeklapt). Met -M1 op 0,88 en -M2 nog op de typische 0,80 nemen de twee ongeveer 3,27 kvar en 6,04 kVA, een arbeidsfactor van 0,84, en de bank voor 0,95 krimpt tot ongeveer 1,6 kvar. Druk op Volgende."
 
 [[step]]
 id = "done"

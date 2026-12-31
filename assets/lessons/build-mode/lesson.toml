@@ -36,11 +36,11 @@ title_nl = "Open Build mode"
 text = "It needs a cabinet with a mounting plate; the example has one. If your project has none, the screen says so and tells you where to make it."
 text_nl = "Het heeft een kast met montageplaat nodig; het voorbeeld heeft er een. Heeft jouw project er geen, dan zegt het scherm dat en waar je er een maakt."
 how = [
-  "Open {ui:menu.project} at the top left, then {ui:switcher.reports}, and choose {ui:cmd.view.build}.",
+  "Open {ui:menu.project} at the top left, then {ui:switcher.reports}, and choose {ui:cmd.view.build} in the list",
   "Or press {key:view.command_palette}, type build mode and press Enter.",
 ]
 how_nl = [
-  "Open {ui:menu.project} linksboven, dan {ui:switcher.reports}, en kies {ui:cmd.view.build}.",
+  "Open {ui:menu.project} linksboven, dan {ui:switcher.reports}, en kies {ui:cmd.view.build} in de lijst",
   "Of druk op {key:view.command_palette}, typ build mode en druk op Enter.",
 ]
 point = { ui = "cmd.view.build" }
@@ -53,11 +53,11 @@ title = "Read the card"
 title_nl = "Lees de kaart"
 text = """
 The card says **Step n of N** and what to do: which holes to drill at which diameter, which rail to cut and where to fit it, which device clips on after its rail.
-A traffic light per step shows open, done, problem or changed. **Also ready now** lists steps that can be done at the same time, so two people can work on different devices.
+Each step is marked open, done, problem or changed. **Also ready now** lists steps that can be done at the same time, so two people can work on different devices.
 """
 text_nl = """
 De kaart zegt **Step n of N** en wat te doen: welke gaten met welke diameter te boren, welke rail af te korten en waar te monteren, welk apparaat na zijn rail op de rail klikt.
-Een stoplicht per stap toont open, klaar, probleem of gewijzigd. **Also ready now** noemt stappen die tegelijk kunnen, zodat twee mensen aan verschillende apparaten werken.
+Elke stap is gemarkeerd als open, klaar, probleem of gewijzigd. **Also ready now** noemt stappen die tegelijk kunnen, zodat twee mensen aan verschillende apparaten werken.
 """
 point = { ui = "build.screen" }
 
@@ -68,7 +68,7 @@ title_nl = "Vink een stap af"
 text = "One big button, built for gloves and a tablet. Space or Enter ticks it too. The tick is stored in the project with your name and the time, beside the commissioning results."
 text_nl = "Een grote knop, gemaakt voor handschoenen en een tablet. Spatie of Enter vinkt ook af. Het vinkje wordt met je naam en de tijd in het project bewaard, naast de resultaten van de inbedrijfstelling."
 how = [
-  "Press {ui:build.done}, or Space.",
+  "Press the {ui:build.done}, or Space.",
   "The next step comes up and the progress bar moves.",
 ]
 how_nl = [
@@ -113,9 +113,9 @@ title = "What it does not know"
 title_nl = "Wat het niet weet"
 text = """
 Wires are cut and holes drilled by hand: a step says what and where, it does not drive a machine. Guessed part sizes, estimated wire lengths and a missing cross-section are **said on the step**.
-The power, control and earth grouping follows common practice (green-yellow is earth, 2.5 mm² and up is power), not a reading of your schematic. Press Esc to leave.
+The power, control and earth grouping follows common practice (green-yellow is earth, 2.5 mm² and up is power), not a reading of your schematic. If Build mode is still open, press Esc to leave.
 """
 text_nl = """
 Draden worden met de hand afgekort en gaten met de hand geboord: een stap zegt wat en waar, hij stuurt geen machine. Geraden onderdeelmaten, geschatte draadlengtes en een ontbrekende doorsnede worden **op de stap gezegd**.
-De indeling in kracht, sturing en aarde volgt de gangbare praktijk (groen-geel is aarde, 2,5 mm² en meer is kracht), niet een lezing van je schema. Druk op Esc om te sluiten.
+De indeling in kracht, sturing en aarde volgt de gangbare praktijk (groen-geel is aarde, 2,5 mm² en meer is kracht), niet een lezing van je schema. Staat Build mode nog open, druk dan op Esc.
 """

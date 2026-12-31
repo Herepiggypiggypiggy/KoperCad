@@ -32,11 +32,11 @@ Eén venster houdt de bladen voor de werkbank als tabbladen: Cut list, Ferrules,
 Een strook bovenaan zegt wat er nog ontbreekt voordat printen zinvol is.
 """
 how = [
-  "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}.",
+  "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench} from the list",
   "The window opens with its four tabs.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit.",
+  "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit de lijst uit",
   "Het venster opent met vier tabbladen.",
 ]
 point = { ui = "cmd.view.bench" }
@@ -93,11 +93,11 @@ title = "Check the colours against your box"
 title_nl = "Vergelijk de kleuren met je doos"
 text = """
 Twin ferrules are counted where two wires share one clamp, and spares are added.
-The colour per size is KoperCAD's own default, and makers differ. Compare it with your box and edit the table to match your stock. **Save to project** works once you have changed something.
+The colour per size is KoperCAD's own default, and makers differ. On a real job, compare it with your box and edit the table to match your stock; **Save to project** keeps the change. This lesson needs none.
 """
 text_nl = """
 Dubbele adereindhulzen worden geteld waar twee draden één klem delen, en reserves komen erbij.
-De kleur per maat is de eigen standaardwaarde van KoperCAD en fabrikanten verschillen. Vergelijk ze met je doos en pas de tabel aan op je voorraad. **Save to project** werkt zodra je iets hebt gewijzigd.
+De kleur per maat is de eigen standaardwaarde van KoperCAD en fabrikanten verschillen. In een echte klus vergelijk je ze met je doos en pas je de tabel aan op je voorraad; **Save to project** bewaart dat. Deze les vraagt geen wijziging.
 """
 point = { ui = "bench.tab.ferrules" }
 
@@ -123,11 +123,11 @@ title = "Choose your label stock"
 title_nl = "Kies je labelvoorraad"
 text = """
 Labels come out on A4 sticker sheets or as pieces of tape, at 1:1.
-Choose your stock under **Label stock** on this tab. The sheet is checked against the stock size before it is written.
+Your own stock is set under **Label stock** on this tab. The sheet is checked against the stock size before it is written.
 """
 text_nl = """
 Labels komen op A4-stickervellen of als stukjes tape, op ware grootte.
-Kies je voorraad bij **Label stock** op dit tabblad. Het blad wordt gecontroleerd tegen de maat van de voorraad voordat het wordt geschreven.
+Je eigen voorraad stel je in bij **Label stock** op dit tabblad. Het blad wordt gecontroleerd tegen de maat van de voorraad voordat het wordt geschreven.
 """
 point = { ui = "bench.tab.labels" }
 

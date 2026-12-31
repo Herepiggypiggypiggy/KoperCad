@@ -237,11 +237,11 @@ text_nl = """
 Reset is **-S3** op pagina 3. Ga erheen, houd de knop Hold to press naast **-S3** ingedrukt en laat los. De lamp gaat uit en de lijn wacht op een nieuwe Start.
 """
 how = [
-  "Press {key:view.command_palette}, type **page 3** and press Enter.",
+  "If page 3 is not on screen, press {key:view.command_palette}, type **page 3** and press Enter.",
   "Press and hold the Hold to press button next to **-S3**, then let go.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **page 3** en druk op Enter.",
+  "Staat pagina 3 niet in beeld, druk dan op {key:view.command_palette}, typ **page 3** en druk op Enter.",
   "Houd de knop Hold to press naast **-S3** ingedrukt en laat dan los.",
 ]
 point = { at = { device = "-S3" } }

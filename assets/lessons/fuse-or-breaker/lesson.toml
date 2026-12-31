@@ -86,10 +86,10 @@ text_nl = """
 Het tabblad Curves tekent elk beveiligingsapparaat in één grafiek: stroom horizontaal, tijd verticaal.
 """
 how = [
-  "Open {ui:menu.Simulate} and choose {ui:cmd.view.protection}.",
+  "Open {ui:menu.Simulate} and choose Protection.",
 ]
 how_nl = [
-  "Open {ui:menu.Simulate} en kies {ui:cmd.view.protection}.",
+  "Open {ui:menu.Simulate} en kies Protection.",
 ]
 point = { ui = "cmd.view.protection" }
 expect = { command = "view.protection" }
@@ -156,10 +156,10 @@ id = "select"
 title = "Two fuses in a row"
 title_nl = "Twee zekeringen achter elkaar"
 text = """
-When two gG fuses of 16 A and up sit in series, the 2002 edition expects only the nearer one to blow if the further one is at least 1.6 times its rating. A 16 A fuse hangs under a main fuse.
+When two gG fuses of 16 A and up sit in series, the 2002 edition expects only the nearer one to blow if the further one is at least 1.6 times its rating. A 16 A fuse hangs under a main fuse. Which is the smallest main fuse that meets the rule?
 """
 text_nl = """
-Staan twee gG-zekeringen van 16 A en hoger in serie, dan verwacht de uitgave van 2002 dat alleen de dichtstbijzijnde smelt als de verdere minstens 1,6 keer zo groot is. Een zekering van 16 A zit onder een voorzekering.
+Staan twee gG-zekeringen van 16 A en hoger in serie, dan verwacht de uitgave van 2002 dat alleen de dichtstbijzijnde smelt als de verdere minstens 1,6 keer zo groot is. Een zekering van 16 A zit onder een voorzekering. Welke kleinste voorzekering voldoet aan de regel?
 """
 expect = { predicted = true }
 pause = true

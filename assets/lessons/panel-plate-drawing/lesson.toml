@@ -96,11 +96,11 @@ title = "Export the plate drawing"
 title_nl = "Exporteer de plaattekening"
 text = """
 Press {key:view.command_palette}, type plate drawing and run **Export plate drawing** (**Export** > **Plate drawing (PDF)** in the Output group of the Cabinet bar does the same).
-The PDF is written in your KoperCAD folder in Documents, and the message says "Exported" with the full path. KoperCAD does not open it: open the PDF from that folder.
+The PDF is written in your KoperCAD folder in Documents, and the message says "Exported" with the full path. The message has an Open button for the PDF and an Open folder button.
 """
 text_nl = """
 Druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit (**Export** > **Plate drawing (PDF)** in de groep Output van de Cabinet-balk doet hetzelfde).
-De PDF wordt in je KoperCAD-map in Documenten geschreven en de melding zegt "Exported" met het volledige pad. KoperCAD opent hem niet: open de PDF vanuit die map.
+De PDF wordt in je KoperCAD-map in Documenten geschreven en de melding zegt "Exported" met het volledige pad. De melding heeft een knop Open voor de PDF en een knop Open folder.
 """
 point = { ui = "cabinet.plate_drawing" }
 expect = { command = "export.plate" }
@@ -124,12 +124,12 @@ id = "read-table"
 title = "Read the drill table"
 title_nl = "Lees de boortabel"
 text = """
-The plate sheet carries three tables. **Holes by diameter** says 25 holes of 4.5 mm (the ducts), 20 of 5.5 mm (the rails) and 4 of 6 mm (**-T1**), so the drill is changed once per size.
+The plate sheet carries two tables. **Holes by diameter** says 25 holes of 4.5 mm (the ducts), 20 of 5.5 mm (the rails) and 4 of 6 mm (**-T1**), so the drill is changed once per size.
 **Drill holes** numbers every hole with diameter, X, Y and where it comes from. Coordinates are in mm from the top left of the plate.
 The door sheet has **Cut-outs** with size, X, Y and the device.
 """
 text_nl = """
-Het plaatblad heeft drie tabellen. **Holes by diameter** zegt 25 gaten van 4,5 mm (de kanalen), 20 van 5,5 mm (de rails) en 4 van 6 mm (**-T1**), zodat de boor maar één keer per maat wordt gewisseld.
+Het plaatblad heeft twee tabellen. **Holes by diameter** zegt 25 gaten van 4,5 mm (de kanalen), 20 van 5,5 mm (de rails) en 4 van 6 mm (**-T1**), zodat de boor maar één keer per maat wordt gewisseld.
 **Drill holes** nummert elk gat met diameter, X, Y en de herkomst. Coördinaten zijn in mm vanaf de linkerbovenhoek van de plaat.
 Het deurblad heeft **Cut-outs** met maat, X, Y en het component.
 """
@@ -174,9 +174,7 @@ title = "From layout to workshop"
 title_nl = "Van indeling naar werkplaats"
 text = """
 The drawing comes from the same placements as the cabinet and the wire list, so they cannot disagree.
-Next: labels for the wires and devices.
 """
 text_nl = """
 De tekening komt uit dezelfde plaatsingen als de kast en de draadlijst, dus ze kunnen elkaar niet tegenspreken.
-Straks: labels voor de draden en componenten.
 """

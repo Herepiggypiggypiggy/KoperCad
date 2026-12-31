@@ -21,10 +21,10 @@ id = "why"
 title = "A sealed box that is too hot"
 title_nl = "Een dichte kast die te heet wordt"
 text = """
-The pump station cabinet is sealed, and its drives lose more heat than the walls can pass on. The Heat panel already says so. This lesson adds the cooling it proposes.
+The pump station cabinet is sealed, and its drives lose more heat than the walls can pass on. Heat says so once it has run. This lesson adds the cooling it proposes.
 """
 text_nl = """
-De kast van het pompstation is dicht en de aandrijvingen verliezen meer warmte dan de wanden kunnen afvoeren. Het Heat-paneel zegt dat al. Deze les voegt de koeling toe die het voorstelt.
+De kast van het pompstation is dicht en de aandrijvingen verliezen meer warmte dan de wanden kunnen afvoeren. Heat zegt dat zodra het heeft gerekend. Deze les voegt de koeling toe die het voorstelt.
 """
 
 [[step]]
@@ -45,8 +45,8 @@ title = "Turn on Heat"
 title_nl = "Zet Heat aan"
 text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}). The first run starts by itself."
 text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}). De eerste run start vanzelf."
-how = ["Click Heat in the View group of the Cabinet bar (under More in a narrow window)."]
-how_nl = ["Klik op Heat in de groep View van de Cabinet-balk (onder More in een smal venster)."]
+how = ["Click Heat in the Cabinet bar; if you do not see it, it is under More."]
+how_nl = ["Klik op Heat in de Cabinet-balk; zie je het niet, dan zit het onder More."]
 point = { ui = "cabinet.heat" }
 expect = { command = "heat.toggle" }
 solve = [ { command = "heat.toggle" } ]
@@ -68,8 +68,8 @@ title = "Add the fan and the grille"
 title_nl = "Voeg de ventilator en het rooster toe"
 text = "Click {ui:heat.selection.add}. The filter fan and the grille go into the cabinet as openings, and the run starts again."
 text_nl = "Klik op {ui:heat.selection.add}. De filterventilator en het rooster komen als openingen in de kast en de run start opnieuw."
-how = ["Click {ui:heat.selection.add} in the Heat panel."]
-how_nl = ["Klik op {ui:heat.selection.add} in het Heat-paneel."]
+how = ["In the Heat panel, click the {ui:heat.selection.add}."]
+how_nl = ["Klik in het Heat-paneel op de knop {ui:heat.selection.add}."]
 point = { ui = "heat.selection.add" }
 expect = { clicked = "heat.selection.add" }
 manual = "the proposal needs the finished first run; QA walks it with real input"

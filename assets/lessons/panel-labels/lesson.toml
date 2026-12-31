@@ -57,11 +57,11 @@ how_nl = ["Voer Labels uit in het opdrachtveld, of open {ui:switcher.reports} in
 title = "Open the Labels report"
 title_nl = "Open het rapport Labels"
 text = """
-Run **Labels** from the command field, or open {ui:switcher.reports} in the switcher at the top and click **Labels** in the list. The report has one table per kind: wires (50 rows, one per wire end), terminals (4), devices (9) and cables (1).
+Run **Labels** from the command field, or open {ui:switcher.reports} in the switcher at the top and click **Labels** in the list. The report has one table per kind: wires (50 rows, one per wire end), terminals (4), devices (9) and cables (1), plus one for the enclosure labels.
 Each row is one label with up to three lines, exactly the text that will be printed.
 """
 text_nl = """
-Voer **Labels** uit in het opdrachtveld, of open {ui:switcher.reports} in de schakelaar bovenin en klik op **Labels** in de lijst. Het rapport heeft per soort een tabel: draden (50 rijen, één per draaduiteinde), klemmen (4), componenten (9) en kabels (1).
+Voer **Labels** uit in het opdrachtveld, of open {ui:switcher.reports} in de schakelaar bovenin en klik op **Labels** in de lijst. Het rapport heeft per soort een tabel: draden (50 rijen, één per draaduiteinde), klemmen (4), componenten (9) en kabels (1), en een voor de kastlabels.
 Elke rij is één label met hooguit drie regels, precies de tekst die wordt afgedrukt.
 """
 expect = { command = "report.labels" }
@@ -75,13 +75,9 @@ title = "Export the labels as CSV"
 title_nl = "Exporteer de labels als CSV"
 text = """
 In the Labels report click the Export button in the bar above the table and choose CSV. KoperCAD writes the whole report as a CSV in your KoperCAD folder in Documents and a message shows the file name. Every row is one label, with its lines of text, the number first and then where the other end goes.
-
-This step does not tick by itself: press Next when you have seen the message.
 """
 text_nl = """
 Klik in het rapport Labels in de balk boven de tabel op de knop Export en kies CSV. KoperCAD schrijft het hele rapport als CSV in je KoperCAD-map in Documenten en een melding toont de bestandsnaam. Elke rij is één label, met zijn tekstregels, eerst het nummer en dan waar het andere einde heen gaat.
-
-Deze stap vinkt niet vanzelf af: druk op Next als je de melding hebt gezien.
 """
 expect = { signal = "labels_exported_csv" }
 manual = "writes a file through the Export menu; the report window offers no anchor for it"
@@ -102,10 +98,10 @@ id = "print"
 title = "Into the label printer"
 title_nl = "In de labelprinter"
 text = """
-Open the CSV in your label software and map Line 1, Line 2 and Line 3 to the three text lines of the label. Change a wire number in the project, export again, and the labels follow.
+Open the CSV in your label software and map Line 1, Line 2 and Line 3 to the three text lines of the label. When a wire number changes in the project, export again and the labels follow.
 """
 text_nl = """
-Open de CSV in je labelsoftware en koppel Line 1, Line 2 en Line 3 aan de drie tekstregels van het label. Verander een draadnummer in het project, exporteer opnieuw en de labels volgen.
+Open de CSV in je labelsoftware en koppel Line 1, Line 2 en Line 3 aan de drie tekstregels van het label. Verandert een draadnummer in het project, dan exporteer je opnieuw en volgen de labels.
 """
 
 [[step]]
@@ -113,8 +109,8 @@ id = "done"
 title = "Labels that match the drawing"
 title_nl = "Labels die bij de tekening passen"
 text = """
-Labels come from the same wire list, terminal list and device list as the drawing, so a sleeve cannot disagree with the schematic. Next: the workshop pack.
+Labels come from the same wire list, terminal list and device list as the drawing, so a sleeve cannot disagree with the schematic.
 """
 text_nl = """
-Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken. Straks: het werkplaatspakket.
+Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken.
 """

@@ -4,8 +4,8 @@ version = 1
 status = "early"
 title = "Work cards: drill, cut and tick off at the bench"
 title_nl = "Werkkaarten: boren, afkorten en afvinken aan de werkbank"
-summary = "Print the build order as half-page cards for a workshop that cuts wires and drills holes by hand: one card per step, a 1:1 drilling template, wire cut cards, and what is exact and what is a guess."
-summary_nl = "Print de bouwvolgorde als halve-paginakaarten voor een werkplaats die met de hand draden afkort en gaten boort: één kaart per stap, een 1:1 boorsjabloon, afkortkaarten voor draden, en wat exact is en wat een schatting."
+summary = "Print the build order as half-page cards for a workshop that cuts wires and drills holes by hand: one card per step, a drilling template (1:1, or a marked smaller scale for a long rail), wire cut cards, and what is exact and what is a guess."
+summary_nl = "Print de bouwvolgorde als halve-paginakaarten voor een werkplaats die met de hand draden afkort en gaten boort: één kaart per stap, een boorsjabloon (1:1, of bij een lange rail op een vermelde kleinere schaal), afkortkaarten voor draden, en wat exact is en wat een schatting."
 track = "cabinet"
 paths = [{ id = "panel-builder", order = 210 }, { id = "tin-203", order = 40 }]
 order = 95
@@ -45,10 +45,10 @@ title_nl = "Start de bouwvolgorde"
 text = "The Build order strip, a pane on the right under 3D view, steps through the cabinet. The cards follow the same order, but they count differently: a card reads **CARD STEP 2 of 47** while the strip may say **Part step 2 of 15**, because the cards also count wires and labels and the strip counts parts. Go by the mark (Rail 1, Duct 2, -F1) on both."
 text_nl = "De strook Build order, een paneel rechts onder 3D view, loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **CARD STEP 2 of 47** terwijl de strook **Part step 2 of 15** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (Rail 1, Duct 2, -F1) op beide."
 how = [
-  "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly}.",
+  "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly} in the list",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **build order** en kies {ui:cmd.view.3d_assembly}.",
+  "Druk op {key:view.command_palette}, typ **build order** en kies {ui:cmd.view.3d_assembly} in de lijst",
 ]
 point = { ui = "cmd.view.3d_assembly" }
 expect = { command = "view.3d_assembly" }
@@ -173,11 +173,11 @@ id = "honest"
 title = "What is exact and what is a guess"
 title_nl = "Wat exact is en wat een schatting"
 text = """
-Positions come from the cabinet layout, **not from a measured plate**, and every card says so. Measure the real plate before you trust a hole.
+Positions come from the cabinet layout, **not from a measured plate**, and the cards that give positions say so. Measure the real plate before you trust a hole.
 The tool list is derived from hole diameters and cut-outs and is a suggestion, not a standard. Duct fixing positions on the cards (25 mm from each end, at most 200 mm apart) are a labelled planning rule, not the duct maker's data: the maker's instructions win, and the drill plan lists them with the basis planning rule.
 """
 text_nl = """
-Posities komen uit de kastindeling, **niet van een opgemeten plaat**, en elke kaart zegt dat. Meet de echte plaat op voordat je een gat vertrouwt.
+Posities komen uit de kastindeling, **niet van een opgemeten plaat**, en de kaarten met posities zeggen dat. Meet de echte plaat op voordat je een gat vertrouwt.
 De gereedschapslijst is afgeleid van gatdiameters en uitsnijdingen en is een suggestie, geen norm. Bevestigingsposities van kanalen op de kaarten (25 mm van elk einde, hoogstens 200 mm uit elkaar) zijn een benoemde planningsregel, geen gegevens van de kanaalmaker: diens instructies gaan voor en het boorplan noemt ze met de basis planning rule.
 """
 

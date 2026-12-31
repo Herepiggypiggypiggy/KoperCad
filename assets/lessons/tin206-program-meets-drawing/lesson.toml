@@ -106,10 +106,10 @@ text_nl = """
 Onder de scantelling toont het venster een gele melding voor **%QX0.6**: daar is geen uitgangskanaal getekend. Uitgang 6 van de kaart bestaat, maar is een reserve zonder draad en zonder signaal. Het programma zet een bit die nergens heen gaat.
 """
 how = [
-  "Scroll the window down to the yellow note about **%QX0.6**.",
+  "Find the yellow note about **%QX0.6**; scroll the window down if you do not see it.",
 ]
 how_nl = [
-  "Scrol het venster omlaag naar de gele melding over **%QX0.6**.",
+  "Zoek de gele melding over **%QX0.6**; scrol het venster omlaag als je haar niet ziet.",
 ]
 manual = "The note is text in the window and no check reads it; the learner presses Next after reading."
 

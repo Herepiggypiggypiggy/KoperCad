@@ -206,9 +206,7 @@ title = "Lengths that follow the layout"
 title_nl = "Lengtes die de indeling volgen"
 text = """
 You read where each cut length comes from, moved a device and saw the numbers follow, and wrote the file the wire cutter works from.
-Next: will the door close?
 """
 text_nl = """
 Je las waar elke afkortlengte vandaan komt, verplaatste een component en zag de getallen meebewegen en schreef het bestand waar de draadknipper mee werkt.
-Straks: past de deur nog dicht?
 """

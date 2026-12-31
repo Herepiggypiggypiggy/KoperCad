@@ -66,11 +66,11 @@ title = "Read the strip"
 title_nl = "Lees de strook"
 text = """
 It names the wire and its class, then **from** (orange) and **to** (blue), the two ends. Below come the cut with the length routed and the allowance at each end, the strip length and ferrule, and the label.
-The Route line gives the duct the wire lies in and how full that duct is after it. The path is white in the picture.
+The Route line gives the duct the wire lies in and how full that duct is after it. The path is white in the picture; a core of a cable has none to light.
 """
 text_nl = """
 Hij noemt de draad en zijn klasse, dan **from** (oranje) en **to** (blauw), de twee uiteinden. Daaronder staan de lengte met de gerouteerde lengte en de toeslag per uiteinde, de striplengte en adereindhuls, en het label.
-De regel Route geeft het kanaal waarin de draad ligt en hoe vol dat kanaal erna is. Het pad is wit in het beeld.
+De regel Route geeft het kanaal waarin de draad ligt en hoe vol dat kanaal erna is. Het pad is wit in het beeld; een kabelader heeft er geen.
 """
 
 [[step]]
