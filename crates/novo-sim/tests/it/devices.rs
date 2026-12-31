@@ -469,3 +469,68 @@ fn a_statement_that_cannot_be_followed_is_reported() {
     );
     assert_eq!(problems("iec/signalling/lamp", "24V"), [NotADrive]);
 }
+
+#[test]
+fn a_power_supply_that_is_on_keeps_a_supply_the_drive_also_states() {
+    // Drive U1 states 24V and has no mains; transformer T1 makes 24V too.
+    let lit = |transformer_fed: bool| {
+        let mut doc = Document::default();
+        let lamp = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+                tx.update::<novo_core::Device>(device, |d| {
+                    d.properties.insert(
+                        novo_sim::OWN_SUPPLY_KEY.to_owned(),
+                        novo_core::Value::Text("24V".to_owned()),
+                    );
+                })?;
+                let drive = tx.place_symbol(
+                    page,
+                    DRIVE,
+                    Placement::at(Point::new(0.0, 0.0)),
+                    vec![Pin::new("L1", 0.0, 0.0)],
+                    SymbolRole::Device { device, main: true },
+                )?;
+                // The drive's mains pin leads to a wire that nothing feeds.
+                let spare = put(tx, page, "iec/contacts/no", 80.0, &["1", "2"]);
+                tx.connect(Endpoint::pin(spare, 1), Endpoint::pin(drive, 0))?;
+                let t1 = put(
+                    tx,
+                    page,
+                    "iec/transformers/transformer_1ph",
+                    200.0,
+                    &["1.1", "1.2", "L+", "L-"],
+                );
+                if transformer_fed {
+                    for (pin, name, kind) in
+                        [(0, "L1", Line), (1, "N", novo_core::PotentialKind::Neutral)]
+                    {
+                        let p = tx.add_potential(name, kind)?;
+                        let f = feed(tx, page, 160.0 + pin as f64 * 8.0, p);
+                        tx.connect(Endpoint::pin(f, 1), Endpoint::pin(t1, pin))?;
+                    }
+                } else {
+                    let open = put(tx, page, "iec/contacts/no", 160.0, &["1", "2"]);
+                    tx.connect(Endpoint::pin(open, 1), Endpoint::pin(t1, 0))?;
+                }
+                let lamp = put(tx, page, "iec/signalling/lamp", 100.0, &["X1", "X2"]);
+                let v24 = tx.add_potential("24V", DcPositive)?;
+                tx.set_pin_feed(t1, 2, Some(v24))?;
+                tx.connect(Endpoint::pin(t1, 2), Endpoint::pin(lamp, 0))?;
+                let zero = tx.add_potential("0V", DcNegative)?;
+                let f = feed(tx, page, 48.0, zero);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(lamp, 1))?;
+                Ok(lamp)
+            })
+            .unwrap()
+            .0;
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+        device_states(project, &netlist, &settled).lamps[&lamp]
+    };
+    assert!(lit(true), "the transformer's own output");
+    assert!(!lit(false), "gone with both");
+}

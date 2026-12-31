@@ -201,6 +201,9 @@ struct DriveSupply {
     potential: PotentialId,
     /// The mains input nets of each drive that states the supply as its own.
     mains: Vec<Vec<usize>>,
+    /// Other sources of the same potential (a power supply beside the drive): it stays while
+    /// one of them is on.
+    others: Vec<novo_core::SymbolId>,
 }
 
 /// Device property of a frequency drive: the supplies it makes itself (its own 24 V), as
@@ -252,18 +255,23 @@ fn settle_supplies(
         drive_supplies,
     } = wiring;
     // The drives' own supplies that are missing, judged by the last solution (`None`: none yet).
-    let gone = |last: Option<&Solution>| -> std::collections::BTreeSet<PotentialId> {
+    let gone = |last: Option<&Solution>,
+                on: &std::collections::BTreeSet<novo_core::SymbolId>|
+     -> std::collections::BTreeSet<PotentialId> {
+        // A source that is no converter here (its input is not drawn) is always on.
+        let makes =
+            |s: &novo_core::SymbolId| on.contains(s) || !gates.iter().any(|g| g.symbol == *s);
         let powered = |inputs: &Vec<usize>| {
             last.is_some_and(|s| inputs.iter().all(|&n| !matches!(s.nets[n], Live::Dead)))
         };
         drive_supplies
             .iter()
-            .filter(|d| !d.mains.iter().any(powered))
+            .filter(|d| !d.mains.iter().any(powered) && !d.others.iter().any(makes))
             .map(|d| d.potential)
             .collect()
     };
-    let mut lost = gone(None);
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
+    let mut lost = gone(None, &active);
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
         project, netlist, state, drives, defects, gates, &active, outlets, &fed, &lost,
@@ -281,7 +289,7 @@ fn settle_supplies(
             .map(|g| g.symbol)
             .collect();
         let next_fed = outlets.fed(state, Some(&solution));
-        let next_lost = gone(Some(&solution));
+        let next_lost = gone(Some(&solution), &next);
         if next == active && next_fed == fed && next_lost == lost {
             break;
         }
@@ -415,10 +423,43 @@ fn drive_supplies(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Vec<D
                 .filter(|(_, names)| names.split(',').any(|n| n.trim() == p.name))
                 .map(|(m, _)| m.clone())
                 .collect();
-            (!mains.is_empty()).then_some(DriveSupply {
+            (!mains.is_empty()).then(|| DriveSupply {
                 potential: p.id,
                 mains,
+                others: other_sources(project, netlist, gates, p),
             })
+        })
+        .collect()
+}
+
+/// What makes `potential` besides the drives that state it: a converter with it on an output
+/// net, or a pin that makes it.
+fn other_sources(
+    project: &Project,
+    netlist: &Netlist,
+    gates: &[Gate],
+    potential: &novo_core::Potential,
+) -> Vec<novo_core::SymbolId> {
+    let on_output = |g: &&Gate| {
+        g.outputs
+            .iter()
+            .any(|&n| netlist.nets()[n].defined.contains(&potential.id))
+    };
+    let pins = project
+        .symbols()
+        .filter(|s| !plc::is_plc_output(s) && s.feeds.iter().any(|f| f.potential == potential.id));
+    gates
+        .iter()
+        .filter(on_output)
+        .map(|g| g.symbol)
+        .chain(pins.map(|s| s.id))
+        .filter(|&id| {
+            let device = project
+                .symbol(id)
+                .and_then(novo_core::SymbolInstance::device);
+            !device
+                .and_then(|d| stated_supplies(project, d))
+                .is_some_and(|names| names.split(',').any(|n| n.trim() == potential.name))
         })
         .collect()
 }
