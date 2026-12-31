@@ -863,4 +863,11 @@ mod wrap_tests {
         assert_eq!(lines, ["2.3 4.2", "=CRN+HU1+CTL/5.2", "=CRN+HU1+CTL/5.3"]);
         assert!(super::wrapped(Vec::new(), super::LIST_WIDTH).is_empty());
     }
+
+    #[test]
+    fn a_line_may_be_exactly_as_wide_as_the_limit_and_no_wider() {
+        let targets = vec!["3.12".to_owned(), "5.24".to_owned()];
+        assert_eq!(super::wrapped(targets.clone(), 9), ["3.12 5.24"]);
+        assert_eq!(super::wrapped(targets, 8), ["3.12", "5.24"]);
+    }
 }
