@@ -63,4 +63,29 @@ click_text "Undo preset"
 wait 30
 expect "5 points"
 shot undone
+click 973 671
+wait 10
+click 1276 671
+wait 120
+shot created
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 30
+click_text "Don't save"
+wait 60
+expect "To confirm (estimated)"
+shot reopened
+key Escape
+wait 10
+click 750 29
+wait 40
+click_text "Design report"
+wait 40
+scroll 800 500 -4000
+wait 30
+expect "estimated planning value"
+shot design-report-open-points
 check_layout

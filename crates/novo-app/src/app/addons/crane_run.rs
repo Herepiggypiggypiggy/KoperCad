@@ -123,10 +123,13 @@ pub(in crate::app) fn crane_jobs(
                 .and_then(Value::as_object)
                 .map(|m| m.values().filter_map(Value::as_str).collect())
                 .unwrap_or_default();
-            kept.push((
-                "crane.std.report".into(),
-                name_estimates(&p.report, &estimates),
-            ));
+            let report = name_estimates(&p.report, &estimates);
+            // The Design report page reads its own property, which the generated texts set;
+            // the kept values are written after them.
+            if !estimates.is_empty() {
+                kept.push(("crane.design_report".into(), report.clone()));
+            }
+            kept.push(("crane.std.report".into(), report));
             CraneJob {
                 name: p.name,
                 texts: p.texts,
@@ -891,6 +894,22 @@ mod tests {
         novo_examples::build::build_spec(&mut doc, &spec).expect("the project builds");
         assert!(doc.project().pages().count() > 5);
         assert!(job.kept.iter().any(|(k, _)| k == "crane.std.report"));
+    }
+
+    #[test]
+    fn the_design_report_page_names_the_estimates() {
+        let mut p = params("single", &LAYOUT_ON);
+        p.insert(
+            ESTIMATES_KEY.into(),
+            serde_json::json!({ "motors.hoist.current_fast_a": "Hoist unit: Fast-speed current" }),
+        );
+        let job = &crane_jobs(&kit_content(), &p, &[]).unwrap()[0];
+        let (_, report) = job
+            .kept
+            .iter()
+            .find(|(k, _)| k == "crane.design_report")
+            .expect("the report page gets the named report");
+        assert!(report.contains("Hoist unit: Fast-speed current: estimated planning value"));
     }
 
     #[test]
