@@ -279,6 +279,7 @@
     "report.io",
     "report.labels",
     "report.mounting_hardware",
+    "report.plc_hardware",
     "report.plugs",
     "report.queries",
     "report.singleline",

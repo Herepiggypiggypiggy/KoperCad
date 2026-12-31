@@ -16,26 +16,30 @@ shot 01-intro-after
 check_layout
 try click_text "Next"
 wait 12
-note step 2 live-on
-expect "Switch the live view on"
-shot 02-live-on-card
-key shift+l
-wait 6
-wait 12
-shot 02-live-on-after
-check_layout
-note step 3 to-control
+note step 2 to-control
 expect "Go to the control page"
-shot 03-to-control-card
+shot 02-to-control-card
 key PageDown
 wait 10
 key PageDown
 wait 10
 key PageDown
 wait 15
-shot 03-control-page-card
-shot 03-to-control-after
+shot 02-control-page-card
+shot 02-to-control-after
 check_layout
+try click_text "Next"
+wait 12
+note step 3 live-on
+expect "Switch the live view on"
+shot 03-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 03-live-on-after
+check_layout
+try click_text "Next"
+wait 12
 note step 4 guess-first
 expect "Predict: which belt starts first"
 shot 04-guess-first-card
