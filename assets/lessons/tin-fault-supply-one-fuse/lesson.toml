@@ -11,7 +11,7 @@ explain_nl = "De zekering in de L3-pool van -F1 was doorgebrand, dus de motor li
 summary = "The pump hums instead of running. Measure across each fuse of -F1, find the one with voltage across it, repair it and prove it."
 summary_nl = "De pomp bromt in plaats van te draaien. Meet over elke zekering van -F1, zoek die waar spanning over staat, herstel en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-supply-faults", order = 71 }]
+paths = [{ id = "tin-supply-faults", order = 71 }, { id = "tin-211", order = 221 }]
 order = 112
 level = "intermediate"
 minutes = 12

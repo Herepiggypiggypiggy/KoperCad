@@ -12,7 +12,7 @@ explain_nl = "Eerst raakte de geleider bij -S1:14 L, dus de spoel werd voorbij s
 summary = "Stop does nothing. You repair what you find, and the pump still starts by itself after stop. Use the meter to find both faults and prove start and stop."
 summary_nl = "Stop doet niets. Je herstelt wat je vindt en de pomp start na stop nog steeds vanzelf. Vind met de meter beide fouten en bewijs start en stop."
 track = "fault-finding"
-paths = [{ id = "tin-earth-faults", order = 50 }]
+paths = [{ id = "tin-earth-faults", order = 50 }, { id = "tin-211", order = 111 }]
 order = 134
 level = "intermediate"
 minutes = 20

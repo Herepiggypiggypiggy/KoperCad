@@ -7,7 +7,7 @@ summary = "Set the auto connections, give a key your own command and pick the dr
 explain = "Three things are now yours: how KoperCAD connects wires for you, which key runs a command, and which drawing standard new symbols follow. The first two belong to you and follow you to every project; the standard belongs to the project."
 explain_nl = "Drie dingen zijn nu van jou: hoe KoperCAD draden voor je verbindt, welke toets een opdracht uitvoert en welke tekennorm nieuwe symbolen volgen. De eerste twee horen bij jou en volgen je naar elk project; de norm hoort bij het project."
 track = "start"
-paths = [{ id = "first-hour", order = 110 }]
+paths = [{ id = "first-hour", order = 110 }, { id = "tin-203", order = 70 }]
 order = 40
 level = "beginner"
 minutes = 7

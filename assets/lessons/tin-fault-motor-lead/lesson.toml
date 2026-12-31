@@ -11,7 +11,7 @@ explain_nl = "De geleider naar motorklem -M1:V1 was onderbroken, zoals na een lo
 summary = "The contactor is in but the motor does not run properly. Measure at the motor and at the relay, find the open conductor, repair it and prove it."
 summary_nl = "De contactor is in maar de motor draait niet goed. Meet bij de motor en bij het relais, zoek de onderbroken geleider, herstel hem en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-motor-faults", order = 62 }]
+paths = [{ id = "tin-motor-faults", order = 62 }, { id = "tin-211", order = 121 }]
 order = 141
 level = "intermediate"
 minutes = 10

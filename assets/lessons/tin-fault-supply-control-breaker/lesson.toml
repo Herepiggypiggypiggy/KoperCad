@@ -11,7 +11,7 @@ explain_nl = "De stuurautomaat -F3 liet de voeding niet door: zijn contact bleef
 summary = "Nothing happens at start. See where the live colour stops, check the control breaker with the supply off, repair it and prove the circuit works."
 summary_nl = "Bij start gebeurt niets. Kijk waar de spanningskleur stopt, controleer de stuurautomaat spanningsloos, herstel hem en bewijs dat de kring werkt."
 track = "fault-finding"
-paths = [{ id = "tin-supply-faults", order = 91 }]
+paths = [{ id = "tin-supply-faults", order = 91 }, { id = "tin-211", order = 241 }]
 order = 116
 level = "intermediate"
 minutes = 12

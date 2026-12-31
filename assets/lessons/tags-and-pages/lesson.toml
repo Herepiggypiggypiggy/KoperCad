@@ -7,7 +7,7 @@ explain = "A tag says what a device is (-K1), where it sits (+CAB) and what it b
 explain_nl = "Een tag zegt wat een apparaat is (-K1), waar het zit (+CAB) en waartoe het behoort (=A1). Orden eerst een pagina en de apparaten krijgen de juiste tags; een kopie van een pagina krijgt nieuwe tags; hernummer aan het eind en elke lijst en verwijzing volgt."
 summary = "Read a tag like =A1+CAB-K1, see how pages are filed by function and location, and let the program renumber devices without breaking a single reference."
 track = "start"
-paths = [{ id = "first-hour", order = 130 }]
+paths = [{ id = "first-hour", order = 130 }, { id = "lea-102", order = 100 }]
 order = 47
 level = "beginner"
 minutes = 7

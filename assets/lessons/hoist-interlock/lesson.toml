@@ -9,7 +9,7 @@ summary_nl = "Laat de takel uit het voorbeeld omhoog en omlaag gaan, probeer om 
 explain = "A reversing hoist has two contactors that swap two phases. An interlock keeps both from being in at once, which would short the supply, and a limit switch stops the hoist before the end of travel."
 explain_nl = "Een omkerende takel heeft twee magneetschakelaars die twee fasen verwisselen. Een vergrendeling houdt ze uit elkaar, want samen zouden ze de voeding kortsluiten, en een eindschakelaar stopt de takel voor het einde van de weg."
 track = "start"
-paths = [{ id = "plants", order = 40 }]
+paths = [{ id = "plants", order = 40 }, { id = "lea-106-live", order = 100 }]
 order = 99
 level = "beginner"
 minutes = 9

@@ -9,7 +9,7 @@ summary_nl = "Start en stop de afgaande velden van het voorbeeld motorbesturings
 explain = "In a motor control centre every motor has its own feeder with its own protection, contactor and buttons, so one can stop while the others keep running. The emergency stop is shared and drops them all."
 explain_nl = "In een motorbesturingskast heeft elke motor een eigen afgaand veld met beveiliging, magneetschakelaar en knoppen, zodat er een kan stoppen terwijl de andere doordraaien. De noodstop is gedeeld en schakelt alles af."
 track = "start"
-paths = [{ id = "plants", order = 20 }]
+paths = [{ id = "plants", order = 20 }, { id = "lea-106-live", order = 70 }]
 next = ["mcc-one-trips"]
 order = 97
 level = "beginner"

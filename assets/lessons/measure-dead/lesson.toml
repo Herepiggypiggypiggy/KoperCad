@@ -10,7 +10,7 @@ title_nl = "Toon aan dat het spanningsloos is"
 summary = "Switch the motor starter off in the live view, measure on both sides of the switch and see that one side is still live."
 summary_nl = "Schakel de motorstarter uit in het live-beeld, meet aan beide kanten van de schakelaar en zie dat één kant nog onder spanning staat."
 track = "fault-finding"
-paths = [{ id = "workshop-practice", order = 20 }]
+paths = [{ id = "workshop-practice", order = 20 }, { id = "tin-203", order = 90 }]
 order = 328
 level = "beginner"
 minutes = 9

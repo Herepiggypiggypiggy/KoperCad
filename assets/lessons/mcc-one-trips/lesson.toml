@@ -9,7 +9,7 @@ summary_nl = "Laat twee velden van de motorbesturingskast draaien, laat een moto
 explain = "Each feeder has its own motor protection breaker, and its contact sits in that feeder's control circuit. A trip stops that motor only, and it stays stopped after the reset until someone presses start."
 explain_nl = "Elk veld heeft een eigen motorbeveiligingsschakelaar, en het contact zit in de stuurstroomkring van dat veld. Een uitval stopt alleen die motor, en hij blijft na het resetten stil tot iemand op start drukt."
 track = "start"
-paths = [{ id = "plants", order = 25 }]
+paths = [{ id = "plants", order = 25 }, { id = "lea-106-live", order = 80 }]
 next = ["water-bays"]
 order = 98
 level = "beginner"

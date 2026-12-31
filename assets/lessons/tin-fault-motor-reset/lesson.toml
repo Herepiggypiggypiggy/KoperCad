@@ -11,7 +11,7 @@ explain_nl = "De motor trok veel meer dan zou moeten. Iemand resette het overstr
 summary = "A colleague says: just reset it. Try that, see what happens, then find out why it trips, repair the cause and prove the reset holds."
 summary_nl = "Een collega zegt: gewoon resetten. Probeer dat, zie wat er gebeurt, zoek dan waarom het afschakelt, herstel de oorzaak en bewijs dat de reset standhoudt."
 track = "fault-finding"
-paths = [{ id = "tin-motor-faults", order = 65 }]
+paths = [{ id = "tin-motor-faults", order = 65 }, { id = "tin-211", order = 151 }]
 order = 144
 level = "intermediate"
 minutes = 11

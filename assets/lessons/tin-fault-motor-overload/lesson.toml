@@ -11,7 +11,7 @@ explain_nl = "De motor trok ongeveer 40 % meer dan normaal, bijvoorbeeld door ee
 summary = "The overload relay trips after some minutes. Measure the current, compare it with the relay setting, watch the trip, repair the cause and prove it."
 summary_nl = "Het overstroomrelais valt na een paar minuten af. Meet de stroom, vergelijk die met de instelling van het relais, zie de afschakeling, herstel de oorzaak en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-motor-faults", order = 64 }]
+paths = [{ id = "tin-motor-faults", order = 64 }, { id = "tin-211", order = 141 }]
 order = 143
 level = "intermediate"
 minutes = 12

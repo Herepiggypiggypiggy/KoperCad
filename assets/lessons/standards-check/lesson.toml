@@ -5,7 +5,7 @@ status = "early"
 title = "Read a standards report and save it"
 summary = "Tick the standards your machine is built to, read what passes, fails and cannot be judged yet, and save the report for the customer."
 track = "outputs"
-paths = [{ id = "project-lead", order = 90 }]
+paths = [{ id = "project-lead", order = 90 }, { id = "tin-213", order = 50 }]
 order = 60
 level = "intermediate"
 minutes = 7

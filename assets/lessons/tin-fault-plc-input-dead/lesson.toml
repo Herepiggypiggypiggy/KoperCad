@@ -12,7 +12,7 @@ explain_nl = "De digitale ingangskaart -A2 was dood: het signaal kwam bij zijn k
 summary = "Sensors and wires look fine but the PLC sees nothing. Show that the signal gets to the card, and blame the card only after the wiring is ruled out."
 summary_nl = "Sensoren en draden zien er goed uit, maar de PLC ziet niets. Toon aan dat het signaal bij de kaart komt en geef de kaart pas de schuld als de bedrading is uitgesloten."
 track = "fault-finding"
-paths = [{ id = "tin-plc-faults", order = 81 }]
+paths = [{ id = "tin-plc-faults", order = 81 }, { id = "tin-211", order = 181 }]
 order = 112
 level = "intermediate"
 minutes = 10

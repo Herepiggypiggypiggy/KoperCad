@@ -12,7 +12,7 @@ explain_nl = "De digitale ingangskaart -A2 las elk kanaal als aan, wat er ook op
 summary = "The PLC reads signals while the sensors are not operated. Compare what the wire carries with what the card reads before you touch a sensor."
 summary_nl = "De PLC leest signalen terwijl de sensoren niet bediend zijn. Vergelijk wat de draad draagt met wat de kaart leest voor je een sensor aanraakt."
 track = "fault-finding"
-paths = [{ id = "tin-plc-faults", order = 91 }]
+paths = [{ id = "tin-plc-faults", order = 91 }, { id = "tin-211", order = 191 }]
 order = 113
 level = "intermediate"
 minutes = 10

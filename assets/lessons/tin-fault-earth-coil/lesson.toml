@@ -12,7 +12,7 @@ explain_nl = "De bedrading van start naar de spoel (-S1:14, -K1:14, dan via het 
 summary = "Pressing start trips the control breaker. Use the meter with the supply isolated to find which side of the start contact touches earth, repair it and prove it."
 summary_nl = "Op start drukken schakelt de stuurautomaat uit. Gebruik de meter met de voeding afgeschakeld om te vinden welke kant van het startcontact aarde raakt, herstel het en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-earth-faults", order = 10 }]
+paths = [{ id = "tin-earth-faults", order = 10 }, { id = "tin-211", order = 71 }]
 order = 130
 level = "intermediate"
 minutes = 15

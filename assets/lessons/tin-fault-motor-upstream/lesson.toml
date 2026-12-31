@@ -11,7 +11,7 @@ explain_nl = "De draad van de voedingsklem naar de ingang van zekering -F1 pool 
 summary = "The motor hums and the fault is upstream of it. Walk from the motor side to the supply with the meter, find where the phase is lost, repair it and prove it."
 summary_nl = "De motor bromt en de fout zit ervoor. Loop met de meter van de motorkant naar de voeding, zoek waar de fase verloren gaat, herstel het en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-motor-faults", order = 63 }]
+paths = [{ id = "tin-motor-faults", order = 63 }, { id = "tin-211", order = 131 }]
 order = 142
 level = "intermediate"
 minutes = 11

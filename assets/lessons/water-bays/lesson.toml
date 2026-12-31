@@ -9,7 +9,7 @@ summary_nl = "Start in elk vak van de waterzuivering een pomp, druk op de noodst
 explain = "A plant can be split into bays, each with its own emergency stop. Pressing one stops its own feeders and leaves the other bay running, and releasing it does not start anything again by itself."
 explain_nl = "Een installatie kan in vakken zijn verdeeld, elk met een eigen noodstop. Indrukken stopt de eigen velden en laat het andere vak draaien, en loslaten start niets vanzelf opnieuw."
 track = "start"
-paths = [{ id = "plants", order = 30 }]
+paths = [{ id = "plants", order = 30 }, { id = "lea-106-live", order = 90 }]
 next = ["hoist-interlock"]
 order = 98
 level = "beginner"

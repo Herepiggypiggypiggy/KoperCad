@@ -7,7 +7,7 @@ explain = "The pill counts the problems the checks find as you draw. You walked 
 explain_nl = "De knop telt de problemen die de controles vinden terwijl je tekent. Je liep ze met een toets door, herstelde een ontbrekende draad en negeerde een notitie met een reden, en haalde hem weer terug. Hierna laat de onderdelenbibliotheek zien hoe je de knop een onderdeel geeft, zodat de notitie voorgoed verdwijnt."
 summary = "Let the design checks walk you through the drawing, fix what is wrong and waive what is meant."
 track = "outputs"
-paths = [{ id = "draftsperson", order = 90 }]
+paths = [{ id = "draftsperson", order = 90 }, { id = "lea-105", order = 61 }]
 order = 10
 level = "beginner"
 minutes = 8

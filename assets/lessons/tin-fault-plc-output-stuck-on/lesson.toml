@@ -12,7 +12,7 @@ explain_nl = "De digitale uitgangskaart -A3 stuurde zijn pennen aan hoewel geen 
 summary = "Contactors pull in and lamps burn although the PLC commands nothing. Read the command badges before you look at the field."
 summary_nl = "Contactoren trekken aan en lampen branden terwijl de PLC niets aanstuurt. Lees de commandobolletjes voor je in het veld zoekt."
 track = "fault-finding"
-paths = [{ id = "tin-plc-faults", order = 111 }]
+paths = [{ id = "tin-plc-faults", order = 111 }, { id = "tin-211", order = 211 }]
 order = 115
 level = "intermediate"
 minutes = 10

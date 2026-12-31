@@ -12,7 +12,7 @@ explain_nl = "De draad van pen 14 van de stromingsschakelaar -B3 naar klem -X1:B
 summary = "Water flows, the flow switch closes, but the PLC input stays off. Find out with the continuity test where the signal is lost."
 summary_nl = "Er stroomt water, de stromingsschakelaar sluit, maar de PLC-ingang blijft uit. Zoek met de doormeter waar het signaal verdwijnt."
 track = "fault-finding"
-paths = [{ id = "tin-plc-faults", order = 71 }]
+paths = [{ id = "tin-plc-faults", order = 71 }, { id = "tin-211", order = 171 }]
 order = 111
 level = "intermediate"
 minutes = 10
