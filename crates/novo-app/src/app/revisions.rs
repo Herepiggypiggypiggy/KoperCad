@@ -5,7 +5,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use eframe::egui;
-use novo_core::{Command, Project, RevisionId};
+use novo_core::{AnyId, Command, Project, RevisionId};
 use novo_revisions::{IndexRule, RestoreScope};
 
 use super::{Level, NovoApp};
@@ -369,6 +369,7 @@ impl NovoApp {
         let what = match ask.scope {
             RestoreScope::Project => "the whole project",
             RestoreScope::Pages(_) => "this page",
+            RestoreScope::Objects(_) => "this object",
         };
         let title = format!("Restore {what} to revision {}?", ask.index);
         let modal = super::panel::modal(ctx, "restore_ask", title, [360.0, 0.0], |ui| {
@@ -415,6 +416,33 @@ impl NovoApp {
             None => self.message(
                 Level::Info,
                 "Name the revision to go back to, for example: restore A".to_owned(),
+            ),
+        }
+    }
+
+    /// Takes one change of a comparison back: `id` as it was in `revision`.
+    pub(super) fn take_back_change(&mut self, revision: RevisionId, id: AnyId) {
+        let Some(snapshot) = self.backend.revision_snapshot(revision) else {
+            self.message(Level::Info, "That revision has no kept copy");
+            return;
+        };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match novo_revisions::take_back(doc, &snapshot, id) {
+            Ok(done) if done.is_empty() => {
+                self.message(Level::Info, "It already is as it was");
+            }
+            Ok(done) => {
+                self.changed_outside_canvas(&done.changes);
+                self.job_ok("revision.take_back");
+                self.message(Level::Info, "Taken back; Ctrl+Z undoes it");
+            }
+            Err(e) => self.job_fail(
+                "revision.take_back",
+                "Not taken back",
+                Level::Warning,
+                e.to_string(),
             ),
         }
     }

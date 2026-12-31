@@ -360,7 +360,11 @@ impl Recorder {
                 let &i = index.get(&key)?;
                 signals[i].channel.edges.last().map(|e| e.1)
             },
-            |motor| currents.get(&motor).and_then(|c| c.v.last().copied()),
+            // A trace no longer fed (its motor's power was cleared) has no current now.
+            |motor| {
+                let trace = currents.get(&motor).filter(|c| c.t.last() == Some(&t))?;
+                trace.v.last().copied()
+            },
         );
         if fires {
             if trigger.stop {
@@ -463,8 +467,10 @@ pub fn to_csv(diagram: &TimingDiagram) -> String {
         }
         for a in &diagram.analog {
             // Sample and hold: the value of the last sample at or before `t`.
+            // A blank cell once the trace is no longer fed.
             let at = a.t.partition_point(|&x| x <= t + 1e-7);
-            match at.checked_sub(1) {
+            let fed = a.t.last().is_some_and(|&last| t <= last + 1e-6);
+            match at.checked_sub(1).filter(|_| fed) {
                 Some(i) => {
                     let _ = write!(out, ",{:.3}", a.v[i]);
                 }
@@ -545,4 +551,41 @@ fn natural(name: &str) -> Vec<(String, u64)> {
     }
     out.push((text, number.unwrap_or(0)));
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_current_that_is_no_longer_fed_is_not_judged() {
+        let motor = SymbolId(9);
+        let mut rec = Recorder::default();
+        let mut trace = Trace::new("M1", "A");
+        trace.push(0.0, 10.0);
+        rec.currents.insert(motor, trace);
+        rec.set_trigger(Some(Trigger {
+            condition: Condition::Current {
+                motor,
+                above: true,
+                amps: 5.0,
+            },
+            count: 1,
+            after: 0.0,
+            stop: true,
+        }));
+        rec.judge(1.0);
+        assert!(!rec.watch.held());
+    }
+
+    #[test]
+    fn the_csv_leaves_a_current_blank_after_its_last_sample() {
+        let mut diagram = TimingDiagram::new(2.0);
+        let mut trace = Trace::new("M1", "A");
+        trace.push(0.0, 4.0);
+        trace.push(1.0, 4.0);
+        diagram.analog.push(trace);
+        let csv = to_csv(&diagram);
+        assert!(csv.ends_with("1.000000,4.000\n2.000000,\n"), "{csv}");
+    }
 }

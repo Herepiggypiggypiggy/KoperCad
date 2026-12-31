@@ -1,0 +1,27 @@
+@title Signal recorder: one signal asked on and off at once cannot be armed
+@area Schematic
+# The same signal on both rows, one "on" and one "off", can never be true. Arm
+# stays grey and the view says why.
+open qa/fixtures/recorder-star-delta.kopercad
+wait 30
+key shift+l
+wait 20
+click_text "Recorder"
+wait 60
+click_text "Trigger"
+wait 10
+click_text "A combination"
+wait 10
+click_text "choose a signal" "Button" "#1"
+wait 10
+click_text "-K1 (Coils)"
+wait 10
+click_text "choose a signal"
+wait 10
+click_text "-K1 (Coils)" "Button" "#2"
+wait 10
+click_text "on" "Button" "#2"
+wait 10
+expect "A signal cannot be on and off at once."
+shot recorder-on-and-off
+check_layout

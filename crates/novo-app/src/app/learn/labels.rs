@@ -114,7 +114,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("defects.supply", "Defect supply"),
     ("defects.touches", "Defect touches"),
     ("defects.wire", "Defect wire"),
-    ("dock.cable", "Cable tool"),
+    ("dock.cable", "Draw cable tool"),
     ("dock.connect", "Connect"),
     ("dock.corners", "Corners"),
     ("dock.hint", "Hint line"),

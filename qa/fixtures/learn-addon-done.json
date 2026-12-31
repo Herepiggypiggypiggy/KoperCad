@@ -1,0 +1,71 @@
+{
+ "format": 1,
+ "lessons": {
+  "pumping-float-control": {
+   "version": 2,
+   "done": [
+    "live-on",
+    "allow",
+    "water-1",
+    "estop-page",
+    "reset-estop",
+    "start",
+    "to-control",
+    "auto",
+    "to-floats",
+    "water-3",
+    "predict",
+    "drop-1",
+    "drop-2",
+    "again",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "unskipped": true
+  },
+  "air-handling-start-order": {
+   "version": 2,
+   "done": [
+    "live-on",
+    "service",
+    "estop-page",
+    "reset-estop",
+    "start",
+    "to-release",
+    "fire",
+    "frost",
+    "on",
+    "reset",
+    "to-dampers",
+    "damper-1",
+    "damper-2",
+    "predict",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "unskipped": true
+  },
+  "filter-backwash-sequence": {
+   "version": 2,
+   "done": [
+    "live-on",
+    "allow",
+    "auto",
+    "estop-page",
+    "reset-estop",
+    "start",
+    "to-signals",
+    "on",
+    "water",
+    "service",
+    "wash",
+    "back",
+    "predict",
+    "lamp",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "unskipped": true
+  }
+ }
+}

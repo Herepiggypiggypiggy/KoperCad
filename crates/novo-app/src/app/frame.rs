@@ -498,6 +498,8 @@ impl NovoApp {
         self.issue_revision_dialog(&ctx);
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);
+        self.revision_history_window(&ctx);
+        self.backups_window(&ctx);
         self.compare_window(&ctx);
         self.aml_import_dialog(&ctx);
         self.eplan_import_dialog(&ctx);
@@ -792,7 +794,14 @@ impl NovoApp {
                 } else {
                     ""
                 };
-                format!("{name}{ro}{} - {APP_NAME}", self.standard_suffix())
+                // A copy carries the project's name, so say which file this is.
+                let copy = self
+                    .project_path
+                    .as_deref()
+                    .and_then(|p| p.file_stem()?.to_str())
+                    .filter(|s| s.contains(" (backup "))
+                    .map_or("", |_| " (backup copy)");
+                format!("{name}{copy}{ro}{} - {APP_NAME}", self.standard_suffix())
             }
             None => APP_NAME.to_owned(),
         };

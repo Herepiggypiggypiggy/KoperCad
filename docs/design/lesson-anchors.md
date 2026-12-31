@@ -119,7 +119,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `defects.supply`: {ui:defects.supply} shows **Defect supply**
 - `defects.touches`: {ui:defects.touches} shows **Defect touches**
 - `defects.wire`: {ui:defects.wire} shows **Defect wire**
-- `dock.cable`: {ui:dock.cable} shows **Cable tool**
+- `dock.cable`: {ui:dock.cable} shows **Draw cable tool**
 - `dock.connect`: {ui:dock.connect} shows **Connect**
 - `dock.corners`: {ui:dock.corners} shows **Corners**
 - `dock.hint`: {ui:dock.hint} shows **Hint line**

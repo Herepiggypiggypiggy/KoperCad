@@ -129,6 +129,10 @@ Rules of the format
 - TOML only. `[[step]]` tables run in file order. Every text field is plain, with the small markup
   in section 3.
 - `id` fields use `[a-z0-9-]`. A step id never changes after it ships (progress is keyed by it).
+- A check with a `not` in it is true before the person has done anything, so it counts only after
+  it has been false once since the step opened. Where the goal is the state itself (an output that
+  is to be off, and may be off already), add `state_goal = true`: it then ticks as the step opens
+  and the card says it was already so.
 - A step with no `expect` is a **reading step** and shows a **Next** button. `pause = true` forces
   Next even when there is an `expect` (read, then act).
 - Unknown keys are an error in CI, so a typo cannot silently disable a check.

@@ -10,6 +10,7 @@ Export
 CommandInfo { id: "file.new", label: "New project", group: "Project", keywords: ["create"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open", label: "Open project", group: "Project", keywords: ["load"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open_read_only", label: "Open read-only", group: "Project", keywords: ["view only", "look", "locked", "share"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.backups", label: "Backups", group: "Project", keywords: ["previous version", "copy", "older save", "undo save"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.recover", label: "Recover a damaged project", group: "Project", keywords: ["repair", "corrupt", "broken", "salvage", "restore", "damaged file", "cannot open", "will not open"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example", label: "Open example", group: "Project", keywords: ["sample", "motor starter", "demo", "templates", "examples"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_starter", label: "Open example: motor starter", group: "Project", keywords: ["sample", "motor starter", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
@@ -65,6 +66,7 @@ CommandInfo { id: "project.untie", label: "Selection always appears (untie from 
 CommandInfo { id: "project.generate", label: "Generate pages from a spec sheet", group: "Project", keywords: ["spec sheet", "generate project", "from excel", "from csv", "macros"], verbs: ["generate"], arguments: [], needs: Project }
 CommandInfo { id: "revision.issue", label: "Issue revision", group: "Project", keywords: ["release", "checkpoint", "new revision", "freeze"], verbs: ["issue", "revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.compare", label: "Compare revisions", group: "Project", keywords: ["diff", "what changed", "between revisions", "revision list"], verbs: ["compare"], arguments: [], needs: Project }
+CommandInfo { id: "revision.history", label: "Revision history", group: "Project", keywords: ["who changed", "when", "why", "versions", "log"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.lock_page", label: "Lock page", group: "Project", keywords: ["protect", "released sheet", "read only", "freeze edits"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.unlock_page", label: "Unlock page", group: "Project", keywords: ["unprotect", "edit released sheet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.restore_page", label: "Restore page to revision", group: "Project", keywords: ["go back", "undo to revision", "revert page", "old version"], verbs: ["restore"], arguments: [], needs: Project }
@@ -92,7 +94,7 @@ CommandInfo { id: "device.create", label: "Create custom device", group: "Draw",
 CommandInfo { id: "terminal.custom", label: "Custom terminal", group: "Draw", keywords: ["terminal", "block", "comb", "bar", "chain", "stack", "distribution", "bridge", "levels", "potential", "multi"], verbs: ["custom terminal", "terminal block", "comb terminal"], arguments: [], needs: Nothing }
 CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["wire", "chain"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route"], verbs: ["wiring mode"], arguments: ["corners", "lines"], needs: Nothing }
-CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "tool.cable", label: "Draw cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.text", label: "Add text", group: "Draw", keywords: ["note", "annotation", "comment"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
@@ -253,7 +255,7 @@ CommandInfo { id: "view.iso", label: "Isometric view (of the selection, if any)"
 CommandInfo { id: "view.front", label: "Front view (of the selection, if any)", group: "View", keywords: ["3d", "door side", "look at the door"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.top", label: "Top view (of the selection, if any)", group: "View", keywords: ["3d", "from above", "plan"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.terminals_drawer", label: "Terminals", group: "View", keywords: ["drawer", "strips", "connections"], verbs: [], arguments: [], needs: Project }
-CommandInfo { id: "view.cables_drawer", label: "Cables", group: "View", keywords: ["drawer", "cores", "connections"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.cables_drawer", label: "Cable list", group: "View", keywords: ["drawer", "cores", "connections", "cables"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywords: ["drawer", "parts", "locations"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "View", keywords: ["light mode", "dark mode", "colours", "sunlight"], verbs: [], arguments: [], needs: Nothing }
@@ -383,6 +385,7 @@ CommandInfo { id: "report.labels", label: "Labels", group: "View", keywords: ["l
 CommandInfo { id: "report.wirecut", label: "Wire production", group: "View", keywords: ["wire cut list", "machine job", "wire machine", "cut and strip"], verbs: ["wire cut report"], arguments: [], needs: Project }
 CommandInfo { id: "report.io", label: "I/O list", group: "View", keywords: ["plc", "inputs", "outputs", "addresses", "address style", "siemens", "rockwell"], verbs: ["io list", "i/o list"], arguments: [], needs: Project }
 CommandInfo { id: "report.cable_schedule", label: "Cable schedule", group: "View", keywords: ["cable list", "from to", "lengths"], verbs: ["cable schedule"], arguments: [], needs: Project }
+CommandInfo { id: "report.plc_hardware", label: "PLC hardware", group: "View", keywords: ["plc", "hardware configuration", "rack", "slots", "order numbers"], verbs: ["hardware list", "rack layout"], arguments: [], needs: Project }
 CommandInfo { id: "report.plugs", label: "Plug connection list", group: "View", keywords: ["plug list", "connectors", "plugs", "sockets", "mating"], verbs: ["plug list"], arguments: [], needs: Project }
 CommandInfo { id: "report.singleline", label: "Single-line diagram", group: "View", keywords: ["one-line diagram", "one line", "power distribution", "distribution diagram", "feeders", "voltage drop overview", "cable size and length"], verbs: ["single line"], arguments: [], needs: Project }
 CommandInfo { id: "report.queries", label: "My reports", group: "View", keywords: ["custom report", "query", "sql", "saved report", "report builder", "own report"], verbs: ["my reports"], arguments: [], needs: Project }
@@ -540,6 +543,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: F(1) }, sco
 Aliases { command: "file.new", verbs: [], words: ["nieuw project", "nieuw"] }
 Aliases { command: "file.open", verbs: [], words: ["project openen", "openen", "bestand openen", "recent", "onlangs geopend"] }
 Aliases { command: "file.open_read_only", verbs: [], words: ["alleen lezen openen", "alleen lezen", "inzien", "bekijken"] }
+Aliases { command: "file.backups", verbs: ["reservekopie"], words: ["back-ups", "eerdere versie", "veiligheidskopie"] }
 Aliases { command: "file.recover", verbs: [], words: ["beschadigd project herstellen", "herstellen", "repareren", "kapot", "beschadigd"] }
 Aliases { command: "file.example", verbs: [], words: ["voorbeeld openen", "voorbeeld"] }
 Aliases { command: "file.example_starter", verbs: [], words: ["motorstarter voorbeeld"] }
@@ -624,6 +628,7 @@ Aliases { command: "project.generate", verbs: ["genereer"], words: ["genereren",
 Aliases { command: "terminal.toggle_pe", verbs: ["pe-klem"], words: ["aardklem", "aarde"] }
 Aliases { command: "revision.issue", verbs: ["revisie"], words: ["uitgeven", "versie", "vrijgeven"] }
 Aliases { command: "revision.compare", verbs: ["vergelijk"], words: ["verschil", "revisies vergelijken"] }
+Aliases { command: "revision.history", verbs: ["historie"], words: ["revisiegeschiedenis", "wie wat wanneer"] }
 Aliases { command: "revision.lock_page", verbs: ["vergrendel"], words: ["blad vergrendelen", "beveiligen"] }
 Aliases { command: "revision.unlock_page", verbs: ["ontgrendel"], words: ["blad ontgrendelen"] }
 Aliases { command: "revision.restore_page", verbs: ["herstel"], words: ["terugzetten", "oude versie"] }
@@ -925,6 +930,7 @@ Aliases { command: "report.labels", verbs: ["labels", "etiketten"], words: ["mar
 Aliases { command: "report.wirecut", verbs: ["afkortlijst draden"], words: ["kabelmachine"] }
 Aliases { command: "report.io", verbs: ["io lijst", "i/o lijst"], words: ["ingangen", "uitgangen"] }
 Aliases { command: "report.cable_schedule", verbs: ["kabelstaat"], words: ["kabelschema"] }
+Aliases { command: "report.plc_hardware", verbs: ["plc-hardwarelijst"], words: ["rekindeling"] }
 Aliases { command: "report.plugs", verbs: ["connectorenlijst"], words: ["stekkers", "stekkerlijst"] }
 Aliases { command: "report.queries", verbs: ["mijn rapporten", "eigen rapport"], words: ["query", "eigen lijst"] }
 Aliases { command: "report.singleline", verbs: ["eenlijnschema", "enkelpolig schema"], words: ["verdeling", "stroomverdeling", "spanningsval"] }
