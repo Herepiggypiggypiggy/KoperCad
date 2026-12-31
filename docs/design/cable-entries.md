@@ -33,8 +33,8 @@ structure property, so it undoes like any edit and the file format does not move
 | `shield` | the entry is an EMC gland (360 degree shield contact) |
 | `cables` | the cable tags assigned to it (explicit assignment) |
 
-`entryplate.<name>` = `<wall> <x> <y> <w> <h> [part <order number>]`: a gland plate, a
-rectangle on a wall that carries entries. Its positions are the entries that name it.
+`entryplate.<name>` = `<wall> <x> <y> <w> <h> [cut <w>x<h>] [part <order number>] [depth <mm>]`: a gland plate, a
+rectangle on a wall that carries entries. Its positions are the entries that name it. `cut WxH` is the opening in the wall from the maker's drawing, centred under the plate; without it neither the cut-out nor the fixing holes are drilled, and the order sheet says the size is not known. `depth D` is from the back wall to the plate's near edge (`W` runs toward the door on the side walls).
 The old `entry.x_mm`, `entry.y_mm`, `entry.wall` and `entry.outside_mm` still read: with no
 `entry.<name>` present they are one entry named `main`, and they stay the place of the wires
 that have no cable.

@@ -241,7 +241,13 @@ fn section(
         );
     }
     // An entry that cannot be read is on no drawing: say so rather than leave it out.
-    for problem in unread {
+    let plate_problems = layout
+        .iter()
+        .flat_map(|l| &l.entry_problems)
+        .filter(|p| !unread.contains(p))
+        .cloned()
+        .collect::<Vec<_>>();
+    for problem in unread.into_iter().chain(plate_problems) {
         let mut cells = vec![Cell::Empty; 8];
         cells.push(Cell::Text(problem));
         s.push(cells, vec![]);

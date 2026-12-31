@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use novo_core::{Project, Structure};
 use novo_layout::entries::Size;
 use novo_layout::entry_project as ep;
-use novo_layout::entry_work::on_wall;
+use novo_layout::entry_work::{NoPlace, PLATE_PREFIX, hole_place, on_wall};
 use novo_layout::model::{keys, load};
 use novo_layout::openings::OpeningShape;
 use novo_layout::spec::{EnclosureSpec, PartKind};
@@ -184,34 +184,52 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     }
     let plates = layout.as_ref().map_or(&[][..], |l| &l.entry_plates[..]);
     for plate in plates {
-        let size = format!("{} x {} mm", mm(plate.w), mm(plate.h));
         let cut = layout.as_ref().and_then(|l| {
             on_wall(
                 l,
                 plate.side,
                 plate.x + plate.w / 2.0,
                 plate.y + plate.h / 2.0,
-                plate.depth_mm.map(|d| d + plate.h / 2.0),
+                plate.centre_depth(),
             )
         });
-        let (value, wall) = match cut {
-            Some((wall, u, v)) => (format!("{size}; {}", centre(wall, u, v)), on_the(wall)),
-            None => (size, on_the(plate.side.key())),
+        let wall = cut.map_or(on_the(plate.side.key()), |c| on_the(c.0));
+        row(
+            &format!("Gland plate {}", plate.name),
+            format!("{} x {} mm", mm(plate.w), mm(plate.h)),
+            wall,
+        );
+        // Only the maker's figure: nothing about the opening follows from the plate's size.
+        let size = plate.cut.map_or_else(
+            || "size not known, see the maker's drawing".to_owned(),
+            |(w, h)| format!("{} x {} mm", mm(w), mm(h)),
+        );
+        let value = match cut {
+            Some((surface, u, v)) => format!("{size}; {}", centre(surface, u, v)),
+            None => size,
         };
         row(&format!("Cut-out, gland plate {}", plate.name), value, wall);
-        if let Some(dia) = plate.fix_dia_mm {
+        if plate.fix_dia_mm.is_some() {
             row(
                 &format!("Fixing holes, gland plate {}", plate.name),
-                format!("{} x hole {} mm", plate.fixing_holes().len(), mm(dia)),
+                "positions not given, see the maker's drawing".into(),
                 "",
             );
         }
     }
     for ((name, size), n) in on_plates {
-        let note = if plates.iter().any(|p| p.name == name) {
-            String::new()
-        } else {
+        let outside = list.iter().any(|e| {
+            e.plate.as_ref() == Some(&name)
+                && layout
+                    .as_ref()
+                    .is_some_and(|l| matches!(hole_place(l, e), Err(NoPlace::OutsidePlate(_))))
+        });
+        let note = if !plates.iter().any(|p| p.name == name) {
             format!("gland plate {name} is not defined")
+        } else if outside {
+            format!("outside gland plate {name}")
+        } else {
+            String::new()
         };
         row(
             &format!("Holes, gland plate {name}"),
@@ -223,8 +241,24 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         row("Hole positions", "see the cable entry schedule".into(), "");
     }
     // An entry that cannot be read is a hole the supplier would not get: say so.
-    for problem in unread {
-        row("Entry not readable", problem, "");
+    for problem in &unread {
+        row("Entry not readable", problem.clone(), "");
+    }
+    // By name: the reason is shown in the Cabinet, where it can be put right.
+    for l in layout.iter() {
+        for problem in l.entry_problems.iter().filter(|p| !unread.contains(p)) {
+            let name = problem.split(':').next().unwrap_or_default();
+            let name = name.trim_start_matches(PLATE_PREFIX);
+            row("Gland plate not readable", name.to_owned(), "");
+        }
+        for problem in &l.opening_problems {
+            let name = match problem.strip_prefix("Opening '") {
+                Some(rest) => rest.split('\'').next(),
+                None => problem.split(':').next(),
+            };
+            let name = name.unwrap_or_default().to_owned();
+            row("Opening with a problem", name, "see the Cabinet");
+        }
     }
     for o in layout.iter().flat_map(|l| &l.openings) {
         let shape = match o.shape {
@@ -504,7 +538,7 @@ mod tests {
         assert_eq!(
             find("Cut-out, gland plate gp").unwrap()[1..],
             [
-                "120 x 60 mm; 290 mm from left, 150 mm from back to the centre",
+                "size not known, see the maker's drawing; 290 mm from left, 150 mm from back to the centre",
                 "on the floor"
             ]
         );
@@ -521,5 +555,30 @@ mod tests {
             rows.iter()
                 .all(|r| r[0] != "Holes, bottom" && r[0] != "Holes, left")
         );
+    }
+
+    #[test]
+    fn a_gland_plate_or_opening_that_cannot_be_read_is_named() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 500.0,
+                        height: 600.0,
+                        margin: 0.0,
+                    });
+                })?;
+                for (key, text) in [("entryplate.bad", "bottom 1"), ("opening.odd", "door")] {
+                    tx.set_property(cab, key, Some(Value::Text(text.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let find = |item: &str| rows.iter().find(|r| r[0] == item).map(|r| r[1].clone());
+        assert_eq!(find("Gland plate not readable").as_deref(), Some("bad"));
+        assert_eq!(find("Opening with a problem").as_deref(), Some("odd"));
     }
 }
