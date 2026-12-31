@@ -154,8 +154,9 @@ wait 6
 shot q1-inspector-unfolded
 # The Inspector is a sliver under the Learn card: float it, and fold Relations, so that
 # Calculation inputs is on the pane.
-click 1875 1000
+click_text "Float this panel"
 wait 8
+shot q1-floated
 click_text "RELATIONS"
 wait 6
 try click_text "Calculation inputs"
@@ -170,6 +171,8 @@ text C
 key Enter
 wait 4
 shot q1-entered
+# The typing reached the Inspector: the Calculations window now judges the breaking capacity.
+expect "10 / 10 kA"
 check_layout
 click 1544 128
 wait 6
@@ -217,7 +220,7 @@ scroll 1740 900 -250 line
 wait 4
 # The Inspector is a sliver under the Learn card: float it.
 # Calculation inputs stays open from -Q1.
-click 1875 1000
+click_text "Float this panel"
 wait 8
 shot q10-inspector
 click 1454 399
@@ -229,6 +232,8 @@ text C
 key Enter
 wait 4
 shot q10-entered
+# The typing reached the Inspector: the missing trip curve is gone from the Calculations window.
+expect_not "Missing: trip curve"
 check_layout
 click 1544 128
 wait 6
