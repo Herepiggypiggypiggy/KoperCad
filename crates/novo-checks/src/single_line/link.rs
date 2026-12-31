@@ -165,9 +165,10 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             let parsed = m_text.as_deref().and_then(Method::parse);
             let m = parsed.unwrap_or(Method::C);
             let ambient = wire_number(project, wire, AMBIENT_C);
-            let grouping = wire_number(project, wire, GROUPED_CIRCUITS)
-                .filter(|n| *n >= 1.0)
-                .or_else(|| inputs.grouping.get(id).map(|n| f64::from(*n)));
+            let stated_grouping =
+                wire_number(project, wire, GROUPED_CIRCUITS).filter(|n| *n >= 1.0);
+            let duct_grouping = inputs.grouping.get(id).copied();
+            let grouping = stated_grouping.or_else(|| duct_grouping.map(f64::from));
             let circuit = Circuit {
                 design_current: run.current.value.unwrap_or(0.0) / each,
                 device_rating: run.protector.as_ref().map_or(0.0, |p| p.1) / each,
@@ -180,7 +181,7 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
                     Loaded::Two
                 },
                 ambient_c: ambient.unwrap_or(30.0),
-                grouped_circuits: grouping.map_or(1, |n| n as u32) * pieces,
+                grouped_circuits: crate::calc_checks::bunch(stated_grouping, duct_grouping, pieces),
             };
             if let Some(z) = circuit.rating_with(inputs.tables).map(|z| z * each)
                 && iz.is_none_or(|old| z < old)

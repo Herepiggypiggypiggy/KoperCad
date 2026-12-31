@@ -557,20 +557,14 @@ pub fn size_from(
                     30.0
                 }
             };
-            let circuits = match wire_number(project, wire, GROUPED_CIRCUITS)
+            let stated = wire_number(project, wire, GROUPED_CIRCUITS)
                 .filter(|n| *n >= 1.0)
-                .map(|n| n.round() as u32)
-            {
-                Some(n) => n,
-                None => match grouping.get(&wire_id).max(grouping.get(&beside)) {
-                    Some(n) => *n,
-                    None => {
-                        assumed.push("one circuit (not grouped)");
-                        1
-                    }
-                },
+                .map(f64::round);
+            let from_ducts = grouping.get(&wire_id).max(grouping.get(&beside)).copied();
+            if stated.is_none() && from_ducts.is_none() {
+                assumed.push("one circuit (not grouped)");
             }
-            .saturating_mul(parallel);
+            let circuits = crate::calc_checks::bunch(stated, from_ducts, parallel);
             let at = |section: f64| Circuit {
                 design_current: load,
                 device_rating: design,

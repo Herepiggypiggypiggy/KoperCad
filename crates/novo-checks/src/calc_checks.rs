@@ -69,6 +69,17 @@ pub const INSULATION: &str = "insulation";
 pub const INSTALL_METHOD: &str = "install_method";
 pub const AMBIENT_C: &str = "ambient_c";
 pub const GROUPED_CIRCUITS: &str = "grouped_circuits";
+
+/// How many circuits lie together with a wire: a count typed on the wire is of circuits and each
+/// cable of a run in parallel adds one; the count read from the ducts already holds every cable of
+/// the run, so it is not multiplied again; with neither, the cables of the run are the bunch.
+pub(crate) fn bunch(stated: Option<f64>, from_ducts: Option<u32>, pieces: u32) -> u32 {
+    match (stated.filter(|n| *n >= 1.0), from_ducts) {
+        (Some(n), _) => (n as u32).saturating_mul(pieces),
+        (None, Some(n)) => n.max(pieces),
+        (None, None) => pieces,
+    }
+}
 pub const SUPPLY_MIN_SHORT_CIRCUIT_KA: &str = "supply.min_short_circuit_ka";
 pub const SUPPLY_TRANSFORMER_KVA: &str = "supply.transformer_kva";
 pub const SUPPLY_UK_PERCENT: &str = "supply.uk_percent";
@@ -1069,11 +1080,11 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 method,
                 loaded,
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
-                grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
-                    .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
-                    .filter(|n| *n >= 1.0)
-                    .map_or(1, |n| n as u32)
-                    .saturating_mul(parallel),
+                grouped_circuits: bunch(
+                    wire_number(project, wire, GROUPED_CIRCUITS),
+                    cx.grouping.get(&wire.id).copied(),
+                    parallel,
+                ),
             };
             let smallest = crate::calc::tables::TableSet::builtin().sections()[0];
             let mut suffix = "";
@@ -1232,11 +1243,11 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                     // A net with no voltage is judged as three-phase, as the sheet does.
                     loaded: wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Three),
                     ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
-                    grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
-                        .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
-                        .filter(|n| *n >= 1.0)
-                        .map_or(1, |n| n as u32)
-                        .saturating_mul(parallel),
+                    grouped_circuits: bunch(
+                        wire_number(project, wire, GROUPED_CIRCUITS),
+                        grouping.get(&wire.id).copied(),
+                        parallel,
+                    ),
                 })
                 .is_empty()
             };
@@ -2011,5 +2022,35 @@ mod motor_protector_tests {
     fn an_ordinary_breaker_still_needs_its_curve() {
         let (doc, q1) = with_symbol("iec/protection/circuit_breaker");
         assert_eq!(device_trip(doc.project(), q1), (None, false));
+    }
+}
+
+#[cfg(test)]
+mod bunch_tests {
+    use super::bunch;
+
+    #[test]
+    fn a_count_read_from_the_ducts_already_holds_the_cables_of_the_run() {
+        // Three cables alone in a duct: the duct count is 3 and stays 3, not 9.
+        assert_eq!(bunch(None, Some(3), 3), 3);
+        // Two other circuits and three cables of this run: 5 in the duct count, kept as is.
+        assert_eq!(bunch(None, Some(5), 3), 5);
+    }
+
+    #[test]
+    fn a_typed_count_is_of_circuits_and_each_cable_adds_one() {
+        // Two circuits typed on a run of three cables: 2 x 3 cables lie together.
+        assert_eq!(bunch(Some(2.0), Some(9), 3), 6);
+        assert_eq!(bunch(Some(2.0), None, 1), 2);
+        // A typed value below one is no count.
+        assert_eq!(bunch(Some(0.0), None, 3), 3);
+    }
+
+    #[test]
+    fn with_no_count_the_cables_of_the_run_are_the_bunch() {
+        assert_eq!(bunch(None, None, 3), 3);
+        assert_eq!(bunch(None, None, 1), 1);
+        // A duct count never reads lower than the cables of the run itself.
+        assert_eq!(bunch(None, Some(2), 3), 3);
     }
 }

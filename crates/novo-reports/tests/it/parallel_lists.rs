@@ -226,3 +226,49 @@ fn a_trunking_flag_that_says_no_leaves_the_wire_in_the_lists() {
     .expect("flag");
     assert_eq!(wire_pieces(&wire_cut_jobs(doc.project())), before - 1);
 }
+
+fn set_all(doc: &mut Document, section: f64, parallel: i64) {
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Sections", |tx| {
+        for id in wires {
+            tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(section))?;
+            tx.set_property(id, "parallel", Some(Value::Int(parallel)))?;
+        }
+        Ok(())
+    })
+    .expect("sections");
+}
+
+fn overfull(doc: &Document) -> bool {
+    novo_checks::check(doc.project())
+        .iter()
+        .any(|p| p.kind == novo_checks::ProblemKind::OverfullDuct)
+}
+
+#[test]
+fn the_check_for_full_ducts_counts_every_cable_of_a_run_in_parallel() {
+    // The duct is 50 x 60 mm with half of it allowed: 1500 mm2. Find the wire size whose wires fill it
+    // between a third and all of it, so that one cable of each passes and three of each do not.
+    let mut doc = cabinet();
+    let sizes = [
+        1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0, 95.0, 120.0, 150.0, 185.0, 240.0,
+        300.0,
+    ];
+    let mut chosen = None;
+    for section in sizes {
+        set_all(&mut doc, section, 1);
+        let used = duct_used_mm2(&doc);
+        if used <= 1500.0 && used * 3.0 > 1500.0 * 1.05 {
+            chosen = Some(section);
+            break;
+        }
+    }
+    let section = chosen.expect("a size fills the duct between a third and all of it");
+    set_all(&mut doc, section, 1);
+    assert!(!overfull(&doc), "one cable of each fits at {section} mm2");
+    set_all(&mut doc, section, 3);
+    assert!(
+        overfull(&doc),
+        "three cables of each do not fit at {section} mm2"
+    );
+}
