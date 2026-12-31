@@ -14,6 +14,8 @@ pub(super) mod layout;
 mod linked;
 mod sync;
 #[cfg(test)]
+mod table_tests;
+#[cfg(test)]
 mod tests;
 
 use eframe::egui;
@@ -550,7 +552,7 @@ impl NovoApp {
         for divider in dividers {
             self.divider(ui, &divider);
         }
-        self.sync_split_selection();
+        self.sync_split(ui.ctx());
         self.split.linked.turn(ui.ctx());
         focused_body
     }
