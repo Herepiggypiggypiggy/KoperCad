@@ -297,7 +297,13 @@ impl ChangedBoxes {
         }
         let at = self.boxes.len() as u32;
         self.boxes.push(b);
-        match Self::span(&b, MAX_CELLS) {
+        // A plain list is every box kept aside, where each question looks at it.
+        let span = if plain_changed_boxes() {
+            None
+        } else {
+            Self::span(&b, MAX_CELLS)
+        };
+        match span {
             Some((xs, ys)) => {
                 for x in xs.0..=xs.1 {
                     for y in ys.0..=ys.1 {
@@ -313,10 +319,7 @@ impl ChangedBoxes {
     pub fn touches(&self, area: &Aabb) -> bool {
         let hit = |&i: &u32| self.boxes[i as usize].intersects(area);
         // Cells are cheaper to walk than boxes, and a hit ends the walk.
-        let cells = (!plain_changed_boxes())
-            .then(|| Self::span(area, self.boxes.len() as i64))
-            .flatten();
-        let Some((xs, ys)) = cells else {
+        let Some((xs, ys)) = Self::span(area, self.boxes.len() as i64) else {
             return self.boxes.iter().any(|b| b.intersects(area));
         };
         self.wide.iter().any(hit)
@@ -327,9 +330,6 @@ impl ChangedBoxes {
 
     /// The cells `b` covers, or `None` where they are more than `most`.
     fn span(b: &Aabb, most: i64) -> Option<((i32, i32), (i32, i32))> {
-        if !(b.min.is_finite() && b.max.is_finite()) {
-            return None;
-        }
         let cell = |v: f32| (v / CELL).floor() as i32;
         let xs = (cell(b.min.x), cell(b.max.x));
         let ys = (cell(b.min.y), cell(b.max.y));
@@ -357,6 +357,31 @@ impl From<&[Aabb]> for ChangedBoxes {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Which boxes go into which cells decides only how fast the answers come, so the answers
+    /// cannot show it.
+    #[test]
+    fn changed_boxes_are_kept_by_the_cells_they_cover() {
+        let at = |w: f32, h: f32| Aabb::new(Vec2::ZERO, Vec2::new(w, h));
+        let cells = |b: Aabb| {
+            let mut boxes = ChangedBoxes::default();
+            boxes.push(b);
+            let mut keys: Vec<_> = boxes.cells.keys().copied().collect();
+            keys.sort_unstable();
+            (keys, boxes.wide.len())
+        };
+        assert_eq!(cells(at(20.0, 10.0)), (vec![(0, 0), (1, 0)], 0));
+        // 8 by 8 cells is the most that is entered, 9 by 8 is kept aside.
+        let (keys, wide) = cells(at(127.0, 127.0));
+        assert_eq!((keys.len(), wide), (64, 0));
+        assert_eq!(cells(at(128.0, 127.0)), (Vec::new(), 1));
+        let endless = Aabb::new(Vec2::splat(f32::NEG_INFINITY), Vec2::splat(f32::INFINITY));
+        assert_eq!(cells(endless), (Vec::new(), 1));
+        use_plain_changed_boxes(true);
+        let plain = cells(at(20.0, 10.0));
+        use_plain_changed_boxes(false);
+        assert_eq!(plain, (Vec::new(), 1));
+    }
 
     #[test]
     fn changed_boxes_answer_like_a_list_of_them() {

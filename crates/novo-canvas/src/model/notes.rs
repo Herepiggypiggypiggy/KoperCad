@@ -473,14 +473,7 @@ impl PageScene {
             bounds.extend(self.place_part_labels(None));
             // The first table of a row found its place before the tags and part texts after it
             // had theirs: beside its coil it lay on the tag of the next one.
-            // Where every note was just drawn, every note has a change next to it: no need to
-            // ask one by one.
-            let all = !crate::geom::plain_changed_boxes()
-                && self
-                    .note_slots
-                    .keys()
-                    .all(|s| touched.binary_search(s).is_ok());
-            let moved = self.refresh_notes((!all).then_some(&bounds[..]));
+            let moved = self.refresh_notes(Some(&bounds));
             // Drawing a symbol again takes its pin names off: place them again, now that the
             // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
             self.place_pin_names((!moved).then_some(&bounds));
@@ -1303,8 +1296,7 @@ impl PageScene {
         let mut ids: Vec<SymbolId> = self.pin_labels.keys().copied().collect();
         ids.sort();
         let mut touched = Vec::new();
-        // Sorting 20,000 boxes into cells is not free: only when there is a name to ask.
-        let changed = changed.filter(|_| !ids.is_empty()).map(ChangedBoxes::from);
+        let changed = changed.map(ChangedBoxes::from);
         for id in ids {
             let key = item_id(AnyId::Symbol(id));
             let Some(item) = self.scene.get(key) else {
@@ -1529,4 +1521,40 @@ fn item_bounds_near(scene: &PageScene, key: ItemId, boxes: &ChangedBoxes) -> boo
         .scene
         .item_bounds(key)
         .is_some_and(|b| boxes.touches(&b.expand(10.0)))
+}
+
+#[cfg(test)]
+mod changed_near_tests {
+    use super::*;
+
+    /// A pin name may sit a little off its symbol: a change within 10 mm counts, one further
+    /// off does not.
+    #[test]
+    fn a_change_counts_within_ten_millimetres_of_a_symbol() {
+        let mut doc = novo_core::Document::default();
+        let ((page, symbol), _) = doc
+            .transact("one", |tx| {
+                let page = tx.add_page("1")?;
+                let symbol = tx.place_symbol(
+                    page,
+                    "iec/coil",
+                    novo_core::Placement::at(novo_core::Point::new(100.0, 100.0)),
+                    Vec::new(),
+                    SymbolRole::Unassigned,
+                )?;
+                Ok((page, symbol))
+            })
+            .unwrap();
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let key = item_id(AnyId::Symbol(symbol));
+        let right = ps.scene.item_bounds(key).unwrap().max;
+        let near = |gap: f32| {
+            let mut boxes = ChangedBoxes::default();
+            let at = Vec2::new(right.x + gap, right.y);
+            boxes.push(crate::Aabb::new(at, at + Vec2::ONE));
+            item_bounds_near(&ps, key, &boxes)
+        };
+        assert!(near(9.0));
+        assert!(!near(11.0));
+    }
 }
