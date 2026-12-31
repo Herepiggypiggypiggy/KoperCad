@@ -12,4 +12,10 @@ move 1596 1037
 wait 60
 expect "Show every cable and its cores"
 shot cable-list-hover
+key Escape
+wait 5
+click_sheet 250 150 right
+wait 15
+expect "Draw cable"
+shot right-click-menu
 check_layout

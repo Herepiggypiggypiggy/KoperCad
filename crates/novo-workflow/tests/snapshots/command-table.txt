@@ -253,7 +253,7 @@ CommandInfo { id: "view.iso", label: "Isometric view (of the selection, if any)"
 CommandInfo { id: "view.front", label: "Front view (of the selection, if any)", group: "View", keywords: ["3d", "door side", "look at the door"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.top", label: "Top view (of the selection, if any)", group: "View", keywords: ["3d", "from above", "plan"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.terminals_drawer", label: "Terminals", group: "View", keywords: ["drawer", "strips", "connections"], verbs: [], arguments: [], needs: Project }
-CommandInfo { id: "view.cables_drawer", label: "Cable list", group: "View", keywords: ["drawer", "cores", "connections"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.cables_drawer", label: "Cable list", group: "View", keywords: ["drawer", "cores", "connections", "cables"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywords: ["drawer", "parts", "locations"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "View", keywords: ["light mode", "dark mode", "colours", "sunlight"], verbs: [], arguments: [], needs: Nothing }

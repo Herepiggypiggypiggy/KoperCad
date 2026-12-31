@@ -1590,8 +1590,11 @@ fn command_rows(
         .iter()
         .any(|info| info.label.to_lowercase().starts_with(&lower_query));
     for info in COMMANDS {
-        // `cable` is what people call the "Draw cable" tool: it counts as its name.
-        if info.label.strip_prefix("Draw ") == Some(lower_query.as_str()) {
+        // `cable` is what people call the "Draw cable" tool and `cables` what the "Cable list"
+        // was called: both count as the command's name.
+        if info.label.strip_prefix("Draw ") == Some(lower_query.as_str())
+            || (info.id == "view.cables_drawer" && lower_query == "cables")
+        {
             rows.push(command_row(info, sources, "", EXACT + 200));
             continue;
         }

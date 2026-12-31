@@ -553,7 +553,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "view.cables_drawer",
         "Cable list",
         "View",
-        &["drawer", "cores", "connections"],
+        &["drawer", "cores", "connections", "cables"],
         Needs::Project,
     ),
     cmd(
