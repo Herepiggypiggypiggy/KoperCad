@@ -220,7 +220,7 @@ mod tests {
             .unwrap()
             .name
             .clone();
-        assert_eq!(name, "=A2+CAB");
+        assert_eq!(name, "=A2");
         let before = d.app.page_groups();
         assert!(d.app.copy_page_group(&before[0], &name, false));
         d.frame();

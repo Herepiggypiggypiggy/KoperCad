@@ -150,12 +150,18 @@ mod tests {
         d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         let project = d.app.backend.document().unwrap().project();
-        let motor = project
+        // The wires above the overload relay: the motor's own wires are cores of a cable.
+        let relay = project
             .symbols()
-            .find(|s| s.symbol.0.contains("/motors/"))
+            .find(|s| s.symbol.0.ends_with("/overload_relay"))
             .unwrap();
-        let wires: Vec<novo_core::AnyId> = (0..2)
-            .flat_map(|p| project.wires_at(novo_core::Endpoint::pin(motor.id, p)))
+        let y = |p: u16| relay.pin_position(p).unwrap().y;
+        let pins = 0..relay.pins.len() as u16;
+        let top = pins.clone().map(y).fold(f64::MAX, f64::min);
+        let wires: Vec<novo_core::AnyId> = pins
+            .filter(|&p| y(p) == top)
+            .take(2)
+            .flat_map(|p| project.wires_at(novo_core::Endpoint::pin(relay.id, p)))
             .map(Into::into)
             .collect();
         assert_eq!(wires.len(), 2);
