@@ -565,7 +565,8 @@ pub fn suggestions_for_device_loaded<'c>(
         _ => device.tag.letter_code(),
     };
     let rate = |part: &'c CatalogPart| Suggestion {
-        fit: fit(part, &need, device),
+        // Against the motor current too, so that a search still marks a part that is too small.
+        fit: fit(part, &need, sized.as_ref().unwrap_or(device)),
         part,
     };
     let searching = !query.trim().is_empty();
@@ -592,8 +593,16 @@ pub fn suggestions_for_device_loaded<'c>(
         if let Some(sized) = &sized {
             let right_kind = |h: &Suggestion<'_>| h.fit.reasons.iter().any(|r| r == "kind: right");
             let kinds_differ = hits.iter().any(right_kind);
+            // A part that does not say what it is (an own import) is not of another kind: it
+            // stays, ranked by its lower match.
+            let unsaid = |h: &Suggestion<'_>| {
+                h.fit
+                    .reasons
+                    .iter()
+                    .any(|r| r == "kind: the part does not say what it is")
+            };
             hits.retain(|h| {
-                (!kinds_differ || right_kind(h))
+                (!kinds_differ || right_kind(h) || unsaid(h))
                     && !matches!(
                         crate::rating::sizing(h.part, sized, need.role),
                         Sizing::TooSmall(_)
