@@ -321,7 +321,7 @@ demo = [
   { say = "A dot appears where the two wires meet.", say_nl = "Er verschijnt een punt waar de twee draden samenkomen." },
 ]
 point = { at = { page = "Control circuit", x = 80, y = 96 } }
-note = [ { at = { device = "-K1", pin = "13" }, text = "Start here" }, { at = { page = "Control circuit", x = 80, y = 96 }, text = "Let go here" } ]
+note = [ { at = { device = "-K1", pin = "13" }, text = "Start here", text_nl = "Begin hier" }, { at = { page = "Control circuit", x = 80, y = 96 }, text = "Let go here", text_nl = "Laat hier los" } ]
 expect = { wire = { from = "-K1:13", to = "-S2:13" } }
 solve = [ { tee = { from = "-K1:13", onto = "-S2:13", at = [80, 96] } } ]
 
@@ -348,7 +348,7 @@ demo = [
   { say = "Another dot appears. The contact now bypasses the start button.", say_nl = "Er verschijnt nog een punt. Het contact overbrugt nu de startknop." },
 ]
 point = { at = { page = "Control circuit", x = 80, y = 128 } }
-note = [ { at = { device = "-K1", pin = "14" }, text = "Start here" }, { at = { page = "Control circuit", x = 80, y = 128 }, text = "Let go here" } ]
+note = [ { at = { device = "-K1", pin = "14" }, text = "Start here", text_nl = "Begin hier" }, { at = { page = "Control circuit", x = 80, y = 128 }, text = "Let go here", text_nl = "Laat hier los" } ]
 expect = { wire = { from = "-K1:14", to = "-K1:A1" } }
 solve = [ { tee = { from = "-K1:14", onto = "-K1:A1", at = [80, 128] } } ]
 
