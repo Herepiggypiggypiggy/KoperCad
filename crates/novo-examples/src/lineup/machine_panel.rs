@@ -588,7 +588,7 @@ values (estimate), not a verified design.{}",
         s.device_with(
             k,
             "Light curtain safety relay".into(),
-            Part::Catalog(("Pilz", "777313")),
+            Part::Article("RELAY-OSSD-24V".into()),
             &[("sim.cog", "safety-relay-ossd.cog.toml")],
         );
         s.device(
@@ -851,6 +851,12 @@ fn articles(s: &mut Draft, incomer: &Incomer, supply_ka: f64) {
             "Guard door safety switch, 2 NC positively opened (planning article)",
             (40.0, 120.0, 45.0),
             0.0,
+        ),
+        (
+            "RELAY-OSSD-24V",
+            "Safety relay for two OSSD inputs, 24 V DC, monitored start (planning article)",
+            (22.5, 100.0, 120.0),
+            2.0,
         ),
         (
             "LIGHT-CURTAIN-HEAD",

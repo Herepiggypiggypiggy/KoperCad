@@ -143,7 +143,8 @@ mod live {
     }
 
     /// Two contactors in series: one welded still leaves the other to cut the supply, and its
-    /// open mirror contact keeps every relay from being reset.
+    /// open mirror contact keeps the relay that was tripped from being reset. Each device alone,
+    /// so that every relay's own reset loop is what refuses.
     #[test]
     fn a_welded_supply_contactor_is_stopped_by_the_other_and_refuses_the_next_reset() {
         for welded in K {
@@ -152,31 +153,33 @@ mod live {
             let mut doc = Document::default();
             novo_examples::build::build_spec(&mut doc, &p.build_spec().unwrap()).unwrap();
             let other = K.into_iter().find(|k| *k != welded).unwrap();
-            let mut s = Script(0.0, Vec::new());
-            for reset in ["=M+CAB-S51", "=M+CAB-S62", "=M+CAB-S61"] {
-                s.press(reset);
-            }
-            s.contactors(true, "running");
-            s.push(
-                Action::Inject {
-                    with: Defect::ContactWelded {
-                        device: welded.into(),
-                        pin: None,
-                        mirror: true,
+            for (device, reset) in DEVICES {
+                let mut s = Script(0.0, Vec::new());
+                for reset in ["=M+CAB-S51", "=M+CAB-S62", "=M+CAB-S61"] {
+                    s.press(reset);
+                }
+                s.contactors(true, "running");
+                s.push(
+                    Action::Inject {
+                        with: Defect::ContactWelded {
+                            device: welded.into(),
+                            pin: None,
+                            mirror: true,
+                        },
                     },
-                },
-                "weld",
-            );
-            s.hold("=M+FLD-S41", true);
-            let off = Check::Coil {
-                device: other.into(),
-                on: false,
-            };
-            s.push(Action::Expect { check: off.clone() }, "the other one drops");
-            s.hold("=M+FLD-S41", false);
-            s.press("=M+CAB-S51");
-            s.push(Action::Expect { check: off }, "the reset is refused");
-            assert_eq!(failures(&doc, s.1), "", "{welded} welded");
+                    "weld",
+                );
+                s.hold(device, true);
+                let off = Check::Coil {
+                    device: other.into(),
+                    on: false,
+                };
+                s.push(Action::Expect { check: off.clone() }, "the other one drops");
+                s.hold(device, false);
+                s.press(reset);
+                s.push(Action::Expect { check: off }, "the reset is refused");
+                assert_eq!(failures(&doc, s.1), "", "{welded} welded, {device}");
+            }
         }
     }
 

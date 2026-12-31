@@ -71,6 +71,9 @@ text Light curtain
 wait 10
 click 110 263
 wait 20
+# Shift+P hides the proposals, so that their bubble covers nothing.
+key shift+p
+wait 6
 shot panel-curtain
 click_text Pages
 wait 10
