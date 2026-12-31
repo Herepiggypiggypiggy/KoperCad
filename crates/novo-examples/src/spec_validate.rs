@@ -79,6 +79,17 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
     if pots.len() != spec.example.potentials.len() {
         add("example.toml", "two potentials have the same name".into());
     }
+    for (name, earlier) in &spec.example.continues {
+        // A converter's output ("-T1:L+") gets its potential only when the drawing is built.
+        for wanted in [name, earlier] {
+            if !pots.contains(wanted.as_str()) && !wanted.contains(':') {
+                add(
+                    "example.toml",
+                    format!("[continues] names no potential: {wanted}"),
+                );
+            }
+        }
+    }
     let strips: BTreeSet<&str> = spec.example.strips.iter().map(|s| s.tag.as_str()).collect();
     if strips.len() != spec.example.strips.len() {
         add("example.toml", "two strips have the same tag".into());

@@ -614,9 +614,9 @@ pub fn export(project: &Project, id: &str) -> Exported {
         potentials,
         continues: project
             .potentials()
-            .filter_map(|p| match p.properties.get(novo_sim::CONTINUES_KEY) {
-                Some(novo_core::Value::Text(earlier)) => Some((p.name.clone(), earlier.clone())),
-                _ => None,
+            .filter_map(|p| {
+                let earlier = project.potential(novo_sim::stated_continues(p)?)?;
+                Some((p.name.clone(), earlier.name.clone()))
             })
             .collect(),
         pages,

@@ -64,7 +64,7 @@ pub use loads::{is_load, loads_on};
 
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
-use novo_core::{Endpoint, NetId, Netlist, PotentialId, Project, SymbolId};
+use novo_core::{Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId};
 
 /// Which switched poles are closed: `(symbol, group index into
 /// `SymbolInstance::pass_through`)`. Everything not listed is open, so the
@@ -195,75 +195,138 @@ pub(crate) struct Wiring {
     continues: Continues,
 }
 
-/// Potential property: the one name that this potential is a further name of (`MB1` behind the
-/// main contactor continues `MA1`). Only what the project states is read as one conductor; a
-/// supply's name alone says nothing, so without it two names meeting are a short circuit.
+/// Potential property: the potential that this one is a further name of (`MB1` behind the main
+/// contactor continues `MA1`), as that potential's id. Only what the project states is read as
+/// one conductor; a supply's name alone says nothing, so without it two names meeting are a
+/// short circuit.
 pub const CONTINUES_KEY: &str = "continues";
 
-/// For each name that states one, the names it continues: that one, and what that continues.
-type Continues = BTreeMap<PotentialId, Vec<PotentialId>>;
+/// For each name that states one, the potential it is a further name of, followed to the first.
+type Continues = BTreeMap<PotentialId, PotentialId>;
+
+/// The potential that `potential` states it continues, whether or not the statement holds.
+pub fn stated_continues(potential: &novo_core::Potential) -> Option<PotentialId> {
+    match potential.properties.get(CONTINUES_KEY) {
+        Some(novo_core::Value::Int(raw)) => u64::try_from(*raw).ok().map(PotentialId),
+        _ => None,
+    }
+}
+
+/// Whether two names of these kinds can be one conductor. A signal name says nothing about the
+/// kind; otherwise a phase is never a neutral or an earth, and plus is never minus.
+#[must_use]
+pub fn kinds_can_be_one(a: PotentialKind, b: PotentialKind) -> bool {
+    a == b || a == PotentialKind::Signal || b == PotentialKind::Signal
+}
+
+/// Why `potential` can't be stated to be a further name of `earlier`, in words for the user;
+/// what [`settle`] would drop without a sign is refused here.
+///
+/// # Errors
+/// The reason, when the statement would say nothing.
+pub fn can_continue(
+    project: &Project,
+    potential: PotentialId,
+    earlier: PotentialId,
+) -> Result<(), String> {
+    let (Some(own), Some(first)) = (project.potential(potential), project.potential(earlier))
+    else {
+        return Err("that potential is no longer in the project".to_owned());
+    };
+    if !kinds_can_be_one(own.kind, first.kind) {
+        return Err(format!(
+            "{} and {} can't be one conductor: they are different kinds of potential",
+            own.name, first.name
+        ));
+    }
+    let netlist = project.netlist();
+    if converter_names(project, &netlist).contains(&potential) {
+        return Err(format!(
+            "{} is the output of a converter or transformer: a source of its own",
+            own.name
+        ));
+    }
+    let mut at = earlier;
+    let mut passed = BTreeSet::new();
+    while passed.insert(at) {
+        if at == potential {
+            return Err(format!(
+                "{} already counts as {}: names can't continue each other",
+                first.name, own.name
+            ));
+        }
+        let Some(next) = project.potential(at).and_then(stated_continues) else {
+            break;
+        };
+        at = next;
+    }
+    Ok(())
+}
+
+/// The names on the outputs of converters and transformers.
+fn converter_names(project: &Project, netlist: &Netlist) -> BTreeSet<PotentialId> {
+    converters(project, netlist)
+        .iter()
+        .flat_map(|c| &c.outputs)
+        .flat_map(|&n| netlist.nets()[n].defined.iter().copied())
+        .collect()
+}
 
 /// Reads [`CONTINUES_KEY`]. A name on a converter's output is a source of its own and continues
-/// nothing, whatever is stated; names that go round in a circle state nothing either.
-fn continues(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Continues {
-    let sources: BTreeSet<PotentialId> = gates
-        .iter()
-        .flat_map(|g| &g.outputs)
-        .flat_map(|&n| netlist.nets()[n].defined.iter().copied())
-        .collect();
-    let by_name: BTreeMap<&str, PotentialId> = project
-        .potentials()
-        .map(|p| (p.name.as_str(), p.id))
-        .collect();
+/// nothing, a statement between kinds that can't be one conductor says nothing, and neither do
+/// names that go round in a circle.
+fn continues(project: &Project, netlist: &Netlist) -> Continues {
+    let sources = converter_names(project, netlist);
     let stated: BTreeMap<PotentialId, PotentialId> = project
         .potentials()
         .filter(|p| !sources.contains(&p.id))
-        .filter_map(|p| match p.properties.get(CONTINUES_KEY) {
-            Some(novo_core::Value::Text(name)) => Some((p.id, *by_name.get(name.trim())?)),
-            _ => None,
+        .filter_map(|p| {
+            let earlier = project.potential(stated_continues(p)?)?;
+            kinds_can_be_one(p.kind, earlier.kind).then_some((p.id, earlier.id))
         })
         .collect();
     stated
         .keys()
         .filter_map(|&name| {
-            let mut earlier = Vec::new();
+            let mut passed = vec![name];
             let mut at = name;
             while let Some(&next) = stated.get(&at) {
-                if next == name || earlier.contains(&next) {
+                if passed.contains(&next) {
                     return None;
                 }
-                earlier.push(next);
+                passed.push(next);
                 at = next;
             }
-            Some((name, earlier))
+            // The whole chain must be able to be one conductor, not only its links.
+            let kinds: Vec<PotentialKind> = passed
+                .iter()
+                .filter_map(|&p| project.potential(p).map(|p| p.kind))
+                .collect();
+            kinds
+                .iter()
+                .all(|&a| kinds.iter().all(|&b| kinds_can_be_one(a, b)))
+                .then_some((name, at))
         })
         .collect()
 }
 
-/// Takes out of the names met on a net those that only name another of them again. Two further
-/// names of one conductor are that conductor too, also where its first name is not met.
+/// Calls every name met by the first name of its conductor, so that all that reads the result
+/// (motors, coils, lamps, the meter) sees one conductor as one.
 fn one_conductor(met: &mut Vec<PotentialId>, continues: &Continues) {
-    if met.len() < 2 {
-        return;
+    for p in met.iter_mut() {
+        if let Some(&first) = continues.get(p) {
+            *p = first;
+        }
     }
-    let here: BTreeSet<PotentialId> = met.iter().copied().collect();
-    met.retain(|p| {
-        continues
-            .get(p)
-            .is_none_or(|earlier| earlier.iter().all(|e| !here.contains(e)))
-    });
-    let mut seen = BTreeSet::new();
-    met.retain(|p| {
-        let first = continues.get(p).and_then(|e| e.last()).unwrap_or(p);
-        seen.insert(*first)
-    });
+    met.sort();
+    met.dedup();
 }
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
         let gates = converter_gates(project, netlist);
         let outlets = outlet::find(project, netlist, &gates);
-        let continues = continues(project, netlist, &gates);
+        let continues = continues(project, netlist);
         Self {
             gates,
             outlets,
@@ -434,6 +497,33 @@ fn run_command_nets(
 /// The converters and transformers with a wired input. A device whose input pins are not wired
 /// to anything stays a plain source (an example may draw only the output side of a supply).
 fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
+    converters(project, netlist)
+        .into_iter()
+        .filter(|c| !c.inputs.is_empty())
+        .map(|c| Gate {
+            command: if c.drive {
+                run_command_nets(project, netlist, c.symbol)
+            } else {
+                Vec::new()
+            },
+            drive: c.drive,
+            symbol: c.symbol,
+            inputs: c.inputs,
+            outputs: c.outputs,
+        })
+        .collect()
+}
+
+/// A device that makes a supply of its own on its output nets.
+struct Converter {
+    symbol: SymbolId,
+    drive: bool,
+    inputs: Vec<usize>,
+    outputs: Vec<usize>,
+}
+
+/// Every converter and transformer drawn, fed or not.
+fn converters(project: &Project, netlist: &Netlist) -> Vec<Converter> {
     use novo_symbols::{Library, Pack};
     let mut out = Vec::new();
     for symbol in project.symbols() {
@@ -479,20 +569,12 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
                 })
             })
             .collect();
-        if !inputs.is_empty() {
-            let drive = def.function.as_str() == "converter.vfd";
-            out.push(Gate {
-                command: if drive {
-                    run_command_nets(project, netlist, symbol.id)
-                } else {
-                    Vec::new()
-                },
-                drive,
-                symbol: symbol.id,
-                inputs,
-                outputs,
-            });
-        }
+        out.push(Converter {
+            symbol: symbol.id,
+            drive: def.function.as_str() == "converter.vfd",
+            inputs,
+            outputs,
+        });
     }
     out
 }
@@ -714,8 +796,6 @@ fn solve_pass(
     let nets = found
         .into_iter()
         .map(|mut p| {
-            p.sort();
-            p.dedup();
             one_conductor(&mut p, continues);
             match p.len() {
                 0 => Live::Dead,

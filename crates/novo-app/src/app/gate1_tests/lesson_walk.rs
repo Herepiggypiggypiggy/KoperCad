@@ -143,13 +143,42 @@ fn a_feed_states_in_the_inspector_which_conductor_it_is_a_second_name_of() {
             .unwrap()
             .properties
             .get(novo_sim::CONTINUES_KEY)
-            .cloned()
+            .map(|v| {
+                let novo_core::Value::Int(raw) = v else {
+                    panic!("an id: {v:?}");
+                };
+                let id = novo_core::PotentialId(u64::try_from(*raw).unwrap());
+                project.potential(id).unwrap().name.clone()
+            })
     };
     enter(&mut d, "MA1");
-    assert_eq!(stated(&d), Some(novo_core::Value::Text("MA1".into())));
+    assert_eq!(stated(&d), Some("MA1".to_owned()));
     // A name that no potential has is refused and leaves what was stated.
     enter(&mut d, "MA9");
-    assert_eq!(stated(&d), Some(novo_core::Value::Text("MA1".into())));
+    assert_eq!(stated(&d), Some("MA1".to_owned()));
+    // Renaming the second name itself makes a new potential: it keeps the statement.
+    enter(&mut d, "MA1");
+    let name_field = egui::Id::new("feed_potential");
+    d.ctx.memory_mut(|m| m.request_focus(name_field));
+    d.frame();
+    let all = egui::Modifiers::COMMAND;
+    d.frame_held(
+        all,
+        vec![egui::Event::Key {
+            key: egui::Key::A,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: all,
+        }],
+    );
+    d.frame_held(
+        egui::Modifiers::NONE,
+        vec![egui::Event::Text("MB1a".to_owned())],
+    );
+    d.key(egui::Key::Enter, egui::Modifiers::NONE);
+    d.frame();
+    assert_eq!(stated(&d), Some("MA1".to_owned()));
     enter(&mut d, "");
     assert_eq!(stated(&d), None);
 }

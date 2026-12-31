@@ -184,6 +184,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 fill_sections(tx, mm2)?;
             }
             chosen = Some(finish_derived(tx, spec));
+            state_continues(tx, spec)?;
             Ok(())
         })
         .map_err(BuildError::Model)?;
@@ -202,6 +203,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
 pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     draw(tx, spec, true)?;
     settle(tx)?;
+    state_continues(tx, spec)?;
     if let Some(mm2) = spec.example.default_mm2 {
         fill_sections(tx, mm2)?;
     }
@@ -356,16 +358,6 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                 None => tx.add_potential(p.name.as_str(), kind(p.kind))?,
             },
         );
-    }
-    for (name, earlier) in &ex.continues {
-        if let Some(&id) = pots.get(name.as_str()) {
-            tx.update::<novo_core::Potential>(id, |p| {
-                p.properties.insert(
-                    novo_sim::CONTINUES_KEY.to_owned(),
-                    novo_core::Value::Text(earlier.clone()),
-                );
-            })?;
-        }
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
@@ -1750,6 +1742,29 @@ pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<(
 /// What the app's finishing step does before the cabinet, without filing the pages through the
 /// outline (every spec page names its structure): declares the sources, numbers the wires and gives
 /// the parts their catalog data.
+/// Puts the spec's `[continues]` table on the potentials, by id: after the sources are
+/// declared, because a converter's output name exists only from then on.
+fn state_continues(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ids: BTreeMap<String, PotentialId> = tx
+        .project()
+        .potentials()
+        .map(|p| (p.name.clone(), p.id))
+        .collect();
+    for (name, earlier) in &spec.example.continues {
+        if let (Some(&id), Some(&earlier)) = (ids.get(name), ids.get(earlier))
+            && let Ok(earlier) = i64::try_from(earlier.raw())
+        {
+            tx.update::<novo_core::Potential>(id, |p| {
+                p.properties.insert(
+                    novo_sim::CONTINUES_KEY.to_owned(),
+                    novo_core::Value::Int(earlier),
+                );
+            })?;
+        }
+    }
+    Ok(())
+}
+
 fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     let catalog = novo_editor::Catalog::builtin();
     novo_editor::sources::declare_all(tx, &catalog)?;

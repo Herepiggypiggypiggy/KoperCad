@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 
 use novo_core::{
     AnyId, NetId, PotentialId, PotentialSource, Project, Result, SymbolInstance, SymbolRole,
-    Terminal, Tx, Wire,
+    Terminal, Tx, Value, Wire,
 };
 
 use crate::geometry::Target;
@@ -186,6 +186,60 @@ fn carried_side(project: &Project, potential: PotentialId) -> ClashSide {
     }
 }
 
+/// The potential property with which the simulation reads two names as one conductor
+/// (`novo_sim::CONTINUES_KEY`): the id of the potential it is a further name of.
+const CONTINUES_KEY: &str = "continues";
+
+fn id_value(id: PotentialId) -> Value {
+    Value::Int(i64::try_from(id.raw()).unwrap_or(-1))
+}
+
+/// Everything that stated it is a further name of `from` states that of `into`.
+fn retarget_continues(tx: &mut Tx<'_>, from: PotentialId, into: PotentialId) -> Result<()> {
+    let gone = id_value(from);
+    let further: Vec<_> = tx
+        .project()
+        .potentials()
+        .filter(|p| p.properties.get(CONTINUES_KEY) == Some(&gone))
+        .map(|p| p.id)
+        .collect();
+    for id in further {
+        tx.update::<novo_core::Potential>(id, |p| {
+            if p.id == into {
+                p.properties.remove(CONTINUES_KEY);
+            } else {
+                p.properties
+                    .insert(CONTINUES_KEY.to_owned(), id_value(into));
+            }
+        })?;
+    }
+    Ok(())
+}
+
+/// A feed was renamed and `new` was made for the name: it states what `old` stated, and once
+/// nothing names `old` any more, what continued `old` continues `new`.
+pub(crate) fn carry_continues(tx: &mut Tx<'_>, old: PotentialId, new: PotentialId) -> Result<()> {
+    let project = tx.project();
+    let stated = project
+        .potential(old)
+        .and_then(|p| p.properties.get(CONTINUES_KEY).cloned());
+    let still_named = project.wires().any(|w| w.potential == Some(old))
+        || project.terminals().any(|t| t.feed == Some(old))
+        || project.symbols().any(|s| {
+            matches!(s.role, SymbolRole::PotentialFeed { potential } if potential == old)
+                || s.feeds.iter().any(|f| f.potential == old)
+        });
+    if let Some(stated) = stated {
+        tx.update::<novo_core::Potential>(new, |p| {
+            p.properties.insert(CONTINUES_KEY.to_owned(), stated);
+        })?;
+    }
+    if !still_named {
+        retarget_continues(tx, old, new)?;
+    }
+    Ok(())
+}
+
 /// Merges potential `from` into `into`: every feed, label, supply terminal,
 /// feed symbol and potential system that named `from` names `into`, and
 /// `from` is removed. One undo step when called inside one transaction.
@@ -212,6 +266,8 @@ pub fn merge_potential(tx: &mut Tx<'_>, from: PotentialId, into: PotentialId) ->
         })
         .map(|s| s.id)
         .collect();
+    retarget_continues(tx, from, into)?;
+    let project = tx.project();
     let systems: Vec<_> = project
         .potential_systems()
         .filter(|s| s.members.contains(&from))

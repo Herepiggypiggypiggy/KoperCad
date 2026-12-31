@@ -207,3 +207,42 @@ fn the_default_crane_is_ready_after_its_two_buttons() {
     );
     assert!(shorted(&project, &plant.netlist, &settled).is_empty());
 }
+
+/// The crane's rails state which conductor they are by id, so no new name may bring the short
+/// back: not a retagged control transformer, and not a renamed rail.
+#[test]
+fn the_default_crane_stays_clean_under_new_names() {
+    let mut doc = Document::new(default_crane());
+    let catalog = novo_editor::Catalog::builtin();
+    let transformer = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-T02b"))
+        .map(|d| (d.id, d.tag.clone()))
+        .expect("the control transformer");
+    // As Find and replace does it: the potential gets the new name where it stands.
+    let rail = doc
+        .project()
+        .potentials()
+        .find(|p| p.name == "MA1")
+        .map(|p| p.id)
+        .expect("MA1");
+    doc.transact("Rename", |tx| {
+        let (id, mut tag) = transformer;
+        tag.product = vec!["T9".to_owned()];
+        tx.set_tag(id, tag)?;
+        novo_editor::sources::refresh(tx, &catalog)?;
+        tx.update::<novo_core::Potential>(rail, |p| p.name = "L1".to_owned())
+    })
+    .unwrap();
+    let names: Vec<&str> = doc
+        .project()
+        .potentials()
+        .map(|p| p.name.as_str())
+        .collect();
+    assert!(
+        names.iter().any(|n| n.contains("-T9:")),
+        "the output was renamed: {names:?}"
+    );
+    assert_eq!(power_up(doc.project()), None);
+}

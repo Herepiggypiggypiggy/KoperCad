@@ -5,15 +5,29 @@
 use eframe::egui;
 use novo_canvas::model::item_id;
 use novo_canvas::{Mark, MarkKind};
-use novo_core::{AnyId, PageId, Potential, PotentialId, SymbolId, SymbolRole, Value};
+use novo_core::{AnyId, PageId, Potential, PotentialId, Project, SymbolId, SymbolRole, Value};
 
 use super::{Level, NovoApp};
 
-/// What the project states `potential` to be a further name of; empty when nothing.
-fn stated_earlier(potential: &Potential) -> String {
-    match potential.properties.get(novo_sim::CONTINUES_KEY) {
-        Some(Value::Text(name)) => name.clone(),
-        _ => String::new(),
+/// The id to state for the name typed in "Same conductor as"; `None` for an emptied field.
+fn target_of(
+    project: &Project,
+    potential: PotentialId,
+    earlier: &str,
+) -> Result<Option<i64>, String> {
+    if earlier.is_empty() {
+        return Ok(None);
+    }
+    let mut named = project
+        .potentials()
+        .filter(|p| p.id != potential && p.name == earlier);
+    match (named.next(), named.next()) {
+        (Some(target), None) => {
+            novo_sim::can_continue(project, potential, target.id)?;
+            Ok(i64::try_from(target.id.raw()).ok())
+        }
+        (Some(_), Some(_)) => Err(format!("more than one potential is called {earlier}")),
+        _ => Err(format!("there is no other potential called {earlier}")),
     }
 }
 
@@ -43,7 +57,14 @@ impl NovoApp {
             .filter(|(of, _)| typing && *of == symbol)
             .map_or_else(|| potential.name.clone(), |(_, text)| text);
         let mut commit = false;
-        let stated = stated_earlier(&potential);
+        let stated = self
+            .backend
+            .document()
+            .and_then(|doc| {
+                let earlier = novo_sim::stated_continues(&potential)?;
+                Some(doc.project().potential(earlier)?.name.clone())
+            })
+            .unwrap_or_default();
         let same_id = egui::Id::new("feed_same_conductor");
         let typing_same = crate::app::inspector::still_typing(ctx, same_id);
         let mut same = ctx
@@ -91,7 +112,8 @@ impl NovoApp {
             });
             ui.weak(
                 "Only for a second name of one wire, such as a rail behind a contactor or a \
-                 breaker. Other names that meet are a short circuit in the simulation.",
+                 breaker, not for a motor wire that swaps phases. Other names that meet are a \
+                 short circuit in the simulation.",
             );
         });
         ctx.data_mut(|d| d.insert_temp(id, (symbol, name.clone())));
@@ -129,26 +151,22 @@ impl NovoApp {
         let Some(doc) = self.backend.document() else {
             return;
         };
-        let project = doc.project();
-        if !earlier.is_empty()
-            && !project
-                .potentials()
-                .any(|p| p.id != potential && p.name == earlier)
-        {
-            self.refuse(
-                Level::Error,
-                format!("Same conductor: there is no other potential called {earlier}"),
-            );
-            return;
+        match target_of(doc.project(), potential, &earlier) {
+            Ok(target) => self.write_same_conductor(potential, target),
+            Err(why) => self.refuse(Level::Error, format!("Same conductor: {why}")),
         }
+    }
+
+    fn write_same_conductor(&mut self, potential: PotentialId, target: Option<i64>) {
         let done = self.backend.document_mut().map(|doc| {
             doc.transact("Same conductor", |tx| {
-                tx.update::<Potential>(potential, |p| {
-                    if earlier.is_empty() {
+                tx.update::<Potential>(potential, |p| match target {
+                    None => {
                         p.properties.remove(novo_sim::CONTINUES_KEY);
-                    } else {
+                    }
+                    Some(id) => {
                         p.properties
-                            .insert(novo_sim::CONTINUES_KEY.to_owned(), Value::Text(earlier));
+                            .insert(novo_sim::CONTINUES_KEY.to_owned(), Value::Int(id));
                     }
                 })
             })

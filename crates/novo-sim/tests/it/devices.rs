@@ -288,6 +288,55 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     assert!(!coil);
 }
 
+fn state_continues(tx: &mut Tx<'_>, name: PotentialId, earlier: PotentialId) {
+    let earlier = i64::try_from(earlier.raw()).unwrap();
+    tx.update::<novo_core::Potential>(name, |p| {
+        p.properties.insert(
+            novo_sim::CONTINUES_KEY.to_owned(),
+            novo_core::Value::Int(earlier),
+        );
+    })
+    .unwrap();
+}
+
+/// What a motor on these supplies does when the second name is stated to continue the first.
+fn motor_on_two_names(key: &str, pins: &[&str], feeds: &[(&str, PotentialKind)]) -> MotorRun {
+    let mut drawn = run(key, pins, feeds);
+    drawn
+        .doc
+        .transact("State", |tx| {
+            let id = |name: &str| {
+                tx.project()
+                    .potentials()
+                    .find(|p| p.name == name)
+                    .unwrap()
+                    .id
+            };
+            let (second, first) = (id("MB1"), id("MA1"));
+            state_continues(tx, second, first);
+            Ok(())
+        })
+        .unwrap();
+    drawn.motor()
+}
+
+/// One conductor is one phase to the loads too, not only to the colour of the wire.
+#[test]
+fn two_names_of_one_conductor_feed_a_motor_as_one() {
+    let one_phase = motor_on_two_names(
+        "iec/motors/motor_1ph",
+        &["U1", "U2", "PE"],
+        &[("MA1", Line), ("MB1", Line)],
+    );
+    assert_eq!(one_phase, MotorRun::Stopped);
+    let three = motor_on_two_names(
+        "iec/motors/motor_3ph",
+        U,
+        &[("MA1", Line), ("MA2", Line), ("MB1", Line)],
+    );
+    assert_eq!(three, MotorRun::PhaseLoss);
+}
+
 /// PW-B-318. One drawing of the case table: what is named where, what is closed, and what one
 /// node must then read. Nodes are letters; pins on the same node are wired together.
 struct Case {
@@ -317,18 +366,17 @@ fn read_case(case: &Case) -> Vec<String> {
             x += 40.0;
             x
         };
-        for &(name, kind, node, continues) in case.names {
+        let mut ids = BTreeMap::new();
+        for &(name, kind, node, _) in case.names {
             let p = tx.add_potential(name, kind)?;
-            if !continues.is_empty() {
-                tx.update::<novo_core::Potential>(p, |p| {
-                    p.properties.insert(
-                        novo_sim::CONTINUES_KEY.to_owned(),
-                        novo_core::Value::Text(continues.to_owned()),
-                    );
-                })?;
-            }
+            ids.insert(name, p);
             let f = feed(tx, page, at(), p);
             nodes.entry(node).or_default().push(Endpoint::pin(f, 1));
+        }
+        for &(name, _, _, continues) in case.names {
+            if !continues.is_empty() {
+                state_continues(tx, ids[name], ids[continues]);
+            }
         }
         for &(a, b) in case.closed {
             let s = put(tx, page, "iec/contacts/no", at(), &["1", "2"]);
@@ -420,6 +468,7 @@ fn only_what_the_project_states_is_read_as_one_conductor() {
     const THREE: &[(&str, &str)] = &[("a", "m"), ("m", "n"), ("n", "b")];
     // A reversing starter behind breakers (L1 to x, L3 to y) on the motor wires U and W.
     const FORWARD: &[(&str, &str)] = &[("a", "x"), ("c", "y"), ("x", "u"), ("y", "w")];
+    const REVERSE: &[(&str, &str)] = &[("a", "x"), ("c", "y"), ("x", "w"), ("y", "u")];
     const BOTH: &[(&str, &str)] = &[
         ("a", "x"),
         ("c", "y"),
@@ -653,7 +702,7 @@ fn only_what_the_project_states_is_read_as_one_conductor() {
             BLOCK,
             NONE,
             "b",
-            Some("MB1")
+            Some("MA1")
         ),
         case!(
             "a rail stated through another",
@@ -717,6 +766,48 @@ fn only_what_the_project_states_is_read_as_one_conductor() {
             None
         ),
         case!(
+            "a neutral said to continue a phase",
+            &[("L", Line, "a", ""), ("N", Neutral, "b", "L")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "minus said to continue plus",
+            &[("+", DcPositive, "a", ""), ("-", DcNegative, "b", "+")],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
+            "a phase said to continue a neutral by way of a signal name",
+            &[
+                ("N", Neutral, "a", ""),
+                ("S", Signal, "x", "N"),
+                ("L", Line, "b", "S")
+            ],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        // A known limit, as before this rule: motor wires that swap phases when the starter
+        // reverses must not be stated, and stated they show a short in reverse.
+        case!(
+            "reversing starter in reverse, motor wires stated",
+            UW,
+            REVERSE,
+            NONE,
+            NONE,
+            "x",
+            None
+        ),
+        case!(
             "names that continue each other",
             &[("A", Line, "a", "B"), ("B", Line, "b", "A")],
             TWO,
@@ -738,4 +829,36 @@ fn only_what_the_project_states_is_read_as_one_conductor() {
         })
         .collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// What the field must refuse is what the simulation would drop without a sign, and a statement
+/// kept as text (an earlier test build) says nothing, which shows the short.
+#[test]
+fn a_statement_that_would_say_nothing_is_refused() {
+    let mut doc = Document::default();
+    let ((a, b, n), _) = doc
+        .transact("Draw", |tx| {
+            let a = tx.add_potential("MA1", Line)?;
+            let b = tx.add_potential("MB1", Line)?;
+            let n = tx.add_potential("N", Neutral)?;
+            state_continues(tx, b, a);
+            Ok((a, b, n))
+        })
+        .unwrap();
+    let project = doc.project();
+    assert!(novo_sim::can_continue(project, b, a).is_ok());
+    assert!(novo_sim::can_continue(project, a, b).is_err(), "a circle");
+    assert!(novo_sim::can_continue(project, a, a).is_err(), "itself");
+    assert!(novo_sim::can_continue(project, n, a).is_err(), "a neutral");
+    doc.transact("Text", |tx| {
+        tx.update::<novo_core::Potential>(b, |p| {
+            p.properties.insert(
+                novo_sim::CONTINUES_KEY.to_owned(),
+                novo_core::Value::Text("MA1".to_owned()),
+            );
+        })
+    })
+    .unwrap();
+    let potential = doc.project().potential(b).unwrap();
+    assert_eq!(novo_sim::stated_continues(potential), None);
 }
