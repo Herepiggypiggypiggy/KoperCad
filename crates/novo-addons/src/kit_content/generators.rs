@@ -3140,4 +3140,25 @@ mod tests {
             assert!(seen.insert(spec.id), "{} is listed twice", spec.id);
         }
     }
+
+    /// "Raise the main fuse to" of the add-a-circuit form: 0 keeps the fuse, 125 A is the top the
+    /// board planner accepts.
+    #[test]
+    fn the_add_form_main_fuse_field_keeps_the_fuse_by_default() {
+        let spec = GENERATORS
+            .iter()
+            .find(|g| g.id == "generate.board_add_circuit")
+            .expect("the add generator");
+        let main = spec
+            .params
+            .iter()
+            .find(|p| p.name == "main_a")
+            .expect("main_a");
+        match main.kind {
+            ParamKind::Number { min, max, default } => {
+                assert_eq!((min, max, default), (0.0, 125.0, 0.0));
+            }
+            _ => panic!("main_a is a number"),
+        }
+    }
 }

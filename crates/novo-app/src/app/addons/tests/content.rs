@@ -1104,9 +1104,18 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
     // rating of the incoming switch stays what the first sheet is drawn for.
     let demand = props.get("board.demand_a").cloned();
     assert_eq!(demand, props.get("incoming.demand_a").cloned());
+    let Some(novo_core::Value::Float(kept)) = demand else {
+        panic!("no demand kept: {demand:?}");
+    };
+    // One decimal, and the figure the last message tells ("Estimated demand N A").
     assert!(
-        matches!(demand, Some(novo_core::Value::Float(d)) if d > 0.0),
-        "{demand:?}"
+        kept > 0.0 && ((kept * 10.0).round() - kept * 10.0).abs() < 1e-6,
+        "{kept}"
+    );
+    let told = format!("Estimated demand {:.0} A", kept);
+    assert!(
+        d.app.messages().iter().any(|m| m.text.contains(&told)),
+        "the kept demand {kept} is not the one told"
     );
     assert_ne!(
         props.get("incoming.rated_a"),
