@@ -2389,16 +2389,14 @@ impl NovoApp {
                     self.cabinet.view.selection.ids().to_vec(),
                     self.cabinet.rails.selected,
                 );
-                // While a tool takes clicks (Trim at point, cable entries, an open menu) a
-                // click is the tool's alone: it changes nothing that is picked. Read before
+                // While a tool takes clicks (Trim at point, an open menu, a ring or the plate
+                // edge with the Entries tab open) a click is the tool's alone: it changes nothing that is picked. Read before
                 // the frame, as a click can end the tool.
                 // The menu closes on the press, before the click lands: remember it.
                 if ui.input(|i| i.pointer.any_pressed()) {
                     self.cabinet.press_closes_menu = self.cabinet.menu.is_some();
                 }
-                let tool = self.cabinet.rails.trim
-                    || self.cabinet.entries_open
-                    || self.cabinet.press_closes_menu;
+                let tool = self.cabinet.rails.trim || self.cabinet.press_closes_menu;
                 // Set by a click on a wire's run in a split: whether it adds.
                 let mut run_click = None;
                 let out = ui
@@ -2406,6 +2404,12 @@ impl NovoApp {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
                     })
                     .inner;
+                let tool = tool
+                    || !on_surface
+                        && !out.fingers
+                        && structure.is_some_and(|s| {
+                            self::entries::takes_click(&self.cabinet, &out.response, project, s)
+                        });
                 let v = &self.cabinet.view.viewport;
                 if fitted_view
                     && (v.size - before.0).length() > 1.0
