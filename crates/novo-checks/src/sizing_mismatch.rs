@@ -102,14 +102,13 @@ fn motors(cx: &Context<'_>, out: &mut Vec<Problem>) {
             ));
             continue;
         };
-        let drawn = match project
-            .device(device)
-            .and_then(|d| d.properties.get("power_kw"))
-        {
-            Some(novo_core::Value::Float(f)) => Some(*f),
-            Some(novo_core::Value::Int(i)) => Some(*i as f64),
-            _ => None,
-        };
+        let drawn = project.device(device).and_then(|d| {
+            novo_util::power::stated_kw(|k| match d.properties.get(k) {
+                Some(novo_core::Value::Float(f)) => Some(*f),
+                Some(novo_core::Value::Int(i)) => Some(*i as f64),
+                _ => None,
+            })
+        });
         let text = match drawn {
             Some(d) if (d - sized).abs() <= 1e-9 => continue,
             Some(d) => format!("{tag} is drawn with {d} kW but the sizing gives {sized} kW"),

@@ -82,3 +82,54 @@ fn a_thin_lead_of_the_star_delta_motor_is_found() {
         "{q4:?}"
     );
 }
+
+/// Six leads carry the phase current, and each winding has two of them in series: the drop on
+/// one is 2 R I/√3, two thirds of the √3 R I of the same motor started direct on line.
+#[test]
+fn a_star_delta_lead_drops_two_thirds_of_what_a_direct_on_line_wire_would() {
+    let mut doc = mcc();
+    let lead = leads(&doc)[0];
+    let motor = novo_checks::motor_current;
+    let p = doc.project();
+    let wire = p.wire(lead).unwrap();
+    let device = [wire.from, wire.to]
+        .into_iter()
+        .filter_map(|e| novo_checks::plant::endpoint_device(p, e))
+        .find(|d| p.device(*d).unwrap().tag.letter_code().starts_with('M'))
+        .expect("the lead ends on the motor");
+    let line = motor(p, device).expect("a motor current").0;
+    // The percent the drop warning of `lead` states, over 400 m of 1.5 mm².
+    let percent = |doc: &mut Document, stated: Option<f64>| {
+        doc.transact("Long lead", |tx| {
+            novo_checks::standards::set_info_property(
+                tx,
+                "check.voltage_drop_pct",
+                Some(1.0.into()),
+            )?;
+            // The leads' nets carry no potential: the motor's network says the voltage.
+            novo_checks::standards::set_info_property(
+                tx,
+                novo_checks::plant::NETWORKS,
+                Some(novo_core::Value::Text("Drive; 400; 50; 3".into())),
+            )?;
+            let network = novo_core::Value::Text("Drive".into());
+            tx.set_property(device, "network", Some(network))?;
+            tx.set_property(lead, "length_m", Some(400.0.into()))?;
+            tx.set_property(lead, "load_current_a", stated.map(Into::into))?;
+            tx.update::<Wire>(lead, |w| w.cross_section_mm2 = Some(1.5))
+        })
+        .unwrap();
+        let problem = check(doc.project())
+            .into_iter()
+            .find(|q| q.kind == ProblemKind::VoltageDrop && q.at == vec![lead.into()])
+            .expect("a drop warning on the lead");
+        let text = problem.message.split("voltage drop is ").nth(1).unwrap();
+        text.split(' ').next().unwrap().parse::<f64>().unwrap()
+    };
+    let as_lead = percent(&mut doc, None);
+    let direct = percent(&mut doc, Some(line));
+    assert!(
+        (as_lead / direct - 2.0 / 3.0).abs() < 0.01,
+        "{as_lead} of {direct}"
+    );
+}

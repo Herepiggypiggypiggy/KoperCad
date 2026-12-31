@@ -30,7 +30,7 @@ check_layout
 note step 3 predict-drop
 expect "Predict the voltage drop"
 shot 03-predict-drop-card
-click_text "About 5.6 %: eight times the length" Button
+click_text "About 5.5 %: eight times the length" Button
 wait 8
 wait 12
 shot 03-predict-drop-after

@@ -54,11 +54,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["About 3.2 A: power divided by √3 and 400 V, losses left out", "About 4.7 A: the same, also divided by the motor's efficiency and power factor", "About 9.5 A: power divided by 230 V, as for a single-phase socket, and nothing else"]
-options_nl = ["Ongeveer 3,2 A: vermogen gedeeld door wortel 3 en 400 V, zonder de verliezen", "Ongeveer 4,7 A: hetzelfde, ook gedeeld door het rendement en de arbeidsfactor van de motor", "Ongeveer 9,5 A: vermogen gedeeld door 230 V, zoals bij een eenfasig stopcontact, en verder niets"]
+options = ["About 3.2 A: power divided by √3 and 400 V, losses left out", "About 4.6 A: the same, also divided by the motor's efficiency and power factor", "About 9.5 A: power divided by 230 V, as for a single-phase socket, and nothing else"]
+options_nl = ["Ongeveer 3,2 A: vermogen gedeeld door wortel 3 en 400 V, zonder de verliezen", "Ongeveer 4,6 A: hetzelfde, ook gedeeld door het rendement en de arbeidsfactor van de motor", "Ongeveer 9,5 A: vermogen gedeeld door 230 V, zoals bij een eenfasig stopcontact, en verder niets"]
 answer = 1
-why = "I = P / (√3 · U · η · cos φ) = 2200 W / (1.732 · 400 V · 0.85 · 0.80) ≈ 4.7 A. The first answer forgets that the motor wastes power as heat and draws more than its shaft power suggests; the third treats a three-phase motor as a single-phase one. The program uses 0.85 and 0.80 as typical planning values for a motor of this size, so a plate current from the maker always wins."
-why_nl = "I = P / (√3 · U · η · cos φ) = 2200 W / (1,732 · 400 V · 0,85 · 0,80) ≈ 4,7 A. Het eerste antwoord vergeet dat de motor vermogen als warmte verspilt en meer trekt dan zijn asvermogen doet vermoeden; het derde behandelt een driefasige motor als een eenfasige. Het programma gebruikt 0,85 en 0,80 als gangbare planningswaarden voor een motor van deze grootte, dus een plaatstroom van de fabrikant gaat altijd voor."
+why = "I = P / (√3 · U · η · cos φ) = 2200 W / (1.732 · 400 V · 0.87 · 0.80) ≈ 4.6 A. The first answer forgets that the motor wastes power as heat and draws more than its shaft power suggests; the third treats a three-phase motor as a single-phase one. The program uses 0.87 and 0.80 as typical planning values for a motor of this size, so a plate current from the maker always wins."
+why_nl = "I = P / (√3 · U · η · cos φ) = 2200 W / (1,732 · 400 V · 0,87 · 0,80) ≈ 4,6 A. Het eerste antwoord vergeet dat de motor vermogen als warmte verspilt en meer trekt dan zijn asvermogen doet vermoeden; het derde behandelt een driefasige motor als een eenfasige. Het programma gebruikt 0,87 en 0,80 als gangbare planningswaarden voor een motor van deze grootte, dus een plaatstroom van de fabrikant gaat altijd voor."
 
 [[step]]
 id = "rated"
@@ -81,8 +81,8 @@ solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_c
 id = "wire"
 title = "State the circuit behind it"
 title_nl = "Geef de groep erachter op"
-text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 25, Section mm² 1.5 and Load current A 4.7, each followed by Enter. The load is the number you just worked out."
-text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 25, Section mm² 1.5 en Load current A 4.7 in, elk gevolgd door Enter. De belasting is het getal dat je net uitrekende."
+text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 25, Section mm² 1.5 and Load current A 4.6, each followed by Enter. The load is the number you just worked out."
+text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 25, Section mm² 1.5 en Load current A 4.6 in, elk gevolgd door Enter. De belasting is het getal dat je net uitrekende."
 how = [
   "Click the wire, then fill Length m, Section mm² and Load current A.",
 ]
@@ -94,9 +94,9 @@ hints_nl = ["Klik op de lijn zelf, niet op een pen. Het draadpaneel opent naast 
 expect = { all = [
   { wire_field = { at = "-Q1:2", name = "length", equals = 25 } },
   { wire_field = { at = "-Q1:2", name = "section", equals = 1.5 } },
-  { wire_field = { at = "-Q1:2", name = "load", equals = 4.7 } },
+  { wire_field = { at = "-Q1:2", name = "load", equals = 4.6 } },
 ] }
-solve = [ { set_wire = { at = "-Q1:2", length = 25, section = 1.5, load = 4.7 } } ]
+solve = [ { set_wire = { at = "-Q1:2", length = 25, section = 1.5, load = 4.6 } } ]
 
 [[step]]
 id = "open"
@@ -117,10 +117,10 @@ id = "read"
 title = "Read the verdict"
 title_nl = "Lees het oordeel"
 text = """
-On the Circuits tab open -Q1. Overload passes: the load (Ib 4.7 A) is at most the breaker (In 5 A), which is at most what the cable may carry (Iz 12.25 A). Your hand calculation and the program agree.
+On the Circuits tab open -Q1. Overload passes: the load (Ib 4.6 A) is at most the breaker (In 5 A), which is at most what the cable may carry (Iz 12.25 A). Your hand calculation and the program agree.
 """
 text_nl = """
-Open op het tabblad Circuits -Q1. Overload slaagt: de belasting (Ib 4,7 A) is hoogstens de automaat (In 5 A), en die is hoogstens wat de kabel mag voeren (Iz 12,25 A). Je handberekening en het programma komen overeen.
+Open op het tabblad Circuits -Q1. Overload slaagt: de belasting (Ib 4,6 A) is hoogstens de automaat (In 5 A), en die is hoogstens wat de kabel mag voeren (Iz 12,25 A). Je handberekening en het programma komen overeen.
 """
 manual = "a reading step: the learner reads the Overload row"
 
@@ -128,33 +128,33 @@ manual = "a reading step: the learner reads the Overload row"
 id = "bigger"
 title = "A bigger motor"
 title_nl = "Een grotere motor"
-text = "Now the pump is replaced by a 4 kW motor: the same formula gives about 8.5 A. Close Calculations with Esc, select the same wire, type 8.5 in Load current A and press Enter."
-text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule geeft ongeveer 8,5 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.5 bij Load current A en druk op Enter."
+text = "Now the pump is replaced by a 4 kW motor: the same formula, with 0.89 as the efficiency of this size, gives about 8.1 A. Close Calculations with Esc, select the same wire, type 8.1 in Load current A and press Enter."
+text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule, met 0,89 als rendement van deze grootte, geeft ongeveer 8,1 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.1 bij Load current A en druk op Enter."
 how = [
-  "Press Esc, click the wire, type 8.5 in Load current A and press Enter.",
+  "Press Esc, click the wire, type 8.1 in Load current A and press Enter.",
 ]
 how_nl = [
-  "Druk op Esc, klik op de draad, typ 8.5 bij Load current A en druk op Enter.",
+  "Druk op Esc, klik op de draad, typ 8.1 bij Load current A en druk op Enter.",
 ]
 hints = ["Press Esc first: typing goes into the drawing while another panel has the keyboard."]
 hints_nl = ["Druk eerst op Esc: typen gaat naar de tekening zolang een ander paneel het toetsenbord heeft."]
-expect = { wire_field = { at = "-Q1:2", name = "load", equals = 8.5 } }
-solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 8.5 } } ]
+expect = { wire_field = { at = "-Q1:2", name = "load", equals = 8.1 } }
+solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 8.1 } } ]
 
 [[step]]
 id = "read-fail"
 title = "See it fail"
 title_nl = "Zie het misgaan"
-text = "Open Check > Calculations again if it is closed, and read -Q1 on the Circuits tab. Overload now fails: the load (Ib 8.5 A) is more than the 5 A the breaker is set to."
-text_nl = "Open Check > Calculations weer als het dicht is, en lees -Q1 op het tabblad Circuits. Overload faalt nu: de belasting (Ib 8,5 A) is meer dan de 5 A waarop de automaat staat."
+text = "Open Check > Calculations again if it is closed, and read -Q1 on the Circuits tab. Overload now fails: the load (Ib 8.1 A) is more than the 5 A the breaker is set to."
+text_nl = "Open Check > Calculations weer als het dicht is, en lees -Q1 op het tabblad Circuits. Overload faalt nu: de belasting (Ib 8,1 A) is meer dan de 5 A waarop de automaat staat."
 manual = "a reading step: the learner reads the failing Overload row"
 
 [[step]]
 id = "choose"
 title = "Choose the breaker"
 title_nl = "Kies de automaat"
-text = "Which rated current fits a load of 8.5 A on this 1.5 mm² cable? It must be at least the load, and at most the 12.25 A the cable carries. The part on -Q1 stops at 5 A, so a bigger current also means another part."
-text_nl = "Welke nominale stroom past bij een belasting van 8,5 A op deze kabel van 1,5 mm²? Hij moet minstens de belasting zijn en hoogstens de 12,25 A die de kabel voert. Het onderdeel op -Q1 gaat tot 5 A, dus een grotere stroom betekent ook een ander onderdeel."
+text = "Which rated current fits a load of 8.1 A on this 1.5 mm² cable? It must be at least the load, and at most the 12.25 A the cable carries. The part on -Q1 stops at 5 A, so a bigger current also means another part."
+text_nl = "Welke nominale stroom past bij een belasting van 8,1 A op deze kabel van 1,5 mm²? Hij moet minstens de belasting zijn en hoogstens de 12,25 A die de kabel voert. Het onderdeel op -Q1 gaat tot 5 A, dus een grotere stroom betekent ook een ander onderdeel."
 how = ["Pick the answer you would defend."]
 how_nl = ["Kies het antwoord dat je kunt verdedigen."]
 expect = { predicted = true }
@@ -172,8 +172,8 @@ options_nl = [
   "16 A: een grotere schakelaar met ruimte boven de belasting",
 ]
 answer = 1
-why = "Ib ≤ In ≤ Iz. 5 A is below the 8.5 A load, so the breaker would trip on normal running. 16 A is above what the cable carries (12.25 A), so the cable could overheat before the breaker acts. 10 A is the only one between the two."
-why_nl = "Ib ≤ In ≤ Iz. 5 A is lager dan de belasting van 8,5 A, dus de automaat schakelt uit bij normaal bedrijf. 16 A is hoger dan wat de kabel voert (12,25 A), dus de kabel kan oververhitten voordat de automaat ingrijpt. Alleen 10 A ligt ertussen."
+why = "Ib ≤ In ≤ Iz. 5 A is below the 8.1 A load, so the breaker would trip on normal running. 16 A is above what the cable carries (12.25 A), so the cable could overheat before the breaker acts. 10 A is the only one between the two."
+why_nl = "Ib ≤ In ≤ Iz. 5 A is lager dan de belasting van 8,1 A, dus de automaat schakelt uit bij normaal bedrijf. 16 A is hoger dan wat de kabel voert (12,25 A), dus de kabel kan oververhitten voordat de automaat ingrijpt. Alleen 10 A ligt ertussen."
 
 [[step]]
 id = "part"
@@ -197,8 +197,8 @@ solve = [ { key = "Escape" }, { select = "-Q1" }, { assign_part = { device = "-Q
 id = "fit"
 title = "Fit it and prove it"
 title_nl = "Plaats hem en bewijs het"
-text = "The new part is on -Q1, but the current stated on it is still 5 A, which this part cannot be set to. Set its Rated current to 10 and press Enter. Open Check > Calculations: Overload passes again, with Ib 8.5 A ≤ In 10 A ≤ Iz 12.25 A."
-text_nl = "Het nieuwe onderdeel zit op -Q1, maar de opgegeven stroom is nog 5 A, waarop dit onderdeel niet instelbaar is. Zet Rated current op 10 en druk op Enter. Open Check > Calculations: Overload slaagt weer, met Ib 8,5 A ≤ In 10 A ≤ Iz 12,25 A."
+text = "The new part is on -Q1, but the current stated on it is still 5 A, which this part cannot be set to. Set its Rated current to 10 and press Enter. Open Check > Calculations: Overload passes again, with Ib 8.1 A ≤ In 10 A ≤ Iz 12.25 A."
+text_nl = "Het nieuwe onderdeel zit op -Q1, maar de opgegeven stroom is nog 5 A, waarop dit onderdeel niet instelbaar is. Zet Rated current op 10 en druk op Enter. Open Check > Calculations: Overload slaagt weer, met Ib 8,1 A ≤ In 10 A ≤ Iz 12,25 A."
 how = [
   "Press Esc, select **-Q1**, type 10 in Rated current and press Enter.",
 ]

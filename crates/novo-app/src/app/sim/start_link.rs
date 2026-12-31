@@ -73,7 +73,7 @@ pub(super) fn seed_of(project: &Project, motor: SymbolId) -> Seed {
         .map(|v| v * 100.0);
     if let (Some(j), Some(kw)) = (
         stated("load_inertia_kgm2").filter(|v| *v > 0.0),
-        stated("power_kw").filter(|v| *v > 0.0),
+        novo_util::power::stated_kw(stated),
     ) {
         seed.load_inertia = Some((j / super::inertia_of_power(kw * 1000.0)).min(50.0));
     }

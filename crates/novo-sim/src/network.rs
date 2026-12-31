@@ -173,6 +173,19 @@ pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) 
             Value::Bool(_) => None,
         })
     };
+    let typed_watts = keys.contains(&"power_kw").then(|| {
+        match device.properties.get("power_w")? {
+            Value::Int(i) => Some(*i as f64),
+            Value::Float(f) => Some(*f),
+            Value::Text(t) => t.trim().replace(',', ".").parse().ok(),
+            Value::Bool(_) => None,
+        }
+        .filter(|w: &f64| *w > 0.0)
+        .map(|w| w / 1000.0)
+    });
+    if let Some(kw) = typed_watts.flatten() {
+        return Some(kw);
+    }
     read(&device.properties).or_else(|| {
         device
             .parts
@@ -1100,6 +1113,43 @@ pub(crate) fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
         .collect()
 }
 
+/// The motor's stated current, in the order the calculations read it (`novo_checks::motor_current`):
+/// typed on the device (Full-load current, Rated current), then, for a typed power, the current of a
+/// part that states that same power, and without one the part's current.
+fn stated_amps(project: &Project, symbol: &SymbolInstance, kw: f64, volts: f64) -> Option<f64> {
+    let device = project.device(symbol.device()?)?;
+    let read = |p: &novo_core::Properties, k: &str| match p.get(k)? {
+        Value::Int(i) => Some(*i as f64),
+        Value::Float(f) => Some(*f),
+        Value::Text(t) => t.trim().replace(',', ".").parse().ok(),
+        Value::Bool(_) => None,
+    };
+    let typed = |k: &str| read(&device.properties, k).filter(|a| *a > 0.0);
+    if let Some(a) = typed("flc_a").or_else(|| typed("rated_current_a")) {
+        return Some(a);
+    }
+    let own_power = ["power_w", "power_kw", "rated_power_kw"]
+        .iter()
+        .any(|k| typed(k).is_some());
+    device
+        .parts
+        .iter()
+        .filter_map(|p| project.part(*p))
+        .find_map(|part| {
+            let stated = |k: &str| read(&part.properties, k);
+            let amps = stated("rated_current_a").or_else(|| stated("flc_a"))?;
+            let same = !own_power || {
+                let power = stated("rated_power_kw")
+                    .or_else(|| stated("power_kw"))
+                    .or_else(|| stated("power_w").map(|w| w / 1000.0));
+                let at = stated("rated_voltage_v").or_else(|| stated("voltage_v"));
+                power.is_some_and(|p| (p - kw).abs() < 1e-6)
+                    && at.is_none_or(|v| (v - volts).abs() <= volts * 0.01)
+            };
+            (same && amps > 0.0).then_some(amps)
+        })
+}
+
 /// The equivalent circuit of a motor from its device data, with typical
 /// values (listed in a note) for what the drawing does not say.
 fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
@@ -1153,7 +1203,10 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
         "locked-rotor current",
     );
     let amps_default = kw * 1000.0 / (3f64.sqrt() * v_ll * eff * pf);
-    let amps = get(&["rated_current_a"], amps_default, "rated current");
+    let amps = stated_amps(b.project, symbol, kw, v_ll).unwrap_or_else(|| {
+        assumed.push("rated current".to_string());
+        amps_default
+    });
     // A nameplate current is data, a typical efficiency or power factor is a guess: where the
     // two disagree (small motors often draw more than the typical values give), the guess
     // gives way (PC2-179). Two typed values that disagree with the current are still refused.
