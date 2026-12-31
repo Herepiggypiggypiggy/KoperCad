@@ -190,7 +190,7 @@ pub fn found_text(r: &design::Row) -> String {
 
 /// What no rule here looks at. Printed so a reader does not assume it was.
 pub const NOT_COVERED: &[&str] = &[
-    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C), a planning value that is not part of this report's basis table. Cable sizing calculations (Calculations) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
+    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C, up to 35 mm2; the rows for 50 and 70 mm2 are our own calculation, not values of the standard), a planning value that is not part of this report's basis table. Cable sizing calculations (Calculations) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
     "Anything not drawn: the physical build, enclosure ingress protection, clearances, creepage, marking on the machine, the technical file, risk assessment, verification tests and measurements.",
     "Selection and rating of parts beyond the properties stored on devices and parts.",
     "Whether a device property stated by the user is true.",
@@ -289,7 +289,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Choose yes or no for “Wrong phase sequence is a risk” in Check > Electrical inputs, or draw a phase sequence relay and add the property “phase sequence monitor” with the value true to it under Edit > Properties of the selection."
         }
         "iec60204.earth-fault-protection" => {
-            "Draw a residual-current device on the supply side, or, when none is wanted, choose “no” for “Earth-fault protection wanted” in Check > Electrical inputs. With drives, add the property “rcd type” with the value B to the device under Edit > Properties of the selection."
+            "Draw a residual-current device on the supply side, or, when none is wanted, choose “no” for “Earth-fault protection wanted” in Check > Electrical inputs. With drives, select the device and set RCD type to B in the Inspector."
         }
         "iec60204.control-insulation-fault" => {
             "Choose the control circuit method (a, b, c or d) under “Control circuit insulation fault method” in Check > Electrical inputs; for method b draw an insulation monitor and add the property “insulation monitor” with the value true to it under Edit > Properties of the selection."
@@ -311,16 +311,16 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Increase the wire cross-section, or reduce the rated current of the protective device, as the finding says."
         }
         "nfpa79.motor-branch-size" | "ul508a.motor-branch-size" => {
-            "Change the branch protective device rating, or add the motor's full-load current as the property “flc a” under Edit > Properties of the selection."
+            "Change the branch protective device rating, or select the motor and fill in its Full-load current in the Inspector."
         }
         "ul508a.overload-setting" => {
             "Enter the overload relay setting and the motor nameplate current on the devices."
         }
         "nfpa79.sccr" | "ul508a.sccr-adequate" => {
-            "Raise the panel rating: use components with a higher short-circuit rating, or add a current-limiting device upstream (properties “current limiting” and “let through ka”)."
+            "Raise the panel rating: use components with a higher short-circuit rating, or add a current-limiting device upstream (properties “current limiting” and “let through kA”)."
         }
         "ul508a.sccr-components" => {
-            "Add the property “sccr ka” to each power component under Edit > Properties of the selection, from its data sheet or marking."
+            "Select each power component and fill in SCCR in the Inspector, from its data sheet or marking."
         }
         "ul508a.sccr-marking" => {
             "State the panel's marked rating under “Panel SCCR (marked)” in Check > Electrical inputs, and the available fault current under “Short-circuit current Ik (max)”."

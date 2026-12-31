@@ -1268,6 +1268,18 @@ pub fn motor_of(
     }
 }
 
+/// What each of `motors` draws, A, for those the analysis modelled. A motor it
+/// could not model (not three winding terminals, no power entered, a nameplate
+/// that fits no motor) is left out rather than given 0 A.
+pub fn motor_currents(
+    analysis: &Analysis,
+    motors: impl Iterator<Item = SymbolId>,
+) -> Vec<(SymbolId, f64)> {
+    motors
+        .filter_map(|m| analysis.load(m).map(|f| (m, f.current)))
+        .collect()
+}
+
 /// A three-phase motor at its rated point: three equal impedances to a
 /// floating star point. Returns the branches to read the current from.
 fn motor_load(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Vec<Branch>> {

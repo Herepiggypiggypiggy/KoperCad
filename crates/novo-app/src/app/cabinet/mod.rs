@@ -181,6 +181,8 @@ pub(super) struct CabinetState {
     pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
+    /// The menu was open at the last press: that click only closes it.
+    press_closes_menu: bool,
     /// Where the plate canvas was drawn last frame (for tests and menus).
     pub(super) plate_rect: Option<egui::Rect>,
     /// New holes marked briefly after an edit drills them.
@@ -271,6 +273,7 @@ impl CabinetState {
             entries_open: false,
             entries: Default::default(),
             menu: None,
+            press_closes_menu: false,
             plate_rect: None,
             drill_cue: Default::default(),
         }
@@ -2381,11 +2384,32 @@ impl NovoApp {
                 let fitted_view = self.cabinet.fit_state.is_some_and(|(_, zoom, centre)| {
                     same_view((before.2, before.1), (centre, zoom))
                 });
+                // What was picked before this frame's click, for a click on a run.
+                let held = (
+                    self.cabinet.view.selection.ids().to_vec(),
+                    self.cabinet.rails.selected,
+                );
+                // While a tool takes clicks (Trim at point, an open menu, a ring or the plate
+                // edge with the Entries tab open) a click is the tool's alone: it changes nothing that is picked. Read before
+                // the frame, as a click can end the tool.
+                // The menu closes on the press, before the click lands: remember it.
+                if ui.input(|i| i.pointer.any_pressed()) {
+                    self.cabinet.press_closes_menu = self.cabinet.menu.is_some();
+                }
+                let tool = self.cabinet.rails.trim || self.cabinet.press_closes_menu;
+                // Set by a click on a wire's run in a split: whether it adds.
+                let mut run_click = None;
                 let out = ui
                     .push_id("cabinet_plate_canvas", |ui| {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
                     })
                     .inner;
+                let tool = tool
+                    || !on_surface
+                        && !out.fingers
+                        && structure.is_some_and(|s| {
+                            self::entries::takes_click(&self.cabinet, &out.response, project, s)
+                        });
                 let v = &self.cabinet.view.viewport;
                 if fitted_view
                     && (v.size - before.0).length() > 1.0
@@ -2424,26 +2448,56 @@ impl NovoApp {
                     &self.cabinet.view.viewport,
                 );
                 let live = self.wb.live.on && !has_plan && !on_surface;
-                if (self.cabinet.routes || live)
+                // A wire followed across the split shows its run without the routes panel.
+                // The run is the plate's: not over a door or wall, nor over a placing preview.
+                let followed = self.split.active()
+                    && self.cabinet.picked_wire.is_some()
+                    && !has_plan
+                    && !on_surface;
+                if (self.cabinet.routes || live || followed)
                     && let Some(s) = structure
                 {
                     let overlay = self.cabinet.routes_cache.get(project, s);
                     let rect = out.response.rect;
-                    let under = cabinet_routes::draw(
-                        &ui.painter_at(rect),
-                        rect,
-                        &self.cabinet.view.viewport,
-                        overlay,
-                        self.cabinet.picked_wire,
-                        (live && !self.wb.live.cabinet.parts.colours_off)
-                            .then_some(&self.wb.live.cabinet.parts),
-                        self.cabinet.routes,
-                        out.response.hover_pos(),
-                    );
-                    let clicked = ui.input(|i| {
-                        i.pointer.primary_clicked()
-                            && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
-                    });
+                    // A wire followed from another view is shown on its own, so it stands out:
+                    // the other runs are the routes panel's.
+                    let under = if followed && !live && !self.cabinet.routes {
+                        cabinet_routes::hit(
+                            out.response.hover_pos(),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            overlay,
+                        )
+                        .filter(|w| {
+                            cabinet_routes::lit(project, overlay, self.cabinet.picked_wire)
+                                .0
+                                .contains(w)
+                        })
+                    } else {
+                        cabinet_routes::draw(
+                            &ui.painter_at(rect),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            overlay,
+                            self.cabinet.picked_wire,
+                            (live && !self.wb.live.cabinet.parts.colours_off)
+                                .then_some(&self.wb.live.cabinet.parts),
+                            self.cabinet.routes,
+                            out.response.hover_pos(),
+                        )
+                    };
+                    if followed && !live {
+                        cabinet_routes::light(
+                            ui,
+                            rect,
+                            &self.cabinet.view.viewport,
+                            project,
+                            overlay,
+                            self.cabinet.picked_wire,
+                        );
+                    }
+                    // The canvas's own click: one on a mark, card or window over it is not.
+                    let clicked = out.response.clicked_by(egui::PointerButton::Primary) && !tool;
                     let line = |id: Option<u64>| {
                         id.and_then(|id| overlay.routes.iter().find(|r| r.wire == id))
                             .map(|r| r.hover())
@@ -2474,12 +2528,21 @@ impl NovoApp {
                             n(Basis::None)
                         );
                     }
-                    if clicked {
+                    // In a split the pick is shared, so one click picks one thing: a click
+                    // on a run takes the run, not also the device or duct under it.
+                    if clicked && under.is_some() && self.split.active() {
+                        run_click = Some(adding(ui));
+                    }
+                    // Ctrl or Shift on bare plate adds nothing and takes nothing out.
+                    if clicked && (under.is_some() || !adding(ui)) {
                         // A click on a wire picks it; a second click on it, or on bare
                         // plate, lets go.
                         self.cabinet.picked_wire =
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
+                } else if on_surface && out.response.clicked() && !tool && !adding(ui) {
+                    // No run is drawn over a door or wall: a click there is off the wire.
+                    self.cabinet.picked_wire = None;
                 }
                 if self.wb.live.on && !has_plan {
                     let rect = out.response.rect;
@@ -3264,6 +3327,21 @@ impl NovoApp {
                         {
                             edit_ask = Some(self::rails::RailAsk::Resize(d.id, edit));
                         }
+                    }
+                    // After the canvas and the ducts have had the click.
+                    // A tool's click gives back what the canvas and the ducts took of it.
+                    let tools_click = tool && out.response.clicked_by(egui::PointerButton::Primary);
+                    if let Some(keeps) = run_click.or(tools_click.then_some(true)) {
+                        let (devices, duct) = if keeps {
+                            (held.0, held.1)
+                        } else {
+                            (Vec::new(), None)
+                        };
+                        self.cabinet
+                            .view
+                            .selection
+                            .apply(devices, novo_canvas::selection::SelectOp::Replace);
+                        self.cabinet.rails.selected = duct;
                     }
                     if let (Some(d), Some(at)) = (self.cabinet.drag.as_mut(), out.cursor_raw) {
                         let at = layout.snapped_clear(
@@ -4894,6 +4972,14 @@ impl NovoApp {
 /// location (a motor outside any cabinet) is not a second cabinet.
 fn offers_all_panels(project: &Project, needs_next_cabinet: bool) -> bool {
     needs_next_cabinet || project.structures().filter(|s| s.enclosure).count() > 1
+}
+
+/// Ctrl or Shift is held: a click adds to the pick.
+fn adding(ui: &egui::Ui) -> bool {
+    ui.input(|i| {
+        let held = novo_canvas::selection::click_modifiers(i);
+        held.shift || held.command
+    })
 }
 
 #[cfg(test)]
