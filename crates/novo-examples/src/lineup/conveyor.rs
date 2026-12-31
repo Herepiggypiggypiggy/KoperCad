@@ -250,7 +250,15 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
             sizing: if given { None } else { Some(sizing) },
         });
     }
-    let demand: f64 = belts.iter().map(|b| b.current_a).sum::<f64>() + CONTROL_A;
+    for b in &belts {
+        let amps = protected_current_a(b);
+        if mpcb_range(amps).is_none() {
+            return Err(LineupError(format!(
+                "no motor protection breaker range here covers {amps:.1} A"
+            )));
+        }
+    }
+    let demand: f64 = belts.iter().map(protected_current_a).sum::<f64>() + CONTROL_A;
     let incomer = incomer_for(demand).ok_or_else(|| {
         LineupError(format!(
             "the belts draw about {demand:.0} A together, more than the 125 A of the largest incoming switch here: \
@@ -366,6 +374,8 @@ const MPCB_RANGES: &[(f64, f64)] = &[
     (4.0, 6.3),
     (6.3, 10.0),
     (10.0, 16.0),
+    // The next step of the usual makers' series (ABB MS132: 16 to 20 A).
+    (16.0, 20.0),
 ];
 
 /// The generic protector's own breaking capacity, stated only where the supply is within it.
@@ -384,12 +394,16 @@ fn protected_current_a(b: &Belt) -> f64 {
     }
 }
 
-fn mpcb_range(current_a: f64) -> (f64, f64) {
+fn mpcb_range(current_a: f64) -> Option<(f64, f64)> {
     MPCB_RANGES
         .iter()
         .copied()
         .find(|(lo, hi)| current_a >= *lo && current_a <= *hi)
-        .unwrap_or(MPCB_RANGES[MPCB_RANGES.len() - 1])
+}
+
+/// [`mpcb_range`] for a belt of a planned line: [`plan`] refuses a belt without one.
+fn planned_range(current_a: f64) -> (f64, f64) {
+    mpcb_range(current_a).expect("the plan refuses a current with no breaker range")
 }
 
 fn motor_article_id(kw: f64) -> String {
@@ -401,7 +415,7 @@ fn drive_article_id(kw: f64) -> String {
 }
 
 fn mpcb_article_id(current_a: f64) -> String {
-    let (lo, hi) = mpcb_range(current_a);
+    let (lo, hi) = planned_range(current_a);
     format!("MPCB-{}-{}A", kw_text(lo), kw_text(hi))
 }
 
@@ -504,7 +518,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         if !cables.contains(&c) {
             cables.push(c);
         }
-        let (_, hi) = mpcb_range(protected_current_a(b));
+        let (_, hi) = planned_range(protected_current_a(b));
         if !mpcbs.contains(&hi) {
             mpcbs.push(hi);
         }
@@ -546,7 +560,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         "high breaking capacity type to be chosen".to_owned()
     };
     for hi in mpcbs {
-        let (lo, hi) = mpcb_range(hi);
+        let (lo, hi) = planned_range(hi);
         s.article(
             &mpcb_article_id(hi),
             // "planning value": the class of device, not read from a maker's sheet.
@@ -629,7 +643,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
 impl ConveyorLine {
     /// Writes the five spec files.
     pub fn generate(&self) -> Result<SpecTexts, LineupError> {
-        let demand: f64 = self.belts.iter().map(|b| b.current_a).sum::<f64>() + CONTROL_A;
+        let demand: f64 = self.belts.iter().map(protected_current_a).sum::<f64>() + CONTROL_A;
         let incomer = incomer_for(demand).ok_or_else(|| {
             LineupError(format!(
                 "the belts draw about {demand:.0} A, too much for one line"
@@ -1130,5 +1144,21 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         texts
             .parse()
             .map_err(|e| LineupError(format!("generated spec does not parse: {e}")))
+    }
+}
+
+#[cfg(test)]
+mod range_tests {
+    use super::*;
+
+    #[test]
+    fn every_motor_size_on_a_drive_has_a_breaker_range() {
+        for (kw, amps) in belt::MOTORS {
+            let input = (amps * 1.1 * 10.0).round() / 10.0;
+            let (lo, hi) = mpcb_range(input).unwrap_or_else(|| panic!("{kw} kW"));
+            assert!(lo <= input && input <= hi, "{kw} kW: {lo} to {hi} A");
+        }
+        assert_eq!(mpcb_range(16.5), Some((16.0, 20.0)));
+        assert_eq!(mpcb_range(30.0), None);
     }
 }
