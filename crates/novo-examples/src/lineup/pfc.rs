@@ -132,11 +132,11 @@ pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
     if let Some((k, h)) = near.first() {
         reasons.push(if *k == steps {
             format!(
-                "the bank resonates with the supply near the {h:.1}th harmonic, close to the 5th and 7th that drives produce"
+                "the bank resonates with the supply at harmonic order {h:.1}, close to the 5th and 7th that drives produce"
             )
         } else {
             format!(
-                "with {k} of the {steps} steps switched in the bank resonates with the supply near the {h:.1}th harmonic, close to the 5th and 7th that drives produce"
+                "with {k} of the {steps} steps switched in the bank resonates with the supply at harmonic order {h:.1}, close to the 5th and 7th that drives produce"
             )
         });
     }
@@ -212,15 +212,25 @@ pub fn report_text(i: &PfcInput, r: &PfcResult) -> String {
         "Reactive power to correct {:.1} kvar: {} steps of {:.2} kvar = {:.1} kvar installed, power factor reached about {:.3}",
         r.q_needed_kvar, r.steps, r.step_kvar, r.q_installed_kvar, r.pf_reached
     );
-    let _ = writeln!(
-        out,
-        "Bank: {}; resonance with the supply near the {:.1}th harmonic",
-        match r.bank {
-            Bank::Plain => "plain capacitors",
-            Bank::Detuned => "detuned (reactor 7 %, planning choice)",
-        },
-        r.resonance_order
-    );
+    match r.bank {
+        Bank::Plain => {
+            let _ = writeln!(
+                out,
+                "Bank: plain capacitors; resonance with the supply at harmonic order {:.1}",
+                r.resonance_order
+            );
+        }
+        Bank::Detuned => {
+            // With a 7 % reactor in series the bank and the supply resonate at 1 / sqrt(0.07 +
+            // installed kvar / supply kVA), below the 5th harmonic.
+            let detuned = 1.0 / (0.07 + r.q_installed_kvar / (i.ssc_mva * 1000.0)).sqrt();
+            let _ = writeln!(
+                out,
+                "Bank: detuned (reactor 7 %, planning choice); resonance with the supply at harmonic order {detuned:.1}, below the 5th (without reactors it would be at order {:.1})",
+                r.resonance_order
+            );
+        }
+    }
     for why in &r.reasons {
         let _ = writeln!(out, "- {why}");
     }
@@ -266,13 +276,14 @@ mod tests {
 
     #[test]
     fn resonance_order_follows_the_short_circuit_power() {
-        // 15 MVA over 150 kvar: sqrt(100) = 10.
+        // 15 MVA over the 175 kvar installed (7 steps of 25 kvar): sqrt(15000 / 175) = 9.3.
         let r = size(&PfcInput {
             nonlinear: 0.0,
             ..PfcInput::default()
         })
         .unwrap();
-        let expect = (15000.0 / r.q_installed_kvar).sqrt();
+        assert_eq!(r.q_installed_kvar, 175.0);
+        let expect = (15000.0f64 / 175.0).sqrt();
         assert!((r.resonance_order - expect).abs() < 1e-9);
         assert_eq!(r.bank, Bank::Plain);
     }
@@ -355,5 +366,22 @@ mod tests {
         let i = PfcInput::default();
         let t = report_text(&i, &size(&i).unwrap());
         assert!(t.contains("estimate") && t.contains("kvar"));
+    }
+
+    #[test]
+    fn a_detuned_bank_is_reported_with_the_resonance_of_the_reactor_circuit() {
+        let i = PfcInput::default();
+        let r = size(&i).unwrap();
+        assert_eq!(r.bank, Bank::Detuned);
+        // 1 / sqrt(0.07 + 175 / 15000) = 3.5, below the 5th; the plain bank would be near 9.3.
+        let text = report_text(&i, &r);
+        assert!(
+            text.contains("at harmonic order 3.5, below the 5th"),
+            "{text}"
+        );
+        assert!(
+            text.contains("without reactors it would be at order 9.3"),
+            "{text}"
+        );
     }
 }

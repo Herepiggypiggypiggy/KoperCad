@@ -223,6 +223,10 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
                 ),
             });
         }
+        // A second loss while the generator runs without load cancels the cool-down: it is needed.
+        if !s1 && gen_started_at.is_some() {
+            gen_stop_at = None;
+        }
         // Wanted source.
         let good1 = s1 && s1_good_since.is_some_and(|t0| t - t0 >= i.return_delay_s - 1e-9);
         let want = if load == Load::OnSource2 {
@@ -573,5 +577,28 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    #[test]
+    fn a_second_loss_during_the_cool_down_keeps_the_generator_running() {
+        // Supply 1 returns at 200 s and is taken back 60 s later; the generator would stop after its
+        // 120 s cool-down. A second loss at 379 s comes just before that end (it is confirmed only after the 3 s loss delay, 382 s) and must cancel the stop,
+        // so the load is back on the generator a few seconds later, not after a new start.
+        let i = TransferInput {
+            events: vec![(10.0, 1, false), (200.0, 1, true), (379.0, 1, false)],
+            horizon_s: 600.0,
+            ..TransferInput::default()
+        };
+        let r = simulate(&i).unwrap();
+        let stops: Vec<f64> = r
+            .log
+            .iter()
+            .filter(|e| e.text == "Generator stopped")
+            .map(|e| e.t)
+            .collect();
+        assert!(stops.is_empty(), "{stops:?}");
+        let (a, b) = *r.dead.last().unwrap();
+        assert!(a >= 379.0 && b - a < 10.0, "{:?}", r.dead);
+        assert_eq!(r.final_load, Load::OnSource2);
     }
 }

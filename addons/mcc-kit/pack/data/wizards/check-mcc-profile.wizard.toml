@@ -23,7 +23,7 @@ help = "When the plant works."
 
 [[field]]
 id = "connected_kw"
-label = "Connected load"
+label = "Connected load (0 = lineup value)"
 kind = "number"
 param = "connected_kw"
 unit = "kW"

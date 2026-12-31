@@ -9,7 +9,7 @@ help = "Short-circuit currents of the open lineup: the bus current with the runn
 
 [[field]]
 id = "short_circuit_ka"
-label = "Short-circuit current at the bus"
+label = "Short-circuit current at the bus (0 = lineup value)"
 kind = "number"
 param = "short_circuit_ka"
 unit = "kA"

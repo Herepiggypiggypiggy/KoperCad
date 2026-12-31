@@ -138,6 +138,11 @@ pub fn size(i: &MdbInput) -> Result<MdbResult, LineupError> {
             "the demand {demand_a:.0} A is above the transformer current {transformer_a:.0} A: the transformer limits the board, shed load or add a transformer"
         ));
     }
+    if incomer_a < transformer_a && demand_a <= transformer_a {
+        notes.push(format!(
+            "the {incomer_a:.0} A incomer is below the transformer current {transformer_a:.0} A: the incomer limits the board to {incomer_a:.0} A, which covers the demand of {demand_a:.0} A"
+        ));
+    }
     let busbar_a = next_up(&BUSBAR_A, incomer_a.max(demand_a.min(transformer_a)))
         .ok_or_else(|| LineupError("no planning busbar carries that current".into()))?;
     let coupler = i.supplies == 2;
@@ -151,7 +156,7 @@ pub fn size(i: &MdbInput) -> Result<MdbResult, LineupError> {
     let ik_ka = if coupler { ik_ka * 2.0 } else { ik_ka };
     if coupler {
         notes.push(format!(
-            "with both supplies and the coupler closed (parallel) the fault level is about {ik_ka:.0} kA; run split to keep it at {:.0} kA",
+            "with all three breakers closed (parallel, which the interlock above forbids; only for a transfer) the fault level would be about {ik_ka:.0} kA; in service it stays at {:.0} kA",
             ik_ka / 2.0
         ));
     }
@@ -207,8 +212,21 @@ pub fn report_text(i: &MdbInput, r: &MdbResult) -> String {
     out.push_str("Main distribution board (estimate, planning values)\n");
     let _ = writeln!(
         out,
-        "{} x {:.0} kVA, {:.0} V, uk {:.1} %: transformer current {:.0} A, fault level about {:.1} kA (infinite supply behind the transformer)",
-        i.supplies, i.transformer_kva, i.volts, i.uk_pct, r.transformer_a, r.ik_ka
+        "{} x {:.0} kVA, {:.0} V, uk {:.1} %: transformer current {:.0} A, fault level about {:.1} kA (infinite supply behind the transformer){}",
+        i.supplies,
+        i.transformer_kva,
+        i.volts,
+        i.uk_pct,
+        r.transformer_a,
+        if r.coupler { r.ik_ka / 2.0 } else { r.ik_ka },
+        if r.coupler {
+            format!(
+                "; {:.1} kA if all three breakers were closed in parallel",
+                r.ik_ka
+            )
+        } else {
+            String::new()
+        }
     );
     let _ = writeln!(
         out,
@@ -348,5 +366,29 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    #[test]
+    fn the_report_leads_with_the_split_fault_level_and_says_when_the_incomer_limits() {
+        // 1000 kVA at 400 V is 1443 A; the demand below needs a smaller incomer.
+        let one = MdbInput::default();
+        let r = size(&one).unwrap();
+        assert!(r.incomer_a < r.transformer_a);
+        assert!(
+            r.notes
+                .iter()
+                .any(|n| n.contains("incomer limits the board")),
+            "{:?}",
+            r.notes
+        );
+        let two = MdbInput {
+            supplies: 2,
+            ..MdbInput::default()
+        };
+        let r2 = size(&two).unwrap();
+        let text = report_text(&two, &r2);
+        let split = format!("fault level about {:.1} kA", r2.ik_ka / 2.0);
+        assert!(text.contains(&split), "{text}");
+        assert!(text.contains("in parallel"), "{text}");
     }
 }

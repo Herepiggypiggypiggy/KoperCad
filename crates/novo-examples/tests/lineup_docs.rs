@@ -268,13 +268,15 @@ fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
     assert!(sections >= 3, "incomer and two feeder sections");
     assert_eq!(stops.len(), sections + 1);
     assert!(stops[1..].iter().all(|s| s.open_door.is_some()));
-    // One enclosure has no lineup to tour.
-    let one = built(novo_examples::lineup::hall().build_spec().unwrap());
-    let one_sections = novo_scene3d::build::model::sections(one.project()).len();
-    assert_eq!(
-        novo_examples::lineup::tour::plan_for_project(one.project(), 0.6, 1.5).is_some(),
-        one_sections >= 2
-    );
+    // One enclosure has no lineup to tour: two small rows without section names make one.
+    let small = vec![
+        row("Pump", 1, 2.2, "drive", ""),
+        row("Fan", 1, 4.0, "dol", ""),
+    ];
+    let made = novo_examples::lineup::lineup_from_rows(&small, &supply).unwrap();
+    let one = built(made.lineup.build_spec().unwrap());
+    assert_eq!(novo_scene3d::build::model::sections(one.project()).len(), 1);
+    assert!(novo_examples::lineup::tour::plan_for_project(one.project(), 0.6, 1.5).is_none());
 }
 
 #[test]

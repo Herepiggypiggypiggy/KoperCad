@@ -40,7 +40,8 @@ pub struct FaultInput {
     pub feeders: Vec<FeederFault>,
 }
 
-/// Cable resistivity of copper at 20 C and at 80 C, ohm mm2 per metre.
+/// Cable resistivity of copper at 20 C and at about 98 C (0.0213 is the value at 80 C), ohm mm2
+/// per metre: the hot value is a little on the safe side for the earth-fault loop.
 const RHO_COLD: f64 = 0.0172;
 const RHO_HOT: f64 = 0.0225;
 /// Cable reactance, ohm per metre (planning value for a multicore cable).
@@ -272,7 +273,7 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     for n in &r.notes {
         let _ = writeln!(out, "\nAttention: {n}");
     }
-    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current (motors behind a frequency drive add nothing, and the inverter limits the current at the motor end to 1.5 times the rated current; soft starters are bypassed when running and count like direct starts): all planning values. A network calculation and the maker's breaker data decide.\n");
+    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above, the magnetic release trips at 13 times the largest setting with a quarter margin (where only a motor current or a set point is known, that value stands for the largest setting, and the breaker's range can end higher: then the release is less sure than it says), running motors add 4.5 times their rated current (motors behind a frequency drive add nothing, and the inverter limits the current at the motor end to 1.5 times the rated current; soft starters are bypassed when running and count like direct starts): all planning values. A network calculation and the maker's breaker data decide.\n");
     out
 }
 

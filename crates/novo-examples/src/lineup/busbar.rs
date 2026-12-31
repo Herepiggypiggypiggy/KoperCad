@@ -202,12 +202,36 @@ fn check_input(i: &BusbarInput) -> Result<(), LineupError> {
             "the bar is wider than it is thick: swap width and thickness".into(),
         ));
     }
-    if i.phase_spacing_mm < i.width_mm.max(i.thickness_mm) {
-        return Err(LineupError(
-            "the phases are closer together than the bar is wide".into(),
-        ));
+    let room = outline_mm(i) + MIN_AIR_GAP_MM;
+    if i.phase_spacing_mm < room {
+        return Err(LineupError(format!(
+            "the bars of one phase are {:.0} mm across the phase spacing ({}); with an air gap of {MIN_AIR_GAP_MM:.0} mm to the next phase the phases need {room:.0} mm between their centres, not {:.0} mm",
+            outline_mm(i),
+            if i.on_edge {
+                "on edge: the bars and the gaps between them, each gap as thick as a bar"
+            } else {
+                "flat: the width of the bar"
+            },
+            i.phase_spacing_mm
+        )));
     }
     Ok(())
+}
+
+/// Planning value: the air gap kept between the bars of one phase and the next phase, mm.
+const MIN_AIR_GAP_MM: f64 = 10.0;
+
+/// How far the bars of one phase reach across the line from phase to phase, mm. On edge the broad
+/// side faces the next phase and the bars of the phase stand one behind the other: their
+/// thicknesses plus the gaps between them (a gap as thick as a bar, a planning value). Flat, the
+/// bars lie one above the other and the width faces across.
+fn outline_mm(i: &BusbarInput) -> f64 {
+    if i.on_edge {
+        let n = i.bars_per_phase as f64;
+        n * i.thickness_mm + (n - 1.0) * i.thickness_mm
+    } else {
+        i.width_mm
+    }
 }
 
 /// End temperature of a bar heated adiabatically by `j` A/mm2 rms for `t` s from `start` C.
@@ -517,9 +541,8 @@ mod tests {
             support_spacing_mm: 2000.0,
             ..BusbarInput::default()
         };
-        if propose(&weak).is_none() {
-            assert!(no_bar_advice(&weak).contains("widen the phase spacing"));
-        }
+        assert!(propose(&weak).is_none(), "no bar holds 150 kA at 40 mm");
+        assert!(no_bar_advice(&weak).contains("widen the phase spacing"));
     }
 
     #[test]
@@ -594,7 +617,7 @@ mod tests {
         );
         assert!(
             check(&BusbarInput {
-                phase_spacing_mm: 30.0,
+                phase_spacing_mm: 19.0,
                 ..BusbarInput::default()
             })
             .is_err()
@@ -605,6 +628,44 @@ mod tests {
                 ..BusbarInput::default()
             })
             .is_err()
+        );
+    }
+
+    #[test]
+    fn the_room_of_a_phase_is_the_bars_and_their_gaps_on_edge_and_the_width_flat() {
+        let at = |w, t, bars, on_edge, spacing| BusbarInput {
+            width_mm: w,
+            thickness_mm: t,
+            bars_per_phase: bars,
+            on_edge,
+            phase_spacing_mm: spacing,
+            ..BusbarInput::default()
+        };
+        // 4 bars of 10 mm on edge with 3 gaps of 10 mm are 70 mm across: with the 10 mm air gap the
+        // phases need 80 mm. 79 is refused, 80 is accepted.
+        assert!(check(&at(40.0, 10.0, 4, true, 79.0)).is_err());
+        assert!(check(&at(40.0, 10.0, 4, true, 80.0)).is_ok());
+        // Two wide bars on edge are only 30 mm across and fit 60 mm easily although 80 mm wide.
+        assert!(check(&at(80.0, 10.0, 2, true, 60.0)).is_ok());
+        // Flat, the width faces across: 80 mm wide needs 90 mm.
+        assert!(check(&at(80.0, 10.0, 2, false, 89.0)).is_err());
+        assert!(check(&at(80.0, 10.0, 2, false, 90.0)).is_ok());
+    }
+
+    #[test]
+    fn a_proposal_never_offers_bars_that_do_not_fit_the_phase_spacing() {
+        // 2500 A copper at 60 mm on edge: 4 x 40 x 10 is 70 mm across and must not be offered.
+        let i = BusbarInput {
+            rated_a: 2500.0,
+            phase_spacing_mm: 60.0,
+            ..BusbarInput::default()
+        };
+        let (best, _) = propose(&i).expect("a bar that fits holds it");
+        let across = best.bars_per_phase as f64 * best.thickness_mm
+            + (best.bars_per_phase as f64 - 1.0) * best.thickness_mm;
+        assert!(
+            across + MIN_AIR_GAP_MM <= 60.0,
+            "{best:?} is {across} mm across"
         );
     }
 }
