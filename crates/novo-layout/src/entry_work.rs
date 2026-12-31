@@ -157,6 +157,15 @@ impl EntryPlate {
         })
     }
 
+    /// Whether the entry's hole lies partly over the wall outside the known opening.
+    pub fn hole_past_cut(&self, e: &Entry) -> bool {
+        self.cut.is_some_and(|(cw, ch)| {
+            let r = e.size.hole_mm() / 2.0;
+            let (x, y) = (e.x - self.x - self.w / 2.0, e.y - self.y - self.h / 2.0);
+            x.abs() + r > cw / 2.0 || y.abs() + r > ch / 2.0
+        })
+    }
+
     pub fn parse(name: &str, text: &str) -> Result<EntryPlate, String> {
         let bad = |why: &str| format!("{PLATE_PREFIX}{name}: {why}");
         let words: Vec<&str> = text.split_whitespace().collect();
@@ -436,6 +445,12 @@ pub fn drill_rows(
             .plate
             .as_ref()
             .and_then(|n| layout.entry_plates.iter().find(|p| &p.name == n));
+        if let Some(p) = plate.filter(|p| p.hole_past_cut(e)) {
+            problems.push(format!(
+                "Entry {}: its hole reaches past the cut-out of gland plate {}.",
+                e.name, p.name
+            ));
+        }
         let (surface, x, y) = match (&e.plate, plate) {
             (Some(name), None) => {
                 problems.push(format!(

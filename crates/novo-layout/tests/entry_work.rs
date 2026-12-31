@@ -82,8 +82,8 @@ fn a_stated_depth_and_the_side_walls_are_used() {
 fn a_gland_plate_is_a_rect_cutout_and_its_entries_are_holes_on_its_own_sheet() {
     let l = layout(
         &[
-            ("g1", "bottom 200 790 M20 plate gp"),
-            ("g2", "bottom 260 790 M20 plate gp"),
+            ("g1", "bottom 210 800 M20 plate gp"),
+            ("g2", "bottom 270 800 M20 plate gp"),
         ],
         &[("gp", "bottom 180 770 120 60 cut 90x30")],
     );
@@ -95,8 +95,8 @@ fn a_gland_plate_is_a_rect_cutout_and_its_entries_are_holes_on_its_own_sheet() {
     assert_eq!(floor[0].source, "Gland plate gp");
     let (_, sheet) = t.on(&Surface::Named("gland plate gp".into()));
     assert_eq!(sheet.len(), 2);
-    assert_eq!((sheet[0].x, sheet[0].y), (20.0, 20.0));
-    assert_eq!((sheet[1].x, sheet[1].y), (80.0, 20.0));
+    assert_eq!((sheet[0].x, sheet[0].y), (30.0, 30.0));
+    assert_eq!((sheet[1].x, sheet[1].y), (90.0, 30.0));
 }
 
 #[test]

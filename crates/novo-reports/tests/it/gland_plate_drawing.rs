@@ -49,12 +49,12 @@ fn cabinet(cut: &str) -> Project {
                     Some(Value::Text(format!("{at} 142 88 {cut} depth 40"))),
                 )?;
             }
-            // One gland 20 along and 30 across from each plate's corner.
+            // One gland 30 along and 40 across from each plate's corner, inside the opening.
             for (name, at) in [
-                ("ef", "bottom 220 1330 M20 plate f"),
-                ("er", "roof 420 30 M20 plate r"),
-                ("el", "left 20 330 M20 plate l"),
-                ("es", "right 920 530 M20 plate s"),
+                ("ef", "bottom 230 1340 M20 plate f"),
+                ("er", "roof 430 40 M20 plate r"),
+                ("el", "left 30 340 M20 plate l"),
+                ("es", "right 930 540 M20 plate s"),
             ] {
                 tx.set_property(
                     cab,
@@ -120,7 +120,7 @@ fn an_opening_the_drawing_does_not_give_is_said_to_be_unknown() {
         .unwrap();
     assert_eq!(
         cut[1],
-        "size not known, see the maker's drawing; 321 mm from left, 84 mm from back to the centre"
+        "size: see maker's drawing; 321 mm from left, 84 mm from back to the centre"
     );
     assert!(rows.iter().all(|r| !r[1].contains("110")));
 }
@@ -131,16 +131,68 @@ fn the_entry_schedule_places_each_gland_on_its_plates_wall() {
         .generate(&cabinet("cut 110x56"))
         .sections[0]
         .text_rows();
-    // Plate corner plus 20 and 30: floor and roof (from left, from back), sides (from top,
+    // Plate corner plus 30 and 40: floor and roof (from left, from back), sides (from top,
     // from back).
     for (name, wall, place) in [
-        ("ef", "bottom", ["270", "", "70"]),
-        ("er", "roof", ["470", "", "70"]),
-        ("el", "left", ["", "380", "60"]),
-        ("es", "right", ["", "580", "60"]),
+        ("ef", "bottom", ["280", "", "80"]),
+        ("er", "roof", ["480", "", "80"]),
+        ("el", "left", ["", "390", "70"]),
+        ("es", "right", ["", "590", "70"]),
     ] {
         let row = rows.iter().find(|r| r[0] == name).expect(name);
         assert_eq!(row[1], wall, "{name}");
         assert_eq!(row[2..5], place, "{name}");
+    }
+}
+
+/// The opening starts 16 mm inside the plate (142 - 110 and 88 - 56, halved): an M20 hole of
+/// 20.5 mm needs its centre at least 26.25 mm from the plate's corner, and 26.25 short of the
+/// far edges.
+#[test]
+fn a_gland_that_reaches_past_the_opening_is_said_to_on_both_sheets() {
+    for (x, y, past) in [
+        (27.0, 44.0, false),
+        (115.0, 61.0, false),
+        (26.0, 44.0, true),
+        (116.0, 44.0, true),
+        (71.0, 26.0, true),
+        (71.0, 62.0, true),
+    ] {
+        let mut project = cabinet("cut 110x56");
+        let cab = project.structures().next().unwrap().id;
+        let entry = format!("bottom {} {} M20 plate f", 200.0 + x, 1300.0 + y);
+        project
+            .transact("move", |tx| {
+                tx.set_property(
+                    cab,
+                    novo_layout::entries::key("ef"),
+                    Some(Value::Text(entry.clone())),
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let said = |rows: Vec<Vec<String>>, first: &str| {
+            let row = rows.into_iter().find(|r| r[0] == first).unwrap();
+            row.last().unwrap().contains("reaches past the cut-out")
+        };
+        let order = novo_reports::enclosure_sheet::EnclosureSheet.generate(&project);
+        assert_eq!(
+            said(order.sections[0].text_rows(), "Holes, gland plate f"),
+            past,
+            "{x} {y}"
+        );
+        let schedule = novo_reports::entry_schedule::EntrySchedule.generate(&project);
+        assert_eq!(
+            said(schedule.sections[0].text_rows(), "ef"),
+            past,
+            "{x} {y}"
+        );
+        let layout = novo_layout::model::load(&project, cab).unwrap();
+        let drill = novo_layout::drill::drill_table(&layout, &[]);
+        assert_eq!(
+            drill.problems.iter().any(|p| p.contains("reaches past")),
+            past,
+            "{x} {y}"
+        );
     }
 }

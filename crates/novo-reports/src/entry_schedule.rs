@@ -275,6 +275,11 @@ fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) 
             e.depth_mm.map_or(Cell::Empty, tenth),
         ]
     };
+    let past_cut = layout.is_some_and(|l| {
+        l.entry_plates
+            .iter()
+            .any(|p| Some(&p.name) == e.plate.as_ref() && p.hole_past_cut(e))
+    });
     let cells = match layout.map(|l| hole_place(l, e)) {
         Some(Ok((wall, u, v))) if wall == "left" || wall == "right" => {
             [Cell::Empty, tenth(v), tenth(u)]
@@ -293,6 +298,9 @@ fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) 
             on_plate()
         }
     };
+    if past_cut && !notes.iter().any(|n| n.starts_with("outside gland plate")) {
+        notes.push("reaches past the cut-out".to_owned());
+    }
     (cells, notes)
 }
 

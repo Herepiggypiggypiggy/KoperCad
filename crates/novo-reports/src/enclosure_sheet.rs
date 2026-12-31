@@ -201,7 +201,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         );
         // Only the maker's figure: nothing about the opening follows from the plate's size.
         let size = plate.cut.map_or_else(
-            || "size not known, see the maker's drawing".to_owned(),
+            || "size: see maker's drawing".to_owned(),
             |(w, h)| format!("{} x {} mm", mm(w), mm(h)),
         );
         let value = match cut {
@@ -228,6 +228,11 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             format!("gland plate {name} is not defined")
         } else if outside {
             format!("outside gland plate {name}")
+        } else if list.iter().any(|e| {
+            e.plate.as_ref() == Some(&name)
+                && plates.iter().any(|p| p.name == name && p.hole_past_cut(e))
+        }) {
+            "reaches past the cut-out".to_owned()
         } else {
             String::new()
         };
@@ -275,7 +280,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     let noted = rows.iter().any(|(_, _, note)| !note.is_empty());
     let mut columns = vec![
         Column::new("item", "Item", 28.0),
-        Column::new("value", "Value", 44.0),
+        Column::new("value", "Value", 52.0),
     ];
     if noted {
         columns.push(Column::new("note", "Note", 20.0));
@@ -538,7 +543,7 @@ mod tests {
         assert_eq!(
             find("Cut-out, gland plate gp").unwrap()[1..],
             [
-                "size not known, see the maker's drawing; 290 mm from left, 150 mm from back to the centre",
+                "size: see maker's drawing; 290 mm from left, 150 mm from back to the centre",
                 "on the floor"
             ]
         );

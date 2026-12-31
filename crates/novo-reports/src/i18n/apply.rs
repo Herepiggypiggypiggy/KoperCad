@@ -87,11 +87,12 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
-    "size not known, see the maker's drawing",
+    "size: see maker's drawing",
     "positions not given, see the maker's drawing",
     "Gland plate not readable",
     "Opening with a problem",
     "see the Cabinet",
+    "reaches past the cut-out",
     "Outside size, width x height x depth",
     "Inside size, width x height x depth",
     "Hole positions",
