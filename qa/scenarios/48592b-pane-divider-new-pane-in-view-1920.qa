@@ -1,0 +1,81 @@
+@title Pane dividers (1920): a pane opened after Live was sized by hand keeps its room, also reopened
+@sizes 1920x1080
+@area Learn
+@auto_next
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The overload relay
+wait 6
+key Enter
+wait 60
+wait 20
+shot 01-intro
+check_layout
+key shift+l
+wait 20
+shot 02-live-on
+check_layout
+click_sheet 40 136
+wait 20
+shot 03-running
+check_layout
+# The start step waits for Next before the overload trips.
+click_text "Next"
+wait 20
+shot 04-tripped
+check_layout
+click_text "Next"
+wait 20
+shot 05-restart
+check_layout
+click_sheet 40 136
+wait 15
+shot 06-restart-pressed
+click_text "Next"
+wait 20
+shot 07-find
+check_layout
+click_sheet 31 168
+wait 20
+shot 08-selected
+check_layout
+shot 20-start
+# Live potentials' lower edge dragged up by hand, 70 px (it is hand-sized from then on).
+drag 1700 825 1700 755 12
+wait 12
+shot 21-live-by-hand
+expect_shots_differ 20-start 21-live-by-hand 0.3
+# Defects and walk-throughs is opened below it: it keeps the room the rules gave it, the hand
+# size of Live gives way until its own edge is dragged again.
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 22-defects-opened
+check_layout
+click_anchor defects.guess
+wait 10
+shot 23-defects-field-reached
+# Closed with the same menu entry and opened again: the same room.
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 24-defects-closed
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 25-defects-reopened
+click_anchor defects.guess
+wait 10
+shot 26-defects-field-reached-again

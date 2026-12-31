@@ -498,6 +498,10 @@ fn set_yielded(ctx: &egui::Context, name: &str, on: bool) {
     ctx.data_mut(|d| d.insert_persisted(yielded_id(), all));
 }
 
+fn opened_count_id() -> egui::Id {
+    egui::Id::new("dock_opened_count")
+}
+
 fn yield_seen_id() -> egui::Id {
     egui::Id::new("dock_yield_seen")
 }
@@ -516,7 +520,12 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     // The Inspector docks itself whenever something is selected: that is not the person opening a
     // pane they want room for, so it never counts as the newest pane (it folds first instead).
     if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
-        ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
+        ctx.data_mut(|d| {
+            d.insert_temp(last_opened_id(), name.to_owned());
+            // Counted, not compared by name: closing a pane and opening it again is an opening.
+            let n = d.get_temp::<u32>(opened_count_id()).unwrap_or(0);
+            d.insert_temp(opened_count_id(), n.wrapping_add(1));
+        });
         make_room_under_lesson(ctx, slot, name);
     }
     ctx.data_mut(|d| {
@@ -2003,12 +2012,15 @@ pub(super) fn show_docked<R>(
         let mut by_hand_open = vec![false; items.len()];
         // A pane opened by the person marks the hand-sized panes above it (see `yielded_id`).
         let opened = last_opened(ctx);
-        if opened
+        let count = ctx
+            .data(|d| d.get_temp::<u32>(opened_count_id()))
+            .unwrap_or(0);
+        if count
             != ctx
-                .data(|d| d.get_temp::<Option<String>>(yield_seen_id()))
-                .flatten()
+                .data(|d| d.get_temp::<u32>(yield_seen_id()))
+                .unwrap_or(0)
         {
-            ctx.data_mut(|d| d.insert_temp(yield_seen_id(), opened.clone()));
+            ctx.data_mut(|d| d.insert_temp(yield_seen_id(), count));
             let at_open = opened
                 .as_ref()
                 .and_then(|l| order.iter().position(|n| n == l));
@@ -3144,6 +3156,31 @@ mod tests {
                 (heights(&o)[1] - before_a - 20.0).abs() < 2.0,
                 "{w}: the edge follows the mouse from where A is: {before_a} -> {:?}",
                 heights(&o)
+            );
+        }
+    }
+
+    #[test]
+    fn a_pane_closed_and_opened_again_marks_the_hand_panes_above_it() {
+        for (w, hh) in SIZES {
+            let (mut h, _) = a_by_hand_then_c_opened(egui::vec2(w, hh));
+            h.settle(FOUR);
+            // A's own edge ends the mark.
+            let o = h.settle(FOUR);
+            let at = edge_of(&o, 1);
+            h.drag(FOUR, at, at + egui::vec2(0.0, 250.0));
+            h.settle(FOUR);
+            assert!(!yielded(&h.ctx, "dock_test_a"), "{w}: mark ended");
+            // C is closed and opened again.
+            set(&h.ctx, "dock_test_c", None);
+            h.settle(&FOUR[..3]);
+            set(&h.ctx, "dock_test_c", Some(Slot::Right));
+            let o = h.settle(FOUR);
+            assert!(yielded(&h.ctx, "dock_test_a"), "{w}: reopening marks A");
+            assert!(
+                in_view(&o),
+                "{w}: C in view after reopening: {:?}",
+                o.panels
             );
         }
     }

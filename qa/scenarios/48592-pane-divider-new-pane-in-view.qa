@@ -47,3 +47,21 @@ check_layout
 click_anchor defects.guess
 wait 10
 shot 23-defects-field-reached
+# Closed with the same menu entry and opened again: the same room.
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 24-defects-closed
+key F10
+wait 10
+click_text "Simulate"
+wait 10
+click_text "Defects and walk-throughs"
+wait 20
+shot 25-defects-reopened
+click_anchor defects.guess
+wait 10
+shot 26-defects-field-reached-again
