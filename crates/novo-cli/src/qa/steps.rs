@@ -923,6 +923,18 @@ impl Ctx<'_> {
                 self.srv.set_macro_seed(Some(dir));
                 self.srv.ensure()
             }
+            "learn_progress" => {
+                let file = self.resolve(need(1, "a learn.json file")?)?;
+                if !file.exists() {
+                    return Err(format!("progress file {} not found", file.display()));
+                }
+                // Restart with the progress in the profile; every later launch
+                // of the scenario has it too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_learn_seed(Some(file));
+                self.srv.ensure()
+            }
             "supplier_list" => {
                 let file = self.resolve(need(1, "a suppliers.json file")?)?;
                 if !file.exists() {

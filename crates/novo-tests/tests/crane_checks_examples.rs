@@ -71,3 +71,34 @@ fn every_kit_example_runs_through_all_groups_deterministically() {
         );
     }
 }
+
+#[test]
+fn the_default_cranes_incoming_cable_and_earth_carry_the_supply_section() {
+    let project = build("default-crane");
+    let supply: Vec<Option<f64>> = project
+        .wires()
+        .filter(|w| {
+            [w.from, w.to].iter().any(|end| {
+                end.as_pin()
+                    .and_then(|p| project.symbol(p.symbol))
+                    .is_some_and(|s| s.symbol.0.ends_with("socket_box_4"))
+            })
+        })
+        .map(|w| w.cross_section_mm2)
+        .collect();
+    assert_eq!(
+        supply,
+        [Some(16.0); 4],
+        "L1, L2, L3 and PE of the incoming cable"
+    );
+    let cable = project
+        .cables()
+        .find(|c| c.tag.to_string().ends_with("WS01"))
+        .unwrap();
+    assert!(
+        cable
+            .cores
+            .iter()
+            .all(|c| c.cross_section_mm2 == Some(16.0))
+    );
+}

@@ -134,6 +134,9 @@ pub fn report(cfg: &BoardConfig, diversity: Option<f64>) -> String {
         "30 mA protection (NEN 1010 411.3.3 and 411.3.4, verified rule): {} group device(s); {} circuit(s) that need one and have none.\n",
         cfg.groups, cfg.unprotected
     ));
+    if cfg.icu_ka > PLANNING_ICU_KA {
+        out.push_str("The main switch -Q1 is a switch-disconnector whose article states no short-circuit withstand: whether it stands this fault is not known (ask the maker for its Icw, or its conditional rating with the main fuse ahead).\n");
+    }
     if cfg.groups > 0 {
         out.push_str("Residual current devices rated below the main switch may need overload and short-circuit protection ahead of them, from the main fuse or the breakers behind them. Not judged: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.\n");
     }

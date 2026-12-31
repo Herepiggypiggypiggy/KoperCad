@@ -69,7 +69,8 @@ wait 20
 click_text "Protection"
 wait 8
 expect "Wire 19"
-expect_not "OK"
+# -Q2, the other drive, keeps its OK in the list; -Q1 reads Check.
+expect "Check"
 shot 07-thin-typed
 click_text "Next"
 wait 8

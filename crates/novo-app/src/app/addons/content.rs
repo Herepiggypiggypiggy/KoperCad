@@ -317,6 +317,9 @@ impl NovoApp {
             "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
             "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
+            "generate.conveyor_plan" => self.run_conveyor_plan(&get),
+            "generate.conveyor_zones" => self.run_conveyor_zones(&get),
+            "generate.packaging_cell" => self.run_packaging_cell(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
                 self.new_ventilation_unit(&ventilation_input(&get));
@@ -1721,6 +1724,18 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         problem.clear();
                     }
                 });
+            // The column order a pasted line must follow (PW-A-060).
+            let order = f
+                .columns
+                .iter()
+                .map(column_label)
+                .collect::<Vec<_>>()
+                .join("; ");
+            ui.label(
+                egui::RichText::new(format!("Columns in this order: {order}"))
+                    .small()
+                    .weak(),
+            );
             let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
             if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
@@ -1815,9 +1830,14 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             ..CraneInputs::default()
         };
         let mut from_project = get("from_project").as_bool().unwrap_or(true);
+        let mut used_typed_because_no_answers = false;
         let (crane, motor_kw) = if from_project {
             let Some(doc) = self.backend.document() else {
-                self.message(Level::Info, "The duty check needs an open crane project.");
+                self.refuse_wizard(
+                    Level::Info,
+                    "The duty check needs an open crane project, or untick \"Use the open crane project\" \
+to check the answers typed in this window.",
+                );
                 return;
             };
             let props = &doc.project().info().properties;
@@ -1837,6 +1857,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
 configurator does), so the answers typed in this window were used.",
                     );
                     from_project = false;
+                    used_typed_because_no_answers = true;
                     (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
                 }
             }
@@ -1851,7 +1872,14 @@ configurator does), so the answers typed in this window were used.",
         };
         match check_duty_default(&DutyInputs { crane, motor_kw }) {
             Ok(check) => {
-                let report = check.report();
+                let mut report = check.report();
+                if used_typed_because_no_answers {
+                    // The report itself says whose answers it used (PW-B-256).
+                    report = format!(
+                        "Answers used: the ones typed in the wizard window. The open project keeps no \
+crane answers (only a crane made by the configurator does).\n\n{report}"
+                    );
+                }
                 if from_project {
                     let kept = report.clone();
                     self.edit_project("Crane duty check", |tx| {
@@ -1865,7 +1893,131 @@ configurator does), so the answers typed in this window were used.",
                 self.wb.addons.sizing_title = Some("Crane duty check");
                 self.wb.addons.sizing_report = Some(report);
             }
-            Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+            Err(e) => {
+                self.refuse_wizard(Level::Error, format!("The duty check could not run: {e}"))
+            }
+        }
+    }
+
+    /// The Conveyor kit's safety zone plan from the belt table. Opens no project.
+    fn run_conveyor_zones(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::conveyor::zones::{BeltInfo, ZoneRules, report};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let belts: Vec<BeltInfo> = get("belts")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| BeltInfo {
+                name: r
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
+                length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                speed_m_s: r.get("speed_m_s").and_then(Value::as_f64).unwrap_or(0.0),
+                accessible: r.get("accessible").and_then(Value::as_bool).unwrap_or(true),
+            })
+            .collect();
+        let rules = ZoneRules {
+            cord_span_m: num("cord_span_m", 25.0),
+            max_belts_per_zone: num("max_belts_per_zone", 3.0) as usize,
+            react_s: num("react_s", 0.1),
+            stop_decel_m_s2: num("stop_decel_m_s2", 2.0),
+            max_run_on_m: num("max_run_on_m", 0.3),
+        };
+        match report(&belts, &rules) {
+            Ok(text) => {
+                self.wb.addons.sizing_title = Some("Conveyor safety zones");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The safety zone plan could not be written: {e}"),
+            ),
+        }
+    }
+
+    /// The Conveyor kit's packaging cell plan from the machine table. Opens no project.
+    fn run_packaging_cell(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::conveyor::cell::{Machine, Target, report};
+        let machines: Vec<Machine> = get("machines")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| Machine {
+                name: r
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
+                rate_per_min: r.get("rate_per_min").and_then(Value::as_f64).unwrap_or(0.0),
+                availability: r
+                    .get("availability_pct")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(0.0)
+                    / 100.0,
+                mttr_min: r.get("mttr_min").and_then(Value::as_f64).unwrap_or(0.0),
+            })
+            .collect();
+        let target = Target {
+            items_per_min: get("target_per_min").as_f64().unwrap_or(100.0),
+            pitch_mm: get("pitch_mm").as_f64().unwrap_or(100.0),
+        };
+        match report(&machines, &target) {
+            Ok(text) => {
+                self.wb.addons.sizing_title = Some("Packaging cell plan");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The packaging cell plan could not be written: {e}"),
+            ),
+        }
+    }
+
+    /// The Conveyor kit's line planning report from the typed answers: shows it in the sizing
+    /// window. Opens no project.
+    fn run_conveyor_plan(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::conveyor::belt::{BeltLoad, Support};
+        use novo_examples::lineup::conveyor::plan::{PlanInput, report};
+        use novo_examples::lineup::conveyor::sorting::DiverterKind;
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+        let input = PlanInput {
+            name: "Conveyor belt".into(),
+            belt: BeltLoad {
+                length_m: num("length_m", 12.0),
+                width_mm: num("width_mm", 600.0),
+                speed_m_s: num("speed_m_s", 0.8),
+                load_kg_per_m: num("load_kg_m", 15.0),
+                incline_deg: num("incline_deg", 0.0),
+                support: Support::parse(&text("support", "rollers")).unwrap_or(Support::Rollers),
+            },
+            item_mm: num("item_mm", 400.0),
+            gap_mm: num("gap_mm", 600.0),
+            loaded_h: num("loaded_h", 6.0),
+            empty_h: num("empty_h", 2.0),
+            diverters: num("diverters", 3.0) as u32,
+            diverter_kind: DiverterKind::parse(&text("diverter_kind", "pusher"))
+                .unwrap_or(DiverterKind::Pusher),
+            first_diverter_m: num("first_diverter_m", 2.0),
+            diverter_pitch_m: num("diverter_pitch_m", 1.5),
+            scan_s: num("scan_s", 0.1),
+            plc_s: num("plc_s", 0.05),
+            zones: num("zones", 6.0) as u32,
+            item_kg: num("item_kg", 12.0),
+            lift_height_m: num("lift_height_m", 0.0),
+            turntable_m: num("turntable_m", 0.0),
+        };
+        match report(&input) {
+            Ok(text) => {
+                self.wb.addons.sizing_title = Some("Conveyor line plan");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The line plan could not be written: {e}"),
+            ),
         }
     }
 
@@ -2027,6 +2179,14 @@ configurator does), so the answers typed in this window were used.",
         }
     }
 
+    /// Says why a wizard's generator could not run: the wizard window stays open with the reason
+    /// (a message alone is hidden behind it) and the message line says it too.
+    fn refuse_wizard(&mut self, level: Level, why: impl Into<String>) {
+        let why = why.into();
+        self.wb.addons.refusal = Some(why.clone());
+        self.message(level, why);
+    }
+
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class
     /// table) of the open crane project, from the answers the configurator keeps. Shows them and
     /// keeps the text as the property `crane.handover.report`.
@@ -2034,7 +2194,7 @@ configurator does), so the answers typed in this window were used.",
         use novo_drive::sizing::crane_config::CraneInputs;
         use novo_drive::sizing::handover::{Document, handover};
         let Some(doc) = self.backend.document() else {
-            self.message(
+            self.refuse_wizard(
                 Level::Info,
                 "The handover documents need an open crane project.",
             );
@@ -2047,7 +2207,7 @@ configurator does), so the answers typed in this window were used.",
             _ => None,
         };
         let Some(inputs) = CraneInputs::from_pairs(number) else {
-            self.message(
+            self.refuse_wizard(
                 Level::Info,
                 "The open project is not a configured crane (it keeps no crane.config answers). \
 Create the crane with the Crane kit configurator first.",
@@ -2071,7 +2231,7 @@ Create the crane with the Crane kit configurator first.",
                 self.wb.addons.sizing_title = Some("Crane handover");
                 self.wb.addons.sizing_report = Some(text);
             }
-            Err(e) => self.message(
+            Err(e) => self.refuse_wizard(
                 Level::Error,
                 format!("The handover documents could not be written: {e}"),
             ),

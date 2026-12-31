@@ -122,7 +122,11 @@ impl NovoApp {
                 dir
             }
         };
-        let mut first = None;
+        // What was written, for one message naming every sheet: the last of two messages
+        // alone named the second sheet, which is not the mounting plate (CHW-135).
+        let mut written: Vec<(PathBuf, &str)> = Vec::new();
+        let mut all_replaced = true;
+        let mut failed = None;
         for (n, doc) in docs.iter().enumerate() {
             let suffix = if n == 0 {
                 String::new()
@@ -133,20 +137,45 @@ impl NovoApp {
             let path = replaceable_dxf_path(&dir.join(file_name));
             let replaced = path.exists();
             let text = novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
-            match write_replacing(&path, text.as_bytes()) {
-                Ok(()) => {
-                    let verb = if replaced { "Replaced" } else { "Exported" };
-                    self.message_file(format!("{verb} {}", path.display()), &path);
-                    self.wb.exports.last = Some(path.clone());
-                    first.get_or_insert(path);
-                }
-                Err(e) => {
-                    self.message(Level::Error, format!("Could not export the plate DXF: {e}"));
-                    return first;
-                }
+            if let Err(e) = write_replacing(&path, text.as_bytes()) {
+                failed = Some(e);
+                break;
             }
+            all_replaced &= replaced;
+            written.push((path, &doc.surface));
         }
-        first
+        let error = failed.map(|e| format!("Could not export the plate DXF: {e}"));
+        let Some((first, _)) = written.first() else {
+            self.message(Level::Error, error?);
+            return None;
+        };
+        let first = first.clone();
+        // "Replaced" only when every sheet written took the place of an earlier one.
+        let verb = if all_replaced { "Replaced" } else { "Exported" };
+        let text = match written.as_slice() {
+            [(one, _)] => format!("{verb} {}", one.display()),
+            sheets => {
+                let names: Vec<String> = sheets
+                    .iter()
+                    .map(|(path, surface)| {
+                        let file = path.file_name().unwrap_or_default().to_string_lossy();
+                        format!("{file} ({})", surface.to_lowercase())
+                    })
+                    .collect();
+                let folder = first.parent().unwrap_or(&first).display().to_string();
+                format!("{verb} {} in {folder}", names.join(" and "))
+            }
+        };
+        for (path, _) in written.iter().skip(1) {
+            self.record_output(path, &text);
+        }
+        self.message_file(text, &first);
+        // After the success line, so the status ends on the sheet that is missing.
+        if let Some(error) = error {
+            self.message(Level::Error, error);
+        }
+        self.wb.exports.last = Some(first.clone());
+        Some(first)
     }
 
     /// The hand drilling plan of the shown enclosure as an A4 PDF for the
