@@ -374,6 +374,16 @@ fn stated_ka(supply_ka: f64) -> Option<(&'static str, f64)> {
         .then_some(("breaking_capacity_ka", super::CONTROL_BREAKER_KA))
 }
 
+/// The current the motor protection breaker of a belt is chosen for: the motor's, or on a drive the
+/// drive's input current (the same 1.1 times the motor current the drive article states).
+fn protected_current_a(b: &Belt) -> f64 {
+    if b.starter == Starter::Drive {
+        (b.current_a * 1.1 * 10.0).round() / 10.0
+    } else {
+        b.current_a
+    }
+}
+
 fn mpcb_range(current_a: f64) -> (f64, f64) {
     MPCB_RANGES
         .iter()
@@ -494,7 +504,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
         if !cables.contains(&c) {
             cables.push(c);
         }
-        let (_, hi) = mpcb_range(b.current_a);
+        let (_, hi) = mpcb_range(protected_current_a(b));
         if !mpcbs.contains(&hi) {
             mpcbs.push(hi);
         }
@@ -698,6 +708,7 @@ impl ConveyorLine {
         format!(
             "Conveyor line of {} belts ({kw:.2} kW motors in all) drawn by the conveyor line configurator: motor feeders, end-of-belt sensors, \
 emergency stop, line start and stop, and a start sequence from the discharge end with {} s between belts, 24 V DC relay control, a laid-out cabinet with heat and parts list. \
+The emergency stop has two contacts on two plain relays that are not monitored, and one relay behind them carries the stop: choose a safety relay from your risk assessment. \
 Sizes and ratings are planning values (estimate), not a verified design.",
             self.belts.len(),
             self.start_delay_s
@@ -746,7 +757,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         s.device(
             s.tag(&format!("Q{n}")),
             format!("{} motor protection", b.name),
-            Part::Article(mpcb_article_id(b.current_a)),
+            Part::Article(mpcb_article_id(protected_current_a(b))),
         );
         let contactor = if b.motor_kw <= 4.0 {
             "CONT-3P-9A-24VDC"
@@ -895,9 +906,11 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         // button has to be released first.
         //
         // The emergency stop has two break contacts and uses both: each one feeds its own relay
-        // (K6 and K7), and the release path runs through a make contact of each. A welded or open
-        // contact in one channel cannot hold the line running; the stop is two-channel. These are
-        // two plain relays, not a certified safety relay: the planning aid says so.
+        // (K6 and K7), and the release path runs through a make contact of each. That makes the
+        // button and the first two relays double, nothing more: behind them one relay (K8) and
+        // one relay (K10) carry the stop, so a welded K8 contact holds the line running, and a
+        // welded K6 or K7 contact is not seen. These are plain relays without monitoring, not a
+        // safety relay; the help and the description of the line say so.
         let f24 = s.feed(p, "+24V", (30.0, 24.0), false);
         let (e1, e2) = pins.no("K6");
         let k6c = s.sym(p, "iec/contacts/no", (30.0, 40.0), s.tag("K6"));
