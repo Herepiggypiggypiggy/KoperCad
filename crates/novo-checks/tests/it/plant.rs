@@ -379,3 +379,31 @@ fn a_typed_motor_current_is_the_same_number_everywhere() {
         "{entry:?}"
     );
 }
+
+#[test]
+fn a_typed_power_takes_the_parts_current_only_for_the_same_power() {
+    let (mut doc, ms) = starter();
+    doc.transact("Power", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "power_kw", Some(5.5.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-5K5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 12.0.into());
+            p.properties.insert("rated_power_kw".into(), 5.5.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    assert_eq!(
+        novo_checks::motor_current(doc.project(), ms.m1),
+        Some((12.0, novo_checks::CurrentSource::Part))
+    );
+    // Another power typed: the part's current is not this motor's.
+    doc.transact("Power", |tx| {
+        tx.set_property(ms.m1, "power_kw", Some(2.2.into()))
+    })
+    .unwrap();
+    let (amps, source) = novo_checks::motor_current(doc.project(), ms.m1).unwrap();
+    assert_eq!(source, novo_checks::CurrentSource::TypedPower);
+    assert!((amps - 4.58).abs() < 0.01, "{amps}");
+}

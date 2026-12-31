@@ -32,7 +32,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 30,5,Siemens,3RT2016-1AH02,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC, 1 NC",,"=""=GNT+CAB-K16, =GNT+CAB-K21, =GNT+CAB-K22, =GNT+CAB-K29, =GNT+CAB-K41"""
 31,5,Siemens,3RT2018-1AH02,3RT2018,"Contactor S00, 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC, 1 NC",,"=""=GNT+CAB-K11, =GNT+CAB-K12, =GNT+CAB-K13, =GNT+CAB-K14, =GNT+CAB-K15"""
 32,1,Siemens,3RT2026-1AH00,3RT2026,"Contactor S0, 3 pole, AC-3 25 A / 11 kW at 400 V, coil 48 V AC",,"=""=GNT+CAB-K0"""
-33,1,Siemens,3RV2011-1GA10,3RV2011,"Motor protection circuit breaker S00, 4.5 to 6.3 A",,"=""=GNT+CAB-Q41"""
+33,1,Siemens,3RV2011-1FA10,3RV2011,"Motor protection circuit breaker S00, 3.5 to 5 A",,"=""=GNT+CAB-Q41"""
 34,3,Siemens,3RV2011-1HA10,3RV2011,"Motor protection circuit breaker S00, 5.5 to 8 A",,"=""=GNT+CAB-Q21, =GNT+CAB-Q22, =GNT+CAB-Q23"""
 35,1,Siemens,3RV2011-1KA10,3RV2011,"Motor protection circuit breaker S00, 9 to 12.5 A",,"=""=GNT+CAB-Q11"""
 36,1,Siemens,3UG4513-1BR20,3UG4513,"Phase monitoring relay, phase failure and sequence, 3 x 400 V AC, 2 changeover contacts",,"=""=GNT+CAB-B1"""

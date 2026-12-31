@@ -1653,9 +1653,23 @@ impl CurrentSource {
 }
 
 /// The current a motor (or another load) draws, A: the one place that says it. A current typed on
-/// the device goes first, then the power typed on it, then what its part states.
+/// the device goes first, then the power typed on it (the part's current where the part states
+/// that same power), then what its part states.
 pub fn motor_current(project: &Project, device: DeviceId) -> Option<(f64, CurrentSource)> {
     motor_current_on(project, device, supply_voltage(project), true)
+}
+
+/// The current a part of `data` states for a motor of `kw`, when it states that power too.
+fn part_current_at_power(project: &Project, data: &novo_core::Device, kw: f64) -> Option<f64> {
+    data.parts
+        .iter()
+        .filter_map(|p| project.part(*p))
+        .find_map(|p| {
+            let stated = |k: &str| number(&p.properties, k);
+            let power = stated("rated_power_kw").or_else(|| novo_util::power::stated_kw(stated))?;
+            let amps = stated("rated_current_a").or_else(|| stated("flc_a"))?;
+            ((power - kw).abs() < 1e-6 && amps > 0.0).then_some(amps)
+        })
 }
 
 /// [`motor_current`] for a motor on a network of its own: `volts` between lines (or the two
@@ -1690,7 +1704,15 @@ pub(crate) fn motor_current_on(
         .flatten()
         .or_else(|| typed("rated_power_kw"));
     if let Some(kw) = own_power {
-        return Some((amps(kw), CurrentSource::TypedPower));
+        // A part that states the same power states that motor's plate current, which is a
+        // better figure than one worked out from the power.
+        let plate = (three_phase && volts == supply_voltage(project))
+            .then(|| part_current_at_power(project, data, kw))
+            .flatten();
+        return Some(match plate {
+            Some(a) => (a, CurrentSource::Part),
+            None => (amps(kw), CurrentSource::TypedPower),
+        });
     }
     if let Some(a) = rating_a(project, device)
         .or_else(|| device_number(project, device, "flc_a"))
