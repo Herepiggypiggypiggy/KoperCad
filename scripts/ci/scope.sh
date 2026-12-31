@@ -38,7 +38,7 @@ elif [ "$lesson_only" = false ]; then
   echo "$files" | grep -Eq '^crates/novo-cfd/' && cfd=true
   # Files that are not rust tests' input: docs, handoff, QA, scripts, other workflows, tools. Anything else that is
   # not inside crates/ (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets, ...) is run as the whole workspace.
-  ignore_re='^(assets/lessons/|examples/|docs/|handoff/|qa/|scripts/|tools/|addons/|\.github/(workflows/(restructure-gate|full-qa|perf|express|full-ci|experimental|package-windows|qa-evidence-guard|set-release-notes|tag-release)\.yml|ISSUE_TEMPLATE/|[^/]*\.md)|[^/]*\.md$|LICENSE|\.gitignore$)'
+  ignore_re='^(assets/lessons/|examples/|docs/|handoff/|qa/|scripts/|tools/|addons/|\.github/(workflows/(restructure-gate|full-qa|perf|express|full-ci|experimental|package-windows|qa-evidence-guard|set-release-notes|tag-release|publish-release)\.yml|ISSUE_TEMPLATE/|[^/]*\.md)|[^/]*\.md$|LICENSE|\.gitignore$)'
   other=$(echo "$files" | grep -Ev '^crates/[^/]+/' | grep -Ev "$ignore_re" || true)
   if echo "$files" | grep -q '^scripts/ci/' ; then other="scripts/ci"; fi
   if [ -n "$other" ]; then full=true; cfd=true; addon=true; fi
