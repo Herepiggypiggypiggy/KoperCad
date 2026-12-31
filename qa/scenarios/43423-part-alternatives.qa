@@ -1,19 +1,40 @@
-@title Alternatives for a part: choose one and see what can stand in and what differs
+@title Alternatives for a part: choose one, see what can stand in, and use it instead
 @area Parts
 key ctrl+n
 wait 12
+key q
+wait 4
+text push button
+wait 8
+key Enter
+wait 8
+click_sheet 100 100
+wait 8
+key Escape
+wait 6
+click_text "Choose..."
+wait 12
+text XB5AA31
+wait 12
+click_text "Schneider Electric XB5AA31"
+wait 16
+shot 01-assigned
 key ctrl+k
 wait 4
 text "alternatives for a part"
 wait 6
 key Enter
 wait 12
-shot 01-empty
-text "LRD14"
-wait 12
-click_text "Choose Schneider Electric" Button
-wait 12
 shot 02-stand-ins
 expect "Same values where they decide the job"
-expect "3RU2116-1JB0"
+expect "3SU1100-0AB40-1BA0"
 check_layout
+click_text "Use 3SU1100-0AB40-1BA0 instead" Button
+wait 16
+expect "3SU1100-0AB40-1BA0"
+shot 03-used
+key Escape
+wait 10
+click_text "Undo" Button
+wait 16
+shot 04-undone

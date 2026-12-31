@@ -141,7 +141,8 @@ fn io_kind(part: &CatalogPart) -> (bool, bool, bool) {
 /// same direction and kind of channels, and an overload relay is never matched by data,
 /// because it has to plug onto its contactor.
 fn may_match_by_data(original: &CatalogPart, candidate: &CatalogPart) -> bool {
-    if original.function.contains("overload") {
+    let words = format!("{} {}", original.function, original.description).to_lowercase();
+    if words.contains("overload relay") {
         return false;
     }
     if original.function == "plc io module" {
@@ -292,6 +293,21 @@ mod tests {
             let found = stand_ins(&catalog, find(old), 50);
             assert!(found.iter().all(|s| s.part.order_number != other), "{old}");
         }
+    }
+
+    #[test]
+    fn an_overload_relay_is_not_offered_by_data_alone() {
+        let catalog = Catalog::starter();
+        let old = catalog
+            .parts()
+            .iter()
+            .find(|p| p.order_number == "LRD14")
+            .unwrap();
+        assert!(
+            stand_ins(&catalog, old, 50)
+                .iter()
+                .all(|s| s.why != Why::SameData)
+        );
     }
 
     #[test]
