@@ -40,6 +40,20 @@ fn cards_are_listed_by_station_and_slot_with_their_addresses() {
     assert_eq!(out.sections[1].text_rows()[0][col("inputs")], "%IX10.0");
 }
 
+/// A compact CPU's card: its analog channels start at their own address.
+#[test]
+fn digital_and_analog_channels_get_a_range_each() {
+    let mut doc = Document::default();
+    card(&mut doc, "-A1", "ET1", 1, "DI14 DQ10 AI2", 0);
+    let out = PlcHardware.generate(doc.project());
+    let section = &out.sections[0];
+    let inputs = section.column("inputs").expect("inputs");
+    assert_eq!(
+        section.text_rows()[0][inputs],
+        "%IX0.0 to %IX1.5, %IW2 to %IW4"
+    );
+}
+
 #[test]
 fn an_export_of_a_project_without_cards_has_no_hardware_list() {
     let doc = Document::default();

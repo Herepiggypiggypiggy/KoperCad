@@ -84,19 +84,31 @@ impl Report for PlcHardware {
                 .filter(|c| index.drawn(card.device, c.kind, c.number).is_empty())
                 .count();
             let range = |space: Space| {
-                let mut list: Vec<Address> = channels
-                    .iter()
-                    .filter(|c| c.kind.space() == space)
-                    .filter_map(|c| card.address_in(c.kind, c.number, style))
-                    .collect();
-                if style != AddressStyle::Rockwell {
-                    list.sort_by_key(|a| (a.byte, a.bit));
-                }
-                match (list.first(), list.last()) {
-                    (Some(a), Some(b)) if a == b => a.format(style),
-                    (Some(a), Some(b)) => format!("{} to {}", a.format(style), b.format(style)),
-                    _ => String::new(),
-                }
+                // one range per channel type: digital and analog have their own start address
+                // in the hardware configuration
+                let of = |kind: ChannelType| {
+                    let mut list: Vec<Address> = channels
+                        .iter()
+                        .filter(|c| c.kind == kind)
+                        .filter_map(|c| card.address_in(c.kind, c.number, style))
+                        .collect();
+                    if style != AddressStyle::Rockwell {
+                        list.sort_by_key(|a| (a.byte, a.bit));
+                    }
+                    match (list.first(), list.last()) {
+                        (Some(a), Some(b)) if a == b => Some(a.format(style)),
+                        (Some(a), Some(b)) => {
+                            Some(format!("{} to {}", a.format(style), b.format(style)))
+                        }
+                        _ => None,
+                    }
+                };
+                ChannelType::ALL
+                    .into_iter()
+                    .filter(|k| k.space() == space)
+                    .filter_map(of)
+                    .collect::<Vec<_>>()
+                    .join(", ")
             };
             let text = ChannelType::ALL
                 .iter()
