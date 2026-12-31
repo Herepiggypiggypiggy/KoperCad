@@ -1967,6 +1967,52 @@ fn a_busbar_check_the_bars_do_not_fit_stays_open_with_the_typed_values() {
     assert!(why.contains("needs at least"), "{why}");
 }
 
+#[test]
+fn every_mcc_check_that_refuses_its_input_keeps_its_window_open() {
+    // On a project that is no lineup each of these checks refuses; none may close its window.
+    macro_rules! wizard {
+        ($name:literal) => {
+            include_str!(concat!(
+                "../../../../../../addons/mcc-kit/pack/data/wizards/",
+                $name,
+                ".wizard.toml"
+            ))
+        };
+    }
+    for (name, source) in [
+        ("lineup check", wizard!("check-mcc-lineup")),
+        ("fault check", wizard!("check-mcc-fault")),
+        ("load profile", wizard!("check-mcc-profile")),
+        ("motor starting", wizard!("check-mcc-starting")),
+        ("3D tour", wizard!("mcc-tour")),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.frame();
+        let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+            source,
+            novo_addons::kit_content::generators::GENERATORS,
+        )
+        .unwrap();
+        let window = super::super::wizard_window::WizardWindow::new(
+            "MCC kit".into(),
+            name.into(),
+            wizard,
+            Vec::new(),
+            Vec::new(),
+            &Default::default(),
+        );
+        d.app
+            .submit_wizard(window, &std::collections::BTreeMap::new());
+        d.frame();
+        let window = d.app.wb.addons.wizard.as_ref();
+        assert!(
+            window.is_some_and(|w| w.refused.is_some()),
+            "{name} closed its window"
+        );
+    }
+}
+
 /// A 60-circuit board shown whole has rows of 18 mm breakers, whose enlarged tags move to the
 /// side. None may end up under the grip that moves a rail.
 #[test]

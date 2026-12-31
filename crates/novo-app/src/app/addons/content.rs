@@ -1821,7 +1821,7 @@ impl NovoApp {
         use novo_examples::lineup::LineupConfig;
         let Some(doc) = self.backend.document() else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The lineup check needs an open lineup project.",
             );
             return;
@@ -1835,7 +1835,7 @@ impl NovoApp {
         };
         let Some(config) = LineupConfig::from_pairs(text) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project is not a configured lineup (it keeps no mcc.config answers). \
 Create the lineup with the MCC lineup configurator of the MCC kit.",
             );
@@ -1981,7 +1981,10 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         use novo_examples::lineup::starting::{Motor, StartInput, plan, report_text};
         use novo_reports::lineup_docs;
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "The start check needs an open lineup project.");
+            self.message(
+                Level::Error,
+                "The start check needs an open lineup project.",
+            );
             return;
         };
         let feeders = lineup_docs::feeders(doc.project());
@@ -2014,7 +2017,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         };
         let Some(ik_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The project keeps no short-circuit current; type one in the form.",
             );
             return;
@@ -2048,7 +2051,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         use novo_examples::lineup::profile::{ProfileInput, Shifts, profile, report_text};
         let Some(doc) = self.backend.document() else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The load profile needs an open lineup project.",
             );
             return;
@@ -2068,7 +2071,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         let connected_kw = if typed > 0.0 { typed } else { kept_kw };
         if connected_kw <= 0.0 {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The project keeps no connected load (create it with the MCC lineup configurator); type the connected kW in the form.",
             );
             return;
@@ -2102,7 +2105,10 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             report_text, setting_max_a,
         };
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "The fault check needs an open lineup project.");
+            self.message(
+                Level::Error,
+                "The fault check needs an open lineup project.",
+            );
             return;
         };
         let all = novo_reports::lineup_docs::feeders(doc.project());
@@ -2143,7 +2149,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         };
         let Some(ik_bus_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The project keeps no short-circuit current; type one in the form.",
             );
             return;
@@ -2186,7 +2192,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
     /// The 3D tour of the open lineup as a list of stops.
     fn run_mcc_tour(&mut self) {
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "The 3D tour needs an open lineup project.");
+            self.message(Level::Error, "The 3D tour needs an open lineup project.");
             return;
         };
         let name = doc.project().info().name.clone();
@@ -2196,7 +2202,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             16.0 / 9.0,
         ) else {
             self.message(
-                Level::Info,
+                Level::Error,
                 "The open project has fewer than two enclosures with a plate, so there is no lineup to tour.",
             );
             return;
