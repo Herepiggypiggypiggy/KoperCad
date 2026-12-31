@@ -405,7 +405,13 @@ impl NovoApp {
         let page_wires: Vec<Value> = page.map_or_else(Vec::new, |id| {
             let pin = |e: &novo_core::Endpoint| match e {
                 novo_core::Endpoint::Pin { symbol, pin } => {
-                    p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+                    match &p.symbol(*symbol)?.role {
+                        // A potential arrow has no tag; lessons name it `feed:+24V`.
+                        novo_core::SymbolRole::PotentialFeed { potential } => {
+                            Some(format!("feed:{}", p.potential(*potential)?.name))
+                        }
+                        _ => p.pin_designation(novo_core::PinRef::new(*symbol, *pin)),
+                    }
                 }
                 _ => None,
             };
