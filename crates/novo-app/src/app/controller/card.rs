@@ -412,7 +412,13 @@ impl NovoApp {
                 }
             }
         }
-        if let Some(draft) = waiting_draft(&waiting) {
+        // A crane's main contactor does not come back by itself: the key has to be pressed again.
+        let k0 = self.backend.document().is_some_and(|d| {
+            d.project()
+                .devices()
+                .any(|d| d.tag.to_string().ends_with("-K0"))
+        });
+        if let Some(draft) = waiting_draft(&waiting, k0) {
             drafts.push(draft);
         }
         crate::app::sim::flags::set_flags(
@@ -468,12 +474,18 @@ const WAITING_TITLE_END: &str = "not pulled in (reset?)";
 
 /// The flag for coils that a switched-on control feeds and that did not pull in: "-K0 not pulled
 /// in (reset?)", the other coils and the signal in the detail.
-fn waiting_draft(waiting: &[(String, String)]) -> Option<novo_flags::FlagDraft> {
+fn waiting_draft(waiting: &[(String, String)], k0: bool) -> Option<novo_flags::FlagDraft> {
     let short = |tag: &str| format!("-{}", tag.rsplit('-').next().unwrap_or(tag));
     let (first, signal) = waiting.first()?;
     let mut lines = vec![format!(
         "{first} should pull in with {signal}. Press the reset, or ask Why? on the coil."
     )];
+    if k0 {
+        lines = vec![format!(
+            "{first} should pull in with {signal}. Press the reset. If the main contactor -K0 \
+             stays out, release the Main key and press it again, or ask Why? on the coil."
+        )];
+    }
     if waiting.len() > 1 {
         let rest: Vec<&str> = waiting[1..].iter().map(|(t, _)| t.as_str()).collect();
         lines.push(format!("Also not pulled in: {}", rest.join(", ")));

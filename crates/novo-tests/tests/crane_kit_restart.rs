@@ -134,8 +134,8 @@ fn nothing_starts_again_by_itself_in_the_kit_examples() {
 
 /// Every cause that stops a crane, one at a time, with the radio main key and every motion contact still
 /// held while the cause is put back: the main contactor must stay out until the key is released and pressed
-/// again. The causes are the loss and return of the supply (the main switch off and on), every motor
-/// breaker trip, every motor temperature trip and the cabinet emergency stop, for every crane of every
+/// again. The causes are the loss and return of the supply (the main switch off and on), every
+/// breaker trip and the cabinet emergency stop, for every crane of every
 /// kit example (the examples have a radio and no pendant; the generated cranes with a pendant are covered
 /// by `crane_restart`).
 #[test]
@@ -164,13 +164,13 @@ fn every_cause_and_every_motion_keep_the_crane_stopped_until_the_key_is_pressed_
                 format!("{cab}-S1"),
                 format!("{cab}-A1"),
             );
-            // The breakers of this crane: its motors, the control transformer and the brake supply.
-            let own = |suffix: &str| -> Vec<String> {
-                tags.iter()
-                    .filter(|t| t.starts_with(cab) && t.contains(suffix))
-                    .cloned()
-                    .collect()
-            };
+            // Every breaker of this crane: all its -Q devices but the main switch -Q0.
+            let breakers: Vec<String> = tags
+                .iter()
+                .filter(|t| t.starts_with(&format!("{cab}-Q")) && !t.ends_with("-Q0"))
+                .cloned()
+                .collect();
+            assert!(breakers.len() >= 4, "{id}: breakers: {breakers:?}");
             // The motion contacts of this radio: the pins that exist, found by operating each one.
             let probe: Vec<Step> = (1..=12)
                 .map(|n| op(f64::from(n), &a1, Some(&n.to_string()), true))
@@ -220,7 +220,7 @@ fn every_cause_and_every_motion_keep_the_crane_stopped_until_the_key_is_pressed_
                     }],
                 ),
             ];
-            for device in own("-Q1") {
+            for device in breakers {
                 let with = Defect::Tripped {
                     device: device.clone(),
                 };
