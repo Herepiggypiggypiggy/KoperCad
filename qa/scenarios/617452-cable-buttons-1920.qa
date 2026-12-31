@@ -6,7 +6,7 @@ wait 20
 shot bar
 move 343 1037
 wait 60
-expect "Click along wires"
+expect "Draw a line across"
 shot draw-cable-hover
 move 1596 1037
 wait 60

@@ -106,7 +106,7 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "tool.cable" => (
             Glyph::Drawn(&novo_theme::drawn::CABLE),
             "Draw cable",
-            "Click along wires; each wire the line touches becomes a core of one cable",
+            "Draw a line across the wires; each wire it crosses becomes a core of one cable",
         ),
         "view.cables_drawer" => (
             Glyph::Drawn(&novo_theme::drawn::CABLE_LIST),
