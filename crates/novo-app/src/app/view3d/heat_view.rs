@@ -211,13 +211,10 @@ pub(in crate::app) fn show(
                                         .color(crate::theme::ui_palette().warning),
                                 );
                             }
-                            crate::app::heat::cooling::show(
-                                ui,
-                                &sol,
-                                &mut state.cooling,
-                                stale,
-                                running,
-                            );
+                            // The proposal with its Add button comes first: opening the Cooling
+                            // selection below it (a long section) must not push the button away
+                            // (heat 1814 and 2536 at 1366x768).
+                            let openings_before = state.settings.vents.len();
                             proposal_rect = ui
                                 .scope(|ui| {
                                     crate::app::view3d::vents::proposal(
@@ -229,6 +226,24 @@ pub(in crate::app) fn show(
                                 })
                                 .response
                                 .rect;
+                            if state.settings.vents.len() > openings_before {
+                                // The proposal is taken: fold the Cooling selection so Run, the
+                                // verdict and the new opening's form show together (2536).
+                                let mut fold = egui::collapsing_header::CollapsingState::load_with_default_open(
+                                    ui.ctx(),
+                                    cooling_id,
+                                    false,
+                                );
+                                fold.set_open(false);
+                                fold.store(ui.ctx());
+                            }
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
                         } else if let Some(saved) = state.saved.clone() {
                             let out_of_date = state
                                 .live
