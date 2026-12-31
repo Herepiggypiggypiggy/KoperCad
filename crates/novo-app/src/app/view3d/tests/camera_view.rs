@@ -254,6 +254,12 @@ fn the_explode_command_pulls_the_scene_apart_in_z_and_back_again() {
         before.iter().zip(&after).all(|(b, a)| a > b),
         "every device stands further out: {before:?} to {after:?}"
     );
+    // Build order is off, and the parts are still staggered in that order.
+    let moved: Vec<f32> = before.iter().zip(&after).map(|(b, a)| a - b).collect();
+    assert!(
+        moved.iter().any(|d| (d - moved[0]).abs() > 0.1),
+        "devices of one layer are staggered: {moved:?}"
+    );
     d.app.run_command(&ctx, "view.3d_explode", None);
     assert!(d.app.view3d.controls.explode.is_none());
     d.frame();
@@ -262,5 +268,11 @@ fn the_explode_command_pulls_the_scene_apart_in_z_and_back_again() {
         device_z(&d),
         before,
         "switching it off puts everything back"
+    );
+    d.app.run_command(&ctx, "view.3d_explode", None);
+    d.app.document_replaced();
+    assert!(
+        d.app.view3d.controls.explode.is_none(),
+        "another project opens put together"
     );
 }

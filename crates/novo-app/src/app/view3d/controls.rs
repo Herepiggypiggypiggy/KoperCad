@@ -279,7 +279,7 @@ pub(in crate::app) fn toolbar(
             ui.spacing_mut().slider_width = SLIDER_WIDTH;
             ui.add(egui::Slider::new(spread, 0.05..=1.0).show_value(false))
                 .on_hover_text(
-                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves.",
+                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves; wire runs and Wire-it marks are hidden meanwhile.",
                 );
         }
         if controls.reduced {

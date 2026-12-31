@@ -16,3 +16,39 @@ expect Pull the 3D cabinet apart in build order
 key Return
 wait 40
 shot after
+# A cabinet with a door (door-estop): pulled apart with the door closed, then open. What is on the door stays on it.
+open qa/fixtures/door-estop.novo
+wait 30
+click_text 3D #1
+wait 40
+shot wired-together
+key ctrl+k
+wait 10
+text exploded
+wait 10
+key Return
+wait 60
+shot wired-apart-closed
+check_layout
+click_text "Open door"
+wait 80
+shot wired-apart-open
+check_layout
+# A cabinet with a door (door-device): pulled apart with the door closed, then open. What is on the door stays on it.
+open qa/fixtures/door-device.novo
+wait 30
+click_text 3D #1
+wait 40
+shot buttons-together
+key ctrl+k
+wait 10
+text exploded
+wait 10
+key Return
+wait 60
+shot buttons-apart-closed
+check_layout
+click_text "Open door"
+wait 80
+shot buttons-apart-open
+check_layout

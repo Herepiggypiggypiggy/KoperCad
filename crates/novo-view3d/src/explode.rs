@@ -34,7 +34,8 @@ fn layer(kind: ItemKind) -> Option<f32> {
 }
 
 /// Distance each item stands out of its home place, mm, for the steps given.
-/// Items the order does not name get the start of their layer.
+/// Items the order does not name get the start of their layer. What hangs on a
+/// hinge (the door and what is mounted on it) stays with the door.
 pub fn offsets(steps: &[Step], scene: &Scene, spread: f32) -> BTreeMap<ItemId, f32> {
     let spread = spread.clamp(0.0, 1.0);
     let gap = LAYER_GAP_MM * spread;
@@ -51,12 +52,16 @@ pub fn offsets(steps: &[Step], scene: &Scene, spread: f32) -> BTreeMap<ItemId, f
         let at = list.iter().position(|p| *p == id).unwrap_or(0);
         at as f32 / (list.len() - 1) as f32
     };
+    let door = layer(ItemKind::Door).unwrap_or_default() * gap;
     scene
         .items
         .iter()
-        .map(|i| i.id)
-        .chain(scene.wires.iter().map(|w| w.id))
-        .filter_map(|id| {
+        .map(|i| (i.id, i.group.is_some()))
+        .chain(scene.wires.iter().map(|w| (w.id, false)))
+        .filter_map(|(id, hinged)| {
+            if hinged {
+                return Some((id, door));
+            }
             let base = layer(id.kind)?;
             Some((id, (base + STAGGER * rank(id)) * gap))
         })
@@ -69,6 +74,11 @@ pub fn exploded(steps: &[Step], mut scene: Scene, spread: f32) -> Scene {
         return scene;
     }
     let by = offsets(steps, &scene, spread);
+    // The hinge goes out with its door, or an open door would slide sideways.
+    let door = layer(ItemKind::Door).unwrap_or_default() * LAYER_GAP_MM * spread.min(1.0);
+    for group in &mut scene.groups {
+        group.pivot.z += door;
+    }
     for item in &mut scene.items {
         if let Some(d) = by.get(&item.id) {
             item.pose.translation.z += d;
@@ -87,7 +97,7 @@ pub fn exploded(steps: &[Step], mut scene: Scene, spread: f32) -> Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::scene::{Item, Mark, PlateFrame, Pose, Shape, Wire};
+    use crate::scene::{Group, GroupId, Item, Mark, PlateFrame, Pose, Shape, Wire};
     use glam::Vec3;
 
     fn id(kind: ItemKind, raw: u64) -> ItemId {
@@ -223,5 +233,35 @@ mod tests {
             (item.pose.translation.x, item.pose.translation.y),
             (1.0, 2.0)
         );
+    }
+
+    #[test]
+    fn what_hangs_on_the_door_goes_out_with_it_and_so_does_the_hinge() {
+        let mut s = scene();
+        let hinge = GroupId(1);
+        for i in &mut s.items {
+            // The door and a button on it (device 6).
+            if i.id == id(ItemKind::Door, 0) || i.id == id(ItemKind::Device, 6) {
+                i.group = Some(hinge);
+            }
+        }
+        s.groups.push(Group {
+            id: hinge,
+            pivot: Vec3::new(0.0, 0.0, 200.0),
+            axis: Vec3::Y,
+            angle: -1.5,
+        });
+        let world = |s: &Scene, kind, raw| {
+            let i = s.get(id(kind, raw)).unwrap();
+            s.world_matrix(i).transform_point3(Vec3::ZERO)
+        };
+        let out = exploded(&steps(), s.clone(), 1.0);
+        for (kind, raw) in [(ItemKind::Door, 0), (ItemKind::Device, 6)] {
+            let moved = world(&out, kind, raw) - world(&s, kind, raw);
+            assert!(
+                (moved - Vec3::new(0.0, 0.0, 5.0 * LAYER_GAP_MM)).length() < 0.01,
+                "an open door and its button come straight out: {moved:?}"
+            );
+        }
     }
 }

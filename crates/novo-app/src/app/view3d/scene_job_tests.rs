@@ -41,6 +41,7 @@ fn a_bundle_built_on_a_worker_equals_the_synchronous_one() {
     let (id, req) = request(&d);
     let sync = scene_job::build(&req);
     let key = scene_job::Key {
+        explode: false,
         id,
         revision: 0,
         layers: novo_view3d::Layers::default(),

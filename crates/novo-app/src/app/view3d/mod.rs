@@ -596,6 +596,7 @@ impl NovoApp {
             revision,
             layers,
             assembly: mode.controls.assembly,
+            explode: mode.controls.explode.is_some(),
             wire_it: mode.controls.wire_it,
             hidden: mode.controls.hidden.clone(),
             duct_fill: mode.controls.duct_fill,
@@ -647,7 +648,8 @@ impl NovoApp {
                 layers_wires: layers.wires,
                 want_fill: mode.controls.duct_fill && !want_lineup,
                 lineup: want_lineup,
-                with_steps: mode.controls.assembly.is_some(),
+                // Pulled apart staggers the parts in build order too.
+                with_steps: mode.controls.assembly.is_some() || mode.controls.explode.is_some(),
                 cached_wires,
                 cached_fills,
                 wire_it_wires,
@@ -1032,7 +1034,9 @@ impl NovoApp {
         }
         let mut pins_note = false;
         let pins_on = mode.controls.pins && !lineup;
-        let pins_key = (id, revision, scene.pose_revision, pins_on);
+        // Marks built on the scene are built again when its items or its hinges change.
+        let drawn = scene.revision << 32 | scene.pose_revision;
+        let pins_key = (id, revision, drawn, pins_on);
         if mode.pins_shown != Some(pins_key) {
             mode.pin_marks = if pins_on {
                 pins::overlays(project, scene)
@@ -1166,7 +1170,7 @@ impl NovoApp {
         let runs_key = (
             id,
             revision,
-            scene.pose_revision,
+            drawn,
             if want_runs {
                 mode.view.state.selection.clone()
             } else {
@@ -1175,12 +1179,20 @@ impl NovoApp {
         );
         if mode.runs_shown.as_ref() != Some(&runs_key) {
             mode.run_marks = match &mode.wire_facts {
-                Some((s, r, facts)) if want_runs && *s == id && *r == revision => runs::overlays(
-                    scene,
-                    facts,
-                    &mode.view.state.selection,
-                    runs::entry_draw(project, id),
-                ),
+                // A run is drawn where the wire is built, so not on a pulled-apart one.
+                Some((s, r, facts))
+                    if want_runs
+                        && mode.controls.explode.is_none()
+                        && *s == id
+                        && *r == revision =>
+                {
+                    runs::overlays(
+                        scene,
+                        facts,
+                        &mode.view.state.selection,
+                        runs::entry_draw(project, id),
+                    )
+                }
                 _ => Vec::new(),
             };
             // The glands stay drawn whatever the layers show: they are part of the cabinet.
@@ -1194,7 +1206,8 @@ impl NovoApp {
             .wire_it
             .zip(wire_plan.as_deref())
             .and_then(|(at, plan)| plan.steps.get(at).map(|s| (at, s)));
-        let lit_key = (id, revision, scene.pose_revision, lit.map(|(at, _)| at));
+        let lit = lit.filter(|_| mode.controls.explode.is_none());
+        let lit_key = (id, revision, drawn, lit.map(|(at, _)| at));
         if mode.wire_it.shown() != Some(&lit_key) {
             mode.wire_it.marks = match (lit, wire_plan.as_deref()) {
                 (Some((at, step)), Some(plan)) => {
