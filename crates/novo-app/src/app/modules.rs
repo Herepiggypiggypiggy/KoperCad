@@ -117,7 +117,9 @@ mod preferences;
 mod preferences_3d;
 mod print_preview;
 mod probe;
+mod problem_groups;
 mod process_sim;
+mod project_health;
 mod project_rules;
 mod project_settings;
 pub(crate) use project_settings::NFPA_LABEL;
@@ -229,6 +231,8 @@ mod panel_header_guard_tests;
 mod potential_audit_tests;
 #[cfg(test)]
 mod print_preview_tests;
+#[cfg(test)]
+mod problems_list_tests;
 mod queries;
 #[cfg(test)]
 mod read_only_tests;

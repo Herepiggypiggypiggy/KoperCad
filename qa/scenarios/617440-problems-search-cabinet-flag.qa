@@ -1,0 +1,17 @@
+@title Problems search keeps the Cabinet's own problem and drops the rest
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/emc-field.novo
+wait 30
+click_anchor issue.pill
+wait 10
+shot all-problems
+click_anchor issues.search
+text room around
+wait 10
+expect "Too little room around it"
+shot cabinet-problem-searched
+check_layout
+click_text "Copy list"
+wait 6
+shot copied

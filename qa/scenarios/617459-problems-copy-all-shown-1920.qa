@@ -1,0 +1,13 @@
+@title Problems list: the empty strip under the list offers Copy all shown
+@area Problems
+@sizes 1920x1080
+open qa/fixtures/chk-repairs.novo
+wait 30
+click_anchor issue.pill
+wait 15
+scroll 120 500 -3000
+wait 10
+click 120 578 right
+wait 10
+shot copy-all-shown-menu
+expect "Copy all shown"

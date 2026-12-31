@@ -3672,6 +3672,7 @@ dependencies = [
  "novo-core",
  "novo-numbering",
  "novo-symbols",
+ "novo-terminals",
  "novo-tests",
  "novo-theme",
  "novo-util",

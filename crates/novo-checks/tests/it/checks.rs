@@ -1,6 +1,6 @@
 //! One test per check on small hand-built projects.
 
-use novo_checks::{Problem, ProblemKind, Severity, Summary, check};
+use novo_checks::{Problem, ProblemKind, Severity, Summary, check, quick_fix};
 use novo_core::*;
 
 fn tag(text: &str) -> DeviceTag {
@@ -897,6 +897,32 @@ fn a_plc_card_needs_no_coil() {
 }
 
 #[test]
+fn a_duplicate_tag_is_fixed_by_renumbering_the_others_and_a_stray_junction_by_deleting_it() {
+    let (mut project, (lamp, twin, junction)) = build(|tx| {
+        let page = tx.add_page("1")?;
+        let lamp = wired_lamp(tx, page, 40.0)?;
+        let twin = tx.add_device(tag("-H40"), "unplaced twin")?;
+        let junction = tx.add_junction(page, Point::new(10.0, 10.0))?;
+        Ok((lamp, twin, junction))
+    });
+    let problems = check(&project);
+    for kind in [ProblemKind::DuplicateTag, ProblemKind::DanglingJunction] {
+        let problem = of_kind(&problems, kind)[0];
+        let fix = quick_fix(&project, problem).expect("a fix");
+        let label = fix.label.clone();
+        project
+            .transact(&label, |tx| tx.execute(fix.command).map(|_| ()))
+            .unwrap();
+    }
+    assert!(project.junction(junction).is_none());
+    assert_eq!(project.device(twin).unwrap().tag.to_string(), "-H41");
+    let first = project.symbol(lamp).unwrap().device().unwrap();
+    assert_eq!(project.device(first).unwrap().tag.to_string(), "-H40");
+    let after = check(&project);
+    assert!(of_kind(&after, ProblemKind::DuplicateTag).is_empty());
+}
+
+#[test]
 fn a_strip_whose_cable_lands_on_its_device_says_so() {
     use novo_core::Value;
     let (project, x1) = build(|tx| {
@@ -923,4 +949,25 @@ fn a_strip_whose_cable_lands_on_its_device_says_so() {
     );
     // And it is no "terminals have no part" line.
     assert!(!missing[0].message.contains("have no part"));
+}
+
+#[test]
+fn a_loose_contact_under_its_coils_tag_is_not_offered_a_new_number() {
+    let (project, ()) = build(|tx| {
+        let page = tx.add_page("1")?;
+        for (main, x) in [(true, 40.0), (false, 80.0)] {
+            let k = tx.add_device(tag("-K1"), "")?;
+            tx.place_symbol(
+                page,
+                "iec/contacts/no",
+                Placement::at(Point::new(x, 40.0)),
+                vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 10.0)],
+                SymbolRole::Device { device: k, main },
+            )?;
+        }
+        Ok(())
+    });
+    let problems = check(&project);
+    let problem = of_kind(&problems, ProblemKind::DuplicateTag)[0];
+    assert!(quick_fix(&project, problem).is_none());
 }

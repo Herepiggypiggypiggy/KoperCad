@@ -196,6 +196,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
     ("issues.restore", "Restore"),
+    ("issues.search", "Search problems"),
     ("issues.waive", "Waive"),
     ("issues.waive_author", "By box"),
     ("issues.waive_date", "Waiver date"),
@@ -552,7 +553,7 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "palette.field" => Some("palette.button".to_owned()),
         // Inside a window: not there until its tab is open and it is scrolled or unfolded to.
         "safety.stop.function" | "safety.stop.result" => Some("safety.tab.distance".to_owned()),
-        "issues.restore" => Some("issues.list".to_owned()),
+        "issues.restore" | "issues.search" => Some("issues.list".to_owned()),
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
         // In the Inspector: not there until the device is picked, which starts with going to its
         // page from the search.

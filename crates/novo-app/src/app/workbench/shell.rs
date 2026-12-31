@@ -7,6 +7,8 @@ pub(crate) struct ShellWindows {
     pub(in crate::app) preferences: bool,
     /// Preferences is on its 3D view page.
     pub(in crate::app) preferences_3d: bool,
+    /// The Preferences section to scroll to, and for how many more frames.
+    pub(in crate::app) preferences_find: Option<(String, u8)>,
     /// The shortcut sheet (`?`).
     pub(in crate::app) shortcuts: crate::app::shortcuts_sheet::ShortcutSheet,
     pub(in crate::app) icon_gallery: crate::app::icon_gallery::IconGallery,

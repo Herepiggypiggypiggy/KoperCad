@@ -564,6 +564,13 @@ impl NovoApp {
         self.wb.issue_ui.last_total = None;
         self.wb.issue_ui.problems = None;
         self.wb.issue_ui.waived = None;
+        // What was narrowed to in the old project would hide the new one's problems.
+        self.wb.issue_ui.search.clear();
+        self.wb.issue_ui.this_page = false;
+        self.wb.issue_ui.plate_only = None;
+        self.wb.issue_ui.at = None;
+        self.wb.issue_ui.walked = None;
+        self.wb.issue_ui.here = None;
         self.wb.drawer = None;
         // A part search keeps its matches by the device's id and tag, which another project
         // can share.

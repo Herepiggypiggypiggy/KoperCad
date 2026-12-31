@@ -485,6 +485,7 @@ const BOXES: &[(&str, usize)] = &[
     ("app/cable/cores.rs", 1),
     ("app/calculations/energy.rs", 1),
     ("app/centre/mod.rs", 1),        // by a button or Enter
+    ("app/checks.rs", 1),            // the Problems search: filters as it is typed, no value
     ("app/commissioning/mod.rs", 1), // by a button or Enter
     ("app/controller/card.rs", 2),
     ("app/custom_device/mod.rs", 1), // by a button or Enter

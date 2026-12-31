@@ -1,0 +1,44 @@
+@title Problems list: Enter in the search goes to the matches
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click_sheet 60 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 100 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 140 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 180 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 220 60
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+click_anchor issues.search
+wait 6
+text connected
+wait 6
+key Return
+wait 20
+shot enter-goes-to-match
+check_layout
+key Return
+wait 20
+shot enter-goes-to-next

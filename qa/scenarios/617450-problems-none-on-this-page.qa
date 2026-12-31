@@ -1,0 +1,14 @@
+@title Problems list: This page on a page with no problem says so
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/chk-repairs.novo
+wait 30
+key PageDown
+wait 10
+click_anchor issue.pill
+wait 15
+click_text "This page"
+wait 10
+expect "None on this page."
+shot none-on-page
+check_layout

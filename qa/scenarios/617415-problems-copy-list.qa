@@ -1,0 +1,39 @@
+@title Problems list: copy the rows as shown
+@area Schematic
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click_sheet 100 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 140 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 180 60
+wait 6
+key q
+text contactor
+key Return
+click_sheet 220 60
+wait 6
+key q
+text contactor
+key Return
+click 880 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+click_text "Copy list"
+wait 10
+shot copied
+check_layout
+expect "Copied"

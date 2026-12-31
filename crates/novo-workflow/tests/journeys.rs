@@ -1051,3 +1051,226 @@ fn go_to_a_page_by_name() {
         );
     }
 }
+
+#[test]
+fn a_part_number_finds_the_devices_that_carry_the_part() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    doc.transact("part", |tx| {
+        let part = tx.add_part("Acme", "XQ-7781-9")?;
+        tx.assign_part(gate.k1, part)
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+
+    for query in ["XQ-7781", "acme xq"] {
+        let rows = palette.search(query, &src);
+        let row = rows
+            .iter()
+            .find(|r| r.label == "Acme XQ-7781-9")
+            .unwrap_or_else(|| panic!("{query}: {rows:?}"));
+        assert_eq!(row.target, Target::Device(gate.k1));
+        assert!(row.detail.contains("-K1"), "{}", row.detail);
+    }
+}
+
+#[test]
+fn a_part_number_finds_terminals_and_cables_too() {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).unwrap();
+    let terminal = doc
+        .project()
+        .devices()
+        .find_map(|d| doc.project().terminals_of_strip(d.id).first().map(|t| t.id))
+        .expect("a terminal");
+    let cable = doc.project().cables().next().expect("a cable").id;
+    doc.transact("parts", |tx| {
+        let block = tx.add_part("Acme", "TB-3044")?;
+        let lead = tx.add_part("Acme", "CB-1119")?;
+        tx.update::<novo_core::Terminal>(terminal, |t| t.part = Some(block))?;
+        tx.update::<novo_core::Cable>(cable, |c| c.part = Some(lead))
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    for label in ["Acme TB-3044", "Acme CB-1119"] {
+        let query = label.split(' ').nth(1).unwrap();
+        let rows = palette.search(query, &src);
+        assert!(rows.iter().any(|r| r.label == label), "{query}: {rows:?}");
+    }
+}
+
+#[test]
+fn a_part_row_names_up_to_eight_devices_and_ranks_by_the_words_typed() {
+    let mut doc = Document::default();
+    doc.transact("parts", |tx| {
+        let one = tx.add_part("Acme", "ONE-1")?;
+        let eight = tx.add_part("Acme", "EIGHT-8")?;
+        let nine = tx.add_part("Acme", "NINE-9")?;
+        for (part, count, letter) in [(one, 1, "A"), (eight, 8, "B"), (nine, 9, "C")] {
+            for n in 1..=count {
+                let device = tx.add_device(DeviceTag::product(format!("{letter}{n}")), "")?;
+                tx.assign_part(device, part)?;
+            }
+        }
+        Ok(())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    let row = |query: &str, label: &str| {
+        palette
+            .search(query, &src)
+            .into_iter()
+            .find(|r| r.label == label)
+            .unwrap_or_else(|| panic!("`{query}` finds no `{label}`"))
+    };
+    assert!(!row("ONE-1", "Acme ONE-1").detail.contains("more"));
+    let eight = row("EIGHT-8", "Acme EIGHT-8").detail;
+    assert!(eight.contains("-B8") && !eight.contains("more"), "{eight}");
+    let nine = row("NINE-9", "Acme NINE-9").detail;
+    assert!(
+        nine.contains("-C8 and 1 more") && !nine.contains("-C9"),
+        "{nine}"
+    );
+    assert_eq!(row("NINE-9", "Acme NINE-9").score, 700);
+    assert_eq!(row("acme", "Acme NINE-9").score, 250);
+    doc.transact("described", |tx| {
+        let part = tx.add_part("Acme", "SR-5")?;
+        tx.update::<novo_core::Part>(part, |p| p.description = "Safety relay".to_owned())?;
+        let device = tx.add_device(DeviceTag::product("K50"), "")?;
+        tx.assign_part(device, part)
+    })
+    .unwrap();
+    let src = sources(doc.project(), &library, &keymap);
+    let rows = palette.search("relay", &src);
+    let part = rows
+        .iter()
+        .position(|r| r.label == "Acme SR-5")
+        .expect("found");
+    assert_eq!(rows[part].score, 250);
+    assert_eq!(
+        rows[0].kind,
+        novo_workflow::palette::Kind::Symbol,
+        "{:?}",
+        rows[0]
+    );
+}
+
+#[test]
+fn a_three_letter_word_finds_a_setting_and_its_name_ranks_first() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let project = Project::new("empty");
+    let palette = Palette::default();
+    let src = sources(&project, &library, &keymap);
+    let score = |typed: &str, label: &str| {
+        palette
+            .search_in(Mode::All, typed, &src)
+            .into_iter()
+            .find(|r| r.label == label)
+            .map(|r| r.score)
+    };
+    let pins = "Preferences: Pin numbers on symbols";
+    assert_eq!(score("pin", pins), Some(450));
+    assert_eq!(score("pi", pins), None);
+    assert_eq!(score("terminal", pins), Some(300));
+}
+
+#[test]
+fn a_setting_is_found_by_its_name() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let project = Project::new("empty");
+    let palette = Palette::default();
+    let src = sources(&project, &library, &keymap);
+    for (typed, label, section) in [
+        ("autosave", "Preferences: Autosave every", "Saving"),
+        ("dark", "Preferences: Theme", "Appearance"),
+        ("status bar", "Preferences: Status bar", "Appearance"),
+    ] {
+        let rows = palette.search_in(Mode::All, typed, &src);
+        let row = rows
+            .iter()
+            .find(|r| r.label == label)
+            .unwrap_or_else(|| panic!("`{typed}` finds no `{label}`"));
+        assert_eq!(
+            row.target,
+            Target::Run {
+                command: "app.preferences",
+                argument: section.to_owned()
+            }
+        );
+    }
+    let rows = palette.search_in(Mode::All, "au", &src);
+    assert!(!rows.iter().any(|r| r.label.starts_with("Preferences: ")));
+}
+
+#[test]
+fn settings_and_parts_that_share_a_place_each_keep_their_row() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    doc.transact("parts", |tx| {
+        for order in ["XQ-7781-9", "XQ-7781-10"] {
+            let part = tx.add_part("Acme", order)?;
+            tx.assign_part(gate.k1, part)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+    let labels = |query: &str| -> Vec<String> {
+        palette
+            .search(query, &src)
+            .into_iter()
+            .map(|r| r.label)
+            .collect()
+    };
+    let found = labels("numbers");
+    for label in [
+        "Preferences: Part numbers on the drawing",
+        "Preferences: Pin numbers on symbols",
+    ] {
+        assert!(found.iter().any(|l| l == label), "{found:?}");
+    }
+    let found = labels("acme xq");
+    for label in ["Acme XQ-7781-9", "Acme XQ-7781-10"] {
+        assert!(found.iter().any(|l| l == label), "{found:?}");
+    }
+    // A part found by the device's own tag words must not hide behind the device.
+    let found = labels("K1");
+    assert!(found.iter().any(|l| l.ends_with("K1")), "{found:?}");
+}
+
+#[test]
+fn a_makers_name_does_not_put_their_part_above_a_symbol() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let first = |doc: &Document| {
+        let src = sources(doc.project(), &library, &keymap);
+        palette.search("contact", &src)[0].label.clone()
+    };
+    let before = first(&doc);
+    doc.transact("part", |tx| {
+        let part = tx.add_part("Phoenix Contact", "3044076")?;
+        tx.assign_part(gate.k1, part)
+    })
+    .unwrap();
+    assert_eq!(first(&doc), before);
+    let src = sources(doc.project(), &library, &keymap);
+    let rows = palette.search("phoenix contact", &src);
+    assert!(rows.iter().any(|r| r.label == "Phoenix Contact 3044076"));
+}

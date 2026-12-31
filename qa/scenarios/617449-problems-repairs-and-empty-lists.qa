@@ -1,0 +1,31 @@
+@title Problems list: repair buttons, grouping by page and a search with no match
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/chk-repairs.novo
+wait 30
+click_anchor issue.pill
+wait 15
+expect "Delete the empty wire"
+expect "Delete the extra wire"
+expect "Delete the junction"
+shot repair-buttons
+check_layout
+click_text "By severity"
+wait 6
+click_text "By page"
+wait 10
+shot by-page
+click_text "Page 1 (7)"
+wait 8
+expect_not "Delete the junction"
+shot folded
+click_text "Page 1 (7)"
+wait 8
+click_anchor issues.search
+wait 6
+text zzzz
+wait 6
+expect "None match the search."
+shot none-match
+key Escape
+wait 6

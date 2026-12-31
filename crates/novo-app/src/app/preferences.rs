@@ -46,6 +46,12 @@ impl NovoApp {
         let mut tooltip_wait = self.settings.tooltip_delay().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
+        let find = self.wb.shell.preferences_find.take();
+        if let Some((section, frames @ 2..)) = &find {
+            self.wb.shell.preferences_find = Some((section.clone(), frames - 1));
+            ctx.request_repaint();
+        }
+        let find = find.map(|(section, _)| section);
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
@@ -68,6 +74,7 @@ impl NovoApp {
                         super::preferences_3d::page(ui, &mut prefs_3d, &mut trackpad, &on_now);
                         return;
                     }
+                    scroll_here(ui, "Connections", find.as_deref());
                     section(ui, "Connections", true);
                     ui.add_enabled_ui(!lesson_running, |ui| {
                         choice(
@@ -92,6 +99,7 @@ impl NovoApp {
                         &mut carries,
                         &[(false, "Leaves its wires"), (true, "Takes its wires along")],
                     );
+                    scroll_here(ui, "Appearance", find.as_deref());
                     section(ui, "Appearance", false);
                     choice(
                         ui,
@@ -189,6 +197,7 @@ impl NovoApp {
                             (1.5_f32.to_bits(), "Slowly"),
                         ],
                     );
+                    scroll_here(ui, "Saving", find.as_deref());
                     section(ui, "Saving", false);
                     choice(
                         ui,
@@ -203,6 +212,7 @@ impl NovoApp {
                             (300, "5 min"),
                         ],
                     );
+                    scroll_here(ui, "Cross references", find.as_deref());
                     section(ui, "Cross references", false);
                     choice(
                         ui,
@@ -258,6 +268,7 @@ impl NovoApp {
                             (XrefFade::Strong, "Strong"),
                         ],
                     );
+                    scroll_here(ui, "Macros", find.as_deref());
                     section(ui, "Macros", false);
                     row_title(
                         ui,
@@ -288,6 +299,7 @@ impl NovoApp {
                             .truncate(),
                         );
                     });
+                    scroll_here(ui, "Symbols", find.as_deref());
                     section(ui, "Symbols", false);
                     row_title(
                         ui,
@@ -356,6 +368,7 @@ impl NovoApp {
                     if problems.len() > MAX_PROBLEM_ROWS {
                         ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));
                     }
+                    scroll_here(ui, "Simulation", find.as_deref());
                     section(ui, "Simulation", false);
                     ui.checkbox(&mut calm, "Reduce motion");
                     hint(
@@ -425,6 +438,13 @@ impl NovoApp {
 /// Problem rows listed under the symbol folder; the rest are counted.
 const MAX_PROBLEM_ROWS: usize = 40;
 
+/// Scrolls the window to the section about to be drawn when `find` names it.
+fn scroll_here(ui: &mut egui::Ui, title: &str, find: Option<&str>) {
+    if find == Some(title) {
+        ui.scroll_to_cursor(Some(egui::Align::TOP));
+    }
+}
+
 /// A section: a caption-caps label, with extra space above (except the first).
 pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {
     ui.add_space(if first { 4.0 } else { 14.0 });
@@ -493,5 +513,30 @@ mod stack_tests {
         }
         assert!(d.app.wb.shell.preferences);
         assert!(!d.app.sizing.panel_open);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// The palette keeps its own list of settings: a label renamed or moved here would
+    /// otherwise leave Ctrl+K opening the wrong place without a word.
+    #[test]
+    fn every_setting_the_palette_lists_is_in_its_section_here() {
+        let source = include_str!("preferences.rs");
+        let drawn = &source[..source.find("mod tests {").unwrap()];
+        for (name, section) in novo_workflow::palette::preference_settings() {
+            let title = format!("\"{section}\"");
+            let start = drawn
+                .match_indices("    scroll_here(ui,")
+                .find(|(i, _)| drawn[*i..].lines().take(4).any(|l| l.contains(&title)))
+                .unwrap_or_else(|| panic!("no section {section}"))
+                .0;
+            let body = &drawn[start + 1..];
+            let body = &body[..body.find("    scroll_here(ui,").unwrap_or(body.len())];
+            assert!(
+                body.contains(&format!("\"{name}\"")),
+                "{name} is not under {section} in Preferences"
+            );
+        }
     }
 }

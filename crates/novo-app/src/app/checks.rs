@@ -7,7 +7,7 @@ use novo_checks::{Problem, Severity, Summary};
 use novo_core::{AnyId, PageId, Project};
 use novo_xref::Place;
 
-use super::{Level, NovoApp};
+use super::{Level, NovoApp, problem_groups, project_health};
 
 /// The open problems: the design checks plus the house-rule wire breaks.
 pub(super) fn open_problems(project: &Project) -> Vec<Problem> {
@@ -429,36 +429,48 @@ impl NovoApp {
             });
         }
         let plate_only = self.wb.issue_ui.plate_only.clone();
-        // Errors first, then warnings, then infos, each in check order.
-        let mut problems: Vec<(usize, Problem)> = self
-            .shown_problems()
-            .iter()
-            .cloned()
-            .enumerate()
-            .filter(|(_, p)| filter[severity_rank(p.severity)] && plate_only.is_none())
-            .collect();
-        problems.sort_by_key(|(_, p)| severity_rank(p.severity));
-        let mut go = None;
+        let (all, mut grouped) = self.listed_problems();
+        if plate_only.is_some() {
+            grouped.clear();
+        }
+        let all = if plate_only.is_some() { 0 } else { all };
         // The Cabinet's own flags, in the same list: errors first.
-        let mut layout_rows: Vec<novo_flags::Flag> = self
-            .wb
-            .flags
-            .store
-            .list_where(false, |f| {
-                (match &plate_only {
-                    Some(ids) => ids.contains(&f.id),
-                    None => f.source == novo_flags::Source::Layout,
-                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
-            })
-            .into_iter()
-            .cloned()
-            .collect();
-        layout_rows.sort_by_key(|f| f.severity.rank());
+        let layout_rows = self.listed_flags();
+        if self.list_has_tools(all + self.cabinet_rows_behind_the_chips()) {
+            self.problem_tools(ui);
+        }
+        if all >= problem_groups::TOOLS_FROM {
+            self.health_section(ui);
+        }
+        let search = self.wb.issue_ui.search.clone();
+        let this_page = self.wb.issue_ui.this_page;
+        let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
+        let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
+        if std::mem::take(&mut self.wb.issue_ui.copy_asked) {
+            let text = self.problem_table();
+            let n = text.lines().count().saturating_sub(1);
+            ui.ctx().copy_text(text);
+            self.wb.issue_ui.copied_at = Some(std::time::Instant::now());
+            ui.ctx().request_repaint();
+            let rows = if n == 1 { "row" } else { "rows" };
+            self.message(
+                Level::Info,
+                format!("Copied {n} {rows} of the Problems list"),
+            );
+        }
+        let mut go = None;
+        let mut fix_now = None;
         let mut locate = None;
         self.waive_form(ui);
         let mut toggle = None;
         if problems.is_empty() && layout_rows.is_empty() {
-            ui.weak(if summary.errors + summary.warnings + summary.infos == 0 {
+            ui.weak(if all + self.cabinet_rows_behind_the_chips() > 0 {
+                if this_page && search.is_empty() {
+                    "None on this page."
+                } else {
+                    "None match the search."
+                }
+            } else if summary.errors + summary.warnings + summary.infos == 0 {
                 "No issues"
             } else {
                 "None shown. Turn a filter on."
@@ -493,24 +505,63 @@ impl NovoApp {
                 let cull = problems.len() > ISSUE_CULL_FROM;
                 let flashed = self.wb.issue_ui.flash.map(|f| f.0);
                 let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
+                // F8 or "Show in list" went to a row of a folded group: open the group.
+                if let Some(to) = self.wb.issue_ui.unfold.take()
+                    && let Some(n) = problems.iter().position(|(i, _)| *i == to)
+                    && !headings[n].is_empty()
+                {
+                    let key = format!("{}:{}", self.wb.issue_ui.group.label(), headings[n]);
+                    self.wb.issue_ui.folded.remove(&key);
+                }
                 for (n, (i, p)) in problems.iter().enumerate() {
+                    let heading = &headings[n];
+                    if !heading.is_empty() {
+                        let key = format!("{}:{heading}", self.wb.issue_ui.group.label());
+                        if n == 0 || headings[n - 1] != *heading {
+                            let count = headings.iter().filter(|h| *h == heading).count();
+                            let folded = self.wb.issue_ui.folded.contains(&key);
+                            let mark = if folded {
+                                novo_theme::icons::CARET_RIGHT
+                            } else {
+                                novo_theme::icons::CARET_DOWN
+                            };
+                            let title = format!("{mark} {heading} ({count})");
+                            if ui
+                                .selectable_label(false, egui::RichText::new(title).strong())
+                                .clicked()
+                            {
+                                if folded {
+                                    self.wb.issue_ui.folded.remove(&key);
+                                } else {
+                                    self.wb.issue_ui.folded.insert(key.clone());
+                                }
+                            }
+                        }
+                        if self.wb.issue_ui.folded.contains(&key) {
+                            continue;
+                        }
+                    }
                     let cached = self.wb.issue_ui.row_heights.get(&p.message).copied();
                     let y = ui.cursor().min.y;
                     let below = cull && y > clip.max.y + ISSUE_ROW_MARGIN;
                     if below && flash_at.is_none_or(|f| f < n) {
                         // Everything from here down is out of view: one block.
-                        let rest: f32 = problems[n..]
-                            .iter()
-                            .map(|(_, p)| {
-                                self.wb
-                                    .issue_ui
-                                    .row_heights
-                                    .get(&p.message)
+                        let folded = &self.wb.issue_ui.folded;
+                        let heights = &self.wb.issue_ui.row_heights;
+                        let by = self.wb.issue_ui.group.label();
+                        let rest = problem_groups::rest_height(
+                            &headings,
+                            n,
+                            |heading| folded.contains(&format!("{by}:{heading}")),
+                            |m| {
+                                heights
+                                    .get(&problems[m].1.message)
                                     .copied()
                                     .unwrap_or(ISSUE_ROW_GUESS)
                                     + gap
-                            })
-                            .sum();
+                            },
+                            ui.spacing().interact_size.y + gap,
+                        );
                         ui.allocate_space(egui::vec2(width, (rest - gap).max(0.0)));
                         break;
                     }
@@ -569,38 +620,53 @@ impl NovoApp {
                     }
                     // The triangle has its own column; the text, wrapped or
                     // not, starts after it.
-                    let row = ui
-                        .horizontal_top(|ui| {
-                            if triangle {
-                                let (slot, _) = ui.allocate_exact_size(
-                                    egui::vec2(20.0, 20.0),
-                                    egui::Sense::hover(),
+                    let fix = self
+                        .backend
+                        .document()
+                        .and_then(|d| novo_checks::quick_fix(d.project(), p));
+                    let rested = self.repairs_rested();
+                    if !rested {
+                        // Nothing else repaints when the rest is over and the pointer is still.
+                        ui.ctx()
+                            .request_repaint_after(std::time::Duration::from_millis(600));
+                    }
+                    let outer = ui.horizontal_top(|ui| {
+                        if triangle {
+                            row_triangle(
+                                ui,
+                                p.severity == Severity::Error,
+                                super::flags::is_unchecked(p.kind),
+                            );
+                        }
+                        // A horizontal layout never wraps: give the label a
+                        // top-down cell of the width left after the triangle,
+                        // so a long message wraps there as it did before.
+                        ui.vertical(|ui| {
+                            let row = ui.selectable_label(false, text);
+                            // One click, one undo step, for the problems with one answer.
+                            let fixed = fix.as_ref().is_some_and(|fix| {
+                                let button = ui.add_enabled(
+                                    rested,
+                                    egui::Button::new(fix.label.as_str()).small(),
                                 );
-                                novo_theme::widgets::flag_triangle(
-                                    ui.painter(),
-                                    slot.center(),
-                                    15.0,
-                                    p.severity == Severity::Error,
-                                    super::flags::is_unchecked(p.kind),
-                                    novo_theme::Palette::of(ui),
-                                );
-                            }
-                            // A horizontal layout never wraps: give the label a
-                            // top-down cell of the width left after the triangle,
-                            // so a long message wraps there as it did before.
-                            let width = ui.available_width();
-                            ui.allocate_ui_with_layout(
-                                egui::vec2(width, 0.0),
-                                egui::Layout::top_down(egui::Align::Min),
-                                |ui| ui.selectable_label(false, text),
-                            )
-                            .inner
+                                match &fix.note {
+                                    Some(note) => button.on_hover_text(note.as_str()),
+                                    None => button,
+                                }
+                                .clicked()
+                            });
+                            (row, fixed)
                         })
-                        .inner;
+                        .inner
+                    });
+                    let (row, fixed) = outer.inner;
+                    if fixed {
+                        fix_now = Some(*i);
+                    }
                     self.wb
                         .issue_ui
                         .row_heights
-                        .insert(p.message.clone(), row.rect.height());
+                        .insert(p.message.clone(), outer.response.rect.height());
                     let row = match &p.detail {
                         Some(detail) => row.on_hover_text(detail),
                         None => row,
@@ -625,13 +691,10 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if matches!(
-                            p.kind,
-                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
-                        ) && let Some(fix) = self
+                        if let Some(fix) = self
                             .backend
                             .document()
-                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                            .and_then(|d| novo_checks::quick_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -641,7 +704,7 @@ impl NovoApp {
                                 .clicked()
                             }
                         {
-                            self.fix_pin_names(*i);
+                            self.fix_problem(*i);
                             ui.close();
                         }
                         if is_small_block(p) {
@@ -688,19 +751,10 @@ impl NovoApp {
                     });
                 }
                 for f in &layout_rows {
-                    let text = format!("{}: {}", f.title, f.detail.0.join(" "));
+                    let text = flag_text(f);
                     let row = ui
                         .horizontal_top(|ui| {
-                            let (slot, _) = ui
-                                .allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
-                            novo_theme::widgets::flag_triangle(
-                                ui.painter(),
-                                slot.center(),
-                                15.0,
-                                f.severity == novo_flags::Severity::Red,
-                                f.unchecked,
-                                novo_theme::Palette::of(ui),
-                            );
+                            row_triangle(ui, f.severity == novo_flags::Severity::Red, f.unchecked);
                             let width = ui.available_width();
                             ui.allocate_ui_with_layout(
                                 egui::vec2(width, 0.0),
@@ -744,11 +798,15 @@ impl NovoApp {
                     }
                     ui.separator();
                     if ui
-                        .add_enabled(!problems.is_empty(), egui::Button::new("Copy all shown"))
+                        .add_enabled(
+                            !problems.is_empty() || !layout_rows.is_empty(),
+                            egui::Button::new("Copy all shown"),
+                        )
                         .clicked()
                     {
-                        let all: Vec<&str> =
-                            problems.iter().map(|(_, p)| p.message.as_str()).collect();
+                        let mut all: Vec<String> =
+                            problems.iter().map(|(_, p)| p.message.clone()).collect();
+                        all.extend(layout_rows.iter().map(flag_text));
                         ui.ctx().copy_text(all.join("\n"));
                         ui.close();
                     }
@@ -756,6 +814,9 @@ impl NovoApp {
             });
         if let Some(i) = toggle {
             self.wb.issue_ui.filter[i] ^= true;
+        }
+        if let Some(i) = fix_now {
+            self.fix_problem(i);
         }
         self.waived_list(ui);
         if let Some(hint) = problem_keys(&self.wb.keymap) {
@@ -769,6 +830,259 @@ impl NovoApp {
             self.locate_on_plate(&f);
         }
         go.is_some() || located
+    }
+
+    /// How complete the project is, folded above the list. A line that has problems behind it
+    /// puts them in the search when clicked.
+    fn health_section(&mut self, ui: &mut egui::Ui) {
+        let waived = self.waived().len();
+        let problems = self.shown_problems().to_vec();
+        let cabinet = self.layout_counts();
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let lines = project_health::health(project, &problems, waived, cabinet);
+        let mut search = None;
+        egui::CollapsingHeader::new("Project health")
+            .id_salt("project_health")
+            .show(ui, |ui| {
+                for line in &lines {
+                    match &line.search {
+                        Some(words) => {
+                            if ui.link(&line.text).on_hover_text("Show these").clicked() {
+                                search = Some(words.clone());
+                            }
+                        }
+                        None => {
+                            ui.label(&line.text);
+                        }
+                    }
+                }
+            });
+        if let Some(words) = search {
+            self.show_these(words);
+        }
+    }
+
+    /// Searches the list for what a Project health line counts.
+    pub(super) fn show_these(&mut self, words: String) {
+        // Nothing else may hide them: every severity, every page, the whole project.
+        self.wb.issue_ui.filter = [true; 3];
+        self.wb.issue_ui.this_page = false;
+        self.wb.issue_ui.plate_only = None;
+        self.wb.issue_ui.search = words;
+    }
+
+    /// The search field and the grouping of the Problems list.
+    fn problem_tools(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            let search = ui.add(
+                egui::TextEdit::singleline(&mut self.wb.issue_ui.search)
+                    .id(egui::Id::new("problem_search"))
+                    .hint_text("Search")
+                    .desired_width((ui.available_width() - 130.0).max(90.0)),
+            );
+            self.anchor("issues.search", search.rect, "Search problems");
+            self.problem_search_keys(ui, &search);
+            let groups = problem_groups::GroupBy::ALL
+                .map(|by| (by, format!("By {}", by.label().to_lowercase())));
+            novo_theme::kit::dropdown_of_sized(
+                ui,
+                "issues_group",
+                &mut self.wb.issue_ui.group,
+                &groups,
+                120.0,
+            );
+            ui.checkbox(&mut self.wb.issue_ui.this_page, "This page")
+                .on_hover_text("Only the problems of the page on screen");
+            let shown_for = std::time::Duration::from_secs(3);
+            let just = self
+                .wb
+                .issue_ui
+                .copied_at
+                .is_some_and(|at| shown_for.checked_sub(at.elapsed()).is_some());
+            if just {
+                ui.ctx().request_repaint_after(shown_for);
+            }
+            let copy = ui
+                .button(if just { "Copied" } else { "Copy list" })
+                .on_hover_text("The rows as shown, with severity and page, for a sheet or a mail");
+            if copy.clicked() {
+                self.wb.issue_ui.copy_asked = true;
+            }
+        });
+    }
+
+    /// Enter in the search box goes to the first problem found, again for the
+    /// next one.
+    fn problem_search_keys(&mut self, ui: &egui::Ui, search: &egui::Response) {
+        if search.changed() {
+            self.wb.issue_ui.at = None;
+        }
+        if search.lost_focus()
+            && ui.input(|i| i.key_pressed(egui::Key::Enter))
+            && !self.wb.issue_ui.search.trim().is_empty()
+        {
+            search.request_focus();
+            self.learn_command("check.next_problem");
+            self.step_problem(true);
+        }
+    }
+
+    /// Whether the list shows its search and grouping: a long one does, and so does one
+    /// that is already narrowed.
+    fn list_has_tools(&self, rows: usize) -> bool {
+        rows >= problem_groups::TOOLS_FROM
+            || !self.wb.issue_ui.search.is_empty()
+            || self.wb.issue_ui.this_page
+    }
+
+    /// The page "This page" narrows the list to, when it is ticked.
+    fn this_page(&self) -> Option<PageId> {
+        self.current_page().filter(|_| self.wb.issue_ui.this_page)
+    }
+
+    /// For each shown problem, whether it stands on `page`. Worked out once for a drawing
+    /// and its results: on 600 pages it takes longer than a frame.
+    fn stands_on(&mut self, page: PageId) -> &[bool] {
+        let problems = self.shown_problems();
+        let results = (problems.as_ptr() as usize, problems.len());
+        let revision = self
+            .backend
+            .document()
+            .map_or(0, |d| d.project().revision());
+        let key = (revision, page, results.0, results.1);
+        if self.wb.issue_ui.here.as_ref().is_none_or(|h| h.0 != key) {
+            let problems = self.shown_problems().to_vec();
+            let here = match self.backend.document().map(|d| d.project()) {
+                Some(project) => problems
+                    .iter()
+                    .map(|p| problem_groups::on_page(project, p, Some(page)))
+                    .collect(),
+                None => Vec::new(),
+            };
+            self.wb.issue_ui.here = Some((key, here));
+        }
+        self.wb.issue_ui.here.as_ref().map_or(&[], |h| &h.1)
+    }
+
+    /// The problems as the list shows them (chips, search, This page, grouping and its
+    /// order), each with its heading, and how many the chips let through. F8 walks these.
+    pub(super) fn listed_problems(&mut self) -> (usize, Vec<(String, usize, Problem)>) {
+        let filter = self.wb.issue_ui.filter;
+        let mut rows = by_severity(self.shown_problems());
+        rows.retain(|(_, p)| filter[severity_rank(p.severity)]);
+        let all = rows.len();
+        let search = self.wb.issue_ui.search.clone();
+        rows.retain(|(_, p)| problem_groups::matches(p, &search));
+        if let Some(page) = self.this_page() {
+            let here = self.stands_on(page);
+            rows.retain(|(i, _)| here.get(*i) == Some(&true));
+        }
+        // With no grouping box there are no groups.
+        let grouped = self.list_has_tools(all + self.cabinet_rows_behind_the_chips());
+        (all, self.group_problems(rows, grouped))
+    }
+
+    /// The Cabinet's flags the chips (or the Cabinet's own count) ask for.
+    fn flags_behind_the_chips(&self) -> Vec<novo_flags::Flag> {
+        let filter = self.wb.issue_ui.filter;
+        let plate_only = self.wb.issue_ui.plate_only.as_ref();
+        let mut flags: Vec<novo_flags::Flag> = self
+            .wb
+            .flags
+            .store
+            .list_where(false, |f| {
+                (match plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
+            })
+            .into_iter()
+            .cloned()
+            .collect();
+        flags.sort_by_key(|f| f.severity.rank());
+        flags
+    }
+
+    fn cabinet_rows_behind_the_chips(&self) -> usize {
+        self.flags_behind_the_chips().len()
+    }
+
+    /// The Cabinet's flags the list shows. A plate is on no drawing page, so This page
+    /// hides them, except when the Cabinet's count asked for exactly them.
+    pub(super) fn listed_flags(&self) -> Vec<novo_flags::Flag> {
+        if self.wb.issue_ui.this_page && self.wb.issue_ui.plate_only.is_none() {
+            return Vec::new();
+        }
+        let mut flags = self.flags_behind_the_chips();
+        flags.retain(|f| {
+            problem_groups::has_words(
+                &format!("{} cabinet", flag_text(f)),
+                &self.wb.issue_ui.search,
+            )
+        });
+        flags
+    }
+
+    /// The rows shown, as the table "Copy list" puts on the clipboard.
+    pub(super) fn problem_table(&mut self) -> String {
+        let mut rows = self.listed_problems().1;
+        if self.wb.issue_ui.plate_only.is_some() {
+            rows.clear();
+        }
+        let flags: Vec<(&str, String)> = self
+            .listed_flags()
+            .iter()
+            .map(|f| {
+                let word = match f.severity {
+                    novo_flags::Severity::Red => "Error",
+                    novo_flags::Severity::Yellow => "Warning",
+                };
+                (word, flag_text(f))
+            })
+            .collect();
+        let here = self.this_page();
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return String::new();
+        };
+        let drawing = rows.iter().map(|(_, _, p)| {
+            (
+                severity_word(p.severity),
+                p.message.as_str(),
+                problem_groups::page_heading(project, here.or(p.page)),
+            )
+        });
+        let cabinet = flags
+            .iter()
+            .map(|(word, text)| (*word, text.as_str(), "Cabinet".to_owned()));
+        problem_groups::as_table(drawing.chain(cabinet))
+    }
+
+    /// The rows under their headings, per the chosen grouping.
+    fn group_problems(
+        &mut self,
+        rows: Vec<(usize, Problem)>,
+        grouped: bool,
+    ) -> Vec<(String, usize, Problem)> {
+        let by = if grouped {
+            self.wb.issue_ui.group
+        } else {
+            problem_groups::GroupBy::Severity
+        };
+        // Under "This page" a problem of several pages is listed as this page's.
+        let here = self.this_page();
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return rows
+                .into_iter()
+                .map(|(i, p)| (String::new(), i, p))
+                .collect();
+        };
+        let pages: Vec<PageId> = project.pages_in_order().iter().map(|p| p.id).collect();
+        problem_groups::arrange(rows, by, &pages, |p| match by {
+            problem_groups::GroupBy::Page => problem_groups::page_heading(project, here.or(p.page)),
+            _ => p.kind.label().to_owned(),
+        })
     }
 
     /// A soft highlight on the row of the problem just chosen (a click or
@@ -980,24 +1294,42 @@ impl NovoApp {
         }
     }
 
-    /// Runs the pin-name fix of problem `index` as one undo step.
-    pub(super) fn fix_pin_names(&mut self, index: usize) {
+    /// Whether the last repair is long enough ago: the rows move up after one, and the second
+    /// press of a double click would repair the row that arrives under the pointer.
+    pub(super) fn repairs_rested(&self) -> bool {
+        self.wb
+            .issue_ui
+            .repaired_at
+            .is_none_or(|at| at.elapsed() >= std::time::Duration::from_millis(600))
+    }
+
+    /// Runs the one-click repair of problem `index` as one undo step.
+    pub(super) fn fix_problem(&mut self, index: usize) {
+        if !self.repairs_rested() {
+            return;
+        }
         let Some(problem) = self.shown_problems().get(index).cloned() else {
             return;
         };
         let Some(fix) = self
             .backend
             .document()
-            .and_then(|d| novo_checks::pin_fix(d.project(), &problem))
+            .and_then(|d| novo_checks::quick_fix(d.project(), &problem))
         else {
             return;
         };
         match self.execute(fix.command) {
-            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
-                self.message(Level::Info, "Each channel is on its own terminal");
+            Some(Ok(_)) => {
+                self.wb.issue_ui.repaired_at = Some(std::time::Instant::now());
+                self.message(
+                    Level::Info,
+                    format!("Repaired with \"{}\". Undo takes it back.", fix.label),
+                );
             }
-            Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
-            Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
+            Some(Err(e)) => self.message(
+                Level::Error,
+                format!("The repair \"{}\" failed: {e}", fix.label),
+            ),
             None => {}
         }
     }
@@ -1104,16 +1436,64 @@ impl NovoApp {
         }
     }
 
+    /// The row F8 goes to in a list of `n`, after the one it went to last.
+    fn next_row(&mut self, n: usize, forward: bool) -> usize {
+        let at = match (self.wb.issue_ui.at, forward) {
+            (None, true) => 0,
+            (None, false) => n - 1,
+            // The list may have been narrowed since the last step.
+            (Some(i), true) => (i + 1) % n,
+            (Some(i), false) => (i % n + n - 1) % n,
+        };
+        self.wb.issue_ui.at = Some(at);
+        at
+    }
+
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
-        let order = jump_order(self.shown_problems());
-        let n = order.len();
+        // Another list than the last step walked starts again.
+        let ui = &self.wb.issue_ui;
+        let page = self.current_page().filter(|_| ui.this_page);
+        let walked = (
+            ui.filter,
+            ui.group,
+            page,
+            ui.search.clone(),
+            ui.plate_only.clone(),
+        );
+        if self.wb.issue_ui.walked.as_ref() != Some(&walked) {
+            self.wb.issue_ui.walked = Some(walked);
+            self.wb.issue_ui.at = None;
+        }
+        // F8 walks what the list shows, in its order.
+        let narrowed = self.wb.issue_ui.this_page
+            || self.wb.issue_ui.plate_only.is_some()
+            || !self.wb.issue_ui.search.trim().is_empty()
+            || self.wb.issue_ui.filter != [true; 3];
+        let order: Vec<usize> = self
+            .listed_problems()
+            .1
+            .into_iter()
+            .filter(|(_, _, p)| jumpable(p))
+            .map(|(_, i, _)| i)
+            .collect();
+        // The drawing's rows, then the Cabinet's. Nothing of the drawing is shown with one
+        // plate's problems.
+        let drawing = if self.wb.issue_ui.plate_only.is_some() {
+            0
+        } else {
+            order.len()
+        };
+        let flags = self.listed_flags();
+        let n = drawing + flags.len();
         if n == 0 {
             // With the checks off nothing was looked at, so "No problems" would be a claim.
             self.message(
                 Level::Info,
                 if self.learn.quiet_checks() {
                     CHECKS_OFF
+                } else if narrowed {
+                    "No problem in what the Problems list shows"
                 } else {
                     "No problems on the drawing"
                 },
@@ -1126,20 +1506,29 @@ impl NovoApp {
             });
             return;
         }
-        let at = match (self.wb.issue_ui.at, forward) {
-            (None, true) => 0,
-            (None, false) => n - 1,
-            (Some(i), true) => (i + 1) % n,
-            (Some(i), false) => (i + n - 1) % n,
-        };
-        self.wb.issue_ui.at = Some(at);
-        self.go_problem(order[at]);
+        let at = self.next_row(n, forward);
+        if at < drawing {
+            self.go_problem(order[at]);
+        } else {
+            let flag = &flags[at - drawing];
+            self.message(Level::Info, flag_text(flag));
+            self.locate_on_plate(flag);
+        }
     }
 
     /// Opens the Problems list at the row of problem `index` and flashes it,
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        // A search, This page, a plate or a chip can hide the very row asked for.
+        let listed = self.listed_problems().1.iter().any(|r| r.1 == index);
+        if !listed || self.wb.issue_ui.plate_only.is_some() {
+            let ui = &mut self.wb.issue_ui;
+            ui.search.clear();
+            ui.this_page = false;
+            ui.plate_only = None;
+            ui.filter = [true; 3];
+        }
         self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self
@@ -1147,18 +1536,32 @@ impl NovoApp {
             .document()
             .map_or(0, |doc| doc.project().revision());
         self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
+        self.wb.issue_ui.unfold = Some(index);
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {
-        let Some(problem) = self.shown_problems().get(index).cloned() else {
-            return;
-        };
+        if let Some(problem) = self.shown_problems().get(index).cloned() {
+            self.go_to_problem(index, problem);
+        }
+    }
+
+    /// Goes to `problem`, number `index` of the list.
+    pub(super) fn go_to_problem(&mut self, index: usize, mut problem: Problem) {
+        // Under "This page" the jump stays here, at the problem's object on this page.
+        if let Some(here) = self.this_page()
+            && problem.page != Some(here)
+            && let Some(project) = self.backend.document().map(|d| d.project())
+            && problem_groups::on_page(project, &problem, Some(here))
+        {
+            stand_on(project, &mut problem, here);
+        }
         self.message(Level::Info, problem.message.clone());
         let revision = self
             .backend
             .document()
             .map_or(0, |doc| doc.project().revision());
         self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
+        self.wb.issue_ui.unfold = Some(index);
         let Some(page) = problem.page else {
             // A problem of a mounting plate has no page: go to the plate.
             if let Some(draft) = super::flags::draft(&problem) {
@@ -1169,20 +1572,33 @@ impl NovoApp {
             }
             return;
         };
-        let symbol = problem.at.iter().find_map(|id| match id {
-            AnyId::Symbol(s) => Some(*s),
-            _ => None,
-        });
-        // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
-        // (FW-63). The marks stay: a waiver is stored against them.
-        let (page, symbol) = (problem.kind == novo_checks::ProblemKind::MissingPart)
-            .then(|| {
-                let project = self.backend.document()?.project();
-                bare_terminal_symbol(project, symbol?)
+        // The first symbol drawn on that page: a contact may be there and the coil not.
+        let symbol = self.backend.document().and_then(|d| {
+            problem.at.iter().find_map(|id| match id {
+                AnyId::Symbol(s) => d.project().symbol(*s).filter(|x| x.page == page),
+                _ => None,
             })
-            .flatten()
+        });
+        let symbol = symbol.map(|s| s.id);
+        // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
+        // (FW-63). The marks stay: a waiver is stored against them. Under "This page" it is
+        // an N drawn here, or else the jump stays at the strip's symbol here.
+        let narrowed = self.this_page();
+        let project = self.backend.document().map(|d| d.project());
+        let (page, symbol) = project
+            .and_then(|project| {
+                problem_groups::bare_terminals(project, &problem)
+                    .find(|(p, _)| narrowed.is_none_or(|here| *p == here))
+            })
             .map_or((page, symbol), |(page, s)| (page, Some(s)));
+        // No symbol of it on the page: select its wire there.
+        let wire = project
+            .filter(|_| symbol.is_none())
+            .and_then(|p| problem_groups::wire_on(p, &problem, page));
         self.jump(Place { page, symbol }, true);
+        if let Some(wire) = wire {
+            self.wb.jump.item = Some((page, wire));
+        }
         self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
         // every one of them on the page it opened.
@@ -1209,26 +1625,25 @@ impl NovoApp {
     }
 }
 
-/// F8 can go there: a page of the drawing, or a spot on a mounting plate.
-/// The first drawn terminal without a part on the strip that `symbol` draws a terminal of.
-fn bare_terminal_symbol(
-    project: &Project,
-    symbol: novo_core::SymbolId,
-) -> Option<(PageId, novo_core::SymbolId)> {
-    let novo_core::SymbolRole::Terminal { terminals } = &project.symbol(symbol)?.role else {
-        return None;
-    };
-    let strip = project.terminal(*terminals.first()?)?.strip;
-    project
-        .terminals_of_strip(strip)
-        .into_iter()
-        .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
-        .find_map(|t| {
-            let s = project.symbols_of_terminal(t.id).into_iter().next()?;
-            Some((s.page, s.id))
-        })
+/// `problem` as it stands on `page`: its first object drawn there comes first.
+pub(super) fn stand_on(project: &Project, problem: &mut Problem, page: PageId) {
+    let here = problem.at.iter().find_map(|id| {
+        let symbols = match *id {
+            AnyId::Symbol(s) => project.symbol(s).into_iter().collect(),
+            AnyId::Device(d) => project.symbols_of_device(d),
+            AnyId::Terminal(t) => project.symbols_of_terminal(t),
+            _ => Vec::new(),
+        };
+        symbols.into_iter().find(|s| s.page == page).map(|s| s.id)
+    });
+    if let Some(symbol) = here {
+        problem.at.retain(|id| *id != AnyId::Symbol(symbol));
+        problem.at.insert(0, AnyId::Symbol(symbol));
+    }
+    problem.page = Some(page);
 }
 
+/// F8 can go there: a page of the drawing, or a spot on a mounting plate.
 fn jumpable(p: &Problem) -> bool {
     p.page.is_some()
         || super::flags::draft(p).is_some_and(|draft| {
@@ -1257,15 +1672,25 @@ fn flash_age(elapsed: f64, chosen_revision: u64, revision: u64) -> Option<f64> {
     (chosen_revision == revision && elapsed < super::motion::FLASH_SECS).then_some(elapsed)
 }
 
-/// The problems F8 steps through, as indexes: errors first, then warnings, then infos, as the
-/// list shows them. In check order F8 after adding a breaker stopped on an info about a cable
-/// instead of the breaker's warning.
-fn jump_order(problems: &[Problem]) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..problems.len())
-        .filter(|&i| jumpable(&problems[i]))
-        .collect();
-    order.sort_by_key(|&i| severity_rank(problems[i].severity));
-    order
+/// The problems with their indexes: errors first, then warnings, then infos, each in check
+/// order. In check order F8 after adding a breaker stopped on an info about a cable instead
+/// of the breaker's warning.
+fn by_severity(problems: &[Problem]) -> Vec<(usize, Problem)> {
+    let mut rows: Vec<(usize, Problem)> = problems.iter().cloned().enumerate().collect();
+    rows.sort_by_key(|(_, p)| severity_rank(p.severity));
+    rows
+}
+
+/// The warning triangle in front of a row, in a square of its own.
+fn row_triangle(ui: &mut egui::Ui, red: bool, unchecked: bool) {
+    let (slot, _) = ui.allocate_exact_size(egui::Vec2::splat(20.0), egui::Sense::hover());
+    let palette = novo_theme::Palette::of(ui);
+    novo_theme::widgets::flag_triangle(ui.painter(), slot.center(), 15.0, red, unchecked, palette);
+}
+
+/// A Cabinet flag as its row says it.
+fn flag_text(f: &novo_flags::Flag) -> String {
+    format!("{}: {}", f.title, f.detail.0.join(" "))
 }
 
 fn severity_word(severity: Severity) -> &'static str {
@@ -1358,7 +1783,7 @@ fn issues_cleared(before: Option<usize>, now: usize) -> bool {
 
 #[cfg(test)]
 mod jump_order_tests {
-    use super::jump_order;
+    use super::{by_severity, jumpable};
     use novo_checks::{Problem, ProblemKind, Severity};
 
     #[test]
@@ -1376,7 +1801,12 @@ mod jump_order_tests {
             problem(Severity::Error, true),
             problem(Severity::Warning, true),
         ];
-        assert_eq!(jump_order(&problems), [3, 1, 4, 0]);
+        let order: Vec<usize> = by_severity(&problems)
+            .into_iter()
+            .filter(|(_, p)| jumpable(p))
+            .map(|(i, _)| i)
+            .collect();
+        assert_eq!(order, [3, 1, 4, 0]);
     }
 }
 
@@ -1450,10 +1880,10 @@ mod standard_label_tests {
 
 #[cfg(test)]
 mod jump_tests {
-    use super::{bare_terminal_symbol, open_problems};
+    use super::{open_problems, problem_groups};
     use crate::app::gate1_tests::Drive;
     use novo_checks::ProblemKind;
-    use novo_core::{AnyId, SymbolRole};
+    use novo_core::SymbolRole;
 
     /// FW-63: the example's "-X0 terminals N have no part" lands on N.
     #[test]
@@ -1468,10 +1898,9 @@ mod jump_tests {
             .find(|p| p.message.contains("terminals N have no part"))
             .expect("the example has the note");
         assert_eq!(problem.kind, ProblemKind::MissingPart);
-        let AnyId::Symbol(first) = problem.at[0] else {
-            panic!("a drawn mark")
-        };
-        let (_, landed) = bare_terminal_symbol(project, first).unwrap();
+        let (_, landed) = problem_groups::bare_terminals(project, &problem)
+            .next()
+            .unwrap();
         let SymbolRole::Terminal { terminals } = &project.symbol(landed).unwrap().role else {
             panic!("a terminal symbol")
         };

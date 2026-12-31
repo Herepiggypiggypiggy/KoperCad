@@ -347,9 +347,12 @@ impl Palette {
         if let Some(project) = sources.project {
             child_rows(project, sources, query, wants_next, &mut rows);
         }
+        // Rows that keep their own place even where another row has the same target.
+        let mut own = Vec::new();
         if mode == Mode::All {
             if let Some(project) = sources.project {
                 project_rows(project, query, &mut rows);
+                part_rows(project, query, &mut own);
                 // `page 2`, `pagina 2`: the page named after the word.
                 if let Some(name) = page_query(query) {
                     let mut pages = Vec::new();
@@ -400,6 +403,7 @@ impl Palette {
             }
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
             addon_rows(query, sources.addons, &mut rows);
+            setting_rows(query, &mut own);
         }
         if let Some(library) = sources.library {
             for hit in self
@@ -594,14 +598,21 @@ impl Palette {
         };
         let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
         let leads = |r: &Row| !ready_named && r.disabled.is_some() && named(r);
-        // One row per target, keeping the best.
+        // One row per target, keeping the best. A part or a setting is a thing of its
+        // own that only shares where Enter goes, so each keeps its row.
+        let own_labels: Vec<String> = own.iter().map(|r| r.label.clone()).collect();
+        rows.append(&mut own);
         rows.sort_by_key(|r| std::cmp::Reverse((leads(r), r.score)));
         let mut seen = Vec::new();
         rows.retain(|r| {
-            if seen.contains(&r.target) {
+            let key = (
+                r.target.clone(),
+                own_labels.contains(&r.label).then(|| r.label.clone()),
+            );
+            if seen.contains(&key) {
                 false
             } else {
-                seen.push(r.target.clone());
+                seen.push(key);
                 true
             }
         });
@@ -820,6 +831,185 @@ fn child_rows(
         for (n, device) in devices.into_iter().enumerate() {
             push(symbol, device, EXACT + 500 - i32::try_from(n).unwrap_or(0));
         }
+    }
+}
+
+/// The parts devices, terminals and cables carry, by maker, order number, type or
+/// description: Enter goes to the first that carries the part, and the row names them all.
+fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
+    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    // One letter would list every part.
+    if words.iter().all(|w| w.chars().count() < 3) {
+        return;
+    }
+    for part in project.parts() {
+        let text = [
+            part.manufacturer.as_str(),
+            &part.order_number,
+            &part.type_number,
+            &part.description,
+        ]
+        .join(" ")
+        .to_lowercase();
+        if !words.iter().all(|w| text.contains(w.as_str())) {
+            continue;
+        }
+        let devices = project
+            .devices()
+            .filter(|d| d.parts.contains(&part.id))
+            .map(|d| (Target::Device(d.id), d.tag.to_string()));
+        let terminals = project.devices().flat_map(|strip| {
+            project
+                .terminals_of_strip(strip.id)
+                .into_iter()
+                .filter(|t| novo_terminals::terminal_part(project, t.id) == Some(part.id))
+                .map(|t| {
+                    (
+                        Target::Device(strip.id),
+                        format!("{}:{}", strip.tag, t.name),
+                    )
+                })
+        });
+        let cables = project
+            .cables()
+            .filter(|c| c.part == Some(part.id))
+            .map(|c| (Target::Cable(c.id), c.tag.to_string()));
+        let carriers: Vec<(Target, String)> = devices.chain(terminals).chain(cables).collect();
+        let Some((target, _)) = carriers.first() else {
+            continue;
+        };
+        // Typed words that are only in the maker's name or the description (`contact` in
+        // Phoenix Contact, `relay` in "Safety relay") do not ask for this part: it goes
+        // below the symbols and commands they may name. A number asks for it.
+        let numbers = format!("{} {}", part.order_number, part.type_number).to_lowercase();
+        let by_number = words.iter().any(|w| numbers.contains(w.as_str()));
+        let tags: Vec<&str> = carriers.iter().take(8).map(|c| c.1.as_str()).collect();
+        let more = carriers.len().saturating_sub(tags.len());
+        let more = if more > 0 {
+            format!(" and {more} more")
+        } else {
+            String::new()
+        };
+        rows.push(Row {
+            target: target.clone(),
+            kind: Kind::Device,
+            label: format!("{} {}", part.manufacturer, part.order_number),
+            // The tags come first: the end of a long row is cut off.
+            detail: join_detail(&format!("{}{more}", tags.join(" ")), &part.description),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: if by_number { 700 } else { 250 },
+        });
+    }
+}
+
+/// One row of the Preferences window: its label there, the section it is under and other
+/// words people type for it.
+struct Setting {
+    name: &'static str,
+    section: &'static str,
+    words: &'static str,
+}
+
+const fn setting(name: &'static str, section: &'static str, words: &'static str) -> Setting {
+    Setting {
+        name,
+        section,
+        words,
+    }
+}
+
+/// Name and section of every setting the palette lists, so the app can test
+/// them against Preferences.
+pub fn preference_settings() -> impl Iterator<Item = (&'static str, &'static str)> {
+    SETTINGS.iter().map(|s| (s.name, s.section))
+}
+
+const SETTINGS: &[Setting] = &[
+    setting(
+        "Auto connections",
+        "Connections",
+        "autoconnect wire automatically",
+    ),
+    setting(
+        "Moving a symbol",
+        "Connections",
+        "drag wires follow stretch",
+    ),
+    setting("Theme", "Appearance", "dark light mode colours colors"),
+    setting("Contrast", "Appearance", "high accessibility"),
+    setting("Density", "Appearance", "compact touch tablet"),
+    setting("Menu names in the top bar", "Appearance", "hide show menu"),
+    setting("Words on the tool dock", "Appearance", "labels icons"),
+    setting("Schematic tools", "Appearance", "toolbar left bottom"),
+    setting("Status bar", "Appearance", "hide show bottom line"),
+    setting(
+        "Interface size",
+        "Appearance",
+        "zoom scale text bigger smaller font",
+    ),
+    setting("Autosave every", "Saving", "interval recovery"),
+    setting(
+        "Contact table under a coil",
+        "Cross references",
+        "xref density",
+    ),
+    setting(
+        "Part numbers on the drawing",
+        "Cross references",
+        "show hide maker type",
+    ),
+    setting(
+        "Pin numbers on symbols",
+        "Cross references",
+        "terminal numbers show hide",
+    ),
+    setting("Spare contacts in the table", "Cross references", "unused"),
+    setting(
+        "Cross references on screen",
+        "Cross references",
+        "xref fade overlap hidden",
+    ),
+    setting("Company macro folder", "Macros", "shared team network"),
+    setting("My symbol folder", "Symbols", "custom own symbols"),
+    setting("Reduce motion", "Simulation", "animation calm"),
+];
+
+/// Preferences by the name of the setting (`autosave`, `dark`): Enter opens the window at its
+/// section. Once one typed word has three letters or more, every typed word must begin a word of
+/// the name or of its other words.
+fn setting_rows(query: &str, rows: &mut Vec<Row>) {
+    let typed: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    if typed.iter().all(|w| w.chars().count() < 3) {
+        return;
+    }
+    let begins = |text: &str, word: &str| {
+        text.to_lowercase()
+            .split_whitespace()
+            .any(|w| w.starts_with(word))
+    };
+    for s in SETTINGS {
+        let all = format!("{} {}", s.name, s.words);
+        if !typed.iter().all(|w| begins(&all, w)) {
+            continue;
+        }
+        let by_name = typed.iter().all(|w| begins(s.name, w));
+        rows.push(Row {
+            target: Target::Run {
+                command: "app.preferences",
+                argument: s.section.to_owned(),
+            },
+            kind: Kind::Command,
+            label: format!("Preferences: {}", s.name),
+            detail: s.section.to_owned(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: if by_name { 450 } else { 300 },
+        });
     }
 }
 
