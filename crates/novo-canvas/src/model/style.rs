@@ -82,6 +82,12 @@ pub trait SymbolArt {
         Vec::new()
     }
 
+    /// The way a wire leaves pin `pin` as the library draws the symbol, in symbol coordinates,
+    /// for a placed pin that stores no direction of its own.
+    fn lead_direction(&self, _symbol: &SymbolInstance, _pin: u16) -> Option<novo_core::Direction> {
+        None
+    }
+
     /// Where the device tag goes, in symbol coordinates, and which point of
     /// the text box sits there. `None` puts it right of the pins.
     fn tag_anchor(&self, _symbol: &SymbolInstance) -> Option<(Vec2, Anchor)> {

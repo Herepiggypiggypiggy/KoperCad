@@ -1671,6 +1671,13 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(!d.app.learn.helped);
     for _ in 0..6 {
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         for _ in 0..3 {
             d.frame();
         }
@@ -2379,6 +2386,34 @@ fn every_key_in_a_lesson_names_a_command() {
         }
     }
     assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
+}
+
+/// "Do it for me" on a step whose solve starts with Escape does the rest of the step (it used to
+/// stop at the key and only skip the step).
+#[test]
+fn do_it_for_me_does_a_step_that_starts_with_escape() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.start_lesson("calc-load-from-power");
+    d.frame();
+    while d
+        .app
+        .learn
+        .run
+        .as_ref()
+        .and_then(|r| r.step())
+        .is_some_and(|s| s.id != "bigger")
+    {
+        d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    let loads: Vec<_> = project
+        .wires()
+        .filter_map(|w| w.properties.get("load_current_a"))
+        .collect();
+    assert_eq!(loads, [&novo_core::Value::Float(8.5)]);
 }
 
 /// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",

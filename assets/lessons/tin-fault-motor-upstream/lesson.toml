@@ -1,7 +1,7 @@
 # TIN-211 motor fault: the wire into the input of fuse F1 pole 5 is open, upstream of the contactor. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-motor-upstream"
-version = 1
+version = 2
 status = "ready"
 kind = "challenge"
 title = "Fault: the phase is lost before the contactor"
@@ -18,6 +18,7 @@ minutes = 11
 topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "measure", "fuses"]
 needs = ["live-view"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 next = ["tin-fault-motor-overload"]
 

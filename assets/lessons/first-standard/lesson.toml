@@ -76,10 +76,10 @@ id = "pill"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-Every finding of the standard is added to the problems of the project, so the pill in the top bar counts it. Open the list to read them.
+Every finding of the standard is added to the problems of the project, so the pill in the top bar counts it. This starter opens without errors yet the standard finds real gaps in it: no supply disconnecting device, no emergency stop and some wire colours. Open the list to read them.
 """
 text_nl = """
-Elke bevinding van de norm komt bij de problemen van het project, dus de knop in de bovenbalk telt hem mee. Open de lijst om ze te lezen.
+Elke bevinding van de norm komt bij de problemen van het project, dus de knop in de bovenbalk telt hem mee. Deze starter opent zonder fouten, maar de norm vindt echte gaten: geen scheider in de voeding, geen noodstop en enkele draadkleuren. Open de lijst om ze te lezen.
 """
 how = [
   "Click the pill at the top right. It shows how many errors and warnings there are.",

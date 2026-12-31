@@ -1,6 +1,7 @@
 //! Symbol notes and the placement of tags and notes.
 
 use super::*;
+use crate::geom::ChangedBoxes;
 
 /// How far a device tag keeps from the page frame lines, in mm, plus this
 /// fraction of its own width. Text is drawn no smaller than a readable pixel
@@ -858,7 +859,7 @@ impl PageScene {
         let mut heads: Vec<(SymbolId, crate::Aabb)> =
             self.strips_above.iter().map(|(s, b)| (*s, *b)).collect();
         heads.sort_by_key(|(s, _)| *s);
-        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut changed = changed.map(ChangedBoxes::from);
         let mut touched = Vec::new();
         for (id, ends) in heads {
             let key = item_id(AnyId::Symbol(id));
@@ -879,7 +880,7 @@ impl PageScene {
                     .bounds()
                     .union(&right.bounds())
                     .expand(2.0 * self.style.tag_height);
-                !boxes.iter().any(|b| b.intersects(&reach))
+                !boxes.touches(&reach)
             }) {
                 continue;
             }
@@ -975,7 +976,7 @@ impl PageScene {
     pub(super) fn place_tags(&mut self, changed: Option<&[crate::Aabb]>) -> Vec<crate::Aabb> {
         let mut ids: Vec<SymbolId> = self.tag_slots.keys().copied().collect();
         ids.sort();
-        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut changed = changed.map(ChangedBoxes::from);
         let mut touched = Vec::new();
         let height = self.style.tag_height;
         for id in ids {
@@ -987,7 +988,7 @@ impl PageScene {
             if let Some(boxes) = &changed {
                 // Near a changed box, or where the tag is drawn now.
                 let reach = slot.ink.expand(crate::note_place::MAX_RING + 8.0 * height);
-                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                if !boxes.touches(&reach) {
                     continue;
                 }
             }
@@ -1147,7 +1148,7 @@ impl PageScene {
     ) -> Vec<crate::Aabb> {
         let mut ids: Vec<SymbolId> = self.part_slots.keys().copied().collect();
         ids.sort();
-        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut changed = changed.map(ChangedBoxes::from);
         let mut touched = Vec::new();
         for id in ids {
             let key = item_id(AnyId::Symbol(id));
@@ -1157,7 +1158,7 @@ impl PageScene {
             let slot = &self.part_slots[&id];
             if let Some(boxes) = &changed {
                 let reach = slot.ink.expand(slot.reach(self.style.tag_height) + 8.0);
-                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                if !boxes.touches(&reach) {
                     continue;
                 }
             }
@@ -1295,6 +1296,7 @@ impl PageScene {
         let mut ids: Vec<SymbolId> = self.pin_labels.keys().copied().collect();
         ids.sort();
         let mut touched = Vec::new();
+        let changed = changed.map(ChangedBoxes::from);
         for id in ids {
             let key = item_id(AnyId::Symbol(id));
             let Some(item) = self.scene.get(key) else {
@@ -1321,19 +1323,20 @@ impl PageScene {
             }
             let mut placed = 0;
             for want in self.pin_labels[&id].clone() {
-                let alt = want.alt.as_deref().cloned();
-                let mut first = want;
-                first.alt = None;
-                // Beside the lead, else on its other side, else slid along the lead, so a
-                // crowded pin still shows its name (a printed drawing has no hover).
-                let mut spots = vec![first.clone()];
-                spots.extend(alt.clone());
+                // The places the name asks for, each naming the next.
+                let mut spots = Vec::new();
+                let mut next = Some(want);
+                while let Some(mut spot) = next {
+                    next = spot.alt.take().map(|a| *a);
+                    spots.push(spot);
+                }
+                // Then the same places slid along the lead: a box symbol with its pins on its edge
+                // has room only above, further out.
+                let asked = spots.clone();
                 for shift in [1.6_f32, 3.2] {
-                    spots.extend(self.slid_along_lead(id, &first, shift));
-                    spots.extend(
-                        alt.as_ref()
-                            .and_then(|a| self.slid_along_lead(id, a, shift)),
-                    );
+                    for spot in &asked {
+                        spots.extend(self.slid_along_lead(id, spot, shift));
+                    }
                 }
                 for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
@@ -1385,7 +1388,7 @@ impl PageScene {
     pub(super) fn refresh_notes(&mut self, changed: Option<&[crate::Aabb]>) -> bool {
         let mut ids: Vec<SymbolId> = self.note_slots.keys().copied().collect();
         ids.sort();
-        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut changed = changed.map(ChangedBoxes::from);
         let mut moved = false;
         for id in ids {
             let key = item_id(AnyId::Symbol(id));
@@ -1398,7 +1401,7 @@ impl PageScene {
             }
             if let Some(boxes) = &changed {
                 let reach = slot.ink.expand(slot.reach(self.style.tag_height));
-                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                if !boxes.touches(&reach) {
                     continue;
                 }
             }
@@ -1513,9 +1516,45 @@ fn part_place(tag: &Label, height: f32) -> (Vec2, Anchor) {
 
 /// Whether the item `key` lies within reach of any of `boxes` (a pin name may sit a little off its
 /// symbol).
-fn item_bounds_near(scene: &PageScene, key: ItemId, boxes: &[crate::Aabb]) -> bool {
+fn item_bounds_near(scene: &PageScene, key: ItemId, boxes: &ChangedBoxes) -> bool {
     scene
         .scene
         .item_bounds(key)
-        .is_some_and(|b| boxes.iter().any(|c| c.intersects(&b.expand(10.0))))
+        .is_some_and(|b| boxes.touches(&b.expand(10.0)))
+}
+
+#[cfg(test)]
+mod changed_near_tests {
+    use super::*;
+
+    /// A pin name may sit a little off its symbol: a change within 10 mm counts, one further
+    /// off does not.
+    #[test]
+    fn a_change_counts_within_ten_millimetres_of_a_symbol() {
+        let mut doc = novo_core::Document::default();
+        let ((page, symbol), _) = doc
+            .transact("one", |tx| {
+                let page = tx.add_page("1")?;
+                let symbol = tx.place_symbol(
+                    page,
+                    "iec/coil",
+                    novo_core::Placement::at(novo_core::Point::new(100.0, 100.0)),
+                    Vec::new(),
+                    SymbolRole::Unassigned,
+                )?;
+                Ok((page, symbol))
+            })
+            .unwrap();
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let key = item_id(AnyId::Symbol(symbol));
+        let right = ps.scene.item_bounds(key).unwrap().max;
+        let near = |gap: f32| {
+            let mut boxes = ChangedBoxes::default();
+            let at = Vec2::new(right.x + gap, right.y);
+            boxes.push(crate::Aabb::new(at, at + Vec2::ONE));
+            item_bounds_near(&ps, key, &boxes)
+        };
+        assert!(near(9.0));
+        assert!(!near(11.0));
+    }
 }

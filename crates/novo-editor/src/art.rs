@@ -5,8 +5,10 @@ use std::collections::{HashMap, HashSet};
 
 use novo_canvas::model::SymbolArt;
 use novo_canvas::{Anchor, Color, Label, Primitive, Shape, Stroke, Vec2};
-use novo_core::SymbolInstance;
+use novo_core::{Direction, SymbolInstance};
 use novo_symbols::{Align, Graphic, Library, Pack, Symbol};
+
+use crate::catalog::model_pins;
 
 /// Key of the labelled box the importers draw for a symbol with no library match.
 pub const BOX_KEY: &str = "import/box";
@@ -20,6 +22,8 @@ pub struct LibraryArt {
     stroke: Stroke,
     /// Connection points of each symbol, in library order.
     pins: HashMap<String, Vec<Vec2>>,
+    /// The way a wire leaves each of them, in the same order.
+    leads: HashMap<String, Vec<Direction>>,
     shapes: HashMap<String, Vec<Primitive>>,
     labels: HashMap<String, Vec<Label>>,
     tags: HashMap<String, (Vec2, Anchor)>,
@@ -62,6 +66,13 @@ impl LibraryArt {
                 )
             })
             .collect();
+        let leads = all
+            .iter()
+            .map(|s| {
+                let leads = model_pins(s).into_iter().filter_map(|p| p.direction);
+                (s.id.clone(), leads.collect())
+            })
+            .collect();
         let shapes = all
             .iter()
             .map(|s| (s.id.clone(), primitives(s, stroke)))
@@ -94,6 +105,7 @@ impl LibraryArt {
         LibraryArt {
             stroke,
             pins,
+            leads,
             shapes,
             labels,
             tags,
@@ -285,6 +297,17 @@ fn carried(symbol: &SymbolInstance) -> Option<Vec<Graphic>> {
 }
 
 impl SymbolArt for LibraryArt {
+    fn lead_direction(&self, symbol: &SymbolInstance, pin: u16) -> Option<Direction> {
+        let at = symbol.pins.get(usize::from(pin))?.offset;
+        let lib = self.pins.get(&symbol.symbol.0)?;
+        let at = v([at.x, at.y]);
+        let i = lib
+            .iter()
+            .position(|l| (at - *l).length() <= PIN_TOLERANCE)
+            .unwrap_or(usize::from(pin));
+        self.leads.get(&symbol.symbol.0)?.get(i).copied()
+    }
+
     fn cache_key(&self, symbol: &SymbolInstance) -> Option<novo_canvas::model::ArtKey> {
         if symbol
             .properties
@@ -756,5 +779,48 @@ mod tests {
     fn dashed_lines_are_split() {
         let d = dashes(&Shape::line(Vec2::ZERO, Vec2::new(10.0, 0.0)));
         assert_eq!(d.len(), 4);
+    }
+}
+
+#[cfg(test)]
+mod lead_tests {
+    use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolRole};
+
+    use super::*;
+
+    /// A placed pin that stores no direction takes the library's: the top pins of every pole leave
+    /// upwards, not only the one on the symbol's origin.
+    #[test]
+    fn the_library_says_which_way_a_bare_pin_leaves() {
+        let art = LibraryArt::new(Library::shared(Pack::Iec), Stroke::default());
+        let mut doc = Document::default();
+        let (symbol, _) = doc
+            .transact("place", |tx| {
+                let page = tx.add_page("1")?;
+                let device = tx.add_device(DeviceTag::parse("-F1")?, "")?;
+                let pins = (0..6)
+                    .map(|i| {
+                        let (x, y) = (f64::from(i / 2) * 8.0, f64::from(i % 2) * 16.0);
+                        Pin::new((i + 1).to_string(), x, y)
+                    })
+                    .collect();
+                tx.place_symbol(
+                    page,
+                    "iec/protection/fuse_3p",
+                    Placement::at(Point::new(40.0, 64.0)),
+                    pins,
+                    SymbolRole::Device { device, main: true },
+                )
+            })
+            .expect("place");
+        let sym = doc.project().symbol(symbol).expect("symbol");
+        for i in 0..6 {
+            let want = if i % 2 == 0 {
+                Direction::Up
+            } else {
+                Direction::Down
+            };
+            assert_eq!(art.lead_direction(sym, i), Some(want), "pin {}", i + 1);
+        }
     }
 }

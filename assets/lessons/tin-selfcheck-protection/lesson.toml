@@ -38,8 +38,8 @@ solve = [ { command = "check.calculations" } ]
 id = "calcs"
 title = "Every circuit gets its inputs"
 title_nl = "Elke groep krijgt haar invoer"
-text = "The gate is met when no circuit lacks an input, every wire of every circuit has its length and none fails. The Calculations window counts wires still without a length as wires not checked. A circuit that fails needs another cable, device or length, never a number you do not believe. Any other check that reads unknown the gate lets through, but it is not a pass: in real work, find out why before you sign."
-text_nl = "De poort is gehaald als geen groep invoer mist, elke draad van elke groep zijn lengte heeft en geen groep faalt. Het venster Calculations telt draden zonder lengte als wires not checked. Een groep die faalt vraagt een andere kabel, apparaat of lengte, nooit een getal dat je niet gelooft. Een andere controle die unknown toont laat de poort door, maar geslaagd is ze niet: zoek in echt werk eerst uit waarom."
+text = "The gate is met when no circuit lacks an input (needs inputs: type the protective device's setting in Rated current in the Inspector), every wire of every circuit has its length and none fails. The Calculations window counts wires still without a length as wires not checked. A circuit that fails needs another cable, device or length, never a number you do not believe. Any other check that reads unknown the gate lets through, but it is not a pass: in real work, find out why before you sign."
+text_nl = "De poort is gehaald als geen groep invoer mist (needs inputs: typ de instelling van de beveiliging in Rated current in de Inspector), elke draad van elke groep zijn lengte heeft en geen groep faalt. Het venster Calculations telt draden zonder lengte als wires not checked. Een groep die faalt vraagt een andere kabel, apparaat of lengte, nooit een getal dat je niet gelooft. Een andere controle die unknown toont laat de poort door, maar geslaagd is ze niet: zoek in echt werk eerst uit waarom."
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 

@@ -11,7 +11,7 @@ use novo_layout::model::set_enclosure;
 use novo_thermal::whatif::{self, Fix};
 
 use crate::app::heat::HeatState;
-use crate::app::heat::whatif::{Ask, Found, Wizard};
+use crate::app::heat::whatif::{Ask, Found, ThreeD, Wizard, run_note};
 
 /// A 150 W drive with a 40 °C limit on the lowest of three rails, a cool
 /// device above it, and the right of the rails free.
@@ -627,6 +627,24 @@ fn headline_and_direction_words() {
 }
 
 #[test]
+fn a_fix_that_only_just_clears_says_to_check_it_in_3d() {
+    let (mut w, _, _) = answered();
+    let mut found = w.found.clone().expect("an answer");
+    let best = &mut found.what_if.choices[0];
+    best.solves = true;
+    best.reading.worst_margin_k = Some(2.6);
+    best.reading.over = 0;
+    let head = crate::app::heat::whatif::headline(&found.what_if);
+    assert!(head.contains("by only +2.6 K: check in 3D"), "{head}");
+    w.set_found_for_test(found.clone());
+    let text = render(&mut w, 7, None);
+    assert!(text.contains("only +2.6 K to spare"), "{text}");
+    found.what_if.choices[0].reading.worst_margin_k = Some(9.0);
+    let head = crate::app::heat::whatif::headline(&found.what_if);
+    assert!(!head.contains("check in 3D"), "{head}");
+}
+
+#[test]
 fn heat_state_command_requests_the_wizard() {
     let mut s = HeatState::new();
     s.command("heat.cooling_whatif");
@@ -811,4 +829,49 @@ fn write_the_layout_fixture() {
         .join("../../qa/fixtures/cabinet-whatif-layout.novo");
     let _ = std::fs::remove_file(&path);
     novo_storage::ProjectFile::create(&path, &p).unwrap();
+}
+
+#[test]
+fn a_3d_run_that_counts_differently_is_said() {
+    let list = |ambient_c, duty| novo_thermal::whatif::Conditions { ambient_c, duty };
+    let day = list(35.0, 1.0);
+    let run = |over, finished| {
+        Some(ThreeD {
+            over,
+            ambient_c: 35.0,
+            finished,
+            stopped: true,
+        })
+    };
+    assert_eq!(run_note(None, 1, day, false), None);
+    assert_eq!(run_note(run(1, true), 1, day, false), None);
+    assert_eq!(run_note(run(5, true), 1, day, true), None);
+    let note = run_note(run(5, true), 1, day, false).unwrap();
+    assert_eq!(
+        note,
+        "The 3D run has 5 devices over. This list is ranked by the simpler 2D estimate, so check a fix with Simulate."
+    );
+    let note = run_note(run(5, false), 1, day, false).unwrap();
+    assert!(note.ends_with("Press Simulate to finish it."), "{note}");
+    assert!(!note.contains("2D estimate"), "{note}");
+    let ran_out = Some(ThreeD {
+        over: 5,
+        ambient_c: 35.0,
+        finished: false,
+        stopped: false,
+    });
+    let note = run_note(ran_out, 1, day, false).unwrap();
+    assert!(note.contains("ended before it settled"), "{note}");
+    assert!(note.contains("Notes on this run"), "{note}");
+    assert!(!note.contains("Simulate"), "{note}");
+    // Another duty or another day is the reason then, not the model.
+    let note = run_note(run(5, true), 0, list(35.0, 0.5), false).unwrap();
+    assert!(
+        note.ends_with("this list is for 35 °C at duty 50 %."),
+        "{note}"
+    );
+    assert!(!note.contains("2D estimate"), "{note}");
+    let note = run_note(run(5, true), 1, list(40.0, 1.0), false).unwrap();
+    assert!(note.contains("made for 35 °C outside"), "{note}");
+    assert!(note.contains("this list is for 40 °C"), "{note}");
 }

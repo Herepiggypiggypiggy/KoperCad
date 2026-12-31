@@ -4,6 +4,7 @@
 //!
 //! Set `KOPERCAD_PDF_OUT` to a folder to also keep the PDFs (for pdftotext and pdftoppm).
 
+use crate::own_process::in_own_process;
 use novo_core::{Document, Page};
 use novo_pdf::{PdfOptions, export_pdf};
 use novo_tests::motor_starter;
@@ -30,6 +31,9 @@ fn page_content(title: &str) -> (Vec<u8>, String) {
 
 #[test]
 fn marks_are_centred_over_their_letters() {
+    if !in_own_process(module_path!(), "marks_are_centred_over_their_letters") {
+        return;
+    }
     novo_pdf::set_fallback_fonts(vec![FONT.to_vec()]);
     let (marked_pdf, marked) = page_content(MARKED);
     let (_, bare) = page_content(BARE);

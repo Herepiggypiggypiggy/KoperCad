@@ -154,18 +154,18 @@ solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } } ]
 
 [[step]]
 id = "back-to-list"
-how = ["Press {key:view.schematic}.", "If the Wire list page is not shown: it is near the end of the page list. Press {ui:outline.toggle} if the list is folded, then scroll down and click Wire list."]
-how_nl = ["Druk op {key:view.schematic}.", "Wordt de pagina Wire list niet getoond: ze staat bijna onderaan de paginalijst. Druk op {ui:outline.toggle} als de lijst ingeklapt is, scrol omlaag en klik op Wire list."]
+how = ["Press {key:view.schematic}. It opens on page 1.", "Click the page Wire list: it is near the end of the page list. Press {ui:outline.toggle} if the list is folded, then scroll down."]
+how_nl = ["Druk op {key:view.schematic}. Het opent op pagina 1.", "Klik op de pagina Wire list: ze staat bijna onderaan de paginalijst. Druk op {ui:outline.toggle} als de lijst ingeklapt is en scrol omlaag."]
 title = "Back to the wire list"
 title_nl = "Terug naar de draadlijst"
 text = """
-Press {key:view.schematic} to return to the schematic. The page **Wire list** is usually still open from before; if not, click it near the end of the page list.
+Press {key:view.schematic} to return to the schematic, which opens on page 1. Then click the page **Wire list** near the end of the page list.
 """
 text_nl = """
-Druk op {key:view.schematic} om terug te gaan naar het schema. De pagina **Wire list** staat meestal nog open van daarnet; zo niet, klik er dan op, bijna onderaan de paginalijst.
+Druk op {key:view.schematic} om terug te gaan naar het schema, dat opent op pagina 1. Klik daarna op de pagina **Wire list**, bijna onderaan de paginalijst.
 """
 point = { ui = "outline.pages" }
-expect = { command = "view.schematic" }
+expect = { page = "Wire list" }
 solve = [ { command = "view.schematic" }, { page = "Wire list" } ]
 
 [[step]]
@@ -182,8 +182,8 @@ point = { ui = "outline.pages" }
 
 [[step]]
 id = "export-cut"
-how = ["Click Route all in the Route group of the Cabinet bar.", "Click Export wire cut in the Routes panel.", "A message shows the file name."]
-how_nl = ["Klik op Route all in de groep Route van de Cabinet-balk.", "Klik op Export wire cut in het paneel Routes.", "Een melding toont de bestandsnaam."]
+how = ["Press {key:view.cabinet} to return to the Cabinet.", "Click Route all in the Route group of the Cabinet bar.", "Click Export wire cut in the Routes panel.", "A message shows the file name."]
+how_nl = ["Druk op {key:view.cabinet} om terug te gaan naar de Cabinet.", "Klik op Route all in de groep Route van de Cabinet-balk.", "Klik op Export wire cut in het paneel Routes.", "Een melding toont de bestandsnaam."]
 title = "Export the wire cut file"
 title_nl = "Exporteer het draadzaagbestand"
 text = """
@@ -206,9 +206,9 @@ title = "Lengths that follow the layout"
 title_nl = "Lengtes die de indeling volgen"
 text = """
 You read where each cut length comes from, moved a device and saw the numbers follow, and wrote the file the wire cutter works from.
-Next: the drawing the workshop drills the plate from.
+Next: will the door close?
 """
 text_nl = """
 Je las waar elke afkortlengte vandaan komt, verplaatste een component en zag de getallen meebewegen en schreef het bestand waar de draadknipper mee werkt.
-Straks: de tekening waarmee de werkplaats de plaat boort.
+Straks: past de deur nog dicht?
 """

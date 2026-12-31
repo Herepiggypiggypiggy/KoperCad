@@ -4,7 +4,7 @@
 # on -S1. Goal checks use the live view.
 format = 1
 id = "motor-wont-hold"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "The motor will not hold in"

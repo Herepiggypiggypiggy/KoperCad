@@ -807,7 +807,10 @@ impl NovoApp {
                 egui::ScrollArea::vertical()
                     .id_salt("place_details")
                     .auto_shrink([false, true])
-                    .max_height((ui.available_height() - 80.0).max(80.0))
+                    .max_height((ui.available_height() - 80.0).max(220.0))
+                    // Docked in a short pane this showed nothing of the picked macro's
+                    // boxes (B7-403, PC2-290): it keeps a height and the pane scrolls.
+                    .min_scrolled_height(220.0)
                     .show(ui, |ui| match &win.shown {
                         None if win.selected.is_some() && !can_place => {
                             ui.weak("Open a drawing page to place this macro");

@@ -31,7 +31,7 @@ fn the_table_lists_the_latest_revisions_and_leaves_the_oldest_off() {
     // Seven revisions, newest first: five fit under the header.
     let table: Vec<RevisionRow> = ["G", "F", "E", "D", "C", "B", "A"]
         .into_iter()
-        .map(|i| row(i, "2026-10-15", "TV", &format!("Change {i}")))
+        .map(|i| row(i, "2026-10-15", "AB", &format!("Change {i}")))
         .collect();
     let options = PdfOptions {
         title_revisions: BTreeMap::from([(

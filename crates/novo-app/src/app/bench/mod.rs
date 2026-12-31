@@ -605,7 +605,10 @@ impl NovoApp {
                 // A docked pane scrolls both ways, which gives the content an
                 // endless width: wrap the button rows at the visible width so
                 // every control stays reachable.
-                let visible = ui.clip_rect().right() - ui.cursor().left();
+                // The vertical scroll bar takes its room out of that width: without
+                // this the "63 %" at the right lost its sign (B7-513).
+                let bar = ui.spacing().scroll.allocated_width() + 4.0;
+                let visible = ui.clip_rect().right() - ui.cursor().left() - bar;
                 ui.set_max_width(visible.max(200.0));
                 if let Some(ready) = meter {
                     super::autopilot::meter(ui, ready);
@@ -1116,6 +1119,14 @@ fn defaults_row(
 /// The wires to cut, in the order of the printed list (size and colour
 /// groups, longest first), so they can be checked before printing.
 fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
+    // The columns are narrow: a prefix that most ends share is said once above, or From and
+    // To read as the same "=A1+C..." (PW-C-091).
+    let shared = shared_prefix(jobs);
+    if let Some(prefix) = &shared {
+        ui.weak(format!(
+            "From and To are in {prefix} unless they say otherwise."
+        ));
+    }
     let col = |header: &str, align| TableColumn {
         header: header.into(),
         align,
@@ -1148,6 +1159,13 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
                 let j = &jobs[i];
                 let mut texts = cut_row_texts(j).to_vec();
                 texts.insert(5, strip_text(j));
+                if let Some(prefix) = &shared {
+                    for end in [3, 4] {
+                        if let Some(short) = without_prefix(&texts[end], prefix) {
+                            texts[end] = short;
+                        }
+                    }
+                }
                 let cells: Vec<TableCell<'_>> = texts
                     .iter()
                     .enumerate()
@@ -1164,6 +1182,35 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
                 table_row(ui, &columns, &widths, &cells, state, ("bench_cut", i));
             }
         });
+}
+
+/// The plant and location (`=A1+CAB`) that more than half of the wire ends share.
+fn shared_prefix(jobs: &[WireCutJob]) -> Option<String> {
+    let mut count: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut ends = 0;
+    for j in jobs {
+        let texts = cut_row_texts(j);
+        for text in [&texts[3], &texts[4]] {
+            ends += 1;
+            if let Some((prefix, _)) = text.split_once('-')
+                && prefix.starts_with(['=', '+'])
+            {
+                *count.entry(prefix.to_owned()).or_default() += 1;
+            }
+        }
+    }
+    count
+        .into_iter()
+        .max_by_key(|(_, n)| *n)
+        .filter(|(_, n)| *n * 2 > ends)
+        .map(|(prefix, _)| prefix)
+}
+
+/// `=A1+CAB-F1:2` without `=A1+CAB`: `-F1:2`. `None` when it is somewhere else.
+fn without_prefix(end: &str, prefix: &str) -> Option<String> {
+    end.strip_prefix(prefix)
+        .filter(|rest| rest.starts_with('-'))
+        .map(str::to_owned)
 }
 
 /// What to strip at each end, `end A / end B` in millimetres (R2B36-2).
@@ -1684,4 +1731,12 @@ fn explain(ui: &mut egui::Ui, label: &str, text: &str) {
 mod tests {
     mod bench;
     mod packet;
+
+    #[test]
+    fn a_tag_loses_only_the_shared_place() {
+        let short = super::without_prefix("=A1+CAB-F1:2", "=A1+CAB");
+        assert_eq!(short.as_deref(), Some("-F1:2"));
+        assert_eq!(super::without_prefix("=A1+CAB2-F1:2", "=A1+CAB"), None);
+        assert_eq!(super::without_prefix("=A1+FLD-M1:U1", "=A1+CAB"), None);
+    }
 }

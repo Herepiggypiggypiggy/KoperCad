@@ -87,6 +87,16 @@ impl Rig {
         }
         None
     }
+
+    /// Where `needle` is painted in the next frame, without waiting for it to appear.
+    fn painted(&mut self, needle: &str) -> Option<()> {
+        let output = self.frame(Vec::new());
+        output
+            .shapes
+            .iter()
+            .any(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.text().contains(needle)))
+            .then_some(())
+    }
 }
 
 fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
@@ -206,4 +216,169 @@ fn a_tap_inside_one_frame_presses_the_button() {
     assert!(rig.d.app.wb.live.hold_is_down(), "the tap pressed it");
     rig.frame(Vec::new());
     assert!(!rig.d.app.wb.live.hold_is_down(), "and it sprang back");
+}
+
+/// CHW-39: "Current paths" comes and goes with the circuit. The card keeps its room, so what is
+/// above and below it stays put (docked at the pane's foot, any growth moves every button).
+#[test]
+fn the_live_card_keeps_its_height_when_the_circuit_switches_on() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let mut rig = Rig::new(size);
+        rig.find("Hold to press").expect("a Hold to press button");
+        for _ in 0..10 {
+            rig.frame(Vec::new());
+        }
+        let at = rig.find("Hold to press").unwrap();
+        let foot = rig.find("Order of switching").unwrap();
+        assert!(rig.painted("Current paths").is_none(), "on at rest");
+        rig.frame(vec![egui::Event::PointerMoved(at)]);
+        rig.frame(vec![press(at, true)]);
+        for _ in 0..30 {
+            rig.frame(Vec::new());
+        }
+        assert!(
+            rig.painted("Current paths").is_some(),
+            "nothing switched on"
+        );
+        assert_eq!(rig.find("Order of switching"), Some(foot), "{size:?}");
+        rig.frame(vec![press(at, false)]);
+    }
+}
+
+/// B7-1097: a plain click on a button latched by Shift+click let it up while the mouse was down,
+/// long enough for a lesson to tick "let go". It stays down through the whole click.
+#[test]
+fn a_plain_click_on_a_latched_button_never_lets_it_up() {
+    let mut rig = Rig::new(egui::vec2(1366.0, 768.0));
+    rig.find("Hold to press").expect("a Hold to press button");
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
+    let at = rig.find("Hold to press").unwrap();
+    let rest = rig.d.app.wb.live.poles.clone();
+    // Which button that is: the one a press here moves.
+    rig.frame(vec![egui::Event::PointerMoved(at)]);
+    rig.frame(vec![press(at, true)]);
+    let down = rig.d.app.wb.live.poles.clone();
+    let button = rig.d.app.wb.live.held.as_ref().expect("held").0;
+    rig.frame(vec![press(at, false)]);
+    rig.frame(Vec::new());
+    assert!(rig.d.app.wb.live.poles == rest, "let go");
+
+    let project = rig.d.app.backend.document().unwrap().project();
+    rig.d.app.wb.live.flip_together(project, button, 0);
+    rig.frame(Vec::new());
+    assert!(rig.d.app.wb.live.poles == down, "latched");
+    for event in [Some(true), None, None, Some(false), None] {
+        rig.frame(event.map(|p| press(at, p)).into_iter().collect());
+        assert!(rig.d.app.wb.live.poles == down, "{event:?}");
+    }
+}
+
+/// The pushbuttons with a second contact block, and whether each of its contacts is away from rest.
+fn moved(rig: &Rig) -> Vec<Vec<bool>> {
+    let app = &rig.d.app;
+    let project = app.backend.document().expect("a project").project();
+    let rest = novo_sim::rest_state(project);
+    project
+        .symbols()
+        .filter(|s| super::super::is_momentary(project, s.id))
+        .map(|s| super::super::together(project, s.id))
+        .filter(|members| members.len() > 1)
+        .map(|members| {
+            members
+                .iter()
+                .flat_map(|&m| {
+                    let poles = project.symbol(m).map_or(0, |s| s.pass_through.len());
+                    let rest = &rest;
+                    (0..poles)
+                        .map(move |g| app.wb.live.poles.is_closed(m, g) != rest.is_closed(m, g))
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn shift_click(rig: &mut Rig, at: egui::Pos2) {
+    rig.frame(vec![
+        egui::Event::ModifiersChanged(egui::Modifiers::SHIFT),
+        egui::Event::PointerMoved(at),
+    ]);
+    for pressed in [true, false] {
+        rig.frame(vec![egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::SHIFT,
+        }]);
+    }
+    rig.frame(vec![egui::Event::ModifiersChanged(egui::Modifiers::NONE)]);
+    for _ in 0..3 {
+        rig.frame(Vec::new());
+    }
+}
+
+/// Every "Hold to press" button painted on the card.
+fn card_buttons(rig: &mut Rig) -> Vec<egui::Pos2> {
+    fn walk(s: &egui::Shape, out: &mut Vec<egui::Pos2>) {
+        match s {
+            egui::Shape::Text(t) if t.galley.text() == "Hold to press" => {
+                out.push(t.visual_bounding_rect().center());
+            }
+            egui::Shape::Vec(v) => v.iter().for_each(|s| walk(s, out)),
+            _ => {}
+        }
+    }
+    rig.find("Hold to press").expect("a Hold to press button");
+    for _ in 0..10 {
+        rig.frame(Vec::new());
+    }
+    let mut out = Vec::new();
+    rig.frame(Vec::new())
+        .shapes
+        .iter()
+        .for_each(|c| walk(&c.shape, &mut out));
+    out
+}
+
+#[test]
+fn shift_click_on_the_card_button_keeps_every_contact_held() {
+    let mut rig = Rig::new(egui::vec2(1366.0, 768.0));
+    let mut two_contact_buttons = 0;
+    for n in 0..card_buttons(&mut rig).len() {
+        let at = card_buttons(&mut rig)[n];
+        shift_click(&mut rig, at);
+        let latched: Vec<_> = moved(&rig)
+            .into_iter()
+            .filter(|contacts| contacts.iter().any(|&m| m))
+            .collect();
+        if let Some(contacts) = latched.first() {
+            assert!(contacts.iter().all(|&m| m), "all its contacts moved");
+            two_contact_buttons += 1;
+        }
+        let at = card_buttons(&mut rig)[n];
+        shift_click(&mut rig, at);
+        assert!(
+            moved(&rig).iter().flatten().all(|&m| !m),
+            "a second Shift+click lets it up"
+        );
+    }
+    assert!(
+        two_contact_buttons > 0,
+        "a button with two contacts latched"
+    );
+}
+
+#[test]
+fn shift_click_on_one_badge_of_a_button_means_every_contact() {
+    let rig = Rig::new(egui::vec2(1366.0, 768.0));
+    let project = rig.d.app.backend.document().expect("a project").project();
+    let two = project
+        .symbols()
+        .find(|s| {
+            super::super::is_momentary(project, s.id)
+                && super::super::together(project, s.id).len() > 1
+        })
+        .expect("a button with two contact blocks");
+    assert!(super::super::flips_every_contact(project, two.id, true));
 }

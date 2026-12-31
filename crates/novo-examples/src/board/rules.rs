@@ -31,27 +31,19 @@ pub fn cable_current(mm2: f64, three_loaded: bool) -> f64 {
     .unwrap_or(0.0)
 }
 
-/// Current-carrying capacity in A of the wires inside a cabinet by section (IEC 60204-1 Table 6,
-/// method B2, 40 degrees C: the table the program's undersized-wire check reads). The wire from a
-/// breaker to its outgoing terminal must carry the breaker's rating.
-const CABINET_AMPACITY: &[(f64, f64)] = &[
-    (1.5, 12.2),
-    (2.5, 16.5),
-    (4.0, 23.0),
-    (6.0, 29.0),
-    (10.0, 40.0),
-    (16.0, 53.0),
-    (25.0, 67.0),
-    (35.0, 83.0),
-];
+/// The sections of the wires inside a cabinet, in mm2, smallest first. What each carries comes
+/// from `novo_checks::ampacity` (IEC 60204-1 Table 6, method B2, 40 degrees C, up to 35 mm2; the
+/// rows for 50 and 70 mm2 are calculated by us and said so there), so the board, the undersized-wire
+/// check and the lineup use one table.
+const INTERNAL_SECTIONS: &[f64] = &[1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0];
 
-/// The smallest wire inside the board that carries `rated_a`.
-pub fn internal_mm2(rated_a: f64) -> f64 {
-    CABINET_AMPACITY
+/// The smallest wire inside the board that carries `rated_a`, or `None` when no row of the table
+/// is large enough: the board is then refused, never drawn with the largest wire.
+pub fn internal_mm2(rated_a: f64) -> Option<f64> {
+    INTERNAL_SECTIONS
         .iter()
-        .find(|(_, a)| *a + 1e-9 >= rated_a)
-        .map(|(s, _)| *s)
-        .unwrap_or(50.0)
+        .copied()
+        .find(|mm2| novo_checks::ampacity(*mm2).is_some_and(|a| a + 1e-9 >= rated_a))
 }
 
 /// Resistivity of copper at working temperature in ohm mm2 per m (planning value).
@@ -80,6 +72,9 @@ pub struct Class {
     pub rcd_type: &'static str,
     /// May be drawn on three phases when it is above 7.4 kW.
     pub three_phase_over_kw: Option<f64>,
+    /// A source (inverter feed-in, battery): its current is not demand, and the circuit is
+    /// planned for the inverter's AC power.
+    pub generation: bool,
 }
 
 /// Why a residual current device is needed.
@@ -109,6 +104,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: false,
         rcd_type: "A",
         three_phase_over_kw: None,
+        generation: false,
     },
     Class {
         key: "sockets",
@@ -121,6 +117,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: false,
         rcd_type: "A",
         three_phase_over_kw: None,
+        generation: false,
     },
     Class {
         key: "outdoor",
@@ -133,6 +130,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: false,
         rcd_type: "A",
         three_phase_over_kw: None,
+        generation: false,
     },
     Class {
         key: "kitchen",
@@ -145,6 +143,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: true,
         rcd_type: "A",
         three_phase_over_kw: None,
+        generation: false,
     },
     Class {
         key: "appliance",
@@ -157,6 +156,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: true,
         rcd_type: "A",
         three_phase_over_kw: None,
+        generation: false,
     },
     Class {
         key: "cooking",
@@ -169,6 +169,20 @@ const CLASSES: &[Class] = &[
         own_in_mixed: true,
         rcd_type: "A",
         three_phase_over_kw: Some(7.4),
+        generation: false,
+    },
+    Class {
+        key: "induction",
+        label: "Induction hob",
+        min_in_a: 16.0,
+        curve: "B",
+        min_mm2: 2.5,
+        rcd: Rcd30::Practice,
+        own_in_group: true,
+        own_in_mixed: true,
+        rcd_type: "A",
+        three_phase_over_kw: Some(7.4),
+        generation: false,
     },
     Class {
         key: "heatpump",
@@ -181,6 +195,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: true,
         rcd_type: "F",
         three_phase_over_kw: Some(7.4),
+        generation: false,
     },
     Class {
         key: "charger",
@@ -193,6 +208,33 @@ const CLASSES: &[Class] = &[
         own_in_mixed: true,
         rcd_type: "B",
         three_phase_over_kw: Some(7.4),
+        generation: false,
+    },
+    Class {
+        key: "pv",
+        label: "Solar inverter (feed-in)",
+        min_in_a: 10.0,
+        curve: "B",
+        min_mm2: 2.5,
+        rcd: Rcd30::No,
+        own_in_group: false,
+        own_in_mixed: false,
+        rcd_type: "A",
+        three_phase_over_kw: Some(4.6),
+        generation: true,
+    },
+    Class {
+        key: "battery",
+        label: "Battery inverter",
+        min_in_a: 10.0,
+        curve: "B",
+        min_mm2: 2.5,
+        rcd: Rcd30::No,
+        own_in_group: false,
+        own_in_mixed: false,
+        rcd_type: "A",
+        three_phase_over_kw: Some(4.6),
+        generation: true,
     },
     Class {
         key: "other",
@@ -205,6 +247,7 @@ const CLASSES: &[Class] = &[
         own_in_mixed: false,
         rcd_type: "A",
         three_phase_over_kw: Some(7.4),
+        generation: false,
     },
 ];
 
@@ -269,7 +312,7 @@ pub fn circuit(
         }
         // The program's wire check reads one table for every wire of a net, terminals and cable
         // cores included, so the cable is not thinner than the wire inside the board.
-        if mm2 + 1e-9 < internal_mm2(in_a) {
+        if mm2 + 1e-9 < internal_mm2(in_a).unwrap_or(f64::INFINITY) {
             continue;
         }
         if drop_percent(three_phase, ib, r.length_m, mm2) > FINAL_DROP_PERCENT {
@@ -294,8 +337,19 @@ pub fn circuit(
         Rcd30::Sockets | Rcd30::Charger | Rcd30::Practice => true,
         Rcd30::LightingDwelling => input.dwelling,
         Rcd30::No => false,
-    };
-    if class.rcd == Rcd30::No {
+    } // A TT supply disconnects an earth fault through the electrode only with a residual
+    // current device, so every circuit has one (NEN 1010 411.5, summary held): PW-B-239.
+    || input.earthing == Earthing::Tt;
+    if class.generation {
+        notes.push(format!(
+            "{name}: planned for the inverter's AC power of {:.1} kW. The residual current device type and the feed-in conditions depend on the inverter's data sheet and on the network operator's rules, which the program does not hold: choose them there (estimate).",
+            r.power_w / 1000.0
+        ));
+    } else if class.key == "heatpump" || class.key == "induction" {
+        notes.push(format!(
+            "{name}: planned for its rated power. The residual current device type (smooth direct current in the leakage of a drive or inverter) and the breaker curve for the starting current come from the maker's data sheet, which the program does not hold: check them there (estimate)."
+        ));
+    } else if class.rcd == Rcd30::No {
         notes.push(format!(
             "{name}: no residual current device planned for a load of kind {}; add one if it has sockets or is reachable.",
             class.key
@@ -361,7 +415,7 @@ pub fn assign_phases(circuits: &mut [Circuit], phases: Phases) {
 /// Design current per phase.
 pub fn phase_currents(circuits: &[Circuit], phases: Phases) -> Vec<f64> {
     let mut out = vec![0.0; phases.count()];
-    for c in circuits {
+    for c in circuits.iter().filter(|c| !is_generation(c)) {
         if c.three_phase {
             for o in out.iter_mut() {
                 *o += c.ib_a;
@@ -381,7 +435,7 @@ pub fn demand_a(circuits: &[Circuit], phases: Phases) -> f64 {
         * DIVERSITY
 }
 
-fn own_device(class: Class) -> Rcd {
+pub fn own_device(class: Class) -> Rcd {
     Rcd {
         kind: class.rcd_type,
         ma: 30.0,
@@ -467,4 +521,9 @@ pub fn assign_groups(
         notes.push("Group devices are 30 mA; the selective 100 mA device ahead of them keeps one fault from switching the whole board off.".into());
     }
     groups
+}
+
+/// A circuit that feeds in (inverter, battery): its current is not demand.
+pub fn is_generation(c: &Circuit) -> bool {
+    class_of(&c.kind).is_some_and(|k| k.generation)
 }

@@ -13,8 +13,8 @@
       }
     },
     "properties": {
-      "checked_by": "JV",
-      "drawn_by": "TV"
+      "checked_by": "CD",
+      "drawn_by": "AB"
     }
   },
   "next_id": 97,
@@ -2077,7 +2077,7 @@
       "id": 96,
       "index": "A",
       "date": "2026-10-15",
-      "author": "TV",
+      "author": "AB",
       "description": "First issue",
       "properties": {}
     }

@@ -124,7 +124,6 @@ structure = "=PHM+CAB4"
 [[strip]]
 tag = "=PHM+CAB1-X0"
 blocks = 5
-direct = true
 
 [[strip]]
 tag = "=PHM+CAB2-X1"

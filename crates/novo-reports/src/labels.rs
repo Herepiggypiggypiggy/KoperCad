@@ -140,7 +140,7 @@ impl Report for Labels {
             } else {
                 ""
             };
-            let length = format!("{mark}{} mm", job.length_mm.round() as i64);
+            let length = format!("{mark}{} mm", job.cut_mm.round() as i64);
             let first = [Some(length), size]
                 .into_iter()
                 .flatten()

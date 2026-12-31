@@ -217,7 +217,7 @@ mod tests {
             &mut session,
             "A".into(),
             "2026-10-21",
-            "TV",
+            "AB",
             "",
             "",
             true,

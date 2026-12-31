@@ -14,7 +14,7 @@
     },
     "properties": {}
   },
-  "next_id": 54,
+  "next_id": 56,
   "parts": [],
   "potentials": [
     {
@@ -133,7 +133,7 @@
       "properties": {}
     },
     {
-      "id": 50,
+      "id": 49,
       "tag": "-P1",
       "description": "Motor running",
       "kind": "general",
@@ -754,36 +754,7 @@
       "properties": {}
     },
     {
-      "id": 49,
-      "page": 2,
-      "symbol": "iec/connectivity/potential_feed",
-      "placement": {
-        "origin": {
-          "x": 120.0,
-          "y": 84.0
-        },
-        "rotation": "0",
-        "mirrored": false
-      },
-      "role": {
-        "type": "potential_feed",
-        "potential": 3
-      },
-      "pins": [
-        {
-          "name": "1",
-          "offset": {
-            "x": 0.0,
-            "y": 8.0
-          },
-          "direction": "down"
-        }
-      ],
-      "bridges": [],
-      "properties": {}
-    },
-    {
-      "id": 51,
+      "id": 50,
       "page": 2,
       "symbol": "iec/signalling/lamp_green",
       "placement": {
@@ -796,7 +767,7 @@
       },
       "role": {
         "type": "device",
-        "device": 50,
+        "device": 49,
         "main": true
       },
       "pins": [
@@ -821,7 +792,7 @@
       "properties": {}
     },
     {
-      "id": 52,
+      "id": 51,
       "page": 2,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -865,6 +836,14 @@
       "position": {
         "x": 80.0,
         "y": 128.0
+      }
+    },
+    {
+      "id": 53,
+      "page": 2,
+      "position": {
+        "x": 80.0,
+        "y": 64.0
       }
     }
   ],
@@ -1087,9 +1066,8 @@
         "pin": 1
       },
       "to": {
-        "type": "pin",
-        "symbol": 33,
-        "pin": 0
+        "type": "junction",
+        "junction": 53
       },
       "route": [],
       "number": null,
@@ -1235,19 +1213,60 @@
       "properties": {}
     },
     {
-      "id": 53,
+      "id": 52,
       "page": 2,
       "from": {
         "type": "pin",
-        "symbol": 51,
+        "symbol": 50,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 52,
+        "symbol": 51,
         "pin": 0
       },
       "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 54,
+      "page": 2,
+      "from": {
+        "type": "junction",
+        "junction": 53
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 33,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 55,
+      "page": 2,
+      "from": {
+        "type": "pin",
+        "symbol": 50,
+        "pin": 0
+      },
+      "to": {
+        "type": "junction",
+        "junction": 53
+      },
+      "route": [
+        {
+          "x": 120.0,
+          "y": 64.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,

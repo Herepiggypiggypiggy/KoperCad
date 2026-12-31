@@ -16,12 +16,16 @@
 
 use std::fmt;
 
+pub mod addition;
+pub mod charging;
 pub mod check;
 mod draw;
+pub mod inspection;
+pub mod kept;
 mod rules;
 
 pub use check::{BoardConfig, report as check_report};
-pub use draw::{spec, spec_texts};
+pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
     CABLE_SECTIONS, Class, STANDARD_RATINGS_A, cable_current, class_of, internal_mm2, kinds,
     standard_rating,
@@ -131,6 +135,10 @@ pub struct BoardInput {
     pub spare_share: f64,
     /// The installation is a dwelling (every lighting circuit gets a 30 mA device).
     pub dwelling: bool,
+    /// Loop impedance of the supply at the board (Ze), ohm. A planning value until measured.
+    pub ze_ohm: f64,
+    /// Earth electrode resistance (RA) for a TT supply, ohm. A planning value until measured.
+    pub electrode_ohm: f64,
 }
 
 /// One row of the room list: a circuit, or several identical ones.
@@ -338,11 +346,26 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
             ));
         }
     }
-    if input.short_circuit_ka > PLANNING_ICU_KA {
+    let feed_in_w: f64 = circuits
+        .iter()
+        .filter(|c| rules::is_generation(c))
+        .map(|c| c.power_w)
+        .sum();
+    if feed_in_w > 0.0 {
         notes.push(format!(
-            "The prospective short-circuit current of {:.1} kA is above the {PLANNING_ICU_KA:.0} kA planning rating of the breakers: choose devices with a higher rating or check the back-up protection with maker data (NEN 1010 434.5.1).",
-            input.short_circuit_ka
+            "The inverters can feed in up to {:.1} kW. Their current is not counted as demand. Whether the network accepts that feed-in, and the voltage rise it causes, depend on the network operator's rules, which the program does not hold (estimate).",
+            feed_in_w / 1000.0
         ));
+    }
+    if input.short_circuit_ka > PLANNING_ICU_KA {
+        // No modular breaker above the planning class is in the parts library, and a back-up
+        // combination is only valid with the maker's table, which the program does not hold:
+        // the board is refused rather than drawn with breakers that cannot break the current
+        // (NEN 1010 434.5.1). The fault level is never lowered to make it fit.
+        return Err(BoardError(format!(
+            "the prospective short-circuit current at this board is {:.1} kA, above the {PLANNING_ICU_KA:.0} kA breaking capacity of the breakers in the parts library (it holds no modular breaker with more). Use breakers with a higher breaking capacity or a back-up device whose combination the maker documents (their data sheet), or lower the figure only if a calculation from the supply and the feeder cable gives less (NEN 1010 434.5.1)",
+            input.short_circuit_ka
+        )));
     }
     if input.earthing == Earthing::Tt {
         notes.push(
@@ -351,6 +374,17 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
         );
     }
     let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
+    match rules::internal_mm2(main_switch_a) {
+        None => {
+            return Err(BoardError(format!(
+                "no wire in the cabinet table carries the {main_switch_a:.0} A main switch (the table ends at 70 mm2); choose a smaller main fuse or split the board"
+            )));
+        }
+        Some(mm2) if mm2 > 35.0 => notes.push(format!(
+            "The wire from the main switch is {mm2:.0} mm2. Its rating comes from a row that we calculated: our table of IEC 60204-1 goes to 35 mm2 and the rows above it are our own calculation, not values of the standard. The articles of the drawing carry no terminal capacity: check that the terminals of the main switch and of the devices behind it take {mm2:.0} mm2."
+        )),
+        Some(_) => {}
+    }
     if let Some(g) = groups.iter().find(|g| g.in_a + 1e-9 < main_switch_a) {
         notes.push(format!(
             "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). They may need overload and short-circuit protection ahead of them. That is not judged here: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.",
@@ -402,6 +436,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Group,
                 spare_share: 0.2,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting living and kitchen", "lighting", 700.0, 1, 18.0),
@@ -431,6 +467,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Mixed,
                 spare_share: 0.4,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting ground floor", "lighting", 800.0, 1, 24.0),

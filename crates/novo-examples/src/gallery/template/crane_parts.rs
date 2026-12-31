@@ -228,7 +228,55 @@ pub fn rate_parts(
             rows.push((first.1.clone(), "wire_mm2", wire));
         }
     }
+    section_every_wire(doc)?;
     Ok(rows)
+}
+
+/// Gives the wires no motion rated (the supply, control and protective wiring) a section of
+/// 1.5 mm², then thickens every wire the sizing finds too thin. A thicker wire can show that the
+/// one before it on the same run is too thin as well, so this goes on until none is.
+fn section_every_wire(doc: &mut Document) -> ModelResult<()> {
+    use novo_checks::wire_size::Verdict;
+    const CONTROL_MM2: f64 = 1.5;
+    let bare: Vec<(novo_core::WireId, f64)> = doc
+        .project()
+        .wires()
+        .filter(|w| w.cross_section_mm2.is_none())
+        .map(|w| (w.id, CONTROL_MM2))
+        .collect();
+    set_sections(doc, &bare)?;
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    // A run is a few wires long: far fewer rounds than this are ever needed.
+    for _ in 0..8 {
+        let project = doc.project();
+        let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
+        let thicker: Vec<(novo_core::WireId, f64)> = sizes
+            .undersized()
+            .filter_map(|s| Some((s.wire, s.required_mm2?)))
+            .chain(
+                sizes
+                    .conductors
+                    .iter()
+                    .filter(|(_, c)| c.verdict == Verdict::Undersized)
+                    .map(|(id, c)| (*id, c.required_mm2)),
+            )
+            .collect();
+        if thicker.is_empty() {
+            break;
+        }
+        set_sections(doc, &thicker)?;
+    }
+    Ok(())
+}
+
+fn set_sections(doc: &mut Document, sections: &[(novo_core::WireId, f64)]) -> ModelResult<()> {
+    doc.transact("Crane wire sections", |tx| {
+        for (id, mm2) in sections {
+            tx.update::<novo_core::Wire>(*id, |w| w.cross_section_mm2 = Some(*mm2))?;
+        }
+        Ok(())
+    })?;
+    Ok(())
 }
 
 /// The wires of `page` between the main circuits of two different `power` devices, with every

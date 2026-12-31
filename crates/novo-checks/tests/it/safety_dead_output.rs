@@ -230,3 +230,78 @@ fn a_safety_output_into_a_drive_input_is_not_reported() {
     assert!(found[0].message.starts_with("-K1 "));
     assert!(dead(&project(Contact::Wired, true)).is_empty());
 }
+
+/// A PLC output channel -Q1 behind coil -K1; `failsafe` marks the output device, `contact` draws
+/// a wired contact of -K1.
+fn plc_project(failsafe: bool, contact: bool) -> Project {
+    let mut project = Project::default();
+    project
+        .transact("build", |tx| {
+            let page = tx.add_page("1")?;
+            let q = tx.add_device(tag("-Q1"), "F-DO")?;
+            let k1 = tx.add_device(tag("-K1"), "")?;
+            if failsafe {
+                tx.set_property(q, "failsafe", Some(Value::Bool(true)))?;
+            }
+            let o = sym(tx, page, "iec/plc/digital_output", 0.0, 0.0, &["1"], q);
+            let c = sym(
+                tx,
+                page,
+                "iec/coils/contactor",
+                100.0,
+                0.0,
+                &["A1", "A2"],
+                k1,
+            );
+            wire(tx, (o, 0), (c, 0));
+            if contact {
+                let n = sym(tx, page, "iec/contacts/no", 100.0, 100.0, &["13", "14"], k1);
+                let x1 = tx.add_device(tag("-X1"), "")?;
+                let x2 = tx.add_device(tag("-X2"), "")?;
+                let a = sym(
+                    tx,
+                    page,
+                    "iec/terminals/terminal",
+                    100.0,
+                    200.0,
+                    &["1", "2"],
+                    x1,
+                );
+                let b = sym(
+                    tx,
+                    page,
+                    "iec/terminals/terminal",
+                    150.0,
+                    200.0,
+                    &["1", "2"],
+                    x2,
+                );
+                wire(tx, (n, 0), (a, 0));
+                wire(tx, (n, 1), (b, 0));
+            }
+            Ok(())
+        })
+        .unwrap();
+    project
+}
+
+#[test]
+fn a_coil_behind_a_failsafe_plc_output_with_no_contact_is_reported() {
+    let found = dead(&plc_project(true, false));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0]
+            .message
+            .starts_with("-K1 is switched by the fail-safe output -Q1")
+    );
+}
+
+#[test]
+fn an_output_not_marked_failsafe_is_not_judged() {
+    assert!(dead(&plc_project(false, false)).is_empty());
+}
+
+#[test]
+fn a_failsafe_output_with_a_wired_contact_is_fine() {
+    assert!(dead(&plc_project(true, true)).is_empty());
+}

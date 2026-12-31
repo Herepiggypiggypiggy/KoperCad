@@ -472,7 +472,12 @@ pub(crate) fn build_with(
             runs: runs_in,
             devices: devices_in,
             rule: h.rule.to_owned(),
-            source: format!("{} (clause numbers unverified)", h.source),
+            // Some sources already say it (B7-388).
+            source: if h.source.contains("not verified") {
+                h.source.to_owned()
+            } else {
+                format!("{} (clause numbers unverified)", h.source)
+            },
             band: h
                 .band_hz
                 .map(|(lo, hi)| format!("{} to {} MHz", lo / 1.0e6, hi / 1.0e6)),

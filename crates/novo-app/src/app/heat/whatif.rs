@@ -89,6 +89,8 @@ pub(in crate::app) struct Preview<'a> {
 /// State of the wizard and its window.
 #[derive(Default)]
 pub(in crate::app) struct Wizard {
+    /// What the current 3D run says about the devices over their limit.
+    pub(in crate::app) run_over: Option<ThreeD>,
     requested: bool,
     open: bool,
     /// The run starts on the next frame.
@@ -577,11 +579,14 @@ fn results(
     let wi = &found.what_if;
     ui.label(RichText::new(headline(wi)).strong());
     ui.label(format!(
-        "Now: {} · {} · hottest air {:.0} °C",
+        "Now, 2D estimate: {} · {} · hottest air {:.0} °C",
         margin_text(wi.baseline.worst_margin_k),
         over_text(wi.baseline.over),
         wi.baseline.max_air_c
     ));
+    if let Some(note) = run_note(w.run_over, wi.baseline.over, wi.conditions, stale) {
+        ui.colored_label(pal.warning, note);
+    }
     if let Some(i) = hottest(&wi.baseline) {
         ui.label(
             RichText::new(format!(
@@ -636,7 +641,9 @@ fn card(
         {
             *picked = Some(index);
         }
-        if c.solves {
+        if let Some(m) = thin_left(c) {
+            ui.colored_label(pal.warning, format!("only {m:+.1} K to spare"));
+        } else if c.solves {
             ui.colored_label(pal.success, "clears every limit");
         } else if c.clear {
             ui.colored_label(pal.success, format!("gains {:.1} K", c.gain_k));
@@ -1000,12 +1007,15 @@ pub(in crate::app) fn headline(wi: &WhatIf) -> String {
     }
     let best = &wi.choices[0];
     if best.solves {
-        let thin = best.reading.worst_margin_k.is_some_and(|m| m < 2.0);
-        format!(
-            "{} ranks first: it clears every limit in the model and is the easiest fix that does{}.",
-            best.fix.title(),
-            if thin { ", with a thin margin" } else { "" }
-        )
+        let title = best.fix.title();
+        match thin_left(best) {
+            Some(m) => format!(
+                "{title} ranks first: the easiest fix that clears every limit, by only {m:+.1} K: check in 3D."
+            ),
+            None => format!(
+                "{title} ranks first: it clears every limit in the model and is the easiest fix that does."
+            ),
+        }
     } else if wi.baseline.over == 0 {
         format!(
             "The cabinet holds its limits; {} widens the margin the most.",
@@ -1020,11 +1030,67 @@ pub(in crate::app) fn headline(wi: &WhatIf) -> String {
     }
 }
 
+/// Below this margin a "clears every limit" of the 2D model is not to be relied on: the 3D run
+/// of the same cabinet can differ by a few kelvin.
+const THIN_MARGIN_K: f64 = 5.0;
+
+/// The margin of a fix that clears every limit, but by so little that the 3D run of the same
+/// cabinet can still put a device over.
+fn thin_left(c: &Choice) -> Option<f64> {
+    c.reading
+        .worst_margin_k
+        .filter(|m| c.solves && *m < THIN_MARGIN_K)
+}
+
 fn margin_text(m: Option<f64>) -> String {
     match m {
         Some(m) => format!("{m:+.1} K"),
         None => "no limits set".into(),
     }
+}
+
+/// The current 3D run as the note needs it.
+#[derive(Clone, Copy)]
+pub(in crate::app) struct ThreeD {
+    pub over: usize,
+    /// Temperature outside it was made for. It always takes the full loss.
+    pub ambient_c: f64,
+    /// False for a run that ended without converging.
+    pub finished: bool,
+    /// The person pressed Cancel, so running it again can finish it. A run
+    /// that used up its own time or steps would only do the same again.
+    pub stopped: bool,
+}
+
+/// Why the 3D run counts differently from this list (B7-1102). Not for a list
+/// that is out of date: that one shows the cabinet as it was.
+pub(in crate::app) fn run_note(
+    run: Option<ThreeD>,
+    estimate: usize,
+    list: Conditions,
+    stale: bool,
+) -> Option<String> {
+    let run = run.filter(|r| r.over != estimate && !stale)?;
+    let same_day = (list.ambient_c - run.ambient_c).abs() < 0.05 && (list.duty - 1.0).abs() < 1e-6;
+    // A stopped run's count says nothing about the estimate: it can still change.
+    let why = if !run.finished {
+        let next = if run.stopped {
+            "Press Simulate to finish it."
+        } else {
+            "See Notes on this run in the Heat panel."
+        };
+        format!("It ended before it settled, so its count can still change. {next}")
+    } else if same_day {
+        "This list is ranked by the simpler 2D estimate, so check a fix with Simulate.".to_owned()
+    } else {
+        format!(
+            "It was made for {:.0} °C outside at full loss; this list is for {:.0} °C at duty {:.0} %.",
+            run.ambient_c,
+            list.ambient_c,
+            100.0 * list.duty
+        )
+    };
+    Some(format!("The 3D run has {}. {why}", over_text(run.over)))
 }
 
 fn over_text(n: usize) -> String {

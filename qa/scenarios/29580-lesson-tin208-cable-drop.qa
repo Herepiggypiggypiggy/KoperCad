@@ -20,7 +20,7 @@ expect "Pick the pump 1 breaker"
 click_device -Q1
 wait 8
 shot 02-pick-q1
-note step 3 rated: scroll the Inspector, type 10
+note step 3 rated: scroll the Inspector, type 5
 scroll 1180 600 1000 line
 wait 4
 scroll 1180 600 -300 line
@@ -33,8 +33,9 @@ wait 4
 scroll 1180 600 -300 line
 wait 6
 shot 03-inputs-open
-click 1233 571
-text "10"
+click_anchor inspector.rated_current
+key ctrl+a
+text "5"
 key Enter
 wait 14
 shot 03-rated-typed

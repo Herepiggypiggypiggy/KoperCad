@@ -1,0 +1,38 @@
+@title A plate DXF put behind a page lands on the sheet
+@area Reports
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Lesson alu-316-dxf: the exported plate drawing landed entirely below the A3 sheet, as if it
+# were a page export going back where it was drawn (CHW-134).
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: motor control centre
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text plate dxf
+wait 6
+key Enter
+wait 30
+expect_file "~/Documents/KoperCAD/*plate.dxf" 500
+keep_file "~/Documents/KoperCAD/*plate.dxf"
+key ctrl+k
+wait 4
+text Page 1
+wait 6
+key Enter
+wait 20
+answer_dialog "~/Documents/KoperCAD/Motor control centre (example) +CAB plate.dxf"
+key ctrl+k
+wait 4
+text import dxf
+wait 6
+key Enter
+wait 30
+expect "shapes from Motor control centre"
+shot behind
+check_layout

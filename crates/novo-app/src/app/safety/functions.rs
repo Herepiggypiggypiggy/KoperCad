@@ -62,7 +62,11 @@ impl BoundFunctions {
                     self.reveal_tries = 60;
                 } else {
                     self.reveal_tries += 1;
-                    ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+                    // Vertical only: centring on the sideways axis too left the window
+                    // scrolled to the right with its left labels and checkboxes off screen.
+                    let clip = ui.clip_rect();
+                    let target = egui::Rect::from_x_y_ranges(clip.x_range(), rect.y_range());
+                    ui.scroll_to_rect(target, Some(egui::Align::Center));
                     ui.ctx().request_repaint();
                 }
             }
@@ -610,7 +614,7 @@ pub(in crate::app) fn section(
                     .decimals(4),
             )
             .changed();
-        wrap_before(ui, 170.0);
+        wrap_before(ui, 220.0);
         ui.label("Hours per day");
         changed |= ui
             .add(
@@ -619,7 +623,7 @@ pub(in crate::app) fn section(
                     .decimals(4),
             )
             .changed();
-        wrap_before(ui, 160.0);
+        wrap_before(ui, 185.0);
         ui.label("Cycle s");
         let cycle = ui.add(
             novo_theme::kit::NumberField::new(&mut f.cycle_s)
@@ -858,6 +862,7 @@ pub(super) fn choice_anchored(
     ids: [(&'static str, &'static str); 2],
     anchors: &mut Vec<(&'static str, egui::Rect, &'static str)>,
 ) -> bool {
+    group_wrap(ui, label, options);
     if !label.is_empty() {
         ui.label(label);
     }
@@ -873,6 +878,7 @@ pub(super) fn choice_anchored(
 }
 
 pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options: &[&str]) -> bool {
+    group_wrap(ui, label, options);
     if !label.is_empty() {
         ui.label(label);
     }
@@ -882,6 +888,30 @@ pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options
         return true;
     }
     false
+}
+
+/// In a wrapping row: moves a label and its segmented control to a new line when they do not fit
+/// on this one together (the Severity, Exposure and Avoidance groups ran about 12 px past a docked
+/// pane, which then scrolled sideways).
+fn group_wrap(ui: &mut egui::Ui, label: &str, options: &[&str]) {
+    let text = |t: &str| {
+        ui.painter()
+            .layout_no_wrap(
+                t.to_owned(),
+                egui::TextStyle::Button.resolve(ui.style()),
+                ui.visuals().text_color(),
+            )
+            .size()
+            .x
+    };
+    let items: f32 = options.iter().map(|o| text(o) + 16.0).sum();
+    let need = if label.is_empty() {
+        0.0
+    } else {
+        text(label) + 8.0
+    } + items
+        + 12.0;
+    new_line_unless_room(ui, need);
 }
 
 /// Runs `add` in a `Ui` whose ids depend only on `key`. An egui widget id counts the widgets
@@ -1020,7 +1050,8 @@ fn part_numbers(
     p: &mut PartRef,
     i: usize,
     value_anchor: &mut Option<(&'static str, &mut Anchors)>,
-    remove: &mut Option<usize>,
+    remove: Option<&mut Option<usize>>,
+    with_response: bool,
 ) -> bool {
     let mut changed = false;
     let mut own = p.value.is_some();
@@ -1051,6 +1082,20 @@ fn part_numbers(
     } else {
         crate::app::dialog_ui::hint(ui, "from device");
     }
+    if with_response {
+        changed |= part_response(ui, p, i, remove);
+    }
+    changed
+}
+
+/// The response time field of a part row, and the Remove button when `remove` is given.
+fn part_response(
+    ui: &mut egui::Ui,
+    p: &mut PartRef,
+    i: usize,
+    remove: Option<&mut Option<usize>>,
+) -> bool {
+    let mut changed = false;
     let mut ms = p.response_ms.unwrap_or(0.0);
     if ui
         .add(
@@ -1069,7 +1114,9 @@ fn part_numbers(
     if p.response_ms.is_none() {
         crate::app::dialog_ui::hint(ui, "response from device");
     }
-    if ui.button("Remove").clicked() {
+    if let Some(remove) = remove
+        && ui.button("Remove").clicked()
+    {
         *remove = Some(i);
     }
     changed
@@ -1089,7 +1136,10 @@ fn parts_ui(
             // Two lines in a narrow pane: who and on what basis, then the numbers. A wrapping row
             // lost the typing in the value box, and one long row ran off the edge (B7-271).
             let narrow = ui.max_rect().width() < 640.0;
-            ui.horizontal(|ui| {
+            // In a narrow pane the row wraps, with the groups kept whole (name, device and basis
+            // plus Remove are about 440 px). Wide, it stays a plain row: the value box is in it,
+            // and a wrapping row loses the typing there.
+            let first_row = |ui: &mut egui::Ui| {
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                     .changed();
@@ -1104,6 +1154,7 @@ fn parts_ui(
                     names.push(bound.as_str());
                     at = names.len() - 1;
                 }
+                new_line_unless_room(ui, 125.0);
                 if novo_theme::kit::dropdown_sized(
                     ui,
                     (id.0, id.1, i, "device"),
@@ -1117,6 +1168,7 @@ fn parts_ui(
                     changed = true;
                 }
                 let mut basis = usize::from(p.basis == Basis::Mttfd);
+                new_line_unless_room(ui, 130.0);
                 if widgets::segmented(ui, &mut basis, &["B10d", "MTTFd"]) {
                     p.basis = if basis == 0 {
                         Basis::B10d
@@ -1125,13 +1177,28 @@ fn parts_ui(
                     };
                     changed = true;
                 }
-                if !narrow {
-                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
+                if narrow {
+                    // Remove stays on the first line: with the numbers it made the second one
+                    // wider than a docked pane (about 480 px) and the window scrolled sideways.
+                    if ui.button("Remove").clicked() {
+                        remove = Some(i);
+                    }
+                } else {
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, Some(&mut remove), true);
                 }
-            });
+            };
             if narrow {
+                ui.horizontal_wrapped(first_row);
+            } else {
+                ui.horizontal(first_row);
+            }
+            if narrow {
+                // Short lines: the whole of it was wider than a docked pane (about 440 px).
                 ui.horizontal(|ui| {
-                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, None, false);
+                });
+                ui.horizontal(|ui| {
+                    changed |= part_response(ui, p, i, None);
                 });
             }
         });

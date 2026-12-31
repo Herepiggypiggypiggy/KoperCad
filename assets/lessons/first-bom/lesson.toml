@@ -82,10 +82,10 @@ id = "same-note"
 title = "The same fact, in the checks"
 title_nl = "Hetzelfde feit, in de controles"
 text = """
-In {ui:switcher.schematic}, click the warning count at the top right. The list of problems has the same gaps as infos: =A1-W0 has no part, and the N terminals of =A1+CAB-X0 have no part. The cable's part is chosen with the cable.
+In {ui:switcher.schematic}, click the issue count at the top right. It reads "No issues" because these gaps are infos, not warnings; click it anyway. The list of problems has the same gaps as infos: =A1-W0 has no part, and the N terminals of =A1+CAB-X0 have no part. The cable's part is chosen with the cable.
 """
 text_nl = """
-Klik in {ui:switcher.schematic} rechtsboven op het aantal waarschuwingen. De lijst met problemen noemt dezelfde gaten als info: =A1-W0 has no part, en de N-klemmen van =A1+CAB-X0 hebben geen onderdeel. Het onderdeel van de kabel kies je bij de kabel.
+Klik in {ui:switcher.schematic} rechtsboven op de teller. Die zegt "No issues", omdat deze gaten infos zijn en geen waarschuwingen; klik er toch op. De lijst met problemen noemt dezelfde gaten als info: =A1-W0 has no part, en de N-klemmen van =A1+CAB-X0 hebben geen onderdeel. Het onderdeel van de kabel kies je bij de kabel.
 """
 point = { ui = "issue.pill" }
 
@@ -94,10 +94,10 @@ id = "export"
 title = "Export the list"
 title_nl = "Exporteer de lijst"
 text = """
-The buyer wants a file. The Export button above the table writes the list as a spreadsheet.
+The buyer wants a file. In the Reports workspace the Export button above the table writes the list as a spreadsheet; here you use the command instead.
 """
 text_nl = """
-De inkoper wil een bestand. De knop Export boven de tabel schrijft de lijst als werkblad.
+De inkoper wil een bestand. In de werkruimte Reports schrijft de knop Export boven de tabel de lijst als werkblad; hier gebruik je het commando.
 """
 how = ["Press {key:view.command_palette}, type export bom and press Enter."]
 how_nl = ["Druk op {key:view.command_palette}, typ export bom en druk op Enter."]

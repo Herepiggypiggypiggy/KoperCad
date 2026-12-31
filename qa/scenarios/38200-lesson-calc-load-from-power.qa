@@ -70,17 +70,41 @@ try click_text "Do it for me"
 wait 25
 shot 07-bigger-after
 check_layout
+note step read-fail
+expect "See it fail"
+shot 07-read-fail
+click_text "Next"
+wait 12
 note step 8 choose
 expect "Choose the breaker"
 shot 08-choose-card
-click_text "10 A: between the load and the cable"
+click_text "10 A: a 7 to 10 A breaker, between load and cable"
 wait 8
 wait 12
 shot 08-choose-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 fit
+note step 9 part
+expect "Fit a breaker that reaches it"
+shot 09-part-card
+key Escape
+wait 6
+click_device -Q1
+wait 10
+shot 09-part-inspector
+click_text "Change..."
+wait 10
+text "3RV2011-1JA10"
+wait 10
+shot 09-part-list
+click_text "Siemens 3RV2011-1JA10"
+wait 15
+shot 09-part-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 fit
 expect "Fit it and prove it"
 shot 09-fit-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`

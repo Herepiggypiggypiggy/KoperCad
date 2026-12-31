@@ -1,5 +1,12 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files and perform LF normalization, and check them out with LF
+# on every system. Many tests compare fixtures, goldens and generated files byte for
+# byte; a CRLF checkout on Windows failed the nightly run again for each new folder.
+# Binary files are still detected and left alone.
+* text=auto eol=lf
+
+# Batch files need CRLF: cmd.exe can misread labels in an LF file.
+*.cmd text eol=crlf
+*.bat text eol=crlf
 
 # Files that tests compare byte for byte with what the code generates (lesson
 # projects, lesson text, the anchors doc) stay LF in a Windows checkout.

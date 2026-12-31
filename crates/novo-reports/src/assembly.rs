@@ -534,13 +534,15 @@ fn wire_section(cx: &Cx<'_>, wires: &ReportOutput) -> (Section, usize) {
             ("to", "To", 28.0, false),
             ("colour", "Colour", 10.0, false),
             ("cross_section_mm2", "mm²", 7.0, true),
-            ("length_mm", "Length mm", 10.0, true),
+            ("length_mm", "Route mm", 10.0, true),
+            ("cut_mm", "Cut mm", 10.0, true),
             ("basis", "Basis", 10.0, false),
             ("cable", "Cable", 14.0, false),
             ("done", "Done", 7.0, false),
         ]),
     );
     let mut estimated = 0;
+    let cuts = crate::CutList::of(cx.project);
     if let Some(list) = wires.sections.first() {
         let at = |row: &crate::Row, key: &str| {
             list.column(key)
@@ -560,9 +562,23 @@ fn wire_section(cx: &Cx<'_>, wires: &ReportOutput) -> (Section, usize) {
             }
             n += 1;
             let basis = at(row, "length_basis").to_string();
-            if crate::bench::is_estimate(&basis) {
+            let estimate = crate::bench::is_estimate(&basis);
+            if estimate {
                 estimated += 1;
             }
+            // The same calculation as the cut list: the route plus both ends.
+            let size = crate::cutlist::cross_section(&at(row, "cross_section_mm2"));
+            let cut = match at(row, "length_mm") {
+                Cell::Number(route) => {
+                    let mm = cuts.cut_mm(route, size);
+                    if estimate {
+                        Cell::text(format!("~{}", crate::bench::number_text(mm)))
+                    } else {
+                        Cell::Number(mm)
+                    }
+                }
+                other => other,
+            };
             wire.push(
                 vec![
                     Cell::text(format!("4.{n}")),
@@ -572,6 +588,7 @@ fn wire_section(cx: &Cx<'_>, wires: &ReportOutput) -> (Section, usize) {
                     at(row, "color"),
                     at(row, "cross_section_mm2"),
                     at(row, "length_mm"),
+                    cut,
                     Cell::text(basis),
                     at(row, "cable"),
                     done(),

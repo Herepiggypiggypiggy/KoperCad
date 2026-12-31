@@ -62,7 +62,10 @@ pub(super) fn lines(manifest: &Manifest, read: impl Fn(&str) -> Option<Vec<u8>>)
         out.push(format!("{parts} parts for the parts catalogue"));
     }
     for (kind, one) in [
-        ("cogs-library", "A library of calculation blocks"),
+        (
+            "cogs-library",
+            "Cogs for the cog library (small calculation and control blocks)",
+        ),
         (
             "controller-profile",
             "A controller profile for the live view",

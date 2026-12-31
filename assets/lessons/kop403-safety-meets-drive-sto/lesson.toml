@@ -91,8 +91,8 @@ options_nl = [
   "Hij stijgt iets op het laatste koppel van de regelaar en stopt dan",
 ]
 answer = 0
-why = "Torque off removes the drive's torque and nothing else, which is why the model has a field for a load that moves when off and for a brake. The Control Techniques guide says the same: STO gives no braking, and if braking is a safety need, it asks for an independent fail-safe brake."
-why_nl = "Koppel uit haalt het koppel van de regelaar weg en niets anders, daarom heeft het model een veld voor een last die beweegt als hij uit is en voor een rem. De gids van Control Techniques zegt hetzelfde: STO remt niet en is remmen een veiligheidseis, dan vraagt de gids een onafhankelijke fail-safe rem."
+why = "Torque off removes the drive's torque and nothing else, which is why the model has a field for a load that moves when off and for a brake. On this hoist the Load moves when off box on the Distance tab starts unticked, although the raised load does move: tick it to say so. The Control Techniques guide says the same: STO gives no braking, and if braking is a safety need, it asks for an independent fail-safe brake."
+why_nl = "Koppel uit haalt het koppel van de regelaar weg en niets anders, daarom heeft het model een veld voor een last die beweegt als hij uit is en voor een rem. Op deze hijs staat het vakje Load moves when off op het tabblad Distance eerst uit, hoewel de opgehesen last wel beweegt: vink het aan om dat te zeggen. De gids van Control Techniques zegt hetzelfde: STO remt niet en is remmen een veiligheidseis, dan vraagt de gids een onafhankelijke fail-safe rem."
 
 [[step]]
 id = "wire"

@@ -664,7 +664,7 @@ impl NovoApp {
                             {
                                 edit = Some(e.path.clone());
                             }
-                            if !read_only && ui.button("Place").clicked() {
+                            if !read_only && ui.button("Place…").clicked() {
                                 place = Some(e.name.clone());
                             }
                             if ui

@@ -67,14 +67,14 @@ fn pdf_text(path: &Path) -> String {
 }
 
 #[test]
-fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
+fn the_starter_reports_one_warning_and_eight_infos_as_first_checks_says() {
     let (_dir, mut d) = example_with_checks();
     let problems = d.app.shown_problems().to_vec();
     let summary = novo_checks::Summary::of(&problems);
     assert_eq!(
         (summary.errors, summary.warnings, summary.infos),
-        (0, 1, 3),
-        "0 errors, 1 warning, 3 infos"
+        (0, 1, 8),
+        "0 errors, 1 warning, 8 infos"
     );
     let messages: Vec<&str> = problems.iter().map(|p| p.message.as_str()).collect();
     assert!(
@@ -88,6 +88,11 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
         "the note the lesson waives starts with 20 wires: {messages:?}"
     );
     assert!(messages.iter().any(|m| m.contains("=A1-W0 has no part")));
+    let open = messages
+        .iter()
+        .filter(|m| m.contains(" not checked for "))
+        .count();
+    assert_eq!(open, 5, "{messages:?}");
 }
 
 #[test]

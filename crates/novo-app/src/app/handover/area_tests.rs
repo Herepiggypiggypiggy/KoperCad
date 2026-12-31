@@ -199,6 +199,7 @@ fn a_problem_that_is_not_drawn_has_no_place_to_jump_to() {
 fn a_package_handed_over_with_open_problems_says_so_in_its_notes() {
     use super::open_problems_note;
     let s = |errors, warnings| novo_checks::Summary {
+        not_checked: 0,
         errors,
         warnings,
         infos: 3,

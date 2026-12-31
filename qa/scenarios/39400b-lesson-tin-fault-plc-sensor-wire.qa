@@ -16,6 +16,9 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
@@ -33,6 +36,9 @@ wait 8
 wait 12
 shot 03-try-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 4 look
 expect "Look at the input"
 shot 04-look-card
@@ -58,6 +64,9 @@ wait 8
 wait 12
 shot 05-contact-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 6 wire
 expect "Test the wire to the terminal"
 shot 06-wire-card
@@ -70,6 +79,9 @@ wait 8
 wait 12
 shot 06-wire-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 7 kind
 expect "What kind of fault is it?"
 shot 07-kind-card
@@ -115,6 +127,9 @@ wait 10
 wait 12
 shot 09-repair-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 10 verify
 expect "Prove the repair"
 shot 10-verify-card
@@ -127,6 +142,9 @@ wait 8
 wait 12
 shot 10-verify-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 11 water
 expect "Let the water flow again"
 shot 11-water-card
@@ -137,6 +155,9 @@ wait 8
 wait 12
 shot 11-water-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 12 done
 expect "Write the fault report"
 shot 12-done-card
