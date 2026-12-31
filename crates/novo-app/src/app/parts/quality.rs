@@ -1222,7 +1222,7 @@ mod tests {
         let catalog = twin_catalog();
         let b = Bench::new(1000.0, 700.0);
         let mut tab = QualityTab::default();
-        let mut draw = |ui: &mut egui::Ui, tab: &mut QualityTab, catalog: &Catalog| {
+        let draw = |ui: &mut egui::Ui, tab: &mut QualityTab, catalog: &Catalog| {
             quality_ui(ui, tab, catalog);
         };
         let mut changed = twin_catalog();
