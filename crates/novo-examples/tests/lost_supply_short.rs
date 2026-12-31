@@ -59,14 +59,17 @@ fn no_conductor_of_a_lost_supply_reads_dead_under_a_short_to_it() {
                 defects.lost.insert(lost);
                 let gone = run(&defects);
                 // A pin that another line still feeds.
-                let other = netlist.nets().iter().find_map(|net| match gone.net(net.id) {
-                    Live::Carries(p) if *p != lost && lines.contains(p) => net
-                        .endpoints
-                        .iter()
-                        .copied()
-                        .find(|e| matches!(e, Endpoint::Pin { .. })),
-                    _ => None,
-                });
+                let other = netlist
+                    .nets()
+                    .iter()
+                    .find_map(|net| match gone.net(net.id) {
+                        Live::Carries(p) if *p != lost && lines.contains(p) => net
+                            .endpoints
+                            .iter()
+                            .copied()
+                            .find(|e| matches!(e, Endpoint::Pin { .. })),
+                        _ => None,
+                    });
                 let Some(pin) = other else { continue };
                 defects.leaks.push((pin, lost));
                 let shorted = run(&defects);
@@ -82,5 +85,10 @@ fn no_conductor_of_a_lost_supply_reads_dead_under_a_short_to_it() {
         }
     }
     assert!(cases > 40, "only {cases} cases");
-    assert!(dead.is_empty(), "{} dead: {:?}", dead.len(), &dead[..dead.len().min(10)]);
+    assert!(
+        dead.is_empty(),
+        "{} dead: {:?}",
+        dead.len(),
+        &dead[..dead.len().min(10)]
+    );
 }

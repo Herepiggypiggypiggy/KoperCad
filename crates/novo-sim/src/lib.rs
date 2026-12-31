@@ -591,7 +591,18 @@ fn solve_pass(
     // A lost supply's conductors are still wires: what one is joined to by its name, or shorted
     // to, feeds it. A part behind a switch is reached through its own closed pole only.
     for &potential in &defects.lost {
-        for (a, b) in outlets.named(potential) {
+        let open: Vec<usize> = netlist
+            .nets()
+            .iter()
+            .enumerate()
+            .filter(|(i, net)| net.defined.contains(&potential) && outlets.open_to(*i, potential))
+            .map(|(i, _)| i)
+            .collect();
+        for (a, b) in open
+            .windows(2)
+            .map(|w| (w[0], w[1]))
+            .chain(outlets.named(potential))
+        {
             edges[a].push(b);
             edges[b].push(a);
         }

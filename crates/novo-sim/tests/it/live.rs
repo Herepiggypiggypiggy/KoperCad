@@ -616,3 +616,40 @@ fn a_short_to_a_lost_converter_output_feeds_the_whole_conductor() {
     defects.leaks.push((load, cc));
     assert_eq!(live(&defects), [true, true]);
 }
+
+/// One short has one answer, whichever end it is written from: here the live line is brought to
+/// the lost conductor's own pin, and the other page carrying the name is fed too.
+#[test]
+fn a_live_line_brought_to_a_lost_conductor_feeds_every_page_of_it() {
+    let mut doc = Document::default();
+    let ((pin, wires, l1, l2), _) = doc
+        .transact("Draw", |tx| {
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let l2 = tx.add_potential("L2", PotentialKind::Line)?;
+            let mut wires = Vec::new();
+            let mut pins = Vec::new();
+            for (number, potential) in [("1", l1), ("2", l1), ("3", l2)] {
+                let page = tx.add_page(number)?;
+                let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential });
+                let load = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+                wires.push(tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(load, 0))?);
+                pins.push(Endpoint::pin(load, 0));
+            }
+            Ok((pins[0], [wires[0], wires[1]], l1, l2))
+        })
+        .unwrap();
+    let netlist = doc.project().netlist();
+    let mut defects = novo_sim::Defects::default();
+    defects.lost.insert(l1);
+    let live = |defects: &novo_sim::Defects| {
+        let state = PoleState::all_open();
+        let solution = novo_sim::solve_with(doc.project(), &netlist, &state, &[], defects);
+        wires.map(|w| {
+            let net = netlist.net_of_wire(doc.project().wire(w).unwrap()).unwrap();
+            !matches!(solution.net(net), Live::Dead)
+        })
+    };
+    assert_eq!(live(&defects), [false, false]);
+    defects.leaks.push((pin, l2));
+    assert_eq!(live(&defects), [true, true]);
+}
