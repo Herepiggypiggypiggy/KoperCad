@@ -338,7 +338,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [[article]]
 id = "LOAD-4.5KW-3P"
-description = "Heater stage 1 4.5 kW (planning value, to be checked)"
+description = "Heater 4.5 kW (planning value, to be checked)"
 size = [300.0, 300.0, 200.0]
 loss_w = 0.0
 generic = true

@@ -117,7 +117,7 @@ const ENTRIES: &[(&str, &[&str])] = &[
     ),
     (
         "Heater with thermostat",
-        &["-F1: 1, 3, 5", "-F2: 1", "-K1: A2"],
+        &["-F1: 1, 3, 5", "-F2: 1", "-K1: A2", "terminal_pe: 1"],
     ),
     (
         "Emergency stop with safety relay",

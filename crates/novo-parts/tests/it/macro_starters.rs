@@ -350,31 +350,88 @@ fn an_untouched_coils_only_emergency_stop_macro_is_brought_up_to_date() {
     assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }
 
-/// The control thermostat of the heater circuit opens when it is hot. Earlier builds drew one that
-/// closed when hot, which switches a heater on when it is warm. An untouched old copy is renewed
-/// and a copy the user changed stays.
+/// The heater's PE terminal stands in the supply row, straight above the pin it serves: the
+/// place the learner looks for it, and clear of the control circuit beside it.
 #[test]
-fn the_heater_control_thermostat_opens_when_hot_and_an_untouched_old_copy_is_renewed() {
-    let path = "Starter/Heater with thermostat.kcmacro";
-    let dir = tempfile::tempdir().unwrap();
-    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
-    lib.install_starters().unwrap();
-    let now = lib.load(path).unwrap();
-    assert_eq!(count(&now, "iec/sensors/temperature_nc"), 2);
-    assert_eq!(count(&now, "iec/sensors/temperature_no"), 0);
-
-    let old = novo_parts::heater_thermostat_closing_when_hot().unwrap();
-    assert_eq!(count(&old, "iec/sensors/temperature_no"), 1);
-    lib.replace(path, &old).unwrap();
-    lib.install_starters().unwrap();
-    assert_eq!(
-        count(&lib.load(path).unwrap(), "iec/sensors/temperature_no"),
-        0
+fn the_heater_pe_terminal_is_above_its_pin_in_the_supply_row() {
+    let file = starter("Heater with thermostat");
+    let at = |key: &str, name: &str| {
+        file.definition
+            .members
+            .iter()
+            .find_map(|m| match m {
+                Record::Symbol(s) if s.symbol.0.as_str() == key => {
+                    let i = s
+                        .pins
+                        .iter()
+                        .position(|p| name.is_empty() || p.name == name)?;
+                    s.pin_position(i as u16)
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("no {key} pin {name}"))
+    };
+    let terminal = at("iec/terminals/terminal_pe", "");
+    let heater = at("iec/passive/heater_3ph", "PE");
+    let breaker = at("iec/protection/mcb_3p", "1");
+    assert_eq!(terminal.x, heater.x, "not above the heater's PE pin");
+    assert!(
+        (terminal.y - breaker.y).abs() < 10.0,
+        "not in the supply row: {} against {}",
+        terminal.y,
+        breaker.y
     );
+}
 
-    let mut edited = old.clone();
-    edited.definition.members.pop();
-    lib.replace(path, &edited).unwrap();
-    lib.install_starters().unwrap();
-    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+/// The control thermostat of the heater circuit opens when it is hot: a heater that switched on
+/// when hot would heat without end.
+#[test]
+fn the_heater_control_thermostat_opens_when_hot() {
+    let file = starter("Heater with thermostat");
+    let keys: Vec<&str> = file
+        .definition
+        .members
+        .iter()
+        .filter_map(|m| match m {
+            Record::Symbol(s) => Some(s.symbol.0.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        keys.iter()
+            .filter(|k| **k == "iec/sensors/temperature_nc")
+            .count(),
+        2,
+        "{keys:?}"
+    );
+    assert!(!keys.contains(&"iec/sensors/temperature_no"));
+}
+
+/// Earlier builds installed "Heater with thermostat" without a PE terminal, with a three-pin
+/// heater: first with a control thermostat that closed when hot, then one that opens. An installed
+/// starter is never written again: an untouched copy of either is renewed, a changed one stays.
+#[test]
+fn an_untouched_heater_circuit_without_earth_is_brought_up_to_date() {
+    let path = "Starter/Heater with thermostat.kcmacro";
+    let old_versions = [
+        novo_parts::heater_thermostat_closing_when_hot().unwrap(),
+        novo_parts::heater_thermostat_before_earth().unwrap(),
+    ];
+    for old in old_versions {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+        lib.install_starters().unwrap();
+        assert_eq!(count(&old, "iec/terminals/terminal_pe"), 0);
+        lib.replace(path, &old).unwrap();
+        lib.install_starters().unwrap();
+        let now = lib.load(path).unwrap();
+        assert_eq!(count(&now, "iec/terminals/terminal_pe"), 1);
+        assert_eq!(count(&now, "iec/sensors/temperature_nc"), 2);
+
+        let mut edited = old.clone();
+        edited.definition.members.pop();
+        lib.replace(path, &edited).unwrap();
+        lib.install_starters().unwrap();
+        assert_eq!(lib.load(path).unwrap().definition, edited.definition);
+    }
 }

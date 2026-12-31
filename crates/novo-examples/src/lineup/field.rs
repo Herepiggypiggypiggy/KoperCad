@@ -907,13 +907,8 @@ pub(super) fn load_feeder(
             s.wire(page, &a, &b, mm2, &[], c);
         }
     }
-    // The heating element symbol has no earth pin: the earth core ends on a PE mark beside it.
-    let (xp, frame) = if f.three_phase {
-        let mark = s.feed_dir(page, "PE", (x0 + 32.0, 160.0), true, true);
-        (x0 + 32.0, format!("{mark}:1"))
-    } else {
-        (x0 + 16.0, format!("{load}:PE"))
-    };
+    let xp = x0 + 8.0 * pots.len() as f64;
+    let frame = format!("{load}:PE");
     let pe = s.feed(page, "PE", (xp, 24.0), true);
     let t = s.term(page, strip, &format!("{n}PE"), (xp, 124.0), true);
     s.wire(page, &format!("{pe}:1"), &format!("{t}:1"), mm2, &[], None);
@@ -966,7 +961,11 @@ pub(super) fn load_feeder(
     if s.articles.iter().all(|a| a.id != load_id) {
         s.article(
             &load_id,
-            &format!("{} {kw} kW {planning}", f.name),
+            // One part serves every stage of this size, so its name has no stage number.
+            &format!(
+                "{} {kw} kW {planning}",
+                f.name.split(" stage ").next().unwrap_or(&f.name)
+            ),
             (300.0, 300.0, 200.0),
             0.0,
             &[],

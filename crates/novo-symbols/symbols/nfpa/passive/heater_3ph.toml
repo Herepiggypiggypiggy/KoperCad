@@ -1,7 +1,7 @@
 format = 1
 id = "nfpa/passive/heater_3ph"
 name = "Heating element, 3-phase"
-description = "Three-phase heater with its elements connected in star. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+description = "Three-phase heater with its elements connected in star, and protective earth. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "passive"
 function = "load.heater"
@@ -11,6 +11,7 @@ connections = [
   { id = "1", at = [0, 0], dir = "up" },
   { id = "2", at = [8, 0], dir = "up" },
   { id = "3", at = [16, 0], dir = "up" },
+  { id = "PE", at = [24, 8], dir = "right", role = "pe" },
 ]
 
 anchors = [
@@ -28,6 +29,12 @@ graphics = [
   { kind = "polyline", points = [[16, 4], [14, 5], [18, 7], [14, 9], [18, 11], [16, 12]] },
   { kind = "line", from = [16, 12], to = [16, 16] },
   { kind = "line", from = [0, 16], to = [16, 16] },
+  # The earth lead comes in from the side, below the other pins, and ends on the earth sign.
+  { kind = "line", from = [24, 8], to = [21, 8] },
+  { kind = "line", from = [21, 8], to = [21, 11] },
+  { kind = "line", from = [19, 11], to = [23, 11] },
+  { kind = "line", from = [19.8, 12.5], to = [22.2, 12.5] },
+  { kind = "line", from = [20.5, 14], to = [21.5, 14] },
 ]
 
 [behavior]

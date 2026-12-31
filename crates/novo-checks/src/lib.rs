@@ -1123,6 +1123,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::conductor_continuity(&cx, netlist, &mut problems);
     house_rules::motor_phases(&cx, netlist, &mut problems);
     house_rules::motor_earth(&cx, netlist, &mut problems);
+    house_rules::heater_without_earth_pin(&cx, &mut problems);
     house_rules::coil_supply(&cx, netlist, &mut problems);
     more_rules::relay_size(&cx, &mut problems);
     more_rules::coil_on_power_feed(&cx, &mut problems);

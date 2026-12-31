@@ -4,7 +4,7 @@
 //! symbols. Where several wires meet, a bus of junctions keeps each wire on
 //! its own stretch of line.
 
-use novo_core::{DeviceId, Endpoint, Result, SymbolId, Value};
+use novo_core::{DeviceId, Endpoint, Record, Result, SymbolId, Value};
 
 use super::{MacroFile, Sheet, capture, parameter, start_stop};
 
@@ -750,20 +750,39 @@ fn pump_float() -> Result<MacroFile> {
 }
 
 /// Three-phase heater on a contactor behind a control thermostat and a
-/// safety limit thermostat. Open points: L1 L2 L3, the control supply, N
-/// below the coil.
+/// safety limit thermostat. Open points: L1 L2 L3 and PE above the breaker,
+/// the control supply, N below the coil.
 fn heater_thermostat() -> Result<MacroFile> {
-    heater_thermostat_drawing(false)
+    heater_thermostat_drawing(false, true)
 }
 
-/// The drawing earlier builds installed: a control thermostat that closed when hot, so the
-/// heater switched on when it was warm. `starter.rs` renews an untouched copy of it.
+/// The drawing the first builds installed: no PE terminal and a control thermostat that closed
+/// when hot, so the heater switched on when it was warm. The heater symbol in it had three pins.
 #[doc(hidden)]
 pub fn heater_thermostat_closing_when_hot() -> Result<MacroFile> {
-    heater_thermostat_drawing(true)
+    old_heater_drawing(true)
 }
 
-fn heater_thermostat_drawing(closes_when_hot: bool) -> Result<MacroFile> {
+/// The drawing of the builds in between: the control thermostat opens when hot, but no PE
+/// terminal and a heater symbol of three pins. `starter.rs` renews an untouched copy of either.
+#[doc(hidden)]
+pub fn heater_thermostat_before_earth() -> Result<MacroFile> {
+    old_heater_drawing(false)
+}
+
+fn old_heater_drawing(closes_when_hot: bool) -> Result<MacroFile> {
+    let mut file = heater_thermostat_drawing(closes_when_hot, false)?;
+    for member in &mut file.definition.members {
+        if let Record::Symbol(s) = member
+            && s.symbol.0.as_str() == "iec/passive/heater_3ph"
+        {
+            s.pins.truncate(3);
+        }
+    }
+    Ok(file)
+}
+
+fn heater_thermostat_drawing(closes_when_hot: bool, earth: bool) -> Result<MacroFile> {
     capture(
         "Heater with thermostat",
         "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
@@ -791,8 +810,10 @@ fn heater_thermostat_drawing(closes_when_hot: bool) -> Result<MacroFile> {
             for p in 0..3u16 {
                 s.wire((k1m, 2 * p + 1), (e1s, p))?;
             }
+            if earth {
+                s.pe_entry(64.0, 40.0, (e1s, 3))?;
+            }
             let f2s = s.put("iec/protection/mcb_1p", 100.0, 40.0, f2, true)?;
-            // The control thermostat opens when it is hot: the heater stops at the set value.
             let control = if closes_when_hot {
                 "iec/sensors/temperature_no"
             } else {
