@@ -347,3 +347,17 @@ fn a_normally_closed_contact_of_a_safety_relay_reads_false_while_it_is_healthy_a
     assert_eq!(contact_rest("iec/safety/emergency_stop_2ch"), Some(true));
     assert!(!stays_in("iec/contacts/nc"));
 }
+
+#[test]
+fn a_selector_a_key_switch_and_a_pull_cord_stay_where_they_are_put() {
+    use super::rest::stays_in;
+    for key in [
+        "iec/selector_no",
+        "iec/keyswitch_nc",
+        "iec/pullcord_nc",
+        "iec/emergency_stop_nc",
+    ] {
+        assert!(stays_in(key), "{key}");
+    }
+    assert!(!stays_in("iec/pushbutton_no"));
+}

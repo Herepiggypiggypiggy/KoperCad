@@ -66,7 +66,12 @@ odd := layer = 1 OR layer = 3 OR layer = 5;
 IF odd THEN per := 2; ELSE per := 3; END_IF;
 
 IF step = 0 AND run AND box_at AND NOT held THEN
-    xt := 0.5; zt := 0.5;
+    xt := 0.5;   (* the empty gantry first travels high over the stack, and only then goes down *)
+    moved := TRUE;
+    step := 9;
+END_IF;
+IF step = 9 AND settle.Q AND NOT moved THEN
+    zt := 0.5;
     moved := TRUE;
     step := 1;
 END_IF;
@@ -601,7 +606,13 @@ impl Demo for Palletiser {
             Some(signal_label(
                 "Y3/Y4 servo axes",
                 "%QW64/66",
-                &format!("x {:.3} m  z {:.3} m", self.x.pos, self.z.pos),
+                &format!(
+                    "set x {:.0} z {:.0}, now x {:.3} m  z {:.3} m",
+                    outputs.real_at("%QW64"),
+                    outputs.real_at("%QW66"),
+                    self.x.pos,
+                    self.z.pos
+                ),
             )),
         );
         b.nbx(
@@ -881,6 +892,27 @@ mod tests {
             }
         }
         assert_eq!(get(&sim, "Boxes stacked"), "1", "{:?}", sim.demo.status());
+    }
+
+    #[test]
+    fn the_empty_gantry_never_goes_sideways_below_the_height_of_the_stack() {
+        let mut sim = CoSim::new(DemoKind::Palletiser).unwrap();
+        feed_and_run(&mut sim, 10, 1.0);
+        let mut sideways = 0;
+        let mut last_x = axes_m(&sim).0;
+        for _ in 0..40_000 {
+            sim.advance(0.02);
+            let holding = sim.inputs().bool_at("%IX0.1");
+            let (x, z) = axes_m(&sim);
+            if !holding && z < 1.5 && (x - last_x).abs() > 0.0005 {
+                sideways += 1;
+            }
+            last_x = x;
+        }
+        assert_eq!(
+            sideways, 0,
+            "the empty gripper moved sideways below the height of the stack"
+        );
     }
 
     #[test]

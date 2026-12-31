@@ -706,7 +706,13 @@ impl Demo for Stacker {
             Some(signal_label(
                 "M1/M2 travel",
                 "%QX0.0/1",
-                &format!("x {:.2} m, {:.2} m/s", self.x.pos, self.x.v),
+                &format!(
+                    "{}/{} x {:.2} m, {:.2} m/s",
+                    on_off(outputs.bool_at("%QX0.0")),
+                    on_off(outputs.bool_at("%QX0.1")),
+                    self.x.pos,
+                    self.x.v
+                ),
             )),
         );
         b.nbx(
@@ -726,7 +732,12 @@ impl Demo for Stacker {
             Some(signal_label(
                 "M4/M5 lift",
                 "%QX0.3/4",
-                &format!("y {:.2} m", self.y.pos),
+                &format!(
+                    "{}/{} y {:.2} m",
+                    on_off(outputs.bool_at("%QX0.3")),
+                    on_off(outputs.bool_at("%QX0.4")),
+                    self.y.pos
+                ),
             )),
         );
         // The fork's middle is at 1500 mm x reach: at full stroke it is under the pallet in the row.
@@ -741,7 +752,12 @@ impl Demo for Stacker {
             Some(signal_label(
                 "Y1/Y2 fork",
                 "%QX0.6/7",
-                &format!("{:.0} % out", reach * 100.0),
+                &format!(
+                    "{}/{} {:.0} % out",
+                    on_off(outputs.bool_at("%QX0.6")),
+                    on_off(outputs.bool_at("%QX0.7")),
+                    reach * 100.0
+                ),
             )),
         );
         if self.on_fork {

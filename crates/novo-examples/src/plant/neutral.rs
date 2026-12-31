@@ -662,7 +662,15 @@ impl Demo for Neutral {
             (0.0, -70.0, 500.0),
             (140.0, 140.0, 140.0),
             lit(open),
-            Some(signal_label("Y2 discharge valve", "%QX0.4", on_off(open))),
+            Some(signal_label(
+                "Y2 discharge valve",
+                "%QX0.4",
+                &format!(
+                    "{} ({:.0} % open)",
+                    on_off(outputs.bool_at("%QX0.4")),
+                    self.outlet.open * 100.0
+                ),
+            )),
         );
         b.nbx(
             ItemKind::Other,

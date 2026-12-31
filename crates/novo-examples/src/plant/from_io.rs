@@ -116,6 +116,7 @@ struct Entry {
     address: Option<String>,
     kind: ChannelType,
     drawn: Option<DrawnRest>,
+    spare: bool,
 }
 
 /// Builds a plant from the rows of the I/O list, every input normally open unless its name says `(NC)`.
@@ -136,10 +137,18 @@ pub fn from_io_list_with(
         .map(|r| Entry {
             station: r.station.clone(),
             card_tag: r.card_tag.clone(),
-            signal: r.signal.clone(),
+            // A wired channel without a name still gets one: the device on it, else its channel number.
+            signal: if r.signal.is_empty() && !r.spare {
+                r.connected
+                    .first()
+                    .map_or_else(|| format!("channel {}", r.channel), |(tag, _)| tag.clone())
+            } else {
+                r.signal.clone()
+            },
             address: r.address.clone(),
             kind: r.kind,
             drawn: drawn(r),
+            spare: r.spare,
         })
         .collect();
     build(&entries, user)
@@ -178,7 +187,7 @@ fn build(rows: &[Entry], user: &BTreeMap<String, bool>) -> Result<PlantFromIo, V
     let mut seen = BTreeSet::new();
     let mut used = 0;
     for r in rows {
-        if r.signal.is_empty() {
+        if r.spare {
             continue; // a spare channel
         }
         let gap = |reason: &str| Gap {
@@ -281,6 +290,7 @@ mod tests {
             address: address.map(str::to_owned),
             kind,
             drawn: None,
+            spare: signal.is_empty(),
         }
     }
 
@@ -435,5 +445,19 @@ mod tests {
             .expect("no digital channel with a signal");
         assert_eq!(gaps.len(), 1);
         assert!(gaps[0].reason.contains("analog"));
+    }
+
+    /// A wired channel whose device has no description is still a signal, named after the device; only a
+    /// spare channel is left out.
+    #[test]
+    fn a_wired_channel_without_a_name_is_not_a_spare() {
+        let wired = Entry {
+            signal: "-S1".into(),
+            ..row(DigitalInput, Some("%IX0.0"), "-S1")
+        };
+        let built = build(&[wired], &BTreeMap::new()).unwrap();
+        assert!(built.text.contains("s1"), "{}", built.text);
+        let spare = row(DigitalInput, Some("%IX0.1"), "");
+        assert!(build(&[spare], &BTreeMap::new()).is_err());
     }
 }

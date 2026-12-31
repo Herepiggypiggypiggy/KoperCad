@@ -457,7 +457,7 @@ impl Demo for Heating {
             (900.0, 80.0, 700.0),
             warm(self.flow_c),
             Some(format!(
-                "Radiator, flow {:.1} C, return {:.1} C, valve {:.0} %",
+                "Radiator, flow {:.1} C, return {:.1} C, heat {:.0} %",
                 self.flow_c,
                 self.return_c,
                 heat * 100.0

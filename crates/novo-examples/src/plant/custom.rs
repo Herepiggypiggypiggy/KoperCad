@@ -709,7 +709,7 @@ impl Demo for Custom {
                         Some(signal_label(
                             &format!("{} cylinder", c.name),
                             &c.extend,
-                            on_off(on),
+                            on_off(outputs.bool_at(&c.extend)),
                         )),
                     );
                     b.bx(

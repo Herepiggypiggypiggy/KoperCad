@@ -60,6 +60,8 @@ pub(in crate::app) struct PlantRun {
     /// The learner's program of Your own plant while another plant is picked, and the blocks the I/O list last
     /// generated (what is not in them was added by hand and survives a rebuild).
     own_text: Option<String>,
+    /// The program and the blocks the running plant was built from: Run plant resumes it only while both are unchanged.
+    built_from: (String, String),
     io_generated: String,
     /// The rows the plant was built from, what the drawing says about each input (by raw address) and what the user
     /// set in the list, so that a changed rest state rebuilds the plant.
@@ -93,6 +95,7 @@ impl Default for PlantRun {
             io_notes: Vec::new(),
             io_kept: Vec::new(),
             own_text: None,
+            built_from: Default::default(),
             io_generated: String::new(),
             io_rows: Vec::new(),
             io_hints: Default::default(),
@@ -294,6 +297,7 @@ impl PlantRun {
         match self.make_sim() {
             Ok(sim) => {
                 self.sim = Some(sim);
+                self.built_from = (self.text.clone(), self.blocks.clone());
                 self.running = true;
                 self.error = None;
                 self.fit = self.fit || self.sim.is_none();
@@ -481,11 +485,12 @@ impl NovoApp {
                         let tab = ui.selectable_label(p.kind == kind, kind.title());
                         let tab = match p.cards.iter().find(|c| c.kind == kind) {
                             Some(c) => tab.on_hover_text(format!(
-                                "{}\n{}: {} signals, {} faults to plant",
+                                "{}\n{}: {} signals, {} {} to plant",
                                 c.summary,
                                 c.difficulty.label(),
                                 c.signals.len(),
-                                c.faults.len()
+                                c.faults.len(),
+                                if c.faults.len() == 1 { "fault" } else { "faults" }
                             )),
                             None => tab,
                         };
@@ -576,7 +581,12 @@ impl NovoApp {
                     let card = p.cards.iter().find(|c| c.kind == p.kind);
                     // Your own plant has as many signals as its blocks make, not as many as the sample.
                     let counts = card.filter(|_| p.kind != DemoKind::Custom).map_or(String::new(), |c| {
-                        format!(" ({} signals, {} faults to plant)", c.signals.len(), c.faults.len())
+                        format!(
+                            " ({} signals, {} {} to plant)",
+                            c.signals.len(),
+                            c.faults.len(),
+                            if c.faults.len() == 1 { "fault" } else { "faults" }
+                        )
                     });
                     ui.weak(format!("{}: {summary}{counts}", difficulty.label()));
                 }
@@ -586,7 +596,7 @@ impl NovoApp {
                             p.running = false;
                         }
                     } else if widgets::primary_button(ui, "▶ Run plant").clicked() {
-                        if p.sim.is_some() && p.error.is_none() {
+                        if p.sim.is_some() && p.error.is_none() && p.built_from == (p.text.clone(), p.blocks.clone()) {
                             p.running = true;
                         } else {
                             p.start();
@@ -656,7 +666,7 @@ impl NovoApp {
                             } else {
                                 "These blocks come from the project's I/O list (buttons and lamps on the channels' own addresses): write the program below for them."
                             };
-                            ui.weak(format!("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Run plant or Restart plant to build it. {program_hint}"));
+                            ui.weak(format!("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Restart plant, or Run plant after a change, to build it. {program_hint}"));
                             egui::ScrollArea::vertical()
                                 .id_salt("plant_blocks")
                                 .max_height(110.0)

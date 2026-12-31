@@ -52,7 +52,7 @@ pub(in crate::app) fn drawn_rest(
             Some(false) => {
                 return Some(DrawnRest {
                     closed: false,
-                    latching: false,
+                    latching: stays_in,
                     why: format!("normally open contact {}", d.tag),
                 });
             }
@@ -89,9 +89,12 @@ pub(in crate::app) fn relay_rest(key: &str) -> (bool, &'static str) {
     }
 }
 
-/// An emergency stop stays in until it is reset: it is a switch, not a push button that springs back.
+/// An emergency stop, a selector, a key switch or a pull cord stays where it is put: it is a switch, not a push
+/// button that springs back.
 pub(in crate::app) fn stays_in(key: &str) -> bool {
-    key.rsplit('/')
-        .next()
-        .is_some_and(|l| l.starts_with("emergency_stop"))
+    key.rsplit('/').next().is_some_and(|l| {
+        ["emergency_stop", "selector", "keyswitch", "pullcord"]
+            .iter()
+            .any(|p| l.starts_with(p))
+    })
 }

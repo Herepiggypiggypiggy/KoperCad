@@ -500,7 +500,16 @@ impl Demo for Mixer {
                 (x, 0.0, 1_200.0),
                 (140.0, 140.0, 120.0),
                 lit(open > 0.5),
-                Some(signal_label(name, address, on_off(open > 0.5))),
+                Some(signal_label(
+                    name,
+                    address,
+                    // The output, and where the valve really is: it takes time to move.
+                    &format!(
+                        "{} ({:.0} % open)",
+                        on_off(outputs.bool_at(address)),
+                        open * 100.0
+                    ),
+                )),
             );
             if open > 0.5 {
                 let sid = if x < 0.0 { MX_STREAM_A } else { MX_STREAM_B };

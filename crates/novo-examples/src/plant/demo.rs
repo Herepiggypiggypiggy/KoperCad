@@ -1114,18 +1114,20 @@ mod hold_tests {
             }
             let ops: Vec<Operator> = kind.build().operators().to_vec();
             for op in ops.iter().filter(|o| o.momentary) {
+                // A button is pressed against its rest value: a normally closed one reads TRUE at rest.
+                let rest = |address: &str| kind.build().operator_defaults().bool_at(address);
                 let run = |hold: f64| {
                     let mut sim = CoSim::new(kind).unwrap();
                     sim.advance(1.0);
                     for other in ops.iter().filter(|o| o.momentary) {
-                        sim.set_operator(other.address, true);
+                        sim.set_operator(other.address, !rest(other.address));
                         sim.advance(0.2);
-                        sim.set_operator(other.address, false);
+                        sim.set_operator(other.address, rest(other.address));
                         sim.advance(3.0);
                     }
-                    sim.set_operator(op.address, true);
+                    sim.set_operator(op.address, !rest(op.address));
                     sim.advance(hold);
-                    sim.set_operator(op.address, false);
+                    sim.set_operator(op.address, rest(op.address));
                     sim.advance(240.0 - hold);
                     sim.demo.status()
                 };

@@ -40,6 +40,7 @@ VAR
     press   AT %QX0.5 : BOOL;
     label   AT %QX0.6 : BOOL;
     alarm   AT %QX0.7 : BOOL;
+    started : R_TRIG;
     run     : BOOL;
     s1      : INT;
     s2      : INT;
@@ -55,7 +56,8 @@ VAR
     w3      : TON;
 END_VAR
 
-run := (start OR run) AND stop_ok;
+started(CLK := start);
+run := (started.Q OR run) AND stop_ok;
 belt := run;
 
 (* Station 1: loader *)
@@ -468,7 +470,11 @@ impl Demo for PackLine {
                 Some(signal_label(
                     &format!("Y{} stopper {}", n + 1, n + 1),
                     &format!("%QX0.{}", 1 + n),
-                    if raised { "RAISED" } else { "down" },
+                    &format!(
+                        "{} ({})",
+                        on_off(outputs.bool_at(&format!("%QX0.{}", 1 + n))),
+                        if raised { "RAISED" } else { "down" }
+                    ),
                 )),
             );
             b.bx(
@@ -979,7 +985,7 @@ mod tests {
             .find(|i| i.id.raw == PK_STOP + 2)
             .unwrap();
         assert!(
-            stop.label.as_deref().unwrap().contains("RAISED"),
+            stop.label.as_deref().unwrap().contains("off (RAISED)"),
             "{:?}",
             stop.label
         );
@@ -991,7 +997,7 @@ mod tests {
             .iter()
             .find(|i| i.id.raw == PK_STOP + 2)
             .unwrap();
-        assert!(stop.label.as_deref().unwrap().contains("down"));
+        assert!(stop.label.as_deref().unwrap().contains("off (down)"));
     }
 
     #[test]
