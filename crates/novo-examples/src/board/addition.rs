@@ -172,9 +172,6 @@ pub fn plan_addition_drawn(
                 g.circuits.clear();
                 continue;
             };
-            if d.in_a + 1e-9 < plan.groups[gi].in_a {
-                undersized_groups.push((n, d.in_a, plan.groups[gi].in_a));
-            }
             let Some(listed) = members_of(&d.description, &names) else {
                 // The circuits behind it cannot be read: it may be full, so nothing joins it.
                 unreadable_groups.push(n);
@@ -191,6 +188,29 @@ pub fn plan_addition_drawn(
                 .filter(|(_, c)| listed.contains(&c.name))
                 .map(|(i, _)| i)
                 .collect();
+            // What the device must carry now: the busiest phase of the circuits really behind it
+            // (the drawn list), never more than the main fuse lets through.
+            let mut per_phase = [0.0_f64; 3];
+            for &i in &members {
+                let c = &plan.circuits[i];
+                if c.three_phase {
+                    per_phase.iter_mut().for_each(|p| *p += c.ib_a);
+                } else {
+                    per_phase[c.phase.clamp(1, 3) - 1] += c.ib_a;
+                }
+            }
+            let needed = per_phase
+                .iter()
+                .cloned()
+                .fold(0.0, f64::max)
+                .min(input.main_a);
+            let wanted = [25.0, 40.0, 63.0]
+                .into_iter()
+                .find(|&r| r >= needed)
+                .unwrap_or(63.0);
+            if d.in_a + 1e-9 < wanted {
+                undersized_groups.push((n, d.in_a, wanted));
+            }
             let g = &mut plan.groups[gi];
             g.in_a = d.in_a;
             g.sum_ib_a = members.iter().map(|&i| plan.circuits[i].ib_a).sum();

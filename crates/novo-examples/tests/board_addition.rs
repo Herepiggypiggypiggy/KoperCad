@@ -421,3 +421,30 @@ fn a_group_whose_circuits_cannot_be_read_from_its_description_gets_no_room() {
         );
     }
 }
+
+/// After earlier additions the warning names the group device that is really too small: the one
+/// whose own circuits need more than it is drawn with, not one the fresh plan deals differently
+/// (strict review of PR 4830). One phase, 25 A fuse: -F101 carries 15 A, -F102 26 A, both drawn as
+/// 25 A; after a light is added the fuse is raised to 40 A.
+#[test]
+fn the_warning_names_the_group_device_whose_own_circuits_need_more() {
+    let (mut input, _) = presets::apartment();
+    input.main_a = 25.0;
+    let rows = [
+        row("Light", "lighting", 460.0, 1, 10.0),
+        row("Sockets", "sockets", 3000.0, 3, 10.0),
+    ];
+    let mut doc = drawn(&rows, &input);
+    let mut kept = rows.to_vec();
+    let added = [row("Light 2", "lighting", 100.0, 1, 10.0)];
+    let add =
+        plan_addition_drawn(&kept, &input, &added, &[], 0, Some(&drawn_groups(&doc))).unwrap();
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    kept.extend(added);
+    input.main_a = 40.0;
+    let added = [row("Light 3", "lighting", 100.0, 1, 10.0)];
+    let add =
+        plan_addition_drawn(&kept, &input, &added, &[], 0, Some(&drawn_groups(&doc))).unwrap();
+    assert_eq!(add.undersized_groups, vec![(2, 25.0, 40.0)]);
+}
