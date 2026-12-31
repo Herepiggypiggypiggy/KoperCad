@@ -627,7 +627,8 @@ impl NovoApp {
             .iter()
             .flat_map(|p| &p.courses)
             .find(|c| c.path.as_deref() == Some(path_id))
-            .map(|c| c.code.clone());
+            .map(|c| c.code.clone())
+            .or_else(|| self.addon_of_course(path_id));
         let current = self
             .learn
             .catalog

@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "lessons": {
+  "pumping-float-control": {
+   "version": 2,
+   "done": [
+    "live-on",
+    "allow",
+    "water-1",
+    "estop-page",
+    "reset-estop",
+    "start",
+    "to-control",
+    "auto",
+    "to-floats",
+    "water-3",
+    "predict",
+    "drop-1",
+    "drop-2",
+    "again",
+    "done"
+   ],
+   "completed": "2026-12-20",
+   "unskipped": true
+  }
+ }
+}

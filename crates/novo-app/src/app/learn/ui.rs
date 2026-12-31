@@ -1073,7 +1073,10 @@ impl NovoApp {
             }
         };
         ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+            // A row that holds a name or a key is as high as a line of text, so the lines of a
+            // paragraph stand evenly (a row is otherwise as high as a button, with a gap above).
+            ui.spacing_mut().interact_size.y = 0.0;
             ui.horizontal_wrapped(|ui| {
                 for (span, tail) in &glue(spans) {
                     match span {
@@ -1115,9 +1118,11 @@ impl NovoApp {
                                 response.on_hover_text(tip);
                             }
                         }
+                        // The gap between paragraphs is a low row of its own: in a wrapped
+                        // row added space goes sideways.
                         Span::Break => {
                             ui.end_row();
-                            ui.add_space(4.0);
+                            ui.set_row_height(6.0);
                             ui.end_row();
                         }
                     }
@@ -2382,4 +2387,53 @@ fn key_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
     let enabled = ui.is_enabled();
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
     response
+}
+
+#[cfg(test)]
+mod line_tests {
+    use eframe::egui;
+
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn lines_with_names_and_keys_stand_evenly() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = Drive::new(&dir.path().join("untitled"));
+        let text = "Press `Shift+L` to switch it on. The card **Live potentials** docks at the \
+                    bottom of the window, and the emergency stop **-S0** is a latching switch \
+                    that stays pressed in until you release it.\n\n\
+                    A second paragraph stands a little further off, and its own lines, with \
+                    **-K14** in them, stand as evenly as those of the first one.";
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(600.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(input, |ui| {
+            ui.set_max_width(260.0);
+            d.app.markup(ui, text);
+        });
+        out.textures_delta.clear();
+        let mut tops: Vec<f32> = Vec::new();
+        for clipped in &out.shapes {
+            if let egui::Shape::Text(t) = &clipped.shape {
+                for row in &t.galley.rows {
+                    tops.push(t.pos.y + row.pos.y);
+                }
+            }
+        }
+        tops.sort_by(f32::total_cmp);
+        // Pieces of one line differ by a point or so: a key is set in another face.
+        tops.dedup_by(|a, b| *a - *b < 6.0);
+        let gaps: Vec<f32> = tops.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(gaps.len() >= 4, "{tops:?}");
+        let low = gaps.iter().copied().fold(f32::MAX, f32::min);
+        // One gap, between the paragraphs, is larger; every other is one line.
+        let apart: Vec<f32> = gaps.iter().copied().filter(|g| g - low > 2.0).collect();
+        assert_eq!(apart.len(), 1, "uneven lines or no paragraph gap: {gaps:?}");
+        assert!(apart[0] - low >= 4.0, "{gaps:?}");
+    }
 }

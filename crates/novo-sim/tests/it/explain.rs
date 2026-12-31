@@ -582,6 +582,34 @@ fn story_of(doc: &Document) -> Option<String> {
 }
 
 #[test]
+fn drives_sharing_a_tag_are_counted_above_two_motors() {
+    let doc = fed_coils(1);
+    let project = doc.project();
+    let none = BTreeSet::new();
+    let settled = settle(
+        project,
+        &project.netlist(),
+        &PoleState::all_open(),
+        &none,
+        &none,
+    );
+    let said = |n: u64| {
+        let states = novo_sim::DeviceStates {
+            unclear: (1..=n).map(SymbolId).collect(),
+            ..Default::default()
+        };
+        novo_sim::explain::story(project, &settled, &states, &|s| format!("sym{}", s.0))
+            .expect("a story")
+    };
+    assert_eq!(said(2).matches("two drives share a tag").count(), 2);
+    assert!(
+        said(3).contains("3 motors stand: drives share a tag"),
+        "{}",
+        said(3)
+    );
+}
+
+#[test]
 fn the_story_names_one_or_two_coils_and_counts_more() {
     // Walk F10-3: seven "pulled in" names filled the Live card with ten lines.
     let one = story_of(&fed_coils(1)).expect("a story");
