@@ -3609,31 +3609,31 @@ mm2 = 0.75
 [[wire]]
 page = "17"
 from = "c1_j0"
-to = "c1_n10:31"
+to = "c1_n10:13"
 mm2 = 0.75
 via = [[70.0, 32.0]]
 
 [[wire]]
 page = "17"
-from = "c1_n10:32"
-to = "c1_n11:11"
+from = "c1_n10:14"
+to = "c1_n11:13"
 mm2 = 0.75
 
 [[wire]]
 page = "17"
-from = "c1_n11:12"
-to = "c1_n12:11"
+from = "c1_n11:14"
+to = "c1_n12:13"
 mm2 = 0.75
 
 [[wire]]
 page = "17"
-from = "c1_n12:12"
-to = "c1_n19:11"
+from = "c1_n12:14"
+to = "c1_n19:13"
 mm2 = 0.75
 
 [[wire]]
 page = "17"
-from = "c1_n19:12"
+from = "c1_n19:14"
 to = "c1_j1"
 mm2 = 0.75
 
@@ -3742,31 +3742,31 @@ mm2 = 0.75
 [[wire]]
 page = "18"
 from = "c2_j0"
-to = "c2_n10:31"
+to = "c2_n10:13"
 mm2 = 0.75
 via = [[70.0, 32.0]]
 
 [[wire]]
 page = "18"
-from = "c2_n10:32"
-to = "c2_n11:11"
+from = "c2_n10:14"
+to = "c2_n11:13"
 mm2 = 0.75
 
 [[wire]]
 page = "18"
-from = "c2_n11:12"
-to = "c2_n12:11"
+from = "c2_n11:14"
+to = "c2_n12:13"
 mm2 = 0.75
 
 [[wire]]
 page = "18"
-from = "c2_n12:12"
-to = "c2_n19:11"
+from = "c2_n12:14"
+to = "c2_n19:13"
 mm2 = 0.75
 
 [[wire]]
 page = "18"
-from = "c2_n19:12"
+from = "c2_n19:14"
 to = "c2_j1"
 mm2 = 0.75
 

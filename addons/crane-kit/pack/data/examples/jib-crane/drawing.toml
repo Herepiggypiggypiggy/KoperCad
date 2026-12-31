@@ -1737,7 +1737,7 @@ at = [30.0, 32.0]
 kind = "symbol"
 page = "7"
 id = "n10"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB-Q11"
 at = [70.0, 40.0]
 
@@ -1745,7 +1745,7 @@ at = [70.0, 40.0]
 kind = "symbol"
 page = "7"
 id = "n11"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB-Q21"
 at = [70.0, 64.0]
 
@@ -1753,15 +1753,23 @@ at = [70.0, 64.0]
 kind = "symbol"
 page = "7"
 id = "n19"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB-Q12"
 at = [70.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "n13"
+symbol = "iec/contacts/no"
+tag = "=CRN+CAB-Q23"
+at = [70.0, 112.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j1"
-at = [70.0, 112.0]
+at = [70.0, 136.0]
 
 [[element]]
 kind = "symbol"
@@ -1769,7 +1777,7 @@ page = "7"
 id = "n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB-K8"
-at = [70.0, 120.0]
+at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
@@ -1777,13 +1785,13 @@ page = "7"
 id = "n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB-K9"
-at = [90.0, 120.0]
+at = [90.0, 144.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j2"
-at = [70.0, 144.0]
+at = [70.0, 168.0]
 
 [[element]]
 kind = "symbol"
@@ -1791,14 +1799,14 @@ page = "7"
 id = "n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB-K9"
-at = [70.0, 152.0]
+at = [70.0, 176.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "n23"
 potential = "0V48"
-at = [70.0, 184.0]
+at = [70.0, 208.0]
 down = true
 
 [[element]]

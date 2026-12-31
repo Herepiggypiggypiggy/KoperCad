@@ -1497,31 +1497,31 @@ mm2 = 0.75
 [[wire]]
 page = "8"
 from = "j0"
-to = "n10:31"
+to = "n10:13"
 mm2 = 0.75
 via = [[70.0, 32.0]]
 
 [[wire]]
 page = "8"
-from = "n10:32"
-to = "n11:11"
+from = "n10:14"
+to = "n11:13"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "n11:12"
-to = "n12:11"
+from = "n11:14"
+to = "n12:13"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "n12:12"
-to = "n19:11"
+from = "n12:14"
+to = "n19:13"
 mm2 = 0.75
 
 [[wire]]
 page = "8"
-from = "n19:12"
+from = "n19:14"
 to = "j1"
 mm2 = 0.75
 

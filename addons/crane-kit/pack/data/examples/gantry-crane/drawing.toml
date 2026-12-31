@@ -2571,7 +2571,7 @@ at = [30.0, 32.0]
 kind = "symbol"
 page = "10"
 id = "n10"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q11"
 at = [70.0, 40.0]
 
@@ -2579,7 +2579,7 @@ at = [70.0, 40.0]
 kind = "symbol"
 page = "10"
 id = "n11"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q21"
 at = [70.0, 64.0]
 
@@ -2587,7 +2587,7 @@ at = [70.0, 64.0]
 kind = "symbol"
 page = "10"
 id = "n12"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q22"
 at = [70.0, 88.0]
 
@@ -2595,7 +2595,7 @@ at = [70.0, 88.0]
 kind = "symbol"
 page = "10"
 id = "n13"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q23"
 at = [70.0, 112.0]
 
@@ -2603,7 +2603,7 @@ at = [70.0, 112.0]
 kind = "symbol"
 page = "10"
 id = "n14"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q41"
 at = [70.0, 136.0]
 
@@ -2611,7 +2611,7 @@ at = [70.0, 136.0]
 kind = "symbol"
 page = "10"
 id = "n19"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=GNT+CAB-Q12"
 at = [70.0, 160.0]
 

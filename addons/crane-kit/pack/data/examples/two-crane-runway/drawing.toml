@@ -4390,7 +4390,7 @@ at = [30.0, 32.0]
 kind = "symbol"
 page = "17"
 id = "c1_n10"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-Q11"
 at = [70.0, 40.0]
 
@@ -4398,7 +4398,7 @@ at = [70.0, 40.0]
 kind = "symbol"
 page = "17"
 id = "c1_n11"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-Q21"
 at = [70.0, 64.0]
 
@@ -4406,7 +4406,7 @@ at = [70.0, 64.0]
 kind = "symbol"
 page = "17"
 id = "c1_n12"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-Q22"
 at = [70.0, 88.0]
 
@@ -4414,7 +4414,7 @@ at = [70.0, 88.0]
 kind = "symbol"
 page = "17"
 id = "c1_n19"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-Q12"
 at = [70.0, 112.0]
 
@@ -4556,7 +4556,7 @@ at = [30.0, 32.0]
 kind = "symbol"
 page = "18"
 id = "c2_n10"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-Q11"
 at = [70.0, 40.0]
 
@@ -4564,7 +4564,7 @@ at = [70.0, 40.0]
 kind = "symbol"
 page = "18"
 id = "c2_n11"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-Q21"
 at = [70.0, 64.0]
 
@@ -4572,7 +4572,7 @@ at = [70.0, 64.0]
 kind = "symbol"
 page = "18"
 id = "c2_n12"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-Q22"
 at = [70.0, 88.0]
 
@@ -4580,7 +4580,7 @@ at = [70.0, 88.0]
 kind = "symbol"
 page = "18"
 id = "c2_n19"
-symbol = "iec/contacts/nc"
+symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-Q12"
 at = [70.0, 112.0]
 
