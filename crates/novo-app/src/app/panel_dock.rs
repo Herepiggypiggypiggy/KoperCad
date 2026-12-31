@@ -866,6 +866,19 @@ pub(super) fn open_exclusive(ctx: &egui::Context, name: &str) {
     set_folded(ctx, name, false);
 }
 
+/// Unfolds a pane as a click on its header would, leaving the others as they are.
+pub(super) fn unfold_as_by_hand(ctx: &egui::Context, name: &str) {
+    ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+    set_folded(ctx, name, false);
+}
+
+/// [`open_exclusive`] for something the person did that asks for the pane (a meter lead put on a
+/// pin): as if its header had been clicked, so that a whole lesson card leaves it the room.
+pub(super) fn open_as_by_hand(ctx: &egui::Context, name: &str) {
+    ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+    open_exclusive(ctx, name);
+}
+
 /// A pane that asked for the whole height of its slot (a long form with a
 /// chat) gets it the first time it docks; a height the person gave it stays.
 pub(super) fn open_tall(ctx: &egui::Context, name: &str) {

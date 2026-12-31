@@ -211,13 +211,9 @@ pub(in crate::app) fn show(
                                         .color(crate::theme::ui_palette().warning),
                                 );
                             }
-                            crate::app::heat::cooling::show(
-                                ui,
-                                &sol,
-                                &mut state.cooling,
-                                stale,
-                                running,
-                            );
+                            // The proposal with its Add button comes first: opening the Cooling
+                            // selection below it (a long section) must not push the button away
+                            // (heat 1814 and 2536 at 1366x768).
                             proposal_rect = ui
                                 .scope(|ui| {
                                     crate::app::view3d::vents::proposal(
@@ -229,6 +225,13 @@ pub(in crate::app) fn show(
                                 })
                                 .response
                                 .rect;
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
                         } else if let Some(saved) = state.saved.clone() {
                             let out_of_date = state
                                 .live
