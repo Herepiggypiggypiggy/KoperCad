@@ -15,7 +15,7 @@ pub(in crate::app) fn draw(
     rect: egui::Rect,
     view: &Viewport,
     openings: &[Opening],
-    (surface, devices): (&str, &[novo_layout::Rect]),
+    (surface, devices, ducts): (&str, &[novo_layout::Rect], &[novo_layout::Rect]),
     palette: &novo_theme::Palette,
     pointer: Option<egui::Pos2>,
 ) -> Option<String> {
@@ -25,12 +25,14 @@ pub(in crate::app) fn draw(
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
     };
     let colour = crate::theme::ui_palette().info;
+    // The name of an opening must not print over a device or a duct.
+    let obstacles: Vec<egui::Rect> = devices
+        .iter()
+        .chain(ducts)
+        .map(|r| egui::Rect::from_two_pos(to_screen(r.x, r.y), to_screen(r.right(), r.y + r.h)))
+        .collect();
     let ring = egui::Stroke::new(1.0, colour.gamma_multiply(0.45));
     let edge = egui::Stroke::new(1.5, colour);
-    let faces: Vec<egui::Rect> = devices
-        .iter()
-        .map(|d| egui::Rect::from_two_pos(to_screen(d.x, d.y), to_screen(d.x + d.w, d.y + d.h)))
-        .collect();
     let mut shape_at = |shape: OpeningShape, x: f64, y: f64, keep: f64, name: &str| {
         let (hx, hy) = match shape {
             OpeningShape::Round { dia } => (dia / 2.0, dia / 2.0),
@@ -63,13 +65,15 @@ pub(in crate::app) fn draw(
             ));
         }
         if keep_area.width() > 28.0 {
-            let text = painter.layout_no_wrap(
-                name.to_string(),
+            let galley = painter.layout_no_wrap(
+                name.to_owned(),
                 egui::FontId::proportional(10.0),
                 palette.text_tertiary,
             );
-            let spot = name_spot(keep_area, text.size(), &faces);
-            painter.galley(spot.min, text, palette.text_tertiary);
+            // With no clear place the hover text still names the opening.
+            if let Some(at) = label_spot(keep_area, galley.size(), &obstacles) {
+                painter.galley(at, galley, palette.text_tertiary);
+            }
         }
     };
     for o in openings {
@@ -88,18 +92,21 @@ pub(in crate::app) fn draw(
     hovered
 }
 
-/// Where an opening's name goes: above its ring, or below it when a device
-/// stands where the name would be (door buttons right above the passage).
-fn name_spot(ring: egui::Rect, size: egui::Vec2, devices: &[egui::Rect]) -> egui::Rect {
-    let x = ring.center().x - size.x / 2.0;
-    let above = egui::Rect::from_min_size(egui::pos2(x, ring.min.y - 2.0 - size.y), size);
-    let below = egui::Rect::from_min_size(egui::pos2(x, ring.max.y + 2.0), size);
-    let free = |r: egui::Rect| !devices.iter().any(|d| d.intersects(r));
-    if !free(above) && free(below) {
-        below
-    } else {
-        above
-    }
+/// Where the name of an opening goes (its top left): above the ring, else below, right or
+/// left of it, on the first of those that covers none of `obstacles`.
+fn label_spot(ring: egui::Rect, size: egui::Vec2, obstacles: &[egui::Rect]) -> Option<egui::Pos2> {
+    let (c, gap) = (ring.center(), 2.0);
+    [
+        egui::pos2(c.x - size.x / 2.0, ring.min.y - gap - size.y),
+        egui::pos2(c.x - size.x / 2.0, ring.max.y + gap),
+        egui::pos2(ring.max.x + gap, c.y - size.y / 2.0),
+        egui::pos2(ring.min.x - gap - size.x, c.y - size.y / 2.0),
+    ]
+    .into_iter()
+    .find(|&at| {
+        let label = egui::Rect::from_min_size(at, size);
+        !obstacles.iter().any(|o| o.intersects(label))
+    })
 }
 
 /// Where the loom of a pass-through lands is behind the face of this surface:
@@ -123,12 +130,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_name_moves_below_the_ring_when_a_device_stands_above_it() {
-        let ring = egui::Rect::from_min_size(egui::pos2(100.0, 100.0), egui::vec2(60.0, 60.0));
-        let size = egui::vec2(70.0, 12.0);
+    fn an_opening_name_steps_clear_of_a_duct() {
+        let ring = egui::Rect::from_min_max(egui::pos2(100.0, 100.0), egui::pos2(150.0, 150.0));
+        let size = egui::vec2(60.0, 12.0);
+        let duct = egui::Rect::from_min_max(egui::pos2(0.0, 60.0), egui::pos2(400.0, 99.0));
+        assert_eq!(label_spot(ring, size, &[]), Some(egui::pos2(95.0, 86.0)));
+        assert_eq!(
+            label_spot(ring, size, &[duct]),
+            Some(egui::pos2(95.0, 152.0))
+        );
+        let all = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(400.0, 400.0));
+        assert_eq!(label_spot(ring, size, &[all]), None);
         let button = egui::Rect::from_min_size(egui::pos2(90.0, 60.0), egui::vec2(40.0, 39.0));
-        assert!(name_spot(ring, size, &[]).max.y < ring.min.y);
-        assert!(name_spot(ring, size, &[button]).min.y > ring.max.y);
+        assert_eq!(
+            label_spot(ring, size, &[button]),
+            Some(egui::pos2(95.0, 152.0))
+        );
     }
 
     #[test]

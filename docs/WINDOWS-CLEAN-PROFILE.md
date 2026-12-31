@@ -59,8 +59,12 @@ rights. If one asks for it, stop and say so. Download `KoperCAD-<version>-setup.
 2. A question "Also remove KoperCAD data from this PC?" appears. The default button is **No**.
    Answer No first: `%LOCALAPPDATA%\KoperCAD` and `%APPDATA%\KoperCAD` stay, the program folder
    and shortcuts are gone, `test.kopercad` in Documents is untouched.
-3. Reinstall: your settings are back. Uninstall again and answer **Yes**: both data folders are
-   gone, `test.kopercad` is still there.
+3. Before uninstalling again, put a file of your own (say `mine.txt`) and a copy of
+   `test.kopercad` into `%LOCALAPPDATA%\KoperCAD`, `%APPDATA%\KoperCAD` and, if you can spare the
+   test, `%LOCALAPPDATA%\NovoElectric`. Reinstall: your settings are back. Uninstall again and
+   answer **Yes**: settings, caches, logs and add-ons are gone; the parts library, `trusted-keys.toml`,
+   `suppliers.json`, every file you put there, any
+   recovery copy, any unsaved project and `test.kopercad` in Documents are still there.
 4. Check that the `.kopercad` and `.novo` associations are gone (double-click the file: Windows
    asks which app to use).
 
@@ -75,4 +79,4 @@ rights. If one asks for it, stop and say so. Download `KoperCAD-<version>-setup.
 
 Per section: OK, or the step number and what happened (screenshot of any dialog). Also give the
 Windows version, display scale and GPU. Anything in B.1 (an admin prompt), E.2 (the default not
-being No, or a project file removed) or C.6 (lost work) is a blocker for the release.
+being No, or a project file or a file of yours removed) or C.6 (lost work) is a blocker for the release.
