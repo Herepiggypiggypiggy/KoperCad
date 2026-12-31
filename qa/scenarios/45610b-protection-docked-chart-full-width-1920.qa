@@ -2,7 +2,7 @@
 @area Check
 @env KOPERCAD_MENU_NAMES=1
 @sizes 1920x1080
-# Docked in the side column the 230 px device list left the chart a strip about 100 px wide; now the list goes above it.
+# Docked in the side column the 230 px device list left the chart a strip about 100 px wide; now the chart comes first and the list goes under it.
 open_starter_example
 wait 20
 key ctrl+k

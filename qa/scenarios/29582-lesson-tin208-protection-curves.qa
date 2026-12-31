@@ -74,7 +74,7 @@ wait 8
 scroll 1100 640 -400
 wait 6
 expect "Wire 19"
-# Q2 also shows OK in the device list, so the old expect_not "OK" cannot hold now that the list is in view; the verdict is read in the picture.
+expect_scene "protection verdict Check"
 shot 07-thin-typed
 click_text "Next"
 wait 8
@@ -93,6 +93,7 @@ wait 8
 scroll 1100 640 -400
 wait 6
 expect "Fails"
+expect_scene "protection verdict Fails"
 move_text "Fails" #2
 shot 08-thinner-typed
 click_text "Next"
@@ -111,8 +112,8 @@ click_text "Protection"
 wait 8
 scroll 1100 640 -400
 wait 6
-expect "OK"
-expect_not "Fails"
+expect_scene "protection verdict OK"
+expect_scene_not "protection verdict Fails"
 shot 09-back-typed
 click_text "Next"
 wait 8

@@ -476,6 +476,29 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
     // Beside the chart the list takes 230 px. In a docked pane that leaves the
     // chart a strip about 100 px wide, so there the list goes under it.
     let narrow = ui.available_width() < 560.0;
+    // For the QA scene dump: the worst verdict among the devices that are drawn.
+    let worst = data.map(|d| {
+        study
+            .devices
+            .iter()
+            .enumerate()
+            .filter(|(_, dev)| state.shown.contains(&dev.id))
+            .filter_map(|(i, _)| d.status_of(i))
+            .max_by_key(|s| match s {
+                plot::Status::Pass => 0,
+                plot::Status::Warning => 1,
+                plot::Status::Fail => 2,
+            })
+    });
+    if let Some(w) = worst {
+        let word = w.map_or("none", status_word);
+        ui.data_mut(|d| {
+            d.insert_temp(
+                egui::Id::new("protection_verdict"),
+                format!("protection verdict {word}"),
+            );
+        });
+    }
     let list = |ui: &mut egui::Ui, state: &mut ProtectionState, list_height: f32| {
         novo_theme::widgets::section_label(ui, "DEVICES");
         let shown_list = egui::ScrollArea::vertical()
@@ -849,7 +872,8 @@ fn plot(
         }
     }
     // Cable damage: dashed, in the colour of the device that protects it.
-    for (n, (cable, color)) in overlay.cables.iter().enumerate() {
+    // Last first: the first device's line lies on top where two cables are the same.
+    for (n, (cable, color)) in overlay.cables.iter().enumerate().rev() {
         let (from, to) = cable.range_a();
         let (from, to) = (from.max(lo_a), to.min(hi_a));
         if to <= from {
