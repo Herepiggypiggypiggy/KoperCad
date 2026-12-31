@@ -1,0 +1,11 @@
+@title Heater placed before its symbol had a PE pin: the Issues list says so
+@area Macros
+@sizes 1366x768 1920x1080
+# A saved project with two three-phase heaters, one with three pins and one with the PE pin.
+fresh
+open qa/fixtures/old-heater-no-pe.novo
+wait 25
+click_text Problems
+wait 20
+shot issues-heater-without-pe-pin
+check_layout
