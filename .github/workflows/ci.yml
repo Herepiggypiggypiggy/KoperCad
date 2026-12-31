@@ -126,8 +126,11 @@ jobs:
           PKGS: ${{ steps.own.outputs.pkgs }}
           FILTER: ${{ steps.own.outputs.filter }}
           WANTED: ${{ steps.own.outputs.wanted }}
+          FEATURES: ${{ steps.own.outputs.features }}
+          NOTRUN: ${{ steps.own.outputs.notrun }}
         run: |
-          cargo nextest run --no-tests=pass $PKGS --no-fail-fast --color never -E "$FILTER" 2>&1 | tee "$RUNNER_TEMP/own-tests.log"
+          [ -z "$NOTRUN" ] || echo "::warning::changed but not run here (ignored, another system or the Python bindings): $NOTRUN"
+          cargo nextest run --no-tests=pass $PKGS $FEATURES --no-fail-fast --color never -E "$FILTER" 2>&1 | tee "$RUNNER_TEMP/own-tests.log"
           python3 -I scripts/ci/own-tests.py --check "$RUNNER_TEMP/own-tests.log" "$WANTED"
       - name: lesson lint
         if: ${{ !cancelled() && steps.own.outputs.lessons == 'true' }}

@@ -28,6 +28,8 @@ anything the script does not know) checks the whole workspace. Try it on a file 
 
 - A pull request that breaks an existing test, a doc test, Windows or the installer is found by the nightly run (the
   installer only by a release tag or "Run workflow" on `package-windows.yml`). The nightly issue names the suspects.
+- A changed test that is ignored, compiled only for Windows or macOS, or behind the `python` feature is not run; the job
+  names it in a warning. Windows-only tests run in the nightly Windows job.
 - Tests made by a macro (`fn $name()`) and tests outside `crates/` (the add-on engine) run only at night.
 - A change to a test helper, fixture or golden file that no `#[test]` function body touches runs no test.
 - QA scenarios do not run on GitHub per pull request; the author's evidence folder covers the new and changed ones.
