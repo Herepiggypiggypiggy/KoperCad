@@ -927,6 +927,7 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
+            supply_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
             match win.sel {
                 Sel::Instance(id) => instance_panel(ui, win, id),
@@ -974,6 +975,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.separator();
             findings_panel(ui, win);
         });
+}
+
+/// The fault current of the site's supply, which breakers and building boards are judged by.
+fn supply_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    let now = win.site.supply.short_circuit_ka;
+    let mut ka = now.value;
+    ui.label(egui::RichText::new(board_feed::SUPPLY_FIELD).strong());
+    ui.horizontal(|ui| {
+        let drag = egui::DragValue::new(&mut ka)
+            .range(0.5..=100.0)
+            .speed(0.1)
+            .suffix(" kA");
+        if ui.add(drag).changed() {
+            win.site.supply.short_circuit_ka = novo_site::model::Quantity::entered(ka);
+            win.changed();
+        }
+        ui.small_button("?").on_hover_text(
+            "The largest short-circuit current the supply can deliver at the main switchboard. \
+             Ask the grid operator for it, or work it out from the supply transformer's rating \
+             and impedance voltage.",
+        );
+    });
+    if now.basis.is_assumed() {
+        ui.colored_label(
+            p.text_tertiary,
+            "Assumed: a typical value, not your site's. Enter the real one.",
+        );
+    }
+    ui.add_space(8.0);
 }
 
 /// The walkthrough of a shipped example: offered when the site is one, read step by step.
@@ -1418,5 +1449,100 @@ mod touch_tests {
             ],
         );
         assert!(matches!(win.sel, Sel::Instance(picked) if picked == id));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui::Event;
+
+    /// One frame of the panel. The centre of the field's number, when it is on screen.
+    fn frame(ctx: &egui::Context, win: &mut SiteBuilder, events: Vec<Event>) -> Option<Pos2> {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| supply_panel(ui, win));
+        });
+        out.textures_delta.clear();
+        out.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text().ends_with(" kA") => {
+                Some(t.pos + t.galley.size() / 2.0)
+            }
+            _ => None,
+        })
+    }
+
+    /// Presses on the field and drags to each point in turn; the value after each.
+    fn drag(points: &[f32]) -> Vec<novo_site::model::Quantity> {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        frame(&ctx, &mut win, Vec::new());
+        let at = frame(&ctx, &mut win, Vec::new()).expect("the field is drawn");
+        let to = |x: f32| Event::PointerMoved(at + Vec2::new(x, 0.0));
+        let press = Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&ctx, &mut win, vec![to(0.0), press]);
+        points
+            .iter()
+            .map(|x| {
+                frame(&ctx, &mut win, vec![to(*x)]);
+                win.site.supply.short_circuit_ka
+            })
+            .collect()
+    }
+
+    #[test]
+    fn dragging_the_supply_field_moves_it_a_tenth_of_a_ka_per_point() {
+        let got = drag(&[20.0, 120.0]);
+        assert!(!got[1].basis.is_assumed(), "a dragged value is the user's");
+        let moved = got[1].value - got[0].value;
+        assert!((moved - 10.0).abs() < 0.5, "{got:?}");
+    }
+
+    #[test]
+    fn the_supply_field_runs_from_half_a_ka_to_a_hundred() {
+        assert_eq!(drag(&[20.0, -3000.0])[1].value, 0.5);
+        assert_eq!(drag(&[20.0, 3000.0])[1].value, 100.0);
+    }
+
+    #[test]
+    fn the_supply_field_leaves_a_small_gap_below_it() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let mut gap = 0.0;
+        for _ in 0..2 {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+                ..Default::default()
+            };
+            let mut below = 0.0;
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    supply_panel(ui, &mut win);
+                    below = ui.label("next").rect.top();
+                });
+            });
+            out.textures_delta.clear();
+            let note = out.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().starts_with("Assumed") => {
+                    Some(t.pos.y + t.galley.size().y)
+                }
+                _ => None,
+            });
+            gap = below - note.expect("the note is drawn");
+        }
+        let spacing = ctx.global_style().spacing.item_spacing.y;
+        assert!(
+            (gap - spacing - 8.0).abs() < 4.0,
+            "{gap}, spacing {spacing}"
+        );
     }
 }
