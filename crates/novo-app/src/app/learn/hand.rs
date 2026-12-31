@@ -120,7 +120,9 @@ impl Hand {
                 here,
                 frames: 0,
                 stage: Stage::Aim,
-                settle: 0,
+                // The press on the card took the cursor out of the box it was in: the
+                // card gives it back before the first operation.
+                settle: SETTLE,
                 opened: Vec::new(),
                 again: false,
             })
@@ -217,10 +219,6 @@ impl NovoApp {
 
     /// The pointer's and keyboard's part of "Do it for me", added to the frame's input.
     pub(in crate::app) fn hand_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        // What was left down when the hand was taken away is let go.
-        if let Some(event) = self.learn.hand_release.take() {
-            raw.events.push(event);
-        }
         let Some(mut hand) = self.learn.hand.take() else {
             return;
         };
@@ -230,6 +228,9 @@ impl NovoApp {
                 Stage::Held(k, modifiers, _) => raw.events.push(key(k, false, modifiers)),
                 _ => {}
             }
+            // egui keeps modifiers between frames: a shift or ctrl held would stick.
+            raw.events
+                .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
             return;
         }
         ctx.request_repaint();
@@ -238,13 +239,46 @@ impl NovoApp {
             self.learn.hand = Some(hand);
             return;
         }
-        let Some(op) = hand.ops.front().filter(|op| self.hand_types(op)).cloned() else {
+        // Whether the hand or the card does an operation is decided once, before its first
+        // input: a key that is down is let go by the hand, whatever it opened.
+        let begun = !matches!(hand.stage, Stage::Aim);
+        let Some(op) = hand
+            .ops
+            .front()
+            .filter(|op| begun || self.hand_types(op))
+            .cloned()
+        else {
             self.learn.hand = Some(hand);
             return;
         };
         match hand.stage.clone() {
             Stage::Aim => match &op {
                 SolveOp::TypeText(t) => {
+                    // With the cursor in no box the text would be lost, and the step
+                    // after it would be done without it.
+                    if !ctx.egui_wants_keyboard_input() {
+                        hand.frames += 1;
+                        if hand.frames <= PATIENCE {
+                            self.learn.hand = Some(hand);
+                        }
+                        return;
+                    }
+                    // What the box holds is replaced. The Note of a failed check is not:
+                    // the reason follows the ends written there.
+                    let reason = self
+                        .wb
+                        .modes
+                        .commissioning
+                        .as_ref()
+                        .is_some_and(|m| m.reason_waits());
+                    if !reason && !t.type_text.is_empty() {
+                        let all = egui::Modifiers::COMMAND;
+                        raw.events.push(egui::Event::ModifiersChanged(all));
+                        raw.events.push(key(egui::Key::A, true, all));
+                        raw.events.push(key(egui::Key::A, false, all));
+                        raw.events
+                            .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+                    }
                     raw.events.push(egui::Event::Text(t.type_text.clone()));
                     hand.finish_op();
                 }
@@ -349,7 +383,7 @@ impl NovoApp {
                     self.learn.pressed_do_it = Some(std::time::Instant::now());
                     return;
                 }
-                Some(op) if !self.hand_types(op) => {
+                Some(op) if matches!(hand.stage, Stage::Aim) && !self.hand_types(op) => {
                     let op = op.clone();
                     let skip = matches!(&op, SolveOp::Key(k) if k.key == "Escape");
                     if !skip && !matches!(self.solve_op(ctx, &op), Some(Ok(()))) {

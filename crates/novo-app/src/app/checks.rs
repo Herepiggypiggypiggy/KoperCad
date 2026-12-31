@@ -596,7 +596,10 @@ impl NovoApp {
                         None => row,
                     };
                     self.problem_flash(ui, *i, &row);
-                    self.learn_row("issues.list", &p.message, row.rect);
+                    // A row below the fold is not clicked outside its list.
+                    if ui.clip_rect().contains(row.rect.center()) {
+                        self.learn_row("issues.list", &p.message, row.rect);
+                    }
                     if row.clicked() {
                         go = Some(*i);
                         self.learn_signal("finding_opened");
@@ -700,7 +703,9 @@ impl NovoApp {
                             .inner
                         })
                         .inner;
-                    self.learn_row("issues.list", &text, row.rect);
+                    if ui.clip_rect().contains(row.rect.center()) {
+                        self.learn_row("issues.list", &text, row.rect);
+                    }
                     if row.clicked() {
                         locate = Some(f.clone());
                     }

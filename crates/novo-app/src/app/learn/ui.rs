@@ -356,7 +356,11 @@ impl NovoApp {
             parked_left.then_some(card_rect.max.x + crate::app::panel::MARGIN),
         );
         match action {
-            Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
+            Some(CardAction::Move(Move::Skip)) => {
+                // As for Next below, so that what the hand types reaches the box.
+                self.learn.refocus = self.learn.typing_in;
+                self.learn_skip(ctx);
+            }
             Some(CardAction::Move(how)) => {
                 // The press on the card took the cursor out of the box it was in
                 // (a form the last step opened): give it back.
@@ -1476,14 +1480,15 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
             ui.label(&card.words.stuck);
         }
         ui.horizontal(|ui| {
-            if ui
-                .button(if card.skip_does_it {
-                    format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                } else {
-                    format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                })
-                .clicked()
-            {
+            let button = ui.button(if card.skip_does_it {
+                format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+            } else {
+                format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+            });
+            #[cfg(test)]
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(egui::Id::new("test_do_it"), button.rect));
+            if button.clicked() {
                 *action = Some(CardAction::Move(Move::Skip));
             }
         });

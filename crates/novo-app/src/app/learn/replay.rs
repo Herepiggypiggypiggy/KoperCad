@@ -507,10 +507,7 @@ impl Drive {
                 && run.step().is_some_and(|s| s.id == step.id)
                 && run.phase() != Phase::Ticked
             {
-                let ctx = self.ctx.clone();
-                self.app.learn_skip(&ctx);
-                self.frame();
-                self.frame();
+                self.press_do_it();
                 // The pointer's steps take a while.
                 for _ in 0..600 {
                     if !self.app.learn_hand_busy() {
@@ -664,6 +661,32 @@ impl Drive {
     }
 
     /// A pointer click at `at`, with the right button when `secondary`.
+    /// Presses the card's "Do it for me" as a person does, so that the press takes the
+    /// focus and closes what a person's press closes.
+    pub(in crate::app) fn press_do_it(&mut self) {
+        // The card ignores a press aimed at the step before.
+        let id = egui::Id::new("test_do_it");
+        self.ctx.data_mut(|d| d.remove::<egui::Rect>(id));
+        let step = |d: &Self| d.app.learn.run.as_ref().and_then(|r| r.step()).map(|s| s.id.clone());
+        let before = step(self);
+        self.frame();
+        // A step that ticked by itself in that frame has no button left to press.
+        if step(self) != before {
+            return;
+        }
+        self.app.learn.card_step_at = std::time::Instant::now() - std::time::Duration::from_secs(5);
+        match self.ctx.data(|d| d.get_temp::<egui::Rect>(id)).filter(|_| std::env::var("DIFM_DIRECT").is_err()) {
+            Some(rect) => self.pointer_click(rect.center(), false),
+            // A step whose card draws no button (a prediction still open).
+            None => {
+                let ctx = self.ctx.clone();
+                self.app.learn_skip(&ctx);
+                self.frame();
+                self.frame();
+            }
+        }
+    }
+
     pub(in crate::app) fn pointer_click(&mut self, at: egui::Pos2, secondary: bool) {
         let button = |pressed| egui::Event::PointerButton {
             pos: at,
