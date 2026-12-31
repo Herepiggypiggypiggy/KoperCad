@@ -21,3 +21,6 @@ wait 12
 shot 03-two-parts
 expect "Order number"
 check_layout
+click_text "Only the differences"
+wait 16
+shot 04-differences

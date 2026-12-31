@@ -30,3 +30,6 @@ shot 02-list
 expect "Where parts are used"
 expect "Used 2×"
 check_layout
+click_text "Only parts that are being phased out or no longer made"
+wait 16
+shot 03-only-ending

@@ -27,6 +27,11 @@ wait 30
 text cost
 wait 10
 shot 03-export-centre
+key ctrl+a
+wait 4
+text spare
+wait 10
+shot 03b-export-spares
 key Escape
 wait 6
 key ctrl+k
