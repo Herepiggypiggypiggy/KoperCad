@@ -3,7 +3,7 @@
 
 use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolId, SymbolRole};
 
-use super::{repeats_pin_tag, symbol_text};
+use super::{ModelStyle, PageScene, PlaceholderArt, repeats_pin_tag, symbol_text};
 
 fn pins(
     tx: &mut novo_core::Tx<'_>,
@@ -315,4 +315,160 @@ fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
         wrap_lines("Siemens/3SU1100", 2).as_deref(),
         Some("Siemens/\n3SU1100")
     );
+}
+
+#[test]
+fn a_description_is_written_once_when_the_device_asks_for_it() {
+    use novo_core::Value;
+    let mut doc = Document::default();
+    let (device, syms) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("05")?;
+            let dev = tx.add_device(
+                DeviceTag::parse("-M1")?,
+                "Circulation pump of the heating circuit",
+            )?;
+            Ok((dev, pins(tx, page, dev, "iec/connectivity/device_pin", 2)))
+        })
+        .unwrap()
+        .0;
+    let lines = |p: &novo_core::Project| {
+        syms.iter()
+            .map(|s| super::description_lines(p, p.symbol(*s).unwrap(), None))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(lines(doc.project()), vec![Vec::<String>::new(); 2]);
+    assert!(super::drawing_texts(doc.project()).is_empty());
+    doc.transact("on", |tx| {
+        tx.set_property(device, super::SHOW_DESCRIPTION_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    let words = ["Circulation pump of the", "heating circuit"].map(str::to_owned);
+    assert_eq!(lines(doc.project()), vec![words.to_vec(), Vec::new()]);
+    assert_eq!(
+        super::drawing_texts(doc.project()),
+        ["Circulation pump of the heating circuit"],
+        "it can be translated"
+    );
+}
+
+#[test]
+fn a_text_for_the_screen_only_is_not_on_paper() {
+    use novo_core::{TextContent, TextPlacement, Value};
+    let mut doc = Document::default();
+    let ((page, note, printed), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let words = |text: &str| TextContent::Literal { text: text.into() };
+            let at = |y| TextPlacement {
+                offset: Point::new(40.0, y),
+                ..TextPlacement::default()
+            };
+            let note = tx.add_text(page, words("Ask the customer"), at(40.0), None)?;
+            tx.update::<novo_core::Text>(note, |t| {
+                let key = novo_symbols::page_shape::SCREEN_ONLY_KEY;
+                t.properties.insert(key.into(), Value::Bool(true));
+            })?;
+            Ok((
+                page,
+                note,
+                tx.add_text(page, words("Main supply"), at(60.0), None)?,
+            ))
+        })
+        .unwrap();
+    let shown = |paper: bool| {
+        let mut scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let style = ModelStyle {
+            paper,
+            ..ModelStyle::default()
+        };
+        scene.set_style(style, doc.project(), &PlaceholderArt);
+        [note, printed].map(|id| scene.scene().get(super::item_id(id)).is_some())
+    };
+    assert_eq!(shown(false), [true, true]);
+    assert_eq!(shown(true), [false, true]);
+}
+
+#[test]
+fn a_qr_code_is_drawn_square_and_an_empty_one_is_not_on_paper() {
+    use novo_core::{TextContent, TextPlacement, Value};
+    use novo_symbols::page_shape::{PageShape, SHAPE_KEY, ShapeKind};
+    let mut doc = Document::default();
+    let ((page, codes), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut codes = Vec::new();
+            for (words, x) in [("https://example.org/a1", 100.0), ("", 200.0)] {
+                let at = TextPlacement {
+                    offset: Point::new(x, 100.0),
+                    ..TextPlacement::default()
+                };
+                let id =
+                    tx.add_text(page, TextContent::Literal { text: words.into() }, at, None)?;
+                tx.update::<novo_core::Text>(id, |t| {
+                    // Drawn up and to the left.
+                    let shape = PageShape::new(ShapeKind::Qr, [-30.0, -30.0]);
+                    t.properties
+                        .insert(SHAPE_KEY.into(), Value::Text(shape.to_text()));
+                })?;
+                codes.push(id);
+            }
+            Ok((page, codes))
+        })
+        .unwrap();
+    let mut scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let key = |n: usize| super::item_id(codes[n]);
+    let full = scene.scene().get(key(0)).unwrap();
+    assert!(full.primitives.len() > 100 && full.labels.is_empty());
+    let area = full.primitives[0].shape.bounds();
+    assert_eq!((area.min.x, area.max.y), (70.0, 100.0));
+    assert!(full.primitives[1..].iter().all(|p| {
+        let b = p.shape.bounds();
+        b.min.x > 73.0 && b.max.x < 97.0
+    }));
+    assert_eq!(scene.scene().get(key(1)).unwrap().labels.len(), 1);
+    let style = ModelStyle {
+        paper: true,
+        ..ModelStyle::default()
+    };
+    scene.set_style(style, doc.project(), &PlaceholderArt);
+    let empty = scene.scene().get(key(1)).map_or(0, |i| i.primitives.len());
+    assert_eq!(empty, 0);
+}
+
+#[test]
+fn a_dimension_shows_its_distance_and_stays_upright_when_turned() {
+    use novo_core::{Rotation, TextContent, TextPlacement, Value};
+    use novo_symbols::page_shape::{PageShape, SHAPE_KEY, ShapeKind};
+    let mut doc = Document::default();
+    let ((page, ids), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (words, rotation) in [("", Rotation::R0), ("rail", Rotation::R90)] {
+                let at = TextPlacement {
+                    offset: Point::new(100.0, 100.0),
+                    rotation,
+                    ..TextPlacement::default()
+                };
+                let id =
+                    tx.add_text(page, TextContent::Literal { text: words.into() }, at, None)?;
+                tx.update::<novo_core::Text>(id, |t| {
+                    let shape = PageShape::new(ShapeKind::Dimension, [60.0, 0.0]);
+                    t.properties
+                        .insert(SHAPE_KEY.into(), Value::Text(shape.to_text()));
+                })?;
+                ids.push(id);
+            }
+            Ok((page, ids))
+        })
+        .unwrap();
+    let scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let label = |n: usize| &scene.scene().get(super::item_id(ids[n])).unwrap().labels[0];
+    assert_eq!((label(0).text.as_str(), label(0).rotation), ("60", 0.0));
+    assert_eq!((label(0).pos.x, label(0).pos.y), (130.0, 91.0));
+    // Turned it goes up from the point, and the number reads from bottom to top beside it.
+    assert_eq!(label(1).text, "60 rail");
+    assert!((label(1).rotation + std::f32::consts::FRAC_PI_2).abs() < 1e-5);
+    assert_eq!((label(1).pos.x, label(1).pos.y), (91.0, 70.0));
 }

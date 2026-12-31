@@ -3,7 +3,7 @@
 //! A contiguous slice of the table; `super::COMMANDS` joins the slices in
 //! order, so the order of the command field and the menus is unchanged.
 
-use super::{CommandInfo, Needs, cmd, verb};
+use super::{CommandInfo, Needs, cmd, verb, with_arguments};
 
 pub(super) const ENTRIES: &[CommandInfo] = &[
     // Project
@@ -322,6 +322,33 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "project.drawing_style",
+        "Drawing style...",
+        "Project",
+        &[
+            "text size",
+            "line width",
+            "tag size",
+            "font size",
+            "bigger text",
+            "line weight",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "project.wire_texts",
+        "Texts on wires...",
+        "Project",
+        &[
+            "wire text",
+            "wire label",
+            "cross-section on wires",
+            "wire colour on drawing",
+            "coloured wires",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "project.title_block",
         "Title block...",
         "Project",
@@ -367,6 +394,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Rename page",
         "Project",
         &["title", "page title"],
+        Needs::Page,
+    ),
+    cmd(
+        "part.descriptions",
+        "Write device descriptions on this page",
+        "Project",
+        &[
+            "description",
+            "function text",
+            "device text",
+            "label",
+            "hide descriptions",
+        ],
         Needs::Page,
     ),
     cmd(
@@ -703,6 +743,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["compare"],
     ),
+    verb(
+        cmd(
+            "revision.matrix",
+            "Pages by revision...",
+            "Project",
+            &[
+                "revision table",
+                "which page changed",
+                "sheet index",
+                "replace sheets",
+                "revision overview",
+            ],
+            Needs::Project,
+        ),
+        &["pages by revision"],
+    ),
     cmd(
         "revision.history",
         "Revision history",
@@ -751,6 +807,81 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["insert pages", "import pages"],
+    ),
+    verb(
+        cmd(
+            "page.copy_group",
+            "Copy a group of pages...",
+            "Project",
+            &[
+                "duplicate machine",
+                "copy function",
+                "second machine",
+                "duplicate pages",
+            ],
+            Needs::Project,
+        ),
+        &["copy group"],
+    ),
+    verb(
+        cmd(
+            "page.table",
+            "Page table",
+            "Project",
+            &[
+                "renumber pages",
+                "page titles",
+                "all pages",
+                "paper size",
+                "page numbers",
+            ],
+            Needs::Project,
+        ),
+        &["page table"],
+    ),
+    verb(
+        cmd(
+            "project.clean_up",
+            "Clean up project",
+            "Project",
+            &[
+                "unused",
+                "empty pages",
+                "leftovers",
+                "purge",
+                "remove unused potentials",
+            ],
+            Needs::Project,
+        ),
+        &["clean up"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "page.function_row",
+                "Function row on the page",
+                "Project",
+                &[
+                    "function text",
+                    "circuit description",
+                    "path text",
+                    "text under circuits",
+                ],
+                Needs::Page,
+            ),
+            &["all", "none"],
+        ),
+        &["function row"],
+    ),
+    verb(
+        cmd(
+            "page.templates",
+            "Page templates",
+            "Project",
+            &["template page", "reuse page", "standard page", "keep page"],
+            Needs::Project,
+        ),
+        &["page templates", "page from template"],
     ),
     verb(
         cmd(

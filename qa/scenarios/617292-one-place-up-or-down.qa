@@ -1,0 +1,19 @@
+@title One place down: a breaker changes places with the button under it (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key PageDown
+wait 10
+shot 01-before
+click_device -F3 right
+wait 10
+click_text "More"
+wait 10
+click_text "Arrange"
+wait 12
+click_text "One place down"
+wait 12
+expect "changed places"
+shot 02-after
+check_layout

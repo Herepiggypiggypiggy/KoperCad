@@ -143,3 +143,36 @@ fn the_pdf_is_the_same_every_time() {
         export_pdf(d.project(), &o).unwrap()
     );
 }
+
+#[test]
+fn two_sheets_on_a_paper_share_its_strip_and_keep_their_links_and_bookmarks() {
+    let d = doc();
+    let sheets = d.project().pages_in_order().len();
+    let mut o = options(Some(PrintSetup {
+        per_paper: 2,
+        ..PrintSetup::default()
+    }));
+    o.bookmarks = true;
+    let pdf = parse(&export_pdf(d.project(), &o).unwrap());
+    let papers = sheets.div_ceil(2);
+    assert!(sheets > 1);
+    assert_eq!(pdf.get_pages().len(), papers);
+    let names: Vec<String> = d
+        .project()
+        .pages_in_order()
+        .iter()
+        .take(2)
+        .map(|p| p.name.to_string())
+        .collect();
+    let text = pdf.extract_text(&[1]).unwrap();
+    assert!(text.contains(&format!("Page 1 of {papers}")), "{text}");
+    assert!(text.contains(&names.join(", ")), "{text}");
+    // Every sheet keeps its own bookmark.
+    let marks = pdf
+        .objects
+        .values()
+        .filter_map(|o| o.as_dict().ok())
+        .filter(|o| o.has(b"Parent") && o.has(b"Title") && o.has(b"Dest"))
+        .count();
+    assert_eq!(marks, sheets);
+}

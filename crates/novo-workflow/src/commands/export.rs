@@ -34,6 +34,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["export svg"],
     ),
+    cmd(
+        "export.svg_all",
+        "Export all pages as SVG",
+        "Export",
+        &["pictures", "images", "vector", "website"],
+        Needs::Project,
+    ),
+    cmd(
+        "export.png_all",
+        "Export all pages as PNG",
+        "Export",
+        &["pictures", "images", "photos", "bitmap"],
+        Needs::Project,
+    ),
     verb(
         cmd(
             "export.png_page",

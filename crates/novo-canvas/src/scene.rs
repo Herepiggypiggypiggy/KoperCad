@@ -7,6 +7,7 @@
 //! scene in sync with `insert` and `remove`.
 
 use crate::geom::Aabb;
+use crate::photo::Photo;
 use crate::shape::Primitive;
 use crate::snap::SnapKind;
 use crate::style::Color;
@@ -137,6 +138,8 @@ pub struct Item {
     pub handles: Vec<Handle>,
     /// The device it draws, for the texts that name its part.
     pub owner: Option<crate::owner::Owner>,
+    /// A picture, over the lines and under the texts.
+    pub photo: Option<Photo>,
 }
 
 /// A marker with a fixed size in screen points, centred on a world point.
@@ -194,6 +197,7 @@ impl Item {
             body_pick: false,
             handles: Vec::new(),
             owner: None,
+            photo: None,
         }
     }
 
@@ -251,6 +255,9 @@ impl Item {
         for l in &self.labels {
             b = b.union(&l.bounds());
         }
+        if let Some(photo) = &self.photo {
+            b = b.union(&photo.area);
+        }
         b
     }
 
@@ -260,9 +267,9 @@ impl Item {
     /// the symbol out of a box drawn round it (F14-6).
     fn ink_bounds(&self) -> Option<Aabb> {
         if self.primitives.is_empty() {
-            return None;
+            return self.photo.as_ref().map(|p| p.area);
         }
-        let mut b = Aabb::EMPTY;
+        let mut b = self.photo.as_ref().map_or(Aabb::EMPTY, |p| p.area);
         for p in &self.primitives {
             b = b.union(&p.bounds(f32::INFINITY));
         }
@@ -332,12 +339,13 @@ impl Item {
         if self.is_invisible() {
             return self.snap_points.iter().any(|s| rect.contains_point(s.pos));
         }
-        self.primitives.iter().any(|p| p.intersects(rect))
+        self.photo.as_ref().is_some_and(|p| p.area.intersects(rect))
+            || self.primitives.iter().any(|p| p.intersects(rect))
             || self.labels.iter().any(|l| l.intersects(rect))
     }
 
     fn is_invisible(&self) -> bool {
-        self.primitives.is_empty() && self.labels.is_empty()
+        self.primitives.is_empty() && self.labels.is_empty() && self.photo.is_none()
     }
 }
 
@@ -667,6 +675,14 @@ impl Scene {
                         d = tolerance;
                         score = 4.0 * tolerance + w * h;
                     }
+                }
+                // On a picture, after everything that is drawn over it.
+                if d > tolerance
+                    && let Some(photo) = slot.item.photo.as_ref()
+                    && photo.area.contains_point(p)
+                {
+                    d = tolerance;
+                    score = f32::MAX;
                 }
                 (d <= tolerance).then(|| {
                     (

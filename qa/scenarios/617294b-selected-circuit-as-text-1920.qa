@@ -1,0 +1,39 @@
+@title The selected circuit as text: change a word and draw it again (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+expect "from the top down"
+click_text "Start from" Button
+wait 6
+click_text "Relay and lamp" Button
+wait 8
+click_text "Draw" Button
+wait 12
+expect_scene "iec/signalling/lamp"
+key Escape
+wait 6
+click_device "-P1"
+wait 6
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+click_text "Start from" Button
+wait 6
+click_text "The selected circuit" Button
+wait 8
+shot 01-read-back
+click_text "Draw" Button
+wait 12
+expect "Circuit drawn with 2 symbols"
+shot 02-again
+check_layout

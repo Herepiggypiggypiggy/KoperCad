@@ -36,6 +36,7 @@ pub(super) fn scene_of(project: &Project, page: PageId, library: Option<&Library
         corner_half: 0.0,
         junction_min_px: 0.0,
         pin_joint_min_px: 0.0,
+        wire_key: None,
         ..crate::theme::model_style()
     };
     let draw = |art: &dyn SymbolArt| {

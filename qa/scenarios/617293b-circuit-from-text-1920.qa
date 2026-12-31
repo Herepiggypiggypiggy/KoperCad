@@ -1,0 +1,39 @@
+@title Circuit from text: a start and stop circuit typed as one line (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key PageDown
+wait 10
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+expect "from the top down"
+click_text "Start from" Button
+wait 6
+click_text "Relay and lamp" Button
+wait 8
+expect "supply +24 V"
+click_text "Draw" Button
+wait 12
+expect "2 circuits drawn with 4 symbols"
+shot 01-example
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+expect "from the top down"
+text "+24V, F11 mcb 1p, S11 pushbutton nc, S12 pushbutton no | K11 no, K11 contactor coil, 0V"
+wait 10
+expect "supply +24 V"
+shot 02-read
+click_text "Draw" Button
+wait 12
+expect "Circuit drawn with 5 symbols"
+shot 03-drawn
+check_layout

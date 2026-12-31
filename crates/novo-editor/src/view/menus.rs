@@ -280,6 +280,24 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command("nav.partner"));
                         }
                     }
+                    if menu.texts > 0
+                        && kit_row(
+                            ui,
+                            "Text settings…",
+                            Some("Size, turn, alignment and colour, and fields such as the page number"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("draw.text_settings"));
+                    }
+                    if menu.texts > 0
+                        && kit_row(
+                            ui,
+                            "Repeat on other pages…",
+                            Some("The same words, frame or picture at the same place"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("draw.repeat"));
+                    }
                     // On a device or a pin the few actions that are asked for come
                     // first; the rest sit under More. Anything else (wires, feeds,
                     // terminals alone) lists its rows directly.
@@ -314,6 +332,9 @@ impl SchematicView {
                         }
                         if kit_row(ui, "Number automatically", None) {
                             chosen = Some(MenuChoice::Command("interruption.renumber"));
+                        }
+                        if kit_row(ui, "Join into one wire", Some("Both points are on this page")) {
+                            chosen = Some(MenuChoice::Command("wire.join"));
                         }
                         ui.separator();
                     }
@@ -360,6 +381,24 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
+                        if menu.wires.len() == 2
+                            && kit_row(ui, "Swap connections", Some("The two wires change places at the device they both end on"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.swap_ends"));
+                        }
+                        if menu.wires.len() == 1
+                            && kit_row(ui, "Contact in series…", Some("A contact of a relay in this wire, such as an interlock"))
+                        {
+                            chosen = Some(MenuChoice::Command("edit.series"));
+                        }
+                        if kit_row(ui, "Terminals in wires…", Some("A terminal in each selected wire, in one row"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.terminals"));
+                        }
+                        if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.cut"));
+                        }
                         submenu(ui, &submenus, "Wire number", |ui| {
                             for (label, id) in [
                                 ("Set wire number…", "wires.set_number"),
@@ -387,6 +426,74 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("net.trace"));
                         }
+                    }
+                    if kit_row(
+                        ui,
+                        "Select the same…",
+                        Some("The same symbol, part or device, the whole circuit, or equal wires"),
+                    ) {
+                        chosen = Some(MenuChoice::Command("edit.select_like"));
+                    }
+                    if menu.symbols > 0 {
+                        submenu(ui, &submenus, "Arrange", |ui| {
+                            ui.set_width(220.0);
+                            for (label, id, least) in [
+                                ("Line up…", "edit.arrange", 2),
+                                ("Copies in a row…", "edit.copies", 1),
+                                ("Make room…", "edit.make_room", 1),
+                                ("Swap symbol…", "edit.swap_symbol", 1),
+                                ("Take out, join wires", "edit.take_out", 1),
+                                ("Make or break contact", "edit.flip_contact", 1),
+                                ("Contact in parallel…", "edit.parallel", 1),
+("Across the coil…", "edit.across_coil", 1),
+("Interlock two coils", "edit.interlock", 2),
+                                ("One place up", "edit.step_back", 1),
+("One place down", "edit.step_on", 1),
+("Circuit to the left", "edit.circuit_left", 1),
+                                ("Circuit to the right", "edit.circuit_right", 1),
+                            ] {
+                                if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)
+                                {
+                                    chosen = Some(MenuChoice::Command(id));
+                                }
+                            }
+                        });
+                    }
+                    if menu.contact
+                        && kit_row(
+                            ui,
+                            "Another contact…",
+                            Some("A free contact of the same device, or change places with a drawn one"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.contact"));
+                    }
+                    if menu.symbols > 1
+                        && kit_row(
+                            ui,
+                            "Connect in a row…",
+                            Some("The same point of every selected device, from each one to the next"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.row"));
+                    }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Supply…",
+                            Some("A supply symbol at the same point of every selected device"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.supply"));
+                    }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Location frame…",
+                            Some("A dashed frame that says where these devices are, such as +FLD"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.location_frame"));
                     }
                     ui.separator();
                     for (label, id) in [

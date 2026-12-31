@@ -233,6 +233,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "project.drawing_style",
+        &["tekenstijl"],
+        &["tekstgrootte", "lijndikte", "letterhoogte"],
+    ),
+    nl(
+        "project.wire_texts",
+        &["teksten op draden"],
+        &["draadkleur", "doorsnede tonen", "gekleurde draden"],
+    ),
+    nl(
         "project.title_block",
         &[],
         &["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"],
@@ -240,6 +250,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("file.save_as", &[], &["opslaan als"]),
     nl("file.close", &[], &["project sluiten", "sluiten"]),
     // Not a bare "pagina": `pagina 2` goes to page 2.
+    nl(
+        "part.descriptions",
+        &["omschrijvingen tonen"],
+        &["omschrijving", "functietekst"],
+    ),
     nl(
         "part.numbers_show",
         &["typenummers tonen"],
@@ -378,6 +393,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "revision.compare",
         &["vergelijk"],
         &["verschil", "revisies vergelijken"],
+    ),
+    nl(
+        "revision.matrix",
+        &["bladen per revisie"],
+        &["revisietabel", "welke bladen gewijzigd", "revisieoverzicht"],
     ),
     nl(
         "revision.history",

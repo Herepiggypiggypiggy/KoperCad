@@ -3,15 +3,17 @@
 //! table, the one the reports use.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use eframe::egui;
 use novo_canvas::model::{DRAWING_BOTH_KEY, DRAWING_LANGUAGE_KEY, DrawingLanguage, drawing_texts};
 use novo_checks::standards::set_info_property;
 use novo_core::{Project, Value};
+use novo_interop::sheets::{decode_csv, read_grid, write_grid};
 use novo_reports::i18n::{LanguageInfo, ProjectTable};
 use novo_theme::widgets;
 
-use crate::app::NovoApp;
+use crate::app::{Level, NovoApp};
 
 /// What the person did in the section.
 pub(super) enum Ask {
@@ -20,6 +22,59 @@ pub(super) enum Ask {
     Both(bool),
     /// The translation of a typed text into the shown language; empty removes it.
     Translate(String, String),
+    /// All texts with their translation as a spreadsheet, for a translator.
+    SaveList,
+    /// The same spreadsheet, filled in.
+    ReadList,
+}
+
+/// What came out of a translator's list.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct ListRead {
+    /// Translations that are new or say something else now.
+    pub taken: usize,
+    /// Texts of the list that no drawing has any more.
+    pub gone: usize,
+    /// Texts with a translation that cannot be used, and why.
+    pub refused: Vec<String>,
+}
+
+/// The rows of a translator's list: the text in the first column, its translation in the second.
+pub(super) fn list_rows(rows: &[(String, String)], language: &str) -> Vec<Vec<String>> {
+    std::iter::once(vec!["Text".to_owned(), language.to_owned()])
+        .chain(rows.iter().map(|(a, b)| vec![a.clone(), b.clone()]))
+        .collect()
+}
+
+/// Puts the translations of a filled in list into `table`. An empty cell changes nothing.
+pub(super) fn take_list(
+    list: &[Vec<String>],
+    now: &[(String, String)],
+    code: &str,
+    table: &mut ProjectTable,
+) -> ListRead {
+    let mut out = ListRead::default();
+    // A spreadsheet can change the ends of lines.
+    let plain = |t: &str| t.replace("\r\n", "\n").trim().to_owned();
+    for row in list.iter().skip(1) {
+        let cell = |i: usize| row.get(i).map(|c| plain(c)).unwrap_or_default();
+        let (typed, text) = (cell(0), cell(1));
+        if typed.is_empty() || text.is_empty() {
+            continue;
+        }
+        let Some((key, had)) = now.iter().find(|(t, _)| plain(t) == typed) else {
+            out.gone += 1;
+            continue;
+        };
+        if *had == text {
+            continue;
+        }
+        match table.set(code, key, &text) {
+            Ok(()) => out.taken += 1,
+            Err(why) => out.refused.push(format!("\"{typed}\": {why}")),
+        }
+    }
+    out
 }
 
 /// Every text of the drawings with its translation; empty where there is none.
@@ -87,6 +142,20 @@ pub(super) fn section(
             ),
         });
     });
+    ui.horizontal(|ui| {
+        if widgets::ghost_button(ui, "Save list for a translator...")
+            .on_hover_text("Every text with its translation, as a spreadsheet")
+            .clicked()
+        {
+            ask = Some(Ask::SaveList);
+        }
+        if widgets::ghost_button(ui, "Read list back...")
+            .on_hover_text("The filled in spreadsheet. An empty cell changes nothing")
+            .clicked()
+        {
+            ask = Some(Ask::ReadList);
+        }
+    });
     ui.separator();
     let table_height = (ui.available_height() - 150.0).clamp(120.0, 300.0);
     egui::ScrollArea::vertical()
@@ -141,6 +210,26 @@ impl NovoApp {
         table: &ProjectTable,
     ) -> Option<String> {
         match ask {
+            Ask::SaveList => {
+                let code = self.drawing_language_code()?;
+                if let Some(path) = crate::dialogs::FileDialog::new()
+                    .set_title("Save list for a translator")
+                    .add_filter("Spreadsheet", &["xlsx"])
+                    .set_file_name(format!("texts-{code}.xlsx"))
+                    .save_file()
+                {
+                    self.save_translator_list(&path);
+                }
+            }
+            Ask::ReadList => {
+                if let Some(path) = crate::dialogs::FileDialog::new()
+                    .set_title("Read the translator's list")
+                    .add_filter("Spreadsheet", &["xlsx", "csv"])
+                    .pick_file()
+                {
+                    return self.read_translator_list(&path).err();
+                }
+            }
             Ask::Show(code) => self.set_drawing_language(code.as_deref()),
             Ask::Both(on) => {
                 self.edit_project("Language of the drawings", |tx| {
@@ -148,11 +237,7 @@ impl NovoApp {
                 });
             }
             Ask::Translate(typed, text) => {
-                let code = self
-                    .backend
-                    .document()
-                    .and_then(|d| DrawingLanguage::of_project(d.project()))?
-                    .code;
+                let code = self.drawing_language_code()?;
                 let mut table = table.clone();
                 if text.is_empty() {
                     table.remove(&code, &typed);
@@ -163,5 +248,76 @@ impl NovoApp {
             }
         }
         None
+    }
+
+    fn drawing_language_code(&self) -> Option<String> {
+        let project = self.backend.document()?.project();
+        Some(DrawingLanguage::of_project(project)?.code)
+    }
+
+    /// Writes every text of the drawings with its translation as a spreadsheet; the number of texts.
+    pub(super) fn save_translator_list(&mut self, path: &Path) -> Option<usize> {
+        let project = self.backend.document()?.project();
+        let table = ProjectTable::of_project(project);
+        let code = DrawingLanguage::of_project(project)?.code;
+        let name = (novo_reports::i18n::languages(&table).into_iter())
+            .find(|l| l.code == code)
+            .map_or_else(|| code.clone(), |l| l.name);
+        let rows = texts(project, &table, &code);
+        let written = write_grid(&list_rows(&rows, &name))
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| {
+                crate::app::pdf::write_replacing(path, &bytes).map_err(|e| e.to_string())
+            });
+        match written {
+            Ok(()) => {
+                let said = format!("Wrote {} ({} texts)", path.display(), rows.len());
+                self.message(Level::Info, said);
+                Some(rows.len())
+            }
+            Err(e) => {
+                let said = format!("Could not write {}: {e}", path.display());
+                self.refuse(Level::Error, said);
+                None
+            }
+        }
+    }
+
+    /// Takes the translations out of a filled in list, as one undo step.
+    pub(super) fn read_translator_list(&mut self, path: &Path) -> Result<ListRead, String> {
+        let unread = |e: String| format!("Could not read {}: {e}", path.display());
+        let bytes = std::fs::read(path).map_err(|e| unread(e.to_string()))?;
+        let csv = (path.extension()).is_some_and(|e| e.eq_ignore_ascii_case("csv"));
+        let list = if csv {
+            novo_workflow::generate::csv_rows(&decode_csv(&bytes))
+        } else {
+            read_grid(&bytes).map_err(|e| unread(e.to_string()))?
+        };
+        let project = (self.backend.document())
+            .map(|d| d.project().clone())
+            .ok_or("No project is open")?;
+        let code = self
+            .drawing_language_code()
+            .ok_or("Pick the language of the list first")?;
+        let mut table = ProjectTable::of_project(&project);
+        let now = texts(&project, &table, &code);
+        let read = take_list(&list, &now, &code, &mut table);
+        if read.taken > 0 {
+            self.set_translation_table("Read translations", &table);
+        }
+        let mut said = match read.taken {
+            0 => "The list has no new translations".to_owned(),
+            1 => "Read 1 translation".to_owned(),
+            n => format!("Read {n} translations"),
+        };
+        if read.gone > 0 {
+            said += &format!("; {} for texts no drawing has", read.gone);
+        }
+        self.message(Level::Info, said);
+        if read.refused.is_empty() {
+            Ok(read)
+        } else {
+            Err(read.refused.join("\n"))
+        }
     }
 }

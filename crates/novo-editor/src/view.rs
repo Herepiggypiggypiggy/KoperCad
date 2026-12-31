@@ -35,6 +35,7 @@ mod drag;
 mod input;
 mod insert;
 mod menus;
+pub mod pick_only;
 mod rename;
 mod render;
 #[cfg(test)]
@@ -147,6 +148,8 @@ struct ContextMenu {
     connect: Option<(novo_core::SymbolId, u16)>,
     /// Drawn terminals in the selection (terminal actions show for these).
     terminals: usize,
+    /// Texts in the selection, without the drawn shapes.
+    texts: usize,
     /// Interruption points in the selection.
     interruptions: usize,
     /// The first of them, for Rename.
@@ -155,6 +158,8 @@ struct ContextMenu {
     wires: Vec<novo_core::WireId>,
     /// Selected symbols (Duplicate, Copy, Save as macro apply to these).
     symbols: usize,
+    /// The only selected symbol is a contact of a device.
+    contact: bool,
     /// Cross reference rows the one selected symbol offers.
     xref: Vec<novo_xref::XrefAction>,
     page: PageId,
@@ -207,6 +212,8 @@ pub struct SchematicView {
     /// fills it from the keymap so the menu never names a key that is not
     /// bound.
     shortcuts: HashMap<&'static str, String>,
+    /// What a click or a box picks.
+    pub pick_only: pick_only::PickOnly,
     /// Items a release would select while a selection box is dragged.
     band_count: Option<usize>,
     /// The keys of the marks under a primary click on a mark glyph, and where
@@ -375,6 +382,13 @@ fn free_text(project: &novo_core::Project, text: novo_core::TextId) -> Option<St
     }
 }
 
+/// Whether a text is a table on the page: its cells are changed in a window, not in one line.
+fn is_table(project: &novo_core::Project, text: novo_core::TextId) -> bool {
+    use novo_symbols::page_shape::ShapeKind;
+    (project.text(text).and_then(novo_canvas::model::page_shape))
+        .is_some_and(|s| s.kind == ShapeKind::Table)
+}
+
 /// The length of the shortest wire of `page` passing within `tolerance` of `at`.
 fn short_wire_under(
     project: &novo_core::Project,
@@ -500,6 +514,7 @@ impl SchematicView {
             note_jump: None,
             menu_world: None,
             shortcuts: HashMap::new(),
+            pick_only: Default::default(),
             band_count: None,
             mark_click: None,
             move_carries: true,
@@ -1088,9 +1103,11 @@ impl SchematicView {
         // The wheel changes the pitch of a row in progress; it does not zoom.
         let row_wheel = self.editor.row_active();
         self.canvas.interaction.zoom = !row_wheel;
-        let Some(scene) = &self.scene else {
+        let tool = self.editor.tool_active();
+        let Some(scene) = &mut self.scene else {
             return ChangeSet::default();
         };
+        self.pick_only.apply(scene, tool);
         let out = self.canvas.show(ui, scene.scene());
         if out.cursor_raw.is_none() {
             self.editor.pointer_left();
@@ -1671,7 +1688,11 @@ impl SchematicView {
                 }),
                 _ => None,
             };
-            if let Some((target, text)) = start {
+            if let Some((RenameTarget::Note(t), _)) = &start
+                && is_table(document.project(), *t)
+            {
+                self.commands.push("draw.table");
+            } else if let Some((target, text)) = start {
                 self.rename = Some(RenameBox {
                     target,
                     text,
@@ -1744,6 +1765,16 @@ impl SchematicView {
             let device = selection
                 .iter()
                 .find_map(|&id| device_of(document.project(), id));
+            let texts = selection
+                .iter()
+                .filter(|&&id| match id {
+                    AnyId::Text(t) => document
+                        .project()
+                        .text(t)
+                        .is_some_and(|t| novo_canvas::model::page_shape(t).is_none()),
+                    _ => false,
+                })
+                .count();
             let terminals = selection
                 .iter()
                 .filter(|&&id| match id {
@@ -1813,6 +1844,11 @@ impl SchematicView {
                 }
                 _ => Vec::new(),
             };
+            let contact = matches!(selected_symbols.as_slice(), [only] if novo_xref::is_contact(
+                document.project(),
+                self.editor.catalog.library(),
+                *only,
+            ));
             let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
             self.menu_world = out
                 .cursor_raw
@@ -1828,10 +1864,12 @@ impl SchematicView {
                 device,
                 connect: self.editor.pin_under_pointer(),
                 terminals,
+                texts,
                 interruptions,
                 interruption,
                 wires,
                 symbols,
+                contact,
                 xref,
                 page,
                 opened: true,

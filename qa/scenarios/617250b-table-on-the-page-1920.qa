@@ -1,0 +1,15 @@
+@title Table on the page: cells, look and Place on the page (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "table on the page"
+wait 8
+key Enter
+wait 15
+expect "Place on the page"
+expect "First row is a header"
+shot 01-window
+check_layout

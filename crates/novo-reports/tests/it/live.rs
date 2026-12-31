@@ -89,6 +89,7 @@ fn edits_regenerate_only_affected_reports() {
             "plugs",
             "queries",
             "singleline",
+            "symbols",
             "terminals",
             "toc",
             "wirecut",

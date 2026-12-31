@@ -49,6 +49,14 @@ pub fn offered(from: &Project) -> Vec<PageId> {
         .collect()
 }
 
+/// A project of its own with only `pages` of `from`: a page kept as a template.
+pub fn extract(from: &Project, name: &str, pages: &[PageId]) -> Result<Project> {
+    let mut doc = novo_core::Document::new(Project::new(name));
+    let options = Options { join_links: true };
+    doc.transact("Template", |tx| insert_pages(tx, from, pages, options))?;
+    Ok(doc.project().clone())
+}
+
 fn links(project: &Project) -> BTreeSet<String> {
     project
         .symbols()

@@ -30,10 +30,47 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
     /// The Frames and lines window, while it is open.
     pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
+    /// The Text settings window, while it is open.
+    pub(in crate::app) text_settings: Option<crate::app::text_settings::TextSettings>,
     /// The Insert pages window, while it is open.
+    /// The Location frames window while it is open, with the place being typed.
+    pub(in crate::app) location_frame: Option<String>,
+    pub(in crate::app) page_templates: Option<crate::app::page_templates::PageTemplates>,
     pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,
+    /// The Drawing check window, while it is open.
+    pub(in crate::app) drawing_check: Option<crate::app::drawing_check::DrawingCheck>,
     /// The Swap symbol window, while it is open.
     pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
+    /// The Select the same window, while it is open.
+    pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
+    /// The Contact in parallel window, while it is open.
+    pub(in crate::app) parallel: Option<crate::app::parallel_contact::ParallelContact>,
+    /// The Supply at each device window, while it is open.
+    pub(in crate::app) supply_each: Option<crate::app::supply_each::SupplyEach>,
+    /// The Terminals in wires window is open.
+    pub(in crate::app) wire_terminals: bool,
+    /// The Copy a group of pages window, while it is open.
+    pub(in crate::app) copy_group: Option<crate::app::copy_group::CopyGroup>,
+    /// The Across the coil window is open.
+    pub(in crate::app) across_coil: bool,
+    /// The Connect in a row window is open.
+    pub(in crate::app) connect_row: bool,
+    /// The Another contact window is open.
+    pub(in crate::app) another_contact: bool,
+    /// What a click or a box on the drawing picks.
+    pub(in crate::app) pick_only: novo_editor::view::pick_only::PickOnly,
+    /// The Copies in a row window, while it is open.
+    pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The Make room window, while it is open.
+    pub(in crate::app) make_room: Option<crate::app::make_room::MakeRoomWindow>,
+    /// The Colour wires by window, while it is open.
+    pub(in crate::app) wire_key: bool,
+    /// The Repeat on other pages window, while it is open.
+    pub(in crate::app) repeat: Option<crate::app::repeat_text::RepeatWindow>,
+    /// The "Insert on the page" window is open.
+    pub(in crate::app) insert_object: bool,
+    /// The Table on the page window, while it is open.
+    pub(in crate::app) table: Option<crate::app::table_on_page::TableWindow>,
     /// The Line up window, while it is open.
     pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
     /// The Tidy page window, while it is open.

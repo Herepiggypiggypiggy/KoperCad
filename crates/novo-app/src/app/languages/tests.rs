@@ -275,3 +275,44 @@ fn a_drawing_text_is_translated_in_the_window_and_the_drawing_shows_it() {
     d.frame();
     assert!(d.app.wb.project.languages.is_some());
 }
+
+#[test]
+fn a_translator_gets_a_list_and_the_filled_in_one_comes_back_in_one_step() {
+    use super::drawings::{Ask, texts};
+    use novo_interop::sheets::{read_grid, write_grid};
+    let (dir, mut d) = open();
+    let project = |d: &Drive| d.app.backend.document().unwrap().project().clone();
+    d.app
+        .drawing_language_ask(Ask::Show(Some("nl".into())), &ProjectTable::default());
+    let path = dir.path().join("texts-nl.xlsx");
+    let all = texts(&project(&d), &ProjectTable::default(), "nl");
+    assert!(all.len() > 1);
+    assert_eq!(d.app.save_translator_list(&path), Some(all.len()));
+    let mut rows = read_grid(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(rows.len(), all.len() + 1);
+    // One is filled in, one stays empty, and one text is not in the drawings.
+    rows[1][1] = "Vertaald".into();
+    rows.push(vec!["Nowhere drawn".into(), "Nergens".into()]);
+    std::fs::write(&path, write_grid(&rows).unwrap()).unwrap();
+    let read = d.app.read_translator_list(&path).unwrap();
+    assert_eq!((read.taken, read.gone), (1, 1));
+    let now = |d: &Drive| {
+        let p = project(d);
+        texts(&p, &ProjectTable::of_project(&p), "nl")[0].1.clone()
+    };
+    assert_eq!(now(&d), "Vertaald");
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    assert_eq!(now(&d), "");
+    // The same from Excel's CSV.
+    let csv = dir.path().join("texts.csv");
+    let typed = all[0].0.replace('"', "\"\"");
+    std::fs::write(
+        &csv,
+        format!("Text;Nederlands\r\n\"{typed}\";Ook vertaald\r\n"),
+    )
+    .unwrap();
+    assert_eq!(d.app.read_translator_list(&csv).unwrap().taken, 1);
+    assert_eq!(now(&d), "Ook vertaald");
+    let none = dir.path().join("none.xlsx");
+    assert!(d.app.read_translator_list(&none).is_err());
+}

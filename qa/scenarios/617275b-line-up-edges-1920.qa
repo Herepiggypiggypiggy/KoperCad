@@ -1,0 +1,28 @@
+@title Line up selection: to the left, the middle or an edge (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1
+wait 6
+key ctrl+k
+wait 6
+text "line up"
+wait 8
+key Enter
+wait 15
+expect "Line up selection"
+shot 01-window
+check_layout
+key Escape
+wait 6
+click_device -K1 right
+wait 10
+click_text "More"
+wait 10
+click_text "Arrange"
+wait 12
+click_text "Copies in a row…"
+wait 12
+expect "will be made"
+shot 02-from-the-menu

@@ -1919,6 +1919,15 @@ impl NovoApp {
                 self.ol.reveal = Some(Reveal::Cabinet(levels));
             }
             Act::Properties(key) => self.open_props(key),
+            Act::PageTable => self.wb.queued.push("page.table"),
+            Act::FunctionRow(page) => {
+                self.show_page(page);
+                self.wb.queued.push("page.function_row");
+            }
+            Act::PageTemplates(page) => {
+                self.show_page(page);
+                self.wb.queued.push("page.templates");
+            }
             Act::DuplicatePage(page) => {
                 let copy = self.edit("Duplicate page", |tx| tree::duplicate_page(tx, page));
                 if let Some(copy) = copy {

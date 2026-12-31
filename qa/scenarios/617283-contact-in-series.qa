@@ -1,0 +1,19 @@
+@title Contact in series: an interlock contact in a drawn wire (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key PageDown
+wait 10
+click_sheet 36 88
+wait 6
+expect "1 wire"
+key ctrl+k
+wait 6
+text "contact in series"
+wait 8
+key Enter
+wait 15
+expect "Contact in series"
+shot 01-window
+check_layout

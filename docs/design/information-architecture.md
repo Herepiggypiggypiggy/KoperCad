@@ -4,17 +4,18 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 189 |
+| menu | 190 |
 | rail | 90 |
-| centre | 112 |
+| centre | 119 |
 | drawer toolbar | 19 |
-| panel | 24 |
-| palette only | 33 |
+| panel | 51 |
+| palette only | 45 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
 | `check.assembly` | Assembly (IEC 61439) | File › Project settings |  |
 | `check.calculations` | Calculations | Check |  |
+| `check.drawing` | Drawing check | Check |  |
 | `check.electrical_inputs` | Electrical inputs | Check |  |
 | `check.emc` | EMC check | Check |  |
 | `check.next_problem` | Next problem | Check | F8 |
@@ -32,8 +33,14 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
-| `draw.shape` | Draw frame or line | Draw › Arrange |  |
+| `draw.insert_object` | Insert on the page... | Draw › Arrange |  |
+| `draw.picture` | Insert picture... | Keys |  |
+| `draw.repeat` | Repeat on other pages... | Text right-click menu |  |
+| `draw.shape` | Draw frame or line | Keys |  |
+| `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.text_circuit` | Circuit from text... | Keys |  |
+| `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |
 | `edit.mirror` | Mirror | Edit | X |
@@ -53,10 +60,23 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
 | `tool.repeat` | Repeat last tool | Keys |  |
+| `wire.cut` | Cut wire into two links | Symbol right-click menu |  |
 | `wire.end_on_part` | End wire on part | Keys |  |
+| `wire.join` | Join links into one wire | Symbol right-click menu |  |
+| `wire.list` | Connections from a pasted list... | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
+| `wire.row` | Connect in a row... | Symbol right-click menu |  |
+| `wire.supply` | Supply at each device... | Symbol right-click menu |  |
+| `wire.swap_ends` | Swap connections | Symbol right-click menu |  |
+| `wire.terminals` | Terminals in wires... | Symbol right-click menu |  |
+| `edit.across_coil` | Part across the coil... | Symbol right-click menu |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
+| `edit.circuit_left` | Circuit to the left | Symbol right-click menu |  |
+| `edit.circuit_right` | Circuit to the right | Symbol right-click menu |  |
+| `edit.contact` | Another contact... | Symbol right-click menu |  |
+| `edit.contacts_order` | Contacts in reading order | Another contact window |  |
+| `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
@@ -64,18 +84,29 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
+| `edit.flip_contact` | Make or break contact | Symbol right-click menu |  |
+| `edit.interlock` | Interlock two coils | Symbol right-click menu |  |
+| `edit.location_frame` | Location frames... | Symbol right-click menu |  |
+| `edit.make_room` | Make room... | Keys |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
+| `edit.parallel` | Contact in parallel... | Symbol right-click menu |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
 | `edit.paste_in_place` | Paste in place | Edit › Paste special | Ctrl+Shift+I |
 | `edit.paste_keep_tags` | Paste, keep the original tags | Edit › Paste special | Ctrl+Shift+V |
+| `edit.pick_only` | Pick only... | Select the same window |  |
 | `edit.redo` | Redo | Edit | Ctrl+Y |
 | `edit.rename` | Rename | Edit | F2 |
 | `edit.renumber` | Renumber devices | File › Numbering |  |
 | `edit.select_all` | Select all on page | Edit | Ctrl+A |
+| `edit.select_like` | Select the same... | Symbol right-click menu |  |
+| `edit.series` | Contact in series... | Symbol right-click menu |  |
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
+| `edit.step_back` | One place up in its line | Symbol right-click menu |  |
+| `edit.step_on` | One place down in its line | Symbol right-click menu |  |
 | `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
+| `edit.take_out` | Take out, join wires | Symbol right-click menu |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
 | `feeds.number` | Number feeds automatically | File › Numbering | Shift+N |
 | `interruption.renumber` | Number interruption points automatically | File › Numbering |  |
@@ -148,6 +179,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.plc_plcopen` | Export PLC tags (PLCopen XML) | File › Export |  |
 | `export.plc_studio5000` | Export PLC tags for Studio 5000 | File › Export |  |
 | `export.plc_tia` | Export PLC tags for TIA Portal | File › Export |  |
+| `export.png_all` | Export all pages as PNG | File › Export |  |
 | `export.png_page` | Export this page as PNG | File › Export |  |
 | `export.print_preview` | Print preview and plot sets... | File |  |
 | `export.punch_list` | Export punch list (open items) | File › Export |  |
@@ -161,6 +193,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.standards_report` | Export standards compliance report | File › Export |  |
 | `export.standards_xlsx` | Export standards compliance report (Excel) | File › Export |  |
 | `export.step` | Export the cabinet as STEP | File › Export |  |
+| `export.svg_all` | Export all pages as SVG | File › Export |  |
 | `export.svg_page` | Export this page as SVG | File › Export |  |
 | `export.variant_pdf` | Export PDF of a variant | File › Export |  |
 | `export.wirecut` | Export wire cut list (CSV) | File › Export |  |
@@ -236,12 +269,17 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `macro.browser` | Macros | File |  |
 | `macro.export_pack` | Export macro pack | Macros window |  |
 | `macro.import` | Import macros | Macros window |  |
+| `page.copy_group` | Copy a group of pages... | Page table window |  |
 | `page.delete` | Delete page | Pages list |  |
 | `page.duplicate` | Duplicate page | Pages list |  |
+| `page.function_row` | Function row on the page | Pages list |  |
 | `page.move_down` | Move page down | Pages list |  |
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |
 | `page.rename` | Rename page | Pages list |  |
+| `page.table` | Page table | File › Project settings |  |
+| `page.templates` | Page templates | File › Import |  |
+| `part.descriptions` | Write device descriptions on this page | Keys |  |
 | `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
 | `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
 | `part.numbers_show` | Write part numbers on all devices | Keys |  |
@@ -251,6 +289,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `parts.import_folder` | Import parts from a folder | File › Import |  |
 | `parts.import_step` | Import 3D model (STEP) | File › Part tools |  |
 | `parts.import_table` | Import parts from a table (CSV or Excel) | File › Import |  |
+| `project.clean_up` | Clean up project | File › Project settings |  |
+| `project.drawing_style` | Drawing style... | File › Project settings |  |
 | `project.generate` | Generate pages from a spec sheet | File › Project settings |  |
 | `project.languages` | Report languages | File › Project settings |  |
 | `project.option` | Switch a machine option | Keys |  |
@@ -261,10 +301,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.title_block` | Title block... | File › Project settings |  |
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
+| `project.wire_texts` | Texts on wires... | File › Project settings |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
 | `revision.history` | Revision history | Keys |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
+| `revision.matrix` | Pages by revision... | Compare revisions window |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
 | `revision.unlock_page` | Unlock page | File › Revisions |  |
 | `ai.assistant` | Ask Claude | Help |  |
@@ -335,9 +377,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.distribution` | Terminal distribution | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
+| `report.plc_hardware` | PLC hardware | Keys |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |
+| `report.symbols` | Symbols used | Reports list |  |
 | `report.terminals` | Terminal diagram | Reports |  |
 | `report.toc` | Table of contents | Reports |  |
 | `report.wirecut` | Wire production | Reports |  |
@@ -459,4 +503,5 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
 | `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
+| `view.wire_colours` | Colour wires by... | Keys |  |
 | `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |

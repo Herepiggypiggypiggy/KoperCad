@@ -67,6 +67,16 @@ pub(crate) struct PrintPreview {
     set_name: String,
     /// Said under the controls: what went wrong or what was done.
     pub(super) note: Option<String>,
+    /// The word across every sheet, from the PDF options that opened the window.
+    stamp: String,
+}
+
+impl PrintPreview {
+    /// Prints `stamp` across every sheet for as long as the window is open.
+    pub(super) fn stamp_with(&mut self, stamp: String) {
+        self.stamp = stamp;
+        self.built_for = None;
+    }
 }
 
 /// What the buttons of one frame asked for.
@@ -93,6 +103,7 @@ pub(crate) fn setup_of(c: &PrintChoice) -> PrintSetup {
         margin_mm: c.margin_mm as f32,
         centre: c.centre,
         page_numbers: c.page_numbers,
+        per_paper: c.per_paper as usize,
     }
 }
 
@@ -128,6 +139,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         self.refresh_pages(&mut state);
         state.pick = state.pages.iter().map(|(id, ..)| *id).collect();
@@ -209,6 +221,7 @@ impl NovoApp {
         pages: &BTreeSet<PageId>,
     ) -> novo_pdf::PdfOptions {
         let mut choice = self.settings.pdf_choice.clone();
+        choice.stamp = state.stamp.clone();
         choice.look = if state.colour { "colour" } else { "black" }.into();
         choice.checks_appendix = state.checks;
         choice.cabinet_picture = state.picture;
@@ -503,6 +516,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         let options = self.print_options(&as_state, ids);
         self.export_options_to(path, &options)
@@ -716,6 +730,18 @@ fn controls(
     if novo_theme::widgets::segmented(ui, &mut orientation_ix, &orientation_names) {
         c.orientation = Orientation::ALL[orientation_ix].key().into();
     }
+    ui.horizontal(|ui| {
+        ui.label("Sheets on a paper");
+        let mut at = print::PER_PAPER
+            .iter()
+            .position(|n| *n == c.per_paper as usize)
+            .unwrap_or(0);
+        if novo_theme::widgets::segmented(ui, &mut at, &["1", "2", "4"]) {
+            c.per_paper = print::PER_PAPER[at] as u32;
+        }
+    })
+    .response
+    .on_hover_text("Two or four sheets beside each other, as a handout or to save paper");
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Scale");
     let mut fit_ix = usize::from(!c.fit);
@@ -847,11 +873,9 @@ fn preview_area(
         empty_notice(ui, state);
         return;
     }
-    let places: Vec<Placement> = state
-        .sheets
-        .iter()
-        .map(|s| print::place(s.size_mm, &setup))
-        .collect();
+    let sizes: Vec<(f32, f32)> = state.sheets.iter().map(|s| s.size_mm).collect();
+    let places = print::place_all(&sizes, &setup);
+    let per = setup.sheets_per_paper();
     let cut: Vec<usize> = places
         .iter()
         .enumerate()
@@ -859,22 +883,22 @@ fn preview_area(
         .map(|(i, _)| i)
         .collect();
 
-    let index = turn_sheets(ui, state, total);
-    sheet_nav(ui, state, &places, index, total);
+    let index = turn_sheets(ui, state, total, per);
+    sheet_nav(ui, state, &places, index, per);
     cut_off_warning(ui, state, &cut, palette);
     load_picture_textures(ui, state);
     let strip_h = 78.0;
     let area = vec2(ui.available_width(), (height - 60.0 - strip_h).max(240.0));
     let (rect, _) = ui.allocate_exact_size(area, egui::Sense::hover());
+    let first = index / per * per;
+    let on_paper = first..(first + per).min(total);
     paint_paper(
         ui,
         rect,
-        &state.sheets[index],
-        &places[index],
+        &state.sheets[on_paper.clone()],
+        &places[on_paper],
         &setup,
-        index,
-        total,
-        state.colour,
+        (index / per, total.div_ceil(per)),
         &state.picture_tex,
     );
 
@@ -893,8 +917,8 @@ fn empty_notice(ui: &mut egui::Ui, state: &PrintPreview) {
     });
 }
 
-/// Arrow keys and Page Up/Down turn the sheets; returns the sheet on screen.
-fn turn_sheets(ui: &mut egui::Ui, state: &mut PrintPreview, total: usize) -> usize {
+/// Arrow keys and Page Up/Down turn the papers of `per` sheets; returns the sheet on screen.
+fn turn_sheets(ui: &mut egui::Ui, state: &mut PrintPreview, total: usize, per: usize) -> usize {
     // Keys: left and right (or Page Up and Down) turn the sheets.
     let typing = ui.ctx().memory(|m| m.focused().is_some());
     let step = ui.input(|i| {
@@ -906,7 +930,8 @@ fn turn_sheets(ui: &mut egui::Ui, state: &mut PrintPreview, total: usize) -> usi
         i32::from(next) - i32::from(prev)
     });
     if step != 0 {
-        state.current = (state.current as i32 + step).clamp(0, total as i32 - 1) as usize;
+        state.current =
+            (state.current as i32 + step * per as i32).clamp(0, total as i32 - 1) as usize;
     }
     state.current = state.current.min(total - 1);
     state.current
@@ -918,18 +943,19 @@ fn sheet_nav(
     state: &mut PrintPreview,
     places: &[Placement],
     index: usize,
-    total: usize,
+    per: usize,
 ) {
+    let (paper, papers) = (index / per, places.len().div_ceil(per));
     ui.horizontal(|ui| {
-        if ui.add_enabled(index > 0, egui::Button::new("<")).clicked() {
-            state.current -= 1;
+        if ui.add_enabled(paper > 0, egui::Button::new("<")).clicked() {
+            state.current = (paper - 1) * per;
         }
-        ui.label(format!("Paper {} of {total}", index + 1));
+        ui.label(format!("Paper {} of {papers}", paper + 1));
         if ui
-            .add_enabled(index + 1 < total, egui::Button::new(">"))
+            .add_enabled(paper + 1 < papers, egui::Button::new(">"))
             .clicked()
         {
-            state.current += 1;
+            state.current = (paper + 1) * per;
         }
         ui.separator();
         ui.weak(sheet_summary(&state.sheets[index], &places[index]));
@@ -1057,6 +1083,7 @@ fn strip_thumb(
                     );
                 }
                 DrawOp::Label(_) => {}
+                DrawOp::Photo(p) => paint_photo(&thumb, p, &map),
             }
         }
     }
@@ -1138,18 +1165,19 @@ fn small_picture(picture: &novo_pdf::CabinetPicture) -> std::sync::Arc<egui::Col
     std::sync::Arc::new(egui::ColorImage::from_rgb([w, h], &rgb))
 }
 
-#[allow(clippy::too_many_arguments)]
 fn paint_paper(
     ui: &egui::Ui,
     area: Rect,
-    sheet: &DrawnSheet,
-    placement: &Placement,
+    sheets: &[DrawnSheet],
+    placements: &[Placement],
     setup: &PrintSetup,
-    index: usize,
-    total: usize,
-    colour: bool,
+    (index, total): (usize, usize),
     picture: &[egui::TextureHandle],
 ) {
+    let Some(whole) = print::paper_of(placements, setup) else {
+        return;
+    };
+    let placement = &whole;
     let (pw, ph) = placement.paper;
     let ppm = ((area.width() - 2.0 * PAPER_GAP) / pw).min((area.height() - 2.0 * PAPER_GAP) / ph);
     if ppm <= 0.0 {
@@ -1174,34 +1202,35 @@ fn paint_paper(
         egui::StrokeKind::Inside,
     );
 
-    let sheet_painter = if placement.cut_off {
-        painter.with_clip_rect(printable)
-    } else {
-        painter.clone()
-    };
-    let scale = placement.scale;
-    let map = |p: Vec2| -> Pos2 {
-        paper.min
-            + vec2(
-                placement.offset.0 + p.x * scale,
-                placement.offset.1 + p.y * scale,
-            ) * ppm
-    };
     let ink = |c: novo_canvas::Color| -> Color32 {
         let [r, g, b, a] = c.0;
         novo_theme::paper::rgba(r, g, b, a)
     };
-    let _ = colour;
-    paint_picture(&sheet_painter, sheet, picture, &map);
-    for op in &sheet.ops {
-        match op {
-            DrawOp::Primitive(p) => paint_primitive(&sheet_painter, p, &map, scale * ppm, &ink),
-            DrawOp::Label(l) => paint_label(&sheet_painter, l, &map, scale * ppm, &ink),
+    for (sheet, own) in sheets.iter().zip(placements) {
+        let sheet_painter = if own.cut_off {
+            let (x, y, w, h) = own.printable;
+            let cell = Rect::from_min_size(paper.min + vec2(x, y) * ppm, vec2(w, h) * ppm);
+            painter.with_clip_rect(cell)
+        } else {
+            painter.clone()
+        };
+        let scale = own.scale;
+        let map = |p: Vec2| -> Pos2 {
+            paper.min + vec2(own.offset.0 + p.x * scale, own.offset.1 + p.y * scale) * ppm
+        };
+        paint_picture(&sheet_painter, sheet, picture, &map);
+        for op in &sheet.ops {
+            match op {
+                DrawOp::Primitive(p) => paint_primitive(&sheet_painter, p, &map, scale * ppm, &ink),
+                DrawOp::Label(l) => paint_label(&sheet_painter, l, &map, scale * ppm, &ink),
+                DrawOp::Photo(p) => paint_photo(&sheet_painter, p, &map),
+            }
         }
     }
     // The strip under the sheet, in paper millimetres.
     let paper_map = |p: Vec2| -> Pos2 { paper.min + vec2(p.x, p.y) * ppm };
-    for l in novo_pdf::footer_labels(setup, &sheet.name, placement, index + 1, total) {
+    let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
+    for l in novo_pdf::footer_labels(setup, &names.join(", "), placement, index + 1, total) {
         paint_label(&painter, &l, &paper_map, ppm, &ink);
     }
     if placement.cut_off {
@@ -1212,6 +1241,43 @@ fn paint_paper(
             egui::StrokeKind::Inside,
         );
     }
+}
+
+/// A picture on the page. Its pixels stay on the graphics card while a window shows it.
+pub(crate) fn paint_photo(
+    painter: &egui::Painter,
+    photo: &novo_canvas::Photo,
+    map: &dyn Fn(Vec2) -> Pos2,
+) {
+    /// The pictures seen lately, the last used at the end.
+    type Seen = Vec<(u64, Option<egui::TextureHandle>)>;
+    const MOST: usize = 12;
+    let id = egui::Id::new("print_preview_photos");
+    let mut seen: Seen = painter.ctx().data(|d| d.get_temp(id)).unwrap_or_default();
+    let known = seen.iter().position(|(key, _)| *key == photo.key);
+    let entry = match known {
+        Some(at) => seen.remove(at),
+        None => {
+            let texture = photo.pixels().map(|p| {
+                let size = [p.width as usize, p.height as usize];
+                let picture = egui::ColorImage::from_rgba_unmultiplied(size, &p.rgba);
+                painter
+                    .ctx()
+                    .load_texture("printed picture", picture, egui::TextureOptions::LINEAR)
+            });
+            (photo.key, texture)
+        }
+    };
+    if let Some(texture) = &entry.1 {
+        let area = Rect::from_min_max(map(photo.area.min), map(photo.area.max));
+        let whole = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
+        painter.image(texture.id(), area, whole, novo_theme::paper::PAPER);
+    }
+    seen.push(entry);
+    if seen.len() > MOST {
+        seen.remove(0);
+    }
+    painter.ctx().data_mut(|d| d.insert_temp(id, seen));
 }
 
 fn stroke_of(

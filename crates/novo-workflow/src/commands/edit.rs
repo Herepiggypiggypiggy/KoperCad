@@ -54,6 +54,59 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     verb(
+        cmd(
+            "edit.location_frame",
+            "Location frames...",
+            "Edit",
+            &[
+                "location box",
+                "structure box",
+                "change location",
+                "dashed frame",
+                "field devices",
+            ],
+            Needs::Page,
+        ),
+        &["location frame"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "edit.pick_only",
+                "Pick only...",
+                "Edit",
+                &[
+                    "selection filter",
+                    "select only wires",
+                    "select only texts",
+                    "ignore wires",
+                ],
+                Needs::Page,
+            ),
+            &["everything", "symbols", "wires", "texts"],
+        ),
+        &["pick only", "selection filter"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "edit.select_like",
+                "Select the same...",
+                "Edit",
+                &[
+                    "select similar",
+                    "all like this",
+                    "whole circuit",
+                    "same symbol",
+                    "same part",
+                ],
+                Needs::Selection,
+            ),
+            &["symbol", "part", "device", "circuit", "wire", "text"],
+        ),
+        &["select the same", "select same", "select similar"],
+    ),
+    verb(
         with_arguments(
             cmd(
                 "edit.arrange",
@@ -62,7 +115,10 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                 &["align", "arrange", "distribute", "spread", "even spacing"],
                 Needs::Selection,
             ),
-            &["column", "row", "across", "down"],
+            &[
+                "column", "row", "across", "down", "left", "centre", "right", "top", "middle",
+                "bottom",
+            ],
         ),
         &["line up", "align"],
     ),
@@ -97,6 +153,37 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Edit",
         &["copy", "clone"],
         Needs::Selection,
+    ),
+    verb(
+        cmd(
+            "edit.copies",
+            "Copies in a row...",
+            "Edit",
+            &[
+                "repeat circuit",
+                "array",
+                "multiple copies",
+                "duplicate many",
+            ],
+            Needs::Selection,
+        ),
+        &["copies"],
+    ),
+    verb(
+        cmd(
+            "edit.make_room",
+            "Make room...",
+            "Edit",
+            &[
+                "insert space",
+                "push aside",
+                "close a gap",
+                "shift the rest",
+                "spread",
+            ],
+            Needs::Selection,
+        ),
+        &["make room"],
     ),
     verb(
         cmd(
@@ -141,6 +228,174 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Edit",
         &[],
         Needs::Page,
+    ),
+    verb(
+        cmd(
+            "edit.circuit_left",
+            "Circuit to the left",
+            "Edit",
+            &[
+                "swap circuits left",
+                "move circuit left",
+                "order of circuits left",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit left"],
+    ),
+    verb(
+        cmd(
+            "edit.circuit_right",
+            "Circuit to the right",
+            "Edit",
+            &[
+                "swap circuits right",
+                "move circuit right",
+                "order of circuits right",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit right"],
+    ),
+    verb(
+        cmd(
+            "edit.series",
+            "Contact in series...",
+            "Edit",
+            &[
+                "interlock contact",
+                "and contact",
+                "insert contact",
+                "contact in wire",
+            ],
+            Needs::Selection,
+        ),
+        &["contact in series"],
+    ),
+    verb(
+        cmd(
+            "edit.across_coil",
+            "Part across the coil...",
+            "Edit",
+            &[
+                "suppressor",
+                "varistor each",
+                "freewheeling diode",
+                "coil lamp",
+            ],
+            Needs::Selection,
+        ),
+        &["across the coil"],
+    ),
+    verb(
+        cmd(
+            "edit.step_back",
+            "One place up in its line",
+            "Edit",
+            &[
+                "swap with the one above",
+                "contact up",
+                "order in the circuit",
+            ],
+            Needs::Selection,
+        ),
+        &["one place up"],
+    ),
+    verb(
+        cmd(
+            "edit.step_on",
+            "One place down in its line",
+            "Edit",
+            &["swap with the one below", "contact down", "series order"],
+            Needs::Selection,
+        ),
+        &["one place down"],
+    ),
+    verb(
+        cmd(
+            "edit.interlock",
+            "Interlock two coils",
+            "Edit",
+            &[
+                "reversing",
+                "lock each other out",
+                "break contact of the other",
+            ],
+            Needs::Selection,
+        ),
+        &["interlock"],
+    ),
+    verb(
+        cmd(
+            "edit.parallel",
+            "Contact in parallel...",
+            "Edit",
+            &[
+                "seal-in contact",
+                "holding contact",
+                "latch contact",
+                "or contact",
+                "branch",
+            ],
+            Needs::Selection,
+        ),
+        &["contact in parallel", "seal in"],
+    ),
+    verb(
+        cmd(
+            "edit.flip_contact",
+            "Make or break contact",
+            "Edit",
+            &[
+                "normally open",
+                "normally closed",
+                "NO NC",
+                "invert contact",
+                "toggle contact",
+            ],
+            Needs::Selection,
+        ),
+        &["make or break contact"],
+    ),
+    verb(
+        cmd(
+            "edit.contacts_order",
+            "Contacts in reading order",
+            "Edit",
+            &[
+                "renumber contacts",
+                "sort contacts",
+                "contact numbers in order",
+            ],
+            Needs::Selection,
+        ),
+        &["contacts in order"],
+    ),
+    verb(
+        cmd(
+            "edit.contact",
+            "Another contact...",
+            "Edit",
+            &[
+                "swap contacts",
+                "free contact",
+                "spare contact",
+                "contact numbers",
+                "other contact",
+            ],
+            Needs::Selection,
+        ),
+        &["another contact", "use contact"],
+    ),
+    verb(
+        cmd(
+            "edit.take_out",
+            "Take out, join wires",
+            "Edit",
+            &["remove and join", "bypass", "delete and connect", "bridge"],
+            Needs::Selection,
+        ),
+        &["take out"],
     ),
     cmd(
         "edit.delete",

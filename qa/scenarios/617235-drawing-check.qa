@@ -1,0 +1,18 @@
+@title Drawing check: what makes the page hard to read (1366x768)
+@area Check
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "drawing check"
+wait 8
+key Enter
+wait 25
+expect "Whole project"
+shot 01-page
+check_layout
+click_text "Whole project"
+wait 40
+shot 02-project
+check_layout

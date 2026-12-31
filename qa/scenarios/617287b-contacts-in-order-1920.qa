@@ -1,0 +1,22 @@
+@title Contacts in reading order: the drawn contacts take their numbers again (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key PageDown
+wait 10
+click_device -K1 13 14
+wait 6
+key ctrl+k
+wait 6
+text "another contact"
+wait 8
+key Enter
+wait 15
+expect "All in reading order"
+shot 01-window
+click_text "All in reading order"
+wait 8
+expect "contacts"
+shot 02-after
+check_layout

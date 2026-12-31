@@ -3088,6 +3088,7 @@ dependencies = [
  "egui",
  "egui-wgpu",
  "glam",
+ "image",
  "naga",
  "novo-core",
  "novo-symbols",

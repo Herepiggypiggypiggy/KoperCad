@@ -1,0 +1,17 @@
+@title Another contact of the same contactor, free or drawn elsewhere (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key PageDown
+wait 10
+click_device -K1 13 14 right
+wait 10
+click_text "More"
+wait 10
+click_text "Another contact…"
+wait 12
+expect "Another contact"
+expect "-K1 contact 13-14"
+shot 01-window
+check_layout

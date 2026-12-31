@@ -171,6 +171,8 @@ impl NovoApp {
         }
         flags.jobs.clear();
         flags.retry.clear();
+        // The files of a PDF per part still to be written belong to the project that closed.
+        self.wb.exports.pdf_queue.clear();
         if flags
             .open
             .is_some_and(|(id, _)| !flags.store.get(id).is_some())

@@ -181,6 +181,104 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     // A frame, line, arrow or ellipse: two clicks on the page.
+    verb(
+        cmd(
+            "draw.picture",
+            "Insert picture...",
+            "Draw",
+            &["photo", "logo", "image", "png", "jpeg", "jpg"],
+            Needs::Page,
+        ),
+        &["picture"],
+    ),
+    verb(
+        cmd(
+            "draw.text_settings",
+            "Text settings...",
+            "Draw",
+            &[
+                "text size",
+                "font size",
+                "text colour",
+                "rotate text",
+                "align text",
+                "insert field",
+            ],
+            Needs::Page,
+        ),
+        &["text settings"],
+    ),
+    verb(
+        cmd(
+            "draw.repeat",
+            "Repeat on other pages...",
+            "Draw",
+            &[
+                "every page",
+                "all pages",
+                "general note",
+                "same text on pages",
+            ],
+            Needs::Page,
+        ),
+        &["repeat on pages"],
+    ),
+    verb(
+        cmd(
+            "wire.swap_ends",
+            "Swap connections",
+            "Draw",
+            &[
+                "swap wires",
+                "swap phases",
+                "turn motor direction",
+                "exchange wires",
+                "phase order",
+            ],
+            Needs::Selection,
+        ),
+        &["swap connections"],
+    ),
+    verb(
+        cmd(
+            "wire.cut",
+            "Cut wire into two links",
+            "Draw",
+            &["long wire", "interruption", "off page", "split wire"],
+            Needs::Selection,
+        ),
+        &["cut wire"],
+    ),
+    verb(
+        cmd(
+            "wire.join",
+            "Join links into one wire",
+            "Draw",
+            &["interruption", "merge", "undo cut"],
+            Needs::Selection,
+        ),
+        &["join links"],
+    ),
+    verb(
+        cmd(
+            "draw.insert_object",
+            "Insert on the page...",
+            "Draw",
+            &["frame", "line", "picture", "table", "logo"],
+            Needs::Page,
+        ),
+        &["insert"],
+    ),
+    verb(
+        cmd(
+            "draw.table",
+            "Table on the page...",
+            "Draw",
+            &["grid", "cells", "from excel", "paste cells", "motor list"],
+            Needs::Page,
+        ),
+        &["draw table"],
+    ),
     with_arguments(
         verb(
             cmd(
@@ -195,12 +293,14 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                     "ellipse",
                     "circle",
                     "outline",
+                    "qr code",
+                    "dimension",
                 ],
                 Needs::Page,
             ),
             &["shape", "frame"],
         ),
-        &["frame", "line", "arrow", "ellipse"],
+        &["frame", "line", "arrow", "ellipse", "qr", "dimension"],
     ),
     // Cables that exist: the Cables drawer (Ctrl+4) shows the one they act on.
     verb(
@@ -340,6 +440,72 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["accept all"],
     ),
     cmd("proposal.next", "Next proposal", "Draw", &[], Needs::Page),
+    verb(
+        cmd(
+            "wire.terminals",
+            "Terminals in wires...",
+            "Draw",
+            &["terminal row", "insert terminals", "terminals in selection"],
+            Needs::Selection,
+        ),
+        &["terminals in wires"],
+    ),
+    verb(
+        cmd(
+            "wire.supply",
+            "Supply at each device...",
+            "Draw",
+            &[
+                "power symbol at each",
+                "0 V at each",
+                "earth each device",
+                "feed each",
+            ],
+            Needs::Selection,
+        ),
+        &["supply at each"],
+    ),
+    verb(
+        cmd(
+            "wire.row",
+            "Connect in a row...",
+            "Draw",
+            &[
+                "daisy chain",
+                "loop through",
+                "common wire",
+                "connect all",
+                "bridge devices",
+            ],
+            Needs::Selection,
+        ),
+        &["connect in a row"],
+    ),
+    verb(
+        cmd(
+            "draw.text_circuit",
+            "Circuit from text...",
+            "Draw",
+            &["type a circuit", "write a rung", "one line circuit"],
+            Needs::Page,
+        ),
+        &["circuit from text"],
+    ),
+    verb(
+        cmd(
+            "wire.list",
+            "Connections from a pasted list...",
+            "Draw",
+            &[
+                "connect from list",
+                "wire list in",
+                "netlist",
+                "wires from excel",
+            ],
+            Needs::Page,
+        ),
+        &["connection list"],
+    ),
     verb(
         cmd(
             "place.list",

@@ -1,0 +1,23 @@
+@title Contact in parallel: the seal-in contact of a button in one step (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key PageDown
+wait 10
+click_device -S1 right
+wait 10
+click_text "More"
+wait 10
+click_text "Arrange"
+wait 12
+click_text "Contact in parallel…"
+wait 12
+expect "holds itself"
+shot 01-window
+check_layout
+click_text "-K1" Button
+wait 12
+expect "in parallel"
+shot 02-drawn
+check_layout

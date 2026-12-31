@@ -23,6 +23,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["volgende opmerking", "volgende open opmerking"],
     ),
     nl(
+        "check.drawing",
+        &["tekening nakijken"],
+        &["leesbaarheid", "overlapping", "scheve draden"],
+    ),
+    nl(
         "check.calculations",
         &[],
         &[
@@ -75,6 +80,31 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina's uit ander project", "projecten samenvoegen"],
     ),
     nl(
+        "page.copy_group",
+        &["kopieer groep"],
+        &["machine kopieren", "bladen dupliceren"],
+    ),
+    nl(
+        "page.table",
+        &["paginatabel"],
+        &["pagina's nummeren", "paginatitels", "papierformaat"],
+    ),
+    nl(
+        "project.clean_up",
+        &["project opruimen"],
+        &["ongebruikt", "lege pagina's", "opschonen"],
+    ),
+    nl(
+        "page.function_row",
+        &["functieregel"],
+        &["functietekst", "omschrijving onder stroomkring"],
+    ),
+    nl(
+        "page.templates",
+        &["paginasjablonen"],
+        &["standaardpagina", "pagina hergebruiken", "sjabloon"],
+    ),
+    nl(
         "file.import_dxf_background",
         &["importeer dxf"],
         &["achtergrond", "onderlegger", "tekening"],
@@ -108,6 +138,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "export.png_page",
         &["exporteer png"],
         &["plaatje", "afbeelding", "foto"],
+    ),
+    nl(
+        "export.svg_all",
+        &["exporteer alle paginas als svg"],
+        &["plaatjes", "afbeeldingen", "tekeningen"],
+    ),
+    nl(
+        "export.png_all",
+        &["exporteer alle paginas als png"],
+        &["plaatjes", "afbeeldingen", "fotos"],
     ),
     nl("export.dxf_all", &[], &["alle paginas", "cad", "autocad"]),
     nl(

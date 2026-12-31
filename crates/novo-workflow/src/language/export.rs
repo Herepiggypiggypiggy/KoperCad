@@ -365,6 +365,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["stekkers", "stekkerlijst"],
     ),
     nl(
+        "report.symbols",
+        &["gebruikte symbolen", "symbolenlijst"],
+        &["legenda", "renvooi", "symbolen"],
+    ),
+    nl(
         "report.queries",
         &["mijn rapporten", "eigen rapport"],
         &["query", "eigen lijst"],

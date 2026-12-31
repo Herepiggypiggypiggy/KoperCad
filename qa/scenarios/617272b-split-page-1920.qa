@@ -1,0 +1,23 @@
+@title Move to page: everything from the selected part on goes to a new page (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key PageDown
+wait 10
+click_device -K1
+wait 6
+key ctrl+k
+wait 6
+text "move to page"
+wait 8
+key Enter
+wait 15
+click_text "From here on"
+wait 10
+shot 01-window
+check_layout
+click_text "Move" Button
+wait 15
+shot 02-moved
+check_layout

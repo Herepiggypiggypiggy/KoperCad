@@ -1,0 +1,32 @@
+@title Pages by revision: which page changed in which one (1366x768)
+@area Revisions
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "issue revision"
+wait 8
+key Enter
+wait 15
+click_text "No description"
+wait 4
+click_text "Lock the released pages"
+wait 4
+click_text "Issue A" Button
+wait 15
+click_device -K1
+wait 6
+key Delete
+wait 8
+key ctrl+k
+wait 6
+text "compare revisions"
+wait 8
+key Enter
+wait 15
+click_text "Pages by revision..."
+wait 15
+expect "Since"
+shot 01-table
+check_layout

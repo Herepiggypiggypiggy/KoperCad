@@ -408,10 +408,19 @@ impl PageScene {
             self.remove(id.into());
             return;
         };
-        let stroke = self
-            .wire_looks
-            .get(&id)
-            .map_or(self.style.wire, |l| Stroke::screen(l.width, l.color));
+        let own = self.wire_texts.ink(w).filter(|_| self.style.wire_colors);
+        let ink = match &self.coloring {
+            // A wire without a value steps back.
+            Some(c) => (c.color(project, w)).unwrap_or(self.style.wire.color.with_alpha(90)),
+            None => own.unwrap_or(self.style.wire.color),
+        };
+        let stroke = self.wire_looks.get(&id).map_or(
+            Stroke {
+                color: ink,
+                ..self.style.wire
+            },
+            |l| Stroke::screen(l.width, l.color),
+        );
         // A wire that is a core of a cable lies in a wide sheath in the
         // cable colour, with the cable's tag along it, so the cable shows
         // on the drawing and not only in the Cables drawer.
@@ -420,6 +429,7 @@ impl PageScene {
             Some(c) => self.wire_cables.insert(id, c.id),
             None => self.wire_cables.remove(&id),
         };
+        let drawn = self.drawn_line(id, &pts);
         let mut item = Item::new(self.layers.wires);
         if cable.is_some() && self.style.cable_sheath.0[3] > 0 {
             let sheath = Stroke::world(
@@ -427,15 +437,12 @@ impl PageScene {
                 self.style.cable_sheath,
             );
             item = item.with(Primitive::stroked(
-                Shape::polyline(pts.clone(), false),
+                Shape::polyline(drawn.clone(), false),
                 sheath,
             ));
         }
         let mut item = item
-            .with(Primitive::stroked(
-                Shape::polyline(pts.clone(), false),
-                stroke,
-            ))
+            .with(Primitive::stroked(Shape::polyline(drawn, false), stroke))
             .with_snap(SnapPoint::connection(pts[0]))
             .with_snap(SnapPoint::connection(pts[pts.len() - 1]));
         // A dot where the wire lands on a pin marks the connection.
@@ -520,7 +527,14 @@ impl PageScene {
                 .find(|&w| project.wire(w).is_some_and(|w| w.page == self.page))
                 == Some(id)
         };
-        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
+        // The longest run, less a bit at each end, is the room for the text.
+        let room = pts
+            .windows(2)
+            .map(|s| s[0].distance(s[1]))
+            .fold(0.0, f32::max)
+            - 4.0;
+        let height = self.style.wire_number_height;
+        if let Some(n) = self.wire_texts.text(project, w, room, height) {
             // On the wires of a cable the number steps back along the wire, so the tag (which
             // slides the other way) leaves a gap to every number beside it (L4-03).
             let back = if cable.is_some() { -3.0 } else { 0.0 };

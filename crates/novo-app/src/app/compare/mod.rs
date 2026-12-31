@@ -4,6 +4,9 @@
 //! laid over each other or one side with its changes outlined. Read only; the comparison is
 //! `novo_revisions::compare`, the overlay `novo_canvas::model::overlay`.
 
+mod clouds;
+mod print;
+
 use eframe::egui;
 use novo_canvas::marks::{Mark, MarkKind};
 use novo_canvas::model::{OverlayColors, OverlayCount, item_id, overlay};
@@ -406,7 +409,7 @@ impl NovoApp {
             *rev != project.revision() || *f != win.from || *t != win.to
         });
         if stale {
-            let result = if win.from == Side::File || win.to == Side::File {
+            let mut result = if win.from == Side::File || win.to == Side::File {
                 let load = |side: Side| match side {
                     Side::Now => Ok(project.clone()),
                     Side::File => win
@@ -436,6 +439,11 @@ impl NovoApp {
                 name_fields(&mut c);
                 c
             });
+            // A cloud marks a change, it is none.
+            if let Ok(found) = &mut result {
+                let clouds = clouds::drawn(project);
+                found.rows.retain(|r| !clouds.contains(&r.id));
+            }
             win.shown = Some((project.revision(), win.from, win.to, result));
         }
         if let Some(d) = win.drawing.as_mut() {
@@ -462,6 +470,10 @@ impl NovoApp {
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
         let mut take_back: Option<(RevisionId, AnyId)> = None;
+        let has_clouds = !clouds::drawn(project).is_empty();
+        let mut by_revision = false;
+        let mut to_pdf = false;
+        let (mut clouds, mut no_clouds) = (None, false);
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -469,7 +481,7 @@ impl NovoApp {
                     ui.ctx(),
                     "Lists what changed between two states of the project: issued revisions, the project as it is now, or another copy of the file.",
                 );
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("From");
                     side_picker(ui, "compare_from", project, &options, &other_name, &mut win.from);
                     if novo_theme::widgets::icon_button(
@@ -483,6 +495,13 @@ impl NovoApp {
                     }
                     ui.label("To");
                     side_picker(ui, "compare_to", project, &options, &other_name, &mut win.to);
+                    if ui
+                        .button("Pages by revision...")
+                        .on_hover_text("Which page changed in which revision, all of them at once")
+                        .clicked()
+                    {
+                        by_revision = true;
+                    }
                 });
                 ui.horizontal_wrapped(|ui| {
                     pick_file = ui
@@ -511,6 +530,17 @@ impl NovoApp {
                     .changed()
                 {
                     win.drawing = drawing_on.then(|| DrawView::new(Look::Both));
+                }
+                if drawing_on
+                    && ui
+                        .button("Changed pages as PDF")
+                        .on_hover_text(
+                            "Every page that differs, with both states over each other: grey is in \
+                             both, red only in From, blue only in To. Written to the output folder",
+                        )
+                        .clicked()
+                {
+                    to_pdf = true;
                 }
                 for (label, side) in [("From", win.from), ("To", win.to)] {
                     if let Side::Revision(id) = side
@@ -553,6 +583,26 @@ impl NovoApp {
                             .clicked()
                         {
                             restore = Some((id, RestoreScope::Project));
+                        }
+                    });
+                }
+                if let (Side::Revision(id), Side::Now) = (win.from, win.to)
+                    && let Some((_, _, _, Ok(c))) = &win.shown
+                {
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_enabled(!c.is_empty(), egui::Button::new("Draw clouds"))
+                            .on_hover_text(
+                                "A red cloud on the pages round everything that changed, in the \
+                                 stead of earlier clouds. They print, and each can be moved or \
+                                 deleted. One undo step",
+                            )
+                            .clicked()
+                        {
+                            clouds = Some(id);
+                        }
+                        if has_clouds && ui.button("Remove clouds").clicked() {
+                            no_clouds = true;
                         }
                     });
                 }
@@ -613,6 +663,18 @@ impl NovoApp {
                     }
                 }
             });
+        if let Some(id) = clouds
+            && let Some((_, _, _, Ok(c))) = &win.shown
+            && let Some(old) = self.backend.revision_snapshot(id)
+        {
+            let places = clouds::places(c, &old, project, library);
+            let index = project
+                .issued_revision(id)
+                .map_or(String::new(), |r| r.index.clone());
+            self.draw_clouds(&index, &places);
+        } else if no_clouds {
+            self.remove_clouds();
+        }
         if let Some(page) = jump
             && self
                 .backend
@@ -626,6 +688,13 @@ impl NovoApp {
         }
         if let Some((revision, scope)) = restore {
             self.ask_restore(revision, scope);
+        }
+        let print = to_pdf.then(|| self.compared_print(&win)).flatten();
+        if let Some(print) = print {
+            self.write_compared(print);
+        }
+        if by_revision {
+            self.open_revision_matrix();
         }
         if open && !open_history && !open_backups {
             self.wb.revisions.compare = Some(win);

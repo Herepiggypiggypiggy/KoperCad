@@ -12,6 +12,7 @@ impl Editor {
             target: None,
             grid: novo_symbols::GRID,
             auto_connect: true,
+            align_guides: true,
             proposals: Vec::new(),
             proposal: 0,
             held: None,
@@ -29,7 +30,9 @@ impl Editor {
             route_request: None,
             paste_request: None,
             shape: None,
+            text_look: super::TextLook::default(),
             text_request: None,
+            wants_words: None,
             notice: None,
             clash: None,
             wiring_note: None,
@@ -433,7 +436,35 @@ impl Editor {
     /// free text with an outline, so the words can follow.
     pub fn begin_shape(&mut self, look: novo_symbols::page_shape::PageShape) {
         self.set_tool(Tool::Text);
-        self.shape = Some(ShapeInHand { look, from: None });
+        self.shape = Some(ShapeInHand {
+            look,
+            from: None,
+            table: None,
+            picture: None,
+        });
+    }
+
+    /// Arms the text tool to put in one picture: two clicks say where and how large.
+    pub fn begin_picture(&mut self, picture: super::PictureInHand) {
+        use novo_symbols::page_shape::{PageShape, ShapeKind};
+        self.begin_shape(PageShape::new(ShapeKind::Picture, [0.0, 0.0]));
+        if let Some(shape) = &mut self.shape {
+            shape.picture = Some(picture);
+        }
+    }
+
+    /// Arms the text tool to put in one table with these cells (see `novo_symbols::page_table`) and
+    /// text height: the next click says where its top left corner goes.
+    pub fn begin_table(
+        &mut self,
+        look: novo_symbols::page_shape::PageShape,
+        cells: String,
+        height_mm: f64,
+    ) {
+        self.begin_shape(look);
+        if let Some(shape) = &mut self.shape {
+            shape.table = Some((cells, height_mm));
+        }
     }
 
     /// The shape being drawn, if that is what the text tool does.
@@ -458,25 +489,47 @@ impl Editor {
         mut hand: ShapeInHand,
         at: Point,
     ) -> Clicked {
+        if let Some((cells, height_mm)) = hand.table.take() {
+            self.leave_tool();
+            self.run(doc, "Table on the page", |tx| {
+                let placement = TextPlacement {
+                    offset: at,
+                    ..Default::default()
+                };
+                let words = TextContent::Literal { text: cells };
+                let text = tx.add_text(page, words, placement, None)?;
+                tx.update::<novo_core::Text>(text, |t| {
+                    t.height_mm = height_mm;
+                    t.properties.insert(
+                        novo_symbols::page_shape::SHAPE_KEY.into(),
+                        novo_core::Value::Text(hand.look.to_text()),
+                    );
+                })
+            });
+            return Clicked::Edited;
+        }
         let Some(from) = hand.from.take() else {
             hand.from = Some(at);
             self.shape = Some(hand);
             self.notice = None;
             return Clicked::Step;
         };
-        let to = at - from;
-        let drawn = novo_symbols::page_shape::PageShape {
-            to: [to.x, to.y],
-            ..hand.look.clone()
-        };
+        let drawn = hand.drawn_to(from, at);
         if drawn.is_tiny() {
             hand.from = Some(from);
             self.shape = Some(hand);
             self.notice = Some("Too small: click further away".into());
             return Clicked::Refused;
         }
+        let picture = hand.picture.take();
         self.shape = Some(hand);
         self.notice = None;
+        let code = drawn.kind == novo_symbols::page_shape::ShapeKind::Qr;
+        if picture.is_some() || code {
+            // One picture for each file that was picked, and a code needs its words first.
+            self.leave_tool();
+        }
+        let mut new = None;
         let label = format!("Draw {}", drawn.kind.label().to_lowercase());
         self.run(doc, &label, |tx| {
             let text = tx.add_text(
@@ -490,14 +543,27 @@ impl Editor {
                 },
                 None,
             )?;
+            new = Some(text);
             tx.update::<novo_core::Text>(text, |t| {
                 t.properties.insert(
                     novo_symbols::page_shape::SHAPE_KEY.into(),
                     novo_core::Value::Text(drawn.to_text()),
                 );
+                if let Some(picture) = picture {
+                    t.properties.insert(
+                        novo_symbols::page_shape::PICTURE_KEY.into(),
+                        novo_core::Value::Text(picture.data),
+                    );
+                }
             })
         });
+        self.wants_words = new.filter(|_| code);
         Clicked::Edited
+    }
+
+    /// A shape that was drawn just now and says nothing until it has words, once.
+    pub fn take_wants_words(&mut self) -> Option<novo_core::TextId> {
+        self.wants_words.take()
     }
 
     /// Whether the text tool is armed.
@@ -526,8 +592,9 @@ impl Editor {
         }
         let mut made = None;
         let words = words.to_owned();
+        let look = self.text_look;
         self.run(doc, "Add text", |tx| {
-            made = Some(tx.add_text(
+            let text = tx.add_text(
                 page,
                 TextContent::Literal { text: words },
                 TextPlacement {
@@ -535,7 +602,11 @@ impl Editor {
                     ..Default::default()
                 },
                 None,
-            )?);
+            )?;
+            if look != super::TextLook::default() {
+                tx.update::<novo_core::Text>(text, |t| look.put_on(t))?;
+            }
+            made = Some(text);
             Ok(())
         });
         made

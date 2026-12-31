@@ -1,0 +1,19 @@
+@title Symbols used: the legend of the drawing as a report and as a page (1366x768)
+@area Reports
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "symbols used"
+wait 8
+key Enter
+wait 15
+expect "Symbols used"
+expect "IEC 60617"
+shot 01-report
+check_layout
+click_text "Add as drawing page"
+wait 25
+shot 02-page
+check_layout

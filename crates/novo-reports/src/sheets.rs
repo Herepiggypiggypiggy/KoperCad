@@ -134,6 +134,10 @@ impl LiveReports {
         if sheet.report == crate::SingleLineDiagram::ID && sheet.sheet.rows.start == 0 {
             return crate::single_line::sheet_layout(project, sheet.sheet.section, &setup);
         }
+        // The legend prints the symbols drawn.
+        if sheet.report == crate::SymbolLegend::ID {
+            return Some(crate::legend::sheet(output, &sheet.sheet, &setup));
+        }
         // Terminal diagrams print as drawn strips, not as tables.
         if sheet.report == crate::TerminalDiagram::ID
             && let Some(section) = output.sections.get(sheet.sheet.section)

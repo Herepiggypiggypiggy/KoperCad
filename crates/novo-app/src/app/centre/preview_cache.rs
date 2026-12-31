@@ -120,9 +120,12 @@ pub(super) fn encode(key: u64, p: &Preview) -> Vec<u8> {
     };
     o.push(1);
     f32s(&mut o, &[sheet.size_mm.0, sheet.size_mm.1]);
-    o.extend_from_slice(&(sheet.ops.len() as u32).to_le_bytes());
+    // Pictures are left out: the small preview of an example shows its drawing.
+    let count = |op: &&DrawOp| !matches!(op, DrawOp::Photo(_));
+    o.extend_from_slice(&(sheet.ops.iter().filter(count).count() as u32).to_le_bytes());
     for op in &sheet.ops {
         match op {
+            DrawOp::Photo(_) => {}
             DrawOp::Primitive(prim) => {
                 o.push(0);
                 shape(&mut o, &prim.shape);

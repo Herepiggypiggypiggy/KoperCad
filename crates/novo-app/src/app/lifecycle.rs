@@ -501,6 +501,8 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // A lesson that asks for a click on a wire must not start with only texts picked.
+        self.wb.engineering.pick_only = Default::default();
         // So does a warning or an error: it is about the work it was raised on (B7-18). What
         // opening the new one has to say comes after this.
         for m in &mut self.messages {

@@ -1,0 +1,19 @@
+@title Texts on wires: cross-section and colour beside the number (1920x1080)
+@area Settings
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "texts on wires"
+wait 8
+key Enter
+wait 15
+expect "Draw wires in their own colour"
+click_text "Colour code"
+wait 6
+click_text "Draw wires in their own colour"
+wait 8
+expect "On a wire: 12  BK"
+shot 01-on
+check_layout

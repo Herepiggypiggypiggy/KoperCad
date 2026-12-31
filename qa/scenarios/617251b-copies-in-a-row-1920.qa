@@ -1,0 +1,21 @@
+@title Copies in a row: how many, how far apart, and the page with them (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1
+wait 6
+key ctrl+k
+wait 6
+text "copies in a row"
+wait 8
+key Enter
+wait 15
+expect "To the right"
+expect "will be made"
+shot 01-right
+check_layout
+click_text "Down"
+wait 10
+shot 02-down
+check_layout

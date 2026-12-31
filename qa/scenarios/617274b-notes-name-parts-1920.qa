@@ -1,0 +1,28 @@
+@title Drawing check: a note that names a part that is gone (1920x1080)
+@area Check
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "add text"
+wait 8
+key Enter
+wait 15
+click_sheet 300 200
+wait 8
+text Set -F99 to 4 A
+wait 4
+key Enter
+wait 4
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text "drawing check"
+wait 8
+key Enter
+wait 25
+shot 01-window
+expect "There is no -F99"
+check_layout

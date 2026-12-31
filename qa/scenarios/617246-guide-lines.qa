@@ -1,0 +1,16 @@
+@title Preferences: guide lines while a symbol is in hand (1366x768)
+@area Settings
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "preferences"
+wait 8
+key Enter
+wait 15
+click_text "Connections"
+wait 8
+expect "Guide lines"
+shot 01-setting
+check_layout

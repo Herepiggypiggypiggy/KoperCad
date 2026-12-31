@@ -1,0 +1,25 @@
+@title Insert on the page: one row under Draw > Arrange offers frames, pictures and tables (1920x1080)
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text "KoperCAD" #1
+wait 6
+click_text "Draw"
+wait 5
+click_text "Arrange"
+wait 6
+click_text "Insert on the page..."
+wait 10
+expect "Picture…"
+expect "Table…"
+expect "Connections from a list…"
+expect "Circuit from text…"
+shot 01-window
+check_layout
+click_text "Table…"
+wait 12
+expect "Table on the page"
+shot 02-table
+check_layout

@@ -1,0 +1,24 @@
+@title Make room beside the selected part: the page as it will be (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1
+wait 6
+key ctrl+k
+wait 6
+text "make room"
+wait 8
+key Enter
+wait 25
+expect "Right of it"
+shot 01-right
+check_layout
+click_text "Below it"
+wait 20
+shot 02-below
+check_layout
+click_text "Make the room"
+wait 15
+shot 03-made
+check_layout

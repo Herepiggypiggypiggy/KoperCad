@@ -1,0 +1,16 @@
+@title Text settings: size, direction and colour of the next text (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "text settings"
+wait 8
+key Enter
+wait 15
+expect "The next text you add"
+click_text "Upward"
+wait 4
+shot 01-window
+check_layout

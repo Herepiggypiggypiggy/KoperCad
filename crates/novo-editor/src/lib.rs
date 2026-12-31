@@ -23,7 +23,7 @@
 //!   context menu. The app shell (WS-01) hosts it in its central area.
 //!
 //! Every edit goes through `Document::transact`, one user gesture per undo
-//! step, so undo/redo, autosave and scripts share one history.
+//! so undo/redo, autosave and scripts share one history.
 //!
 //! ```
 //! use novo_core::{Document, Point};
@@ -43,8 +43,11 @@ pub mod tool;
 
 // The wiring core lives in `novo-wiring`; every module keeps its old path.
 pub use novo_wiring::{
-    arrange, catalog, clash, edit, feed_name, geometry, lines, naming, overlap, pages, pinkind,
-    potential, potential_menu, relocate, row, sources, taps, tidy_page,
+    arrange, catalog, chain, circuit_order, clash, connect_list, edit, feed_name, flip_contact,
+    geometry, interlock, lines, link_wire, location_frame, look_check, make_room, naming, overlap,
+    pages, parallel, pinkind, potential, potential_menu, relocate, repeat, row, select_like,
+    series, sources, step, supply, suppress, swap_ends, take_out, taps, text_circuit, tidy_page,
+    wire_terminals,
 };
 
 #[cfg(feature = "art")]
@@ -53,4 +56,4 @@ pub mod art;
 pub mod view;
 
 pub use catalog::Catalog;
-pub use tool::{Editor, EditorKey, LabelSource, LineKind, Tool};
+pub use tool::{Editor, EditorKey, LabelSource, LineKind, PictureInHand, TextLook, Tool};

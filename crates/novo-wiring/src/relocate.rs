@@ -12,6 +12,7 @@ use novo_core::{
     AnyId, Endpoint, ModelError, PageId, Placement, Point, Project, Result, Rotation, SymbolId, Tx,
     Wire, WireId,
 };
+use novo_symbols::Symbol;
 
 use crate::catalog::Catalog;
 use crate::edit::{PlaceOptions, place};
@@ -161,6 +162,49 @@ pub fn gather(project: &Project, seeds: &[AnyId], whole: bool) -> Circuit {
     }
 }
 
+/// `seeds` and everything on their page from their left edge on: what moves when a full page is
+/// split there. A part counts by its middle, so one that only reaches over the edge stays.
+pub fn onward(project: &Project, catalog: &Catalog, seeds: &[AnyId]) -> Vec<AnyId> {
+    let Some(page) = gather(project, seeds, false).page else {
+        return Vec::new();
+    };
+    let Some((left, _)) = crate::make_room::sides_of(project, catalog, seeds, true) else {
+        return seeds.to_vec();
+    };
+    let on_page = project.page_contents(page);
+    let mut out: BTreeSet<AnyId> = seeds.iter().copied().collect();
+    out.extend(
+        on_page
+            .symbols
+            .iter()
+            .filter(|&&s| {
+                symbol_box(project, catalog, s).is_some_and(|(a, b)| (a.x + b.x) / 2.0 >= left)
+            })
+            .map(|&s| AnyId::from(s)),
+    );
+    out.extend(
+        on_page
+            .junctions
+            .iter()
+            .filter(|&&j| project.junction(j).is_some_and(|j| j.position.x >= left))
+            .map(|&j| AnyId::from(j)),
+    );
+    // A text that belongs to a part goes with it.
+    out.extend(
+        on_page
+            .texts
+            .iter()
+            .filter(|&&t| {
+                project
+                    .text(t)
+                    .is_some_and(|text| text.attached_to.is_none())
+                    && project.text_position(t).is_some_and(|at| at.x >= left)
+            })
+            .map(|&t| AnyId::from(t)),
+    );
+    out.into_iter().collect()
+}
+
 pub(crate) fn overlap(a: &Box2, b: &Box2) -> bool {
     a.0.x < b.1.x && b.0.x < a.1.x && a.0.y < b.1.y && b.0.y < a.1.y
 }
@@ -227,7 +271,7 @@ pub fn extent(project: &Project, catalog: &Catalog, circuit: &Circuit) -> Option
 }
 
 /// The end of `wire` whose owner is `on_this_side`, and the direction the wire leaves it in.
-fn cut_end(
+pub(crate) fn cut_end(
     project: &Project,
     wire: &Wire,
     on_this_side: impl Fn(AnyId) -> bool,
@@ -301,8 +345,38 @@ fn refused(reason: impl Into<String>) -> ModelError {
     }
 }
 
+/// The shortest straight piece of wire from `end` after which `symbol` stands free at `spot(gap)`.
+pub(crate) fn free_gap(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+    symbol: &Symbol,
+    end: Endpoint,
+    spot: &dyn Fn(f64) -> Placement,
+) -> Option<f64> {
+    let at = project.endpoint_position(end)?;
+    let sheet = SheetSize::of(project, page)?;
+    let contents = project.page_contents(page);
+    STUBS.into_iter().find(|&gap| {
+        let body = bounds_on_page(symbol, &spot(gap));
+        let line = union(Some((at, at)), (spot(gap).origin, spot(gap).origin));
+        let hit = contents.symbols.iter().any(|&s| {
+            owner(end) != Some(s.into())
+                && symbol_box(project, catalog, s)
+                    .is_some_and(|b| overlap(&b, &body) || overlap(&b, &line))
+        }) || contents.wires.iter().any(|&w| {
+            wire_points(project, w)
+                .unwrap_or_default()
+                .windows(2)
+                .filter_map(spanned)
+                .any(|b| overlap(&b, &body))
+        });
+        off_sheet(sheet, body).is_none() && !hit
+    })
+}
+
 /// One half of a cut wire: a stub from `end` to an interruption point called `name`.
-fn stub(
+pub(crate) fn stub(
     tx: &mut Tx<'_>,
     catalog: &Catalog,
     page: PageId,
@@ -330,26 +404,7 @@ fn stub(
         rotation,
         mirrored: false,
     };
-    let clear = |gap: f64| {
-        let p = tx.project();
-        let body = bounds_on_page(symbol, &spot(gap));
-        let sheet = SheetSize::of(p, page)?;
-        let line = union(Some((at, at)), (spot(gap).origin, spot(gap).origin));
-        let contents = p.page_contents(page);
-        let hit = contents.symbols.iter().any(|&s| {
-            owner(end) != Some(s.into())
-                && symbol_box(p, catalog, s)
-                    .is_some_and(|b| overlap(&b, &body) || overlap(&b, &line))
-        }) || contents.wires.iter().any(|&w| {
-            wire_points(p, w)
-                .unwrap_or_default()
-                .windows(2)
-                .filter_map(spanned)
-                .any(|b| overlap(&b, &body))
-        });
-        (off_sheet(sheet, body).is_none() && !hit).then_some(gap)
-    };
-    let gap = STUBS.into_iter().find_map(clear).ok_or_else(|| {
+    let gap = free_gap(tx.project(), catalog, page, symbol, end, &spot).ok_or_else(|| {
         refused(format!(
             "no room for the interruption point {name} beside a cut wire"
         ))

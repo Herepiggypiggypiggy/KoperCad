@@ -1,0 +1,20 @@
+@title Drawing style: sizes of tags and numbers, weight of lines (1366x768)
+@area Settings
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "drawing style"
+wait 8
+key Enter
+wait 15
+expect "Device tags"
+click_text "Large"
+wait 12
+shot 01-large
+check_layout
+click_text "Fine"
+wait 12
+shot 02-fine
+check_layout

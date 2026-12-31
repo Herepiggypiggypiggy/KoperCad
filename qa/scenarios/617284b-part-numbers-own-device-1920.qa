@@ -1,0 +1,19 @@
+@title Part numbers stand by their own device: the machine inputs of the PLC cabinet (1920x1080)
+@area Schematic
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text "PLC cabinet"
+wait 6
+key Enter
+wait 40
+key PageDown
+key PageDown
+key PageDown
+wait 12
+expect "4 Digital inputs: machine"
+shot 01-inputs
+key PageDown
+wait 12
+shot 02-outputs
+check_layout

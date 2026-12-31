@@ -76,14 +76,7 @@ impl SpecSheet {
     /// Parses CSV (comma or semicolon separated, `"` quoting, a BOM is
     /// ignored). The first non-empty line is the header.
     pub fn from_csv(text: &str) -> SpecSheet {
-        let text = text.trim_start_matches('\u{feff}');
-        let first = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("");
-        let sep = if first.matches(';').count() > first.matches(',').count() {
-            ';'
-        } else {
-            ','
-        };
-        let mut lines = parse_csv(text, sep).into_iter();
+        let mut lines = csv_rows(text).into_iter();
         let headers = lines.next().unwrap_or_default();
         let rows = lines
             .filter(|r| r.iter().any(|c| !c.trim().is_empty()))
@@ -113,6 +106,21 @@ impl SpecSheet {
             .iter()
             .position(|h| h.trim().eq_ignore_ascii_case(name))
     }
+}
+
+/// The cells of a text file with a comma, a semicolon or a tab between them, whichever its first
+/// filled line has most of.
+pub fn csv_rows(text: &str) -> Vec<Vec<String>> {
+    let text = text.trim_start_matches('\u{feff}');
+    let first = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("");
+    let count = |sep: char| first.matches(sep).count();
+    let mut sep = ',';
+    for other in [';', '\t'] {
+        if count(other) > count(sep) {
+            sep = other;
+        }
+    }
+    parse_csv(text, sep)
 }
 
 fn parse_csv(text: &str, sep: char) -> Vec<Vec<String>> {

@@ -311,8 +311,33 @@ impl NovoApp {
             }
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
+            "draw.table" => self.open_table(),
+            "draw.repeat" => self.open_repeat(),
+            "draw.insert_object" => self.wb.engineering.insert_object = true,
+            "wire.cut" => self.cut_wires(),
+            "wire.join" => self.join_links(),
+            "edit.copies" => self.open_copies(),
+            "edit.make_room" => self.open_make_room(),
             "draw.shape" => self.open_shapes(argument),
+            "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
+            "draw.picture" => self.insert_picture(),
+            "edit.location_frame" => self.toggle_location_frame(),
+            "edit.take_out" => self.take_out_selection(),
+            "edit.pick_only" => self.set_pick_only(argument),
+            "edit.circuit_left" => self.exchange_circuit(false),
+            "edit.circuit_right" => self.exchange_circuit(true),
+            "edit.across_coil" => self.open_across_coil(),
+            "edit.step_back" => self.step_in_line(false),
+            "edit.step_on" => self.step_in_line(true),
+            "edit.interlock" => self.interlock_coils(),
+            "edit.parallel" => self.open_parallel_contact(argument),
+            "wire.swap_ends" => self.swap_connections(),
+            "edit.flip_contact" => self.flip_contacts(),
+            "edit.series" => self.open_series_contact(argument),
+            "edit.contacts_order" => self.contacts_in_order(),
+            "edit.contact" => self.open_another_contact(argument),
+            "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
             // In Reports the Ctrl+F on the filter box is the find: the drawing is not shown.
             "edit.find_replace"
@@ -359,6 +384,7 @@ impl NovoApp {
                     }
                 }
             }
+            "part.descriptions" => self.toggle_page_descriptions(),
             "part.numbers_show" => self.set_all_part_numbers(true, false),
             "part.numbers_hide" => self.set_all_part_numbers(false, false),
             "part.numbers_show_page" => self.set_all_part_numbers(true, true),
@@ -659,6 +685,7 @@ impl NovoApp {
             "sim.motor_curves" => self.toggle_motor_curves(),
             "sim.add_fault" => self.begin_add_fault(),
             "view.changes" => self.toggle_changes(argument),
+            "view.wire_colours" => self.open_wire_key(argument),
             "view.commissioning" if self.workspace() == Workspace::Commissioning => {
                 self.switch_workspace(Workspace::Schematic);
             }
@@ -667,6 +694,7 @@ impl NovoApp {
             "notes.add" => self.begin_note(),
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
+            "check.drawing" => self.toggle_drawing_check(),
             "check.calculations" => self.toggle_calculations(),
             "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
@@ -674,6 +702,8 @@ impl NovoApp {
             "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
+            "project.drawing_style" => self.toggle_drawing_style(),
+            "project.wire_texts" => self.wb.project.wire_texts ^= true,
             "project.title_block" => self.toggle_title_block(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),
@@ -833,6 +863,11 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "page.copy_group" => self.open_copy_group(),
+            "page.table" => self.toggle_page_table(),
+            "project.clean_up" => self.toggle_clean_up(),
+            "page.function_row" => self.function_row(argument),
+            "page.templates" => self.toggle_page_templates(),
             "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),
             "view.background" => self.toggle_background(),
@@ -847,6 +882,12 @@ impl NovoApp {
             }
             "export.png_page" => {
                 self.export_page_picture(crate::app::page_export::Format::Png);
+            }
+            "export.svg_all" => {
+                self.export_all_pictures(crate::app::page_export::Format::Svg);
+            }
+            "export.png_all" => {
+                self.export_all_pictures(crate::app::page_export::Format::Png);
             }
             "edit.copy_picture" => self.copy_page_picture(ctx),
             "export.dxf_all" => {
@@ -971,6 +1012,11 @@ impl NovoApp {
             "project.tie" => self.tie_command(argument),
             "project.untie" => self.untie_command(),
             "project.generate" => self.open_generate(),
+            "wire.supply" => self.open_supply_each(),
+            "wire.terminals" => self.open_wire_terminals(argument),
+            "wire.row" => self.open_connect_row(argument),
+            "draw.text_circuit" => self.open_text_circuit(),
+            "wire.list" => self.open_connect_list(),
             "place.list" => self.open_place_list(),
             "export.variant_pdf" => {
                 self.export_variant_pdf(argument);
@@ -980,6 +1026,7 @@ impl NovoApp {
             }
             "revision.issue" => self.open_issue_revision(argument),
             "revision.compare" => self.open_compare(argument),
+            "revision.matrix" => self.open_revision_matrix(),
             "revision.history" => self.open_revision_history(),
             "file.backups" => self.open_backups(),
             "revision.lock_page" => self.set_page_lock(true),

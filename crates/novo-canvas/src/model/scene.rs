@@ -17,6 +17,10 @@ pub struct PageScene {
     /// What each drawn text is attached to, to redraw it when the text goes
     /// (a device tag text hides the symbol's own tag).
     pub(super) text_hosts: HashMap<TextId, AnyId>,
+    /// The light colour inside the shapes of the page.
+    /// Where a wire hops over others (`hops.rs`).
+    pub(super) hops: std::collections::BTreeMap<WireId, super::hops::Hops>,
+    pub(super) fills: HashMap<TextId, crate::shape::Primitive>,
     /// Notes by symbol, kept across rebuilds; see [`Self::set_notes`].
     pub(super) notes: HashMap<SymbolId, SymbolNote>,
     /// Where each text note sits in its symbol's item, and what it was
@@ -69,7 +73,14 @@ pub struct PageScene {
     pub(super) underlay: Option<Underlay>,
     /// The language the texts are shown in, and the project's own title block.
     pub(super) language: Option<DrawingLanguage>,
+    /// What stands on the wires besides their number.
+    pub(super) wire_texts: WireTexts,
+    /// The colours of [`ModelStyle::wire_key`].
+    pub(super) coloring: Option<WireColoring>,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// The colours and sizes it was given, and those with the project's own look.
+    base_style: ModelStyle,
+    pub(super) look: DrawingLook,
     /// Where the revision table stands, if the sheet shows one.
     pub(super) table_spot: Option<super::sheet::TableSpot>,
     pub style: ModelStyle,
@@ -100,6 +111,8 @@ impl PageScene {
             wire_junctions: HashMap::new(),
             wire_ends: HashMap::new(),
             text_hosts: HashMap::new(),
+            hops: Default::default(),
+            fills: HashMap::new(),
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
@@ -122,7 +135,11 @@ impl PageScene {
             number_slots: HashMap::new(),
             underlay: None,
             language: None,
+            wire_texts: WireTexts::default(),
+            coloring: None,
             title: None,
+            base_style: ModelStyle::default(),
+            look: DrawingLook::default(),
             style: ModelStyle::default(),
         };
         s.rebuild(project, art);
@@ -196,7 +213,7 @@ impl PageScene {
 
     /// Changes the colours and sizes and redraws every item.
     pub fn set_style(&mut self, style: ModelStyle, project: &Project, art: &dyn SymbolArt) {
-        self.style = style;
+        self.base_style = style;
         self.rebuild(project, art);
     }
 
@@ -237,6 +254,8 @@ impl PageScene {
         self.wire_ends.clear();
         self.number_slots.clear();
         self.text_hosts.clear();
+        self.fills.clear();
+        self.hops.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
         self.part_slots.clear();
@@ -245,7 +264,11 @@ impl PageScene {
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.strips_above.clear();
+        self.look = DrawingLook::of_project(project);
+        self.style = self.look.on(&self.base_style);
         self.language = DrawingLanguage::of_project(project);
+        self.wire_texts = WireTexts::of_project(project);
+        self.coloring = (self.style.wire_key).map(|key| WireColoring::of_project(project, key));
         self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
@@ -263,6 +286,7 @@ impl PageScene {
         for id in contents.wires {
             self.sync_wire(project, id);
         }
+        self.sync_hops(project);
         for id in contents.texts {
             self.sync_text(project, id);
         }
@@ -284,15 +308,24 @@ impl PageScene {
             self.wire_junctions.clear();
             self.wire_ends.clear();
             self.text_hosts.clear();
+            self.fills.clear();
             return changed;
         }
         if changes.info {
-            // Another language touches every text of the page.
-            if DrawingLanguage::of_project(project) != self.language {
+            // Another language or size touches every text of the page.
+            if DrawingLanguage::of_project(project) != self.language
+                || WireTexts::of_project(project) != self.wire_texts
+                || DrawingLook::of_project(project) != self.look
+            {
                 self.rebuild(project, art);
                 return true;
             }
             self.title = title_template(project);
+        }
+        if self.style.wire_key.is_some() {
+            // An edit in one place can give wires all over the page another value.
+            self.rebuild(project, art);
+            return true;
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;
@@ -486,11 +519,16 @@ impl PageScene {
         for host in hosts {
             dirty.extend(project.texts_of(host).into_iter().map(AnyId::Text));
         }
+        if frame_dirty {
+            // A text can print the page's title or number, like the title block.
+            dirty.extend(self.field_texts(project).into_iter().map(AnyId::Text));
+        }
         let rev = self.scene.revision();
         if frame_dirty {
             self.frame(project);
         } else if !dirty.is_empty() {
             self.draw_legend(project);
+            self.draw_function_row(project);
         }
         // Where the drawing changed, so only the notes near it are placed
         // again.
@@ -507,6 +545,7 @@ impl PageScene {
             }
             touched.extend(self.scene.item_bounds(key));
         }
+        touched.extend(self.sync_hops(project));
         let strips = self.settle_strip_names(Some(&touched));
         touched.extend(strips);
         let numbers = self.place_wire_numbers(Some(&touched));
@@ -562,7 +601,13 @@ impl PageScene {
         item.primitives = local
             .primitives
             .iter()
-            .map(|p| p.transformed(&place))
+            .map(|p| {
+                let mut p = p.transformed(&place);
+                if let Some(stroke) = &mut p.stroke {
+                    stroke.width *= self.look.symbol_lines;
+                }
+                p
+            })
             .collect();
         let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels
@@ -743,11 +788,17 @@ impl PageScene {
                 tagged: tag_slot.is_some() && !ink.is_empty(),
             });
         }
-        // A cross reference wins; a transformer otherwise shows its part and
-        // rating under the tag.
+        // The description a device writes on the drawing, then its part. A cross reference wins; a
+        // transformer otherwise shows its part and rating under the tag.
         if let Some(tag) = tag.as_ref()
             && !art.shows_part_text(sym)
-            && let Some(lines) = part_number_lines(project, sym, self.style.part_numbers_default)
+            && let lines = {
+                let mut lines = description_lines(project, sym, self.language.as_ref());
+                let part = part_number_lines(project, sym, self.style.part_numbers_default);
+                lines.extend(part.into_iter().flatten());
+                lines
+            }
+            && !lines.is_empty()
         {
             let note = SymbolNote {
                 symbol: id,
@@ -769,7 +820,8 @@ impl PageScene {
             let SymbolRole::Device { device, .. } = &sym.role else {
                 return None;
             };
-            let lines = part_text_lines(project, *device);
+            let mut lines = description_lines(project, sym, self.language.as_ref());
+            lines.extend(part_text_lines(project, *device));
             (!lines.is_empty() && art.shows_part_text(sym)).then(|| SymbolNote {
                 symbol: id,
                 lines,

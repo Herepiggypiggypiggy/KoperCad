@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// What the status bar says over a pin with nothing in hand.
+pub const PIN_HINT: &str = "Drag from the pin to connect";
+
 impl Editor {
     /// Lines: the points the pointer would add to the wire in progress, up
     /// to the first line that would lie over another wire, which is returned
@@ -55,7 +58,7 @@ impl Editor {
     pub fn status(&self, doc: &Document, page: PageId) -> String {
         let text = match &self.tool {
             // Quiet until something is in hand (DESIGN.md §3).
-            Tool::Select if self.pin_hovered() => "Drag from the pin to connect".into(),
+            Tool::Select if self.pin_hovered() => PIN_HINT.into(),
             Tool::Select => String::new(),
             Tool::Place(_) if self.pole_plan().is_some() => {
                 let poles = self.pole_plan().map_or(0, |p| p.poles);
@@ -261,18 +264,15 @@ impl Editor {
         match &self.tool {
             Tool::Select => {}
             Tool::Text => {
-                if let Some(ShapeInHand {
-                    look,
-                    from: Some(from),
-                }) = &self.shape
+                if let Some(hand) = &self.shape
+                    && let Some(from) = &hand.from
                 {
-                    let to = cursor - *from;
-                    let drawn = novo_symbols::page_shape::PageShape {
-                        to: [to.x, to.y],
-                        ..look.clone()
+                    let drawn = hand.drawn_to(*from, cursor);
+                    let lines = match hand.picture {
+                        Some(_) => vec![drawn.outline()],
+                        None => drawn.strokes(),
                     };
-                    preview.paths = drawn
-                        .strokes()
+                    preview.paths = lines
                         .into_iter()
                         .map(|line| {
                             line.into_iter()
@@ -440,6 +440,9 @@ impl Editor {
                 )
                 .map(|f| (f.a, f.b))
                 .collect();
+        }
+        if self.align_guides {
+            preview.guides = guides::guides(project, page, &preview.symbols, &preview.moving);
         }
         preview
     }

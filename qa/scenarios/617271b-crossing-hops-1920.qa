@@ -1,0 +1,21 @@
+@title Crossing wires hop over each other (1920x1080)
+@area Settings
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "drawing style"
+wait 8
+key Enter
+wait 15
+click_text "Crossing wires hop over each other"
+wait 8
+shot 01-window
+check_layout
+key Escape
+wait 4
+key PageDown
+wait 10
+shot 02-control-page
+check_layout

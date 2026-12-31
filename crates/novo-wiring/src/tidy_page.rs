@@ -21,6 +21,7 @@ use crate::geometry::wire_points;
 use crate::overlap::page_overlaps;
 use crate::relocate::{Box2, extent, gather, overlap, owner, symbol_box};
 use crate::row::{SheetSize, off_sheet};
+use crate::swap_ends::crosses_over;
 
 /// Two pins on one wire that are this far or less out of line were meant to line up, in mm.
 const ALMOST: f64 = 6.0;
@@ -77,15 +78,15 @@ impl Score {
 
 /// What must not get worse, whatever is gained.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Harm {
-    parts_on_parts: usize,
-    off_sheet: usize,
-    wires_along_wires: usize,
-    wires_over_pins: usize,
+pub(crate) struct Harm {
+    pub parts_on_parts: usize,
+    pub off_sheet: usize,
+    pub wires_along_wires: usize,
+    pub wires_over_pins: usize,
 }
 
 impl Harm {
-    fn no_worse_than(&self, other: &Harm) -> bool {
+    pub(crate) fn no_worse_than(&self, other: &Harm) -> bool {
         self.parts_on_parts <= other.parts_on_parts
             && self.off_sheet <= other.off_sheet
             && self.wires_along_wires <= other.wires_along_wires
@@ -123,7 +124,7 @@ impl TidyPlan {
     }
 }
 
-fn segments(project: &Project, wires: &[WireId]) -> Vec<(WireId, Point, Point)> {
+pub(crate) fn segments(project: &Project, wires: &[WireId]) -> Vec<(WireId, Point, Point)> {
     wires
         .iter()
         .flat_map(|&w| {
@@ -153,7 +154,7 @@ fn cross(a: (Point, Point), b: (Point, Point)) -> bool {
 
 /// How far the ends of `wire` are out of line across the way it runs: `(true, dx)` for one that
 /// runs up and down.
-fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)> {
+pub(crate) fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)> {
     owner(wire.from)?;
     owner(wire.to)?;
     let a = project.endpoint_position(wire.from)?;
@@ -168,7 +169,11 @@ fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)> {
 }
 
 /// The circuits of a page with the box each is drawn in, from left to right.
-fn circuits(project: &Project, catalog: &Catalog, page: PageId) -> Vec<(Vec<AnyId>, Box2)> {
+pub(crate) fn circuits(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+) -> Vec<(Vec<AnyId>, Box2)> {
     let contents = project.page_contents(page);
     let mut left: BTreeSet<AnyId> = contents
         .symbols
@@ -192,7 +197,7 @@ fn circuits(project: &Project, catalog: &Catalog, page: PageId) -> Vec<(Vec<AnyI
 }
 
 /// Whether two boxes stand side by side: they share at least half the height of the lower one.
-fn side_by_side(a: &Box2, b: &Box2) -> bool {
+pub(crate) fn side_by_side(a: &Box2, b: &Box2) -> bool {
     let shared = a.1.y.min(b.1.y) - a.0.y.max(b.0.y);
     let least = (a.1.y - a.0.y).min(b.1.y - b.0.y);
     shared > 0.0 && shared >= least * 0.5
@@ -268,12 +273,14 @@ pub fn score(project: &Project, catalog: &Catalog, page: PageId) -> Score {
         slanted: segs
             .iter()
             .filter(|(_, a, b)| (a.x - b.x).abs() > EPS && (a.y - b.y).abs() > EPS)
+            // A diagonal cross is drawn that way on purpose.
+            .filter(|(_, a, b)| !crosses_over(*a, *b, &segs))
             .count(),
         tight,
     }
 }
 
-fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
+pub(crate) fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
     let contents = project.page_contents(page);
     let boxes: Vec<Box2> = contents
         .symbols

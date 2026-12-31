@@ -29,6 +29,7 @@
 
 mod arabic;
 mod cable_marks;
+mod compared;
 mod draw;
 pub mod drill_plan;
 mod font;
@@ -36,7 +37,10 @@ mod inter;
 pub mod lineup;
 mod links;
 pub mod page_image;
+mod stamp;
+mod web;
 pub use inter::set_fallback_fonts;
+mod photo;
 mod picture;
 pub mod plate;
 pub mod print;
@@ -58,6 +62,7 @@ use pdf_writer::{Finish, Name, Pdf, Rect, Ref, TextStr};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
+pub use compared::{ComparedSide, compared_pdf};
 pub use draw::PT_PER_MM;
 pub use novo_canvas::model::{NoteAnchor, NoteDensity, NoteGlyph, NoteRow, SymbolNote};
 pub use picture::{CabinetPicture, ColourKey, PICTURE_PAGE_MM, RENDER_NOTE, picture_aspect};
@@ -116,6 +121,41 @@ pub struct PdfOptions {
     /// Rendered pictures of the cabinet, each on a page of its own, after the
     /// drawing and before the checks (the app renders them from the 3D view).
     pub cabinet_pictures: Vec<CabinetPicture>,
+    /// The language of the texts typed in the drawing, in place of the one the project shows.
+    pub language: Option<PrintLanguage>,
+    /// Printed large and pale across every page, behind the drawing (`FOR APPROVAL`).
+    pub stamp: Option<String>,
+}
+
+/// The language of the drawing's own texts on paper.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PrintLanguage {
+    AsTyped,
+    /// A language of the project's table; with `both` the typed text stays beside it.
+    Translated {
+        code: String,
+        both: bool,
+    },
+}
+
+/// `project` with its drawings in `language`.
+fn in_language(project: &Project, language: &PrintLanguage) -> Project {
+    use novo_canvas::model::{DRAWING_BOTH_KEY, DRAWING_LANGUAGE_KEY};
+    use novo_core::Value;
+    let mut copy = novo_core::Document::new(project.clone());
+    // Properties of the project can always be set.
+    let _ = copy.transact("Language of the PDF", |tx| {
+        tx.set_info(|info| {
+            let own = &mut info.properties;
+            own.remove(DRAWING_LANGUAGE_KEY);
+            own.remove(DRAWING_BOTH_KEY);
+            if let PrintLanguage::Translated { code, both } = language {
+                own.insert(DRAWING_LANGUAGE_KEY.into(), Value::Text(code.clone()));
+                own.insert(DRAWING_BOTH_KEY.into(), Value::Bool(*both));
+            }
+        })
+    });
+    copy.project().clone()
 }
 
 /// A numbered marker over the drawing, like a redline bubble: filled while
@@ -249,6 +289,8 @@ impl Default for PdfOptions {
             markers: BTreeMap::new(),
             print: None,
             cabinet_pictures: Vec::new(),
+            language: None,
+            stamp: None,
         }
     }
 }
@@ -275,10 +317,12 @@ pub fn print_style() -> ModelStyle {
         pin_joint_color: ink,
         wire_end_color: ink,
         unconnected_color: ink,
+        paper: true,
         corner_half: 0.0,
         // The screen-size dots of junctions and connected ends are canvas handles: none on paper.
         junction_min_px: 0.0,
         pin_joint_min_px: 0.0,
+        wire_colors: false,
         // The terminal numbers of breakers and contacts: a drawing cannot be wired without them
         // (PC2-305). The app turns them off again when Preferences > Drawing says so.
         pin_numbers: true,
@@ -397,6 +441,8 @@ fn sheets_of<'a>(project: &Project, page: &'a Page, reports: &mut LiveReports) -
 pub enum DrawOp {
     Primitive(Primitive),
     Label(Label),
+    /// A picture on the page.
+    Photo(novo_canvas::Photo),
 }
 
 /// Where one of the options' cabinet pictures is placed on a sheet (mm).
@@ -438,6 +484,8 @@ pub struct DrawnSheet {
     /// width, height, mm): set on the picture page only.
     pub image: Option<SheetImage>,
     links: Vec<DrawnLink>,
+    /// The web addresses written on the sheet.
+    web: Vec<(Aabb, String)>,
 }
 
 /// Draws every page `options` selects (and the appendix pages) from the
@@ -449,6 +497,11 @@ pub fn draw_sheets(
     art: &dyn SymbolArt,
     reports: &mut LiveReports,
 ) -> Result<Vec<DrawnSheet>, PdfError> {
+    let translated = options
+        .language
+        .as_ref()
+        .map(|language| in_language(project, language));
+    let project = translated.as_ref().unwrap_or(project);
     let selected = select_pages(project, &options.pages)?;
     let pages: Vec<Sheet> = selected
         .iter()
@@ -520,6 +573,10 @@ pub fn draw_sheets(
         // items, so exports are reproducible.
         items.sort_by_key(|(id, it)| (s.layer(it.layer).map_or(0, |l| l.order), *id));
         let mut ops = Vec::new();
+        if let Some(text) = &options.stamp {
+            let (w, h) = page.format.size_mm();
+            ops.extend(stamp::op(text, (w as f32, h as f32)));
+        }
         for (_, item) in &items {
             ops.extend(item.primitives.iter().cloned().map(DrawOp::Primitive));
             // Open-end rings are screen-size handles on the canvas; on
@@ -530,6 +587,7 @@ pub fn draw_sheets(
                     Stroke::world(0.3, h.color),
                 )));
             }
+            ops.extend(item.photo.iter().cloned().map(DrawOp::Photo));
             ops.extend(item.labels.iter().cloned().map(DrawOp::Label));
         }
         if sheet.generated.is_none() {
@@ -589,6 +647,11 @@ pub fn draw_sheets(
             }
         }
         links.extend(row_links);
+        let web = if options.links {
+            web::addresses(&ops)
+        } else {
+            Vec::new()
+        };
         let (w, h) = page.format.size_mm();
         out.push(DrawnSheet {
             page: Some(page.id),
@@ -598,6 +661,7 @@ pub fn draw_sheets(
             ops,
             image: None,
             links,
+            web,
         });
     }
     for (n, picture) in options.cabinet_pictures.iter().enumerate() {
@@ -617,6 +681,7 @@ pub fn draw_sheets(
                 h,
             }),
             links: Vec::new(),
+            web: Vec::new(),
         });
     }
     for appendix in options.appendix.iter().chain(&options.extra_appendices) {
@@ -655,6 +720,7 @@ pub fn draw_sheets(
                 ops,
                 image: None,
                 links: Vec::new(),
+                web: Vec::new(),
             });
         }
     }
@@ -710,14 +776,23 @@ pub fn export_pdf_with_reports(
     reports: &mut LiveReports,
 ) -> Result<Vec<u8>, PdfError> {
     let sheets = draw_sheets(project, options, art, reports)?;
+    Ok(write_sheets(project, options, sheets))
+}
+
+/// Writes drawn sheets as the PDF `options` describe.
+fn write_sheets(project: &Project, options: &PdfOptions, sheets: Vec<DrawnSheet>) -> Vec<u8> {
     let total = sheets.len();
-    let places: Vec<Placement> = sheets
-        .iter()
-        .map(|s| match &options.print {
-            Some(setup) => print::place(s.size_mm, setup),
-            None => Placement::identity(s.size_mm),
-        })
-        .collect();
+    let sizes: Vec<(f32, f32)> = sheets.iter().map(|s| s.size_mm).collect();
+    let places: Vec<Placement> = match &options.print {
+        Some(setup) => print::place_all(&sizes, setup),
+        None => sizes.into_iter().map(Placement::identity).collect(),
+    };
+    // Sheet `n` is on paper `n / per`.
+    let per = options
+        .print
+        .as_ref()
+        .map_or(1, print::PrintSetup::sheets_per_paper);
+    let papers = total.div_ceil(per);
 
     let mut next = 1;
     let mut alloc = || {
@@ -736,7 +811,7 @@ pub fn export_pdf_with_reports(
         content: Ref,
     }
     // An empty selection still gives one blank page, so the result opens.
-    let out: Vec<Out> = (0..total.max(1))
+    let out: Vec<Out> = (0..papers.max(1))
         .map(|_| Out {
             page: alloc(),
             content: alloc(),
@@ -751,7 +826,7 @@ pub fn export_pdf_with_reports(
         catalog.outlines(outline_id);
         catalog.page_mode(PageMode::UseOutlines);
     }
-    let label_ids: Vec<Ref> = (0..total).map(|_| alloc()).collect();
+    let label_ids: Vec<Ref> = (0..papers).map(|_| alloc()).collect();
     if !label_ids.is_empty() {
         let mut labels = catalog.page_labels();
         let mut nums = labels.nums();
@@ -763,7 +838,9 @@ pub fn export_pdf_with_reports(
     for (i, id) in label_ids.iter().enumerate() {
         pdf.indirect(*id)
             .start::<pdf_writer::writers::PageLabel>()
-            .prefix(TextStr(&sheets[i].name));
+            .prefix(TextStr(&names_of(
+                &sheets[i * per..total.min((i + 1) * per)],
+            )));
     }
 
     pdf.pages(tree_id)
@@ -790,17 +867,21 @@ pub fn export_pdf_with_reports(
     let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     // Helvetica-Bold, written only when a page uses it.
     let mut bold_id: Option<Ref> = None;
+    // The pictures drawn on the pages, each written once.
+    let mut photos: BTreeMap<u64, Option<(Ref, photo::PdfPhoto)>> = BTreeMap::new();
     let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
     for (i, o) in out.iter().enumerate() {
-        let (paper, placement) = match places.get(i) {
-            Some(p) => (p.paper, Some(*p)),
-            None => (BLANK_PAGE_MM, None),
-        };
+        let on_paper = (i * per).min(total)..((i + 1) * per).min(total);
+        let paper = places.get(i * per).map_or(BLANK_PAGE_MM, |p| p.paper);
         let (w, h) = paper;
         let mut writer = draw::PageWriter::new(h, &mut inter);
         let mut annotations = Vec::new();
-        let mut uses_picture: Option<usize> = None;
-        if let (Some(sheet), Some(place)) = (sheets.get(i), placement) {
+        let mut uses_pictures: BTreeSet<usize> = BTreeSet::new();
+        let mut page_photos: BTreeSet<u64> = BTreeSet::new();
+        for (sheet, place) in sheets[on_paper.clone()]
+            .iter()
+            .zip(places[on_paper.clone()].iter().copied())
+        {
             let printing = options.print.is_some();
             if printing {
                 writer.begin_placed(&place);
@@ -809,6 +890,17 @@ pub fn export_pdf_with_reports(
                 match op {
                     DrawOp::Primitive(p) => writer.primitive(p),
                     DrawOp::Label(l) => writer.label(l),
+                    DrawOp::Photo(p) => {
+                        let photo = photos
+                            .entry(p.key)
+                            .or_insert_with(|| Some((alloc(), photo::PdfPhoto::read(p)?)));
+                        if photo.is_some() {
+                            let (min, size) = (p.area.min, p.area.size());
+                            let name = photo::name(p.key);
+                            writer.image(Name(name.as_bytes()), min.x, min.y, size.x, size.y);
+                            page_photos.insert(p.key);
+                        }
+                    }
                 }
             }
             if let Some(img) = sheet.image.filter(|i| i.picture < picture_ids.len()) {
@@ -819,15 +911,10 @@ pub fn export_pdf_with_reports(
                     img.w,
                     img.h,
                 );
-                uses_picture = Some(img.picture);
+                uses_pictures.insert(img.picture);
             }
             if printing {
                 writer.end_placed();
-            }
-            if let Some(setup) = &options.print {
-                for l in footer_labels(setup, &sheet.name, &place, i + 1, total) {
-                    writer.label(&l);
-                }
             }
             for link in &sheet.links {
                 let (ti, to) = link.target;
@@ -850,10 +937,38 @@ pub fn export_pdf_with_reports(
                 a.action()
                     .action_type(ActionType::GoTo)
                     .destination()
-                    .page(out[ti].page)
+                    .page(out[ti / per].page)
                     .xyz(x, y, None);
                 a.finish();
                 annotations.push(id);
+            }
+            for (bounds, address) in &sheet.web {
+                let min = place.to_paper((bounds.min.x, bounds.min.y));
+                let max = place.to_paper((bounds.max.x, bounds.max.y));
+                let id = alloc();
+                let mut a = pdf.annotation(id);
+                a.subtype(AnnotationType::Link)
+                    .rect(Rect::new(
+                        min.0 * PT_PER_MM,
+                        (h - max.1) * PT_PER_MM,
+                        max.0 * PT_PER_MM,
+                        (h - min.1) * PT_PER_MM,
+                    ))
+                    .border(0.0, 0.0, 0.0, None)
+                    .contents(TextStr(address));
+                a.action()
+                    .action_type(ActionType::Uri)
+                    .uri(pdf_writer::Str(address.as_bytes()));
+                a.finish();
+                annotations.push(id);
+            }
+        }
+        if let Some(setup) = &options.print
+            && let Some(whole) = print::paper_of(&places[on_paper.clone()], setup)
+        {
+            let names = names_of(&sheets[on_paper]);
+            for l in footer_labels(setup, &names, &whole, i + 1, papers) {
+                writer.label(&l);
             }
         }
         let mut page = pdf.page(o.page);
@@ -872,11 +987,17 @@ pub fn export_pdf_with_reports(
             fonts.pair(Name(font::BOLD_NAME), id);
         }
         fonts.finish();
-        if let Some(n) = uses_picture {
-            let id = *picture_ids[n].get_or_insert_with(&mut alloc);
-            resources
-                .x_objects()
-                .pair(Name(picture_name(n).as_bytes()), id);
+        if !uses_pictures.is_empty() || !page_photos.is_empty() {
+            let mut objects = resources.x_objects();
+            for n in uses_pictures {
+                let id = *picture_ids[n].get_or_insert_with(&mut alloc);
+                objects.pair(Name(picture_name(n).as_bytes()), id);
+            }
+            for key in &page_photos {
+                if let Some(Some((id, _))) = photos.get(key) {
+                    objects.pair(Name(photo::name(*key).as_bytes()), *id);
+                }
+            }
         }
         resources.finish();
         if !annotations.is_empty() {
@@ -901,6 +1022,9 @@ pub fn export_pdf_with_reports(
         image.bits_per_component(8);
         image.finish();
     }
+    for (id, photo) in photos.values().flatten() {
+        photo.write(&mut pdf, *id);
+    }
     if let Some(id) = bold_id {
         pdf.type1_font(id)
             .base_font(Name(b"Helvetica-Bold"))
@@ -919,7 +1043,7 @@ pub fn export_pdf_with_reports(
         } else {
             Vec::new()
         };
-        let mut items: Vec<Ref> = label_ids.iter().map(|_| alloc()).collect();
+        let mut items: Vec<Ref> = sheets.iter().map(|_| alloc()).collect();
         let group = (!devices.is_empty()).then(&mut alloc);
         items.extend(group);
         pdf.outline(outline_id)
@@ -938,7 +1062,13 @@ pub fn export_pdf_with_reports(
             }
             if let Some(sheet) = sheets.get(i) {
                 item.title(TextStr(&sheet.bookmark));
-                item.dest().page(out[i].page).fit();
+                let dest = item.dest().page(out[i / per].page);
+                if per == 1 {
+                    dest.fit();
+                } else {
+                    let (x, y) = landing(&places[i], (0.0, 0.0));
+                    dest.xyz(x, y, None);
+                }
             } else {
                 // Folded (a negative count), so the pages stay in sight.
                 item.title(TextStr("Devices"))
@@ -957,11 +1087,17 @@ pub fn export_pdf_with_reports(
                 item.next(*next);
             }
             let (x, y) = landing(&places[to.0], to.1);
-            item.dest().page(out[to.0].page).xyz(x, y, None);
+            item.dest().page(out[to.0 / per].page).xyz(x, y, None);
         }
     }
 
-    Ok(pdf.finish())
+    pdf.finish()
+}
+
+/// The names of the sheets on one paper: `4, 5`.
+fn names_of(sheets: &[DrawnSheet]) -> String {
+    let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
+    names.join(", ")
 }
 
 /// The top left of the view (points) that shows the point `to` of a placed sheet with some of the
