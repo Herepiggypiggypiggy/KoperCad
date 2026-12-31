@@ -1,14 +1,16 @@
 name: Full QA
 
-# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split over eight machines with
-# `scripts/qa.sh --shard N/8` (the whole list is about 1,500 runs; one machine needs about 9 hours,
-# each shard about 1.5 to 3.5). A red shard names the scenarios that fail on main: the selective
-# gate (docs/testing/selective-gate.md) only runs the areas a change touches, this is the net
-# behind it, including the red-on-main scenarios nobody's change touched.
+# Every scenario of qa/scenarios (the slow sweeps too, --slow) at 1366x768 and 1920x1080 on main, split into sixteen
+# parts with `scripts/qa.sh --shard N/16`, at most four at a time, so that pull request jobs keep their runners.
+# Eight parts no longer fit: the list grew from about 2,100 scenarios (21 December, the last complete run) to 2,900,
+# parts were cancelled at the 330 minute limit and left no result. A part that does not reach its end now writes
+# the failed steps and the findings it had printed into its summary.
+# A red part names the scenarios that fail on main: the selective gate (docs/testing/selective-gate.md) only runs
+# the areas a change touches, this is the net behind it, including the red-on-main scenarios nobody's change touched.
 #
-#   - every night on main (22:00 UTC the evening before: eight machines for 4 to 5 hours, so the run is over
-#     before about 06:00 UTC and leaves the runners to the nightly CI, gate and matrix, which GitHub starts
-#     late in the night and often hours late when the queue is full)
+#   - every day on main, scheduled 04:00 UTC. GitHub has started this schedule 3 to 9 hours late, and the four waves
+#     take about 13 hours (estimate), so it runs through the day and can reach into the night. A run is never
+#     cancelled for a newer one: the newer one waits
 #   - by hand: Actions > Full QA > Run workflow, on any branch
 #
 # Results: the job summary of each shard and the artifact `full-qa-shard-N` (summary.md, report.md,
@@ -16,11 +18,11 @@ name: Full QA
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 22 * * *'
+    - cron: '0 4 * * *'
 
 concurrency:
   group: full-qa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -31,13 +33,14 @@ env:
 
 jobs:
   shard:
-    name: QA shard ${{ matrix.shard }} of 8
+    name: QA shard ${{ matrix.shard }} of 16
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -52,16 +55,31 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
-      # 1,500 scenarios divided by eight is far from empty; an empty shard would exit with code 2.
+      # The list divided by sixteen is far from empty; an empty shard would exit with code 2.
+      # Stops before the job limit, so that the steps below still run and say what was done.
       - name: Run the shard
-        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/8 --out "$RUNNER_TEMP/qa-shard"
+        timeout-minutes: 285
+        shell: bash
+        run: scripts/qa.sh --slow --shard ${{ matrix.shard }}/16 --out "$RUNNER_TEMP/qa-shard" 2>&1 | tee "$RUNNER_TEMP/qa-run.log"
       - name: Result in the job summary
         if: always()
         run: |
           d="$RUNNER_TEMP/qa-shard"
-          [ -d "$d" ] || exit 0
+          log="$RUNNER_TEMP/qa-run.log"
+          mkdir -p "$d"
+          if [ ! -f "$d/summary.md" ] && [ -f "$log" ]; then
+            {
+              echo "**This part did not reach its end: no full result.**"
+              echo
+              echo "Scenario runs started: $(grep -c '^== ' "$log" || true). Failed steps and findings printed by then:"
+              echo "A program that prints no findings leaves out failed checks, panics and unfinished lessons here, so"
+              echo "an empty list does not mean that all went well."
+              echo
+              awk '/^== /{s=$0} /^  (failed|finding) /{print "- " s; print "      " $0}' "$log"
+            } > "$d/summary.md"
+          fi
           {
-            echo "### Full QA, shard ${{ matrix.shard }} of 8, commit $GITHUB_SHA"
+            echo "### Full QA, shard ${{ matrix.shard }} of 16, commit $GITHUB_SHA"
             [ -f "$d/summary.md" ] && cat "$d/summary.md"
           } | tee -a "$GITHUB_STEP_SUMMARY"   # also in the job log, which the API serves without the artifact host
       - name: Shard evidence (artifact, not committed)

@@ -65,7 +65,8 @@ fn decode(bytes: &[u8]) -> String {
 pub const TEMPLATE: &str = "\
 # KoperCAD keymap. Lines starting with # are ignored.
 # One binding per line:  command = [scope:] chord
-# Find a command id in the shortcut sheet (?) or Ctrl+K.
+# The command ids are listed under these examples; the shortcut sheet (?) shows
+# the id of a command when you point at its name.
 # The first line for a command replaces its default keys; more lines add keys.
 #
 # tool.cable = Ctrl+Shift+C
@@ -78,8 +79,19 @@ pub const TEMPLATE: &str = "\
 # Save the file and restart KoperCAD to use the new keys.
 ";
 
+/// The [`TEMPLATE`] and every command id beside what it does, all as comments
+/// (CHW-58: the ids were shown nowhere).
+fn new_file_text() -> String {
+    let mut text = format!("{TEMPLATE}#\n# Command ids:\n");
+    for command in novo_workflow::commands::COMMANDS {
+        text.push_str(&format!("#   {:<34} {}\n", command.id, command.label));
+    }
+    text.push_str("#\n# Your lines go below.\n");
+    text
+}
+
 /// Makes sure the keymap file exists at `path`: written with the
-/// [`TEMPLATE`] when missing, left alone otherwise.
+/// [`new_file_text`] when missing, left alone otherwise.
 pub fn ensure_file(path: &Path) -> std::io::Result<()> {
     if path.exists() {
         return Ok(());
@@ -87,7 +99,7 @@ pub fn ensure_file(path: &Path) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    std::fs::write(path, TEMPLATE)
+    std::fs::write(path, new_file_text())
 }
 
 /// Hands `path` to the user's own editor (Notepad on Windows). Does nothing
@@ -226,7 +238,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("KoperCAD").join(KEYMAP_FILE);
         ensure_file(&path).unwrap();
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), TEMPLATE);
+        let made = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(made, new_file_text());
+        assert!(made.contains("#   tool.cable "));
+        assert!(
+            made.lines().all(|l| l.starts_with('#')),
+            "every line is a comment"
+        );
         let (map, notes) = load(&path);
         assert!(notes.is_empty(), "{notes:?}");
         assert_eq!(map.bindings(), Keymap::workflow().bindings());
