@@ -73,13 +73,13 @@ tag = "=APT+CAB-X1"
 blocks = 18
 
 [properties]
+"board.breaker_rating_ka" = 6.0
 "board.demand_a" = 49.8
 "board.main_a" = 63.0
 "building.function" = "dwelling"
 "incoming.demand_a" = 49.8
 "incoming.device" = "Q1"
 "incoming.rated_a" = 63.0
-"incoming.rating_basis" = "planning breaking capacity of the board's devices"
-"incoming.rating_ka" = 6.0
+"incoming.rating_basis" = "the main switch article states no short-circuit withstand or conditional rating; the breakers behind it are planned at 6 kA (planning value)"
 "plant.earthing" = "TN-C-S"
 "supply.ze_ohm" = 0.35
