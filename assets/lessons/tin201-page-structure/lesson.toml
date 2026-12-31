@@ -36,11 +36,11 @@ title_nl = "Zoek de pagina Control circuit in de lijst"
 text = "The page list is the table of contents of your drawing set. Every page sits under its group and its place, here =A1 and +CAB. Go to the second page through the list."
 text_nl = "De paginalijst is de inhoudsopgave van je tekeningenset. Elke pagina staat onder zijn groep en zijn plaats, hier =A1 en +CAB. Ga via de lijst naar de tweede pagina."
 how = [
-  "If the {ui:outline.pages} is closed, open it with {ui:outline.toggle}.",
+  "If the page list is closed, open it with the {ui:outline.toggle} at the top.",
   "Click the page named Control circuit in the list.",
 ]
 how_nl = [
-  "Is de {ui:outline.pages} dicht, open hem dan met {ui:outline.toggle}.",
+  "Is de paginalijst dicht, open hem dan met de {ui:outline.toggle} bovenin.",
   "Klik in de lijst op de pagina Control circuit.",
 ]
 point = { ui = "outline.pages" }

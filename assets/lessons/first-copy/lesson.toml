@@ -150,9 +150,9 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can copy a part with one key and it gets its own tag. A contact belongs to the coil whose name you ask for.
+You can copy a part with one key and it gets its own tag. A contact belongs to the coil whose name you ask for. The second starter still needs its holding contact and wiring.
 """
 text_nl = """
-Je kunt een onderdeel met één toets kopiëren en het krijgt een eigen tag. Een contact hoort bij de spoel waarvan je de naam vraagt.
+Je kunt een onderdeel met één toets kopiëren en het krijgt een eigen tag. Een contact hoort bij de spoel waarvan je de naam vraagt. De tweede starter mist nog zijn houdcontact en bedrading.
 """
 pause = true

@@ -40,11 +40,11 @@ text_nl = """
 De lijst bevat ook de pagina's die het programma zelf schrijft: inhoud, onderdelenlijst, apparatenlijst en draadlijst.
 """
 how = [
-  "Click {ui:page.switcher} in the top bar, next to the page name.",
+  "Click the page name in the top bar.",
   "Click **2 Control circuit** in the list.",
 ]
 how_nl = [
-  "Klik op {ui:page.switcher} in de bovenbalk, naast de paginanaam.",
+  "Klik in de bovenbalk op de paginanaam.",
   "Klik op **2 Control circuit** in de lijst.",
 ]
 point = { ui = "page.switcher" }
@@ -83,10 +83,10 @@ text_nl = """
 De paginalijst houdt alle pagina's in een boom, zodat een groot project overzichtelijk blijft. Een breed venster toont hem al.
 """
 how = [
-  "Look at the left side. If the Navigator is closed, click {ui:outline.toggle} in the bottom bar. Then press {ui:build_order.next}.",
+  "Look at the left side. If the Navigator is closed, click the {ui:outline.toggle} in the top bar, left of the page name. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Kijk naar links. Is de Navigator dicht, klik dan op {ui:outline.toggle} in de onderbalk. Druk dan op {ui:build_order.next}.",
+  "Kijk naar links. Is de Navigator dicht, klik dan op de {ui:outline.toggle} in de bovenbalk, links van de paginanaam. Druk dan op {ui:build_order.next}.",
 ]
 manual = "A looking step: the list may already be open on a wide window, so there is no click to check."
 

@@ -136,10 +136,10 @@ id = "name-coil"
 title = "Place the relay coil under the button"
 title_nl = "Plaats de relaisspoel onder de knop"
 text = """
-The coil is the part that does the work: when current flows through it, the relay switches. It closes the circuit.
+The coil is the part that does the work: when current flows through it, the relay switches: its contacts close or open other circuits.
 """
 text_nl = """
-De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Hij sluit het circuit.
+De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Zijn contacten sluiten of openen andere circuits.
 """
 how = [
   "Tap {key:tool.place}, type **coil** and press Enter.",
@@ -283,11 +283,11 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field, turn it before it lands and undo a try.
+Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field and undo a try.
 Next: draw wires yourself, and choose how they bend. If you want to compare, the button Open finished version on this card shows the finished drawing.
 """
 text_nl = """
-Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, de bibliotheek onder het naamveld doorbladeren, een onderdeel draaien voor het landt en een poging ongedaan maken.
+Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, de bibliotheek onder het naamveld doorbladeren en een poging ongedaan maken.
 Hierna: zelf draden tekenen en kiezen hoe ze buigen.
 """
 pause = true

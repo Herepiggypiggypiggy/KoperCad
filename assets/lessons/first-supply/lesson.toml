@@ -44,10 +44,10 @@ text_nl = """
 Deze tekening heeft drie onderdelen in een kolom. Eerst de automaat. Elk onderdeel krijgt de eerstvolgende vrije tag van zijn soort.
 """
 how = [
-  "Tap {key:tool.place}, type **mcb3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+  "Tap {key:tool.place}, type **mcb3**, press Enter, click on the marker and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+  "Tik op {key:tool.place}, typ **mcb3**, druk op Enter, klik op de markering en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 52 } }
 note = [ { at = { page = "1", x = 80, y = 52 }, text = "Breaker", text_nl = "Automaat" } ]
@@ -65,10 +65,10 @@ text_nl = """
 Dan de contactor, die de motor schakelt. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk.
 """
 how = [
-  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape} to put it down. The contactor's main contacts.",
+  "Tap {key:tool.place}, type **km3**, press Enter, click on the marker and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten. De hoofdcontacten van de contactor.",
+  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de markering en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 84 } }
 note = [ { at = { page = "1", x = 80, y = 84 }, text = "Contactor", text_nl = "Contactor" } ]
@@ -86,10 +86,10 @@ text_nl = """
 Als laatste de motor. Nu is de kolom van automaat tot motor bedraad, zes draden in totaal.
 """
 how = [
-  "Tap {key:tool.place}, type **m3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
+  "Tap {key:tool.place}, type **m3**, press Enter, click on the marker and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **m3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
+  "Tik op {key:tool.place}, typ **m3**, druk op Enter, klik op de markering en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 116 } }
 note = [ { at = { page = "1", x = 80, y = 116 }, text = "Motor", text_nl = "Motor" } ]
