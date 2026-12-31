@@ -12,6 +12,10 @@ Everything is in your own user profile and nothing needs administrator rights.
 | Log and crash reports | `%LOCALAPPDATA%\KoperCAD\logs` (Help > Open log folder) |
 | This manual, written when you open it | `%LOCALAPPDATA%\KoperCAD\manual` |
 
+## Backups of a project
+
+Each save keeps a whole copy of the project file, at most one every two minutes: the newest 30, then one a day for 30 days. They are in your own profile, on Windows under `%LOCALAPPDATA%\KoperCAD\backups`, one folder for each project file, named after it. Open the list with Ctrl+K, "Backups". When a file is too damaged to open, the message names its folder: each copy in it is an ordinary project file.
+
 ## File types
 
 | Extension | What it is |

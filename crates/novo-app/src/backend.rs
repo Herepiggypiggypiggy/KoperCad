@@ -183,6 +183,21 @@ pub trait ProjectBackend {
         None
     }
 
+    /// The kept backups of the open project's file, newest first.
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
+    /// The kept backups of the project file at `path`, open or not, newest first.
+    fn backups_of(&self, _path: &Path) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
+    /// Why the last save could not be backed up, if it could not.
+    fn backup_problem(&self) -> Option<String> {
+        None
+    }
+
     /// The project as it was when `revision` was issued, if the file still
     /// keeps it (DESIGN §7).
     fn revision_snapshot(&self, _revision: novo_core::RevisionId) -> Option<Project> {
@@ -332,6 +347,11 @@ pub struct StorageBackend {
     /// nothing is written next to the user's files. `None` keeps them
     /// beside the project. Untitled projects already live in app data.
     recovery_dir: Option<PathBuf>,
+    /// The per-user folder backups of saved projects are kept under; `None`
+    /// keeps no backups.
+    backup_root: Option<PathBuf>,
+    /// Why the last backup was not written.
+    backup_problem: Option<String>,
     /// The open untitled project came from a kept file, so it is kept
     /// again on close even without new changes.
     keep: bool,
@@ -401,6 +421,37 @@ impl StorageBackend {
     pub fn with_recovery_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.recovery_dir = Some(dir.into());
         self
+    }
+
+    /// Keeps a backup of each saved project under `dir`.
+    pub fn with_backup_root(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.backup_root = Some(dir.into());
+        self
+    }
+
+    /// The folder of the backups of the project file at `path`.
+    fn backup_dir_of(&self, path: &Path) -> Option<PathBuf> {
+        if self.in_untitled_dir(path) {
+            return None;
+        }
+        Some(novo_storage::backup_dir(self.backup_root.as_deref()?, path))
+    }
+
+    /// Keeps a copy of what was just saved. A backup that cannot be written
+    /// does not fail the save.
+    fn back_up_saved(&mut self, path: &Path) {
+        let Some(dir) = self.backup_dir_of(path) else {
+            return;
+        };
+        if let Some(session) = self.session.as_mut() {
+            self.backup_problem = session
+                .back_up(&dir, SystemTime::now())
+                .err()
+                .map(|e| e.to_string());
+            if let Some(e) = &self.backup_problem {
+                log::warn!("could not back up {}: {e}", path.display());
+            }
+        }
     }
 
     /// The recovery folder for the project file at `path`: none for
@@ -676,7 +727,28 @@ impl ProjectBackend for StorageBackend {
             remove_file_if_exists(&temp);
         }
         self.keep = false;
+        self.back_up_saved(path);
         Ok(())
+    }
+
+    fn backup_problem(&self) -> Option<String> {
+        self.backup_problem.clone()
+    }
+
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        // A read-only file has no session, but its backups are there all the same.
+        self.session
+            .as_ref()
+            .map(Session::path)
+            .or(self.read_only.as_deref())
+            .map(|path| self.backups_of(path))
+            .unwrap_or_default()
+    }
+
+    fn backups_of(&self, path: &Path) -> Vec<novo_storage::Backup> {
+        self.backup_dir_of(path)
+            .map(|dir| novo_storage::list_backups(&dir))
+            .unwrap_or_default()
     }
 
     fn close(&mut self) -> Result<(), BackendError> {
