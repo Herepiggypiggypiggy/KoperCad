@@ -273,14 +273,22 @@ pub(in crate::app) fn toolbar(
             ui.separator();
             section_controls(ui, values, section, bounds);
         }
+        let mut together = false;
         if let Some(spread) = controls.explode.as_mut() {
             ui.separator();
             ui.strong("Pulled apart");
             ui.spacing_mut().slider_width = SLIDER_WIDTH;
             ui.add(egui::Slider::new(spread, 0.05..=1.0).show_value(false))
                 .on_hover_text(
-                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves; wire runs and Wire-it marks are hidden meanwhile.",
+                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves; the enclosure, its openings and the air maps stay put, and wire runs and Wire-it marks are hidden. Heat colours and the PDF show the cabinet put together.",
                 );
+            together = ui
+                .button("Put together")
+                .on_hover_text("Switch Pulled apart off.")
+                .clicked();
+        }
+        if together {
+            controls.explode = None;
         }
         if controls.reduced {
             ui.separator();

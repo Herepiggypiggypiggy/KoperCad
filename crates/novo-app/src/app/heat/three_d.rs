@@ -180,6 +180,27 @@ const SLICE_CELLS: f64 = 120.0;
 /// How far in front of a device face the air is sampled, mm.
 const DEVICE_SAMPLE_MM: f32 = 4.0;
 
+/// [`tint_devices`] for the scene on screen. Pulled apart, a device is drawn away from where
+/// it sits, so its colour is read on the put-together scene `home`, which has the same items.
+pub(crate) fn tint_shown(
+    home: Option<&novo_view3d::Scene>,
+    shown: &novo_view3d::Scene,
+    snap: &CfdSnapshot,
+    ambient: f64,
+    place: Place,
+    scale: Option<(f64, f64)>,
+    salt: u64,
+) -> novo_view3d::Scene {
+    let mut out = tint_devices(shown, snap, ambient, place, scale, salt);
+    if let Some(home) = home {
+        let there = tint_devices(home, snap, ambient, place, scale, salt);
+        for (item, at_home) in out.items.iter_mut().zip(&there.items) {
+            item.tint = at_home.tint;
+        }
+    }
+    out
+}
+
 /// The scene with every device body coloured by the air temperature at the
 /// middle of its front face, on the same scale as the slice. A device the
 /// solver frame does not contain keeps its own colour. The revision changes

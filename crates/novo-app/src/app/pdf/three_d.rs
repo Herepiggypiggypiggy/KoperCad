@@ -74,7 +74,11 @@ impl NovoApp {
             (Some(Some((scene, library))), _) => {
                 (Arc::new(scene.clone()), Arc::new(library.clone()))
             }
-            (None, Some((_, _, scene))) => (scene.clone(), mode.library.clone()),
+            // Pulled apart is a way of looking: the pages show the cabinet put together.
+            (None, Some((_, _, scene))) => (
+                mode.home.clone().unwrap_or_else(|| scene.clone()),
+                mode.library.clone(),
+            ),
             _ => {
                 self.job_fail(
                     JOB,

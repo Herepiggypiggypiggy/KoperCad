@@ -56,6 +56,8 @@ pub fn offsets(steps: &[Step], scene: &Scene, spread: f32) -> BTreeMap<ItemId, f
     scene
         .items
         .iter()
+        // What sits on a wall, the roof or the floor stays on it, like the shell.
+        .filter(|i| i.group.is_some() || i.drag_plane.is_none())
         .map(|i| (i.id, i.group.is_some()))
         .chain(scene.wires.iter().map(|w| (w.id, false)))
         .filter_map(|(id, hinged)| {

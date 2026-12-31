@@ -269,6 +269,31 @@ fn the_explode_command_pulls_the_scene_apart_in_z_and_back_again() {
         before,
         "switching it off puts everything back"
     );
+    // Pulled apart, the put-together scene is kept for the heat colours and the PDF,
+    // and starting to measure puts the cabinet together.
+    d.app.run_command(&ctx, "view.3d_explode", None);
+    d.frame();
+    d.frame();
+    let home: Vec<f32> = d
+        .app
+        .view3d
+        .home
+        .as_ref()
+        .expect("kept while pulled apart")
+        .items
+        .iter()
+        .filter(|i| i.id.kind == ItemKind::Device)
+        .map(|i| i.pose.translation.z)
+        .collect();
+    assert_eq!(home, before);
+    d.app.view3d.measure.on = true;
+    d.frame();
+    d.frame();
+    assert!(d.app.view3d.controls.explode.is_none());
+    assert!(d.app.view3d.home.is_none());
+    assert_eq!(device_z(&d), before);
+    d.app.view3d.measure.on = false;
+
     d.app.run_command(&ctx, "view.3d_explode", None);
     d.app.document_replaced();
     assert!(

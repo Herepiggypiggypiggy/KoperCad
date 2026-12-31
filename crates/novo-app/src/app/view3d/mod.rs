@@ -197,6 +197,9 @@ pub(crate) struct View3dMode {
     /// The build order position the scene was built with, and its steps.
     built_assembly: Option<usize>,
     built_explode: Option<f32>,
+    /// The scene put together, kept while the shown one is pulled apart: heat colours and
+    /// the PDF pictures are of the cabinet as it is built.
+    pub(in crate::app) home: Option<Arc<Scene>>,
     /// The Wire-it position the scene was built with.
     built_wire_it: Option<usize>,
     /// Wire-it: the plan, the ticks waiting to be applied and the lit path.
@@ -344,6 +347,7 @@ impl Default for View3dMode {
             built_layers: Layers::default(),
             built_assembly: None,
             built_explode: None,
+            home: None,
             built_wire_it: None,
             wire_it: Default::default(),
             strip_fitted: false,
@@ -581,6 +585,17 @@ impl NovoApp {
                 (*at).min(plan.steps.len().saturating_sub(1))
             };
         }
+        // Measuring and placing work on the cabinet as built: switching Pulled apart on
+        // ends them, and starting one of them puts the cabinet together.
+        if mode.controls.explode.is_some() {
+            if mode.built_explode.is_none() {
+                mode.measure.clear();
+                mode.measure.on = false;
+                mode.place.armed = None;
+            } else if mode.measure.on || mode.place.armed.is_some() {
+                mode.controls.explode = None;
+            }
+        }
         mode.models.collect(&mut mode.library);
         let stale = mode.built_models != mode.models.revision
             || !matches!(&mode.built, Some((s, r, _)) if *s == id && *r == revision)
@@ -748,7 +763,9 @@ impl NovoApp {
                     shown = novo_view3d::assembly::at(&mode.assembly_steps, at, shown);
                 }
                 // Pulled apart: the layers stand out in build order (picture only).
+                mode.home = None;
                 if let Some(spread) = mode.controls.explode {
+                    mode.home = Some(Arc::new(shown.clone()));
                     shown = novo_view3d::explode::exploded(&mode.assembly_steps, shown, spread);
                 }
                 if let Some((_, _, old)) = &mode.built {
@@ -761,6 +778,10 @@ impl NovoApp {
                 mode.built = Some((id, revision, Arc::new(shown)));
                 mode.built_layers = layers;
                 mode.built_assembly = mode.controls.assembly;
+                // Pulled apart reaches further out than what was framed.
+                if mode.built_explode.is_none() && mode.controls.explode.is_some() {
+                    mode.pending = Some(Pending::FitScene);
+                }
                 mode.built_explode = mode.controls.explode;
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
@@ -1535,8 +1556,12 @@ impl NovoApp {
                     .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
             }
         }
-        mode.view.drag_items =
-            mode.controls.move_items && !lineup && !mode.measure.on && mode.place.armed.is_none();
+        // A dragged part would land beside the rail it is drawn in front of.
+        mode.view.drag_items = mode.controls.move_items
+            && mode.controls.explode.is_none()
+            && !lineup
+            && !mode.measure.on
+            && mode.place.armed.is_none();
         mode.view.state.display.shadows = mode.controls.shadows;
         // What the build order step adds is drawn in the soft "related" blue.
         mode.view.state.related = match (mode.controls.assembly, &mode.built) {
@@ -1914,7 +1939,8 @@ impl NovoApp {
                         plate_y: sol.plate[1],
                         frame: scene.frame,
                     };
-                    let tinted = crate::app::heat::three_d::tint_devices(
+                    let tinted = crate::app::heat::three_d::tint_shown(
+                        mode.home.as_deref(),
                         scene,
                         &sol.snapshot,
                         sol.ambient,

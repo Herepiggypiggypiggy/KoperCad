@@ -2,6 +2,33 @@
 @area 3D
 @sizes 1366x768 1920x1080
 # The command is in the 3D Layers list and in the palette. It spreads the cabinet in build order; the slider sets the spread.
+# With a heat result: each device keeps the colour of the place it sits at.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text Simulate heat of the cabinet
+wait 4
+key Enter
+wait 60
+wait_s 90
+click_text 3D #1
+wait 40
+wait_s 200
+click_text "Devices"
+wait 20
+shot heat-together
+key ctrl+k
+wait 10
+text exploded
+wait 10
+key Return
+wait 80
+shot heat-apart
+check_layout
+# The command and the palette.
 open qa/fixtures/cabinet-cooler-layout.novo
 wait 30
 click_text 3D #1
@@ -30,6 +57,19 @@ key Return
 wait 60
 shot wired-apart-closed
 check_layout
+# The printed 3D picture shows the cabinet put together while the screen stays pulled apart.
+key ctrl+k
+wait 4
+text Export PDF with options
+wait 4
+key Enter
+wait 10
+click_text "3D picture of the cabinet"
+wait 3
+click_text "Export" Button #1
+wait 90
+expect_file "~/Documents/KoperCAD/*.pdf" 100000
+keep_file "~/Documents/KoperCAD/*.pdf"
 click_text "Open door"
 wait 80
 shot wired-apart-open
